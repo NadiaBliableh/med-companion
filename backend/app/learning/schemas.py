@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel
@@ -165,3 +166,21 @@ class LessonDetailResponse(BaseModel):
     terms: list[GlossaryTerm]
     # مصادر الدرس (من source_documents + lesson_sources).
     sources: list[LessonSource]
+
+
+# --- تقدّم الطالب في الدرس (الكتابة الوحيدة في قسم Learn) ---
+
+
+class LessonProgressUpdate(BaseModel):
+    # الحالة المطلوبة فقط؛ student_id يُؤخذ من الجلسة لا من الجسم (عزل تام).
+    # نموذج تقدّم بسيط: لا نسبة مئوية ولا تقدّم لكل قسم في هذه المرحلة.
+    status: Literal["in_progress", "completed"]
+
+
+class LessonProgressResponse(BaseModel):
+    lesson_id: int
+    status: Literal["in_progress", "completed"]
+    started_at: datetime
+    last_accessed_at: datetime
+    # غير فارغ فقط عند completed (يحفظ وقت أوّل إكمال ولا يتغيّر عند التكرار).
+    completed_at: datetime | None

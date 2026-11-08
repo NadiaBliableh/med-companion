@@ -449,6 +449,7 @@ def test_auth_and_routes_unchanged():
         "/students/me", "/students/me/profile-overview",
         "/learning/subjects", "/learning/subjects/{subject_id}/outline",
         "/learning/lessons/{lesson_id}",
+        "/learning/lessons/{lesson_id}/progress",
     }
     missing = expected - paths
     check("all expected routes present (old + new)", not missing, missing)
@@ -749,6 +750,155 @@ def test_core_anatomy_content():
               and ov["blocks"][0]["block_key"] == "overview_intro", ov)
 
 
+def test_mark_progress_upsert_lifecycle():
+    """(24) تعليم الدرس: in_progress ثم completed عبر upsert (صفّ واحد)؛
+    completed يضبط completed_at، والعودة إلى in_progress تُفرغه. يحترم القيود."""
+    with seeded_tx() as (c, _):
+        s = _mk_subject(c, "MPSubj")
+        t = _mk_topic(c, s, "T", 1)
+        lid = _mk_lesson(c, t, "L", 1, ready=True)
+        _mk_block(c, lid, 1)
+        u = _mk_user(c, "MP Student", "en")
+
+        r1 = service.set_lesson_progress(lid, u, "in_progress")
+        check("in_progress -> status set, completed_at null",
+              r1["status"] == "in_progress" and r1["completed_at"] is None,
+              r1)
+        n1 = c.execute("SELECT count(*) n FROM public.lesson_progress "
+                       "WHERE student_id=%s AND lesson_id=%s;",
+                       (u, lid)).fetchone()["n"]
+        check("one progress row after first mark", n1 == 1, n1)
+
+        r2 = service.set_lesson_progress(lid, u, "completed")
+        check("completed -> completed_at not null",
+              r2["status"] == "completed" and r2["completed_at"] is not None,
+              r2)
+        n2 = c.execute("SELECT count(*) n FROM public.lesson_progress "
+                       "WHERE student_id=%s AND lesson_id=%s;",
+                       (u, lid)).fetchone()["n"]
+        check("upsert keeps a single row (no duplicate)", n2 == 1, n2)
+
+        r3 = service.set_lesson_progress(lid, u, "completed")
+        check("re-mark completed stays completed, single row",
+              r3["status"] == "completed", r3)
+
+        r4 = service.set_lesson_progress(lid, u, "in_progress")
+        check("back to in_progress clears completed_at",
+              r4["status"] == "in_progress" and r4["completed_at"] is None,
+              r4)
+
+        d = service.get_lesson_detail(lid, u)
+        check("lesson detail status reflects latest progress",
+              d["status"] == "in_progress", d["status"])
+
+
+def test_mark_progress_isolation():
+    """(25) عزل الطلاب عند الكتابة: تعليم الطالب A لا يكتب/يُظهر تقدّمًا للطالب B."""
+    with seeded_tx() as (c, _):
+        s = _mk_subject(c, "MPIso")
+        t = _mk_topic(c, s, "T", 1)
+        lid = _mk_lesson(c, t, "L", 1, ready=True)
+        _mk_block(c, lid, 1)
+        a = _mk_user(c, "MPIso A", "en")
+        b = _mk_user(c, "MPIso B", "en")
+
+        service.set_lesson_progress(lid, a, "completed")
+
+        owners = [r["student_id"] for r in c.execute(
+            "SELECT student_id FROM public.lesson_progress "
+            "WHERE lesson_id=%s;", (lid,)).fetchall()]
+        check("only student A has a progress row", owners == [a], owners)
+        check("student B detail still not_started",
+              service.get_lesson_detail(lid, b)["status"] == "not_started")
+        check("student A detail is completed",
+              service.get_lesson_detail(lid, a)["status"] == "completed")
+
+
+def test_mark_progress_requires_published():
+    """(26) تعليم درس غير منشور/غير موجود ⇒ 404 دون كتابة أي صف."""
+    from fastapi import HTTPException
+
+    with seeded_tx() as (c, _):
+        s = _mk_subject(c, "MPPub")
+        t = _mk_topic(c, s, "T", 1)
+        draft = _mk_lesson(c, t, "Draft", 1, status="draft")
+        u = _mk_user(c, "MPPub Student", "en")
+
+        raised = False
+        try:
+            service.set_lesson_progress(draft, u, "completed")
+        except HTTPException as exc:
+            raised = exc.status_code == 404
+        check("marking unpublished lesson -> 404", raised)
+
+        raised2 = False
+        try:
+            service.set_lesson_progress(999999, u, "completed")
+        except HTTPException as exc:
+            raised2 = exc.status_code == 404
+        check("marking missing lesson id -> 404", raised2)
+
+        n = c.execute("SELECT count(*) n FROM public.lesson_progress "
+                      "WHERE student_id=%s;", (u,)).fetchone()["n"]
+        check("no progress row written on 404", n == 0, n)
+
+
+def test_no_leaked_quiz_answers():
+    """(27) لا تسريب إجابات: تفاصيل الدرس لا تحوي أي حقل إجابة اختبار مُصحَّح
+    (بنك الأسئلة/Review غير مبني بعد). شرح think_reveal التعليمي مسموح وليس
+    إجابة مُقيَّمة — نتأكّد أنه موجود كي لا نكون حجبنا محتوى بالخطأ."""
+    import scripts.seed_lesson_core_anatomy as ca_mod
+    import scripts.seed_lesson_overview as ov_mod
+
+    with seeded_tx() as (c, _):
+        s = _mk_subject(c, "Cardiovascular System")
+        t = _mk_topic(c, s, "Heart Structure & Blood Flow", 1)
+        lid = _mk_lesson(c, t, "Heart Chambers", 1, ready=True)
+        u = _mk_user(c, "NLA Student", "en")
+
+        @contextmanager
+        def _shared():
+            yield c
+
+        ov_o, ca_o = ov_mod.get_connection, ca_mod.get_connection
+        ov_mod.get_connection = _shared
+        ca_mod.get_connection = _shared
+        try:
+            ov_mod.seed_overview()
+            ca_mod.seed_core_anatomy()
+        finally:
+            ov_mod.get_connection = ov_o
+            ca_mod.get_connection = ca_o
+
+        d = service.get_lesson_detail(lid, u)
+
+        forbidden = {"answer", "answers", "correct", "correct_option",
+                     "correct_answer", "is_correct", "solution", "score",
+                     "grade", "options", "choices"}
+        found = []
+
+        def scan(obj, path=""):
+            if isinstance(obj, dict):
+                for key, value in obj.items():
+                    if str(key).lower() in forbidden:
+                        found.append(path + "/" + str(key))
+                    scan(value, path + "/" + str(key))
+            elif isinstance(obj, list):
+                for i, value in enumerate(obj):
+                    scan(value, f"{path}[{i}]")
+
+        scan(d)
+        check("lesson detail exposes no quiz-answer fields", found == [],
+              found)
+
+        core = [sec for sec in d["sections"]
+                if sec["key"] == "core_anatomy"][0]
+        tr = [b for b in core["blocks"]
+              if b["content_type"] == "think_reveal"][0]
+        check("pedagogical think_reveal explanation still present (allowed)",
+              bool(tr["think_reveal"]["explanation"]), tr["think_reveal"])
+
+
 def run():
     try:
         _connect().close()
@@ -775,6 +925,10 @@ def run():
     test_lesson_detail_read_only()
     test_overview_seed_idempotent()
     test_core_anatomy_content()
+    test_mark_progress_upsert_lifecycle()
+    test_mark_progress_isolation()
+    test_mark_progress_requires_published()
+    test_no_leaked_quiz_answers()
     test_auth_and_routes_unchanged()
 
     passed = sum(1 for ok, _ in _results if ok)

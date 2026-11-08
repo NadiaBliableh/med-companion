@@ -286,3 +286,55 @@ def get_lesson_detail(lesson_id, student_id):
             for r in source_rows
         ],
     }
+
+
+def set_lesson_progress(lesson_id, student_id, status):
+    """يضبط تقدّم الطالب في درس (in_progress/completed) — الكتابة الوحيدة هنا.
+
+    - student_id من الجلسة فقط ⇒ عزل تام (طالب لا يكتب تقدّم طالب آخر).
+    - upsert على القيد UNIQUE(student_id, lesson_id): صفّ واحد لكل (طالب، درس).
+    - completed ⇒ completed_at = وقت أوّل إكمال (يُحفَظ عبر COALESCE ولا يتغيّر
+      عند تكرار completed)؛ in_progress ⇒ completed_at = NULL. يحترم قيود الجدول.
+    - **يتحقّق أن الدرس منشور** داخل العبارة نفسها: المصدر SELECT من lessons حيث
+      status='published'، فلو كان غير منشور أو غير موجود لا يُدرَج أي صف
+      (RETURNING فارغ) ⇒ 404 ولا تُكتب أي بيانات.
+    عبارة واحدة (لا N+1). يُنفَّذ ضمن get_connection الذي يلتزم عند الخروج النظيف.
+    """
+    with get_connection() as connection:
+        row = connection.execute(
+            """
+            INSERT INTO public.lesson_progress
+                (student_id, lesson_id, status,
+                 started_at, last_accessed_at, completed_at)
+            SELECT
+                %(sid)s, l.id, %(status)s::text,
+                CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,
+                CASE WHEN %(status)s::text = 'completed'
+                     THEN CURRENT_TIMESTAMP ELSE NULL END
+            FROM public.lessons AS l
+            WHERE l.id = %(lid)s AND l.status = 'published'
+            ON CONFLICT (student_id, lesson_id) DO UPDATE SET
+                status = EXCLUDED.status,
+                last_accessed_at = CURRENT_TIMESTAMP,
+                completed_at = CASE
+                    WHEN EXCLUDED.status = 'completed'
+                    THEN COALESCE(lesson_progress.completed_at,
+                                  CURRENT_TIMESTAMP)
+                    ELSE NULL END
+            RETURNING lesson_id, status, started_at, last_accessed_at,
+                      completed_at;
+            """,
+            {"sid": student_id, "lid": lesson_id, "status": status},
+        ).fetchone()
+
+    if row is None:
+        # غير منشور أو غير موجود ⇒ لم يُدرَج/يُحدَّث أي صف.
+        raise HTTPException(status_code=404, detail="Lesson not found.")
+
+    return {
+        "lesson_id": row["lesson_id"],
+        "status": row["status"],
+        "started_at": row["started_at"],
+        "last_accessed_at": row["last_accessed_at"],
+        "completed_at": row["completed_at"],
+    }
