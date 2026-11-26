@@ -6,6 +6,7 @@ import '../profile/profile_theme.dart';
 import 'learn_models.dart';
 import 'learn_service.dart';
 import 'learn_widgets.dart';
+import 'lesson_detail_screen.dart';
 import 'subject_outline_screen.dart';
 
 /// شاشة Learn الرئيسية: GET /learning/subjects
@@ -69,6 +70,18 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
           subjectId: s.id,
           subjectTitle: s.title,
           onSignedOut: widget.onSignedOut,
+          onOpenLesson: (lesson) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => LessonDetailScreen(
+                  api: widget.api,
+                  lessonId: lesson.id,
+                  lessonTitle: lesson.title,
+                  onSignedOut: widget.onSignedOut,
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
