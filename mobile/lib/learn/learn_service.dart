@@ -1,6 +1,7 @@
 import '../l10n/app_language.dart';
 import '../profile/profile_api.dart';
 import 'learn_models.dart';
+import 'lesson_models.dart';
 
 class LearnService {
   LearnService(this.api);
@@ -21,5 +22,25 @@ class LearnService {
       notFoundMessage: tr('المادة غير موجودة أو غير منشورة.', 'Subject not found or not published.'),
     ) as Map<String, dynamic>;
     return SubjectOutline.fromJson(json);
+  }
+
+  /// GET /learning/lessons/{id}  (الدرس غير المتاح/غير الموجود -> 404)
+  Future<LessonDetail> getLesson(int lessonId) async {
+    final json = await api.getJson(
+      '/learning/lessons/$lessonId',
+      notFoundMessage: tr('الدرس غير متاح.', 'Lesson not available.'),
+    ) as Map<String, dynamic>;
+    return LessonDetail.fromJson(json);
+  }
+
+  /// POST /learning/lessons/{id}/progress  — يعلّم الدرس مكتملًا، يرجّع الحالة.
+  Future<String> markCompleted(int lessonId) async {
+    final json = await api.postJson(
+      '/learning/lessons/$lessonId/progress',
+      body: const {'status': 'completed'},
+      notFoundMessage: tr('الدرس غير متاح.', 'Lesson not available.'),
+    );
+    final map = json is Map<String, dynamic> ? json : const {};
+    return (map['status'] ?? 'completed') as String;
   }
 }

@@ -27,11 +27,60 @@ String studyYearLabel(int? year) {
 
 String languageLabel(String code) => code == 'en' ? 'English' : 'العربية';
 
-BoxDecoration cardDecoration() => BoxDecoration(
-      color: pCard,
+/// توهّج تركوازي ناعم (ambient) للأزرار/الصور/النقاط — بلا حركة (reduced-motion آمن).
+List<BoxShadow> tealGlow({
+  Color color = pTeal,
+  double opacity = 0.30,
+  double blur = 26,
+  double spread = -4,
+}) =>
+    [BoxShadow(color: color.withValues(alpha: opacity), blurRadius: blur, spreadRadius: spread)];
+
+/// بطاقة بثيم التطبيق: تدرّج خفيف بدل اللون المسطّح + عمق ناعم.
+/// glow=true يضيف هالة تركوازية خفيفة (خلف صورة القلب/البطاقة المميّزة).
+BoxDecoration cardDecoration({bool glow = false}) => BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF121F2E), pCard],
+      ),
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: pCardBorder, width: 1),
+      boxShadow: glow
+          ? [
+              BoxShadow(color: pTeal.withValues(alpha: 0.13), blurRadius: 30, spreadRadius: -6),
+              const BoxShadow(color: Color(0x40000000), blurRadius: 16, offset: Offset(0, 8)),
+            ]
+          : const [BoxShadow(color: Color(0x33000000), blurRadius: 14, offset: Offset(0, 6))],
     );
+
+/// غلاف يضع توهّجًا تركوازيًا خلف طفله (زر/صورة). الطفل يُرسم فوق التوهّج.
+class TealGlow extends StatelessWidget {
+  const TealGlow({
+    super.key,
+    required this.child,
+    this.radius = 14,
+    this.opacity = 0.30,
+    this.blur = 26,
+    this.spread = -4,
+    this.color = pTeal,
+  });
+  final Widget child;
+  final double radius;
+  final double opacity;
+  final double blur;
+  final double spread;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          boxShadow: tealGlow(color: color, opacity: opacity, blur: blur, spread: spread),
+        ),
+        child: child,
+      );
+}
 
 /// ثواني -> 7h 45m / 7 س 45 د
 String formatDuration(int seconds) {
@@ -47,7 +96,7 @@ class GradientBackground extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -55,6 +104,28 @@ class GradientBackground extends StatelessWidget {
             colors: [Color(0xFF020914), pBackground, Color(0xFF010306)],
           ),
         ),
-        child: child,
+        child: Stack(
+          children: [
+            // هالة تركوازية خافتة أعلى الشاشة (ثابتة، بلا حركة)
+            Positioned(
+              top: -140,
+              left: -60,
+              right: -60,
+              child: IgnorePointer(
+                child: Container(
+                  height: 340,
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment.topCenter,
+                      radius: 0.9,
+                      colors: [pTeal.withValues(alpha: 0.10), Colors.transparent],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned.fill(child: child),
+          ],
+        ),
       );
 }

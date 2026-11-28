@@ -114,6 +114,25 @@ class ProfileApi {
     return jsonDecode(utf8.decode(res.bodyBytes));
   }
 
+  /// POST عام بجسم JSON (مع التوكن ومعالجة الأخطاء). يرجّع JSON المُفكّك أو null.
+  Future<dynamic> postJson(
+    String path, {
+    Map<String, dynamic>? body,
+    String? notFoundMessage,
+  }) async {
+    final headers = await _headers(json: true);
+    final res = await _run(
+      () => _client.post(
+        Uri.parse('$baseUrl$path'),
+        headers: headers,
+        body: jsonEncode(body ?? const <String, dynamic>{}),
+      ),
+      notFound: notFoundMessage,
+    );
+    final text = utf8.decode(res.bodyBytes);
+    return text.isEmpty ? null : jsonDecode(text);
+  }
+
   /// GET /students/me/profile-overview (no-store: نطلبها كل مرة تنفتح الشاشة)
   Future<ProfileOverview> getOverview() async {
     final headers = await _headers();

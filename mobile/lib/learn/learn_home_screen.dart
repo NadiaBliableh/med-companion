@@ -6,6 +6,7 @@ import '../profile/profile_theme.dart';
 import 'learn_models.dart';
 import 'learn_service.dart';
 import 'learn_widgets.dart';
+import 'lesson_detail_screen.dart';
 import 'subject_outline_screen.dart';
 
 /// شاشة Learn الرئيسية: GET /learning/subjects
@@ -69,6 +70,18 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
           subjectId: s.id,
           subjectTitle: s.title,
           onSignedOut: widget.onSignedOut,
+          onOpenLesson: (lesson) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => LessonDetailScreen(
+                  api: widget.api,
+                  lessonId: lesson.id,
+                  lessonTitle: lesson.title,
+                  onSignedOut: widget.onSignedOut,
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -174,7 +187,13 @@ class _SubjectCard extends StatelessWidget {
               ),
             ),
             child: Center(
-              child: Icon(Icons.favorite, size: 64, color: pTeal.withValues(alpha: 0.85)),
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: tealGlow(opacity: 0.35, blur: 42, spread: -2),
+                ),
+                child: Icon(Icons.favorite, size: 64, color: pTeal.withValues(alpha: 0.85)),
+              ),
             ),
           ),
           Padding(
@@ -208,7 +227,11 @@ InfoChip(label: tr('الدروس: ${subject.lessonsCount}',
                   ],
                 ),
                 const SizedBox(height: 16),
-                SizedBox(
+                TealGlow(
+                  radius: 12,
+                  opacity: 0.30,
+                  blur: 22,
+                  child: SizedBox(
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton(
@@ -228,6 +251,7 @@ InfoChip(label: tr('الدروس: ${subject.lessonsCount}',
                       ],
                     ),
                   ),
+                ),
                 ),
               ],
             ),
