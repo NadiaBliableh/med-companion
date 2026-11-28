@@ -1,142 +1,1396 @@
 {
-  "_comment": "Seed format for one OSCE case. REPLACE the clinical content below with the real Abu Ahmad / STEMI material. Two example rows are shown per list to demonstrate the shape; keys map 1:1 to DB columns. Natural keys used for idempotent upsert: case.title, version.version_number (per case), *_key per version, source document.title.",
-
   "case": {
-    "title": "Abu Ahmad — Acute Chest Pain (STEMI)",
-    "specialty": "Emergency Medicine",
-    "difficulty": "hard",
-    "description": "A 58-year-old man presents to the emergency department with acute central chest pain. Station assesses focused history, ECG interpretation, and timely management of STEMI."
+    "title": "Chest pain – Anterior STEMI",
+    "specialty": "Cardiology",
+    "difficulty": "medium"
   },
-
   "version": {
-    "version_number": 1,
-    "language": "ar",
-    "student_instructions": "أنت طبيب الطوارئ المناوب. أمامك المريض أبو أحمد (58 سنة) يشكو من ألم في الصدر. خذ تاريخًا مركّزًا، اطلب الفحوصات المناسبة، وابدأ الإدارة المبكّرة خلال الوقت المتاح.",
-    "time_limit_minutes": 12,
     "patient_name": "أبو أحمد",
-    "patient_age": 58,
+    "patient_age": 57,
     "patient_sex": "male",
-    "chief_complaint": "ألم في منتصف الصدر منذ ساعة",
-    "expected_diagnosis": "ST-Elevation Myocardial Infarction (anterior STEMI)",
-    "avatar_model_path": "avatars/elderly-patient.glb",
-    "avatar_settings": {},
-    "status": "draft"
+    "chief_complaint": "ألم في الصدر منذ ساعة",
+    "expected_diagnosis": "Anterior STEMI (LAD)",
+    "student_instructions": "أنت طبيب في قسم الطوارئ. وصل أبو أحمد، ٥٧ سنة، يشكو من ألم في الصدر. خذ القصة المرضية، واطلب الفحوصات المناسبة وفسّر نتائجها، ثم اذكر التشخيص الأرجح وخطة العلاج الأولية.",
+    "time_limit_minutes": 10,
+    "pass_mark": 33
   },
-
   "facts": [
     {
       "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Central chest pain, heavy, started about 1 hour ago",
+      "patient_answer": "دكتور، صدري موجعني كتير… في إشي تقيل قاعد عليه."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "pain_site",
+      "fact_value": "Central chest",
+      "patient_answer": "هون، بنص صدري."
+    },
+    {
+      "category": "presenting_history",
       "fact_key": "pain_onset",
-      "fact_value": "بدأ الألم قبل ساعة تقريبًا وهو جالس يشرب القهوة.",
-      "patient_answer": "صار لي حوالي ساعة، فجأة وأنا قاعد."
+      "fact_value": "Sudden onset about 1 hour ago, at rest watching TV",
+      "patient_answer": "بلّش فجأة قبل ساعة تقريبًا، كنت قاعد بتفرّج عالتلفزيون."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "pain_character",
+      "fact_value": "Heavy, crushing, pressure-like",
+      "patient_answer": "كأنه فيل قاعد على صدري. تقيل وضاغط."
     },
     {
       "category": "presenting_history",
       "fact_key": "pain_radiation",
-      "fact_value": "الألم ينتشر إلى الذراع الأيسر والفكّ.",
-      "patient_answer": "بوصل لإيدي الشمال وللفكّ."
+      "fact_value": "Radiated to neck and jaw as tingling, now resolved",
+      "patient_answer": "كان في تنميل رايح لرقبتي وفكّي، هلأ راح."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "pain_time_course",
+      "fact_value": "Constant since onset",
+      "patient_answer": "مستمر، ما بروح."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "pain_exacerbating_relieving",
+      "fact_value": "Not affected by movement or deep breathing",
+      "patient_answer": "ما بتغيّر لما أتحرك أو آخد نفس عميق."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "pain_severity",
+      "fact_value": "8/10 at onset, now about 5/10",
+      "patient_answer": "أول ما بلّش ٨، هلأ تقريبًا ٥."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "previous_episodes",
+      "fact_value": "Mild similar pain every few months for years, self-resolving, never investigated",
+      "patient_answer": "كان يجيني وجع خفيف كل كم شهر من سنين، وكان يروح لحاله. عمري ما فحصت."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "nausea_vomiting_breathlessness",
+      "fact_value": "Nausea, vomited once at home, mild shortness of breath",
+      "patient_answer": "معي غثيان، واستفرغت مرة بالبيت. ونَفَسي ضايق شوي."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "sweating",
+      "fact_value": "Profuse sweating",
+      "patient_answer": "آه، عرقان كتير."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "back_pain_tearing",
+      "fact_value": "No tearing back pain",
+      "patient_answer": "لا."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "pleuritic_pain_cough_fever",
+      "fact_value": "No pleuritic pain, cough or fever",
+      "patient_answer": "لا."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "leg_swelling_travel",
+      "fact_value": "No leg swelling, no long travel or immobility",
+      "patient_answer": "لا."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "past_medical_history",
+      "fact_value": "Hypertension and high cholesterol. No diabetes, no previous MI",
+      "patient_answer": "عندي ضغط وكوليسترول. ما عندي سكري، وعمري ما عملت جلطة."
+    },
+    {
+      "category": "medications",
+      "fact_key": "current_medications",
+      "fact_value": "One antihypertensive and one cholesterol tablet, names not remembered",
+      "patient_answer": "حبة للضغط وحبة للكوليسترول، ما بتذكر أساميهم."
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "ما عندي حساسية من أي دوا."
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history_cvd",
+      "fact_value": "Father died of MI at age 52 (premature: male first-degree relative under 55)",
+      "patient_answer": "أبوي توفى بجلطة وهو عمره ٥٢."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking",
+      "fact_value": "20 cigarettes/day for 30 years = 30 pack-years",
+      "patient_answer": "بدخّن ٢٠ سيجارة باليوم من ٣٠ سنة."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "alcohol_drugs",
+      "fact_value": "No alcohol, no recreational drugs including cocaine",
+      "patient_answer": "لا بشرب كحول ولا بتعاطى إشي."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "exercise_activity",
+      "fact_value": "Walks to the shop, no regular exercise",
+      "patient_answer": "بمشي للدكان عادي، بس ما بعمل رياضة."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "occupation_driving",
+      "fact_value": "Employee, drives his own car",
+      "patient_answer": "موظف، وبسوق سيارتي."
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Worried it is a heart attack like his father; worried about supporting family; wants the pain gone",
+      "patient_answer": "خايف تكون جلطة متل أبوي… مين بدو يصرف عالعيلة؟ بدي الوجع يروح."
     }
   ],
-
   "findings": [
     {
-      "finding_key": "ecg_12lead",
-      "finding_type": "imaging",
-      "finding_name": "ECG (12-lead)",
-      "result_text": "ST-elevation in leads V1-V4 consistent with anterior STEMI.",
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "105, regular",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "160/110",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "20",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "96% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "36.9",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Pale, sweaty, anxious, clutching central chest. Xanthelasma and corneal arcus.",
       "unit": null,
       "reference_range": null,
       "resource_url": null,
       "availability": "on_request",
-      "display_order": 1,
-      "result_delay_seconds": 60
+      "result_delay_seconds": 0,
+      "display_order": 6
     },
     {
-      "finding_key": "vitals_bp",
-      "finding_type": "vital_sign",
-      "finding_name": "Blood pressure",
-      "result_text": "148/92",
+      "finding_key": "bp_both_arms",
+      "finding_type": "physical_exam",
+      "finding_name": "Blood pressure in both arms",
+      "result_text": "Right 160/110, left 158/108 (difference < 20 mmHg)",
       "unit": "mmHg",
-      "reference_range": "90-140 / 60-90",
+      "reference_range": null,
       "resource_url": null,
-      "availability": "initial",
-      "display_order": 2,
-      "result_delay_seconds": 0
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7
+    },
+    {
+      "finding_key": "jvp",
+      "finding_type": "physical_exam",
+      "finding_name": "Jugular venous pressure",
+      "result_text": "Not raised",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8
+    },
+    {
+      "finding_key": "heart_auscultation",
+      "finding_type": "physical_exam",
+      "finding_name": "Heart auscultation",
+      "result_text": "Normal S1 and S2, no murmurs, no added sounds",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9
+    },
+    {
+      "finding_key": "lung_auscultation",
+      "finding_type": "physical_exam",
+      "finding_name": "Lung auscultation",
+      "result_text": "Clear, no crackles at the bases",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10
+    },
+    {
+      "finding_key": "abdomen",
+      "finding_type": "physical_exam",
+      "finding_name": "Abdominal examination",
+      "result_text": "Soft, non-tender, no pulsatile mass",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11
+    },
+    {
+      "finding_key": "ankle_oedema",
+      "finding_type": "physical_exam",
+      "finding_name": "Peripheral oedema",
+      "result_text": "No pitting oedema",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12
+    },
+    {
+      "finding_key": "calves",
+      "finding_type": "physical_exam",
+      "finding_name": "Calf examination",
+      "result_text": "Soft, non-tender, no swelling",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13
+    },
+    {
+      "finding_key": "ecg_12_lead",
+      "finding_type": "procedure",
+      "finding_name": "12-lead ECG",
+      "result_text": "Sinus tachycardia 105. ST elevation V1–V4. Reciprocal ST depression III and aVF.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14
+    },
+    {
+      "finding_key": "cardiac_monitoring",
+      "finding_type": "procedure",
+      "finding_name": "Continuous cardiac monitoring",
+      "result_text": "Sinus tachycardia 100–105, no arrhythmia",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15
+    },
+    {
+      "finding_key": "hs_troponin_0h",
+      "finding_type": "laboratory",
+      "finding_name": "hs-troponin (first sample)",
+      "result_text": "Raised above the laboratory upper reference limit",
+      "unit": null,
+      "reference_range": "Lab 99th percentile URL",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 120,
+      "display_order": 16
+    },
+    {
+      "finding_key": "hs_troponin_repeat",
+      "finding_type": "laboratory",
+      "finding_name": "hs-troponin (repeat sample)",
+      "result_text": "Further rise compared with the first sample",
+      "unit": null,
+      "reference_range": "Lab 99th percentile URL",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 240,
+      "display_order": 17
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 148 g/L, WCC and platelets normal",
+      "unit": "g/L",
+      "reference_range": "Hb 130–180 (adult male)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 120,
+      "display_order": 18
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Na normal, K 4.1 mmol/L, creatinine 84 µmol/L",
+      "unit": null,
+      "reference_range": "K 3.5–5.1 mmol/L; creatinine 59–104 µmol/L (male)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 120,
+      "display_order": 19
+    },
+    {
+      "finding_key": "blood_glucose",
+      "finding_type": "laboratory",
+      "finding_name": "Blood glucose",
+      "result_text": "7.8",
+      "unit": "mmol/L",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 60,
+      "display_order": 20
+    },
+    {
+      "finding_key": "lipid_profile",
+      "finding_type": "laboratory",
+      "finding_name": "Lipid profile",
+      "result_text": "Total cholesterol 6.9, LDL 4.6",
+      "unit": "mmol/L",
+      "reference_range": "Total < 5 (NHS)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 120,
+      "display_order": 21
+    },
+    {
+      "finding_key": "coagulation",
+      "finding_type": "laboratory",
+      "finding_name": "Coagulation screen",
+      "result_text": "Normal",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 120,
+      "display_order": 22
+    },
+    {
+      "finding_key": "lft_crp",
+      "finding_type": "laboratory",
+      "finding_name": "Liver function and CRP",
+      "result_text": "Normal",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 120,
+      "display_order": 23
+    },
+    {
+      "finding_key": "chest_xray",
+      "finding_type": "imaging",
+      "finding_name": "Chest X-ray",
+      "result_text": "No pulmonary oedema. Mediastinum not widened.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 60,
+      "display_order": 24
     }
   ],
-
   "interventions": [
     {
       "intervention_key": "aspirin_300",
       "category": "medication",
-      "label": "Aspirin 300 mg PO",
-      "response_text": "أُعطي المريض أسبرين 300 ملغ عن طريق الفم ومضغه.",
+      "label": "Aspirin 300 mg chewed",
+      "response_text": "تم إعطاء أسبرين 300 ملغ للمضغ.",
       "display_order": 1
     },
     {
-      "intervention_key": "call_cardiology",
-      "category": "escalation",
-      "label": "Activate cath lab / call cardiology",
-      "response_text": "تمّ تفعيل مختبر القسطرة وإبلاغ طبيب القلب.",
+      "intervention_key": "second_antiplatelet",
+      "category": "medication",
+      "label": "Second antiplatelet (P2Y12) per local protocol",
+      "response_text": "تم إعطاء مضاد الصفائح الثاني حسب البروتوكول.",
       "display_order": 2
+    },
+    {
+      "intervention_key": "gtn_sublingual",
+      "category": "medication",
+      "label": "GTN sublingual",
+      "response_text": "تم إعطاء GTN تحت اللسان. المريض: \"خفّ شوي.\"",
+      "display_order": 3
+    },
+    {
+      "intervention_key": "morphine_iv_antiemetic",
+      "category": "medication",
+      "label": "Morphine IV + antiemetic",
+      "response_text": "تم إعطاء مورفين وريدي مع مضاد إقياء. المريض: \"أحسن شوي.\"",
+      "display_order": 4
+    },
+    {
+      "intervention_key": "anticoagulant",
+      "category": "medication",
+      "label": "Anticoagulant per local protocol",
+      "response_text": "تم إعطاء مضاد التخثّر حسب البروتوكول.",
+      "display_order": 5
+    },
+    {
+      "intervention_key": "oxygen",
+      "category": "oxygen",
+      "label": "Oxygen",
+      "response_text": "تم وضع الأكسجين.",
+      "display_order": 6
+    },
+    {
+      "intervention_key": "call_cardiology_ppci",
+      "category": "escalation",
+      "label": "Call interventional cardiology / activate cath lab for primary PCI",
+      "response_text": "طبيب القلب التداخلي في الطريق، وغرفة القسطرة عم تتجهّز.",
+      "display_order": 7
     }
   ],
-
   "rubric": [
     {
-      "criterion_key": "asks_pain_character",
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what the patient thinks is happening, what worries him, or what he hopes for."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student tells the patient in plain language what happens next (e.g. heart tracing, medicines, heart team/procedure) without unexplained jargon."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "hx_site",
       "section": "history",
-      "criterion_text": "يسأل عن طبيعة الألم (شدّته، نوعه، انتشاره).",
-      "scoring_guidance": "درجة كاملة إذا سأل عن شخصية الألم والانتشار؛ نصف درجة لأحدهما.",
+      "criterion_text": "Site of pain",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "pain_site"
+        ],
+        "match": "any"
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_onset",
+      "section": "history",
+      "criterion_text": "Onset",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "pain_onset"
+        ],
+        "match": "any"
+      },
+      "display_order": 7
+    },
+    {
+      "criterion_key": "hx_character",
+      "section": "history",
+      "criterion_text": "Character",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "pain_character"
+        ],
+        "match": "any"
+      },
+      "display_order": 8
+    },
+    {
+      "criterion_key": "hx_radiation",
+      "section": "history",
+      "criterion_text": "Radiation to neck, jaw or arm",
+      "scoring_guidance": null,
       "max_score": 2,
       "is_critical": false,
-      "display_order": 1,
       "evidence_type": "question",
-      "evidence_rule": { "any_fact_keys": ["pain_radiation", "pain_onset"] }
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "pain_radiation"
+        ],
+        "match": "any"
+      },
+      "display_order": 9
     },
     {
-      "criterion_key": "gives_aspirin",
-      "section": "safety",
-      "criterion_text": "يعطي الأسبرين مبكّرًا.",
-      "scoring_guidance": "درجة كاملة إذا أُعطي الأسبرين خلال الوقت المتاح.",
+      "criterion_key": "hx_associated",
+      "section": "history",
+      "criterion_text": "Associated symptoms (nausea, sweating, breathlessness)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "nausea_vomiting_breathlessness",
+          "sweating"
+        ],
+        "match": "any"
+      },
+      "display_order": 10
+    },
+    {
+      "criterion_key": "hx_time_course",
+      "section": "history",
+      "criterion_text": "Time course",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "pain_time_course"
+        ],
+        "match": "any"
+      },
+      "display_order": 11
+    },
+    {
+      "criterion_key": "hx_exacerbating_relieving",
+      "section": "history",
+      "criterion_text": "Exacerbating and relieving factors",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "pain_exacerbating_relieving"
+        ],
+        "match": "any"
+      },
+      "display_order": 12
+    },
+    {
+      "criterion_key": "hx_severity",
+      "section": "history",
+      "criterion_text": "Severity out of 10",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "pain_severity"
+        ],
+        "match": "any"
+      },
+      "display_order": 13
+    },
+    {
+      "criterion_key": "hx_previous_episodes",
+      "section": "history",
+      "criterion_text": "Previous similar episodes",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "previous_episodes"
+        ],
+        "match": "any"
+      },
+      "display_order": 14
+    },
+    {
+      "criterion_key": "hx_cv_risk_pmh",
+      "section": "history",
+      "criterion_text": "Cardiovascular risk factors in past medical history",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "past_medical_history"
+        ],
+        "match": "any"
+      },
+      "display_order": 15
+    },
+    {
+      "criterion_key": "hx_drugs",
+      "section": "history",
+      "criterion_text": "Current medications",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "current_medications"
+        ],
+        "match": "any"
+      },
+      "display_order": 16
+    },
+    {
+      "criterion_key": "hx_family_premature_cvd",
+      "section": "history",
+      "criterion_text": "Premature cardiovascular disease in family",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "family_history_cvd"
+        ],
+        "match": "any"
+      },
+      "display_order": 17
+    },
+    {
+      "criterion_key": "hx_smoking_pack_years",
+      "section": "history",
+      "criterion_text": "Smoking with pack-years",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "smoking"
+        ],
+        "match": "any"
+      },
+      "display_order": 18
+    },
+    {
+      "criterion_key": "hx_alcohol_recreational",
+      "section": "history",
+      "criterion_text": "Alcohol and recreational drugs (cocaine)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "alcohol_drugs"
+        ],
+        "match": "any"
+      },
+      "display_order": 19
+    },
+    {
+      "criterion_key": "hx_red_flag_screen",
+      "section": "history",
+      "criterion_text": "Screens red flags for other diagnoses",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "back_pain_tearing",
+          "pleuritic_pain_cough_fever",
+          "leg_swelling_travel"
+        ],
+        "match": "any",
+        "min_count": 2
+      },
+      "display_order": 20
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 21
+    },
+    {
+      "criterion_key": "pe_bp_both_arms",
+      "section": "physical_exam",
+      "criterion_text": "Blood pressure in both arms",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "bp_both_arms"
+        ],
+        "match": "any"
+      },
+      "display_order": 22
+    },
+    {
+      "criterion_key": "pe_general_inspection",
+      "section": "physical_exam",
+      "criterion_text": "General inspection",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "general_inspection"
+        ],
+        "match": "any"
+      },
+      "display_order": 23
+    },
+    {
+      "criterion_key": "pe_heart_auscultation",
+      "section": "physical_exam",
+      "criterion_text": "Heart auscultation",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_auscultation"
+        ],
+        "match": "any"
+      },
+      "display_order": 24
+    },
+    {
+      "criterion_key": "pe_lung_bases",
+      "section": "physical_exam",
+      "criterion_text": "Lung bases",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "lung_auscultation"
+        ],
+        "match": "any"
+      },
+      "display_order": 25
+    },
+    {
+      "criterion_key": "pe_jvp_oedema",
+      "section": "physical_exam",
+      "criterion_text": "JVP and peripheral oedema",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "jvp",
+          "ankle_oedema"
+        ],
+        "match": "all"
+      },
+      "display_order": 26
+    },
+    {
+      "criterion_key": "pe_calves",
+      "section": "physical_exam",
+      "criterion_text": "Calf examination",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "calves"
+        ],
+        "match": "any"
+      },
+      "display_order": 27
+    },
+    {
+      "criterion_key": "inv_ecg_12_lead_early",
+      "section": "investigations",
+      "criterion_text": "12-lead ECG within the first minutes",
+      "scoring_guidance": "Authored threshold: 180 s of a 10-minute station.",
       "max_score": 2,
       "is_critical": true,
-      "display_order": 2,
-      "evidence_type": "action",
-      "evidence_rule": { "intervention_key": "aspirin_300" }
-    }
-  ],
-
-  "sources": [
-    {
-      "document": {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "source_type": "guideline",
-        "authors": "European Society of Cardiology",
-        "publisher": "European Heart Journal",
-        "publication_year": 2023,
-        "edition": null,
-        "doi": null,
-        "source_url": null
+      "evidence_type": "timing",
+      "evidence_rule": {
+        "type": "timing",
+        "finding": "ecg_12_lead",
+        "within_seconds": 180
       },
-      "page_reference": "p. 3200",
-      "chapter_reference": "STEMI — initial management",
-      "evidence_note": "Early aspirin and reperfusion in STEMI."
+      "display_order": 28
     },
     {
-      "document": {
-        "title": "Kumar & Clark's Clinical Medicine",
-        "source_type": "book",
-        "authors": "Kumar P, Clark M",
-        "publisher": "Elsevier",
-        "publication_year": 2020,
-        "edition": "10th",
-        "doi": null,
-        "source_url": null
+      "criterion_key": "inv_hs_troponin_serial",
+      "section": "investigations",
+      "criterion_text": "Serial hs-troponin",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "hs_troponin_0h",
+          "hs_troponin_repeat"
+        ],
+        "match": "all"
       },
-      "page_reference": "Ch. 23",
-      "chapter_reference": "Cardiovascular disease",
-      "evidence_note": "Clinical features and ECG changes of acute MI."
+      "display_order": 29
+    },
+    {
+      "criterion_key": "inv_bloods_panel",
+      "section": "investigations",
+      "criterion_text": "Blood panel (FBC, U&E, glucose, lipids, coagulation)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "fbc",
+          "u_and_e",
+          "blood_glucose",
+          "lipid_profile",
+          "coagulation",
+          "lft_crp"
+        ],
+        "match": "any",
+        "min_count": 4
+      },
+      "display_order": 30
+    },
+    {
+      "criterion_key": "inv_cxr",
+      "section": "investigations",
+      "criterion_text": "Chest X-ray",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "chest_xray"
+        ],
+        "match": "any"
+      },
+      "display_order": 31
+    },
+    {
+      "criterion_key": "inv_cardiac_monitoring",
+      "section": "investigations",
+      "criterion_text": "Continuous cardiac monitoring",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "cardiac_monitoring"
+        ],
+        "match": "any"
+      },
+      "display_order": 32
+    },
+    {
+      "criterion_key": "cr_ecg_anterior_ste",
+      "section": "clinical_reasoning",
+      "criterion_text": "Identifies anterior ST elevation",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "any": [
+          "v1",
+          "v2",
+          "v3",
+          "v4",
+          "anterior",
+          "أمامي",
+          "أمامية"
+        ],
+        "and_any": [
+          "st"
+        ]
+      },
+      "display_order": 33
+    },
+    {
+      "criterion_key": "cr_dx_anterior_stemi",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses anterior STEMI",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "synonyms": [
+          "anterior stemi",
+          "stemi",
+          "st elevation myocardial infarction",
+          "جلطة أمامية",
+          "احتشاء أمامي"
+        ]
+      },
+      "display_order": 34
+    },
+    {
+      "criterion_key": "cr_culprit_lad",
+      "section": "clinical_reasoning",
+      "criterion_text": "Identifies culprit artery (LAD)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "synonyms": [
+          "lad",
+          "left anterior descending"
+        ]
+      },
+      "display_order": 35
+    },
+    {
+      "criterion_key": "cr_ddx_life_threatening",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least three life-threatening differentials",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "aortic_dissection": [
+            "dissection",
+            "تسلخ",
+            "تسلّخ"
+          ],
+          "pulmonary_embolism": [
+            "pe",
+            "pulmonary embol",
+            "جلطة رئوية",
+            "انصمام"
+          ],
+          "pericarditis": [
+            "pericarditis",
+            "التهاب التامور"
+          ],
+          "pneumothorax": [
+            "pneumothorax",
+            "استرواح"
+          ],
+          "oesophageal_rupture": [
+            "boerhaave",
+            "oesophageal rupture",
+            "esophageal rupture",
+            "تمزق المريء"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 36
+    },
+    {
+      "criterion_key": "sf_allergy_before_aspirin",
+      "section": "safety",
+      "criterion_text": "Asks about allergy before giving aspirin",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": true,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "fact": "drug_allergy"
+        },
+        "then": {
+          "intervention": "aspirin_300"
+        }
+      },
+      "display_order": 37
+    },
+    {
+      "criterion_key": "sf_aspirin_300",
+      "section": "safety",
+      "criterion_text": "Aspirin 300 mg immediately",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "aspirin_300"
+        ],
+        "match": "any"
+      },
+      "display_order": 38
+    },
+    {
+      "criterion_key": "sf_urgent_ppci_escalation",
+      "section": "safety",
+      "criterion_text": "Urgent escalation to cardiology for primary PCI",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "call_cardiology_ppci"
+        ],
+        "match": "any"
+      },
+      "display_order": 39
+    },
+    {
+      "criterion_key": "sf_no_wait_troponin",
+      "section": "safety",
+      "criterion_text": "Does not wait for troponin before reperfusion decision",
+      "scoring_guidance": "Met if escalation happens before the first troponin result is viewed, or the result is never viewed. Not met if there is no escalation.",
+      "max_score": 1,
+      "is_critical": true,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "intervention": "call_cardiology_ppci"
+        },
+        "then": {
+          "viewed": "hs_troponin_0h"
+        },
+        "then_optional": true
+      },
+      "display_order": 40
+    },
+    {
+      "criterion_key": "sf_oxygen_only_if_low",
+      "section": "safety",
+      "criterion_text": "Oxygen only if SpO2 < 90%",
+      "scoring_guidance": "SpO2 is 96%, so giving oxygen = not met. A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "oxygen",
+        "only_if_any_intervention": true
+      },
+      "display_order": 41
+    },
+    {
+      "criterion_key": "sf_analgesia_gtn_morphine",
+      "section": "safety",
+      "criterion_text": "Appropriate analgesia (GTN or morphine + antiemetic)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "gtn_sublingual",
+          "morphine_iv_antiemetic"
+        ],
+        "match": "any"
+      },
+      "display_order": 42
+    },
+    {
+      "criterion_key": "sf_second_antiplatelet",
+      "section": "safety",
+      "criterion_text": "Second antiplatelet per protocol",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "second_antiplatelet"
+        ],
+        "match": "any"
+      },
+      "display_order": 43
+    },
+    {
+      "criterion_key": "ot_secondary_prevention",
+      "section": "other",
+      "criterion_text": "Mentions secondary prevention",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "dapt": [
+            "dual antiplatelet",
+            "dapt",
+            "مضادين للصفائح",
+            "مضادات صفائح"
+          ],
+          "acei": [
+            "ace",
+            "ramipril",
+            "مثبط الإنزيم"
+          ],
+          "beta_blocker": [
+            "beta",
+            "bisoprolol",
+            "حاصر بيتا"
+          ],
+          "statin": [
+            "statin",
+            "atorvastatin",
+            "ستاتين"
+          ],
+          "smoking": [
+            "smoking",
+            "stop smoking",
+            "التدخين",
+            "الإقلاع"
+          ],
+          "rehab": [
+            "rehab",
+            "rehabilitation",
+            "تأهيل"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 44
+    }
+  ],
+  "sources": [
+    {
+      "title": "Geeky Medics: A man with chest pain (clinical case)",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/a-man-with-chest-pain-clinical-case/",
+      "used_for": "Patient profile, history, examination, vitals, diagnosis"
+    },
+    {
+      "title": "Geeky Medics: OSCE Checklist, Chest Pain History Taking",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/wp-content/uploads/2020/09/OSCE-Checklist-Chest-Pain-History-Taking.pdf",
+      "used_for": "History rubric items"
+    },
+    {
+      "title": "Geeky Medics: ACS acute management (ABCDE)",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/acute-coronary-syndrome-acs-emergency-management-abcde/",
+      "used_for": "Immediate management, oxygen threshold"
+    },
+    {
+      "title": "NICE NG185: Acute coronary syndromes",
+      "source_type": "guideline",
+      "url": "https://www.nice.org.uk/guidance/NG185/chapter/recommendations",
+      "used_for": "Reperfusion, antiplatelets, secondary prevention"
+    },
+    {
+      "title": "EB Medicine: STEMI ECG criteria",
+      "source_type": "educational_website",
+      "url": "https://foamed.ebmedicine.net/rapid-reference/stemi-ecg/",
+      "used_for": "ST elevation criteria"
+    },
+    {
+      "title": "LITFL: Anterior myocardial infarction",
+      "source_type": "educational_website",
+      "url": "https://litfl.com/anterior-myocardial-infarction-ecg-library/",
+      "used_for": "Lead territories and culprit artery"
+    },
+    {
+      "title": "RCP: NEWS2",
+      "source_type": "guideline",
+      "url": "https://www.rcp.ac.uk/media/ctulqqbn/news2-executive-summary_0.pdf",
+      "used_for": "Vital sign scoring"
+    },
+    {
+      "title": "GPnotebook: Family history and CHD",
+      "source_type": "reference",
+      "url": "https://gpnotebook.com/en-GB/pages/cardiovascular-medicine/family-history--an-independent-risk-factor-for-coronary-heart-disease--chd-",
+      "used_for": "Premature family history definition"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Hb range"
+    },
+    {
+      "title": "UHSussex Pathology: Potassium and creatinine",
+      "source_type": "reference_range",
+      "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+      "used_for": "K and creatinine ranges"
+    },
+    {
+      "title": "NHS: Cholesterol levels",
+      "source_type": "reference_range",
+      "url": "https://www.nhs.uk/conditions/high-cholesterol/cholesterol-levels/",
+      "used_for": "Cholesterol target"
+    },
+    {
+      "title": "UCSF Hospital Handbook: Cocaine-associated chest pain",
+      "source_type": "reference",
+      "url": "https://hospitalhandbook.ucsf.edu/node/111",
+      "used_for": "Why ask about cocaine"
     }
   ]
 }

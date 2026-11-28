@@ -95,8 +95,10 @@ def test_seed_twice_no_duplicates():
     import json
     with open(SEED_FILE, encoding="utf-8") as f:
         data = json.load(f)
-    expected = {k: len(data.get(k, [])) for k in
-                ("facts", "findings", "interventions", "rubric", "sources")}
+    # الأعداد المتوقّعة لحالة أبو أحمد (STEMI) حسب المواصفة.
+    expected = {"facts": 23, "findings": 24, "interventions": 7,
+                "rubric": 44, "sources": 12}
+    json_lengths = {k: len(data.get(k, [])) for k in expected}
 
     with seeded_tx() as conn:
         cid1, vid1 = seed_mod.seed_case(SEED_FILE)
@@ -107,23 +109,32 @@ def test_seed_twice_no_duplicates():
         cases = conn.execute(
             "SELECT count(*) AS c FROM public.clinical_cases WHERE title=%s;",
             (data["case"]["title"],)).fetchone()["c"]
+        agg = conn.execute(
+            "SELECT COALESCE(SUM(max_score),0) AS s, "
+            "COUNT(*) FILTER (WHERE is_critical) AS crit "
+            "FROM public.rubric_items WHERE case_version_id=%s;",
+            (vid1,)).fetchone()
 
         check("same case/version ids on re-run",
               cid1 == cid2 and vid1 == vid2, (cid1, vid1, cid2, vid2))
         check("exactly one clinical_cases row after two runs", cases == 1, cases)
-        check("counts match JSON list lengths", counts1 == expected,
-              (counts1, expected))
+        check("JSON list lengths equal expected", json_lengths == expected,
+              (json_lengths, expected))
+        check("seeded counts equal expected (23/24/7/44/12)",
+              counts1 == expected, (counts1, expected))
+        check("rubric sum(max_score) = 55", int(agg["s"]) == 55, agg["s"])
+        check("rubric is_critical = 7", agg["crit"] == 7, agg["crit"])
         check("re-run does not duplicate any child rows", counts2 == counts1,
               (counts1, counts2))
 
 
 def test_new_columns_seeded():
-    """(2) الأعمدة الجديدة من migration 005 تُزرع بالقيم الصحيحة."""
+    """(2) الأعمدة الجديدة (005 + 006) تُزرع بالقيم الصحيحة."""
     with seeded_tx() as conn:
         _, vid = seed_mod.seed_case(SEED_FILE)
         r = conn.execute(
             "SELECT evidence_type, evidence_rule FROM public.rubric_items "
-            "WHERE case_version_id=%s AND criterion_key='gives_aspirin';",
+            "WHERE case_version_id=%s AND criterion_key='sf_aspirin_300';",
             (vid,)).fetchone()
         check("rubric_items.evidence_type seeded ('action')",
               r["evidence_type"] == "action", r["evidence_type"])
@@ -132,10 +143,23 @@ def test_new_columns_seeded():
 
         f = conn.execute(
             "SELECT result_delay_seconds FROM public.case_findings "
-            "WHERE case_version_id=%s AND finding_key='ecg_12lead';",
+            "WHERE case_version_id=%s AND finding_key='hs_troponin_0h';",
             (vid,)).fetchone()
-        check("case_findings.result_delay_seconds seeded (60)",
-              f["result_delay_seconds"] == 60, f["result_delay_seconds"])
+        check("case_findings.result_delay_seconds seeded (120)",
+              f["result_delay_seconds"] == 120, f["result_delay_seconds"])
+
+        # 006: pass_mark و scoring_guidance الاختيارية
+        v = conn.execute(
+            "SELECT pass_mark FROM public.case_versions WHERE id=%s;",
+            (vid,)).fetchone()
+        check("case_versions.pass_mark seeded (33)", v["pass_mark"] == 33,
+              v["pass_mark"])
+        n_null = conn.execute(
+            "SELECT COUNT(*) AS c FROM public.rubric_items "
+            "WHERE case_version_id=%s AND scoring_guidance IS NULL;",
+            (vid,)).fetchone()["c"]
+        check("rubric scoring_guidance NULL allowed (41 rows)", n_null == 41,
+              n_null)
 
 
 def test_evidence_type_nullable():
@@ -168,6 +192,38 @@ def test_evidence_type_nullable():
         check("invalid evidence_type still rejected", raised)
 
 
+def test_submission_fields_match_columns():
+    """(2c) كل حقل submission موجود كعمود في osce_sessions + توجيه كل معيار."""
+    with seeded_tx() as conn:
+        _, vid = seed_mod.seed_case(SEED_FILE)
+
+        cols = {r["column_name"] for r in conn.execute(
+            "SELECT column_name FROM information_schema.columns "
+            "WHERE table_schema='public' AND table_name='osce_sessions';"
+        ).fetchall()}
+
+        rows = conn.execute(
+            "SELECT criterion_key, evidence_rule FROM public.rubric_items "
+            "WHERE case_version_id=%s AND evidence_type='submission';",
+            (vid,)).fetchall()
+        fields = {r["criterion_key"]: r["evidence_rule"]["field"] for r in rows}
+
+        missing = {k: f for k, f in fields.items() if f not in cols}
+        check("every submission field is an osce_sessions column",
+              missing == {}, missing)
+
+        expected = {
+            "cr_dx_anterior_stemi": "proposed_diagnosis",
+            "cr_ecg_anterior_ste": "diagnostic_reasoning",
+            "cr_culprit_lad": "diagnostic_reasoning",
+            "cr_ddx_life_threatening": "differential_diagnosis",
+            "ot_secondary_prevention": "management_plan",
+        }
+        for key, col in expected.items():
+            check(f"submission '{key}' reads {col}", fields.get(key) == col,
+                  fields.get(key))
+
+
 def test_action_type_and_coupling():
     """(3) قيم action_type الجديدة وقيد الاقتران مع case_intervention_id."""
     with seeded_tx() as conn:
@@ -188,7 +244,8 @@ def test_action_type_and_coupling():
             "AND intervention_key='aspirin_300';", (vid,)).fetchone()["id"]
         esc_iv = conn.execute(
             "SELECT id FROM public.case_interventions WHERE case_version_id=%s "
-            "AND intervention_key='call_cardiology';", (vid,)).fetchone()["id"]
+            "AND intervention_key='call_cardiology_ppci';",
+            (vid,)).fetchone()["id"]
 
         # intervention_given مع تدخّل صحيح: مقبول
         conn.execute(
@@ -276,6 +333,7 @@ def run():
     test_seed_twice_no_duplicates()
     test_new_columns_seeded()
     test_evidence_type_nullable()
+    test_submission_fields_match_columns()
     test_action_type_and_coupling()
 
     passed = sum(1 for ok, _ in _results if ok)

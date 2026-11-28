@@ -14,6 +14,29 @@ class Settings(BaseSettings):
     db_user: str = Field(min_length=1)
     db_password: SecretStr
 
+    # مفتاح Groq لعقل المريض الافتراضي (OSCE). اختياري حتى لا يكسر بقية الخدمة؛
+    # نقاط OSCE التي تحتاجه تُرجع 503 إن كان غائبًا. يُقرأ من .env فقط (GROQ_API_KEY).
+    groq_api_key: SecretStr | None = None
+
+    # موديلات Groq (قابلة للضبط من .env). نفس الافتراضي للاثنين.
+    # GROQ_CLASSIFIER_MODEL = المصنّف (JSON mode)، GROQ_PATIENT_MODEL = صياغة ردّ المريض.
+    groq_classifier_model: str = "openai/gpt-oss-20b"
+    groq_patient_model: str = "openai/gpt-oss-20b"
+
+    # صوت المريض عبر Groq TTS (Orpheus عربي سعودي). يُقرأ من .env (GROQ_PATIENT_VOICE).
+    groq_patient_voice: str = "fahad"
+
+    # أصول CORS المسموح بها، مفصولة بفواصل، من .env (CORS_ORIGINS).
+    # الافتراضي يغطّي واجهة React (3000) وصفحة TalkingHead المحلّية (8001).
+    cors_origins: str = (
+        "http://localhost:3000,http://127.0.0.1:3000,"
+        "http://localhost:8001,http://127.0.0.1:8001"
+    )
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",

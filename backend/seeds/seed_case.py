@@ -28,6 +28,19 @@ from app.database import get_connection  # noqa: E402
 DEFAULT_SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                             "abu_ahmad_stemi.json")
 
+# source_documents.source_type مقيّد بـ CHECK (book/article/guideline/website/
+# other). نُطابِق قيم الملف غير المطابقة إلى القيم المسموحة بدل إسقاطها.
+SOURCE_TYPE_MAP = {
+    "book": "book",
+    "article": "article",
+    "guideline": "guideline",
+    "website": "website",
+    "other": "other",
+    "educational_website": "website",
+    "reference": "other",
+    "reference_range": "other",
+}
+
 
 def _load(path):
     with open(path, "r", encoding="utf-8") as f:
@@ -63,8 +76,8 @@ def _upsert_version(conn, case_id, v):
             (case_id, version_number, language, student_instructions,
              time_limit_minutes, patient_name, patient_age, patient_sex,
              chief_complaint, expected_diagnosis, avatar_model_path,
-             avatar_settings, status)
-        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+             avatar_settings, status, pass_mark)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
         ON CONFLICT (case_id, version_number) DO UPDATE SET
             language=EXCLUDED.language,
             student_instructions=EXCLUDED.student_instructions,
@@ -76,15 +89,16 @@ def _upsert_version(conn, case_id, v):
             expected_diagnosis=EXCLUDED.expected_diagnosis,
             avatar_model_path=EXCLUDED.avatar_model_path,
             avatar_settings=EXCLUDED.avatar_settings,
-            status=EXCLUDED.status
+            status=EXCLUDED.status,
+            pass_mark=EXCLUDED.pass_mark
         RETURNING id;
         """,
-        (case_id, v["version_number"], v.get("language", "ar"),
+        (case_id, v.get("version_number", 1), v.get("language", "ar"),
          v["student_instructions"], v.get("time_limit_minutes"),
          v["patient_name"], v["patient_age"], v["patient_sex"],
          v["chief_complaint"], v["expected_diagnosis"],
          v.get("avatar_model_path"), Json(v.get("avatar_settings", {})),
-         v.get("status", "draft")),
+         v.get("status", "draft"), v.get("pass_mark")),
     ).fetchone()["id"]
 
 
@@ -177,27 +191,42 @@ def _upsert_rubric(conn, vid, rubric):
         )
 
 
-def _find_or_create_document(conn, doc):
+def _map_source_type(raw):
+    """يطابق source_type من الملف إلى القيم المسموحة في القاعدة."""
+    mapped = SOURCE_TYPE_MAP.get(raw)
+    if mapped is None:
+        print(f"  warn: unknown source_type '{raw}' -> 'other'")
+        mapped = "other"
+    return mapped
+
+
+def _find_or_create_document(conn, title, source_type, source_url):
     row = conn.execute(
         "SELECT id FROM public.source_documents "
         "WHERE title=%s AND source_type=%s;",
-        (doc["title"], doc["source_type"]),
+        (title, source_type),
     ).fetchone()
     if row:
+        # حدّث الرابط إن تغيّر
+        conn.execute(
+            "UPDATE public.source_documents SET source_url=%s WHERE id=%s;",
+            (source_url, row["id"]),
+        )
         return row["id"]
     return conn.execute(
-        "INSERT INTO public.source_documents (title, source_type, authors, "
-        "publisher, publication_year, edition, doi, source_url) "
-        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id;",
-        (doc["title"], doc["source_type"], doc.get("authors"),
-         doc.get("publisher"), doc.get("publication_year"), doc.get("edition"),
-         doc.get("doi"), doc.get("source_url")),
+        "INSERT INTO public.source_documents (title, source_type, source_url) "
+        "VALUES (%s,%s,%s) RETURNING id;",
+        (title, source_type, source_url),
     ).fetchone()["id"]
 
 
 def _upsert_sources(conn, vid, sources):
+    # شكل الملف المسطّح: {title, source_type, url, used_for}.
+    #   url      -> source_documents.source_url
+    #   used_for -> case_sources.evidence_note (العمود NOT NULL)
     for s in sources:
-        doc_id = _find_or_create_document(conn, s["document"])
+        stype = _map_source_type(s.get("source_type"))
+        doc_id = _find_or_create_document(conn, s["title"], stype, s.get("url"))
         conn.execute(
             """
             INSERT INTO public.case_sources
@@ -210,7 +239,7 @@ def _upsert_sources(conn, vid, sources):
                 evidence_note=EXCLUDED.evidence_note;
             """,
             (vid, doc_id, s.get("page_reference"), s.get("chapter_reference"),
-             s["evidence_note"]),
+             s.get("used_for")),
         )
 
 
