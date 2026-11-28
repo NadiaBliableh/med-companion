@@ -1,0 +1,16 @@
+import 'package:flutter/widgets.dart';
+
+import '../l10n/app_language.dart';
+import '../profile/profile_theme.dart';
+
+/// بديل غير-ويب: المستكشف يعمل داخل iframe على الويب فقط حاليًا.
+Widget heartExplorerView({String? view}) => Container(
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(20),
+      child: Text(
+        tr('المستكشف ثلاثي الأبعاد متاح على نسخة الويب حاليًا.',
+            'The 3D explorer is available on the web build for now.'),
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: pMuted, fontSize: 15, height: 1.4),
+      ),
+    );
