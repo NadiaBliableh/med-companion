@@ -187,7 +187,13 @@ class _SubjectCard extends StatelessWidget {
               ),
             ),
             child: Center(
-              child: Icon(Icons.favorite, size: 64, color: pTeal.withValues(alpha: 0.85)),
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: tealGlow(opacity: 0.35, blur: 42, spread: -2),
+                ),
+                child: Icon(Icons.favorite, size: 64, color: pTeal.withValues(alpha: 0.85)),
+              ),
             ),
           ),
           Padding(
@@ -221,7 +227,11 @@ InfoChip(label: tr('الدروس: ${subject.lessonsCount}',
                   ],
                 ),
                 const SizedBox(height: 16),
-                SizedBox(
+                TealGlow(
+                  radius: 12,
+                  opacity: 0.30,
+                  blur: 22,
+                  child: SizedBox(
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton(
@@ -241,6 +251,7 @@ InfoChip(label: tr('الدروس: ${subject.lessonsCount}',
                       ],
                     ),
                   ),
+                ),
                 ),
               ],
             ),
