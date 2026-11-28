@@ -1,0 +1,142 @@
+{
+  "_comment": "Seed format for one OSCE case. REPLACE the clinical content below with the real Abu Ahmad / STEMI material. Two example rows are shown per list to demonstrate the shape; keys map 1:1 to DB columns. Natural keys used for idempotent upsert: case.title, version.version_number (per case), *_key per version, source document.title.",
+
+  "case": {
+    "title": "Abu Ahmad — Acute Chest Pain (STEMI)",
+    "specialty": "Emergency Medicine",
+    "difficulty": "hard",
+    "description": "A 58-year-old man presents to the emergency department with acute central chest pain. Station assesses focused history, ECG interpretation, and timely management of STEMI."
+  },
+
+  "version": {
+    "version_number": 1,
+    "language": "ar",
+    "student_instructions": "أنت طبيب الطوارئ المناوب. أمامك المريض أبو أحمد (58 سنة) يشكو من ألم في الصدر. خذ تاريخًا مركّزًا، اطلب الفحوصات المناسبة، وابدأ الإدارة المبكّرة خلال الوقت المتاح.",
+    "time_limit_minutes": 12,
+    "patient_name": "أبو أحمد",
+    "patient_age": 58,
+    "patient_sex": "male",
+    "chief_complaint": "ألم في منتصف الصدر منذ ساعة",
+    "expected_diagnosis": "ST-Elevation Myocardial Infarction (anterior STEMI)",
+    "avatar_model_path": "avatars/elderly-patient.glb",
+    "avatar_settings": {},
+    "status": "draft"
+  },
+
+  "facts": [
+    {
+      "category": "presenting_history",
+      "fact_key": "pain_onset",
+      "fact_value": "بدأ الألم قبل ساعة تقريبًا وهو جالس يشرب القهوة.",
+      "patient_answer": "صار لي حوالي ساعة، فجأة وأنا قاعد."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "pain_radiation",
+      "fact_value": "الألم ينتشر إلى الذراع الأيسر والفكّ.",
+      "patient_answer": "بوصل لإيدي الشمال وللفكّ."
+    }
+  ],
+
+  "findings": [
+    {
+      "finding_key": "ecg_12lead",
+      "finding_type": "imaging",
+      "finding_name": "ECG (12-lead)",
+      "result_text": "ST-elevation in leads V1-V4 consistent with anterior STEMI.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "display_order": 1,
+      "result_delay_seconds": 60
+    },
+    {
+      "finding_key": "vitals_bp",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "148/92",
+      "unit": "mmHg",
+      "reference_range": "90-140 / 60-90",
+      "resource_url": null,
+      "availability": "initial",
+      "display_order": 2,
+      "result_delay_seconds": 0
+    }
+  ],
+
+  "interventions": [
+    {
+      "intervention_key": "aspirin_300",
+      "category": "medication",
+      "label": "Aspirin 300 mg PO",
+      "response_text": "أُعطي المريض أسبرين 300 ملغ عن طريق الفم ومضغه.",
+      "display_order": 1
+    },
+    {
+      "intervention_key": "call_cardiology",
+      "category": "escalation",
+      "label": "Activate cath lab / call cardiology",
+      "response_text": "تمّ تفعيل مختبر القسطرة وإبلاغ طبيب القلب.",
+      "display_order": 2
+    }
+  ],
+
+  "rubric": [
+    {
+      "criterion_key": "asks_pain_character",
+      "section": "history",
+      "criterion_text": "يسأل عن طبيعة الألم (شدّته، نوعه، انتشاره).",
+      "scoring_guidance": "درجة كاملة إذا سأل عن شخصية الألم والانتشار؛ نصف درجة لأحدهما.",
+      "max_score": 2,
+      "is_critical": false,
+      "display_order": 1,
+      "evidence_type": "question",
+      "evidence_rule": { "any_fact_keys": ["pain_radiation", "pain_onset"] }
+    },
+    {
+      "criterion_key": "gives_aspirin",
+      "section": "safety",
+      "criterion_text": "يعطي الأسبرين مبكّرًا.",
+      "scoring_guidance": "درجة كاملة إذا أُعطي الأسبرين خلال الوقت المتاح.",
+      "max_score": 2,
+      "is_critical": true,
+      "display_order": 2,
+      "evidence_type": "action",
+      "evidence_rule": { "intervention_key": "aspirin_300" }
+    }
+  ],
+
+  "sources": [
+    {
+      "document": {
+        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
+        "source_type": "guideline",
+        "authors": "European Society of Cardiology",
+        "publisher": "European Heart Journal",
+        "publication_year": 2023,
+        "edition": null,
+        "doi": null,
+        "source_url": null
+      },
+      "page_reference": "p. 3200",
+      "chapter_reference": "STEMI — initial management",
+      "evidence_note": "Early aspirin and reperfusion in STEMI."
+    },
+    {
+      "document": {
+        "title": "Kumar & Clark's Clinical Medicine",
+        "source_type": "book",
+        "authors": "Kumar P, Clark M",
+        "publisher": "Elsevier",
+        "publication_year": 2020,
+        "edition": "10th",
+        "doi": null,
+        "source_url": null
+      },
+      "page_reference": "Ch. 23",
+      "chapter_reference": "Cardiovascular disease",
+      "evidence_note": "Clinical features and ECG changes of acute MI."
+    }
+  ]
+}
