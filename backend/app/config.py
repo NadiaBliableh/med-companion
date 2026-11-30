@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     # صوت المريض عبر Groq TTS (Orpheus عربي سعودي). يُقرأ من .env (GROQ_PATIENT_VOICE).
     groq_patient_voice: str = "fahad"
 
+    # تفريغ كلام الطالب عبر Groq Whisper. يُقرأ من .env (GROQ_STT_MODEL).
+    groq_stt_model: str = "whisper-large-v3"
+
     # أصول CORS المسموح بها، مفصولة بفواصل، من .env (CORS_ORIGINS).
     # الافتراضي يغطّي واجهة React (3000) وصفحة TalkingHead المحلّية (8001).
     cors_origins: str = (

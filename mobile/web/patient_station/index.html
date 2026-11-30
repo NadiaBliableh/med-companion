@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>المريض الافتراضي — محطة OSCE (أبو أحمد)</title>
+
+  <style>
+    :root { --bg:#1b1d22; --panel:#262a31; --surface:#1f232a; --rule:#3a3f49;
+            --accent:#0d8a80; --accent2:#4f86f7; --text:#eceff4; --muted:#9aa3b2;
+            --ready:#0d8a80; --pending:#8a6d3b; --given:#3f7d4f; --crit:#c2362f; }
+    * { box-sizing:border-box; }
+    body, html { margin:0; height:100%; background:var(--bg); color:var(--text);
+                 font-family:"Segoe UI", Tahoma, Arial, sans-serif; }
+    .wrap { display:flex; flex-direction:column; height:100%; max-width:1100px; margin:auto; }
+    .stage { flex:1 1 auto; display:flex; min-height:0; }
+    #avatar { flex:1 1 60%; min-width:0; min-height:260px; }
+    #panel { flex:0 0 auto; background:var(--panel); padding:12px 14px; display:flex;
+             flex-direction:column; gap:10px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input[type=text], input[type=email], input[type=password] {
+            flex:1 1 200px; padding:10px 12px; font-size:16px; border-radius:8px;
+            border:1px solid var(--rule); background:var(--surface); color:var(--text); }
+    button { padding:10px 16px; font-size:16px; border:0; border-radius:8px; cursor:pointer;
+             background:var(--accent); color:#fff; }
+    button.alt { background:#394150; }
+    button:disabled { opacity:.55; cursor:default; }
+    select { padding:8px 10px; font-size:14px; border-radius:8px;
+             border:1px solid var(--rule); background:var(--surface); color:var(--text); }
+    .lbl { font-size:14px; color:var(--muted); align-self:center; }
+    #status { font-size:14px; color:var(--muted); min-height:20px; }
+    #status.err { color:#ff8a80; }
+    #transcript { max-height:170px; overflow-y:auto; font-size:15px; line-height:1.7;
+                  background:var(--surface); border-radius:8px; padding:8px 12px; display:none;
+                  direction:rtl; text-align:right; }
+    #transcript .turn { margin-bottom:6px; }
+    #transcript .role { opacity:.65; font-size:12px; }
+    #transcript .u { color:#8fb6ff; } #transcript .p { color:var(--text); }
+    #transcript .note { color:var(--accent); font-size:13.5px; border-inline-start:3px solid var(--accent);
+                        padding-inline-start:8px; margin:6px 0; }
+    .hint { font-size:13px; color:var(--muted); line-height:1.6; }
+    .hint b { color:var(--text); }
+    [hidden] { display:none !important; }
+
+    /* ===== لوحة الفحوصات والإجراءات ===== */
+    #invPanel { flex:1 1 40%; max-width:400px; min-width:280px; background:var(--panel);
+                border-inline-start:1px solid var(--rule); overflow-y:auto;
+                padding:12px; display:flex; flex-direction:column; gap:12px; }
+    .panelTitle { font-size:14px; color:var(--muted); font-weight:600; }
+    .tabbar { display:flex; flex-wrap:wrap; gap:6px; }
+    .tab { padding:6px 10px; font-size:13px; border-radius:7px; background:var(--surface);
+           color:var(--text); border:1px solid var(--rule); cursor:pointer; direction:ltr; }
+    .tab.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .items { display:flex; flex-direction:column; gap:7px; }
+    .item { display:flex; justify-content:space-between; align-items:center; gap:8px;
+            padding:9px 11px; border-radius:8px; background:var(--surface);
+            border:1px solid var(--rule); font-size:14px; direction:ltr; text-align:left; }
+    .item .nm { flex:1 1 auto; }
+    .item .act { flex:0 0 auto; font-size:12.5px; padding:5px 9px; border-radius:6px;
+                 border:1px solid var(--rule); background:#2b313a; color:var(--text); cursor:pointer; }
+    .item.st-normal .act { background:var(--accent2); border-color:var(--accent2); color:#fff; }
+    .item.st-pending { opacity:.9; }
+    .item.st-pending .act { background:transparent; color:var(--pending); border-color:var(--pending);
+                            cursor:default; font-variant-numeric:tabular-nums; }
+    .item.st-ready { border-color:var(--ready); }
+    .item.st-ready .act { background:var(--ready); border-color:var(--ready); color:#fff; }
+    .item.st-given { opacity:.7; }
+    .item.st-given .act { background:transparent; color:var(--given); border-color:var(--given);
+                          cursor:default; }
+    .results { border-top:1px solid var(--rule); padding-top:10px; display:flex;
+               flex-direction:column; gap:8px; }
+    .result { background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:9px 11px; }
+    .result .rtitle { font-size:13.5px; color:var(--accent2); direction:ltr; }
+    .result .rval { font-size:14px; margin-top:3px; }
+    .result .rmeta { font-size:12px; color:var(--muted); margin-top:3px; direction:ltr; }
+    .result a { color:var(--accent); }
+    .empty { font-size:13px; color:var(--muted); }
+
+    /* ===== إنهاء المحطة: نموذج + تقرير نهائي ===== */
+    #endOverlay { position:fixed; inset:0; background:rgba(0,0,0,.62); z-index:50;
+                  display:flex; align-items:center; justify-content:center;
+                  padding:16px; overflow:auto; }
+    .modal { background:var(--panel); border:1px solid var(--rule); border-radius:12px;
+             max-width:580px; width:100%; max-height:92vh; overflow:auto; padding:18px;
+             display:flex; flex-direction:column; gap:10px; direction:rtl; }
+    .modal h2 { font-size:1.2rem; margin:0; }
+    .modal label { font-size:13px; color:var(--muted); display:block; margin-bottom:4px; }
+    .modal textarea { width:100%; min-height:58px; padding:8px 10px; border-radius:8px;
+                      border:1px solid var(--rule); background:var(--surface); color:var(--text);
+                      font-family:inherit; font-size:14px; resize:vertical; }
+    .modal .fld { margin-bottom:8px; }
+    .modalBtns { display:flex; gap:8px; margin-top:6px; }
+    .banner { padding:10px 14px; border-radius:8px; font-weight:600; font-size:14px; }
+    .banner.pass { background:rgba(63,125,79,.2);  color:#9fe0b0; border:1px solid var(--given); }
+    .banner.fail { background:rgba(194,54,47,.18);  color:#ff8a80; border:1px solid var(--crit); }
+    .banner.crit { background:rgba(194,54,47,.28);  color:#ff8a80; border:1px solid var(--crit); }
+    .scoreBig { font-size:1.7rem; font-family:var(--f-mono, monospace); font-weight:700; }
+    .repSection h3 { font-size:.85rem; color:var(--accent); margin:8px 0 2px; }
+    .repItem { display:flex; justify-content:space-between; gap:8px; font-size:12.5px;
+               padding:4px 0; border-bottom:1px solid var(--rule); direction:ltr; }
+    .repItem .st { font-weight:600; white-space:nowrap; }
+    .st-earned { color:#6fcf8a; } .st-lost { color:#ff8a80; }
+    .st-pending { color:var(--muted); } .st-deferred { color:#c9b06a; }
+  </style>
+
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+  } }
+  </script>
+
+  <script type="module">
+    import { TalkingHead } from "./lib/talkinghead.mjs";
+    import { LipsyncAr } from "./lib/lipsync-ar.mjs";
+
+    // ========================= الإعدادات (عدّلي هنا فقط) =========================
+    // العنوان الافتراضي عند فتح الصفحة لوحدها؛ داخل التطبيق يُمرَّر ?api=... و?token=...
+    const _params = new URLSearchParams(location.search);
+    let API_BASE = _params.get('api') || "http://127.0.0.1:8000";  // باك-إند OSCE
+    const CASE_TITLE = "Chest pain – Anterior STEMI";     // حالة أبو أحمد
+    const SVC_DOWN   = "المريض مش قادر يرد هلأ، جرّبي كمان مرة.";
+    // خيار اختياري مطفأ افتراضيًا: جلب أزمنة الكلمات الحقيقية من Whisper
+    // (verbose_json) لمزامنة أدقّ. يضيف زمن انتظار إضافي (يُطبع بالميلي ثانية).
+    const USE_WHISPER_TIMINGS = false;
+    // لا يوجد أي مفتاح API في هذه الصفحة — المفاتيح تبقى في الخادم (.env).
+    // ============================================================================
+
+    let head, authToken = null, sessionId = null;
+    let lipMode = 'arabic';                 // 'arabic' (مزامنة عربية) | 'loudness' (حسب الصوت)
+    const lipAr = new LipsyncAr();          // محرّك المزامنة العربية (grapheme-to-viseme)
+
+    const statusEl = () => document.getElementById('status');
+    function setStatus(t, isErr=false) {
+      const el = statusEl(); el.textContent = t;
+      el.classList.toggle('err', !!isErr);
+    }
+    const authHeader = () => ({ "Authorization": "Bearer " + authToken });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      head = new TalkingHead(document.getElementById('avatar'), {
+        ttsEndpoint: "https://example.invalid/",
+        lipsyncModules: [],
+        cameraView: "upper"
+      });
+      await loadAvatar('avatars/elderly-patient.glb', 'M');
+      wireUi();
+      // داخل التطبيق: يصل التوكن عبر ?token=... فنتخطّى نموذج الدخول ونبدأ الجلسة.
+      const urlToken = _params.get('token');
+      if (urlToken) {
+        authToken = urlToken;
+        document.getElementById('loginArea').hidden = true;
+        await startSession();
+      }
+    });
+
+    // ----------------------------- الأفاتار -----------------------------
+    async function loadAvatar(url, body = 'M') {
+      try {
+        setStatus("جارٍ تحميل الأفاتار... (قد يأخذ لحظات لأول مرة)");
+        await head.showAvatar({ url, body, avatarMood: 'neutral', lipsyncLang: 'en' },
+          (ev) => { if (ev.lengthComputable)
+            setStatus("جارٍ تحميل الأفاتار... " + Math.round(ev.loaded/ev.total*100) + "%"); },
+          (gltf) => validateGltf(gltf));
+        setStatus("جاهز. سجّلي الدخول للبدء.");
+      } catch (err) {
+        console.error(err);
+        setStatus("تعذّر تحميل الأفاتار: " + err.toString(), true);
+      }
+    }
+    function validateGltf(gltf) {
+      const bones = new Set(), morphs = new Set();
+      gltf.scene.traverse((o) => {
+        if (o.isBone) bones.add(o.name.replace(/^mixamorig:?/i, ''));
+        if (o.morphTargetDictionary) Object.keys(o.morphTargetDictionary).forEach(k => morphs.add(k));
+      });
+      const need = ['Hips','Head','Neck','LeftEye','RightEye','LeftArm','RightArm'];
+      const missing = need.filter(b => !bones.has(b));
+      if (missing.length) throw new Error("الأفاتار غير متوافق (ينقصه: " + missing.join(', ') + ").");
+    }
+
+    // ============ محرّك الصوت + حركة الفم (AnalyserNode) — كما في الخطوة 3 ============
+    let audioCtx=null, analyser=null, player=null, ampBuf=null, rafId=null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        player = new Audio();
+        player.crossOrigin = "anonymous";
+        const srcNode = audioCtx.createMediaElementSource(player);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        srcNode.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        ampBuf = new Uint8Array(analyser.fftSize);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    document.addEventListener('click', () => { try { ensureAudio(); } catch (e) {} });
+
+    function setMT(name, v) {
+      try { const o = head.mtAvatar && head.mtAvatar[name];
+        if (o) { o.realtime = v; o.needsUpdate = true; } } catch (e) {}
+    }
+    function setMouth(v) { setMT('jawOpen', v); setMT('viseme_aa', Math.min(1, v * 1.1)); }
+    function releaseMouth() { setMT('jawOpen', null); setMT('viseme_aa', null); }
+    function startLipLoop() {
+      cancelLipLoop();
+      const loop = () => {
+        analyser.getByteTimeDomainData(ampBuf);
+        let sum = 0;
+        for (let i = 0; i < ampBuf.length; i++) { const x = (ampBuf[i]-128)/128; sum += x*x; }
+        setMouth(Math.min(0.9, Math.sqrt(sum / ampBuf.length) * 5.5));
+        rafId = requestAnimationFrame(loop);
+      };
+      rafId = requestAnimationFrame(loop);
+    }
+    function cancelLipLoop() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      releaseMouth();
+    }
+
+    // =====================================================================
+    // مزامنة الشفاه العربية: يقود الـ15 viseme من جدول حرف→شكل فموي + بوّابة صمت
+    // =====================================================================
+    const AR_VISEMES = ['aa','E','I','O','U','PP','FF','TH','DD','SS','CH','kk','nn','RR','sil'];
+    // فتحة فك تقريبية لكل viseme (الحركات تفتح أكثر من الصوامت)
+    const JAW_OPEN = { aa:0.5, O:0.45, E:0.32, U:0.2, I:0.15, CH:0.2, DD:0.12,
+                       SS:0.1, PP:0.02, FF:0.05, TH:0.12, kk:0.18, nn:0.12, RR:0.15, sil:0 };
+    let arRaf = null;
+
+    // يبني خطّ الأزمنة: visemes موزّعة على مدّة الصوت (حركات أطول، وقفات عند الترقيم).
+    // windows (اختياري) = أزمنة كلمات حقيقية من Whisper؛ وإلا تقدير بوزن عدد الحروف.
+    function computeTimeline(text, durMs, windows) {
+      const words = (text || '').trim().split(/\s+/).filter(Boolean);
+      const segs = [];
+      const letterCount = (w) => Math.max(1, [...w].filter(c => lipAr.g2v[c] !== undefined).length);
+      const punctPause = (w) => [...w].reduce((a, c) => a + (lipAr.specialDurations[c] || 0), 0);
+
+      let starts = [], durs = [];
+      if (windows && windows.length === words.length) {           // أزمنة Whisper الحقيقية
+        starts = windows.map(x => x.startMs);
+        durs = windows.map(x => Math.max(60, x.endMs - x.startMs));
+      } else {                                                    // تقدير بوزن الحروف + وقفات
+        const weights = words.map(w => letterCount(w) + punctPause(w));
+        const total = weights.reduce((a, b) => a + b, 0) || 1;
+        let cursor = 0;
+        for (let i = 0; i < words.length; i++) {
+          const wd = (weights[i] / total) * durMs;
+          starts.push(cursor); durs.push(wd); cursor += wd;
+        }
+      }
+      for (let i = 0; i < words.length; i++) {
+        const val = lipAr.wordsToVisemes(lipAr.preProcessText(words[i]));
+        const n = val.visemes.length;
+        if (!n) continue;
+        const dTotal = val.times[n - 1] + val.durations[n - 1] || 1;
+        for (let j = 0; j < n; j++) {
+          segs.push({
+            t: starts[i] + (val.times[j] / dTotal) * durs[i],
+            d: Math.max(40, (val.durations[j] / dTotal) * durs[i]),
+            v: val.visemes[j],
+          });
+        }
+      }
+      return segs;
+    }
+
+    async function alignViaWhisper(blob) {
+      try {
+        const fd = new FormData();
+        fd.append('file', blob, 'patient.wav');
+        const r = await fetch(API_BASE + `/osce/sessions/${sessionId}/align`,
+          { method: 'POST', headers: authHeader(), body: fd });
+        if (!r.ok) return null;
+        const d = await r.json();
+        return (d.words || []).map(w => ({ word: w.word, startMs: w.start * 1000, endMs: w.end * 1000 }));
+      } catch (e) { console.warn('align failed', e); return null; }
+    }
+
+    async function buildArTimeline(text, durMs, blob) {
+      let windows = null;
+      if (USE_WHISPER_TIMINGS && blob) {
+        const t0 = performance.now();
+        windows = await alignViaWhisper(blob);
+        const dt = Math.round(performance.now() - t0);
+        console.info('[lipsync-ar] Whisper word-timing extra latency:', dt, 'ms');
+        setStatus('مزامنة عربية (أزمنة Whisper): +' + dt + ' ms');
+      }
+      return computeTimeline(text, durMs, windows);
+    }
+
+    function startArLipLoop(timeline) {
+      cancelArLipLoop(); cancelLipLoop();
+      const SILENCE = 0.015;
+      const loop = () => {
+        analyser.getByteTimeDomainData(ampBuf);
+        let sum = 0;
+        for (let i = 0; i < ampBuf.length; i++) { const x = (ampBuf[i] - 128) / 128; sum += x * x; }
+        const rms = Math.sqrt(sum / ampBuf.length);
+        const nowMs = player.currentTime * 1000;
+        let active = null;
+        for (let i = 0; i < timeline.length; i++) {
+          const s = timeline[i];
+          if (nowMs >= s.t && nowMs < s.t + s.d) { active = s; break; }
+        }
+        AR_VISEMES.forEach(v => setMT('viseme_' + v, 0));
+        if (rms < SILENCE || !active) {                 // بوّابة الصمت: الفم إلى viseme_sil
+          setMT('viseme_sil', 0.25); setMT('jawOpen', 0);
+        } else {
+          const lvl = (active.v === 'PP' || active.v === 'FF') ? 0.9 : 0.62;
+          setMT('viseme_' + active.v, lvl);
+          setMT('jawOpen', JAW_OPEN[active.v] ?? 0.12);
+        }
+        arRaf = requestAnimationFrame(loop);
+      };
+      arRaf = requestAnimationFrame(loop);
+    }
+    function cancelArLipLoop() {
+      if (arRaf) { cancelAnimationFrame(arRaf); arRaf = null; }
+      AR_VISEMES.forEach(v => setMT('viseme_' + v, null));
+      setMT('jawOpen', null);
+    }
+
+    // =====================================================================
+    // العلامات السريرية على الأفاتار (مدفوعة ببيانات الحالة: presentation)
+    // =====================================================================
+    let presentation = {}, isSpeaking = false;
+    let presoRaf = null, breathTimer = null, origMats = null;
+
+    function startClinicalSigns() {
+      applyPresentation();
+      if (!presoRaf) {
+        const loop = (t) => { applyExpression(t); presoRaf = requestAnimationFrame(loop); };
+        presoRaf = requestAnimationFrame(loop);
+      }
+    }
+
+    // يُعاد استدعاؤه عند تغيّر العرض (مثلاً بعد علاج يخفّف الألم)
+    function applyPresentation() {
+      applyMaterialSigns();   // شحوب + تعرّق (مواد)
+      startBreathing();       // تنفّس بمعدّل respiratory_rate
+      // hand_on_chest: مكتبة TalkingHead لا توفّر وضعية "يد على الصدر"
+      // (إيماءاتها: handup/index/ok/thumbup/thumbdown/side/shrug/namaste،
+      //  ووضعياتها وقفات جسم فقط) — لذلك لا نطبّقها (موثّق في التقرير).
+    }
+
+    // تعبير الألم + القلق — كل إطار، عبر قناة realtime (تتجاوز تنعيم المكتبة)
+    function applyExpression(t) {
+      const pl = Math.max(0, Math.min(10, Number(presentation.pain_level) || 0));
+      const pain = Math.min(1, pl / 8);                 // الألم 8 => كامل
+      const wave = pain > 0                             // موجات تكشيرة قصيرة
+        ? Math.pow(Math.max(0, Math.sin(t / 4000 * Math.PI * 2)), 6) * 0.35 : 0;
+      const mouthK = isSpeaking ? 0.25 : 1;             // قلّل مورفات الفم أثناء الكلام
+      setMT('browDownLeft',  pain * 0.55 + wave);
+      setMT('browDownRight', pain * 0.55 + wave);
+      setMT('browInnerUp',   pain * 0.65 + wave);
+      setMT('eyeSquintLeft',  pain * 0.70 + wave);
+      setMT('eyeSquintRight', pain * 0.70 + wave);
+      setMT('mouthFrownLeft',  (pain * 0.50 + wave) * mouthK);
+      setMT('mouthFrownRight', (pain * 0.50 + wave) * mouthK);
+      setMT('mouthPressLeft',  (pain * 0.40 + wave * 0.6) * mouthK);
+      setMT('mouthPressRight', (pain * 0.40 + wave * 0.6) * mouthK);
+      if (presentation.anxiety) {                       // قلق: حركات عين صغيرة متوتّرة
+        const h = Math.max(-1, Math.min(1,
+          Math.sin(t / 230) * 0.6 + Math.sin(t / 83) * 0.5)) * 0.12;
+        setMT('eyeLookOutLeft',  Math.max(0,  h));
+        setMT('eyeLookInLeft',   Math.max(0, -h));
+        setMT('eyeLookOutRight', Math.max(0, -h));
+        setMT('eyeLookInRight',  Math.max(0,  h));
+      }
+    }
+
+    // تنفّس: ارتفاع الصدر بمعدّل respiratory_rate عبر chestInhale (تدعمه المكتبة)
+    function startBreathing() {
+      stopBreathing();
+      const rr = Math.max(6, Math.min(40, Number(presentation.respiratory_rate) || 16));
+      const half = Math.max(350, (60 / rr) / 2 * 1000);
+      let up = true;
+      const step = () => {
+        try { head.setValue('chestInhale', up ? 0.9 : 0.1, half); } catch (e) {}
+        up = !up;
+      };
+      step();
+      breathTimer = setInterval(step, half);
+    }
+    function stopBreathing() { if (breathTimer) { clearInterval(breathTimer); breathTimer = null; } }
+
+    // شحوب (إزالة تشبّع لون البشرة) + تعرّق (لمعان: خشونة أقل)
+    function applyMaterialSigns() {
+      const root = head.armature || head.scene;
+      if (!root) return;
+      if (!origMats) {
+        origMats = [];
+        root.traverse(o => {
+          if (o.isMesh && o.material) {
+            const mats = Array.isArray(o.material) ? o.material : [o.material];
+            mats.forEach(m => { if (m && m.color) origMats.push({
+              m, name: (m.name || '').toLowerCase(),
+              color: m.color.clone(),
+              rough: (typeof m.roughness === 'number' ? m.roughness : null) }); });
+          }
+        });
+      }
+      const skinRe = /skin|body|head|face|wolf3d_(body|head)|avaturn/i;
+      let targets = origMats.filter(e => skinRe.test(e.name));
+      if (!targets.length) targets = origMats;          // احتياطي: كل المواد
+      const pallor = !!presentation.pallor, sweating = !!presentation.sweating;
+      targets.forEach(({ m, color, rough }) => {
+        m.color.copy(color);                            // ابدأ من الأصل دائمًا
+        if (pallor) {
+          const l = 0.3 * color.r + 0.59 * color.g + 0.11 * color.b;
+          m.color.setRGB(color.r + (l - color.r) * 0.45,
+                         color.g + (l - color.g) * 0.45,
+                         color.b + (l - color.b) * 0.45);
+        }
+        if (rough !== null) m.roughness = sweating ? Math.max(0.05, rough * 0.45) : rough;
+        m.needsUpdate = true;
+      });
+    }
+
+    // مساعد لقطات/عرض فقط (لا يمسّ الخادم): window.__demoSetPain(2)
+    window.__demoSetPain = (n) => { presentation = { ...presentation, pain_level: Number(n) }; };
+
+    // =====================================================================
+    // إنهاء المحطة: نموذج التسليم (4 حقول) -> تأكيد -> التقرير النهائي
+    // =====================================================================
+    function el(tag, cls, txt) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (txt != null) e.textContent = txt;
+      return e;
+    }
+    const overlay = () => document.getElementById('endOverlay');
+    const modal = () => document.getElementById('endModal');
+
+    function openEndForm() {
+      if (!sessionId) { setStatus("لا توجد جلسة فعّالة.", true); return; }
+      const m = modal(); m.innerHTML = '';
+      m.appendChild(el('h2', '', 'إنهاء المحطة — سلّمي إجابتك'));
+      const fields = [
+        ['proposed_diagnosis',     'التشخيص المقترح (Proposed diagnosis)'],
+        ['differential_diagnosis', 'التشخيص التفريقي (Differential diagnosis)'],
+        ['diagnostic_reasoning',   'التحليل والاستدلال (Diagnostic reasoning)'],
+        ['management_plan',        'خطة العلاج (Management plan)'],
+      ];
+      fields.forEach(([k, lab]) => {
+        const fld = el('div', 'fld');
+        const l = el('label', '', lab); l.setAttribute('for', 'f_' + k);
+        const t = el('textarea'); t.id = 'f_' + k;
+        fld.appendChild(l); fld.appendChild(t); m.appendChild(fld);
+      });
+      const btns = el('div', 'modalBtns');
+      const ok = el('button', '', 'تسليم وإنهاء'); ok.addEventListener('click', submitStation);
+      const no = el('button', 'alt', 'رجوع'); no.addEventListener('click', () => overlay().hidden = true);
+      btns.appendChild(ok); btns.appendChild(no); m.appendChild(btns);
+      overlay().hidden = false;
+    }
+
+    function fval(id) { const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+
+    async function submitStation() {
+      if (!confirm('متأكّدة إنك بدّك تسلّمي وتنهي المحطة؟ ما بتقدري ترجعي بعدها.')) return;
+      const body = {
+        proposed_diagnosis:     fval('f_proposed_diagnosis'),
+        differential_diagnosis: fval('f_differential_diagnosis'),
+        diagnostic_reasoning:   fval('f_diagnostic_reasoning'),
+        management_plan:        fval('f_management_plan'),
+      };
+      setStatus("يجري التقييم...");
+      try {
+        const r = await fetch(API_BASE + `/osce/sessions/${sessionId}/submit`, {
+          method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+          body: JSON.stringify(body) });
+        if (r.status === 409) { setStatus("الجلسة انتهت أصلاً.", true); overlay().hidden = true; return; }
+        if (!r.ok) { setStatus("تعذّر التسليم (" + r.status + ").", true); return; }
+        showReport(await r.json());
+        sessionId = null;                               // انتهت الجلسة
+      } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
+    }
+
+    const STATUS_AR = { earned: 'مكتسب', lost: 'مفقود',
+                        pending: 'قيد الانتظار', deferred: 'بتتقيّم بالنهاية' };
+
+    function showReport(rep) {
+      const m = modal(); m.innerHTML = '';
+      m.appendChild(el('h2', '', 'التقرير النهائي'));
+      m.appendChild(el('div', 'scoreBig', `${rep.current_score} / ${rep.total}`));
+      const pm = el('div', 'banner ' + (rep.passed ? 'pass' : 'fail'),
+        (rep.passed ? 'ناجحة' : 'راسبة')
+        + (rep.pass_mark != null ? ` — حدّ النجاح ${rep.pass_mark}` : ''));
+      m.appendChild(pm);
+      if (rep.critical_failed && rep.critical_failed.length) {
+        m.appendChild(el('div', 'banner crit',
+          'بنود حرجة مفقودة: ' + rep.critical_failed.join('، ')));
+      }
+      rep.sections.forEach(sec => {
+        const sc = el('div', 'repSection');
+        sc.appendChild(el('h3', '', sec.section));
+        sec.items.forEach(it => {
+          const row = el('div', 'repItem');
+          row.appendChild(el('span', '', it.key + (it.is_critical ? ' *' : '')
+            + '  (' + it.points + '/' + it.max_score + ')'));
+          const ev = [];
+          if (it.evidence_message_id) ev.push('msg#' + it.evidence_message_id);
+          if (it.evidence_action_id) ev.push('act#' + it.evidence_action_id);
+          row.appendChild(el('span', 'st st-' + it.status,
+            STATUS_AR[it.status] + (ev.length ? ' · ' + ev.join(',') : '')));
+          sc.appendChild(row);
+        });
+        m.appendChild(sc);
+      });
+      const btns = el('div', 'modalBtns');
+      const close = el('button', '', 'إغلاق');
+      close.addEventListener('click', () => overlay().hidden = true);
+      btns.appendChild(close); m.appendChild(btns);
+      overlay().hidden = false;
+      setStatus('انتهت المحطة: ' + (rep.passed ? 'ناجحة' : 'راسبة')
+        + ' — ' + rep.current_score + '/' + rep.total);
+    }
+
+    // ----------------------------- عناصر المحادثة -----------------------------
+    const transcriptEl = () => document.getElementById('transcript');
+    function addLine(role, text) {
+      const t = transcriptEl(); t.style.display = 'block';
+      const div = document.createElement('div');
+      div.className = 'turn';
+      const label = document.createElement('span');
+      label.className = 'role'; label.textContent = (role === 'user' ? 'أنت: ' : 'المريض: ');
+      const span = document.createElement('span');
+      span.className = (role === 'user' ? 'u' : 'p'); span.textContent = text;
+      div.appendChild(label); div.appendChild(span);
+      t.appendChild(div); t.scrollTop = t.scrollHeight;
+    }
+    // ملاحظة إجراء (علاج/تصعيد) تظهر في منطقة المحادثة
+    function addNote(text) {
+      const t = transcriptEl(); t.style.display = 'block';
+      const div = document.createElement('div');
+      div.className = 'note'; div.textContent = text;
+      t.appendChild(div); t.scrollTop = t.scrollHeight;
+    }
+
+    function wireUi() {
+      document.getElementById('loginBtn').addEventListener('click', login);
+      document.getElementById('password').addEventListener('keydown', e => { if (e.key==='Enter') login(); });
+      document.getElementById('chatSend').addEventListener('click', askPatient);
+      document.getElementById('chatInput').addEventListener('keydown', e => { if (e.key==='Enter') askPatient(); });
+      document.getElementById('endBtn').addEventListener('click', openEndForm);
+      document.getElementById('lipMode').addEventListener('change',
+        e => { lipMode = e.target.value; });
+      document.addEventListener("visibilitychange", () =>
+        document.visibilityState === "visible" ? head.start() : head.stop());
+    }
+
+    // --------------------------- تسجيل الدخول (نقطة auth الموجودة) ---------------------------
+    async function login() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if (!email || !password) { setStatus("أدخلي الإيميل وكلمة السر.", true); return; }
+      setStatus("جارٍ تسجيل الدخول...");
+      try {
+        const r = await fetch(API_BASE + '/auth/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        if (!r.ok) { setStatus("فشل الدخول: تأكّدي من الإيميل وكلمة السر.", true); return; }
+        const d = await r.json();
+        authToken = d.access_token;                 // التوكن في الذاكرة فقط
+        document.getElementById('loginArea').hidden = true;
+        await startSession();
+      } catch (e) {
+        console.error(e); setStatus("تعذّر الاتصال بالخادم. تأكّدي أنّ باك-إند OSCE شغّال.", true);
+      }
+    }
+
+    // --------------------------- بدء جلسة حالة أبو أحمد ---------------------------
+    async function startSession() {
+      setStatus("جارٍ تجهيز الحالة...");
+      try {
+        const cr = await fetch(API_BASE + '/osce/cases', { headers: authHeader() });
+        if (!cr.ok) { setStatus("تعذّر جلب الحالات (" + cr.status + ").", true); return; }
+        const cases = (await cr.json()).cases || [];
+        const theCase = cases.find(c => c.title === CASE_TITLE) || cases[0];
+        if (!theCase) { setStatus("ما في حالات متاحة على الخادم.", true); return; }
+
+        const sr = await fetch(API_BASE + '/osce/sessions', {
+          method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ case_id: theCase.id })
+        });
+        if (!sr.ok) { setStatus("تعذّر بدء الجلسة (" + sr.status + ").", true); return; }
+        const sd = await sr.json();
+        sessionId = sd.session_id;
+
+        document.getElementById('chatArea').hidden = false;
+        document.getElementById('invPanel').hidden = false;
+        addLine('patient', sd.opening_line);
+        setStatus("ابدئي السؤال، أو اطلبي فحصاً من اللوحة. (المريض: " +
+                  sd.patient_name + "، " + sd.patient_age + " سنة)");
+        document.getElementById('chatInput').focus();
+        await loadPanel();
+        presentation = sd.presentation || {};   // علامات المريض السريرية من بيانات الحالة
+        startClinicalSigns();
+      } catch (e) {
+        console.error(e); setStatus("تعذّر الاتصال بالخادم.", true);
+      }
+    }
+
+    // --------------------------- المحادثة + الصوت (بلا تغيير عن الخطوة 3) ---------------------------
+    async function askPatient() {
+      const input = document.getElementById('chatInput');
+      const q = input.value.trim();
+      if (!q || !sessionId) return;
+      input.value = '';
+      addLine('user', q);
+      setStatus("المريض يفكّر...");
+      let data;
+      try {
+        const r = await fetch(API_BASE + `/osce/sessions/${sessionId}/messages`, {
+          method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: q })
+        });
+        if (r.status === 503) { setStatus(SVC_DOWN, true); return; }
+        if (!r.ok) { setStatus("خطأ من الخادم (" + r.status + ").", true); return; }
+        data = await r.json();
+      } catch (e) {
+        console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); return;
+      }
+      addLine('patient', data.reply);
+      playPatientAudio(data.patient_message_id, data.reply);
+    }
+
+    async function playPatientAudio(messageId, replyText) {
+      if (!messageId) { setStatus("جاهز."); return; }
+      try {
+        ensureAudio();
+        setStatus("يجهّز الصوت...");
+        const r = await fetch(
+          API_BASE + `/osce/sessions/${sessionId}/messages/${messageId}/audio`,
+          { headers: authHeader() });
+        if (r.status === 503) { setStatus(SVC_DOWN + " (النص ظاهر فوق)", true); return; }
+        if (!r.ok) { setStatus("تعذّر الصوت (" + r.status + ") — النص ظاهر فوق."); return; }
+        const blob = await r.blob();
+        const url = URL.createObjectURL(blob);
+        player.src = url;
+
+        // انتظري بيانات الصوت (المدّة) ثم جهّزي خطّ المزامنة العربية إن لزم
+        await new Promise(res => {
+          player.onloadedmetadata = res; setTimeout(res, 600);
+        });
+        let timeline = null;
+        if (lipMode === 'arabic') {
+          const durMs = (player.duration && isFinite(player.duration))
+            ? player.duration * 1000 : Math.max(800, (replyText || '').length * 90);
+          timeline = await buildArTimeline(replyText || '', durMs, blob);
+        }
+
+        player.onplay = () => {
+          isSpeaking = true; setStatus("يتكلّم المريض.");
+          if (lipMode === 'arabic' && timeline) startArLipLoop(timeline);
+          else startLipLoop();                           // حسب الصوت (loudness)
+        };
+        player.onended = () => {
+          isSpeaking = false; cancelLipLoop(); cancelArLipLoop();
+          setStatus("جاهز. اسألي سؤالاً آخر."); URL.revokeObjectURL(url);
+        };
+        await player.play();
+      } catch (e) {
+        console.warn(e); cancelLipLoop(); cancelArLipLoop();
+        setStatus("تعذّر تشغيل الصوت — النص ظاهر فوق.");
+      }
+    }
+
+    // =====================================================================
+    // لوحة الفحوصات والإجراءات (الخطوة B)
+    // =====================================================================
+    let panelTabs = [];                 // من /panel
+    let activeTab = null;
+    const openedResults = {};           // finding_key -> {label, ...result}  (يبقى للمراجعة)
+    const timers = {};                  // finding_key -> interval id (عدّاد التنازل)
+
+    function clearTimers() {
+      for (const k in timers) { clearInterval(timers[k]); delete timers[k]; }
+    }
+
+    async function loadPanel() {
+      try {
+        const r = await fetch(API_BASE + `/osce/sessions/${sessionId}/panel`,
+                              { headers: authHeader() });
+        if (!r.ok) { setStatus("تعذّر تحميل اللوحة (" + r.status + ").", true); return; }
+        panelTabs = (await r.json()).tabs || [];
+        if (!activeTab && panelTabs.length) activeTab = panelTabs[0].key;
+        renderPanel();
+      } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
+    }
+
+    function renderPanel() {
+      clearTimers();
+      const bar = document.getElementById('tabbar');
+      const items = document.getElementById('items');
+      bar.innerHTML = ''; items.innerHTML = '';
+
+      panelTabs.forEach(tab => {
+        const b = document.createElement('button');
+        b.className = 'tab' + (tab.key === activeTab ? ' active' : '');
+        b.textContent = tab.label;                       // تسمية إنجليزية (مصطلح طبي)
+        b.addEventListener('click', () => { activeTab = tab.key; renderPanel(); });
+        bar.appendChild(b);
+      });
+
+      const tab = panelTabs.find(t => t.key === activeTab);
+      if (!tab) return;
+      if (!tab.items.length) {
+        const e = document.createElement('div'); e.className = 'empty';
+        e.textContent = 'لا عناصر في هذا التبويب.'; items.appendChild(e); return;
+      }
+      tab.items.forEach(it => items.appendChild(buildItem(tab.kind, it)));
+    }
+
+    function buildItem(kind, it) {
+      const row = document.createElement('div');
+      row.className = 'item st-' + it.state;
+      const nm = document.createElement('span');
+      nm.className = 'nm'; nm.textContent = it.label;    // تسمية إنجليزية
+      const act = document.createElement('button');
+      act.className = 'act';
+      row.appendChild(nm); row.appendChild(act);
+
+      if (kind === 'finding') {
+        if (it.state === 'not_requested') {
+          act.textContent = 'Request';
+          act.addEventListener('click', () => requestFinding(it.key));
+        } else if (it.state === 'pending') {
+          startCountdown(row, act, it);
+        } else if (it.state === 'ready') {
+          act.textContent = 'Open';
+          act.addEventListener('click', () => openResult(it.key));
+        }
+      } else { // intervention
+        if (it.state === 'given') {
+          act.textContent = '✓';
+          act.disabled = true;
+        } else {
+          act.textContent = 'Give';
+          act.addEventListener('click', () => giveIntervention(it.key));
+        }
+      }
+      return row;
+    }
+
+    // عدّاد تنازلي للزرّ المعلّق؛ عند انتهائه نستدعي /results (لا نجلب قبل ذلك)
+    function startCountdown(row, act, it) {
+      let remaining = it.ready_in_seconds || 0;
+      const tick = () => {
+        if (remaining <= 0) {
+          clearInterval(timers[it.key]); delete timers[it.key];
+          onTimerEnd(it.key);
+          return;
+        }
+        act.textContent = remaining + 's';
+        remaining -= 1;
+      };
+      tick();
+      timers[it.key] = setInterval(tick, 1000);
+    }
+
+    async function requestFinding(key) {
+      try {
+        const r = await fetch(API_BASE + `/osce/sessions/${sessionId}/actions`, {
+          method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: 'finding', key })
+        });
+        if (r.status === 503) { setStatus(SVC_DOWN, true); return; }
+        if (r.status === 409) { setStatus("الجلسة انتهت.", true); return; }
+        if (!r.ok) { setStatus("تعذّر الطلب (" + r.status + ").", true); return; }
+        await loadPanel();                               // حالات حديثة من الخادم
+      } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
+    }
+
+    async function onTimerEnd(key) {
+      await openResult(key, true);   // انتهى الانتظار: استدعاء /results (لأول مرة)
+      await loadPanel();             // يحدّث الزرّ إلى ready
+    }
+
+    async function openResult(key, fromTimer=false) {
+      try {
+        const r = await fetch(
+          API_BASE + `/osce/sessions/${sessionId}/results/${encodeURIComponent(key)}`,
+          { headers: authHeader() });
+        if (r.status === 503) { setStatus(SVC_DOWN, true); return; }
+        if (!r.ok) { setStatus("تعذّر فتح النتيجة (" + r.status + ").", true); return; }
+        const d = await r.json();
+        if (d.status === 'pending') {                    // تقريب زمني: أعِد العدّ
+          if (!fromTimer) setStatus("النتيجة لسّا مش جاهزة.");
+          await loadPanel();
+          return;
+        }
+        openedResults[key] = { label: labelFor(key), ...d };
+        renderResults();
+        setStatus("النتيجة جاهزة: " + labelFor(key));
+      } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
+    }
+
+    async function giveIntervention(key) {
+      try {
+        const r = await fetch(API_BASE + `/osce/sessions/${sessionId}/actions`, {
+          method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: 'intervention', key })
+        });
+        if (r.status === 503) { setStatus(SVC_DOWN, true); return; }
+        if (r.status === 409) { setStatus("الجلسة انتهت.", true); return; }
+        if (!r.ok) { setStatus("تعذّر تنفيذ الإجراء (" + r.status + ").", true); return; }
+        const d = await r.json();
+        if (d.status === 'given' && d.response_text) addNote(d.response_text);
+        if (d.presentation) { presentation = d.presentation; applyPresentation(); }
+        await loadPanel();                               // الزرّ يصبح given
+      } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
+    }
+
+    function labelFor(key) {
+      for (const t of panelTabs)
+        for (const it of t.items) if (it.key === key) return it.label;
+      return key;
+    }
+
+    function renderResults() {
+      const box = document.getElementById('resultsList');
+      box.innerHTML = '';
+      const keys = Object.keys(openedResults);
+      if (!keys.length) {
+        const e = document.createElement('div'); e.className = 'empty';
+        e.textContent = 'لم تُفتَح نتائج بعد.'; box.appendChild(e); return;
+      }
+      keys.forEach(k => {
+        const d = openedResults[k];
+        const card = document.createElement('div'); card.className = 'result';
+        const title = document.createElement('div'); title.className = 'rtitle';
+        title.textContent = d.label;
+        const val = document.createElement('div'); val.className = 'rval';
+        val.setAttribute('dir', 'auto');
+        val.textContent = d.result_text + (d.unit ? ' ' + d.unit : '');
+        card.appendChild(title); card.appendChild(val);
+        const metaBits = [];
+        if (d.reference_range) metaBits.push('Ref: ' + d.reference_range);
+        if (metaBits.length) {
+          const meta = document.createElement('div'); meta.className = 'rmeta';
+          meta.textContent = metaBits.join('  ·  '); card.appendChild(meta);
+        }
+        if (d.resource_url) {
+          const meta = document.createElement('div'); meta.className = 'rmeta';
+          const a = document.createElement('a'); a.href = d.resource_url;
+          a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'مرجع';
+          meta.appendChild(a); card.appendChild(meta);
+        }
+        box.appendChild(card);
+      });
+    }
+  </script>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="stage">
+      <div id="avatar"></div>
+
+      <!-- لوحة الفحوصات والإجراءات (تظهر بعد بدء الجلسة) -->
+      <aside id="invPanel" hidden dir="rtl">
+        <div class="panelTitle">الفحوصات والإجراءات</div>
+        <div class="tabbar" id="tabbar"></div>
+        <div class="items" id="items"></div>
+        <div class="results">
+          <div class="panelTitle">النتائج</div>
+          <div id="resultsList"><div class="empty">لم تُفتَح نتائج بعد.</div></div>
+        </div>
+      </aside>
+    </div>
+
+    <div id="panel">
+      <div id="loginArea">
+        <div class="row">
+          <span class="lbl">دخول الطالب:</span>
+          <input id="email" type="email" placeholder="الإيميل" style="direction:ltr;">
+          <input id="password" type="password" placeholder="كلمة السر" style="direction:ltr;">
+          <button id="loginBtn">دخول</button>
+        </div>
+      </div>
+
+      <div id="chatArea" hidden>
+        <div class="row" style="margin-bottom:6px;">
+          <span class="lbl">حركة الفم:</span>
+          <select id="lipMode" title="للمقارنة أمام الدكتور">
+            <option value="arabic" selected>مزامنة عربية</option>
+            <option value="loudness">حسب الصوت</option>
+          </select>
+        </div>
+        <div id="transcript"></div>
+        <div class="row" style="margin-top:8px;">
+          <input id="chatInput" type="text" placeholder="اكتبي سؤالك للمريض... مثال: وين الوجع بالزبط؟">
+          <button id="chatSend">اسأل</button>
+          <button id="endBtn" class="alt">إنهاء المحطة</button>
+        </div>
+      </div>
+
+      <div id="status">...</div>
+      <div class="hint">
+        <b>طريقة التشغيل:</b> شغّلي باك-إند OSCE (المنفذ 8077)، وافتحي هذه الصفحة عبر خادم محلي.
+        المريض = حالة أبو أحمد الحقيقية من قاعدة البيانات؛ يرد بصوت عربي، واللوحة لطلب
+        الفحوصات وإعطاء العلاج.
+      </div>
+    </div>
+  </div>
+
+  <!-- إنهاء المحطة: نموذج التسليم ثم التقرير النهائي -->
+  <div id="endOverlay" hidden><div class="modal" id="endModal"></div></div>
+</body>
+</html>

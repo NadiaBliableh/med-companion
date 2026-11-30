@@ -26,6 +26,7 @@ class CreateSessionResponse(BaseModel):
     patient_age: int
     time_limit_minutes: int | None
     opening_line: str
+    presentation: dict = {}
 
 
 class PostMessageRequest(BaseModel):
@@ -45,6 +46,23 @@ class PostMessageResponse(BaseModel):
     reply: str
     matched_fact_keys: list[str]
     patient_message_id: int
+
+
+class AudioMessageResponse(BaseModel):
+    transcript: str
+    reply: str
+    matched_fact_keys: list[str]
+    patient_message_id: int
+
+
+class WordTiming(BaseModel):
+    word: str
+    start: float
+    end: float
+
+
+class AlignResponse(BaseModel):
+    words: list[WordTiming]
 
 
 # ----------------------------- لوحة الفحوصات/الإجراءات -----------------------------
@@ -77,6 +95,7 @@ class ActionResponse(BaseModel):
     ready_in_seconds: int | None = None
     response_text: str | None = None
     action_type: str | None = None
+    presentation: dict | None = None
 
 
 class ResultResponse(BaseModel):
@@ -86,3 +105,47 @@ class ResultResponse(BaseModel):
     unit: str | None = None
     reference_range: str | None = None
     resource_url: str | None = None
+
+
+# ----------------------------- التقييم المباشر -----------------------------
+class ScoreItem(BaseModel):
+    key: str
+    section: str
+    is_critical: bool
+    max_score: float
+    status: Literal["earned", "pending", "lost", "deferred"]
+    points: float
+    evidence_message_id: int | None = None
+    evidence_action_id: int | None = None
+
+
+class ScoreSection(BaseModel):
+    section: str
+    items: list[ScoreItem]
+
+
+class LiveScoreResponse(BaseModel):
+    current_score: float
+    max_possible: float
+    total: float
+    critical_failed: list[str]
+    sections: list[ScoreSection]
+
+
+class SubmitRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    proposed_diagnosis: str = Field(default="", max_length=2000)
+    differential_diagnosis: str = Field(default="", max_length=2000)
+    diagnostic_reasoning: str = Field(default="", max_length=4000)
+    management_plan: str = Field(default="", max_length=4000)
+
+
+class FinalReportResponse(BaseModel):
+    current_score: float
+    max_possible: float
+    total: float
+    pass_mark: int | None
+    passed: bool
+    critical_failed: list[str]
+    sections: list[ScoreSection]
+    evaluation_id: int

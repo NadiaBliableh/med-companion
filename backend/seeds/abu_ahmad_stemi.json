@@ -12,9 +12,35 @@
     "expected_diagnosis": "Anterior STEMI (LAD)",
     "student_instructions": "أنت طبيب في قسم الطوارئ. وصل أبو أحمد، ٥٧ سنة، يشكو من ألم في الصدر. خذ القصة المرضية، واطلب الفحوصات المناسبة وفسّر نتائجها، ثم اذكر التشخيص الأرجح وخطة العلاج الأولية.",
     "time_limit_minutes": 10,
-    "pass_mark": 33
+    "pass_mark": 33,
+    "avatar_settings": {
+      "pain_level": 5,
+      "sweating": true,
+      "pallor": true,
+      "anxiety": true,
+      "respiratory_rate": 20,
+      "hand_on_chest": true
+    }
   },
   "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Abu Ahmad",
+      "patient_answer": "أنا أبو أحمد."
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 57 years",
+      "patient_answer": "عمري سبعة وخمسين سنة."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Lives with wife and children; main breadwinner",
+      "patient_answer": "ساكن مع مرتي وولادي، وأنا اللي بصرف عالبيت."
+    },
     {
       "category": "presenting_history",
       "fact_key": "presenting_complaint",
@@ -464,14 +490,16 @@
       "category": "medication",
       "label": "GTN sublingual",
       "response_text": "تم إعطاء GTN تحت اللسان. المريض: \"خفّ شوي.\"",
-      "display_order": 3
+      "display_order": 3,
+      "effect": { "pain_level": 4 }
     },
     {
       "intervention_key": "morphine_iv_antiemetic",
       "category": "medication",
       "label": "Morphine IV + antiemetic",
       "response_text": "تم إعطاء مورفين وريدي مع مضاد إقياء. المريض: \"أحسن شوي.\"",
-      "display_order": 4
+      "display_order": 4,
+      "effect": { "pain_level": 2 }
     },
     {
       "intervention_key": "anticoagulant",

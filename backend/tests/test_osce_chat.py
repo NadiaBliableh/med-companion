@@ -159,26 +159,55 @@ def test_unknown_question_fixed_reply():
               len(fake.phrasing_calls))
 
 
-def test_phrasing_prompt_has_no_secrets():
-    fake = FakeGroq(classifier={"fact_keys": ["pain_site"], "kind": "fact"})
+def test_single_fact_is_verbatim_no_phrasing():
+    # حقيقة واحدة -> إجابتها المخزّنة حرفيًا، بلا أي مكالمة صياغة.
+    fake = FakeGroq(classifier={"fact_keys": ["pain_site", "not_a_real_key"],
+                                "kind": "fact"})
+    with ctx(fake) as conn:
+        uid = _mk_student(conn, "Verbatim")
+        sess = osce.create_session(uid, _case_id(conn))
+        answer = conn.execute(
+            "SELECT patient_answer FROM public.case_facts WHERE "
+            "case_version_id=(SELECT case_version_id FROM public.osce_sessions "
+            "WHERE id=%s) AND fact_key='pain_site';",
+            (sess["session_id"],)).fetchone()["patient_answer"]
+        out = osce.post_message(sess["session_id"], uid, "وين الوجع بالضبط؟")
+        check("single fact -> verbatim stored answer", out["reply"] == answer, out["reply"])
+        check("phrasing NOT called for single fact", fake.phrasing_calls == [],
+              len(fake.phrasing_calls))
+
+
+def test_two_facts_phrasing_no_secrets():
+    # حقيقتان -> مكالمة صياغة؛ البرومبت يحوي الإجابات ولا يحوي أسرارًا.
+    fake = FakeGroq(classifier={"fact_keys": ["pain_site", "sweating"],
+                                "kind": "fact"})
     with ctx(fake) as conn:
         uid = _mk_student(conn, "No Secrets")
         sess = osce.create_session(uid, _case_id(conn))
-        osce.post_message(sess["session_id"], uid, "وين الوجع بالضبط؟")
+        osce.post_message(sess["session_id"], uid, "وين الوجع وبتعرق؟")
         check("phrasing called once", len(fake.phrasing_calls) == 1,
               len(fake.phrasing_calls))
-        blob = json.dumps(fake.phrasing_calls[0]["messages"],
-                          ensure_ascii=False)
+        blob = json.dumps(fake.phrasing_calls[0]["messages"], ensure_ascii=False)
         check("prompt has no expected_diagnosis",
               "Anterior STEMI (LAD)" not in blob and "STEMI" not in blob, blob[:80])
-        # نصوص rubric يجب ألا تظهر
         rubric_texts = ["Diagnoses anterior STEMI", "Aspirin 300 mg immediately",
                         "Introduces self", "secondary prevention"]
-        leaked = [t for t in rubric_texts if t in blob]
-        check("prompt has no rubric text", leaked == [], leaked)
-        # تأكيد إيجابي: جواب الحقيقة المطابَقة موجود
-        check("prompt includes matched patient_answer",
+        check("prompt has no rubric text",
+              [t for t in rubric_texts if t in blob] == [], "")
+        check("prompt includes matched patient_answer (بنص صدري)",
               "بنص صدري" in blob, "missing matched answer")
+
+
+def test_greeting_fixed_reply():
+    fake = FakeGroq(classifier={"fact_keys": [], "kind": "greeting"})
+    with ctx(fake) as conn:
+        uid = _mk_student(conn, "Greeter")
+        sess = osce.create_session(uid, _case_id(conn))
+        out = osce.post_message(sess["session_id"], uid, "أهلين كيفك؟")
+        check("greeting -> fixed greeting reply",
+              out["reply"] == osce.GREETING_REPLY, out["reply"])
+        check("greeting: no phrasing call", fake.phrasing_calls == [],
+              len(fake.phrasing_calls))
 
 
 def test_other_students_session_404():
@@ -244,7 +273,9 @@ def run():
 
     test_unknown_key_dropped()
     test_unknown_question_fixed_reply()
-    test_phrasing_prompt_has_no_secrets()
+    test_single_fact_is_verbatim_no_phrasing()
+    test_two_facts_phrasing_no_secrets()
+    test_greeting_fixed_reply()
     test_other_students_session_404()
     test_groq_failure_503_no_save()
     test_sequence_increments_three_turns()

@@ -1,25 +1,40 @@
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
 
 from app.osce.schemas import (
     ActionRequest,
     ActionResponse,
+    AlignResponse,
+    AudioMessageResponse,
     CaseListResponse,
     CreateSessionRequest,
     CreateSessionResponse,
+    FinalReportResponse,
+    LiveScoreResponse,
     PanelResponse,
     PostMessageRequest,
     PostMessageResponse,
     ResultResponse,
+    SubmitRequest,
 )
 from app.osce.service import (
+    align_audio,
     create_session,
+    get_live_score,
     get_panel,
     get_result,
     list_active_cases,
     post_action,
     post_message,
+    submit_session,
     synthesize_patient_audio,
+    transcribe_and_reply,
 )
+
+_MAX_AUDIO_BYTES = 25 * 1024 * 1024  # 25 ميغابايت
+_ALLOWED_AUDIO = {
+    "audio/webm", "audio/ogg", "audio/wav", "audio/x-wav", "audio/wave",
+    "audio/mp4", "video/mp4", "audio/mpeg", "audio/x-m4a", "audio/m4a",
+}
 from app.students.router import get_student_session
 
 
@@ -67,6 +82,64 @@ def send_message(
     session=Depends(get_student_session),
 ):
     result = post_message(session_id, session["id"], body.text)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
+    "/sessions/{session_id}/audio",
+    response_model=AudioMessageResponse,
+    responses={
+        404: {"description": "Session not found"},
+        409: {"description": "Session is not active"},
+        413: {"description": "Audio too large (max 25 MB)"},
+        415: {"description": "Unsupported audio type"},
+        422: {"description": "Empty transcript"},
+        503: {"description": "Speech service unavailable"},
+    },
+)
+async def post_audio(
+    session_id: int,
+    response: Response,
+    file: UploadFile = File(...),
+    session=Depends(get_student_session),
+):
+    ctype = (file.content_type or "").split(";")[0].strip().lower()
+    if ctype and ctype not in _ALLOWED_AUDIO:
+        raise HTTPException(status_code=415, detail="Unsupported audio type.")
+    data = await file.read()
+    if len(data) > _MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="Audio too large (max 25 MB).")
+    result = transcribe_and_reply(
+        session_id, session["id"], data, file.filename or "audio", ctype)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
+    "/sessions/{session_id}/align",
+    response_model=AlignResponse,
+    responses={
+        404: {"description": "Session not found"},
+        413: {"description": "Audio too large (max 25 MB)"},
+        415: {"description": "Unsupported audio type"},
+        503: {"description": "Alignment unavailable"},
+    },
+)
+async def post_align(
+    session_id: int,
+    response: Response,
+    file: UploadFile = File(...),
+    session=Depends(get_student_session),
+):
+    ctype = (file.content_type or "").split(";")[0].strip().lower()
+    if ctype and ctype not in _ALLOWED_AUDIO:
+        raise HTTPException(status_code=415, detail="Unsupported audio type.")
+    data = await file.read()
+    if len(data) > _MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="Audio too large (max 25 MB).")
+    result = align_audio(
+        session_id, session["id"], data, file.filename or "audio", ctype)
     response.headers["Cache-Control"] = "no-store"
     return result
 
@@ -141,5 +214,39 @@ def read_result(
     session=Depends(get_student_session),
 ):
     result = get_result(session_id, session["id"], finding_key)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.get(
+    "/sessions/{session_id}/live-score",
+    response_model=LiveScoreResponse,
+    responses={404: {"description": "Session not found"}},
+)
+def read_live_score(
+    session_id: int,
+    response: Response,
+    session=Depends(get_student_session),
+):
+    result = get_live_score(session_id, session["id"])
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
+    "/sessions/{session_id}/submit",
+    response_model=FinalReportResponse,
+    responses={
+        404: {"description": "Session not found"},
+        409: {"description": "Session is already completed"},
+    },
+)
+def submit(
+    session_id: int,
+    body: SubmitRequest,
+    response: Response,
+    session=Depends(get_student_session),
+):
+    result = submit_session(session_id, session["id"], body.model_dump())
     response.headers["Cache-Control"] = "no-store"
     return result

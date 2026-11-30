@@ -152,16 +152,18 @@ def _upsert_interventions(conn, vid, interventions):
             """
             INSERT INTO public.case_interventions
                 (case_version_id, intervention_key, category, label,
-                 response_text, display_order)
-            VALUES (%s,%s,%s,%s,%s,%s)
+                 response_text, display_order, effect)
+            VALUES (%s,%s,%s,%s,%s,%s,%s)
             ON CONFLICT (case_version_id, intervention_key) DO UPDATE SET
                 category=EXCLUDED.category,
                 label=EXCLUDED.label,
                 response_text=EXCLUDED.response_text,
-                display_order=EXCLUDED.display_order;
+                display_order=EXCLUDED.display_order,
+                effect=EXCLUDED.effect;
             """,
             (vid, it["intervention_key"], it["category"], it["label"],
-             it["response_text"], it.get("display_order", 0)),
+             it["response_text"], it.get("display_order", 0),
+             Json(it.get("effect", {}))),
         )
 
 

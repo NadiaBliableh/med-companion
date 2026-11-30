@@ -96,7 +96,7 @@ def test_seed_twice_no_duplicates():
     with open(SEED_FILE, encoding="utf-8") as f:
         data = json.load(f)
     # الأعداد المتوقّعة لحالة أبو أحمد (STEMI) حسب المواصفة.
-    expected = {"facts": 23, "findings": 24, "interventions": 7,
+    expected = {"facts": 26, "findings": 24, "interventions": 7,
                 "rubric": 44, "sources": 12}
     json_lengths = {k: len(data.get(k, [])) for k in expected}
 
@@ -120,7 +120,7 @@ def test_seed_twice_no_duplicates():
         check("exactly one clinical_cases row after two runs", cases == 1, cases)
         check("JSON list lengths equal expected", json_lengths == expected,
               (json_lengths, expected))
-        check("seeded counts equal expected (23/24/7/44/12)",
+        check("seeded counts equal expected (26/24/7/44/12)",
               counts1 == expected, (counts1, expected))
         check("rubric sum(max_score) = 55", int(agg["s"]) == 55, agg["s"])
         check("rubric is_critical = 7", agg["crit"] == 7, agg["crit"])
