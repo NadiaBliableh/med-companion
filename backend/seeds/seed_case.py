@@ -1,0 +1,266 @@
+"""Seed one OSCE case from a JSON file into the database, in ONE transaction.
+
+idempotent: آمن للتشغيل أكثر من مرة دون تكرار صفوف. يَستعمل مفاتيح طبيعية:
+  - clinical_cases.title
+  - case_versions (case_id, version_number)           [UNIQUE]
+  - case_facts/findings/interventions/rubric: *_key per case_version  [UNIQUE]
+  - source_documents.title + source_type (بحث ثم إدراج عند الغياب)
+  - case_sources (case_version_id, source_document_id) [UNIQUE]
+
+يُدرج كل شيء داخل اتصال واحد (معاملة واحدة): إمّا أن ينجح كله أو لا شيء.
+
+يستهدف القاعدة المحدّدة في الإعدادات (DB_NAME). للتشغيل على قاعدة الاختبار:
+    $env:DB_NAME="med_companion_test"; .\\.venv\\Scripts\\python.exe seeds\\seed_case.py
+على ملف آخر:
+    .\\.venv\\Scripts\\python.exe seeds\\seed_case.py path\\to\\case.json
+"""
+
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from psycopg.types.json import Json  # noqa: E402
+
+from app.database import get_connection  # noqa: E402
+
+DEFAULT_SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "abu_ahmad_stemi.json")
+
+# source_documents.source_type مقيّد بـ CHECK (book/article/guideline/website/
+# other). نُطابِق قيم الملف غير المطابقة إلى القيم المسموحة بدل إسقاطها.
+SOURCE_TYPE_MAP = {
+    "book": "book",
+    "article": "article",
+    "guideline": "guideline",
+    "website": "website",
+    "other": "other",
+    "educational_website": "website",
+    "reference": "other",
+    "reference_range": "other",
+}
+
+
+def _load(path):
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _upsert_case(conn, case):
+    # لا يوجد قيد فريد على العنوان؛ نبحث ثم ندرج عند الغياب.
+    row = conn.execute(
+        "SELECT id FROM public.clinical_cases WHERE title = %s;",
+        (case["title"],),
+    ).fetchone()
+    if row:
+        conn.execute(
+            "UPDATE public.clinical_cases SET specialty=%s, difficulty=%s, "
+            "description=%s WHERE id=%s;",
+            (case["specialty"], case.get("difficulty", "medium"),
+             case.get("description"), row["id"]),
+        )
+        return row["id"]
+    return conn.execute(
+        "INSERT INTO public.clinical_cases (title, specialty, difficulty, "
+        "description) VALUES (%s, %s, %s, %s) RETURNING id;",
+        (case["title"], case["specialty"], case.get("difficulty", "medium"),
+         case.get("description")),
+    ).fetchone()["id"]
+
+
+def _upsert_version(conn, case_id, v):
+    return conn.execute(
+        """
+        INSERT INTO public.case_versions
+            (case_id, version_number, language, student_instructions,
+             time_limit_minutes, patient_name, patient_age, patient_sex,
+             chief_complaint, expected_diagnosis, avatar_model_path,
+             avatar_settings, status, pass_mark)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+        ON CONFLICT (case_id, version_number) DO UPDATE SET
+            language=EXCLUDED.language,
+            student_instructions=EXCLUDED.student_instructions,
+            time_limit_minutes=EXCLUDED.time_limit_minutes,
+            patient_name=EXCLUDED.patient_name,
+            patient_age=EXCLUDED.patient_age,
+            patient_sex=EXCLUDED.patient_sex,
+            chief_complaint=EXCLUDED.chief_complaint,
+            expected_diagnosis=EXCLUDED.expected_diagnosis,
+            avatar_model_path=EXCLUDED.avatar_model_path,
+            avatar_settings=EXCLUDED.avatar_settings,
+            status=EXCLUDED.status,
+            pass_mark=EXCLUDED.pass_mark
+        RETURNING id;
+        """,
+        (case_id, v.get("version_number", 1), v.get("language", "ar"),
+         v["student_instructions"], v.get("time_limit_minutes"),
+         v["patient_name"], v["patient_age"], v["patient_sex"],
+         v["chief_complaint"], v["expected_diagnosis"],
+         v.get("avatar_model_path"), Json(v.get("avatar_settings", {})),
+         v.get("status", "draft"), v.get("pass_mark")),
+    ).fetchone()["id"]
+
+
+def _upsert_facts(conn, vid, facts):
+    for f in facts:
+        conn.execute(
+            """
+            INSERT INTO public.case_facts
+                (case_version_id, category, fact_key, fact_value, patient_answer)
+            VALUES (%s,%s,%s,%s,%s)
+            ON CONFLICT (case_version_id, fact_key) DO UPDATE SET
+                category=EXCLUDED.category,
+                fact_value=EXCLUDED.fact_value,
+                patient_answer=EXCLUDED.patient_answer;
+            """,
+            (vid, f["category"], f["fact_key"], f["fact_value"],
+             f.get("patient_answer")),
+        )
+
+
+def _upsert_findings(conn, vid, findings):
+    for f in findings:
+        conn.execute(
+            """
+            INSERT INTO public.case_findings
+                (case_version_id, finding_key, finding_type, finding_name,
+                 result_text, unit, reference_range, resource_url, availability,
+                 display_order, result_delay_seconds)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+            ON CONFLICT (case_version_id, finding_key) DO UPDATE SET
+                finding_type=EXCLUDED.finding_type,
+                finding_name=EXCLUDED.finding_name,
+                result_text=EXCLUDED.result_text,
+                unit=EXCLUDED.unit,
+                reference_range=EXCLUDED.reference_range,
+                resource_url=EXCLUDED.resource_url,
+                availability=EXCLUDED.availability,
+                display_order=EXCLUDED.display_order,
+                result_delay_seconds=EXCLUDED.result_delay_seconds;
+            """,
+            (vid, f["finding_key"], f["finding_type"], f["finding_name"],
+             f["result_text"], f.get("unit"), f.get("reference_range"),
+             f.get("resource_url"), f.get("availability", "on_request"),
+             f.get("display_order", 0), f.get("result_delay_seconds", 0)),
+        )
+
+
+def _upsert_interventions(conn, vid, interventions):
+    for it in interventions:
+        conn.execute(
+            """
+            INSERT INTO public.case_interventions
+                (case_version_id, intervention_key, category, label,
+                 response_text, display_order, effect)
+            VALUES (%s,%s,%s,%s,%s,%s,%s)
+            ON CONFLICT (case_version_id, intervention_key) DO UPDATE SET
+                category=EXCLUDED.category,
+                label=EXCLUDED.label,
+                response_text=EXCLUDED.response_text,
+                display_order=EXCLUDED.display_order,
+                effect=EXCLUDED.effect;
+            """,
+            (vid, it["intervention_key"], it["category"], it["label"],
+             it["response_text"], it.get("display_order", 0),
+             Json(it.get("effect", {}))),
+        )
+
+
+def _upsert_rubric(conn, vid, rubric):
+    for r in rubric:
+        conn.execute(
+            """
+            INSERT INTO public.rubric_items
+                (case_version_id, criterion_key, section, criterion_text,
+                 scoring_guidance, max_score, is_critical, display_order,
+                 evidence_type, evidence_rule)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+            ON CONFLICT (case_version_id, criterion_key) DO UPDATE SET
+                section=EXCLUDED.section,
+                criterion_text=EXCLUDED.criterion_text,
+                scoring_guidance=EXCLUDED.scoring_guidance,
+                max_score=EXCLUDED.max_score,
+                is_critical=EXCLUDED.is_critical,
+                display_order=EXCLUDED.display_order,
+                evidence_type=EXCLUDED.evidence_type,
+                evidence_rule=EXCLUDED.evidence_rule;
+            """,
+            (vid, r["criterion_key"], r["section"], r["criterion_text"],
+             r["scoring_guidance"], r.get("max_score", 1),
+             r.get("is_critical", False), r.get("display_order", 0),
+             r.get("evidence_type"), Json(r.get("evidence_rule", {}))),
+        )
+
+
+def _map_source_type(raw):
+    """يطابق source_type من الملف إلى القيم المسموحة في القاعدة."""
+    mapped = SOURCE_TYPE_MAP.get(raw)
+    if mapped is None:
+        print(f"  warn: unknown source_type '{raw}' -> 'other'")
+        mapped = "other"
+    return mapped
+
+
+def _find_or_create_document(conn, title, source_type, source_url):
+    row = conn.execute(
+        "SELECT id FROM public.source_documents "
+        "WHERE title=%s AND source_type=%s;",
+        (title, source_type),
+    ).fetchone()
+    if row:
+        # حدّث الرابط إن تغيّر
+        conn.execute(
+            "UPDATE public.source_documents SET source_url=%s WHERE id=%s;",
+            (source_url, row["id"]),
+        )
+        return row["id"]
+    return conn.execute(
+        "INSERT INTO public.source_documents (title, source_type, source_url) "
+        "VALUES (%s,%s,%s) RETURNING id;",
+        (title, source_type, source_url),
+    ).fetchone()["id"]
+
+
+def _upsert_sources(conn, vid, sources):
+    # شكل الملف المسطّح: {title, source_type, url, used_for}.
+    #   url      -> source_documents.source_url
+    #   used_for -> case_sources.evidence_note (العمود NOT NULL)
+    for s in sources:
+        stype = _map_source_type(s.get("source_type"))
+        doc_id = _find_or_create_document(conn, s["title"], stype, s.get("url"))
+        conn.execute(
+            """
+            INSERT INTO public.case_sources
+                (case_version_id, source_document_id, page_reference,
+                 chapter_reference, evidence_note)
+            VALUES (%s,%s,%s,%s,%s)
+            ON CONFLICT (case_version_id, source_document_id) DO UPDATE SET
+                page_reference=EXCLUDED.page_reference,
+                chapter_reference=EXCLUDED.chapter_reference,
+                evidence_note=EXCLUDED.evidence_note;
+            """,
+            (vid, doc_id, s.get("page_reference"), s.get("chapter_reference"),
+             s.get("used_for")),
+        )
+
+
+def seed_case(path=DEFAULT_SEED):
+    """يزرع الحالة من ملف JSON داخل معاملة واحدة. يُرجع (case_id, version_id)."""
+    data = _load(path)
+    with get_connection() as conn:
+        case_id = _upsert_case(conn, data["case"])
+        version_id = _upsert_version(conn, case_id, data["version"])
+        _upsert_facts(conn, version_id, data.get("facts", []))
+        _upsert_findings(conn, version_id, data.get("findings", []))
+        _upsert_interventions(conn, version_id, data.get("interventions", []))
+        _upsert_rubric(conn, version_id, data.get("rubric", []))
+        _upsert_sources(conn, version_id, data.get("sources", []))
+        print(f"seeded case_id={case_id} version_id={version_id} "
+              f"from {os.path.basename(path)}")
+        return case_id, version_id
+
+
+if __name__ == "__main__":
+    seed_path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SEED
+    seed_case(seed_path)

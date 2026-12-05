@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_language.dart';
 import '../learn/learn_home_screen.dart';
+import '../osce/osce_library_screen.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_screen.dart';
 import '../profile/profile_theme.dart';
@@ -21,7 +22,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   late final ProfileApi _api;
-  int _index = 0; // 0 = Learn, 1 = Profile
+  int _index = 0; // 0 = Learn, 1 = Patient, 2 = Profile
 
   @override
   void initState() {
@@ -52,9 +53,18 @@ class _MainShellState extends State<MainShell> {
   }
 
   // الصفحة تنبني من جديد عند تبديل التاب، فالبيانات تنطلب كل مرة تنفتح الشاشة
-  Widget _page() => _index == 0
-      ? LearnHomeScreen(key: const ValueKey('learn'), api: _api, onSignedOut: _signedOut)
-      : ProfileScreen(key: const ValueKey('profile'), api: _api, onSignedOut: _signedOut);
+  Widget _page() {
+    switch (_index) {
+      case 1:
+        return OsceLibraryScreen(key: const ValueKey('osce'), api: _api);
+      case 2:
+        return ProfileScreen(
+            key: const ValueKey('profile'), api: _api, onSignedOut: _signedOut);
+      default:
+        return LearnHomeScreen(
+            key: const ValueKey('learn'), api: _api, onSignedOut: _signedOut);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +82,11 @@ class _MainShellState extends State<MainShell> {
               icon: const Icon(Icons.menu_book_outlined, color: pMuted),
               selectedIcon: const Icon(Icons.menu_book, color: pTeal),
               label: tr('تعلّم', 'Learn'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.assignment_outlined, color: pMuted),
+              selectedIcon: const Icon(Icons.assignment, color: pTeal),
+              label: tr('OSCE', 'OSCE'),
             ),
             NavigationDestination(
               icon: const Icon(Icons.person_outline, color: pMuted),

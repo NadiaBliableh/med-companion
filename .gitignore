@@ -16,3 +16,6 @@ build/
 
 # IDE
 .idea/
+
+# MCP (local tooling config)
+.mcp.json

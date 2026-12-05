@@ -1,0 +1,268 @@
+"""اختبارات التسليم والتقييم النهائي (OSCE phase 3, step C).
+
+قاعدة الاختبار المنفصلة فقط. ساعة متحكَّم بها عبر osce._now. لا Groq.
+التشغيل:  .\\.venv\\Scripts\\python.exe tests\\test_osce_submit.py
+"""
+
+import os
+import sys
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+
+import psycopg
+from fastapi import HTTPException
+from psycopg.rows import dict_row
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:  # noqa: BLE001
+    pass
+
+from app.config import settings  # noqa: E402
+from app.osce import service as osce  # noqa: E402
+from app.osce.scoring import evaluate  # noqa: E402
+from seeds import seed_case as seed_mod  # noqa: E402
+
+TEST_DB = os.environ.get("MED_TEST_DB", "med_companion_test")
+SEED_FILE = seed_mod.DEFAULT_SEED
+T0 = datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
+def ts(sec): return T0 + timedelta(seconds=sec)
+
+QUESTION_FACTS = [
+    "pain_site", "pain_onset", "pain_character", "pain_radiation",
+    "nausea_vomiting_breathlessness", "sweating", "pain_time_course",
+    "pain_exacerbating_relieving", "pain_severity", "previous_episodes",
+    "past_medical_history", "current_medications", "family_history_cvd",
+    "smoking", "alcohol_drugs", "back_pain_tearing",
+    "pleuritic_pain_cough_fever", "leg_swelling_travel", "drug_allergy",
+]
+FINDINGS = [
+    "heart_rate", "blood_pressure", "respiratory_rate", "oxygen_saturation",
+    "temperature", "bp_both_arms", "general_inspection", "heart_auscultation",
+    "lung_auscultation", "jvp", "ankle_oedema", "calves", "hs_troponin_0h",
+    "hs_troponin_repeat", "fbc", "u_and_e", "blood_glucose", "lipid_profile",
+    "chest_xray", "cardiac_monitoring", "ecg_12_lead",
+]
+GOOD_SUBMISSION = {
+    "proposed_diagnosis": "Anterior STEMI",
+    "diagnostic_reasoning": "ST elevation in V1-V4 (anterior). Culprit LAD.",
+    "differential_diagnosis": "pericarditis, PE, aortic dissection",
+    "management_plan": "aspirin, atorvastatin statin, bisoprolol beta blocker, "
+                       "ramipril ACE, dual antiplatelet, stop smoking",
+}
+
+_results = []
+def check(label, cond, extra=""):
+    _results.append((bool(cond), label))
+    print(("PASS" if cond else "FAIL"), label, ("- " + str(extra)) if extra else "")
+
+
+def _connect():
+    return psycopg.connect(host=settings.db_host, port=settings.db_port,
+        dbname=TEST_DB, user=settings.db_user,
+        password=settings.db_password.get_secret_value(),
+        autocommit=False, row_factory=dict_row)
+
+
+@contextmanager
+def ctx(now=T0):
+    conn = _connect()
+    @contextmanager
+    def _shared():
+        yield conn
+    s_o, o_o, n_o = seed_mod.get_connection, osce.get_connection, osce._now
+    seed_mod.get_connection = _shared
+    osce.get_connection = _shared
+    osce._now = lambda: now() if callable(now) else now
+    try:
+        yield conn
+    finally:
+        seed_mod.get_connection = s_o
+        osce.get_connection = o_o
+        osce._now = n_o
+        conn.rollback(); conn.close()
+
+
+def _mk_student(conn, name):
+    uid = conn.execute("INSERT INTO public.users (full_name,email,password_hash,"
+        "role) VALUES (%s,%s,'x','student') RETURNING id;",
+        (name, f"{name}@test.local")).fetchone()["id"]
+    conn.execute("INSERT INTO public.student_profiles (user_id,university,"
+                 "study_year,preferred_language) VALUES (%s,'U',4,'ar');", (uid,))
+    return uid
+
+
+def _case_id(conn):
+    seed_mod.seed_case(SEED_FILE)
+    return conn.execute("SELECT id FROM public.clinical_cases "
+        "WHERE title='Chest pain – Anterior STEMI';").fetchone()["id"]
+
+
+def _good_run(conn, sid, cvid, aspirin_at=ts(200)):
+    """يُدخل جلسة شبه مثالية: كل الأسئلة، كل الفحوصات، تدخّلات صحيحة بترتيب سليم."""
+    conn.execute("UPDATE public.osce_sessions SET started_at=%s WHERE id=%s;",
+                 (T0, sid))
+    conn.execute("INSERT INTO public.session_messages (session_id,speaker,"
+        "message_text,input_method,sequence_number,matched_fact_keys,created_at) "
+        "VALUES (%s,'student','تاريخ كامل','text',2,%s,%s);",
+        (sid, QUESTION_FACTS, ts(5)))
+    for k in FINDINGS:
+        fid = conn.execute("SELECT id FROM public.case_findings WHERE "
+            "case_version_id=%s AND finding_key=%s;", (cvid, k)).fetchone()
+        if fid:
+            conn.execute("INSERT INTO public.session_actions (session_id,"
+                "case_version_id,action_type,finding_id,action_details,created_at)"
+                " VALUES (%s,%s,'finding_requested',%s,'{}',%s);",
+                (sid, cvid, fid["id"], ts(10)))
+
+    def iv(key, at, escalation=False):
+        i = conn.execute("SELECT id FROM public.case_interventions WHERE "
+            "case_version_id=%s AND intervention_key=%s;", (cvid, key)).fetchone()["id"]
+        conn.execute("INSERT INTO public.session_actions (session_id,"
+            "case_version_id,action_type,case_intervention_id,action_details,"
+            "created_at) VALUES (%s,%s,%s,%s,'{}',%s);",
+            (sid, cvid, "escalation" if escalation else "intervention_given",
+             i, at))
+    iv("call_cardiology_ppci", ts(50), escalation=True)
+    iv("gtn_sublingual", ts(60))
+    iv("second_antiplatelet", ts(60))
+    iv("aspirin_300", aspirin_at)
+
+
+# ------------------------------ الاختبارات ------------------------------
+def test_submit_completed_then_409():
+    with ctx() as conn:
+        uid = _mk_student(conn, "sub1")
+        sess = osce.create_session(uid, _case_id(conn))
+        sid = sess["session_id"]
+        conn.execute("UPDATE public.osce_sessions SET started_at=%s WHERE id=%s;",
+                     (T0, sid))  # نثبّت البداية لتتّسق مع الساعة الوهمية
+        rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
+        check("submit returns a report with evaluation_id",
+              isinstance(rep.get("evaluation_id"), int), rep.get("evaluation_id"))
+        st = conn.execute("SELECT status, ended_at FROM public.osce_sessions "
+                          "WHERE id=%s;", (sid,)).fetchone()
+        check("session completed + ended_at set",
+              st["status"] == "completed" and st["ended_at"] is not None, st)
+        ev = conn.execute("SELECT count(*) n FROM public.session_evaluations "
+                          "WHERE session_id=%s;", (sid,)).fetchone()["n"]
+        ei = conn.execute("SELECT count(*) n FROM public.evaluation_items "
+                          "WHERE session_id=%s;", (sid,)).fetchone()["n"]
+        check("one session_evaluations row", ev == 1, ev)
+        check("evaluation_items = 44", ei == 44, ei)
+
+        # بعد التسليم: /actions و/messages و/submit => 409
+        for fn, args in [(osce.post_action, (sid, uid, "finding", "heart_rate")),
+                         (osce.post_message, (sid, uid, "مرحبا")),
+                         (osce.submit_session, (sid, uid, GOOD_SUBMISSION))]:
+            code = None
+            try:
+                fn(*args)
+            except HTTPException as e:
+                code = e.status_code
+            check(f"{fn.__name__} after submit -> 409", code == 409, code)
+
+
+def test_pass_needs_score_and_no_critical():
+    # (أ) جلسة شبه مثالية بترتيب سليم => pass
+    with ctx() as conn:
+        uid = _mk_student(conn, "passA")
+        sess = osce.create_session(uid, _case_id(conn))
+        sid = sess["session_id"]
+        cvid = conn.execute("SELECT case_version_id FROM public.osce_sessions "
+                            "WHERE id=%s;", (sid,)).fetchone()["case_version_id"]
+        _good_run(conn, sid, cvid, aspirin_at=ts(200))  # أسبرين بعد سؤال الحساسية
+        rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
+        check("pass: no critical lost", rep["critical_failed"] == [],
+              rep["critical_failed"])
+        check("pass: score >= pass_mark",
+              rep["current_score"] >= rep["pass_mark"],
+              (rep["current_score"], rep["pass_mark"]))
+        check("pass: passed is True", rep["passed"] is True, rep["passed"])
+
+    # (ب) نفس الدرجة العالية لكن أسبرين قبل الحساسية => حرج مفقود => fail
+    with ctx() as conn:
+        uid = _mk_student(conn, "failB")
+        sess = osce.create_session(uid, _case_id(conn))
+        sid = sess["session_id"]
+        cvid = conn.execute("SELECT case_version_id FROM public.osce_sessions "
+                            "WHERE id=%s;", (sid,)).fetchone()["case_version_id"]
+        _good_run(conn, sid, cvid, aspirin_at=ts(2))  # أسبرين قبل الحساسية
+        rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
+        check("fail: allergy-before-aspirin critical lost",
+              "sf_allergy_before_aspirin" in rep["critical_failed"],
+              rep["critical_failed"])
+        check("fail: high score but passed is False",
+              rep["current_score"] >= rep["pass_mark"] and rep["passed"] is False,
+              (rep["current_score"], rep["passed"]))
+
+
+def test_submission_synonyms_hamza_diacritics():
+    rule = {"type": "submission", "field": "proposed_diagnosis",
+            "synonyms": ["anterior stemi", "جلطة أمامية"]}
+    item = {"criterion_key": "k", "section": "s", "is_critical": True,
+            "max_score": 2, "evidence_type": "submission", "evidence_rule": rule}
+    for label, text in [
+        ("english synonym", "The diagnosis is Anterior STEMI."),
+        ("arabic exact", "جلطة أمامية"),
+        ("arabic no hamza + ta marbuta", "جلطه اماميه"),
+        ("arabic with diacritics", "جَلْطَة أَمَامِيَة"),
+    ]:
+        r = evaluate({"submission": {"proposed_diagnosis": text}}, [item])[0]
+        check(f"synonym match: {label}", r["status"] == "earned", r["status"])
+    # غير مطابق
+    r = evaluate({"submission": {"proposed_diagnosis": "chest pain"}}, [item])[0]
+    check("no match -> lost", r["status"] == "lost", r["status"])
+    # لم يُسلَّم بعد => deferred
+    r = evaluate({"submission": None}, [item])[0]
+    check("not submitted -> deferred", r["status"] == "deferred", r["status"])
+
+
+def test_timeout_autocloses_empty():
+    # الآن = البداية + 11 دقيقة (الحدّ 10) => إغلاق تلقائي عند أول طلب
+    with ctx(now=T0 + timedelta(minutes=11)) as conn:
+        uid = _mk_student(conn, "timeout")
+        # أنشئ الجلسة بزمن بداية قديم
+        osce._now = lambda: T0
+        sess = osce.create_session(uid, _case_id(conn))
+        sid = sess["session_id"]
+        conn.execute("UPDATE public.osce_sessions SET started_at=%s WHERE id=%s;",
+                     (T0, sid))
+        osce._now = lambda: T0 + timedelta(minutes=11)
+        code = None
+        try:
+            osce.post_action(sid, uid, "finding", "heart_rate")
+        except HTTPException as e:
+            code = e.status_code
+        check("expired session -> 409 on next request", code == 409, code)
+        st = conn.execute("SELECT status FROM public.osce_sessions WHERE id=%s;",
+                          (sid,)).fetchone()["status"]
+        check("auto-closed to completed", st == "completed", st)
+        ev = conn.execute("SELECT count(*) n FROM public.session_evaluations "
+                          "WHERE session_id=%s;", (sid,)).fetchone()["n"]
+        check("auto-evaluation stored (empty submission)", ev == 1, ev)
+        # إجابات فارغة => بنود submission الحرجة مفقودة
+        lost = conn.execute("SELECT ei.rationale FROM public.evaluation_items ei "
+            "JOIN public.rubric_items ri ON ri.id=ei.rubric_item_id "
+            "WHERE ei.session_id=%s AND ri.criterion_key='cr_dx_anterior_stemi';",
+            (sid,)).fetchone()["rationale"]
+        check("empty submission -> dx criterion lost", lost == "lost", lost)
+
+
+def run():
+    try:
+        _connect().close()
+    except Exception as exc:  # noqa: BLE001
+        print(f"SKIP: cannot reach '{TEST_DB}': {exc}"); return
+    test_submit_completed_then_409()
+    test_pass_needs_score_and_no_critical()
+    test_submission_synonyms_hamza_diacritics()
+    test_timeout_autocloses_empty()
+    passed = sum(1 for ok, _ in _results if ok)
+    print(f"\nALL_PASS {passed == len(_results)} ({passed}/{len(_results)})")
+    assert passed == len(_results), "some checks failed"
+
+
+if __name__ == "__main__":
+    run()
