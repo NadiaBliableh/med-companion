@@ -5,103 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>المريض الافتراضي — محطة OSCE (أبو أحمد)</title>
 
-  <style>
-    :root { --bg:#1b1d22; --panel:#262a31; --surface:#1f232a; --rule:#3a3f49;
-            --accent:#0d8a80; --accent2:#4f86f7; --text:#eceff4; --muted:#9aa3b2;
-            --ready:#0d8a80; --pending:#8a6d3b; --given:#3f7d4f; --crit:#c2362f; }
-    * { box-sizing:border-box; }
-    body, html { margin:0; height:100%; background:var(--bg); color:var(--text);
-                 font-family:"Segoe UI", Tahoma, Arial, sans-serif; }
-    .wrap { display:flex; flex-direction:column; height:100%; max-width:1100px; margin:auto; }
-    .stage { flex:1 1 auto; display:flex; min-height:0; }
-    #avatar { flex:1 1 60%; min-width:0; min-height:260px; }
-    #panel { flex:0 0 auto; background:var(--panel); padding:12px 14px; display:flex;
-             flex-direction:column; gap:10px; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    input[type=text], input[type=email], input[type=password] {
-            flex:1 1 200px; padding:10px 12px; font-size:16px; border-radius:8px;
-            border:1px solid var(--rule); background:var(--surface); color:var(--text); }
-    button { padding:10px 16px; font-size:16px; border:0; border-radius:8px; cursor:pointer;
-             background:var(--accent); color:#fff; }
-    button.alt { background:#394150; }
-    button:disabled { opacity:.55; cursor:default; }
-    select { padding:8px 10px; font-size:14px; border-radius:8px;
-             border:1px solid var(--rule); background:var(--surface); color:var(--text); }
-    .lbl { font-size:14px; color:var(--muted); align-self:center; }
-    #status { font-size:14px; color:var(--muted); min-height:20px; }
-    #status.err { color:#ff8a80; }
-    #transcript { max-height:170px; overflow-y:auto; font-size:15px; line-height:1.7;
-                  background:var(--surface); border-radius:8px; padding:8px 12px; display:none;
-                  direction:rtl; text-align:right; }
-    #transcript .turn { margin-bottom:6px; }
-    #transcript .role { opacity:.65; font-size:12px; }
-    #transcript .u { color:#8fb6ff; } #transcript .p { color:var(--text); }
-    #transcript .note { color:var(--accent); font-size:13.5px; border-inline-start:3px solid var(--accent);
-                        padding-inline-start:8px; margin:6px 0; }
-    .hint { font-size:13px; color:var(--muted); line-height:1.6; }
-    .hint b { color:var(--text); }
-    [hidden] { display:none !important; }
-
-    /* ===== لوحة الفحوصات والإجراءات ===== */
-    #invPanel { flex:1 1 40%; max-width:400px; min-width:280px; background:var(--panel);
-                border-inline-start:1px solid var(--rule); overflow-y:auto;
-                padding:12px; display:flex; flex-direction:column; gap:12px; }
-    .panelTitle { font-size:14px; color:var(--muted); font-weight:600; }
-    .tabbar { display:flex; flex-wrap:wrap; gap:6px; }
-    .tab { padding:6px 10px; font-size:13px; border-radius:7px; background:var(--surface);
-           color:var(--text); border:1px solid var(--rule); cursor:pointer; direction:ltr; }
-    .tab.active { background:var(--accent); border-color:var(--accent); color:#fff; }
-    .items { display:flex; flex-direction:column; gap:7px; }
-    .item { display:flex; justify-content:space-between; align-items:center; gap:8px;
-            padding:9px 11px; border-radius:8px; background:var(--surface);
-            border:1px solid var(--rule); font-size:14px; direction:ltr; text-align:left; }
-    .item .nm { flex:1 1 auto; }
-    .item .act { flex:0 0 auto; font-size:12.5px; padding:5px 9px; border-radius:6px;
-                 border:1px solid var(--rule); background:#2b313a; color:var(--text); cursor:pointer; }
-    .item.st-normal .act { background:var(--accent2); border-color:var(--accent2); color:#fff; }
-    .item.st-pending { opacity:.9; }
-    .item.st-pending .act { background:transparent; color:var(--pending); border-color:var(--pending);
-                            cursor:default; font-variant-numeric:tabular-nums; }
-    .item.st-ready { border-color:var(--ready); }
-    .item.st-ready .act { background:var(--ready); border-color:var(--ready); color:#fff; }
-    .item.st-given { opacity:.7; }
-    .item.st-given .act { background:transparent; color:var(--given); border-color:var(--given);
-                          cursor:default; }
-    .results { border-top:1px solid var(--rule); padding-top:10px; display:flex;
-               flex-direction:column; gap:8px; }
-    .result { background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:9px 11px; }
-    .result .rtitle { font-size:13.5px; color:var(--accent2); direction:ltr; }
-    .result .rval { font-size:14px; margin-top:3px; }
-    .result .rmeta { font-size:12px; color:var(--muted); margin-top:3px; direction:ltr; }
-    .result a { color:var(--accent); }
-    .empty { font-size:13px; color:var(--muted); }
-
-    /* ===== إنهاء المحطة: نموذج + تقرير نهائي ===== */
-    #endOverlay { position:fixed; inset:0; background:rgba(0,0,0,.62); z-index:50;
-                  display:flex; align-items:center; justify-content:center;
-                  padding:16px; overflow:auto; }
-    .modal { background:var(--panel); border:1px solid var(--rule); border-radius:12px;
-             max-width:580px; width:100%; max-height:92vh; overflow:auto; padding:18px;
-             display:flex; flex-direction:column; gap:10px; direction:rtl; }
-    .modal h2 { font-size:1.2rem; margin:0; }
-    .modal label { font-size:13px; color:var(--muted); display:block; margin-bottom:4px; }
-    .modal textarea { width:100%; min-height:58px; padding:8px 10px; border-radius:8px;
-                      border:1px solid var(--rule); background:var(--surface); color:var(--text);
-                      font-family:inherit; font-size:14px; resize:vertical; }
-    .modal .fld { margin-bottom:8px; }
-    .modalBtns { display:flex; gap:8px; margin-top:6px; }
-    .banner { padding:10px 14px; border-radius:8px; font-weight:600; font-size:14px; }
-    .banner.pass { background:rgba(63,125,79,.2);  color:#9fe0b0; border:1px solid var(--given); }
-    .banner.fail { background:rgba(194,54,47,.18);  color:#ff8a80; border:1px solid var(--crit); }
-    .banner.crit { background:rgba(194,54,47,.28);  color:#ff8a80; border:1px solid var(--crit); }
-    .scoreBig { font-size:1.7rem; font-family:var(--f-mono, monospace); font-weight:700; }
-    .repSection h3 { font-size:.85rem; color:var(--accent); margin:8px 0 2px; }
-    .repItem { display:flex; justify-content:space-between; gap:8px; font-size:12.5px;
-               padding:4px 0; border-bottom:1px solid var(--rule); direction:ltr; }
-    .repItem .st { font-weight:600; white-space:nowrap; }
-    .st-earned { color:#6fcf8a; } .st-lost { color:#ff8a80; }
-    .st-pending { color:var(--muted); } .st-deferred { color:#c9b06a; }
-  </style>
+  <link rel="stylesheet" href="ui-web.css">
 
   <script type="importmap">
   { "imports": {
@@ -114,10 +18,29 @@
     import { TalkingHead } from "./lib/talkinghead.mjs";
     import { LipsyncAr } from "./lib/lipsync-ar.mjs";
 
+    // سياق WebGL متوافق مع XR من لحظة إنشائه.
+    // بدون هذا، three.js ينادي gl.makeXRCompatible() عند دخول VR، فيعيد Chrome
+    // بناء سياق الرسم كاملًا (إعادة رفع كل الخامات وإعادة ترجمة كل الشيدرات):
+    // سجلّ محرّك Meta أظهر 45–60 ثانية تجمّد ("Page unresponsive") بين الضغط
+    // على ENTER VR وجاهزية الجلسة. TalkingHead ينشئ الـrenderer داخليًا ولا
+    // يمرّر هذا الخيار، فنحقنه هنا قبل إنشائه.
+    {
+      const _getCtx = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+        if (type === 'webgl2' || type === 'webgl' || type === 'experimental-webgl') {
+          attrs = Object.assign({}, attrs || {}, { xrCompatible: true });
+        }
+        return _getCtx.call(this, type, attrs);
+      };
+    }
+
     // ========================= الإعدادات (عدّلي هنا فقط) =========================
     // العنوان الافتراضي عند فتح الصفحة لوحدها؛ داخل التطبيق يُمرَّر ?api=... و?token=...
     const _params = new URLSearchParams(location.search);
-    let API_BASE = _params.get('api') || "http://127.0.0.1:8000";  // باك-إند OSCE
+    // أصل الـAPI. الافتراضي "" = نفس الأصل الذي قُدِّمت منه الصفحة (/station على
+    // الباك-إند)، فكل الطلبات مسارات نسبية. ?api=<origin> يبقى لحالة واحدة: الصفحة
+    // مضمَّنة داخل تطبيق Flutter على أصل آخر.
+    const API_BASE = (_params.get('api') || "").replace(/\/+$/, "");
     const CASE_TITLE = "Chest pain – Anterior STEMI";     // حالة أبو أحمد
     const SVC_DOWN   = "المريض مش قادر يرد هلأ، جرّبي كمان مرة.";
     // خيار اختياري مطفأ افتراضيًا: جلب أزمنة الكلمات الحقيقية من Whisper
@@ -134,6 +57,7 @@
     function setStatus(t, isErr=false) {
       const el = statusEl(); el.textContent = t;
       el.classList.toggle('err', !!isErr);
+      try { noteChatStatus(t, isErr); } catch (e) {}   // نسخة داخل العالم (XR)
     }
     const authHeader = () => ({ "Authorization": "Bearer " + authToken });
 
@@ -143,16 +67,174 @@
         lipsyncModules: [],
         cameraView: "upper"
       });
-      await loadAvatar('avatars/elderly-patient.glb', 'M');
+      await loadLayout();                 // vr-layout.json قبل أي حساب كاميرا/مونيتور
+      await loadAvatarsRegistry();
+      // تطوير/اختبار: ?avatar=<id> يحمّل أفاتارًا معيّنًا (يُستخدم لقائمة Step 4)، وإلا الافتراضي.
+      const _devAvatar = _params.get('avatar');
+      await loadAvatarById(_devAvatar || AVATAR_DEFAULT);
+      loadRoom();                         // غرفة العيادة (لا ننتظرها: المريض يظهر أولًا)
+      // تطوير: ?devmon=1 يبني الشاشتين بلا تسجيل دخول (لضبط المواضع والتقاط الأخطاء).
+      if (_params.get('devmon') === '1') { try { await initMonitor(); } catch (e) { console.warn('[devmon]', e); } }
+      // ?view=full|mid|upper|head (تطوير): توسيع الإطار لرؤية الجلوس.
+      const _devView = _params.get('view');
+      if (_devView) { try { head.setView(_devView); } catch (e) { console.warn('view', e); } }
+      // ?demo=speak: لقطة "في منتصف الجملة" (فم مفتوح + إيماءة + تعبير ألم خفيف).
+      if (_params.get('demo') === 'speak') {
+        try {
+          head.playGesture('shrug', 4, false, 500);
+          setTimeout(() => {
+            setMouth(0.5);
+            setMT('browInnerUp', 0.45);
+            setMT('mouthFrownLeft', 0.25);
+            setMT('mouthFrownRight', 0.25);
+          }, 1400);
+        } catch (e) { console.warn('demo speak:', e); }
+      }
       wireUi();
-      // داخل التطبيق: يصل التوكن عبر ?token=... فنتخطّى نموذج الدخول ونبدأ الجلسة.
+      // داخل التطبيق: يصل التوكن عبر ?token=... فنتخطّى نموذج الدخول.
+      // و?case=<id> يدخل تلك الحالة مباشرة (الاختيار صار بشاشات Flutter)؛
+      // بدونه نعرض قائمة الحالات داخل الصفحة (وضع احتياطي/مستقل).
       const urlToken = _params.get('token');
       if (urlToken) {
         authToken = urlToken;
         document.getElementById('loginArea').hidden = true;
-        await startSession();
+        const caseParam = parseInt(_params.get('case') || '', 10);
+        if (Number.isFinite(caseParam)) { await enterCase(caseParam); }
+        else { await showCasePicker(); }
       }
     });
+
+    // ----------------------------- سجلّ الأفاتارات (avatars.json) -----------------------------
+    // لا شيء مثبّت بالكود — القائمة والافتراضي يُقرآن من الملف.
+    let AVATARS = [], AVATAR_DEFAULT = null, currentAvatarId = null;
+    async function loadAvatarsRegistry() {
+      try {
+        const r = await fetch('avatars.json', { cache: 'no-store' });
+        const j = await r.json();
+        AVATARS = Array.isArray(j.avatars) ? j.avatars : [];
+        AVATAR_DEFAULT = j.default || (AVATARS[0] && AVATARS[0].id) || null;
+      } catch (e) { console.error('avatars.json:', e); AVATARS = []; AVATAR_DEFAULT = null; }
+    }
+    function avatarById(id) { return AVATARS.find(a => a.id === id) || AVATARS[0] || null; }
+    async function loadAvatarById(id) {
+      const a = avatarById(id);
+      if (!a) { setStatus("تعذّر قراءة سجلّ الأفاتارات (avatars.json).", true); return; }
+      currentAvatarId = a.id;
+      await loadAvatar(a.file, (a.sex === 'female' ? 'F' : 'M'));
+      applySeatedMode();
+      widenCamera();
+      enableSmoothControls();
+    }
+
+    // عدسة TalkingHead الافتراضية 10° (مقرّبة جدًا) تُلغي المنظور فيبدو كل شيء مسطّحًا.
+    // نوسّعها إلى ~35° ونقرّب الكاميرا بحيث يبقى ارتفاع المريض المرئي كما هو:
+    //   الارتفاع المرئي عند 10° ومسافة 4.5 = 2*4.5*tan(5°) = 0.787
+    //   ⇒ المسافة الجديدة d = 0.787 / (2*tan(fov/2))
+    // و setView('upper') يحسب z = cameraDistance + 4.5، فنمرّر (d - 4.5).
+    let _fovSet = false;
+    function widenCamera() {
+      if (_fovSet || !head || !head.camera) return;
+      _fovSet = true;
+      try { applyCameraLayout(); } catch (e) { console.warn('widenCamera:', e); }
+    }
+
+    // المنظر الافتراضي: أمام المريض — ارتفاع العين والهدف من vr-layout.json.
+    function resetView() {
+      if (!head || !head.camera || !head.controls) return;
+      const s = LAYOUT.student, pp = LAYOUT.patient.position;
+      const fov = head.camera.fov || 35;
+      // webDistance (إن وُجد) يُبعد الكاميرا ليدخل المريض والشاشتان معًا في الإطار.
+      const d = s.webDistance || 0.787 / (2 * Math.tan(fov * Math.PI / 360));
+      head.cameraClock = null;                 // أوقف أي حركة كاميرا داخلية متعارضة
+      const dir = studentDir();                 // من المريض نحو موضع الطالب (جهة الباب)
+      head.controls.target.set(pp[0], s.targetHeight, pp[2]);
+      head.camera.position.set(pp[0] + dir.x * d, s.eyeHeight, pp[2] + dir.z * d);
+      head.camera.updateProjectionMatrix();
+      head.controls.update();
+      console.log('[camera] reset: fov=', fov, 'distance=', d.toFixed(2));
+    }
+
+    // تحكّم كاميرا سلس: inertia (damping) مع حلقة تحديث خاصّة بنا، بلا إعادة تأطير
+    // تتصارع مع السحب. يُفعَّل مرّة واحدة.
+    let _smoothOn = false;
+    function enableSmoothControls() {
+      if (_smoothOn || !head || !head.controls) return;
+      _smoothOn = true;
+      const c = head.controls;
+      try {
+        // نفس إعدادات عارض القلب ثلاثي الأبعاد بالضبط (إحساس دوران مطابق).
+        c.enableDamping = true;
+        c.dampingFactor = 0.15;
+        c.rotateSpeed = 0.5;
+        c.zoomSpeed = 0.7;
+        c.enablePan = false;
+        c.enableRotate = true;
+        c.enableZoom = true;
+        // لا يدخل داخل المريض ولا يبتعد كثيرًا.
+        c.minDistance = 0.8;
+        c.maxDistance = 3.0;
+        // أفقيًا: دوران حر كامل حول المريض (azimuth بلا حدود).
+        // عموديًا: ±20° فقط حول مستوى النظر (90°) ⇒ لا مناظر من فوق/تحت.
+        c.minPolarAngle = Math.PI * (70 / 180);   // 70°
+        c.maxPolarAngle = Math.PI * (110 / 180);  // 110°
+      } catch (e) {}
+      const tick = () => {
+        requestAnimationFrame(tick);
+        if (_presenting()) return;               // داخل XR الكاميرا ملك النضّارة
+        try { c.update(); } catch (e) {}
+      };
+      requestAnimationFrame(tick);
+    }
+
+    // ---- وضع المريض الجالس (Step 2، مدمج فقط) ----
+    // إيماءات لطيفة فقط تناسب مريضًا متألمًا: حركة يد صغيرة + هزّ كتف ("ما بعرف").
+    // معطّلة: thumbup/thumbdown/ok/namaste/handup.
+    const PAIN_GESTURES = ['shrug', 'side'];
+    let _replyCount = 0, _nextGestureAt = 2; // إيماءة واحدة كل 2–3 ردود
+    function applySeatedMode() {
+      if (!head) return;
+      // 1) ثبّت وضعًا واقفًا هادئًا: أزل تبديل الأوضاع من كل الـmoods حتى لا يتنقّل.
+      //    (التنفّس/الرمش/إيماء الرأس تبقى إجرائية فوقه، والمريض واقف.)
+      try {
+        Object.values(head.animMoods || {}).forEach(m => {
+          if (Array.isArray(m.anims)) m.anims = m.anims.filter(a => a.name !== 'pose');
+        });
+      } catch (e) { console.warn('strip pose anims:', e); }
+      // 2) shrug خفيف: ميلة رأس/رقبة بسيطة بلا رفع ذراعين (اليدان تبقيان منخفضتين).
+      try {
+        head.gestureTemplates['shrug'] = {
+          'Head.rotation': { x: [-0.04, 0.10], y: [-0.22, 0.22], z: [-0.14, 0.14] },
+          'Neck.rotation': { x: [-0.04, 0.08], y: [-0.10, 0.10], z: [-0.10, 0.10] }
+        };
+      } catch (e) {}
+    }
+
+    // كاميرا جلوس ثابتة، مؤطَّرة على المريض (تُستدعى بعد استقرار وضع الجلوس).
+    function frameSeatedCamera() {
+      if (!head) return;
+      // cameraY موجب يُنزِل الهدف نحو رأس الجالس. (?cy= / ?cd= للمعايرة مؤقتًا)
+      const _cy = parseFloat(_params.get('cy'));
+      const _cd = parseFloat(_params.get('cd'));
+      try {
+        // إطار ابتدائي على المريض الجالس — مع إبقاء الدوران/التكبير مفعّلين.
+        head.setView('upper', {
+          cameraY: Number.isFinite(_cy) ? _cy : 0.6,
+          cameraDistance: Number.isFinite(_cd) ? _cd : 0.0
+        });
+        if (head.controls) {
+          head.controls.enableRotate = true;
+          head.controls.enableZoom = true;
+        }
+      } catch (e) { console.warn('frame seated:', e); }
+    }
+    function maybeGesture() {
+      if (!head) return;
+      if (++_replyCount < _nextGestureAt) return;
+      _replyCount = 0;
+      _nextGestureAt = 2 + Math.floor(Math.random() * 2); // 2 أو 3
+      const g = PAIN_GESTURES[Math.floor(Math.random() * PAIN_GESTURES.length)];
+      try { head.playGesture(g, 2.2, Math.random() < 0.5, 800); } catch (e) {}
+    }
 
     // ----------------------------- الأفاتار -----------------------------
     async function loadAvatar(url, body = 'M') {
@@ -163,6 +245,7 @@
             setStatus("جارٍ تحميل الأفاتار... " + Math.round(ev.loaded/ev.total*100) + "%"); },
           (gltf) => validateGltf(gltf));
         setStatus("جاهز. سجّلي الدخول للبدء.");
+        try { applyRoomLighting(); } catch (e) {}
       } catch (err) {
         console.error(err);
         setStatus("تعذّر تحميل الأفاتار: " + err.toString(), true);
@@ -197,6 +280,31 @@
     }
     document.addEventListener('click', () => { try { ensureAudio(); } catch (e) {} });
 
+    // ---- مُجدوِل إطارات موحَّد ----
+    // window.requestAnimationFrame يتوقّف داخل جلسة XR على النضّارة المستقلّة،
+    // فحلقات الشفاه والتعابير كانت تتجمّد هناك. هذا المُجدوِل يُشغَّل من
+    // حلقة XR أثناء الجلسة ومن rAF العادي خارجها.
+    const _frameCbs = new Map(); let _frameSeq = 0, _winRaf = null;
+    const _presenting = () => {
+      try { return !!(head && head.renderer && head.renderer.xr && head.renderer.xr.isPresenting); }
+      catch (e) { return false; }
+    };
+    function xraf(cb) { const id = ++_frameSeq; _frameCbs.set(id, cb); _pumpWin(); return id; }
+    function xcaf(id) { _frameCbs.delete(id); }
+    function _runFrame(t) {
+      if (!_frameCbs.size) return;
+      const cbs = Array.from(_frameCbs.values()); _frameCbs.clear();
+      for (const cb of cbs) { try { cb(t); } catch (e) { console.warn('[frame]', e); } }
+    }
+    function _pumpWin() {
+      if (_winRaf || _presenting()) return;
+      _winRaf = requestAnimationFrame((t) => {
+        _winRaf = null;
+        if (!_presenting()) _runFrame(t);
+        if (_frameCbs.size) _pumpWin();
+      });
+    }
+
     function setMT(name, v) {
       try { const o = head.mtAvatar && head.mtAvatar[name];
         if (o) { o.realtime = v; o.needsUpdate = true; } } catch (e) {}
@@ -210,12 +318,12 @@
         let sum = 0;
         for (let i = 0; i < ampBuf.length; i++) { const x = (ampBuf[i]-128)/128; sum += x*x; }
         setMouth(Math.min(0.9, Math.sqrt(sum / ampBuf.length) * 5.5));
-        rafId = requestAnimationFrame(loop);
+        rafId = xraf(loop);
       };
-      rafId = requestAnimationFrame(loop);
+      rafId = xraf(loop);
     }
     function cancelLipLoop() {
-      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (rafId) { xcaf(rafId); rafId = null; }
       releaseMouth();
     }
 
@@ -311,12 +419,12 @@
           setMT('viseme_' + active.v, lvl);
           setMT('jawOpen', JAW_OPEN[active.v] ?? 0.12);
         }
-        arRaf = requestAnimationFrame(loop);
+        arRaf = xraf(loop);
       };
-      arRaf = requestAnimationFrame(loop);
+      arRaf = xraf(loop);
     }
     function cancelArLipLoop() {
-      if (arRaf) { cancelAnimationFrame(arRaf); arRaf = null; }
+      if (arRaf) { xcaf(arRaf); arRaf = null; }
       AR_VISEMES.forEach(v => setMT('viseme_' + v, null));
       setMT('jawOpen', null);
     }
@@ -330,8 +438,8 @@
     function startClinicalSigns() {
       applyPresentation();
       if (!presoRaf) {
-        const loop = (t) => { applyExpression(t); presoRaf = requestAnimationFrame(loop); };
-        presoRaf = requestAnimationFrame(loop);
+        const loop = (t) => { applyExpression(t); presoRaf = xraf(loop); };
+        presoRaf = xraf(loop);
       }
     }
 
@@ -530,6 +638,7 @@
       span.className = (role === 'user' ? 'u' : 'p'); span.textContent = text;
       div.appendChild(label); div.appendChild(span);
       t.appendChild(div); t.scrollTop = t.scrollHeight;
+      try { noteChatTurn(role, text); } catch (e) {}
     }
     // ملاحظة إجراء (علاج/تصعيد) تظهر في منطقة المحادثة
     function addNote(text) {
@@ -537,6 +646,7 @@
       const div = document.createElement('div');
       div.className = 'note'; div.textContent = text;
       t.appendChild(div); t.scrollTop = t.scrollHeight;
+      try { noteChatTurn('note', text); } catch (e) {}
     }
 
     function wireUi() {
@@ -545,10 +655,32 @@
       document.getElementById('chatSend').addEventListener('click', askPatient);
       document.getElementById('chatInput').addEventListener('keydown', e => { if (e.key==='Enter') askPatient(); });
       document.getElementById('endBtn').addEventListener('click', openEndForm);
+      document.getElementById('backBtn').addEventListener('click', backToCases);
+      document.getElementById('resetViewBtn').addEventListener('click', resetView);
+
+      // اضغط-وتكلّم على سطح المكتب: نفس مسار الزناد داخل XR.
+      const mic = document.getElementById('micBtn');
+      mic.addEventListener('pointerdown', (ev) => {
+        ev.preventDefault();
+        if (micIsAuto()) { if (_rec) stopRec(); else startRec(); } else startRec();
+      });
+      mic.addEventListener('pointerup', (ev) => {
+        ev.preventDefault(); if (!micIsAuto()) stopRec();
+      });
+      mic.addEventListener('pointerleave', () => { if (_rec && !micIsAuto()) stopRec(); });
+      mic.addEventListener('contextmenu', e => e.preventDefault());
+
+      // إذن الميكروفون يجب أن يُطلب **قبل** دخول XR: داخل الجلسة الغامرة لا
+      // يستطيع المتصفّح عرض نافذة الإذن، فالطلب هناك يفشل بصمت.
+      const warm = () => { ensureMic(); document.removeEventListener('pointerdown', warm); };
+      document.addEventListener('pointerdown', warm);
       document.getElementById('lipMode').addEventListener('change',
         e => { lipMode = e.target.value; });
-      document.addEventListener("visibilitychange", () =>
-        document.visibilityState === "visible" ? head.start() : head.stop());
+      document.addEventListener("visibilitychange", () => {
+        // أثناء XR قد تُحجَب نافذة المتصفّح (Link) — إيقاف الحلقة يجمّد المشهد في النضّارة.
+        if (_presenting()) return;
+        document.visibilityState === "visible" ? head.start() : head.stop();
+      });
     }
 
     // --------------------------- تسجيل الدخول (نقطة auth الموجودة) ---------------------------
@@ -566,42 +698,101 @@
         const d = await r.json();
         authToken = d.access_token;                 // التوكن في الذاكرة فقط
         document.getElementById('loginArea').hidden = true;
-        await startSession();
+        await showCasePicker();
       } catch (e) {
         console.error(e); setStatus("تعذّر الاتصال بالخادم. تأكّدي أنّ باك-إند OSCE شغّال.", true);
       }
     }
 
-    // --------------------------- بدء جلسة حالة أبو أحمد ---------------------------
-    async function startSession() {
-      setStatus("جارٍ تجهيز الحالة...");
+    // --------------------------- قائمة الحالات (مقسّمة حسب الجهاز) ---------------------------
+    const SPECIALTY_MAP = {
+      cardiology:{ar:'القلب',icon:'❤️'}, respiratory:{ar:'الرئة',icon:'🫁'},
+      pulmonology:{ar:'الرئة',icon:'🫁'}, gastroenterology:{ar:'الجهاز الهضمي',icon:'🩻'},
+      emergency:{ar:'طوارئ عامة',icon:'🚑'}, endocrinology:{ar:'الغدد',icon:'🧪'},
+      neurology:{ar:'الأعصاب',icon:'🧠'}
+    };
+    const DIFF_MAP = { easy:'سهلة', medium:'متوسطة', hard:'صعبة' };
+    function specInfo(s){ return SPECIALTY_MAP[(s||'').toLowerCase()] || {ar:(s||'أخرى'),icon:'🩺'}; }
+
+    async function showCasePicker() {
+      setStatus("جارٍ جلب الحالات...");
+      document.getElementById('loginArea').hidden = true;
+      document.getElementById('chatArea').hidden = true;
+      document.getElementById('invPanel').hidden = true;
+      const area = document.getElementById('caseArea');
+      const groupsEl = document.getElementById('caseGroups');
+      area.hidden = false; groupsEl.innerHTML = '';
       try {
         const cr = await fetch(API_BASE + '/osce/cases', { headers: authHeader() });
         if (!cr.ok) { setStatus("تعذّر جلب الحالات (" + cr.status + ").", true); return; }
         const cases = (await cr.json()).cases || [];
-        const theCase = cases.find(c => c.title === CASE_TITLE) || cases[0];
-        if (!theCase) { setStatus("ما في حالات متاحة على الخادم.", true); return; }
+        if (!cases.length) {
+          groupsEl.innerHTML = '<div class="caseEmpty">ما في حالات متاحة بعد. زرّعي حالة على الخادم لتظهر هنا.</div>';
+          setStatus("اختاري حالة للبدء."); return;
+        }
+        const groups = {};
+        cases.forEach(c => { const k=(c.specialty||'').toLowerCase(); (groups[k]=groups[k]||[]).push(c); });
+        Object.keys(groups).forEach(k => {
+          const info = specInfo(k);
+          const g = document.createElement('div'); g.className='caseGroup';
+          g.innerHTML = `<div class="caseGroupTitle">${info.icon} ${info.ar} <span style="color:var(--muted)">· ${groups[k].length}</span></div>`;
+          const grid = document.createElement('div'); grid.className='caseGrid';
+          groups[k].forEach(c => {
+            const d=(c.difficulty||'medium').toLowerCase();
+            const card = document.createElement('button'); card.className='caseCard'; card.type='button';
+            card.innerHTML = `<span class="ct"></span><span class="cmeta"><span class="diff ${d}">${DIFF_MAP[d]||d}</span></span>`;
+            card.querySelector('.ct').textContent = c.title;   // آمن ضد الحقن
+            card.onclick = () => enterCase(c.id);
+            grid.appendChild(card);
+          });
+          g.appendChild(grid); groupsEl.appendChild(g);
+        });
+        setStatus("اختاري حالة للبدء.");
+      } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
+    }
 
+    // --------------------------- بدء جلسة الحالة المختارة ---------------------------
+    async function enterCase(caseId) {
+      setStatus("جارٍ تجهيز الحالة...");
+      try {
         const sr = await fetch(API_BASE + '/osce/sessions', {
           method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ case_id: theCase.id })
+          body: JSON.stringify({ case_id: caseId })
         });
         if (!sr.ok) { setStatus("تعذّر بدء الجلسة (" + sr.status + ").", true); return; }
         const sd = await sr.json();
         sessionId = sd.session_id;
 
+        document.getElementById('caseArea').hidden = true;
+        document.getElementById('transcript').innerHTML = '';
+        try { _chatTurns.length = 0; renderChat3d(); } catch (e) {}   // لوحة العالم أيضًا
         document.getElementById('chatArea').hidden = false;
         document.getElementById('invPanel').hidden = false;
         addLine('patient', sd.opening_line);
         setStatus("ابدئي السؤال، أو اطلبي فحصاً من اللوحة. (المريض: " +
                   sd.patient_name + "، " + sd.patient_age + " سنة)");
-        document.getElementById('chatInput').focus();
+        if (VR_MODE) {                           // شاشة إقلاع واحدة بدل واجهة الويب
+          const nm = document.getElementById('vrCaseName');
+          if (nm) nm.textContent = sd.patient_name + ' · ' + sd.patient_age + ' سنة';
+          document.getElementById('vrLaunch').classList.add('on');
+        } else {
+          document.getElementById('chatInput').focus();
+        }
         await loadPanel();
+        initMonitor();                           // مونيتور 3D بالفحوصات (HTMLMesh)
         presentation = sd.presentation || {};   // علامات المريض السريرية من بيانات الحالة
         startClinicalSigns();
       } catch (e) {
         console.error(e); setStatus("تعذّر الاتصال بالخادم.", true);
       }
+    }
+
+    function backToCases() {
+      sessionId = null;
+      document.getElementById('vrLaunch').classList.remove('on');
+      document.getElementById('chatArea').hidden = true;
+      document.getElementById('invPanel').hidden = true;
+      showCasePicker();
     }
 
     // --------------------------- المحادثة + الصوت (بلا تغيير عن الخطوة 3) ---------------------------
@@ -657,6 +848,7 @@
           isSpeaking = true; setStatus("يتكلّم المريض.");
           if (lipMode === 'arabic' && timeline) startArLipLoop(timeline);
           else startLipLoop();                           // حسب الصوت (loudness)
+          maybeGesture();                                // إيماءة خفيفة كل 2–3 ردود
         };
         player.onended = () => {
           isSpeaking = false; cancelLipLoop(); cancelArLipLoop();
@@ -692,27 +884,81 @@
       } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
     }
 
+    const RESULTS_TAB = '__results__';
+    let resultView = null;              // مفتاح النتيجة المعروضة بملء الشاشة (أو null)
+
     function renderPanel() {
       clearTimers();
       const bar = document.getElementById('tabbar');
       const items = document.getElementById('items');
       bar.innerHTML = ''; items.innerHTML = '';
 
-      panelTabs.forEach(tab => {
+      // ---- عرض نتيجة واحدة بملء الشاشة + زر رجوع ----
+      if (resultView && openedResults[resultView]) {
+        const back = document.createElement('button');
+        back.className = 'tab'; back.dataset.act = 'back'; back.textContent = '← Back';
+        back.addEventListener('click', () => { resultView = null; renderPanel(); });
+        bar.appendChild(back);
+        items.appendChild(buildResultCard(openedResults[resultView], true));
+        return;
+      }
+
+      // ---- شريط التبويبات + تبويب Results ----
+      const tabs = panelTabs.concat([{ key: RESULTS_TAB, label: 'Results', kind: 'results', items: [] }]);
+      tabs.forEach(tab => {
         const b = document.createElement('button');
         b.className = 'tab' + (tab.key === activeTab ? ' active' : '');
+        b.dataset.tab = tab.key;                         // للنسخة على المونيتور (proxy)
         b.textContent = tab.label;                       // تسمية إنجليزية (مصطلح طبي)
-        b.addEventListener('click', () => { activeTab = tab.key; renderPanel(); });
+        b.addEventListener('click', () => { activeTab = tab.key; resultView = null; renderPanel(); });
         bar.appendChild(b);
       });
+
+      // ---- تبويب النتائج: قائمة النتائج المفتوحة ----
+      if (activeTab === RESULTS_TAB) {
+        const keys = Object.keys(openedResults);
+        if (!keys.length) {
+          const e = document.createElement('div'); e.className = 'empty';
+          e.textContent = 'No results opened yet.'; items.appendChild(e); return;
+        }
+        keys.forEach(k => {
+          const row = document.createElement('div'); row.className = 'item st-ready';
+          const nm = document.createElement('span');
+          nm.className = 'nm'; nm.textContent = openedResults[k].label;
+          const act = document.createElement('button');
+          act.className = 'act'; act.textContent = 'View';
+          act.dataset.result = k;                        // للنسخة على المونيتور
+          act.addEventListener('click', () => { resultView = k; renderPanel(); });
+          row.appendChild(nm); row.appendChild(act);
+          items.appendChild(row);
+        });
+        return;
+      }
 
       const tab = panelTabs.find(t => t.key === activeTab);
       if (!tab) return;
       if (!tab.items.length) {
         const e = document.createElement('div'); e.className = 'empty';
-        e.textContent = 'لا عناصر في هذا التبويب.'; items.appendChild(e); return;
+        e.textContent = 'No items in this tab.'; items.appendChild(e); return;
       }
       tab.items.forEach(it => items.appendChild(buildItem(tab.kind, it)));
+    }
+
+    /** بطاقة نتيجة؛ full=true ⇒ عرض موسّع بملء شاشة المونيتور. */
+    function buildResultCard(d, full) {
+      const card = document.createElement('div');
+      card.className = 'result' + (full ? ' rfull' : '');
+      const title = document.createElement('div'); title.className = 'rtitle';
+      title.textContent = d.label;
+      const val = document.createElement('div'); val.className = 'rval';
+      val.setAttribute('dir', 'auto');
+      val.textContent = d.result_text + (d.unit ? ' ' + d.unit : '');
+      card.appendChild(title); card.appendChild(val);
+      if (d.reference_range) {
+        const meta = document.createElement('div'); meta.className = 'rmeta';
+        meta.textContent = 'Ref: ' + d.reference_range; card.appendChild(meta);
+      }
+      return card;
     }
 
     function buildItem(kind, it) {
@@ -722,6 +968,9 @@
       nm.className = 'nm'; nm.textContent = it.label;    // تسمية إنجليزية
       const act = document.createElement('button');
       act.className = 'act';
+      act.dataset.key = it.key;                          // للنسخة على المونيتور (proxy)
+      act.dataset.kind = kind;
+      act.dataset.state = it.state;
       row.appendChild(nm); row.appendChild(act);
 
       if (kind === 'finding') {
@@ -744,6 +993,1201 @@
         }
       }
       return row;
+    }
+
+    // ======================= مونيتور الفحوصات 3D (HTMLMesh) =======================
+    // شاشة مونيتور مثبّتة بالعالم داخل مشهد TalkingHead، تعرض نسخة اللوحة (إنجليزية).
+    // التخطيط كلّه من vr-layout.json. النقر عبر raycast خاص (ماوس + أشعّة VR).
+    // الوضع: ?panel=3d (افتراضي) أو ?panel=2d (اللوحة الجانبية فقط).
+    const PANEL_MODE = (_params.get('panel') === '2d') ? '2d' : '3d';
+    // ?vr=1 : وضع النضّارة الخالص — لا واجهة ويب، شاشة إقلاع واحدة فقط.
+    const VR_MODE = _params.get('vr') === '1';
+    if (VR_MODE) { try { document.body.classList.add('vrmode'); } catch (e) {} }
+    let _monitorInited = false, _panel3dObserver = null, _monitorGroup = null;
+    let _monitorScreen = null, _monitorBezel = null, _THREE = null, _monitorAR = 1;
+
+    // ---------- تخطيط الـVR/3D من ملف خارجي ----------
+    const LAYOUT_FALLBACK = {
+      camera: { fov: 35 },
+      student: { eyeHeight: 1.60, targetHeight: 1.50, minDistance: 0.8, maxDistance: 3.0, verticalLimitDeg: 20, xrDistance: 1.5,
+                 position: [0, 0, 1.5] },
+      room: { file: 'environments/doctors_office.glb', scale: 2.0, position: [0.4, 0, -0.2],
+              rotationY: 0, extend: { left: 1.0, front: 1.2 }, closeOpenSides: true, wallColor: '#e6e2da' },
+      lighting: { ambient: 0.7, hemisphere: 0.55, directIntensity: 1.8, directColor: '#fff1e0',
+                  ceilingLights: 2.6, ceilingColor: '#fff6ea' },
+      patient: { position: [0, 0, 0] },
+      monitor: { position: [-0.64, 1.42, -0.45], rotationY: 18, width: 0.52 },
+      stand: { frameColor: '#f1eee8', poleColor: '#9c9c9c', poleRadius: 0.018, baseRadius: 0.20 },
+      chat: { position: [0.64, 1.42, -0.45], rotationY: -18, width: 0.52,
+              xrWidth: 0.80, maxTurns: 8 },
+      chatPanel: { textureWidth: 1000, textureHeight: 900, paddingPx: 30,
+                   titleFontPx: 32, turnFontPx: 34, roleFontPx: 26, statusFontPx: 28,
+                   turnGapPx: 18, scrollStepPx: 240 },
+      mic: { modeWeb: 'auto', modeXR: 'hold', silenceMs: 1400, leadSilenceMs: 4000, minSpeechMs: 350,
+             maxSeconds: 30, threshold: 0.018 },
+      xr: { monitorWidth: 0.80, moveSpeed: 1.2, snapTurnDeg: 30,
+            minPatientDistance: 0.5, maxPatientDistance: 4.0 },
+      panel: { textureWidth: 1000, textureHeight: 900, paddingPx: 30, fontScale: 1.0,
+               titleFontPx: 32, tabFontPx: 30, rowFontPx: 34, buttonFontPx: 30,
+               rowPaddingPx: 16, rowGapPx: 12, scrollStepPx: 240 }
+    };
+    let LAYOUT = JSON.parse(JSON.stringify(LAYOUT_FALLBACK));
+    async function loadLayout() {
+      try {
+        const r = await fetch('vr-layout.json', { cache: 'no-store' });
+        const j = await r.json();
+        for (const k of Object.keys(LAYOUT)) if (j[k]) Object.assign(LAYOUT[k], j[k]);
+      } catch (e) { console.warn('[layout] vr-layout.json not loaded, using defaults:', e); }
+      applyPanelCss();
+    }
+
+    /** يولّد قواعد #panel3d من LAYOUT (الخطوط/الأبعاد/التمرير). */
+    function applyPanelCss() {
+      const p = LAYOUT.panel, f = p.fontScale || 1, S = (v) => Math.round(v * f) + 'px';
+      const css = `
+#panel3d { position:fixed; left:0; top:0; z-index:-1; opacity:0; pointer-events:none;
+  width:${p.textureWidth}px; height:${p.textureHeight}px; overflow:hidden;
+  box-sizing:border-box; direction:ltr; padding:${p.paddingPx}px;
+  background:var(--panel); color:var(--text);
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif; display:flex; flex-direction:column; }
+#panel3d .p3-view { flex:1 1 auto; overflow:hidden; position:relative; }
+#panel3d .p3-inner { position:relative; top:0; display:flex; flex-direction:column;
+  gap:${p.rowGapPx + 6}px; padding-right:100px; }
+#panel3d .panelTitle { font-size:${S(p.titleFontPx)}; font-weight:600; color:var(--muted); }
+#panel3d .tabbar { display:flex; flex-wrap:wrap; gap:12px; }
+#panel3d .tab { font-size:${S(p.tabFontPx)}; padding:12px 22px; border-radius:12px;
+  background:var(--surface); color:var(--text); border:1px solid var(--rule); }
+#panel3d .tab.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+#panel3d .items { display:flex; flex-direction:column; gap:${p.rowGapPx}px; }
+#panel3d .item { font-size:${S(p.rowFontPx)}; padding:${p.rowPaddingPx}px 24px; border-radius:14px;
+  display:flex; justify-content:space-between; align-items:center; gap:16px;
+  background:var(--surface); border:1px solid var(--rule); }
+#panel3d .item .act { font-size:${S(p.buttonFontPx)}; padding:12px 26px; border-radius:11px; font-weight:600; }
+#panel3d .empty { font-size:${S(p.tabFontPx)}; color:var(--muted); }
+#panel3d .result { font-size:${S(p.buttonFontPx)}; padding:${p.rowPaddingPx}px 24px;
+  background:var(--surface); border:1px solid var(--rule); border-radius:14px; }
+#panel3d .result.rfull { font-size:${S(p.rowFontPx)}; }
+#panel3d .result .rtitle { font-size:${S(p.buttonFontPx)}; color:var(--accent2); }
+#panel3d .result .rmeta { font-size:${S(p.buttonFontPx * 0.8)}; color:var(--muted); }
+/* أزرار التمرير + شريط الموضع على الحافة اليمنى */
+#panel3d .p3-btn { position:absolute; right:${p.paddingPx}px; width:72px; height:64px;
+  font-size:${S(p.buttonFontPx)}; border-radius:12px; background:var(--surface);
+  border:1px solid var(--rule); color:var(--text); }
+#panel3d .p3-up { top:${p.paddingPx}px; }
+#panel3d .p3-dn { bottom:${p.paddingPx}px; }
+#panel3d .p3-sbar { position:absolute; right:${p.paddingPx + 80}px; top:${p.paddingPx}px;
+  bottom:${p.paddingPx}px; width:10px; background:var(--rule); border-radius:5px; display:none; }
+#panel3d .p3-sbar i { display:block; width:10px; background:var(--accent); border-radius:5px; }
+`;
+      // ---- لوحة المحادثة (نفس آلية الـHTMLMesh) ----
+      const q = LAYOUT.chatPanel;
+      const cssChat = `
+#chat3d { position:fixed; left:0; top:0; z-index:-1; opacity:0; pointer-events:none;
+  width:${q.textureWidth}px; height:${q.textureHeight}px; overflow:hidden;
+  box-sizing:border-box; direction:rtl; padding:${q.paddingPx}px;
+  background:var(--panel); color:var(--text);
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif; display:flex; flex-direction:column; }
+#chat3d .c3-title { font-size:${q.titleFontPx}px; font-weight:600; color:var(--muted); }
+#chat3d .c3-view { flex:1 1 auto; overflow:hidden; position:relative; }
+#chat3d .c3-inner { position:relative; top:0; display:flex; flex-direction:column;
+  gap:${q.turnGapPx}px; padding-left:100px; }
+#chat3d .c3-turn { font-size:${q.turnFontPx}px; padding:16px 24px; border-radius:14px;
+  background:var(--surface); border:1px solid var(--rule); }
+#chat3d .c3-turn.c3-u { background:var(--accent); color:#fff; border-color:var(--accent); }
+#chat3d .c3-role { display:block; font-size:${q.roleFontPx}px; color:var(--muted); }
+#chat3d .c3-turn.c3-u .c3-role { color:#dff7f2; }
+#chat3d .c3-bar { font-size:${q.statusFontPx}px; padding:14px 20px; border-radius:12px;
+  background:var(--surface); border:1px solid var(--rule); color:var(--muted); }
+#chat3d .c3-bar.rec { background:#7f1d1d; color:#fff; border-color:#b91c1c; }
+#chat3d .c3-bar.busy { background:#78350f; color:#fff; border-color:#b45309; }
+#chat3d .c3-btn { position:absolute; left:${q.paddingPx}px; width:72px; height:64px;
+  font-size:34px; border-radius:12px; background:var(--surface); color:var(--text);
+  border:1px solid var(--rule); }
+#chat3d .c3-up { top:${q.paddingPx}px; }
+#chat3d .c3-dn { bottom:${q.paddingPx}px; }
+`;
+      let elc = document.getElementById('chat3dCss');
+      if (!elc) { elc = document.createElement('style'); elc.id = 'chat3dCss'; document.head.appendChild(elc); }
+      elc.textContent = cssChat;
+
+      let el = document.getElementById('panel3dCss');
+      if (!el) { el = document.createElement('style'); el.id = 'panel3dCss'; document.head.appendChild(el); }
+      el.textContent = css;
+      applyScroll();
+    }
+
+    const escSel = (v) => (window.CSS && CSS.escape) ? CSS.escape(v) : String(v).replace(/"/g, '\\"');
+    let _lastMirrorHTML = null, p3Scroll = 0;
+
+    function mirrorMonitorPanel() {
+      const src = document.getElementById('invPanel');
+      const dst = document.getElementById('panel3d');
+      if (!src || !dst) return;
+      const html = src.innerHTML;
+      if (html === _lastMirrorHTML) return;          // لا تغيير فعلي ⇒ لا نُعيد البناء
+      _lastMirrorHTML = html;
+      dst.innerHTML =
+        '<div class="p3-view"><div class="p3-inner">' + html + '</div></div>' +
+        '<div class="p3-sbar"><i></i></div>' +
+        '<button class="p3-btn p3-up" data-scroll="up">▲</button>' +
+        '<button class="p3-btn p3-dn" data-scroll="down">▼</button>';
+      dst.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); // لا IDs مكرّرة
+      p3Scroll = 0;
+      applyScroll();
+      // النسخة بصرية فقط؛ النقر يُعالَج بـraycast خاص بنا (انظر clickAtUV).
+    }
+
+    // ---------- التمرير داخل شاشة المونيتور ----------
+    function p3Metrics() {
+      const view = document.querySelector('#panel3d .p3-view');
+      const inner = document.querySelector('#panel3d .p3-inner');
+      if (!view || !inner) return null;
+      return { view, inner, max: Math.max(0, inner.scrollHeight - view.clientHeight) };
+    }
+    function scrollPanel(dir) {
+      const m = p3Metrics(); if (!m || !m.max) return;
+      p3Scroll += dir * (LAYOUT.panel.scrollStepPx || 240);
+      applyScroll();
+    }
+    function applyScroll() {
+      const m = p3Metrics(); if (!m) return;
+      p3Scroll = Math.min(m.max, Math.max(0, p3Scroll));
+      m.inner.style.top = (-p3Scroll) + 'px';
+      // أخفِ أدوات التمرير إن لم يكن هناك ما يُمرَّر.
+      document.querySelectorAll('#panel3d .p3-btn').forEach(b => {
+        b.style.display = m.max > 0 ? 'block' : 'none';
+      });
+      const bar = document.querySelector('#panel3d .p3-sbar');
+      const thumb = bar && bar.firstElementChild;
+      if (bar && thumb) {
+        bar.style.display = m.max > 0 ? 'block' : 'none';
+        const vh = m.view.clientHeight, ih = Math.max(1, m.inner.scrollHeight);
+        const th = Math.max(40, vh * (vh / ih));
+        thumb.style.height = th + 'px';
+        // marginTop وليس transform — html2canvas لا يقرأ transform.
+        thumb.style.marginTop = (m.max ? (p3Scroll / m.max) * (vh - th) : 0) + 'px';
+      }
+      refreshMonitorTexture();
+    }
+    function refreshMonitorTexture() {
+      try { if (_monitorScreen && _monitorScreen.material.map) _monitorScreen.material.map.update(); } catch (e) {}
+    }
+
+    // ---------- تحويل نقطة UV على الشاشة إلى ضغط زر حقيقي ----------
+    function clickAtUV(uv) {
+      const dom = document.getElementById('panel3d');
+      if (!dom || !uv) return false;
+      const pr = dom.getBoundingClientRect();
+      const px = pr.left + uv.x * pr.width;
+      const py = pr.top + (1 - uv.y) * pr.height;
+      let target = null;
+      dom.querySelectorAll('button[data-key],button[data-tab],button[data-scroll],button[data-act],button[data-result]')
+        .forEach(b => {
+          const br = b.getBoundingClientRect();
+          if (px >= br.left && px <= br.right && py >= br.top && py <= br.bottom) target = b;
+        });
+      if (!target) return false;
+      if (target.dataset.scroll) { scrollPanel(target.dataset.scroll === 'up' ? -1 : 1); return true; }
+      const d = target.dataset;
+      const sel = d.act ? `button[data-act="${escSel(d.act)}"]`
+        : d.result ? `button[data-result="${escSel(d.result)}"]`
+        : d.tab ? `button[data-tab="${escSel(d.tab)}"]`
+        : `button[data-key="${escSel(d.key)}"]`;
+      const orig = document.getElementById('invPanel').querySelector(sel);
+      if (orig && !orig.disabled) orig.click();        // شغّل الزر الأصلي نفسه
+      return true;
+    }
+    /** أقرب لوحة يصيبها الشعاع: {which:'monitor'|'chat', uv} أو null. */
+    function _pick(ray) {
+      const objs = [];
+      if (_monitorScreen) objs.push(_monitorScreen);
+      if (_chatScreen) objs.push(_chatScreen);
+      if (!objs.length) return null;
+      const hit = ray.intersectObjects(objs, false)[0];
+      if (!hit || !hit.uv) return null;
+      return { which: (hit.object === _chatScreen) ? 'chat' : 'monitor', uv: hit.uv };
+    }
+    function pickFromPointer(ev) {
+      if (!_THREE || !head || !head.camera) return null;
+      const el = head.renderer.domElement, r = el.getBoundingClientRect();
+      const ndc = new _THREE.Vector2(
+        ((ev.clientX - r.left) / r.width) * 2 - 1,
+        -((ev.clientY - r.top) / r.height) * 2 + 1);
+      const ray = new _THREE.Raycaster();
+      ray.setFromCamera(ndc, head.camera);
+      return _pick(ray);
+    }
+    /** يوزّع النقرة على اللوحة التي أصابها الشعاع. */
+    function clickPick(p) {
+      if (!p) return false;
+      return p.which === 'chat' ? clickChatAtUV(p.uv) : clickAtUV(p.uv);
+    }
+    /** UV على المونيتور فقط (تمرير العصا)، أو null. */
+    function uvFromPointer(ev) {
+      const p = pickFromPointer(ev);
+      return (p && p.which === 'monitor') ? p.uv : null;
+    }
+
+    // ================= لوحة المحادثة داخل العالم + الميكروفون =================
+    // داخل immersive-vr لا يُركّب المتصفّح الـDOM إطلاقًا، لذلك كل ما يخصّ
+    // الحوار (السؤال، ردّ المريض، سطر الحالة) يجب أن يُرسَم داخل المشهد.
+    let _chatScreen = null, _chatGroup = null, _chatScroll = 0, _chatMaxScroll = 0;
+    let _xrPrevChatW = null;
+    const _chatTurns = [];                     // {role:'user'|'patient'|'note', text}
+    let _chatStatus = { text: '', err: false }, _micState = 'idle';   // idle|rec|busy
+
+    function noteChatTurn(role, text) {
+      _chatTurns.push({ role, text });
+      const max = (LAYOUT.chat && LAYOUT.chat.maxTurns) || 8;
+      while (_chatTurns.length > max) _chatTurns.shift();
+      _chatScroll = Infinity;                  // آخر دور يبقى مرئيًا
+      renderChat3d();
+    }
+    function noteChatStatus(text, err) {
+      if (_chatStatus.text === text && _chatStatus.err === !!err) return;
+      _chatStatus = { text: text, err: !!err };
+      renderChat3d();
+    }
+    function setMicState(st) { if (_micState !== st) { _micState = st; renderChat3d(); } }
+
+    /** يبني محتوى #chat3d من الحالة الحالية ثم يحدّث النسيج. */
+    function renderChat3d() {
+      const dom = document.getElementById('chat3d');
+      if (!dom) return;
+      const esc = (t) => String(t == null ? '' : t)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const rows = _chatTurns.map(t => {
+        if (t.role === 'note') {
+          return '<div class="c3-turn"><span class="c3-role">إجراء</span>' + esc(t.text) + '</div>';
+        }
+        const who = (t.role === 'user') ? 'أنتِ' : 'المريض';
+        return '<div class="c3-turn ' + (t.role === 'user' ? 'c3-u' : '') + '">'
+             + '<span class="c3-role">' + who + '</span>' + esc(t.text) + '</div>';
+      }).join('');
+      const auto = micIsAuto();
+      const bars = '▁▂▃▄▅▆▇█';
+      const lvl = bars[Math.max(0, _micLevelIdx)];
+      const micTxt = _micState === 'rec'
+            ? (auto ? '● يسجّل ' + lvl + ' — توقّفي عن الكلام وبيرسل لحاله'
+                    : '● يسجّل — ارفعي زرّ القبضة لترسلي')
+          : _micState === 'busy' ? '… يفرّغ الكلام'
+          : (auto ? 'اضغطي 🎤 مرّة واحدة وتكلّمي'
+                  : 'امسكي زرّ القبضة (Grip) وتكلّمي');
+      const barCls = _micState === 'rec' ? ' rec' : (_micState === 'busy' ? ' busy' : '');
+      const st = _chatStatus.text ? ' — ' + esc(_chatStatus.text) : '';
+      dom.innerHTML =
+        '<div class="c3-title">محادثة المريض</div>'
+        + '<div class="c3-view"><div class="c3-inner">'
+        + (rows || '<div class="c3-turn"><span class="c3-role">&nbsp;</span>ابدئي السؤال…</div>')
+        + '</div></div>'
+        + '<div class="c3-bar' + barCls + '">' + esc(micTxt) + st + '</div>'
+        + '<button class="c3-btn c3-up" data-cscroll="up">▲</button>'
+        + '<button class="c3-btn c3-dn" data-cscroll="down">▼</button>';
+      applyChatScroll();
+    }
+
+    function applyChatScroll() {
+      const view  = document.querySelector('#chat3d .c3-view');
+      const inner = document.querySelector('#chat3d .c3-inner');
+      if (!view || !inner) return;
+      _chatMaxScroll = Math.max(0, inner.scrollHeight - view.clientHeight);
+      if (!isFinite(_chatScroll) || _chatScroll > _chatMaxScroll) _chatScroll = _chatMaxScroll;
+      if (_chatScroll < 0) _chatScroll = 0;
+      inner.style.top = (-_chatScroll) + 'px';   // top لا transform: HTMLMesh لا يقرأ transform
+      refreshChatTexture();
+    }
+    function scrollChat(dir) {
+      const step = (LAYOUT.chatPanel && LAYOUT.chatPanel.scrollStepPx) || 240;
+      const cur = isFinite(_chatScroll) ? _chatScroll : _chatMaxScroll;
+      _chatScroll = Math.max(0, Math.min(_chatMaxScroll, cur + dir * step));
+      applyChatScroll();
+    }
+    let _chatTexTimer = null;
+    function refreshChatTexture() {               // تجميع التحديثات: رسم النسيج مكلف
+      if (_chatTexTimer) return;
+      _chatTexTimer = setTimeout(() => {
+        _chatTexTimer = null;
+        try { if (_chatScreen && _chatScreen.material.map) _chatScreen.material.map.update(); } catch (e) {}
+      }, 60);
+    }
+    /** نقرة على لوحة المحادثة (أزرار التمرير فقط). */
+    function clickChatAtUV(uv) {
+      const dom = document.getElementById('chat3d');
+      if (!dom || !uv) return false;
+      const pr = dom.getBoundingClientRect();
+      const px = pr.left + uv.x * pr.width, py = pr.top + (1 - uv.y) * pr.height;
+      let hit = null;
+      dom.querySelectorAll('button[data-cscroll]').forEach(b => {
+        const br = b.getBoundingClientRect();
+        if (px >= br.left && px <= br.right && py >= br.top && py <= br.bottom) hit = b;
+      });
+      if (!hit) return false;
+      scrollChat(hit.dataset.cscroll === 'up' ? -1 : 1);
+      return true;
+    }
+    function applyChatTransform() {
+      if (!_chatGroup || !_THREE) return;
+      const c = LAYOUT.chat;
+      _chatGroup.scale.setScalar(c.width);
+      _chatGroup.position.set(c.position[0], c.position[1], c.position[2]);
+      _chatGroup.rotation.set(0, _THREE.MathUtils.degToRad(c.rotationY), 0);
+      fitFloorStand(_chatGroup, c.width, c.position[1]);
+    }
+
+    // ---------------------------- الميكروفون (اضغط-وتكلّم) ----------------------------
+    let _micStream = null, _rec = null, _recChunks = [], _recStop = null;
+    let _micCtx = null, _micAnalyser = null, _micSrc = null, _micBuf = null;
+    let _vadTimer = null, _micLevel = 0, _micLevelIdx = -1;
+    const micCfg = () => LAYOUT.mic || {};
+    const inXR = () => !!(head && head.renderer && head.renderer.xr && head.renderer.xr.isPresenting);
+    /** الويب: ضغطة واحدة + كشف السكوت. النضّارة: ضغط مستمرّ على زر القبضة.
+     *  داخل النضّارة الطالب يسكت ليفكّر أثناء أخذ التاريخ، وكشف السكوت يقطع عليه. */
+    const micIsAuto = () => inXR()
+      ? ((micCfg().modeXR || 'hold') !== 'hold')
+      : ((micCfg().modeWeb || 'auto') !== 'hold');
+
+    /**
+     * يطلب إذن الميكروفون مرّة واحدة. يجب استدعاؤه **قبل** دخول XR: داخل الجلسة
+     * الغامرة لا يستطيع المتصفّح عرض نافذة الإذن.
+     */
+    async function ensureMic() {
+      if (_micStream) return _micStream;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setStatus('الميكروفون يحتاج HTTPS أو localhost.', true); return null;
+      }
+      try {
+        _micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        return _micStream;
+      } catch (e) {
+        console.warn('[mic] denied:', e);
+        setStatus('تعذّر الوصول للميكروفون (الإذن مرفوض).', true);
+        return null;
+      }
+    }
+    function micMime() {
+      const want = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+      for (const m of want) {
+        try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; } catch (e) {}
+      }
+      return '';
+    }
+    async function startRec(useVad, stillHeld) {
+      if (useVad === undefined) useVad = micIsAuto();
+      if (_rec || !sessionId) return;
+      const stream = await ensureMic();
+      if (!stream) return;
+      const mime = micMime();
+      try {
+        _rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      } catch (e) {
+        console.warn('[mic] MediaRecorder failed:', e); setStatus('تعذّر التسجيل.', true); return;
+      }
+      _recChunks = [];
+      _rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) _recChunks.push(ev.data); };
+      _rec._done = new Promise(res => { _recStop = res; });
+      _rec.onstop = () => { if (_recStop) _recStop(); };
+      _rec.start();
+      setMicState('rec');
+      setStatus(useVad ? 'يسجّل… اسكتي لحظة وبيرسل لحاله.' : 'يسجّل… ارفعي الزرّ لترسلي.');
+      if (useVad) startVad(stream);
+      // الإذن/التهيئة غير متزامنة: إن رُفع الزرّ قبل أن يبدأ التسجيل فعليًا فلا
+      // أحد سيوقفه لاحقًا ⇒ ألغِه الآن.
+      if (stillHeld && !stillHeld()) { cancelRec(); setStatus('ضغطة قصيرة — امسكي زرّ القبضة وأنتِ تتكلّمين.'); }
+    }
+
+    /**
+     * كشف السكوت: يوقف التسجيل ويرسله بعد صمت قصير بعد الكلام.
+     * يستخدم setInterval لا requestAnimationFrame — rAF لا يعمل داخل جلسة XR.
+     */
+    function startVad(stream) {
+      const c = micCfg();
+      const thr  = c.threshold || 0.018;
+      const tail = c.silenceMs || 1400;
+      const lead = c.leadSilenceMs || 4000;
+      const minSpeech = c.minSpeechMs || 350;
+      const maxMs = (c.maxSeconds || 30) * 1000;
+      try {
+        if (!_micCtx) _micCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (_micCtx.state === 'suspended') _micCtx.resume();
+        if (!_micSrc) {
+          _micSrc = _micCtx.createMediaStreamSource(stream);
+          _micAnalyser = _micCtx.createAnalyser();
+          _micAnalyser.fftSize = 1024;
+          _micSrc.connect(_micAnalyser);          // تحليل فقط — لا يُوصَل بالمخرج
+          _micBuf = new Uint8Array(_micAnalyser.fftSize);
+        }
+      } catch (e) {
+        console.warn('[mic] VAD unavailable, falling back to max duration:', e);
+      }
+      const t0 = performance.now();
+      let lastLoud = 0, spokeMs = 0, prev = t0;
+      stopVad();
+      _vadTimer = setInterval(() => {
+        const now = performance.now();
+        const dt = now - prev; prev = now;
+        if (_micAnalyser) {
+          _micAnalyser.getByteTimeDomainData(_micBuf);
+          let sum = 0;
+          for (let i = 0; i < _micBuf.length; i++) {
+            const v = (_micBuf[i] - 128) / 128; sum += v * v;
+          }
+          _micLevel = Math.sqrt(sum / _micBuf.length);
+          if (_micLevel > thr) { lastLoud = now; spokeMs += dt; }
+          // أعِد الرسم فقط عند تغيّر عمود المؤشّر: كل رسم يعيد تنقيط النسيج كاملًا.
+          const idx = Math.max(0, Math.min(7, Math.round(_micLevel * 7 / 0.25)));
+          if (idx !== _micLevelIdx) { _micLevelIdx = idx; renderChat3d(); }
+        }
+        if (now - t0 > maxMs) { setStatus('وصلنا الحدّ الأقصى للتسجيل.'); stopRec(); return; }
+        if (!lastLoud) {                          // لم يبدأ الكلام بعد
+          if (now - t0 > lead) { setStatus('ما سمعت صوت — جرّبي كمان مرّة.', true); cancelRec(); }
+          return;
+        }
+        if (spokeMs >= minSpeech && now - lastLoud > tail) stopRec();
+      }, 100);
+    }
+    function stopVad() {
+      if (_vadTimer) { clearInterval(_vadTimer); _vadTimer = null; }
+      _micLevel = 0; _micLevelIdx = -1;
+    }
+    /** إلغاء بلا إرسال (صمت تام أو تراجع). */
+    async function cancelRec() {
+      const r = _rec; if (!r) return;
+      _rec = null; stopVad();
+      try { if (r.state !== 'inactive') r.stop(); } catch (e) {}
+      try { await r._done; } catch (e) {}
+      _recChunks = [];
+      setMicState('idle');
+    }
+    async function stopRec() {
+      const r = _rec;
+      if (!r) return;
+      _rec = null; stopVad();
+      try { if (r.state !== 'inactive') r.stop(); } catch (e) {}
+      try { await r._done; } catch (e) {}
+      const type = (r.mimeType || 'audio/webm').split(';')[0];
+      const blob = new Blob(_recChunks, { type: type });
+      _recChunks = [];
+      if (blob.size < 2000) {                       // ضغطة قصيرة جدًا ⇒ لا ترسل
+        setMicState('idle'); setStatus('التسجيل قصير جدًا — احتفظي بالزرّ مضغوطًا أطول.'); return;
+      }
+      await sendAudio(blob, type);
+    }
+    async function sendAudio(blob, type) {
+      setMicState('busy'); setStatus('يفرّغ الكلام…');
+      const ext = type.includes('mp4') ? 'mp4' : (type.includes('ogg') ? 'ogg' : 'webm');
+      const fd = new FormData();
+      fd.append('file', blob, 'speech.' + ext);
+      let data;
+      try {
+        const r = await fetch(API_BASE + '/osce/sessions/' + sessionId + '/audio',
+          { method: 'POST', headers: authHeader(), body: fd });
+        if (r.status === 422) { setMicState('idle'); setStatus('ما سمعتك منيح، عيدي كمان مرة.', true); return; }
+        if (r.status === 409) { setMicState('idle'); setStatus('الجلسة انتهت.', true); return; }
+        if (r.status === 503) { setMicState('idle'); setStatus(SVC_DOWN, true); return; }
+        if (!r.ok)            { setMicState('idle'); setStatus('خطأ من الخادم (' + r.status + ').', true); return; }
+        data = await r.json();
+      } catch (e) {
+        console.error(e); setMicState('idle'); setStatus('تعذّر الاتصال بالخادم.', true); return;
+      }
+      setMicState('idle');
+      addLine('user', data.transcript);
+      addLine('patient', data.reply);
+      playPatientAudio(data.patient_message_id, data.reply);
+    }
+
+    // ========================= غرفة العيادة =========================
+    // "Doctor's Office" by pixelated_stars (Sketchfab, CC-BY-4.0) — انظر CREDITS.md.
+    // تُحمَّل في نفس المشهد وبإحداثيات العالم، فتعمل على الويب وداخل XR بلا فرق.
+    let _roomGroup = null, _roomBounds = null, _roomLights = null;
+
+    /** اتجاه أفقي مُطبَّع من المريض نحو موضع الطالب (الافتراضي +Z). */
+    function studentDir() {
+      const pp = LAYOUT.patient.position, sp = LAYOUT.student.position;
+      let x = 0, z = 1;
+      if (sp && sp.length >= 3) { x = sp[0] - pp[0]; z = sp[2] - pp[2]; }
+      const l = Math.hypot(x, z);
+      return l > 1e-4 ? { x: x / l, z: z / l } : { x: 0, z: 1 };
+    }
+
+    async function loadRoom() {
+      const R = LAYOUT.room;
+      if (!R || !R.file || _roomGroup || !head || !head.scene) return;
+      try {
+        const THREE = await import('three');
+        const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+        const gltf = await new GLTFLoader().loadAsync(R.file);
+        const model = gltf.scene;
+
+        // الملف بوحدات اعتباطية (الغرفة ≈ 2×1.2×2). scale يحوّلها لأمتار:
+        // 2.0 ⇒ سقف 2.4 م وسطح الكاونتر 0.9 م — مقاس حقيقي لشخص 1.75 م.
+        // حدود النموذج بفضائه المحلّي (قبل أي تكبير) لبناء الجدران الناقصة.
+        model.updateMatrixWorld(true);
+        const lb = new THREE.Box3().setFromObject(model);
+
+        // توسيع الغرفة: نمدّ الهيكل (أرضية/سقف/جدران) نحو الجهتين المفتوحتين فقط
+        // (اليسار والأمام) مع تثبيت الزاوية الخلفية-اليمنى، فيبقى الأثاث
+        // الملاصق للجدارين الأصليين في مكانه وبمقاسه الحقيقي.
+        {
+          const sc0 = R.scale || 1, ex = R.extend || {};
+          const eL = Math.max(0, ex.left || 0) / sc0, eF = Math.max(0, ex.front || 0) / sc0;
+          const shell = model.getObjectByName('DoctorsOffice_blinn1_0');
+          if (shell && (eL > 0 || eF > 0)) {
+            const W0 = lb.max.x - lb.min.x, D0 = lb.max.z - lb.min.z;
+            const M = new THREE.Matrix4().makeTranslation(lb.max.x, 0, lb.min.z)
+              .multiply(new THREE.Matrix4().makeScale((W0 + eL) / W0, 1, (D0 + eF) / D0))
+              .multiply(new THREE.Matrix4().makeTranslation(-lb.max.x, 0, -lb.min.z));
+            model.attach(shell);                  // إلى جذر النموذج مع حفظ موضعه
+            shell.updateMatrix();
+            shell.matrix.premultiply(M);
+            shell.matrixAutoUpdate = false;
+            shell.updateMatrixWorld(true);
+            lb.min.x -= eL; lb.max.z += eF;
+          } else if (!shell) console.warn('[room] shell mesh not found — extend skipped');
+        }
+        const group = new THREE.Group();
+        group.name = 'clinicRoom';
+        group.add(model);
+        group.scale.setScalar(R.scale || 1);
+        group.rotation.y = THREE.MathUtils.degToRad(R.rotationY || 0);
+        group.position.set(R.position[0], R.position[1], R.position[2]);
+
+        // النموذج "ديوراما": أرضية + سقف + جداران فقط (الخلفي واليمين).
+        // من داخل XR الجهتان المفتوحتان فراغ أسود ⇒ نغلقهما بجدارين بسيطين،
+        // والأمامي فيه باب خلف الطالب.
+        if (R.closeOpenSides) {
+          const wallMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(R.wallColor || '#e6e2da'), roughness: 0.92, metalness: 0 });
+          const doorMat = new THREE.MeshStandardMaterial({ color: 0x8a6f52, roughness: 0.7, metalness: 0 });
+          const frameMat = new THREE.MeshStandardMaterial({ color: 0xf4f2ee, roughness: 0.6, metalness: 0 });
+          const sc = R.scale || 1, t = 0.04 / sc;                 // سماكة 4 سم
+          const H = lb.max.y - lb.min.y, W = lb.max.x - lb.min.x, D = lb.max.z - lb.min.z;
+          const y0 = lb.min.y;
+          const box = (w, h, d, x, y, z, mat) => {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+            m.position.set(x, y, z); group.add(m); return m;
+          };
+          // الجدار الأيسر (x = min)
+          box(t, H, D, lb.min.x - t / 2, y0 + H / 2, (lb.min.z + lb.max.z) / 2, wallMat);
+          // الجدار الأمامي (z = max) بفتحة باب خلف موضع الطالب
+          const doorW = 0.95 / sc, doorH = 2.05 / sc;
+          const sp = LAYOUT.student.position || [0, 0, 1.5];
+          let dx = (sp[0] - R.position[0]) / sc;                  // x الباب بالفضاء المحلّي
+          dx = Math.max(lb.min.x + doorW / 2 + 0.05, Math.min(lb.max.x - doorW / 2 - 0.05, dx));
+          const zf = lb.max.z + t / 2;
+          const leftW = (dx - doorW / 2) - lb.min.x, rightW = lb.max.x - (dx + doorW / 2);
+          box(leftW, H, t, lb.min.x + leftW / 2, y0 + H / 2, zf, wallMat);
+          box(rightW, H, t, lb.max.x - rightW / 2, y0 + H / 2, zf, wallMat);
+          box(doorW, H - doorH, t, dx, y0 + doorH + (H - doorH) / 2, zf, wallMat);     // فوق الباب
+          box(doorW, doorH, t * 0.8, dx, y0 + doorH / 2, zf, doorMat);                 // الباب (مغلق)
+          const fw = 0.05 / sc;                                                        // الإطار
+          box(fw, doorH, t * 1.4, dx - doorW / 2, y0 + doorH / 2, zf, frameMat);
+          box(fw, doorH, t * 1.4, dx + doorW / 2, y0 + doorH / 2, zf, frameMat);
+          box(doorW + fw, fw, t * 1.4, dx, y0 + doorH, zf, frameMat);
+          box(0.03 / sc, 0.12 / sc, 0.06 / sc, dx + doorW / 2 - 0.09 / sc, y0 + 1.0 / sc, zf - t, frameMat);  // المقبض
+        }
+
+        head.scene.add(group);
+        group.updateMatrixWorld(true);
+        _roomGroup = group;
+
+        // الحدود بالعالم (أمتار) — لحصر المشي ولتقرير المقاس.
+        const wb = new THREE.Box3().setFromObject(model);
+        _roomBounds = { minX: wb.min.x, maxX: wb.max.x, minZ: wb.min.z, maxZ: wb.max.z, minY: wb.min.y, maxY: wb.max.y };
+        console.log('[room] size (m): W=' + (wb.max.x - wb.min.x).toFixed(2) +
+          ' H=' + (wb.max.y - wb.min.y).toFixed(2) + ' D=' + (wb.max.z - wb.min.z).toFixed(2) +
+          ' | world x[' + wb.min.x.toFixed(2) + ',' + wb.max.x.toFixed(2) + '] z[' +
+          wb.min.z.toFixed(2) + ',' + wb.max.z.toFixed(2) + ']');
+
+        // مصابيح السقف: نقطتا ضوء تحت لوحات الإنارة في النموذج.
+        const L = LAYOUT.lighting || {};
+        const lightsNode = model.getObjectByName('Lights_blinn1_0') || model.getObjectByName('Lights');
+        const lbx = new THREE.Box3();
+        if (lightsNode) lbx.setFromObject(lightsNode); else lbx.copy(wb);
+        const cy = wb.max.y - 0.25, cx = (lbx.min.x + lbx.max.x) / 2;
+        const z1 = lbx.min.z + (lbx.max.z - lbx.min.z) * 0.25, z2 = lbx.min.z + (lbx.max.z - lbx.min.z) * 0.75;
+        const col = new THREE.Color(L.ceilingColor || '#fff6ea');
+        const p1 = new THREE.PointLight(col, L.ceilingLights || 5, 9, 1.6); p1.position.set(cx, cy, z1);
+        const p2 = new THREE.PointLight(col, L.ceilingLights || 5, 9, 1.6); p2.position.set(cx, cy, z2);
+        const hemi = new THREE.HemisphereLight(0xffffff, 0xb9b2a6, L.hemisphere || 0.9);
+        head.scene.add(p1, p2, hemi);
+        _roomLights = { p1, p2, hemi };
+        applyRoomLighting();
+        try { applyMonitorTransform(); applyChatTransform(); } catch (e) {}   // الستاند على أرضية الغرفة
+        applyOrbitLimit();
+      } catch (e) {
+        console.warn('[room] failed to load — scene stays without a room:', e);
+      }
+    }
+
+    /** الكاميرا على الويب لا تخرج من الغرفة: أقصى ابتعاد = أقرب جدار للمريض ناقص هامش. */
+    function applyOrbitLimit() {
+      if (!head || !head.controls) return;
+      const s = LAYOUT.student, pp = LAYOUT.patient.position;
+      let lim = s.maxDistance;
+      if (_roomBounds) {
+        const b = _roomBounds;
+        const near = Math.min(pp[0] - b.minX, b.maxX - pp[0], pp[2] - b.minZ, b.maxZ - pp[2]);
+        lim = Math.min(lim, Math.max(s.minDistance + 0.1, near - 0.3));
+      }
+      head.controls.maxDistance = lim;
+    }
+
+    /** إضاءة داخلية ناعمة: نخفّف ضوء TalkingHead الاتجاهي الأزرق القوي ليتطابق المريض والغرفة. */
+    function applyRoomLighting() {
+      if (!_roomGroup || !head) return;
+      const L = LAYOUT.lighting || {};
+      try {
+        if (head.lightAmbient) { head.lightAmbient.intensity = L.ambient ?? 1.1; head.lightAmbient.color.set(0xffffff); }
+        if (head.lightDirect) {
+          head.lightDirect.intensity = L.directIntensity ?? 2.5;
+          head.lightDirect.color.set(L.directColor || '#fff1e0');
+        }
+        if (_roomLights) {
+          _roomLights.hemi.intensity = L.hemisphere ?? 0.9;
+          _roomLights.p1.intensity = _roomLights.p2.intensity = L.ceilingLights ?? 5;
+        }
+      } catch (e) { console.warn('[room] lighting:', e); }
+    }
+
+    async function initMonitor() {
+      // الحارس يُضبط فورًا قبل أي await (وإلا تُبنى عدّة مونيتورات فوق بعضها).
+      if (_monitorInited) return;
+      _monitorInited = true;
+      if (PANEL_MODE === '2d') return;               // وضع اللوحة الجانبية فقط
+      if (!head || !head.scene || !head.renderer || !head.camera) return;
+      try {
+        const THREE = await import('three');
+        const { HTMLMesh } = await import('three/addons/interactive/HTMLMesh.js');
+        const { InteractiveGroup } = await import('three/addons/interactive/InteractiveGroup.js');
+        _THREE = THREE;
+
+        mirrorMonitorPanel();
+        const screen = new HTMLMesh(document.getElementById('panel3d'));
+        _monitorScreen = screen;
+        const img = screen.material.map && screen.material.map.image;
+        const p3 = document.getElementById('panel3d');
+        console.log('[monitor] texture =', img ? (img.width + 'x' + img.height) : 'n/a',
+          '| buttons =', p3.querySelectorAll('button[data-key],button[data-tab]').length);
+
+        // بناء في "فضاء الوحدة" (عرض الشاشة = 1)، ثم القياس من LAYOUT.
+        const pw = screen.geometry.parameters.width || 1;
+        const ph = screen.geometry.parameters.height || 1;
+        _monitorAR = ph / pw;
+        screen.scale.setScalar(1 / pw);
+        screen.position.z = 0.006;
+
+        const group = new InteractiveGroup();
+        const bezel = addFloorStand(THREE, group, _monitorAR);
+        group.add(screen);
+        head.scene.add(group);
+        _monitorGroup = group; _monitorBezel = bezel;
+        applyMonitorTransform();
+        applyCameraLayout();
+
+        // في وضع 3D تُخفى اللوحة الجانبية (الـfallback هو ?panel=2d).
+        const inv = document.getElementById('invPanel');
+        if (inv) inv.style.display = 'none';
+
+        // نقر الماوس: 'click' فقط ⇒ لا يتعارض مع سحب OrbitControls.
+        head.renderer.domElement.addEventListener('click', (ev) => {
+          clickPick(pickFromPointer(ev));
+        });
+        // عجلة الماوس تُمرّر القائمة عندما يكون المؤشّر فوق الشاشة (سطح المكتب).
+        head.renderer.domElement.addEventListener('wheel', (ev) => {
+          const p = pickFromPointer(ev); if (!p) return;
+          ev.preventDefault();
+          const dir = ev.deltaY > 0 ? 1 : -1;
+          if (p.which === 'chat') scrollChat(dir); else scrollPanel(dir);
+        }, { passive: false });
+
+        // مزامنة النسخة عند أي تغيّر باللوحة 2D (تبويب/نتيجة/حالة عنصر).
+        _panel3dObserver = new MutationObserver(() => mirrorMonitorPanel());
+        _panel3dObserver.observe(document.getElementById('invPanel'),
+          { childList: true, subtree: true, characterData: true, attributes: true });
+
+        // ----- لوحة المحادثة: نفس البناء، على الجهة الأخرى من المريض -----
+        renderChat3d();
+        const cScreen = new HTMLMesh(document.getElementById('chat3d'));
+        _chatScreen = cScreen;
+        const cw = cScreen.geometry.parameters.width || 1;
+        const chAR = (cScreen.geometry.parameters.height || 1) / cw;
+        cScreen.scale.setScalar(1 / cw);
+        cScreen.position.z = 0.006;
+        const cGroup = new InteractiveGroup();
+        addFloorStand(THREE, cGroup, chAR);
+        cGroup.add(cScreen);
+        head.scene.add(cGroup);
+        _chatGroup = cGroup;
+        applyChatTransform();
+
+        await initXR(THREE, group);
+        if (_params.get('dev') === '1') await initDevGui();
+      } catch (e) {
+        _monitorInited = false;
+        console.warn('[monitor] init failed — 2D panel stays as fallback:', e);
+        const inv = document.getElementById('invPanel'); if (inv) inv.style.display = '';
+      }
+    }
+
+    /** موضع/دوران/حجم المونيتور من LAYOUT (يُستدعى حيًّا من لوحة التطوير). */
+    function applyMonitorTransform() {
+      if (!_monitorGroup || !_THREE) return;
+      const m = LAYOUT.monitor;
+      _monitorGroup.scale.setScalar(m.width);
+      _monitorGroup.position.set(m.position[0], m.position[1], m.position[2]);
+      _monitorGroup.rotation.set(0, _THREE.MathUtils.degToRad(m.rotationY), 0);
+      fitFloorStand(_monitorGroup, m.width, m.position[1]);
+    }
+
+    // ---------- ستاند أرضي بألوان الغرفة (أبيض + رمادي معدني) ----------
+    // المجموعة مُكبَّرة بعرض الشاشة، فأجزاء الستاند تُبنى بوحدة 1 وتُضبط
+    // مقاساتها الحقيقية (بالمتر) في fitFloorStand عند كل تغيير للعرض/الارتفاع.
+    function addFloorStand(THREE, group, AR) {
+      const st = LAYOUT.stand || {};
+      const white = new THREE.MeshStandardMaterial({ color: new THREE.Color(st.frameColor || '#f1eee8'), roughness: 0.55, metalness: 0.05 });
+      const metal = new THREE.MeshStandardMaterial({ color: new THREE.Color(st.poleColor || '#9c9c9c'), roughness: 0.4, metalness: 0.6 });
+      const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.06, AR * 1.07, 0.035), white);
+      bezel.position.z = -0.015;
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 20), metal);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 32), white);
+      const mount = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), metal);
+      group.add(bezel, pole, base, mount);
+      group.userData.stand = { pole, base, mount };
+      return bezel;
+    }
+    function fitFloorStand(group, width, centerY) {
+      const s = group && group.userData && group.userData.stand;
+      if (!s || !width) return;
+      const st = LAYOUT.stand || {};
+      const k = 1 / width;                              // متر → وحدة محلّية
+      const floorY = (_roomBounds ? _roomBounds.minY : 0);
+      const h = Math.max(0.1, centerY - floorY);        // من الأرض لمركز الشاشة
+      const pr = (st.poleRadius || 0.018) * k, br = (st.baseRadius || 0.20) * k, bh = 0.025 * k;
+      const back = -0.045 * k;                          // العمود خلف الشاشة
+      s.pole.scale.set(pr, h * k, pr);
+      s.pole.position.set(0, -(h * k) / 2, back);
+      s.base.scale.set(br, bh, br);
+      s.base.position.set(0, -(h * k) + bh / 2, back);
+      s.mount.scale.set(0.10 * k, 0.10 * k, 0.045 * k);  // وصلة العمود بظهر الشاشة
+      s.mount.position.set(0, 0, back / 2 - 0.01 * k);
+    }
+
+    /** عدسة الكاميرا + حدود الدوران + موضع المريض من LAYOUT. */
+    function applyCameraLayout() {
+      if (!head || !head.camera) return;
+      try {                                     // أبعاد صفرية ⇒ aspect = NaN ⇒ تجمّد
+        const el = head.renderer && head.renderer.domElement;
+        if (el && (el.clientWidth === 0 || el.clientHeight === 0)) {
+          console.warn('[layout] canvas has zero size — skipping camera update');
+          return;
+        }
+      } catch (e) {}
+      head.camera.fov = LAYOUT.camera.fov;
+      head.camera.updateProjectionMatrix();
+      const s = LAYOUT.student, c = head.controls;
+      if (c) {
+        c.minDistance = s.minDistance;
+        c.maxDistance = s.maxDistance;
+        applyOrbitLimit();
+        const lim = (s.verticalLimitDeg || 20) * Math.PI / 180;
+        c.minPolarAngle = Math.PI / 2 - lim;   // أفقيًا حر، عموديًا ±الحد فقط
+        c.maxPolarAngle = Math.PI / 2 + lim;
+      }
+      try {                                     // إزاحة المريض (افتراضيًا 0,0,0)
+        const pp = LAYOUT.patient.position, a = head.armature;
+        if (a) {
+          if (!a.userData._basePos) a.userData._basePos = a.position.clone();
+          const b = a.userData._basePos;
+          a.position.set(b.x + pp[0], b.y + pp[1], b.z + pp[2]);
+        }
+      } catch (e) {}
+      resetView();
+    }
+
+    // ---------------- WebXR (Meta Quest 2 / Quest Browser / Immersive Web Emulator) ----------------
+    const _xrControllers = [];
+    let _stickCooldown = 0, _xrPrevFrameDur = null, _xrDolly = null;
+    let _xrPrevMonitorW = null, _xrLastT = 0, _snapCooldown = 0, _recenterCooldown = 0;
+    let _gripHeld = false, _pttOn = false, _exitHoldT = 0, _xrErrLogged = false;
+    async function initXR(THREE, group) {
+      try {
+        const { VRButton } = await import('three/addons/webxr/VRButton.js');
+        const r = head.renderer;
+        r.xr.enabled = true;
+        r.xr.setReferenceSpaceType('local-floor');          // الأرضية مرجعًا
+        const btn = VRButton.createButton(r, {
+          optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking', 'layers']
+        });
+        btn.id = 'vrBtn';
+        // --- حمايات الدخول ---
+        const vrSay = (msg, bad) => {
+          try { const dx = document.getElementById('vrDiag'); if (dx) { dx.textContent = msg; dx.className = bad ? 'bad' : 'ok'; } } catch (e) {}
+          try { setStatus(msg, !!bad); } catch (e) {}
+        };
+        // 1) ضغطة واحدة فقط: الضغط المتكرّر أثناء إنشاء الجلسة يرمي
+        //    "There is already an active, immersive XRSession" ويُربك المحرّك.
+        let _vrPending = 0;
+        btn.addEventListener('click', (ev) => {
+          if (r.xr.isPresenting) return;                       // الضغط للخروج مسموح
+          const now = performance.now();
+          if (_vrPending && now - _vrPending < 90000) { ev.stopImmediatePropagation(); ev.preventDefault(); return; }
+          _vrPending = now;
+          vrSay('جارٍ الدخول إلى VR… قد يأخذ حتى دقيقة. لا تضغطي شيئًا ولا تحدّثي الصفحة.', false);
+        }, true);
+        r.xr.addEventListener('sessionstart', () => { _vrPending = 0; });
+        // 2) فشل إنشاء الجلسة يظهر مكتوبًا بدل أن يضيع في الكونسول.
+        window.addEventListener('unhandledrejection', (ev) => {
+          const m = String((ev.reason && (ev.reason.message || ev.reason.name)) || ev.reason || '');
+          if (/xr|session|immersive|runtime/i.test(m)) {
+            _vrPending = 0;
+            vrSay('تعذّر بدء VR: ' + m + ' — تأكّدي أنّ Quest Link فعّال ثم حدّثي الصفحة.', true);
+          }
+        });
+        // 3) ضياع سياق الرسم (تبديل كرت الشاشة) = صفحة متجمّدة؛ نقولها صراحة.
+        r.domElement.addEventListener('webglcontextlost', () => {
+          vrSay('ضاع سياق الرسم (كرت الشاشة) — حدّثي الصفحة وجرّبي مرّة ثانية.', true);
+        });
+        // تشخيص: هل يرى المتصفّح محرّك VR حقيقي أصلًا؟
+        try {
+          const dx = document.getElementById('vrDiag');
+          if (navigator.xr && navigator.xr.isSessionSupported) {
+            navigator.xr.isSessionSupported('immersive-vr').then(ok => {
+              // اسم كرت الشاشة الذي يرسم عليه المتصفّح: يجب أن يكون نفس كرت النضّارة
+              // (على لابتوب بكرتين، Intel هنا = فشل إنشاء الجلسة وتجمّد الصفحة).
+              let gpu = '';
+              try {
+                const gl = r.getContext();
+                const ext = gl.getExtension('WEBGL_debug_renderer_info');
+                gpu = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+                console.log('[xr] GL renderer =', gpu);
+              } catch (e) {}
+              const short = /nvidia|geforce|rtx/i.test(gpu) ? 'NVIDIA ✓'
+                          : /intel/i.test(gpu) ? 'Intel ✗ (لازم NVIDIA)' : gpu.slice(0, 40);
+              let xrc = false;
+              try { xrc = !!r.getContext().getContextAttributes().xrCompatible; } catch (e) {}
+              console.log('[xr] context xrCompatible =', xrc);
+              const msg = (ok ? 'WebXR: نضّارة مكتشَفة ✓' : 'WebXR: لا يوجد محرّك VR ✗') + ' · كرت: ' + short
+                        + ' · دخول سريع: ' + (xrc ? '✓' : '✗');
+              console.log('[xr] immersive-vr supported =', ok);
+              if (dx) { dx.textContent = msg; dx.className = (ok && !/intel/i.test(gpu)) ? 'ok' : 'bad'; }
+            }).catch(e => { if (dx) { dx.textContent = 'WebXR: فحص فشل — ' + e; dx.className = 'bad'; } });
+          } else if (dx) {
+            dx.textContent = 'WebXR: غير متاح (يلزم https أو localhost) ✗'; dx.className = 'bad';
+          }
+        } catch (e) {}
+        btn.style.zIndex = '40';
+        if (VR_MODE) {
+          document.body.classList.add('vrmode');
+          const slot = document.getElementById('vrBtnSlot');
+          (slot || document.body).appendChild(btn);
+        } else {
+          document.body.appendChild(btn);
+        }
+
+        // "dolly": مجموعة تحمل الكاميرا ووحدات التحكّم. تحريكها يحرّك الطالب داخل XR.
+        // three.js يطبّق مصفوفة الأب على كاميرا XR، فهذا النمط موثوق أكثر من
+        // getOffsetReferenceSpace (الذي لم يأخذ مفعوله هنا).
+        _xrDolly = new THREE.Group();
+        _xrDolly.name = 'xrDolly';
+        head.scene.add(_xrDolly);
+        _xrDolly.add(head.camera);
+
+        for (let i = 0; i < 2; i++) {
+          const c = r.xr.getController(i);
+          const g = new THREE.BufferGeometry().setFromPoints(
+            [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -5)]);
+          c.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x4fd1c5 })));
+          // الزناد = النقر على اللوحات فقط. الكلام على زرّ القبضة (انظر
+          // updateXrInput): ربط الكلام باتجاه الشعاع كان ملتبسًا — الطالب قد
+          // يكون مصوّبًا على لوحة لحظة ما يريد أن يسأل.
+          c.addEventListener('select', () => clickPick(pickFromController(c)));
+          // three.js يبثّ connected/disconnected على الـcontroller نفسه — دليل مباشر
+          // على أنّ الذراع وُصِلت وأنّ شعاعها سيُرسَم.
+          c.addEventListener('connected', (ev) => {
+            const h = (ev.data && ev.data.handedness) || ('#' + i);
+            console.log('[xr] controller connected:', h, ev.data && ev.data.profiles);
+            noteChatTurn('note', 'ذراع متّصلة: ' + h);
+          });
+          c.addEventListener('disconnected', () => {
+            noteChatTurn('note', 'ذراع انفصلت (#' + i + ')');
+          });
+          _xrDolly.add(c);
+          _xrControllers.push(c);
+        }
+        // داخل جلسة XR: نافذة requestAnimationFrame لا تعمل، فالرسم يمرّ عبر
+        // setAnimationLoop. وكذلك TalkingHead.animate يتخطّى إطارات عبر
+        // animFrameDur (فلا يرسم) ⇒ شاشة سوداء. نعطّل التخطيط داخل XR.
+        // تقرير أذرع التحكّم: بدونها لا أشعّة ولا نقر ولا كلام.
+        const reportInputs = () => {
+          try {
+            const ses = r.xr.getSession();
+            if (!ses) return;
+            const srcs = Array.from(ses.inputSources || []);
+            if (!srcs.length) {
+              setStatus('لا أرى أذرع تحكّم — شغّليها وحرّكيها.', true);
+              noteChatTurn('note', 'أذرع التحكّم: 0 — اضغطي أي زرّ على الذراع لتوقظيها.');
+              return;
+            }
+            const txt = srcs.map(x => (x.handedness || '?') + ':' +
+              ((x.profiles && x.profiles[0]) || 'generic') +
+              (x.gamepad ? '' : ' (بلا أزرار)')).join(' · ');
+            console.log('[xr] inputSources =', txt);
+            noteChatTurn('note', 'أذرع التحكّم: ' + srcs.length + ' — ' + txt);
+          } catch (e) { console.warn('[xr] inputs report failed:', e); }
+        };
+
+        r.xr.addEventListener('sessionstart', () => {
+          // لو كانت حلقة TalkingHead متوقّفة، animate يخرج فورًا ⇒ لا رسم.
+          document.body.classList.add('xr-on');   // لا شيء من الويب أثناء الجلسة
+          setTimeout(reportInputs, 1200);        // بعد أن تلتقط الجلسة الأذرع
+          // الحدث يُبَثّ على XRSession لا على renderer.xr — ولولا هذا لما عمل أبدًا.
+          try {
+            const ses0 = r.xr.getSession();
+            if (ses0) ses0.addEventListener('inputsourceschange', reportInputs);
+          } catch (e) { console.warn('[xr] inputsourceschange bind failed:', e); }
+          if (!head.isRunning) { try { head.start(); } catch (e) {} }
+          _xrPrevFrameDur = head.animFrameDur;
+          head.animFrameDur = 0;                       // ارسم كل إطار XR
+          head.animTimeLast = performance.now();
+          try { if (head._raf) { cancelAnimationFrame(head._raf); head._raf = null; } } catch (e) {}
+
+          // ضع الطالب أمام المريض بتحريك الـdolly (local-floor ⇒ y من الأرضية).
+          try { xrRecenter(); } catch (e) { console.warn('[xr] dolly placement failed:', e); }
+          // داخل السمّاعة الشاشة تبدو أصغر ⇒ عرض مستقلّ من LAYOUT.xr.monitorWidth.
+          try {
+            const xw = LAYOUT.xr && LAYOUT.xr.monitorWidth;
+            if (xw && _monitorGroup) {
+              _xrPrevMonitorW = LAYOUT.monitor.width;
+              LAYOUT.monitor.width = xw;
+              applyMonitorTransform();
+            }
+            const cw2 = LAYOUT.chat && LAYOUT.chat.xrWidth;
+            if (cw2 && _chatGroup) {
+              _xrPrevChatW = LAYOUT.chat.width;
+              LAYOUT.chat.width = cw2;
+              applyChatTransform();
+            }
+          } catch (e) {}
+          _xrLastT = 0;
+
+          r.setAnimationLoop((t) => {
+            try { head.animate(t); } catch (e) { console.warn('[xr] animate:', e); }
+            // animate يعيد جدولة rAF داخليًا؛ نلغيها كي لا تزدوج الحلقة بعد الخروج.
+            if (head._raf) { cancelAnimationFrame(head._raf); head._raf = null; }
+            _runFrame(t);                           // شفاه + تعابير داخل XR
+            try { updateXrInput(); }
+            catch (e) { if (!_xrErrLogged) { _xrErrLogged = true; console.warn('[xr] input:', e); } }
+          });
+          console.log('[xr] session start: setAnimationLoop on, frame-throttle off, user offset',
+                      (LAYOUT.student.xrDistance || 1.5), 'm in front of patient.');
+        });
+        r.xr.addEventListener('sessionend', () => {
+          document.body.classList.remove('xr-on');
+          r.setAnimationLoop(null);
+          if (_xrDolly) { _xrDolly.position.set(0, 0, 0); _xrDolly.rotation.set(0, 0, 0); }
+          if (_xrPrevMonitorW !== null) {                    // أعد عرض الشاشة لوضع الويب
+            LAYOUT.monitor.width = _xrPrevMonitorW; _xrPrevMonitorW = null; applyMonitorTransform();
+          }
+          if (_xrPrevChatW !== null) {
+            LAYOUT.chat.width = _xrPrevChatW; _xrPrevChatW = null; applyChatTransform();
+          }
+          if (_xrPrevFrameDur !== null) { head.animFrameDur = _xrPrevFrameDur; _xrPrevFrameDur = null; }
+          head.animTimeLast = performance.now();
+          _pttOn = false; _gripHeld = false; _exitHoldT = 0;
+          try { if (_rec) cancelRec(); } catch (e) {}         // لا تسجيل معلّق بعد الخروج
+          try { resetView(); } catch (e) {}                   // كاميرا سطح المكتب لمكانها
+          try { if (!head._raf) head.animate(performance.now()); } catch (e) {}
+          _pumpWin();                                         // أعد حلقات الشفاه لـrAF العادي
+          console.log('[xr] session end: back to requestAnimationFrame.');
+        });
+        console.log('[xr] ready: Enter VR button added; controller rays hit the monitor.');
+      } catch (e) { console.warn('[xr] init failed:', e); }
+    }
+
+    /** أي لوحة يصيبها شعاع وحدة التحكّم: {which, uv} أو null. */
+    function pickFromController(c) {
+      if (!_THREE || !c) return null;
+      const o = new _THREE.Vector3(), q = new _THREE.Quaternion();
+      c.getWorldPosition(o); c.getWorldQuaternion(q);
+      const d = new _THREE.Vector3(0, 0, -1).applyQuaternion(q);
+      const ray = new _THREE.Raycaster(); ray.set(o, d);
+      return _pick(ray);
+    }
+    /** UV على المونيتور فقط (تمرير العصا)، أو null. */
+    function uvFromController(c) {
+      const p = pickFromController(c);
+      return (p && p.which === 'monitor') ? p.uv : null;
+    }
+
+    /** أعِد الطالب إلى الوضع الافتراضي: واقفًا أمام المريض وناظرًا إليه. */
+    function xrRecenter() {
+      if (!_xrDolly) return;
+      const pp = LAYOUT.patient.position, sp = LAYOUT.student.position;
+      if (sp && sp.length >= 3) {
+        const dir = studentDir();
+        _xrDolly.position.set(sp[0], 0, sp[2]);
+        _xrDolly.rotation.set(0, Math.atan2(dir.x, dir.z), 0);   // الوجه نحو المريض
+      } else {
+        _xrDolly.position.set(pp[0], 0, pp[2] + (LAYOUT.student.xrDistance || 1.5));
+        _xrDolly.rotation.set(0, 0, 0);
+      }
+    }
+
+    /** لفّ ثابت (snap turn) حول رأس الطالب لا حول أصل الـdolly — يقلّل الدوار. */
+    function xrSnapTurn(angleRad) {
+      if (!_xrDolly || !_THREE) return;
+      const p = new _THREE.Vector3(); head.camera.getWorldPosition(p);
+      const off = new _THREE.Vector3().subVectors(_xrDolly.position, p);
+      off.applyAxisAngle(new _THREE.Vector3(0, 1, 0), angleRad);
+      _xrDolly.position.copy(p).add(off);
+      _xrDolly.rotation.y += angleRad;
+    }
+
+    /**
+     * إدخال XR كل إطار:
+     *   العصا اليسرى  = مشي (أمام/خلف/جانبًا) باتجاه نظر الطالب.
+     *   العصا اليمنى  = لفّ ثابت أفقيًّا، وتمرير القائمة رأسيًّا عندما يكون الشعاع على الشاشة.
+     *   زر القبضة     = اضغط-وتكلّم (امسك للتسجيل، ارفع للإرسال).
+     *   A / X         = إعادة التمركز أمام المريض.
+     *   B / Y (ثانية) = الخروج من VR.
+     * المسافة من المريض محدودة بـ[min,max] كي لا يخرج الطالب من المشهد.
+     */
+    function updateXrInput() {
+      const r = head.renderer;
+      const s = (r.xr && r.xr.getSession) ? r.xr.getSession() : null;
+      if (!s || !_xrDolly || !_THREE) return;
+      const now = performance.now();
+      const dt = Math.min(0.1, _xrLastT ? (now - _xrLastT) / 1000 : 0.016);
+      _xrLastT = now;
+      const X = LAYOUT.xr || {};
+      const speed = X.moveSpeed || 1.2;
+      const snap = (X.snapTurnDeg || 30) * Math.PI / 180;
+      let _onScr = null;                         // raycast عند الحاجة فقط
+      const onScreen = () => (_onScr === null
+        ? (_onScr = _xrControllers.some(c => !!uvFromController(c))) : _onScr);
+      let anyGrip = false, anyExit = false;
+
+      const q = new _THREE.Quaternion(); head.camera.getWorldQuaternion(q);
+      const fwd = new _THREE.Vector3(0, 0, -1).applyQuaternion(q); fwd.y = 0;
+      const rgt = new _THREE.Vector3(1, 0, 0).applyQuaternion(q); rgt.y = 0;
+      if (fwd.lengthSq() > 1e-6) fwd.normalize();
+      if (rgt.lengthSq() > 1e-6) rgt.normalize();
+
+      for (const src of s.inputSources) {
+        const gp = src.gamepad;
+        if (!gp) continue;
+        // زرّ القبضة = اضغط-وتكلّم (يُحسَم بعد الحلقة: أي ذراع تكفي).
+        if (gp.buttons && gp.buttons[1] && gp.buttons[1].pressed) anyGrip = true;
+        if (gp.buttons && gp.buttons[5] && gp.buttons[5].pressed) anyExit = true;
+        // A / X = إعادة التمركز أمام المريض.
+        const ax4 = gp.buttons && gp.buttons[4];
+        if (ax4 && ax4.pressed && now > _recenterCooldown) {
+          xrRecenter(); _recenterCooldown = now + 800;
+          setStatus('رجعتك أمام المريض.');
+          continue;
+        }
+        // ملفّات التعريف تختلف: Quest = [touchpad x,y, stick x,y]؛ محاكيات = [stick x,y].
+        // اختر الزوج النشِط بدل افتراض فهرس ثابت.
+        const ax = gp.axes || [];
+        const a2 = ax[2] || 0, a3 = ax[3] || 0;
+        const useHi = (Math.abs(a2) > 0.01 || Math.abs(a3) > 0.01);
+        const sx = useHi ? a2 : (ax[0] || 0);
+        const sy = useHi ? a3 : (ax[1] || 0);
+        if (src.handedness === 'right') {
+          if (Math.abs(sy) > 0.6 && now > _stickCooldown && onScreen()) {
+            scrollPanel(sy > 0 ? 1 : -1); _stickCooldown = now + 220;
+          }
+          if (Math.abs(sx) > 0.7 && now > _snapCooldown) {
+            xrSnapTurn(sx > 0 ? -snap : snap); _snapCooldown = now + 300;
+          }
+        } else {                                              // يسار أو غير محدّد = مشي
+          if (Math.abs(sx) > 0.15 || Math.abs(sy) > 0.15) {
+            _xrDolly.position.addScaledVector(fwd, -sy * speed * dt);
+            _xrDolly.position.addScaledVector(rgt,  sx * speed * dt);
+          }
+        }
+      }
+
+      // اضغط-وتكلّم: حالة واحدة مشتركة بين الذراعين، فلا تسجيل يتيم إن
+      // انفصلت ذراع أو استُبدل كائن الإدخال أثناء الضغط.
+      _gripHeld = anyGrip;
+      if (anyGrip && !_pttOn) { _pttOn = true; if (!_rec) startRec(false, () => _gripHeld); }
+      else if (!anyGrip && _pttOn) { _pttOn = false; if (_rec) stopRec(); }
+
+      // B / Y مضغوطًا ثانية كاملة = خروج من VR (الطريق الوحيد من داخل النضّارة).
+      if (anyExit) {
+        if (!_exitHoldT) _exitHoldT = now;
+        else if (now - _exitHoldT > 1000) { _exitHoldT = 0; try { s.end(); } catch (e) {} return; }
+      } else _exitHoldT = 0;
+
+      const pp = LAYOUT.patient.position;
+      const dx = _xrDolly.position.x - pp[0], dz = _xrDolly.position.z - pp[2];
+      const d = Math.hypot(dx, dz);
+      const lo = X.minPatientDistance || 0.5, hi = X.maxPatientDistance || 4;
+      if (d > 1e-4 && (d < lo || d > hi)) {
+        const k = (d < lo ? lo : hi) / d;
+        _xrDolly.position.x = pp[0] + dx * k;
+        _xrDolly.position.z = pp[2] + dz * k;
+      }
+      if (_roomBounds) {
+        // لا خروج من العيادة: نحصر موضع الرأس الفعلي داخل الجدران، فيشمل ذلك
+        // المشي بالعصا والمشي الحقيقي بالقدمين معًا.
+        const m = 0.30, b = _roomBounds;
+        _xrDolly.updateMatrixWorld(true);
+        const hp = new _THREE.Vector3(); head.camera.getWorldPosition(hp);
+        const cx = Math.max(b.minX + m, Math.min(b.maxX - m, hp.x));
+        const cz = Math.max(b.minZ + m, Math.min(b.maxZ - m, hp.z));
+        _xrDolly.position.x += cx - hp.x;
+        _xrDolly.position.z += cz - hp.z;
+      }
+    }
+
+    // ---------------- لوحة تطوير (?dev=1) لضبط vr-layout حيًّا ----------------
+    async function initDevGui() {
+      try {
+        const { GUI } = await import('three/addons/libs/lil-gui.module.min.js');
+        const gui = new GUI({ title: 'VR layout (dev)' });
+        gui.domElement.style.zIndex = '50';
+        const applyM = () => applyMonitorTransform();
+        const applyC = () => applyCameraLayout();
+
+        const fm = gui.addFolder('monitor');
+        const mp = { x: LAYOUT.monitor.position[0], y: LAYOUT.monitor.position[1], z: LAYOUT.monitor.position[2] };
+        fm.add(mp, 'x', -2, 2, 0.01).onChange(v => { LAYOUT.monitor.position[0] = v; applyM(); });
+        fm.add(mp, 'y', 0, 3, 0.01).onChange(v => { LAYOUT.monitor.position[1] = v; applyM(); });
+        fm.add(mp, 'z', -2, 2, 0.01).onChange(v => { LAYOUT.monitor.position[2] = v; applyM(); });
+        fm.add(LAYOUT.monitor, 'rotationY', -90, 90, 1).onChange(applyM);
+        fm.add(LAYOUT.monitor, 'width', 0.2, 1.2, 0.01).onChange(applyM);
+
+        const fc = gui.addFolder('camera / student');
+        fc.add(LAYOUT.camera, 'fov', 20, 70, 1).onChange(applyC);
+        fc.add(LAYOUT.student, 'eyeHeight', 1.0, 2.0, 0.01).onChange(() => resetView());
+        fc.add(LAYOUT.student, 'targetHeight', 0.8, 2.0, 0.01).onChange(() => resetView());
+        fc.add(LAYOUT.student, 'minDistance', 0.3, 2.0, 0.05).onChange(applyC);
+        fc.add(LAYOUT.student, 'maxDistance', 1.0, 6.0, 0.1).onChange(applyC);
+        fc.add(LAYOUT.student, 'verticalLimitDeg', 5, 60, 1).onChange(applyC);
+
+        const fp = gui.addFolder('patient');
+        const pp = { x: LAYOUT.patient.position[0], y: LAYOUT.patient.position[1], z: LAYOUT.patient.position[2] };
+        fp.add(pp, 'x', -1.5, 1.5, 0.01).onChange(v => { LAYOUT.patient.position[0] = v; applyC(); });
+        fp.add(pp, 'y', -1, 1, 0.01).onChange(v => { LAYOUT.patient.position[1] = v; applyC(); });
+        fp.add(pp, 'z', -1.5, 1.5, 0.01).onChange(v => { LAYOUT.patient.position[2] = v; applyC(); });
+
+        const fo = gui.addFolder('panel: fonts / rows');
+        fo.add(LAYOUT.panel, 'fontScale', 0.5, 2.0, 0.05).onChange(applyPanelCss);
+        ['titleFontPx', 'tabFontPx', 'rowFontPx', 'buttonFontPx'].forEach(k =>
+          fo.add(LAYOUT.panel, k, 12, 72, 1).onChange(applyPanelCss));
+        ['rowPaddingPx', 'rowGapPx'].forEach(k =>
+          fo.add(LAYOUT.panel, k, 0, 48, 1).onChange(applyPanelCss));
+        fo.add(LAYOUT.panel, 'scrollStepPx', 60, 600, 10);
+
+        gui.add({
+          copy: async () => {
+            const txt = JSON.stringify(LAYOUT, null, 2);
+            try { await navigator.clipboard.writeText(txt); setStatus('vr-layout JSON copied to clipboard.'); }
+            catch (e) { console.log(txt); setStatus('JSON printed to console (clipboard blocked).'); }
+          }
+        }, 'copy').name('Copy JSON');
+      } catch (e) { console.warn('[dev] lil-gui failed:', e); }
     }
 
     // عدّاد تنازلي للزرّ المعلّق؛ عند انتهائه نستدعي /results (لا نجلب قبل ذلك)
@@ -794,7 +2238,8 @@
           return;
         }
         openedResults[key] = { label: labelFor(key), ...d };
-        renderResults();
+        resultView = key;                 // اعرضها فورًا بملء شاشة المونيتور
+        renderPanel();
         setStatus("النتيجة جاهزة: " + labelFor(key));
       } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
     }
@@ -862,13 +2307,12 @@
       <div id="avatar"></div>
 
       <!-- لوحة الفحوصات والإجراءات (تظهر بعد بدء الجلسة) -->
-      <aside id="invPanel" hidden dir="rtl">
-        <div class="panelTitle">الفحوصات والإجراءات</div>
+      <aside id="invPanel" hidden dir="ltr">
+        <div class="panelTitle">Investigations &amp; actions</div>
         <div class="tabbar" id="tabbar"></div>
         <div class="items" id="items"></div>
-        <div class="results">
-          <div class="panelTitle">النتائج</div>
-          <div id="resultsList"><div class="empty">لم تُفتَح نتائج بعد.</div></div>
+        <div class="results" hidden>
+          <div id="resultsList"></div>
         </div>
       </aside>
     </div>
@@ -883,6 +2327,11 @@
         </div>
       </div>
 
+      <div id="caseArea" hidden>
+        <div class="caseHead">اختاري حالة للبدء</div>
+        <div id="caseGroups"></div>
+      </div>
+
       <div id="chatArea" hidden>
         <div class="row" style="margin-bottom:6px;">
           <span class="lbl">حركة الفم:</span>
@@ -895,13 +2344,30 @@
         <div class="row" style="margin-top:8px;">
           <input id="chatInput" type="text" placeholder="اكتبي سؤالك للمريض... مثال: وين الوجع بالزبط؟">
           <button id="chatSend">اسأل</button>
+          <button id="micBtn" class="alt" title="اضغطي مع الاستمرار وتكلّمي">🎤 تحدّثي</button>
           <button id="endBtn" class="alt">إنهاء المحطة</button>
+          <button id="backBtn" class="ghost">↩ الحالات</button>
+          <button id="resetViewBtn" class="ghost">↺ Reset view</button>
+        </div>
+      </div>
+
+      <!-- ?vr=1 : شاشة الإقلاع الوحيدة في وضع النضّارة -->
+      <div id="vrLaunch">
+        <div class="vrCase" id="vrCaseName"></div>
+        <div class="vrSub">البسي النضّارة ثم اضغطي الزرّ. كل شيء بعدها داخل المشهد.</div>
+        <div class="vrDiag" id="vrDiag">WebXR: يفحص…</div>
+        <div class="vrSlot" id="vrBtnSlot"></div>
+        <div class="vrKeys">
+          <span><b>القبضة (Grip)</b> امسكيها وتكلّمي مع المريض</span>
+          <span><b>الزناد (Trigger)</b> نقر على أزرار الشاشتين</span>
+          <span><b>A / X</b> رجوع أمام المريض</span>
+          <span><b>العصا اليسرى</b> مشي · <b>اليمنى</b> لفّ وتمرير</span>
         </div>
       </div>
 
       <div id="status">...</div>
       <div class="hint">
-        <b>طريقة التشغيل:</b> شغّلي باك-إند OSCE (المنفذ 8077)، وافتحي هذه الصفحة عبر خادم محلي.
+        <b>طريقة التشغيل:</b> الصفحة والـAPI من نفس الخادم: افتحيها من <code>/station/</code> على الباك-إند.
         المريض = حالة أبو أحمد الحقيقية من قاعدة البيانات؛ يرد بصوت عربي، واللوحة لطلب
         الفحوصات وإعطاء العلاج.
       </div>
@@ -910,5 +2376,11 @@
 
   <!-- إنهاء المحطة: نموذج التسليم ثم التقرير النهائي -->
   <div id="endOverlay" hidden><div class="modal" id="endModal"></div></div>
+
+  <!-- نسخة اللوحة عالية الدقة التي تُرسَم على شاشة المونيتور 3D (HTMLMesh) -->
+  <div id="panel3d"></div>
+
+  <!-- لوحة المحادثة ثلاثية الأبعاد: داخل XR لا يُعرض الـDOM، فهذه نسختها في العالم -->
+  <div id="chat3d"></div>
 </body>
 </html>

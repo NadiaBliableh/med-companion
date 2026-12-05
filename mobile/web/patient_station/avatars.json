@@ -1,0 +1,11 @@
+{
+  "default": "man-mid",
+  "avatars": [
+    { "id": "man-25",   "display_name": "Man, 25",   "sex": "male",   "age": 25, "file": "avatars/25man.glb",          "voice_id": "", "camera_height": 1.6, "source": "Avaturn.me | Blender" },
+    { "id": "man-mid",  "display_name": "Man, 57",   "sex": "male",   "age": 57, "file": "avatars/elderly-patient.glb", "voice_id": "", "camera_height": 1.6, "source": "Avaturn.me | Blender" },
+    { "id": "man-65",   "display_name": "Man, 65",   "sex": "male",   "age": 65, "file": "avatars/65man.glb",           "voice_id": "", "camera_height": 1.6, "source": "Avaturn.me | Blender" },
+    { "id": "woman-30", "display_name": "Woman, 30", "sex": "female", "age": 30, "file": "avatars/woman30.glb",         "voice_id": "", "camera_height": 1.6, "source": "Avaturn.me | Blender" },
+    { "id": "woman-45", "display_name": "Woman, 45", "sex": "female", "age": 45, "file": "avatars/woman45.glb",         "voice_id": "", "camera_height": 1.6, "source": "Avaturn.me | Blender" },
+    { "id": "woman-72", "display_name": "Woman, 72", "sex": "female", "age": 72, "file": "avatars/woman72.glb",         "voice_id": "", "camera_height": 1.6, "source": "Avaturn.me | Blender" }
+  ]
+}

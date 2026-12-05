@@ -1,0 +1,161 @@
+/* مظهر صفحة محطة المريض (الويب). قواعد #panel3d تُولَّد من vr-layout.json وقت التشغيل. */
+:root { --bg:#1b1d22; --panel:#262a31; --surface:#1f232a; --rule:#3a3f49;
+            --accent:#0d8a80; --accent2:#4f86f7; --text:#eceff4; --muted:#9aa3b2;
+            --ready:#0d8a80; --pending:#8a6d3b; --given:#3f7d4f; --crit:#c2362f; }
+    * { box-sizing:border-box; }
+    body, html { margin:0; height:100%; background:var(--bg); color:var(--text);
+                 font-family:"Segoe UI", Tahoma, Arial, sans-serif; }
+    .wrap { display:flex; flex-direction:column; height:100%; max-width:1100px; margin:auto; }
+    .stage { flex:1 1 auto; display:flex; min-height:0; }
+    #avatar { flex:1 1 60%; min-width:0; min-height:260px; }
+    #panel { flex:0 0 auto; background:var(--panel); padding:12px 14px; display:flex;
+             flex-direction:column; gap:10px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input[type=text], input[type=email], input[type=password] {
+            flex:1 1 200px; padding:10px 12px; font-size:16px; border-radius:8px;
+            border:1px solid var(--rule); background:var(--surface); color:var(--text); }
+    button { padding:10px 16px; font-size:16px; border:0; border-radius:8px; cursor:pointer;
+             background:var(--accent); color:#fff; }
+    button.alt { background:#394150; }
+    button:disabled { opacity:.55; cursor:default; }
+    select { padding:8px 10px; font-size:14px; border-radius:8px;
+             border:1px solid var(--rule); background:var(--surface); color:var(--text); }
+    .lbl { font-size:14px; color:var(--muted); align-self:center; }
+    #status { font-size:14px; color:var(--muted); min-height:20px; }
+    #status.err { color:#ff8a80; }
+    #transcript { max-height:170px; overflow-y:auto; font-size:15px; line-height:1.7;
+                  background:var(--surface); border-radius:8px; padding:8px 12px; display:none;
+                  direction:rtl; text-align:right; }
+    #transcript .turn { margin-bottom:6px; }
+    #transcript .role { opacity:.65; font-size:12px; }
+    #transcript .u { color:#8fb6ff; } #transcript .p { color:var(--text); }
+    #transcript .note { color:var(--accent); font-size:13.5px; border-inline-start:3px solid var(--accent);
+                        padding-inline-start:8px; margin:6px 0; }
+    .hint { font-size:13px; color:var(--muted); line-height:1.6; }
+    .hint b { color:var(--text); }
+    [hidden] { display:none !important; }
+
+    /* ===== لوحة الفحوصات والإجراءات ===== */
+    #invPanel { flex:1 1 40%; max-width:400px; min-width:280px; background:var(--panel);
+                border-inline-start:1px solid var(--rule); overflow-y:auto;
+                padding:12px; display:flex; flex-direction:column; gap:12px; }
+    .panelTitle { font-size:14px; color:var(--muted); font-weight:600; }
+    .tabbar { display:flex; flex-wrap:wrap; gap:6px; }
+    .tab { padding:6px 10px; font-size:13px; border-radius:7px; background:var(--surface);
+           color:var(--text); border:1px solid var(--rule); cursor:pointer; direction:ltr; }
+    .tab.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .items { display:flex; flex-direction:column; gap:7px; }
+    .item { display:flex; justify-content:space-between; align-items:center; gap:8px;
+            padding:9px 11px; border-radius:8px; background:var(--surface);
+            border:1px solid var(--rule); font-size:14px; direction:ltr; text-align:left; }
+    .item .nm { flex:1 1 auto; }
+    .item .act { flex:0 0 auto; font-size:12.5px; padding:5px 9px; border-radius:6px;
+                 border:1px solid var(--rule); background:#2b313a; color:var(--text); cursor:pointer; }
+    .item.st-normal .act { background:var(--accent2); border-color:var(--accent2); color:#fff; }
+    .item.st-pending { opacity:.9; }
+    .item.st-pending .act { background:transparent; color:var(--pending); border-color:var(--pending);
+                            cursor:default; font-variant-numeric:tabular-nums; }
+    .item.st-ready { border-color:var(--ready); }
+    .item.st-ready .act { background:var(--ready); border-color:var(--ready); color:#fff; }
+    .item.st-given { opacity:.7; }
+    .item.st-given .act { background:transparent; color:var(--given); border-color:var(--given);
+                          cursor:default; }
+    .results { border-top:1px solid var(--rule); padding-top:10px; display:flex;
+               flex-direction:column; gap:8px; }
+    .result { background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:9px 11px; }
+    .result .rtitle { font-size:13.5px; color:var(--accent2); direction:ltr; }
+    .result .rval { font-size:14px; margin-top:3px; }
+    .result .rmeta { font-size:12px; color:var(--muted); margin-top:3px; direction:ltr; }
+    .result a { color:var(--accent); }
+    .empty { font-size:13px; color:var(--muted); }
+
+    /* ===== إنهاء المحطة: نموذج + تقرير نهائي ===== */
+    #endOverlay { position:fixed; inset:0; background:rgba(0,0,0,.62); z-index:50;
+                  display:flex; align-items:center; justify-content:center;
+                  padding:16px; overflow:auto; }
+    .modal { background:var(--panel); border:1px solid var(--rule); border-radius:12px;
+             max-width:580px; width:100%; max-height:92vh; overflow:auto; padding:18px;
+             display:flex; flex-direction:column; gap:10px; direction:rtl; }
+    .modal h2 { font-size:1.2rem; margin:0; }
+    .modal label { font-size:13px; color:var(--muted); display:block; margin-bottom:4px; }
+    .modal textarea { width:100%; min-height:58px; padding:8px 10px; border-radius:8px;
+                      border:1px solid var(--rule); background:var(--surface); color:var(--text);
+                      font-family:inherit; font-size:14px; resize:vertical; }
+    .modal .fld { margin-bottom:8px; }
+    .modalBtns { display:flex; gap:8px; margin-top:6px; }
+    .banner { padding:10px 14px; border-radius:8px; font-weight:600; font-size:14px; }
+    .banner.pass { background:rgba(63,125,79,.2);  color:#9fe0b0; border:1px solid var(--given); }
+    .banner.fail { background:rgba(194,54,47,.18);  color:#ff8a80; border:1px solid var(--crit); }
+    .banner.crit { background:rgba(194,54,47,.28);  color:#ff8a80; border:1px solid var(--crit); }
+    .scoreBig { font-size:1.7rem; font-family:var(--f-mono, monospace); font-weight:700; }
+    .repSection h3 { font-size:.85rem; color:var(--accent); margin:8px 0 2px; }
+    .repItem { display:flex; justify-content:space-between; gap:8px; font-size:12.5px;
+               padding:4px 0; border-bottom:1px solid var(--rule); direction:ltr; }
+    .repItem .st { font-weight:600; white-space:nowrap; }
+    .st-earned { color:#6fcf8a; } .st-lost { color:#ff8a80; }
+    .st-pending { color:var(--muted); } .st-deferred { color:#c9b06a; }
+    /* ===== شاشة اختيار الحالة ===== */
+    #caseArea { display:flex; flex-direction:column; gap:12px; max-height:48vh; overflow-y:auto; }
+    .caseHead { font-size:16px; font-weight:700; color:var(--text); }
+    .caseGroup { display:flex; flex-direction:column; gap:7px; }
+    .caseGroupTitle { font-size:13px; color:var(--muted); font-weight:600; display:flex;
+                      align-items:center; gap:6px; border-bottom:1px solid var(--rule); padding-bottom:4px; }
+    .caseGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:8px; }
+    .caseCard { text-align:start; background:var(--surface); border:1px solid var(--rule);
+                border-radius:10px; padding:10px 12px; cursor:pointer; color:var(--text);
+                display:flex; flex-direction:column; gap:6px; transition:border-color .15s, transform .05s; }
+    .caseCard:hover { border-color:var(--accent); }
+    .caseCard:active { transform:scale(.99); }
+    .caseCard .ct { font-size:14px; font-weight:600; line-height:1.35; }
+    .caseCard .cmeta { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .diff { font-size:11.5px; padding:2px 7px; border-radius:20px; border:1px solid var(--rule); }
+    .diff.easy { color:#9fe0b0; border-color:var(--given); }
+    .diff.medium { color:#e2c178; border-color:var(--pending); }
+    .diff.hard { color:#ff8a80; border-color:var(--crit); }
+    .caseEmpty { font-size:13px; color:var(--muted); padding:8px 0; line-height:1.6; }
+    button.ghost { background:transparent; border:1px solid var(--rule); color:var(--muted); }
+
+
+/* ============ فصل وضع النضّارة عن الويب ============
+   xr-on  : أثناء جلسة XR يختفي كل ما يخصّ الويب — لا شيء سوى المشهد.
+   vrmode : ?vr=1 — صفحة إقلاع للنضّارة فقط، بلا واجهة الويب.
+   ملاحظة: #panel3d و #chat3d يبقيان في الصفحة (هما مصدر نسيج اللوحتين)
+   وهما أصلًا مخفيّان بصريًا، فلا يُخفَيان هنا. */
+
+/* إخفاء بـvisibility لا display: التخطيط لا يتغيّر ⇒ الكانفس (#avatar) يحتفظ
+   بأبعاده، ولا يُستدعى onResize→render() خارج إطار XR. (إخفاء .wrap بـdisplay
+   صفّر الكانفس: aspect = 0/0 = NaN ⇒ لا مريض + تجمّد الصفحة.) */
+body.xr-on #panel,
+body.xr-on #invPanel,
+body.xr-on #endOverlay,
+body.xr-on #vrBtn         { visibility: hidden !important; }
+body.xr-on                { background: #000; }
+
+/* ?vr=1 — لا محادثة ولا أزرار ويب؛ شاشة إقلاع واحدة */
+body.vrmode #chatArea,
+body.vrmode #invPanel,
+body.vrmode .hint         { display: none !important; }
+body.vrmode .stage        { min-height: 46vh; }
+
+#vrLaunch { display: none; text-align: center; padding: 28px 18px; }
+body.vrmode #vrLaunch.on  { display: block; }
+#vrLaunch .vrCase  { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+#vrLaunch .vrSub   { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+#vrLaunch .vrKeys  { display: inline-flex; flex-direction: column; gap: 6px;
+                     text-align: right; margin: 18px auto 0; font-size: 14px; color: var(--muted); }
+#vrLaunch .vrKeys b { color: var(--accent2); font-weight: 600; }
+#vrLaunch .vrSlot  { min-height: 56px; }
+
+/* زرّ الدخول للنضّارة: كبير وواضح بدل زرّ three.js الصغير */
+body.vrmode #vrBtn {
+  position: static !important; width: auto !important; min-width: 260px;
+  padding: 16px 34px !important; font-size: 18px !important; font-weight: 600;
+  border-radius: 14px !important; background: var(--accent) !important;
+  color: #fff !important; border: 0 !important; opacity: 1 !important;
+  cursor: pointer; letter-spacing: 0.3px;
+}
+
+#vrLaunch .vrDiag { font-size: 13px; margin-bottom: 14px; color: var(--muted);
+                    font-family: ui-monospace, Consolas, monospace; }
+#vrLaunch .vrDiag.ok  { color: #34d399; }
+#vrLaunch .vrDiag.bad { color: #f87171; }

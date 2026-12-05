@@ -1,0 +1,106 @@
+{
+  "_note": "VR/3D layout. Edit values here — the page reads this file at load. Use ?dev=1 for live sliders + Copy JSON.",
+
+  "camera": {
+    "fov": 35
+  },
+
+  "student": {
+    "eyeHeight": 1.60,
+    "targetHeight": 1.50,
+    "minDistance": 0.8,
+    "maxDistance": 3.0,
+    "webDistance": 1.5,
+    "verticalLimitDeg": 20,
+    "xrDistance": 1.5,
+    "position": [0, 0, 1.5]
+  },
+
+  "patient": {
+    "position": [0, 0, 0]
+  },
+
+  "room": {
+    "file": "environments/doctors_office.glb",
+    "scale": 2.0,
+    "position": [0.4, 0, -0.2],
+    "rotationY": 0,
+    "extend": { "left": 1.0, "front": 1.2 },
+    "closeOpenSides": true,
+    "wallColor": "#e6e2da"
+  },
+
+  "lighting": {
+    "ambient": 0.7,
+    "hemisphere": 0.55,
+    "directIntensity": 1.8,
+    "directColor": "#fff1e0",
+    "ceilingLights": 2.6,
+    "ceilingColor": "#fff6ea"
+  },
+
+  "monitor": {
+    "position": [-0.64, 1.42, -0.45],
+    "rotationY": 18,
+    "width": 0.52
+  },
+
+  "stand": {
+    "frameColor": "#f1eee8",
+    "poleColor": "#9c9c9c",
+    "poleRadius": 0.018,
+    "baseRadius": 0.20
+  },
+
+  "chat": {
+    "position": [0.64, 1.42, -0.45],
+    "rotationY": -18,
+    "width": 0.52,
+    "xrWidth": 0.72,
+    "maxTurns": 8
+  },
+
+  "chatPanel": {
+    "textureWidth": 1000,
+    "textureHeight": 900,
+    "paddingPx": 30,
+    "titleFontPx": 32,
+    "turnFontPx": 34,
+    "roleFontPx": 26,
+    "statusFontPx": 28,
+    "turnGapPx": 18,
+    "scrollStepPx": 240
+  },
+
+  "mic": {
+    "modeWeb": "auto",
+    "modeXR": "hold",
+    "silenceMs": 1400,
+    "leadSilenceMs": 4000,
+    "minSpeechMs": 350,
+    "maxSeconds": 30,
+    "threshold": 0.018
+  },
+
+  "xr": {
+    "monitorWidth": 0.72,
+    "moveSpeed": 1.2,
+    "snapTurnDeg": 30,
+    "minPatientDistance": 0.5,
+    "maxPatientDistance": 4.0
+  },
+
+  "panel": {
+    "textureWidth": 1000,
+    "textureHeight": 900,
+    "paddingPx": 30,
+    "fontScale": 1.0,
+    "titleFontPx": 32,
+    "tabFontPx": 30,
+    "rowFontPx": 34,
+    "buttonFontPx": 30,
+    "rowPaddingPx": 16,
+    "rowGapPx": 12,
+    "scrollStepPx": 240
+  }
+}
