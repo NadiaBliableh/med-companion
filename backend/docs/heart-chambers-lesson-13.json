@@ -1,0 +1,323 @@
+{
+  "id": 13,
+  "title": "Heart Chambers",
+  "description": "Identify the four chambers and understand their basic roles.",
+  "can_open": true,
+  "is_available": true,
+  "status": "not_started",
+  "sections": [
+    {
+      "key": "overview",
+      "display_order": 1,
+      "blocks": [
+        {
+          "block_type": "text",
+          "content_type": "text",
+          "block_key": "overview_intro",
+          "display_order": 1,
+          "title": "Heart Chambers",
+          "text": "Explore the four chambers of the heart and how they work together.",
+          "segments": null,
+          "structure_key": null,
+          "abbreviation": null,
+          "key_point": null,
+          "comparison": null,
+          "think_reveal": null,
+          "resource_url": null,
+          "alternative_text": null
+        },
+        {
+          "block_type": "text",
+          "content_type": "text",
+          "block_key": "overview_objectives",
+          "display_order": 2,
+          "title": "Learning objectives",
+          "text": "Name the four chambers of the heart.\nLocate each chamber on a labelled diagram and a 3D model.\nDistinguish the roles of the atria and ventricles.",
+          "segments": null,
+          "structure_key": null,
+          "abbreviation": null,
+          "key_point": null,
+          "comparison": null,
+          "think_reveal": null,
+          "resource_url": null,
+          "alternative_text": null
+        }
+      ]
+    },
+    {
+      "key": "core_anatomy",
+      "display_order": 3,
+      "blocks": [
+        {
+          "block_type": "text",
+          "content_type": "intro",
+          "block_key": "core_intro",
+          "display_order": 3,
+          "title": "Four chambers, two sides",
+          "text": "The heart has two atria and two ventricles. The atria receive blood returning to the heart; the ventricles pump blood out. The right side sends blood to the lungs, while the left side supplies the systemic circulation.",
+          "segments": [
+            {
+              "text": "The heart has two "
+            },
+            {
+              "text": "atria",
+              "term_id": "atrium"
+            },
+            {
+              "text": " and two "
+            },
+            {
+              "text": "ventricles",
+              "term_id": "ventricle"
+            },
+            {
+              "text": ". The atria receive blood returning to the heart; the ventricles pump blood out. The right side sends blood to the lungs, while the left side supplies the "
+            },
+            {
+              "text": "systemic circulation",
+              "term_id": "systemic_circulation"
+            },
+            {
+              "text": "."
+            }
+          ],
+          "structure_key": null,
+          "abbreviation": null,
+          "key_point": null,
+          "comparison": null,
+          "think_reveal": null,
+          "resource_url": null,
+          "alternative_text": null
+        },
+        {
+          "block_type": "text",
+          "content_type": "chamber",
+          "block_key": "core_right_atrium",
+          "display_order": 4,
+          "title": "Right Atrium",
+          "text": "The right atrium receives oxygen-poor blood through the superior and inferior venae cavae. It also receives blood returning from the heart muscle through the coronary sinus. Blood passes from the right atrium through the tricuspid valve into the right ventricle.",
+          "segments": [
+            {
+              "text": "The right atrium receives oxygen-poor blood through the superior and inferior "
+            },
+            {
+              "text": "venae cavae",
+              "term_id": "vena_cava"
+            },
+            {
+              "text": ". It also receives blood returning from the heart muscle through the "
+            },
+            {
+              "text": "coronary sinus",
+              "term_id": "coronary_sinus"
+            },
+            {
+              "text": ". Blood passes from the right atrium through the tricuspid valve into the right ventricle."
+            }
+          ],
+          "structure_key": "right_atrium",
+          "abbreviation": "RA",
+          "key_point": "The right atrium receives returning blood; it does not pump directly to the lungs.",
+          "comparison": null,
+          "think_reveal": null,
+          "resource_url": null,
+          "alternative_text": null
+        },
+        {
+          "block_type": "text",
+          "content_type": "chamber",
+          "block_key": "core_right_ventricle",
+          "display_order": 5,
+          "title": "Right Ventricle",
+          "text": "The right ventricle receives blood from the right atrium. It pumps blood through the pulmonary valve into the pulmonary trunk, which divides into the pulmonary arteries leading to the lungs.",
+          "segments": [
+            {
+              "text": "The right ventricle receives blood from the right atrium. It pumps blood through the pulmonary valve into the pulmonary trunk, which divides into the pulmonary arteries leading to the lungs."
+            }
+          ],
+          "structure_key": "right_ventricle",
+          "abbreviation": "RV",
+          "key_point": "The right ventricle supplies the pulmonary circulation.",
+          "comparison": null,
+          "think_reveal": null,
+          "resource_url": null,
+          "alternative_text": null
+        },
+        {
+          "block_type": "text",
+          "content_type": "chamber",
+          "block_key": "core_left_atrium",
+          "display_order": 6,
+          "title": "Left Atrium",
+          "text": "The left atrium receives oxygen-rich blood returning from the lungs through the pulmonary veins. Blood then passes through the mitral valve into the left ventricle.",
+          "segments": [
+            {
+              "text": "The left atrium receives oxygen-rich blood returning from the lungs through the "
+            },
+            {
+              "text": "pulmonary veins",
+              "term_id": "pulmonary_veins"
+            },
+            {
+              "text": ". Blood then passes through the mitral valve into the left ventricle."
+            }
+          ],
+          "structure_key": "left_atrium",
+          "abbreviation": "LA",
+          "key_point": "Pulmonary veins carry oxygen-rich blood toward the heart.",
+          "comparison": null,
+          "think_reveal": null,
+          "resource_url": null,
+          "alternative_text": null
+        },
+        {
+          "block_type": "text",
+          "content_type": "chamber",
+          "block_key": "core_left_ventricle",
+          "display_order": 7,
+          "title": "Left Ventricle",
+          "text": "The left ventricle receives blood from the left atrium and pumps it through the aortic valve into the aorta. Its muscular wall is thicker than the right ventricle's because it generates the higher pressure needed for systemic circulation.",
+          "segments": [
+            {
+              "text": "The left ventricle receives blood from the left atrium and pumps it through the aortic valve into the "
+            },
+            {
+              "text": "aorta",
+              "term_id": "aorta"
+            },
+            {
+              "text": ". Its muscular wall is thicker than the right ventricle's because it generates the higher pressure needed for "
+            },
+            {
+              "text": "systemic circulation",
+              "term_id": "systemic_circulation"
+            },
+            {
+              "text": "."
+            }
+          ],
+          "structure_key": "left_ventricle",
+          "abbreviation": "LV",
+          "key_point": "The left ventricle supplies the systemic circulation.",
+          "comparison": null,
+          "think_reveal": null,
+          "resource_url": null,
+          "alternative_text": null
+        },
+        {
+          "block_type": "text",
+          "content_type": "comparison",
+          "block_key": "core_comparison",
+          "display_order": 8,
+          "title": "Chamber comparison",
+          "text": "Comparison of the four heart chambers.",
+          "segments": null,
+          "structure_key": null,
+          "abbreviation": null,
+          "key_point": null,
+          "comparison": {
+            "rows": [
+              [
+                "Right atrium",
+                "Venae cavae and coronary sinus",
+                "Right ventricle"
+              ],
+              [
+                "Right ventricle",
+                "Right atrium",
+                "Pulmonary trunk → lungs"
+              ],
+              [
+                "Left atrium",
+                "Pulmonary veins",
+                "Left ventricle"
+              ],
+              [
+                "Left ventricle",
+                "Left atrium",
+                "Aorta → systemic circulation"
+              ]
+            ],
+            "columns": [
+              "Chamber",
+              "Receives blood from",
+              "Sends blood to"
+            ]
+          },
+          "think_reveal": null,
+          "resource_url": null,
+          "alternative_text": null
+        },
+        {
+          "block_type": "text",
+          "content_type": "think_reveal",
+          "block_key": "core_recall",
+          "display_order": 9,
+          "title": "Recall",
+          "text": "Why is the wall of the left ventricle thicker than that of the right ventricle?",
+          "segments": null,
+          "structure_key": null,
+          "abbreviation": null,
+          "key_point": null,
+          "comparison": null,
+          "think_reveal": {
+            "prompt": "Why is the wall of the left ventricle thicker than that of the right ventricle?",
+            "explanation": "The left ventricle generates higher pressure to drive blood through systemic circulation. The right ventricle pumps through the lower-pressure pulmonary circulation."
+          },
+          "resource_url": null,
+          "alternative_text": null
+        }
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "id": "atrium",
+      "plural": "atria",
+      "definition": "A heart chamber that receives returning blood."
+    },
+    {
+      "id": "ventricle",
+      "definition": "A heart chamber that pumps blood into an artery."
+    },
+    {
+      "id": "pulmonary_circulation",
+      "definition": "Blood flow from the right ventricle through the lungs and back to the left atrium."
+    },
+    {
+      "id": "systemic_circulation",
+      "definition": "Blood flow from the left ventricle through the body's tissues and back to the right atrium."
+    },
+    {
+      "id": "vena_cava",
+      "plural": "venae cavae",
+      "definition": "One of the two large veins returning systemic venous blood to the right atrium."
+    },
+    {
+      "id": "coronary_sinus",
+      "definition": "A venous channel that collects much of the blood returning from the heart muscle and drains into the right atrium."
+    },
+    {
+      "id": "pulmonary_veins",
+      "definition": "Veins that return oxygen-rich blood from the lungs to the left atrium."
+    },
+    {
+      "id": "aorta",
+      "definition": "The main artery carrying blood from the left ventricle into the systemic circulation."
+    }
+  ],
+  "sources": [
+    {
+      "title": "NIH / NHLBI — What the Heart Looks Like",
+      "url": "https://www.nhlbi.nih.gov/health/heart/anatomy"
+    },
+    {
+      "title": "NCI / SEER — Structure of the Heart",
+      "url": "https://www.training.seer.cancer.gov/anatomy/cardiovascular/heart/structure.html"
+    },
+    {
+      "title": "StatPearls — Anatomy, Thorax, Heart",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK470256/"
+    }
+  ]
+}
