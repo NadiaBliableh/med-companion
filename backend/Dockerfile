@@ -1,0 +1,40 @@
+# Med Companion API + patient station (one origin, one port).
+#
+# Build context is the REPOSITORY ROOT (see docker-compose.yml), not backend/:
+# the image also carries mobile/web/patient_station, which FastAPI serves at
+# /station. The root .dockerignore whitelists exactly what is copied below, so
+# no .env file can ever end up in an image layer.
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONUTF8=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+# Dependencies first: this layer is rebuilt only when requirements.txt changes.
+COPY backend/requirements.txt ./requirements.txt
+RUN pip install -r requirements.txt
+
+# Non-root runtime user.
+RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+
+COPY --chown=app:app backend/app ./app
+COPY --chown=app:app backend/seeds ./seeds
+COPY --chown=app:app backend/scripts ./scripts
+COPY --chown=app:app mobile/web/patient_station ./station
+
+ENV STATION_DIR=/app/station
+
+USER app
+EXPOSE 8001
+
+HEALTHCHECK --interval=15s --timeout=4s --start-period=20s --retries=5 \
+    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3).status == 200 else 1)"
+
+# --proxy-headers: Caddy terminates TLS; trust its X-Forwarded-* so the app
+# sees the real scheme/client. The api port is never published to the host,
+# so only containers on the compose network can reach it.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001", "--proxy-headers", "--forwarded-allow-ips", "*"]
