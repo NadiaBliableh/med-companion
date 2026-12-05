@@ -103,6 +103,43 @@ def run_pure():
                        "within_seconds": 180})
     check("timing lost (window passed, no action)", r["status"] == "lost", r["status"])
 
+    # ---- timing (after ref event: action within window after a viewed result) ----
+    AFTER_RULE = {"type": "timing",
+                  "action": {"intervention": "call_cardiology_ppci"},
+                  "after": {"viewed": "ecg_12_lead"},
+                  "within_seconds": 120}
+    # ECG viewed at 100s, escalation at 150s (50s later) => earned
+    sd_current = sd(findings_viewed={"ecg_12_lead": {"action_id": 7, "ts": ts(100)}},
+                    interventions={"call_cardiology_ppci": {"action_id": 8, "ts": ts(150)}})
+    r = one("timing", AFTER_RULE)
+    check("timing-after earned (call within 120s of ECG viewed)",
+          r["status"] == "earned" and r["evidence_action_id"] == 8, r["status"])
+    # ECG viewed at 100s, escalation at 300s (200s later) => lost
+    sd_current = sd(findings_viewed={"ecg_12_lead": {"action_id": 7, "ts": ts(100)}},
+                    interventions={"call_cardiology_ppci": {"action_id": 8, "ts": ts(300)}})
+    r = one("timing", AFTER_RULE)
+    check("timing-after lost (call too late)", r["status"] == "lost", r["status"])
+    # ECG viewed at 100s, no call yet, now=150s (still inside window) => pending
+    sd_current = sd(now=ts(150),
+                    findings_viewed={"ecg_12_lead": {"action_id": 7, "ts": ts(100)}})
+    r = one("timing", AFTER_RULE)
+    check("timing-after pending (window still open)", r["status"] == "pending", r["status"])
+    # ECG viewed at 100s, no call, now=300s (window passed) => lost
+    sd_current = sd(now=ts(300),
+                    findings_viewed={"ecg_12_lead": {"action_id": 7, "ts": ts(100)}})
+    r = one("timing", AFTER_RULE)
+    check("timing-after lost (window passed, no call)", r["status"] == "lost", r["status"])
+    # ECG not viewed yet, but escalation already done => earned (acted promptly)
+    sd_current = sd(interventions={"call_cardiology_ppci": {"action_id": 8, "ts": ts(50)}})
+    r = one("timing", AFTER_RULE)
+    check("timing-after earned (escalated before ECG viewed)",
+          r["status"] == "earned", r["status"])
+    # ECG not viewed, no call => pending (window has not started)
+    sd_current = sd()
+    r = one("timing", AFTER_RULE)
+    check("timing-after pending (ECG not viewed, no call)",
+          r["status"] == "pending", r["status"])
+
     # ---- order ----
     sd_current = sd(asked_facts={"drug_allergy": {"message_id": 3, "ts": ts(10)}},
                     interventions={"aspirin_300": {"action_id": 9, "ts": ts(20)}})

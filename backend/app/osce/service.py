@@ -309,12 +309,16 @@ def list_active_cases():
     with get_connection() as conn:
         rows = conn.execute(
             """
-            SELECT c.id, c.title, c.specialty, c.difficulty
+            SELECT c.id, c.title, c.specialty, c.difficulty,
+                   v.chief_complaint, v.patient_age, v.patient_sex
             FROM public.clinical_cases AS c
-            WHERE EXISTS (
-                SELECT 1 FROM public.case_versions AS v
-                WHERE v.case_id = c.id AND v.status <> 'archived'
-            )
+            JOIN LATERAL (
+                SELECT chief_complaint, patient_age, patient_sex
+                FROM public.case_versions
+                WHERE case_id = c.id AND status <> 'archived'
+                ORDER BY version_number DESC
+                LIMIT 1
+            ) AS v ON TRUE
             ORDER BY c.id;
             """
         ).fetchall()

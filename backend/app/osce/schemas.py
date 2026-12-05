@@ -8,6 +8,10 @@ class CaseListItem(BaseModel):
     title: str
     specialty: str
     difficulty: Literal["easy", "medium", "hard"]
+    # من أحدث نسخة غير مؤرشفة — لعرض بطاقة الحالة (الشكوى + المريض) في الواجهة.
+    chief_complaint: str | None = None
+    patient_age: int | None = None
+    patient_sex: str | None = None
 
 
 class CaseListResponse(BaseModel):

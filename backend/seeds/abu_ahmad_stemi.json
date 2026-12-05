@@ -370,7 +370,7 @@
       "reference_range": "Lab 99th percentile URL",
       "resource_url": null,
       "availability": "on_request",
-      "result_delay_seconds": 120,
+      "result_delay_seconds": 0,
       "display_order": 16
     },
     {
@@ -382,7 +382,7 @@
       "reference_range": "Lab 99th percentile URL",
       "resource_url": null,
       "availability": "on_request",
-      "result_delay_seconds": 240,
+      "result_delay_seconds": 0,
       "display_order": 17
     },
     {
@@ -394,7 +394,7 @@
       "reference_range": "Hb 130–180 (adult male)",
       "resource_url": null,
       "availability": "on_request",
-      "result_delay_seconds": 120,
+      "result_delay_seconds": 0,
       "display_order": 18
     },
     {
@@ -406,7 +406,7 @@
       "reference_range": "K 3.5–5.1 mmol/L; creatinine 59–104 µmol/L (male)",
       "resource_url": null,
       "availability": "on_request",
-      "result_delay_seconds": 120,
+      "result_delay_seconds": 0,
       "display_order": 19
     },
     {
@@ -418,7 +418,7 @@
       "reference_range": null,
       "resource_url": null,
       "availability": "on_request",
-      "result_delay_seconds": 60,
+      "result_delay_seconds": 0,
       "display_order": 20
     },
     {
@@ -430,7 +430,7 @@
       "reference_range": "Total < 5 (NHS)",
       "resource_url": null,
       "availability": "on_request",
-      "result_delay_seconds": 120,
+      "result_delay_seconds": 0,
       "display_order": 21
     },
     {
@@ -442,7 +442,7 @@
       "reference_range": null,
       "resource_url": null,
       "availability": "on_request",
-      "result_delay_seconds": 120,
+      "result_delay_seconds": 0,
       "display_order": 22
     },
     {
@@ -454,7 +454,7 @@
       "reference_range": null,
       "resource_url": null,
       "availability": "on_request",
-      "result_delay_seconds": 120,
+      "result_delay_seconds": 0,
       "display_order": 23
     },
     {
@@ -466,7 +466,7 @@
       "reference_range": null,
       "resource_url": null,
       "availability": "on_request",
-      "result_delay_seconds": 60,
+      "result_delay_seconds": 0,
       "display_order": 24
     }
   ],
@@ -1230,20 +1230,20 @@
     {
       "criterion_key": "sf_no_wait_troponin",
       "section": "safety",
-      "criterion_text": "Does not wait for troponin before reperfusion decision",
-      "scoring_guidance": "Met if escalation happens before the first troponin result is viewed, or the result is never viewed. Not met if there is no escalation.",
+      "criterion_text": "Escalates for primary PCI within 120 s of viewing the ECG",
+      "scoring_guidance": "Met if cardiology is called for primary PCI within 120 seconds after the ECG result is first viewed (or before it). Not met if the call is later than 120 s after the ECG was viewed, or is never made once the window has passed.",
       "max_score": 1,
       "is_critical": true,
-      "evidence_type": "order",
+      "evidence_type": "timing",
       "evidence_rule": {
-        "type": "order",
-        "first": {
+        "type": "timing",
+        "action": {
           "intervention": "call_cardiology_ppci"
         },
-        "then": {
-          "viewed": "hs_troponin_0h"
+        "after": {
+          "viewed": "ecg_12_lead"
         },
-        "then_optional": true
+        "within_seconds": 120
       },
       "display_order": 40
     },

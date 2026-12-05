@@ -108,6 +108,11 @@ def _eval_action(rule, sd):
 
 
 def _eval_timing(rule, sd):
+    # الصيغة الجديدة: فعل [action] خلال نافذة بعد حدث مرجعي [after]
+    # (مثل: الاتصال بالقلبية خلال 120 ث بعد أوّل مشاهدة لنتيجة الـECG).
+    if "after" in rule or "action" in rule:
+        return _eval_timing_after(rule, sd)
+    # الصيغة القديمة: طلب finding خلال نافذة من بداية الجلسة.
     key, within = rule["finding"], rule["within_seconds"]
     req = sd["findings_requested"].get(key)
     start = sd["started_at"]
@@ -118,6 +123,31 @@ def _eval_timing(rule, sd):
     if (sd["now"] - start).total_seconds() <= within:
         return "pending", {}  # ما زال في الوقت متّسع
     return "lost", {}  # فاتت النافذة بلا فعل
+
+
+def _eval_timing_after(rule, sd):
+    """الفعل [action] خلال [within_seconds] من وقوع الحدث المرجعي [after].
+
+    مثال: الاتصال (call_cardiology_ppci) خلال 120 ث بعد أوّل مشاهدة للـECG.
+      - المرجع لم يقع بعد ⇒ النافذة لم تبدأ (pending، أو earned إن سبق الفعل).
+      - الفعل خلال النافذة (أو قبل المرجع) ⇒ earned.
+      - الفعل بعد الموعد النهائي ⇒ lost.
+      - لا فعل والنافذة انتهت ⇒ lost؛ وإلا pending.
+    """
+    within = rule["within_seconds"]
+    a_done, a_ts, a_kind, a_id = _ref_event(rule["action"], sd)
+    r_done, r_ts, _, _ = _ref_event(rule["after"], sd)
+    if not r_done:
+        if a_done:
+            return "earned", _evidence(a_kind, a_id)  # نُفّذ قبل بدء النافذة
+        return "pending", {}
+    if a_done:
+        if (a_ts - r_ts).total_seconds() <= within:
+            return "earned", _evidence(a_kind, a_id)
+        return "lost", {}  # تأخّر عن النافذة
+    if (sd["now"] - r_ts).total_seconds() <= within:
+        return "pending", {}  # ما زال ضمن النافذة
+    return "lost", {}  # انتهت النافذة بلا فعل
 
 
 def _eval_order(rule, sd):
