@@ -36,6 +36,11 @@ class Settings(BaseSettings):
         "http://localhost:8001,http://127.0.0.1:8001"
     )
 
+    # مجلّد صفحة محطة المريض (static) التي يقدّمها الباك-إند على /station من نفس
+    # الأصل. اختياري (STATION_DIR): إن غاب يُستعمل mobile/web/patient_station من
+    # المستودع إن وُجد (تطوير محلّي)؛ داخل Docker يُضبط على /app/station.
+    station_dir: str | None = None
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart Explorer</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <!-- three.js is loaded from a CDN (internet needed at load time); the 3D
+       model itself is served locally. Pinned to an exact version. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>Heart Explorer</h1>
+      <p class="subtitle">Explore the four chambers of the heart.</p>
+    </div>
+    <button id="sources-btn" class="btn btn-ghost" type="button">
+      Sources &amp; Model Credits
+    </button>
+  </header>
+
+  <main class="layout">
+    <!-- 3D viewport -->
+    <section class="viewport" aria-label="3D heart model">
+      <div id="canvas-holder"></div>
+
+      <div id="loading" class="overlay">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Loading the 3D heart model…</p>
+      </div>
+
+      <div id="error" class="overlay hidden" role="alert">
+        <p id="error-msg">The model could not be loaded.</p>
+        <button id="retry-btn" class="btn" type="button">Retry</button>
+      </div>
+
+      <div id="toast" class="toast hidden" role="status"></div>
+    </section>
+
+    <!-- Controls + info -->
+    <aside class="panel">
+      <div class="panel-block">
+        <h2>Chambers</h2>
+        <div id="chamber-list" class="chamber-list"></div>
+      </div>
+
+      <div class="panel-block">
+        <h2>Controls</h2>
+        <div class="controls-grid">
+          <button id="focus-btn" class="btn" type="button" disabled>Focus on selected</button>
+          <button id="hide-btn" class="btn" type="button" disabled>Hide selected</button>
+          <button id="showall-btn" class="btn" type="button">Show all</button>
+          <button id="reset-btn" class="btn" type="button">Reset view</button>
+        </div>
+        <p class="hint">Drag to rotate · scroll / pinch to zoom · click a chamber on the model.</p>
+        <div id="hidden-wrap" class="hidden-wrap hidden">
+          <h3>Hidden parts</h3>
+          <div id="hidden-list" class="hidden-list"></div>
+        </div>
+      </div>
+
+      <div class="panel-block">
+        <h2>Information</h2>
+        <div id="info-card" class="info-card">
+          <p class="placeholder">Select a chamber to see details.</p>
+        </div>
+      </div>
+
+      <div class="panel-block">
+        <button id="ask-ai-btn" class="btn btn-disabled" type="button" disabled>
+          Ask AI — Coming soon
+        </button>
+        <p class="hint">Later this will answer questions about the selected part.</p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Sources & credits modal -->
+  <div id="sources-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Sources and model credits">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>Sources &amp; Model Credits</h2>
+        <button id="sources-close" class="btn btn-ghost" type="button">Close</button>
+      </div>
+      <div id="sources-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -680,7 +680,13 @@ class _ChamberCard extends StatelessWidget {
           // العنوان + زر "View in 3D" (يلتفّ تحت العنوان على الشاشة الضيّقة)
           LayoutBuilder(
             builder: (context, c) {
-              final show3D = kIsWeb && block.structureKey == 'right_atrium';
+              const chambers3D = {
+                'right_atrium',
+                'right_ventricle',
+                'left_atrium',
+                'left_ventricle',
+              };
+              final show3D = kIsWeb && chambers3D.contains(block.structureKey);
               final titleRow = Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

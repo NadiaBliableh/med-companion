@@ -197,13 +197,28 @@
       clearSelection(){if(this.selected&&this.selectedBase){this.selected.material.dispose();this.selected.material=this.selectedBase;}this.selected=null;this.selectedBase=null;},
       togglePalette(){this.clearSelection();this.natural=!this.natural;this.all.forEach(o=>o.material=this.natural?o.userData.tissueMaterial:o.userData.sourceMaterial);const b=document.getElementById('paletteBtn');b.textContent=this.natural?'Colors: red & blue':'Colors: original';b.setAttribute('aria-pressed',String(this.natural));},
       hideSel(){if(this.selected){this.selected.visible=false;this.clearSelection();infoContent.innerHTML='<p class="placeholder">Part hidden — tap another part, or “Show full heart”.</p>'; }},
-      // ===== Focused view-mode (per-chamber "View in 3D" popup). Phase 1: Right Atrium. =====
+      // ===== Focused view-mode (per-chamber "View in 3D" popup). All four chambers. =====
       viewData(){return {
         right_atrium:{title:'Right Atrium (RA)',meshes:['right atrium'],cam:{az:40,el:14,dist:1.5},
           receives:{label:'Receives from',path:['superior vena cava','right atrium'],
             note:'Receives oxygen-poor blood from the superior & inferior venae cavae (and the coronary sinus). Note: the inferior vena cava is not present in this model, so the path is shown from the superior vena cava.'},
           sends:{label:'Sends to',path:['right atrium','right atrioventricular valve','right ventricle'],
-            note:'Sends blood through the tricuspid (right atrioventricular) valve into the right ventricle.'}}
+            note:'Sends blood through the tricuspid (right atrioventricular) valve into the right ventricle.'}},
+        right_ventricle:{title:'Right Ventricle (RV)',meshes:['right ventricle'],cam:{az:28,el:8,dist:1.6},
+          receives:{label:'Receives from',path:['right atrium','right atrioventricular valve','right ventricle'],
+            note:'Receives oxygen-poor blood from the right atrium through the tricuspid (right atrioventricular) valve.'},
+          sends:{label:'Sends to',path:['right ventricle','pulmonary valve','pulmonary trunk'],
+            note:'Pumps blood through the pulmonary valve into the pulmonary trunk, which divides into the pulmonary arteries to the lungs (pulmonary circulation).'}},
+        left_atrium:{title:'Left Atrium (LA)',meshes:['left atrium'],cam:{az:-40,el:14,dist:1.5},
+          receives:{label:'Receives from',path:['pulmonary vein','left atrium'],
+            note:'Receives oxygen-rich blood returning from the lungs through the pulmonary veins.'},
+          sends:{label:'Sends to',path:['left atrium','left atrioventricular valve','left ventricle'],
+            note:'Sends blood through the mitral (left atrioventricular) valve into the left ventricle.'}},
+        left_ventricle:{title:'Left Ventricle (LV)',meshes:['left ventricle'],cam:{az:-28,el:6,dist:1.6},
+          receives:{label:'Receives from',path:['left atrium','left atrioventricular valve','left ventricle'],
+            note:'Receives oxygen-rich blood from the left atrium through the mitral (left atrioventricular) valve.'},
+          sends:{label:'Sends to',path:['left ventricle','aortic valve','ascending aorta'],
+            note:'Pumps blood through the aortic valve into the aorta for the whole body (systemic circulation). Its wall is thicker than the right ventricle’s.'}}
       };},
       _meshesFor(keys){const ks=keys.map(k=>k.toLowerCase());return this.all.filter(o=>{const n=this._name(o).toLowerCase();return ks.some(k=>n.includes(k));});},
       _worldCenter(meshes){const b=new THREE.Box3();meshes.forEach(o=>{o.updateMatrixWorld(true);b.expandByObject(o);});return b.getCenter(new THREE.Vector3());},

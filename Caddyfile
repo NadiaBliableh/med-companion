@@ -1,0 +1,14 @@
+# Site address comes from the environment (SITE_ADDRESS in .env):
+#   localhost            -> local testing, certificate from Caddy's internal CA
+#   station.example.org  -> real domain, automatic Let's Encrypt certificate
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+
+	# Everything goes to the API container: REST, /station static files, and
+	# WebSocket upgrades (reverse_proxy passes them through unchanged).
+	reverse_proxy api:8001 {
+		# Long-lived streams (audio responses, future shared-session sockets)
+		# must not be buffered or cut by the proxy.
+		flush_interval -1
+	}
+}

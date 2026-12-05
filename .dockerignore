@@ -1,0 +1,15 @@
+# Whitelist: ignore everything, then allow only what backend/Dockerfile copies.
+# This keeps the build context small (the Flutter app and .git stay out) and
+# guarantees no .env or other secret file is ever sent to the Docker daemon.
+**
+
+!backend/requirements.txt
+!backend/app/**
+!backend/seeds/**
+!backend/scripts/**
+!mobile/web/patient_station/**
+
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*
