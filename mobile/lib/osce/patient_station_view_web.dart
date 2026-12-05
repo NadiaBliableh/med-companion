@@ -8,7 +8,7 @@ final Set<String> _registered = {};
 /// iframe يحمّل محطة المريض من web/patient_station/ على نفس أصل التطبيق.
 /// يمرّر توكن الطالب [token] وعنوان الباك-إند [apiBase] للصفحة، فتتطابق مع
 /// التطبيق وتتخطّى تسجيل الدخول (بلا دخول ثانٍ).
-Widget patientStationView({String? token, String? apiBase}) {
+Widget patientStationView({String? token, String? apiBase, int? caseId}) {
   final q = <String>[];
   if (token != null && token.isNotEmpty) {
     q.add('token=${Uri.encodeComponent(token)}');
@@ -16,10 +16,13 @@ Widget patientStationView({String? token, String? apiBase}) {
   if (apiBase != null && apiBase.isNotEmpty) {
     q.add('api=${Uri.encodeComponent(apiBase)}');
   }
+  if (caseId != null) {
+    q.add('case=$caseId');
+  }
   final src =
       'patient_station/index.html${q.isEmpty ? '' : '?${q.join('&')}'}';
-  // viewType فريد حسب التوكن حتى يُعاد تحميل الـiframe عند تغيّره.
-  final vt = 'med-companion-patient-station-${(token ?? '').hashCode}';
+  // viewType فريد حسب الحالة+التوكن حتى يُعاد تحميل الـiframe عند تغيّرهما.
+  final vt = 'med-companion-patient-station-${caseId ?? 0}-${(token ?? '').hashCode}';
   if (!_registered.contains(vt)) {
     ui_web.platformViewRegistry.registerViewFactory(vt, (int viewId) {
       final iframe = web.HTMLIFrameElement()

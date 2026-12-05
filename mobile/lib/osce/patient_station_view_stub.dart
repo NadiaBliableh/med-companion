@@ -4,7 +4,7 @@ import '../l10n/app_language.dart';
 import '../profile/profile_theme.dart';
 
 /// بديل غير-ويب: محطة المريض تعمل داخل iframe على الويب فقط حاليًا.
-Widget patientStationView({String? token, String? apiBase}) => Container(
+Widget patientStationView({String? token, String? apiBase, int? caseId}) => Container(
       alignment: Alignment.center,
       padding: const EdgeInsets.all(20),
       child: Text(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_language.dart';
 import '../learn/learn_home_screen.dart';
-import '../osce/patient_station_screen.dart';
+import '../osce/osce_library_screen.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_screen.dart';
 import '../profile/profile_theme.dart';
@@ -56,7 +56,7 @@ class _MainShellState extends State<MainShell> {
   Widget _page() {
     switch (_index) {
       case 1:
-        return const PatientStationScreen(key: ValueKey('patient'));
+        return OsceLibraryScreen(key: const ValueKey('osce'), api: _api);
       case 2:
         return ProfileScreen(
             key: const ValueKey('profile'), api: _api, onSignedOut: _signedOut);
@@ -84,9 +84,9 @@ class _MainShellState extends State<MainShell> {
               label: tr('تعلّم', 'Learn'),
             ),
             NavigationDestination(
-              icon: const Icon(Icons.local_hospital_outlined, color: pMuted),
-              selectedIcon: const Icon(Icons.local_hospital, color: pTeal),
-              label: tr('المريض', 'Patient'),
+              icon: const Icon(Icons.assignment_outlined, color: pMuted),
+              selectedIcon: const Icon(Icons.assignment, color: pTeal),
+              label: tr('OSCE', 'OSCE'),
             ),
             NavigationDestination(
               icon: const Icon(Icons.person_outline, color: pMuted),
