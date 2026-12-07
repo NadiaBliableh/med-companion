@@ -11,6 +11,8 @@
 
 import json
 import os
+import threading
+import time
 import sys
 from contextlib import contextmanager
 
@@ -265,6 +267,101 @@ def test_tts_cuts_at_space_when_no_punct():
     check("cut on word boundary (not mid-word)", clean, "")
 
 
+# ----------------- توليد مرّة واحدة لكل ردّ (cache + single-flight) -----------------
+
+
+def test_shared_session_generates_once():
+    """طالبان على نفس الجلسة يطلبان صوت الردّ نفسه ⇒ نداء Groq واحد فقط."""
+    tts = FakeTTS()
+    with ctx(tts) as conn:
+        a = _mk_student(conn, "Once Host")
+        b = _mk_student(conn, "Once Member")
+        sess = osce.create_session(a, _case_id(conn))
+        sid = sess["session_id"]
+        osce.join_session(b, sess["join_code"])
+        msg = _opening_patient_msg(conn, sid)
+        first = osce.synthesize_patient_audio(sid, a, msg["id"])
+        second = osce.synthesize_patient_audio(sid, b, msg["id"])
+        again = osce.synthesize_patient_audio(sid, a, msg["id"])
+        check("both students get the same audio",
+              first == second == again == WAV, "")
+        check("Groq TTS called once for 3 requests", len(tts.calls) == 1,
+              len(tts.calls))
+
+
+class SlowTTS:
+    """يحاكي نداء Groq يأخذ وقتًا، ويعدّ النداءات بأمان بين الخيوط."""
+
+    def __init__(self, fail=False, delay=0.4):
+        self.n, self.fail, self.delay = 0, fail, delay
+        self.lock = threading.Lock()
+
+    def __call__(self, text, *, voice):
+        with self.lock:
+            self.n += 1
+        time.sleep(self.delay)
+        if self.fail:
+            raise osce.GroqUnavailable("mock tts failure")
+        return WAV
+
+
+def _race(message_id, n=6):
+    """n طلبات متزامنة لنفس الرسالة. يُرجع قائمة النتائج (bytes أو اسم الاستثناء)."""
+    out, start = [None] * n, threading.Barrier(n)
+
+    def worker(i):
+        start.wait()
+        try:
+            out[i] = osce._patient_audio_once(message_id, "نص الرد")
+        except Exception as e:  # noqa: BLE001
+            out[i] = type(e).__name__
+
+    threads = [threading.Thread(target=worker, args=(i,)) for i in range(n)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(10)
+    return out
+
+
+def test_concurrent_requests_single_flight():
+    """طلبات متزامنة لنفس الرسالة ⇒ الثاني ينتظر نفس التوليد، لا نداء Groq ثانٍ."""
+    orig, slow = osce._groq_tts, SlowTTS()
+    osce._groq_tts = slow
+    try:
+        t0 = time.monotonic()
+        out = _race(-101)
+        took = time.monotonic() - t0
+        check("6 simultaneous requests -> ONE Groq call", slow.n == 1, slow.n)
+        check("all 6 got the same audio", all(o == WAV for o in out), out[:2])
+        check("waiters did not queue one after another (< 2 x one call)",
+              took < slow.delay * 2, round(took, 2))
+        osce._patient_audio_once(-101, "نص الرد")
+        check("later request served from cache (still one call)",
+              slow.n == 1, slow.n)
+        _race(-102, n=2)
+        check("a different message is generated separately", slow.n == 2, slow.n)
+    finally:
+        osce._groq_tts = orig
+
+
+def test_failure_shared_but_not_cached():
+    """فشل التوليد يصل لكل المنتظرين (بلا نداءات إضافية)، ولا يُخزَّن."""
+    orig, bad = osce._groq_tts, SlowTTS(fail=True)
+    osce._groq_tts = bad
+    try:
+        out = _race(-103, n=4)
+        check("4 simultaneous requests, failing -> ONE Groq call", bad.n == 1, bad.n)
+        check("all 4 see the failure", all(o == "GroqUnavailable" for o in out), out)
+        good = SlowTTS(delay=0.01)
+        osce._groq_tts = good
+        audio = osce._patient_audio_once(-103, "نص الرد")
+        check("next request retries and succeeds (failure not cached)",
+              audio == WAV and good.n == 1, good.n)
+    finally:
+        osce._groq_tts = orig
+
+
 def run():
     try:
         _connect().close()
@@ -277,6 +374,9 @@ def run():
     test_student_message_id_404()
     test_message_from_other_session_404()
     test_groq_failure_503()
+    test_shared_session_generates_once()
+    test_concurrent_requests_single_flight()
+    test_failure_shared_but_not_cached()
     test_tts_body_shape_short_text()
     test_tts_cuts_at_sentence_end_not_midword()
     test_tts_cuts_at_space_when_no_punct()

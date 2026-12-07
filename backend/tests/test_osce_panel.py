@@ -149,26 +149,78 @@ def test_panel_hides_results():
               "imaging", "treatment", "escalate"], keys)
 
 
-def test_troponin_pending_then_ready():
+def test_troponin_ready_immediately():
+    """تأخير النتائج أُزيل قصدًا من الحالة: التروبونين يجهز فور طلبه."""
     with ctx() as (conn, clock):
-        uid = _mk_student(conn, "Trop Clock")
+        uid = _mk_student(conn, "Trop Now")
         sess = osce.create_session(uid, _case_id(conn))
         sid = sess["session_id"]
 
         clock.t = T0
         out = osce.post_action(sid, uid, "finding", "hs_troponin_0h")
-        check("troponin request -> pending 120",
+        check("troponin request -> ready immediately",
+              out["status"] == "ready" and out["ready_in_seconds"] is None, out)
+        r = osce.get_result(sid, uid, "hs_troponin_0h")
+        check("troponin result opens at once", r["status"] == "ready", r["status"])
+        check("ready returns result_text", bool(r["result_text"]), "")
+
+
+def test_no_wait_troponin_timing_rule():
+    """القاعدة التي حلّت محلّ التأخير: sf_no_wait_troponin — طلب PPCI خلال 120 ث
+    من أول فتح للـECG."""
+    def status(sid, uid):
+        items = [i for s in osce.get_live_score(sid, uid)["sections"]
+                 for i in s["items"]]
+        return next(i for i in items if i["key"] == "sf_no_wait_troponin")["status"]
+
+    with ctx() as (conn, clock):  # في الوقت: 100 ث بعد فتح الـECG
+        uid = _mk_student(conn, "PPCI Fast")
+        sid = osce.create_session(uid, _case_id(conn))["session_id"]
+        clock.t = T0 + timedelta(seconds=30)
+        osce.post_action(sid, uid, "finding", "ecg_12_lead")
+        osce.get_result(sid, uid, "ecg_12_lead")
+        clock.t = T0 + timedelta(seconds=130)
+        osce.post_action(sid, uid, "intervention", "call_cardiology_ppci")
+        check("PPCI 100 s after viewing ECG -> earned",
+              status(sid, uid) == "earned", status(sid, uid))
+
+    with ctx() as (conn, clock):  # متأخر: 150 ث بعد فتح الـECG
+        uid = _mk_student(conn, "PPCI Late")
+        sid = osce.create_session(uid, _case_id(conn))["session_id"]
+        clock.t = T0 + timedelta(seconds=30)
+        osce.post_action(sid, uid, "finding", "ecg_12_lead")
+        osce.get_result(sid, uid, "ecg_12_lead")
+        clock.t = T0 + timedelta(seconds=180)
+        osce.post_action(sid, uid, "intervention", "call_cardiology_ppci")
+        check("PPCI 150 s after viewing ECG -> lost",
+              status(sid, uid) == "lost", status(sid, uid))
+
+
+def test_delay_mechanism_still_works():
+    """الحالة لا تستعمل التأخير الآن، لكن الآلية باقية في الكود لحالات لاحقة:
+    نضع تأخيرًا داخل معاملة الاختبار فقط (يُتراجَع عنه، والـseed لا يتغيّر)."""
+    with ctx() as (conn, clock):
+        uid = _mk_student(conn, "Delay Mech")
+        sess = osce.create_session(uid, _case_id(conn))
+        sid = sess["session_id"]
+        conn.execute(
+            "UPDATE public.case_findings SET result_delay_seconds = 120 "
+            "WHERE case_version_id=%s AND finding_key='hs_troponin_0h';",
+            (_cvid(conn, sid),))
+
+        clock.t = T0
+        out = osce.post_action(sid, uid, "finding", "hs_troponin_0h")
+        check("delayed finding request -> pending 120",
               out["status"] == "pending" and out["ready_in_seconds"] == 120, out)
 
         clock.t = T0 + timedelta(seconds=10)
         r = osce.get_result(sid, uid, "hs_troponin_0h")
         check("before 120s -> pending", r["status"] == "pending", r["status"])
-        check("ready_in ~110", r["ready_in_seconds"] == 110, r["ready_in_seconds"])
+        check("ready_in ~110", r.get("ready_in_seconds") == 110, r)
 
         clock.t = T0 + timedelta(seconds=130)
         r = osce.get_result(sid, uid, "hs_troponin_0h")
         check("after 120s -> ready", r["status"] == "ready", r["status"])
-        check("ready returns result_text", bool(r["result_text"]), "")
 
 
 def test_intervention_action_types():
@@ -277,7 +329,9 @@ def run():
         return
 
     test_panel_hides_results()
-    test_troponin_pending_then_ready()
+    test_troponin_ready_immediately()
+    test_no_wait_troponin_timing_rule()
+    test_delay_mechanism_still_works()
     test_intervention_action_types()
     test_duplicates_insert_nothing()
     test_result_before_request_409()

@@ -9,6 +9,7 @@ from app.config import BASE_DIR, settings
 from app.auth.router import router as auth_router
 from app.exception_handlers import register_exception_handlers
 from app.learning.router import router as learning_router
+from app.osce.realtime import router as osce_realtime_router
 from app.osce.router import router as osce_router
 from app.students.router import router as students_router
 
@@ -36,6 +37,7 @@ app.include_router(auth_router)
 app.include_router(students_router)
 app.include_router(learning_router)
 app.include_router(osce_router)
+app.include_router(osce_realtime_router)
 
 
 # ---- صفحة محطة المريض من نفس الأصل (/station) ----

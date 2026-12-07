@@ -162,3 +162,29 @@ body.vrmode #vrBtn {
 
 /* ?vr=1 — أزرار ما بعد الجلسة على بطاقة الإقلاع (إنهاء المحطة / الرجوع للحالات) */
 #vrLaunch .vrActs { margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* ============ الجلسة المشتركة ============ */
+.joinRow { padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+#joinCode { width: 120px; text-align: center; letter-spacing: 2px; text-transform: uppercase;
+            font-family: ui-monospace, Consolas, monospace; }
+.shareSlot { margin-bottom: 8px; padding: 7px 10px; border: 1px solid var(--rule);
+             border-radius: 8px; background: var(--surface); }
+.shareSlot[hidden] { display: none; }
+.shareCode { font-family: ui-monospace, Consolas, monospace; font-size: 17px; font-weight: 700;
+             letter-spacing: 2px; color: var(--text); direction: ltr; user-select: all; }
+.shareCopy { padding: 4px 10px; font-size: 12.5px; }
+.shareWho { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.shareWho .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px;
+                  padding: 2px 9px; border-radius: 20px; border: 1px solid var(--rule); }
+.shareWho .chip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.shareWho .chip.off { opacity: .5; }
+.shareNet { font-size: 12.5px; color: var(--pending); }
+#vrLaunch .shareSlot { justify-content: center; margin: 10px auto; max-width: 560px; }
+#talkState { margin-top: 6px; font-size: 14px; color: #e0b15a; }
+#talkState[hidden] { display: none; }
+#chatSend:disabled, #micBtn:disabled, #chatInput:disabled { opacity: .45; cursor: not-allowed; }
+.item .by { flex: 0 0 auto; font-size: 12px; font-weight: 600; }
+.result .by { font-weight: 600; }
+.repItem.contrib { direction: rtl; gap: 12px; }
+.repItem.contrib .cname { font-weight: 700; }
+.repItem.contrib .cstats { color: var(--muted); font-size: .85em; }
