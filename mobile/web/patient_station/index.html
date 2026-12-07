@@ -984,10 +984,23 @@
           const chip = el('span', 'chip' + (p.online ? '' : ' off'));
           const dot = el('i'); dot.style.background = p.color; chip.appendChild(dot);
           chip.appendChild(document.createTextNode(
-            p.name + (id === myId ? ' (أنت)' : '') + (p.online ? '' : ' · غير متصل')));
+            p.name + (id === myId ? ' (أنت)' : '') + (p.online ? '' : ' · غير متصل')
+            + (id !== myId && p.online ? ' ' + callIcon(id) : '')));
           who.appendChild(chip);
         });
         slot.appendChild(who);
+        if (isShared()) {                                 // المكالمة الصوتية بين المشاركين
+          const mute = el('button', 'ghost callBtn' + (callMuted ? ' on' : ''),
+            callMuted ? '🎙 مايكي مكتوم' : '🎙 كتم مايكي');
+          mute.type = 'button'; mute.title = 'يكتم صوتك عن الزملاء فقط — كلامك مع المريض لا يتأثّر';
+          mute.addEventListener('click', () => callSetMuted(!callMuted));
+          const room = el('button', 'ghost callBtn' + (callSameRoom ? ' on' : ''),
+            callSameRoom ? '🔇 بنفس الغرفة (المكالمة مطفأة)' : '👥 بنفس الغرفة');
+          room.type = 'button'; room.title = 'إن كنتم بنفس الغرفة: يطفّي صوت المكالمة حتى لا يصير صدى';
+          room.addEventListener('click', () => callSetSameRoom(!callSameRoom));
+          slot.appendChild(mute); slot.appendChild(room);
+          if (!_micStream) slot.appendChild(el('span', 'shareNet', 'اسمحي بالمايك ليسمعك الزملاء'));
+        }
         if (_rtState !== 'on') slot.appendChild(el('span', 'shareNet',
           _rtState === 'retry' ? 'انقطع الاتصال اللحظي — يعيد المحاولة…' : 'يتصل…'));
       });
@@ -1088,6 +1101,7 @@
       sessionId = null;
       closeRealtime();
       floorHolder = null; _remotePatient = 0;
+      callCloseAll();
       renderShare(); updateTalkUi();
     }
 
@@ -1211,12 +1225,14 @@
           people.forEach((p, id) => { p.online = (id === myId) || on.has(id); });
           floorHolder = m.floor == null ? null : m.floor;
           startHeartbeat(); renderShare(); updateTalkUi();
+          callOnHello();                                  // مكالمة صوتية مع كل متصل
           if (again) resync();                            // رجعنا بعد انقطاع: الحالة كاملة من الخادم
           break;
         }
         case 'peer_joined': {
           const fresh = !people.has(m.peer.student_id) || !people.get(m.peer.student_id).online;
           addPerson(m.peer); people.get(m.peer.student_id).online = true;
+          callOnPeerJoined(m.peer.student_id);
           renderShare();
           if (fresh) addNote(people.get(m.peer.student_id).name + ' دخل الجلسة.');
           break;
@@ -1224,6 +1240,7 @@
         case 'peer_left': {
           const p = people.get(m.student_id);
           if (p) { p.online = false; addNote(p.name + ' خرج من الجلسة.'); }
+          callClose(m.student_id);
           renderShare();
           break;
         }
@@ -1256,6 +1273,12 @@
             renderPanel();
           }
           break;
+        case 'rtc':                                       // إشارات المكالمة (offer/answer/ICE)
+          callSignal(m.from, m.data || {});
+          break;
+        case 'state':                                     // زميل كتم مايكه / قال إنه بنفس الغرفة
+          peerFlags.set(m.from, m.s || {}); renderShare();
+          break;
         case 'ended':                                     // زميل سلّم: نفس التقرير الجماعي للكل
           overlay().hidden = true;
           showReport(m.report);
@@ -1269,6 +1292,165 @@
       people.set(p.student_id, { name: p.full_name, role: 'member', online: false,
         color: SHARE_COLORS[people.size % SHARE_COLORS.length] });
     }
+
+    // =====================================================================
+    // المكالمة الصوتية بين المشاركين (WebRTC، اتصال مباشر لكل زميل — mesh)
+    // =====================================================================
+    // - الإشارات (offer/answer/ICE) تمرّ عبر نفس WebSocket الجلسة (type:'rtc').
+    // - صاحب الرقم الأصغر هو من يرسل العرض دائمًا ⇒ لا تصادم عروض.
+    // - المايك مفتوح للزملاء طوال الجلسة (مع زر كتم)؛ نسخة مستقلّة من مسار المايك
+    //   حتى لا يؤثّر الكتم على تسجيل كلامك للمريض.
+    // - صوت المريض لا يمرّ بالمكالمة: كل جهاز يشغّله محليًا عند وصول الحدث.
+    // STUN فقط الآن (يكفي لأغلب الشبكات المنزلية). TURN للشبكات المقيّدة يُضاف
+    // لاحقًا من الخادم.
+    const RTC_CONFIG = { iceServers: [
+      { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] } ] };
+    const calls = new Map();            // peerId -> {pc, sender, audio, ice:[]}
+    const peerFlags = new Map();        // peerId -> {muted, sameRoom} كما أعلنها الزميل
+    let callTrack = null, callMuted = false, callSameRoom = false;
+    const iOffer = (peerId) => myId != null && peerId != null && myId < peerId;
+    const callSupported = () => typeof RTCPeerConnection === 'function';
+
+    function callMicTrack() {
+      if (callTrack && callTrack.readyState === 'live') return callTrack;
+      const t = _micStream && _micStream.getAudioTracks()[0];
+      if (!t) return null;
+      callTrack = t.clone();
+      callTrack.enabled = !(callMuted || callSameRoom);
+      return callTrack;
+    }
+    /** المايك صار متاحًا (الإذن يُمنح بعد أول ضغطة): أعطِه لكل المكالمات القائمة. */
+    function callAttachMic() {
+      const t = callMicTrack(); if (!t) return;
+      calls.forEach(c => { try { if (c.sender) c.sender.replaceTrack(t); } catch (e) {} });
+      renderShare();
+    }
+    function callIcon(id) {
+      const c = calls.get(id), f = peerFlags.get(id) || {};
+      if (!callSupported()) return '';
+      const st = c ? c.pc.connectionState : '';
+      if (st === 'connected') return (f.muted || f.sameRoom) ? '🔇' : '🔊';
+      if (st === 'failed') return '⚠ بلا صوت';
+      return '…';
+    }
+    function callAnnounce() { rtSend({ type: 'state', s: { muted: callMuted, sameRoom: callSameRoom } }); }
+    function callSetMuted(v) {
+      callMuted = !!v;
+      if (callTrack) callTrack.enabled = !(callMuted || callSameRoom);
+      callAnnounce(); renderShare();
+    }
+    /** بنفس الغرفة: لا حاجة للمكالمة بالاتجاهين (تسمعون بعض مباشرة) ⇒ لا صدى. */
+    function callSetSameRoom(v) {
+      callSameRoom = !!v;
+      if (callTrack) callTrack.enabled = !(callMuted || callSameRoom);
+      calls.forEach(c => { c.audio.muted = callSameRoom; });
+      callAnnounce(); renderShare();
+    }
+
+    function callCreate(peerId) {
+      callClose(peerId);
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      const audio = new Audio(); audio.autoplay = true; audio.muted = callSameRoom;
+      const c = { pc, sender: null, audio, ice: [] };
+      calls.set(peerId, c);
+      pc.onicecandidate = (e) => { if (e.candidate) rtSend({ type: 'rtc', to: peerId, data: { ice: e.candidate } }); };
+      pc.ontrack = (e) => {
+        audio.srcObject = (e.streams && e.streams[0]) || new MediaStream([e.track]);
+        const p = audio.play(); if (p && p.catch) p.catch(() => {});
+      };
+      pc.onconnectionstatechange = () => {
+        if (calls.get(peerId) !== c) return;
+        renderShare();
+        // فشل الاتصال: صاحب العرض يحاول من جديد بعد قليل (ما دام الزميل متصلًا).
+        if (pc.connectionState === 'failed' && iOffer(peerId)) {
+          setTimeout(() => {
+            const p = people.get(peerId);
+            if (calls.get(peerId) === c && p && p.online && rtOpen()) callOffer(peerId);
+          }, 3000);
+        }
+      };
+      return c;
+    }
+    function callClose(peerId) {
+      const c = calls.get(peerId); if (!c) return;
+      calls.delete(peerId);
+      try { c.pc.onconnectionstatechange = null; c.pc.close(); } catch (e) {}
+      try { c.audio.pause(); c.audio.srcObject = null; } catch (e) {}
+    }
+    function callCloseAll() {
+      [...calls.keys()].forEach(callClose);
+      peerFlags.clear();
+      try { if (callTrack) callTrack.stop(); } catch (e) {}
+      callTrack = null;
+    }
+    async function callOffer(peerId) {
+      if (!callSupported()) return;
+      try {
+        const c = callCreate(peerId);
+        const tr = c.pc.addTransceiver('audio', { direction: 'sendrecv' });
+        c.sender = tr.sender;
+        const t = callMicTrack(); if (t) await tr.sender.replaceTrack(t);
+        await c.pc.setLocalDescription(await c.pc.createOffer());
+        if (calls.get(peerId) !== c) return;
+        rtSend({ type: 'rtc', to: peerId, data: { sdp: c.pc.localDescription } });
+      } catch (e) { console.warn('[call] offer failed:', e); }
+    }
+    async function callSignal(from, data) {
+      if (!callSupported() || from == null) return;
+      try {
+        if (data.sdp && data.sdp.type === 'offer') {
+          const c = callCreate(from);                     // عرض جديد = مكالمة جديدة مع هذا الزميل
+          await c.pc.setRemoteDescription(data.sdp);
+          const tr = c.pc.getTransceivers()[0];
+          if (tr) {
+            tr.direction = 'sendrecv'; c.sender = tr.sender;
+            const t = callMicTrack(); if (t) await tr.sender.replaceTrack(t);
+          }
+          await c.pc.setLocalDescription(await c.pc.createAnswer());
+          if (calls.get(from) !== c) return;
+          rtSend({ type: 'rtc', to: from, data: { sdp: c.pc.localDescription } });
+          for (const ice of c.ice.splice(0)) { try { await c.pc.addIceCandidate(ice); } catch (e) {} }
+        } else if (data.sdp && data.sdp.type === 'answer') {
+          const c = calls.get(from);
+          if (!c || c.pc.signalingState !== 'have-local-offer') return;
+          await c.pc.setRemoteDescription(data.sdp);
+          for (const ice of c.ice.splice(0)) { try { await c.pc.addIceCandidate(ice); } catch (e) {} }
+        } else if (data.ice) {
+          const c = calls.get(from); if (!c) return;
+          if (c.pc.remoteDescription) { try { await c.pc.addIceCandidate(data.ice); } catch (e) {} }
+          else c.ice.push(data.ice);
+        }
+      } catch (e) { console.warn('[call] signalling failed:', e); }
+    }
+    /** اتصلتُ (أو رجعت بعد انقطاع): أعرض على كل من رقمه أكبر؛ والأصغر يعرض عليّ. */
+    function callOnHello() {
+      callAnnounce();
+      // من غاب أثناء انقطاعي (لم يصلني peer_left): أغلق مكالمته المعلّقة.
+      [...calls.keys()].forEach(id => { const p = people.get(id); if (!p || !p.online) callClose(id); });
+      people.forEach((p, id) => { if (id !== myId && p.online && iOffer(id)) callOffer(id); });
+    }
+    function callOnPeerJoined(peerId) {
+      callAnnounce();
+      if (iOffer(peerId)) callOffer(peerId);
+    }
+    // تشخيص (للاختبار وللدعم): حالة كل مكالمة وما يصل منها. لا يحتوي أي سرّ.
+    window.__callDebug = async () => {
+      const out = [];
+      for (const [id, c] of calls) {
+        let inb = null, pair = null;
+        try {
+          (await c.pc.getStats()).forEach(r => {
+            if (r.type === 'inbound-rtp' && r.kind === 'audio') inb = r;
+            if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') pair = r;
+          });
+        } catch (e) {}
+        out.push({ peer: id, state: c.pc.connectionState, ice: c.pc.iceConnectionState,
+          bytesReceived: inb ? inb.bytesReceived : 0, audioEnergy: inb ? inb.totalAudioEnergy : 0,
+          playing: !!(c.audio.srcObject && !c.audio.paused), audioMuted: c.audio.muted,
+          sending: !!(c.sender && c.sender.track && c.sender.track.enabled) });
+      }
+      return { me: myId, mic: !!_micStream, muted: callMuted, sameRoom: callSameRoom, calls: out };
+    };
 
     // =====================================================================
     // لوحة الفحوصات والإجراءات (الخطوة B)
@@ -1846,7 +2028,11 @@
         setStatus('الميكروفون يحتاج HTTPS أو localhost.', true); return null;
       }
       try {
-        _micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        // نفس المايك للمريض وللمكالمة مع الزملاء: إلغاء الصدى وكتم الضجيج مفعّلان
+        // (بدونهما صوت المريض من السمّاعة يرجع للزميل عبر مايكك).
+        _micStream = await navigator.mediaDevices.getUserMedia({ audio: {
+          echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        try { callAttachMic(); } catch (e) {}
         return _micStream;
       } catch (e) {
         console.warn('[mic] denied:', e);
