@@ -188,3 +188,5 @@ body.vrmode #vrBtn {
 .repItem.contrib { direction: rtl; gap: 12px; }
 .repItem.contrib .cname { font-weight: 700; }
 .repItem.contrib .cstats { color: var(--muted); font-size: .85em; }
+.callBtn { padding: 4px 10px; font-size: 12.5px; }
+.callBtn.on { border-color: var(--crit); color: #ff8a80; }
