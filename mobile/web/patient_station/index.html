@@ -656,6 +656,8 @@
       document.getElementById('chatInput').addEventListener('keydown', e => { if (e.key==='Enter') askPatient(); });
       document.getElementById('endBtn').addEventListener('click', openEndForm);
       document.getElementById('backBtn').addEventListener('click', backToCases);
+      document.getElementById('vrEndBtn').addEventListener('click', openEndForm);
+      document.getElementById('vrBackBtn').addEventListener('click', backToCases);
       document.getElementById('resetViewBtn').addEventListener('click', resetView);
 
       // اضغط-وتكلّم على سطح المكتب: نفس مسار الزناد داخل XR.
@@ -789,6 +791,7 @@
 
     function backToCases() {
       sessionId = null;
+      if (_exitConfirm) _exitConfirm.visible = false;
       document.getElementById('vrLaunch').classList.remove('on');
       document.getElementById('chatArea').hidden = true;
       document.getElementById('invPanel').hidden = true;
@@ -1069,6 +1072,12 @@
 #panel3d .result.rfull { font-size:${S(p.rowFontPx)}; }
 #panel3d .result .rtitle { font-size:${S(p.buttonFontPx)}; color:var(--accent2); }
 #panel3d .result .rmeta { font-size:${S(p.buttonFontPx * 0.8)}; color:var(--muted); }
+#panel3d .result .rval { font-size:${S(p.rowFontPx)}; line-height:1.4; margin-top:12px; }
+#panel3d .result.rfull .rtitle { font-size:${S(p.rowFontPx)}; }
+#panel3d .result.rfull .rval { font-size:${S(p.rowFontPx * 1.2)}; }
+/* العنوان + التبويبات ثابتة فوق القائمة (لا تُمرَّر معها) */
+#panel3d .p3-head { flex:0 0 auto; display:flex; flex-direction:column;
+  gap:${p.rowGapPx + 6}px; padding-right:100px; margin-bottom:${p.rowGapPx + 6}px; }
 /* أزرار التمرير + شريط الموضع على الحافة اليمنى */
 #panel3d .p3-btn { position:absolute; right:${p.paddingPx}px; width:72px; height:64px;
   font-size:${S(p.buttonFontPx)}; border-radius:12px; background:var(--surface);
@@ -1117,7 +1126,41 @@
     }
 
     const escSel = (v) => (window.CSS && CSS.escape) ? CSS.escape(v) : String(v).replace(/"/g, '\\"');
-    let _lastMirrorHTML = null, p3Scroll = 0;
+    let _lastMirrorHTML = null, p3Scroll = 0, _p3ViewSig = null;
+
+    /**
+     * HTMLMesh يرسم كل عقدة نصّ بسطر واحد (fillText واحد) حتى لو لفّها المتصفّح
+     * على عدّة أسطر ⇒ النصوص الطويلة (نتائج الفحص، ردود المريض) كانت تظهر سطرًا
+     * واحدًا مقطوعًا. نقسّم كل عقدة نصّ ملفوفة إلى عقدة لكل سطر مرئي؛ التخطيط
+     * لا يتغيّر (splitText)، وكل عقدة تُرسَم عند موضع سطرها.
+     */
+    function splitTextLines(root) {
+      if (!root) return;
+      try {
+        const rng = document.createRange();
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const nodes = []; let n;
+        while ((n = walker.nextNode())) { if (n.nodeValue && n.nodeValue.trim().length > 1) nodes.push(n); }
+        for (let node of nodes) {
+          let guard = 0;
+          while (node && guard++ < 60) {
+            rng.selectNodeContents(node);
+            if (rng.getClientRects().length < 2) break;          // سطر واحد
+            const str = node.nodeValue, re = /\S+/g;
+            let m, top0 = null, cut = -1;
+            while ((m = re.exec(str))) {
+              rng.setStart(node, m.index); rng.setEnd(node, m.index + 1);
+              const r = rng.getBoundingClientRect();
+              if (!r.height) continue;
+              if (top0 === null) top0 = r.top;
+              else if (Math.abs(r.top - top0) > r.height * 0.5) { cut = m.index; break; }
+            }
+            if (cut <= 0) break;
+            node = node.splitText(cut);                          // الباقي = الأسطر التالية
+          }
+        }
+      } catch (e) { console.warn('[panel] line split failed:', e); }
+    }
 
     function mirrorMonitorPanel() {
       const src = document.getElementById('invPanel');
@@ -1127,12 +1170,21 @@
       if (html === _lastMirrorHTML) return;          // لا تغيير فعلي ⇒ لا نُعيد البناء
       _lastMirrorHTML = html;
       dst.innerHTML =
+        '<div class="p3-head"></div>' +
         '<div class="p3-view"><div class="p3-inner">' + html + '</div></div>' +
         '<div class="p3-sbar"><i></i></div>' +
         '<button class="p3-btn p3-up" data-scroll="up">▲</button>' +
         '<button class="p3-btn p3-dn" data-scroll="down">▼</button>';
       dst.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); // لا IDs مكرّرة
-      p3Scroll = 0;
+      // العنوان والتبويبات خارج منطقة التمرير: تبقى ظاهرة مهما نزلت القائمة.
+      const headEl = dst.querySelector('.p3-head'), innerEl = dst.querySelector('.p3-inner');
+      innerEl.querySelectorAll('.panelTitle, .tabbar').forEach(n => headEl.appendChild(n));
+      // التمرير يرجع للأعلى فقط عند تغيّر العرض (تبويب آخر/نتيجة)، لا عند كل
+      // تحديث لنفس القائمة (طلب فحص من أسفلها كان يقفز بها للأعلى).
+      const actTab = dst.querySelector('.tab.active');
+      const sig = (actTab ? actTab.textContent : '') + '|' + (dst.querySelector('button[data-act]') ? 'result' : 'list');
+      if (sig !== _p3ViewSig) { p3Scroll = 0; _p3ViewSig = sig; }
+      splitTextLines(dst);
       applyScroll();
       // النسخة بصرية فقط؛ النقر يُعالَج بـraycast خاص بنا (انظر clickAtUV).
     }
@@ -1202,9 +1254,14 @@
       const objs = [];
       if (_monitorScreen) objs.push(_monitorScreen);
       if (_chatScreen) objs.push(_chatScreen);
+      if (_exitConfirm && _exitConfirm.visible) objs.push(_exitConfirm);
+      if (_exitDoor) objs.push(_exitDoor);
+      if (_exitSign) objs.push(_exitSign);
       if (!objs.length) return null;
       const hit = ray.intersectObjects(objs, false)[0];
       if (!hit || !hit.uv) return null;
+      if (hit.object === _exitConfirm) return { which: 'exitConfirm', uv: hit.uv };
+      if (hit.object === _exitDoor || hit.object === _exitSign) return { which: 'exit', uv: hit.uv };
       return { which: (hit.object === _chatScreen) ? 'chat' : 'monitor', uv: hit.uv };
     }
     function pickFromPointer(ev) {
@@ -1220,6 +1277,8 @@
     /** يوزّع النقرة على اللوحة التي أصابها الشعاع. */
     function clickPick(p) {
       if (!p) return false;
+      if (p.which === 'exit') { exitDoorClicked(); return true; }
+      if (p.which === 'exitConfirm') { exitConfirmClicked(p.uv); return true; }
       return p.which === 'chat' ? clickChatAtUV(p.uv) : clickAtUV(p.uv);
     }
     /** UV على المونيتور فقط (تمرير العصا)، أو null. */
@@ -1283,6 +1342,7 @@
         + '<div class="c3-bar' + barCls + '">' + esc(micTxt) + st + '</div>'
         + '<button class="c3-btn c3-up" data-cscroll="up">▲</button>'
         + '<button class="c3-btn c3-dn" data-cscroll="down">▼</button>';
+      splitTextLines(dom);
       applyChatScroll();
     }
 
@@ -1499,6 +1559,51 @@
     // "Doctor's Office" by pixelated_stars (Sketchfab, CC-BY-4.0) — انظر CREDITS.md.
     // تُحمَّل في نفس المشهد وبإحداثيات العالم، فتعمل على الويب وداخل XR بلا فرق.
     let _roomGroup = null, _roomBounds = null, _roomLights = null;
+    // باب الخروج: الباب نفسه + لافتة EXIT قابلان للنقر، ولوحة تأكيد تظهر أمامه.
+    let _exitDoor = null, _exitSign = null, _exitConfirm = null, _exitHideT = null;
+
+    function exitDoorClicked() {
+      if (!sessionId) { setStatus('لا توجد جلسة فعّالة لإنهائها.', true); return; }
+      if (!_exitConfirm) { endStationFlow(); return; }
+      _exitConfirm.visible = true;
+      setStatus('الباب: اختاري «إنهاء» لتسليم المحطة أو «رجوع».');
+      clearTimeout(_exitHideT);
+      _exitHideT = setTimeout(() => { if (_exitConfirm) _exitConfirm.visible = false; }, 15000);
+    }
+    /** اللوحة: زرّ «رجوع» يسارًا و«إنهاء» يمينًا في النصف السفلي من النسيج. */
+    function exitConfirmClicked(uv) {
+      if (!uv || uv.y < 0.10 || uv.y > 0.45) return;
+      const hide = () => { clearTimeout(_exitHideT); if (_exitConfirm) _exitConfirm.visible = false; };
+      if (uv.x > 0.52 && uv.x < 0.95) { hide(); endStationFlow(); }
+      else if (uv.x > 0.05 && uv.x < 0.48) { hide(); setStatus('رجعنا للمحطة.'); }
+    }
+    /** تطوير (?devexit=1): كاميرا الويب تواجه الباب لفحص اللافتة ولوحة التأكيد
+     *  (على الويب العادي الباب خلف الكاميرا ولا يُرى). */
+    function devLookAtExit() {
+      if (_params.get('devexit') !== '1' || !_exitDoor || !_THREE || !head.controls) return;
+      const dp = new _THREE.Vector3(); _exitDoor.getWorldPosition(dp);
+      const c = head.controls;
+      c.minAzimuthAngle = -Infinity; c.maxAzimuthAngle = Infinity;
+      c.minDistance = 0.1; c.maxDistance = 10;
+      c.target.set(dp.x, 1.5, dp.z);
+      head.camera.position.set(dp.x, 1.5, dp.z - 2.4);
+      c.update();
+    }
+    /** يخرج من VR (إن كنّا داخله) ثم يفتح نموذج التسليم على الصفحة. */
+    function endStationFlow() {
+      const r = head && head.renderer;
+      const ses = (r && r.xr && r.xr.getSession) ? r.xr.getSession() : null;
+      if (ses && r.xr.isPresenting) {
+        let done = false;
+        const once = () => {
+          if (done) return; done = true;
+          try { r.xr.removeEventListener('sessionend', once); } catch (e) {}
+          setTimeout(openEndForm, 300);
+        };
+        r.xr.addEventListener('sessionend', once);
+        try { ses.end(); } catch (e) { once(); }
+      } else openEndForm();
+    }
 
     /** اتجاه أفقي مُطبَّع من المريض نحو موضع الطالب (الافتراضي +Z). */
     function studentDir() {
@@ -1577,12 +1682,52 @@
           box(leftW, H, t, lb.min.x + leftW / 2, y0 + H / 2, zf, wallMat);
           box(rightW, H, t, lb.max.x - rightW / 2, y0 + H / 2, zf, wallMat);
           box(doorW, H - doorH, t, dx, y0 + doorH + (H - doorH) / 2, zf, wallMat);     // فوق الباب
-          box(doorW, doorH, t * 0.8, dx, y0 + doorH / 2, zf, doorMat);                 // الباب (مغلق)
+          _exitDoor = box(doorW, doorH, t * 0.8, dx, y0 + doorH / 2, zf, doorMat);     // الباب (مغلق)
           const fw = 0.05 / sc;                                                        // الإطار
           box(fw, doorH, t * 1.4, dx - doorW / 2, y0 + doorH / 2, zf, frameMat);
           box(fw, doorH, t * 1.4, dx + doorW / 2, y0 + doorH / 2, zf, frameMat);
           box(doorW + fw, fw, t * 1.4, dx, y0 + doorH, zf, frameMat);
           box(0.03 / sc, 0.12 / sc, 0.06 / sc, dx + doorW / 2 - 0.09 / sc, y0 + 1.0 / sc, zf - t, frameMat);  // المقبض
+
+          // لافتة EXIT فوق الباب + لوحة تأكيد أمامه (كلاهما يواجه داخل الغرفة).
+          const mkTex = (w, h, draw) => {
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            draw(c.getContext('2d'), w, h);
+            const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx;
+          };
+          const FONT = '"Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif';
+          const signTex = mkTex(512, 192, (g, w, h) => {
+            g.fillStyle = '#0b7a43'; g.fillRect(0, 0, w, h);
+            g.strokeStyle = '#ffffff'; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20);
+            g.fillStyle = '#ffffff'; g.font = 'bold 120px Arial, sans-serif';
+            g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('EXIT', w / 2, h / 2 + 6);
+          });
+          const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.50 / sc, 0.19 / sc),
+            new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false }));
+          sign.position.set(dx, y0 + doorH + (H - doorH) / 2 + 0.02 / sc, lb.max.z - 0.012 / sc);
+          sign.rotation.y = Math.PI; sign.name = 'exitSign'; group.add(sign);
+          _exitSign = sign;
+
+          const confTex = mkTex(1024, 512, (g, w, h) => {
+            g.fillStyle = '#1b2530'; g.fillRect(0, 0, w, h);
+            g.strokeStyle = '#4fd1c5'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
+            g.textAlign = 'center'; g.textBaseline = 'middle';
+            try { g.direction = 'rtl'; } catch (e) {}
+            g.fillStyle = '#ffffff'; g.font = 'bold 62px ' + FONT;
+            g.fillText('إنهاء المحطة وتسليم الإجابة؟', w / 2, 118);
+            g.fillStyle = '#b8c4cf'; g.font = '36px ' + FONT;
+            g.fillText('بتطلعي من VR وبتفتح صفحة التسليم', w / 2, 204);
+            const btn = (x, col, label) => {
+              g.fillStyle = col; g.fillRect(x, 290, 420, 160);
+              g.fillStyle = '#ffffff'; g.font = 'bold 58px ' + FONT; g.fillText(label, x + 210, 372);
+            };
+            btn(60, '#3a4654', 'رجوع'); btn(544, '#0f9f8f', 'إنهاء');
+          });
+          const conf = new THREE.Mesh(new THREE.PlaneGeometry(0.90 / sc, 0.45 / sc),
+            new THREE.MeshBasicMaterial({ map: confTex, toneMapped: false }));
+          conf.position.set(dx, y0 + 1.35 / sc, lb.max.z - 0.45 / sc);
+          conf.rotation.y = Math.PI; conf.visible = false; conf.name = 'exitConfirm'; group.add(conf);
+          _exitConfirm = conf;
         }
 
         head.scene.add(group);
@@ -1693,11 +1838,13 @@
         });
         // عجلة الماوس تُمرّر القائمة عندما يكون المؤشّر فوق الشاشة (سطح المكتب).
         head.renderer.domElement.addEventListener('wheel', (ev) => {
-          const p = pickFromPointer(ev); if (!p) return;
+          const p = pickFromPointer(ev);
+          if (!p || (p.which !== 'chat' && p.which !== 'monitor')) return;
           ev.preventDefault();
+          ev.stopImmediatePropagation();          // لا تكبير للكاميرا (OrbitControls) فوق اللوحة
           const dir = ev.deltaY > 0 ? 1 : -1;
           if (p.which === 'chat') scrollChat(dir); else scrollPanel(dir);
-        }, { passive: false });
+        }, { passive: false, capture: true });
 
         // مزامنة النسخة عند أي تغيّر باللوحة 2D (تبويب/نتيجة/حالة عنصر).
         _panel3dObserver = new MutationObserver(() => mirrorMonitorPanel());
@@ -1720,6 +1867,7 @@
         applyChatTransform();
 
         await initXR(THREE, group);
+        devLookAtExit();
         if (_params.get('dev') === '1') await initDevGui();
       } catch (e) {
         _monitorInited = false;
@@ -2357,10 +2505,16 @@
         <div class="vrSub">البسي النضّارة ثم اضغطي الزرّ. كل شيء بعدها داخل المشهد.</div>
         <div class="vrDiag" id="vrDiag">WebXR: يفحص…</div>
         <div class="vrSlot" id="vrBtnSlot"></div>
+        <div class="vrActs">
+          <button id="vrEndBtn" class="alt">إنهاء المحطة وتسليم الإجابة</button>
+          <button id="vrBackBtn" class="ghost">↩ الحالات</button>
+        </div>
         <div class="vrKeys">
           <span><b>القبضة (Grip)</b> امسكيها وتكلّمي مع المريض</span>
           <span><b>الزناد (Trigger)</b> نقر على أزرار الشاشتين</span>
           <span><b>A / X</b> رجوع أمام المريض</span>
+          <span><b>الباب (EXIT)</b> صوّبي عليه واضغطي الزناد لإنهاء المحطة</span>
+          <span><b>B / Y</b> (ثانية كاملة) خروج من VR بدون إنهاء</span>
           <span><b>العصا اليسرى</b> مشي · <b>اليمنى</b> لفّ وتمرير</span>
         </div>
       </div>

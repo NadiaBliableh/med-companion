@@ -159,3 +159,6 @@ body.vrmode #vrBtn {
                     font-family: ui-monospace, Consolas, monospace; }
 #vrLaunch .vrDiag.ok  { color: #34d399; }
 #vrLaunch .vrDiag.bad { color: #f87171; }
+
+/* ?vr=1 — أزرار ما بعد الجلسة على بطاقة الإقلاع (إنهاء المحطة / الرجوع للحالات) */
+#vrLaunch .vrActs { margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
