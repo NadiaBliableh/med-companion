@@ -25,12 +25,57 @@ class CreateSessionRequest(BaseModel):
 
 class CreateSessionResponse(BaseModel):
     session_id: int
+    # كود يعطيه صاحب الجلسة لزملائه ليدخلوا على نفس المريض.
+    join_code: str | None = None
     student_instructions: str
     patient_name: str
     patient_age: int
     time_limit_minutes: int | None
     opening_line: str
     presentation: dict = {}
+
+
+# ----------------------------- الجلسة المشتركة -----------------------------
+class JoinSessionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: str
+
+    @field_validator("code")
+    @classmethod
+    def clean_code(cls, value):
+        # يُقبَل كما يكتبه الطالب: "abc-def" أو "ABC DEF" أو "abcdef".
+        value = "".join(ch for ch in value if ch not in "- \t").upper()
+        if not 6 <= len(value) <= 8 or not value.isascii() or not value.isalnum():
+            raise ValueError("code must be 6-8 letters and digits.")
+        return value
+
+
+class SessionMessageItem(BaseModel):
+    id: int
+    speaker: Literal["student", "patient"]
+    text: str
+    actor_student_id: int | None = None
+
+
+class SessionParticipant(BaseModel):
+    student_id: int
+    full_name: str
+    role: Literal["host", "member"]
+
+
+class SessionStateResponse(BaseModel):
+    session_id: int
+    status: Literal["in_progress", "completed", "abandoned"]
+    join_code: str | None = None
+    you: int
+    student_instructions: str
+    patient_name: str
+    patient_age: int
+    time_limit_minutes: int | None
+    elapsed_seconds: int
+    presentation: dict = {}
+    messages: list[SessionMessageItem]
+    participants: list[SessionParticipant]
 
 
 class PostMessageRequest(BaseModel):
@@ -75,6 +120,8 @@ class PanelItem(BaseModel):
     label: str
     state: Literal["not_requested", "pending", "ready", "given"]
     ready_in_seconds: int | None = None
+    # من طلب الفحص / أعطى العلاج (للجلسة المشتركة). None = لم يُنفَّذ أو صفّ قديم.
+    by: int | None = None
 
 
 class PanelTab(BaseModel):
@@ -144,6 +191,19 @@ class SubmitRequest(BaseModel):
     management_plan: str = Field(default="", max_length=4000)
 
 
+class Contribution(BaseModel):
+    """مساهمة طالب واحد في الجلسة (التقييم نفسه جماعي)."""
+    student_id: int
+    full_name: str
+    role: Literal["host", "member"]
+    questions: int
+    findings_requested: int
+    results_opened: int
+    interventions: int
+    # نقاط البنود المكتسبة التي كان دليلها سؤالًا أو فعلًا من هذا الطالب.
+    points_from_evidence: float
+
+
 class FinalReportResponse(BaseModel):
     current_score: float
     max_possible: float
@@ -153,3 +213,4 @@ class FinalReportResponse(BaseModel):
     critical_failed: list[str]
     sections: list[ScoreSection]
     evaluation_id: int
+    contributions: list[Contribution] = []

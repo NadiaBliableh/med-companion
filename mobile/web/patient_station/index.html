@@ -99,7 +99,8 @@
         authToken = urlToken;
         document.getElementById('loginArea').hidden = true;
         const caseParam = parseInt(_params.get('case') || '', 10);
-        if (Number.isFinite(caseParam)) { await enterCase(caseParam); }
+        if (_params.get('join')) { await showCasePicker(); await joinByCode(_params.get('join')); }
+        else if (Number.isFinite(caseParam)) { await enterCase(caseParam); }
         else { await showCasePicker(); }
       }
     });
@@ -579,10 +580,12 @@
         const r = await fetch(API_BASE + `/osce/sessions/${sessionId}/submit`, {
           method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
           body: JSON.stringify(body) });
-        if (r.status === 409) { setStatus("الجلسة انتهت أصلاً.", true); overlay().hidden = true; return; }
+        if (r.status === 409) {                         // زميل سلّم قبلك: نفس التقرير الجماعي
+          setStatus("الجلسة انتهت أصلاً — جارٍ جلب التقرير."); await fetchReport(); return;
+        }
         if (!r.ok) { setStatus("تعذّر التسليم (" + r.status + ").", true); return; }
         showReport(await r.json());
-        sessionId = null;                               // انتهت الجلسة
+        endSessionLocally();                            // انتهت الجلسة
       } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
     }
 
@@ -617,6 +620,23 @@
         });
         m.appendChild(sc);
       });
+      // التقييم جماعي؛ هذا الجدول يعرض فقط من عمل ماذا.
+      const cs = rep.contributions || [];
+      if (cs.length > 1) {
+        const sc = el('div', 'repSection');
+        sc.appendChild(el('h3', '', 'مساهمة كل طالب (الدرجة جماعية)'));
+        cs.forEach(c => {
+          const row = el('div', 'repItem contrib');
+          const nm = el('span', 'cname', c.full_name + (c.student_id === myId ? ' (أنت)' : ''));
+          nm.style.color = whoColor(c.student_id);
+          row.appendChild(nm);
+          row.appendChild(el('span', 'cstats',
+            `أسئلة ${c.questions} · فحوصات ${c.findings_requested} · نتائج ${c.results_opened}`
+            + ` · علاج/تصعيد ${c.interventions} · نقاط من أدلّته ${c.points_from_evidence}`));
+          sc.appendChild(row);
+        });
+        m.appendChild(sc);
+      }
       const btns = el('div', 'modalBtns');
       const close = el('button', '', 'إغلاق');
       close.addEventListener('click', () => overlay().hidden = true);
@@ -628,25 +648,35 @@
 
     // ----------------------------- عناصر المحادثة -----------------------------
     const transcriptEl = () => document.getElementById('transcript');
-    function addLine(role, text) {
+    function addLine(role, text, who) {
       const t = transcriptEl(); t.style.display = 'block';
       const div = document.createElement('div');
       div.className = 'turn';
       const label = document.createElement('span');
-      label.className = 'role'; label.textContent = (role === 'user' ? 'أنت: ' : 'المريض: ');
+      if (role === 'user' && who == null) who = myId;
+      label.className = 'role';
+      label.textContent = (role === 'user' ? (whoLabel(who) || 'أنت') + ': ' : 'المريض: ');
+      if (role === 'user' && isShared()) { label.style.color = whoColor(who); label.style.opacity = 1; }
       const span = document.createElement('span');
       span.className = (role === 'user' ? 'u' : 'p'); span.textContent = text;
       div.appendChild(label); div.appendChild(span);
       t.appendChild(div); t.scrollTop = t.scrollHeight;
-      try { noteChatTurn(role, text); } catch (e) {}
+      try { noteChatTurn(role, text, who); } catch (e) {}
     }
-    // ملاحظة إجراء (علاج/تصعيد) تظهر في منطقة المحادثة
-    function addNote(text) {
+    // ملاحظة إجراء (علاج/تصعيد) تظهر في منطقة المحادثة. who = من نفّذه (اختياري).
+    function addNote(text, who) {
       const t = transcriptEl(); t.style.display = 'block';
       const div = document.createElement('div');
-      div.className = 'note'; div.textContent = text;
+      div.className = 'note';
+      if (who != null && isShared()) {
+        const nm = document.createElement('b');
+        nm.textContent = whoLabel(who) + ': '; nm.style.color = whoColor(who);
+        div.appendChild(nm);
+        div.style.borderInlineStartColor = whoColor(who);
+      }
+      div.appendChild(document.createTextNode(text));
       t.appendChild(div); t.scrollTop = t.scrollHeight;
-      try { noteChatTurn('note', text); } catch (e) {}
+      try { noteChatTurn('note', text, who); } catch (e) {}
     }
 
     function wireUi() {
@@ -659,6 +689,13 @@
       document.getElementById('vrEndBtn').addEventListener('click', openEndForm);
       document.getElementById('vrBackBtn').addEventListener('click', backToCases);
       document.getElementById('resetViewBtn').addEventListener('click', resetView);
+      document.getElementById('joinBtn').addEventListener('click', () => joinByCode());
+      const jc = document.getElementById('joinCode');
+      jc.addEventListener('keydown', e => { if (e.key === 'Enter') joinByCode(); });
+      jc.addEventListener('input', () => {               // XXX-XXX أثناء الكتابة
+        const raw = normCode(jc.value);
+        jc.value = raw.length > 3 ? raw.slice(0, 3) + '-' + raw.slice(3) : raw;
+      });
 
       // اضغط-وتكلّم على سطح المكتب: نفس مسار الزناد داخل XR.
       const mic = document.getElementById('micBtn');
@@ -763,34 +800,22 @@
         });
         if (!sr.ok) { setStatus("تعذّر بدء الجلسة (" + sr.status + ").", true); return; }
         const sd = await sr.json();
-        sessionId = sd.session_id;
-
-        document.getElementById('caseArea').hidden = true;
-        document.getElementById('transcript').innerHTML = '';
-        try { _chatTurns.length = 0; renderChat3d(); } catch (e) {}   // لوحة العالم أيضًا
-        document.getElementById('chatArea').hidden = false;
-        document.getElementById('invPanel').hidden = false;
-        addLine('patient', sd.opening_line);
-        setStatus("ابدئي السؤال، أو اطلبي فحصاً من اللوحة. (المريض: " +
-                  sd.patient_name + "، " + sd.patient_age + " سنة)");
-        if (VR_MODE) {                           // شاشة إقلاع واحدة بدل واجهة الويب
-          const nm = document.getElementById('vrCaseName');
-          if (nm) nm.textContent = sd.patient_name + ' · ' + sd.patient_age + ' سنة';
-          document.getElementById('vrLaunch').classList.add('on');
-        } else {
-          document.getElementById('chatInput').focus();
-        }
-        await loadPanel();
-        initMonitor();                           // مونيتور 3D بالفحوصات (HTMLMesh)
-        presentation = sd.presentation || {};   // علامات المريض السريرية من بيانات الحالة
-        startClinicalSigns();
+        // الحالة الكاملة (المشاركون + "من أنا" + كود الانضمام) من /state؛ إن تعذّر
+        // فالحدّ الأدنى من ردّ الإنشاء يكفي لجلسة فردية.
+        const st = (await fetchState(sd.session_id)) || {
+          session_id: sd.session_id, status: 'in_progress', join_code: sd.join_code || null,
+          you: null, participants: [], presentation: sd.presentation || {},
+          patient_name: sd.patient_name, patient_age: sd.patient_age,
+          messages: [{ id: null, speaker: 'patient', text: sd.opening_line, actor_student_id: null }],
+        };
+        await enterSession(st);
       } catch (e) {
         console.error(e); setStatus("تعذّر الاتصال بالخادم.", true);
       }
     }
 
     function backToCases() {
-      sessionId = null;
+      endSessionLocally();
       if (_exitConfirm) _exitConfirm.visible = false;
       document.getElementById('vrLaunch').classList.remove('on');
       document.getElementById('chatArea').hidden = true;
@@ -802,37 +827,78 @@
     async function askPatient() {
       const input = document.getElementById('chatInput');
       const q = input.value.trim();
-      if (!q || !sessionId) return;
-      input.value = '';
-      addLine('user', q);
-      setStatus("المريض يفكّر...");
-      let data;
+      if (!q || !sessionId || _asking) return;
+      _asking = true;
+      let held = false;
       try {
-        const r = await fetch(API_BASE + `/osce/sessions/${sessionId}/messages`, {
-          method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: q })
-        });
-        if (r.status === 503) { setStatus(SVC_DOWN, true); return; }
-        if (!r.ok) { setStatus("خطأ من الخادم (" + r.status + ").", true); return; }
-        data = await r.json();
-      } catch (e) {
-        console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); return;
+        if (!(await takeFloor())) return;               // زميل يكلّم المريض الآن
+        held = true;
+        input.value = '';
+        addLine('user', q);
+        setStatus("المريض يفكّر...");
+        let data;
+        try {
+          const r = await fetch(API_BASE + `/osce/sessions/${sessionId}/messages`, {
+            method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: q })
+          });
+          if (r.status === 503) { setStatus(SVC_DOWN, true); return; }
+          if (r.status === 409) { setStatus("الجلسة انتهت.", true); resync(); return; }
+          if (!r.ok) { setStatus("خطأ من الخادم (" + r.status + ").", true); return; }
+          data = await r.json();
+        } catch (e) {
+          console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); return;
+        }
+        addLine('patient', data.reply);
+        _asking = false;                                // يُسمح بكتابة السؤال التالي أثناء الردّ
+        await enqueuePatientAudio(data.patient_message_id, data.reply);
+      } finally {
+        _asking = false;
+        if (held) releaseFloor();                       // الدور يُحرَّر بعد انتهاء ردّ المريض
       }
-      addLine('patient', data.reply);
-      playPatientAudio(data.patient_message_id, data.reply);
+    }
+    let _asking = false;
+
+    // صوت كل ردّ يُشغَّل مرّة واحدة فقط على هذا الجهاز، وبالترتيب (ردّ لا يقطع ردًّا).
+    const _playedMsgs = new Set();
+    let _audioChain = Promise.resolve();
+    function enqueuePatientAudio(messageId, replyText) {
+      if (!messageId) { setStatus("جاهز."); return Promise.resolve(); }
+      if (_playedMsgs.has(messageId)) return Promise.resolve();
+      _playedMsgs.add(messageId);
+      _audioChain = _audioChain.then(() => playPatientAudio(messageId, replyText)).catch(() => {});
+      return _audioChain;
+    }
+    /** جلب الصوت مع محاولة ثانية عند انقطاع الشبكة: الخادم يحفظ الصوت بعد أول
+     *  توليد، فالمحاولة الثانية لا تولّد شيئًا جديدًا. */
+    async function fetchPatientAudio(sid, messageId) {
+      const url = API_BASE + `/osce/sessions/${sid}/messages/${messageId}/audio`;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const r = await fetch(url, { headers: authHeader() });
+          if (!r.ok) return { status: r.status };
+          return { status: 200, blob: await r.blob() };
+        } catch (e) {
+          if (attempt >= 1) throw e;
+          console.warn('[audio] fetch failed, retrying once:', e);
+          await new Promise(res => setTimeout(res, 400));
+        }
+      }
     }
 
+    /** يشغّل صوت ردّ المريض، ويُرجع وعدًا ينتهي عند انتهاء الصوت (أو فشله). */
     async function playPatientAudio(messageId, replyText) {
       if (!messageId) { setStatus("جاهز."); return; }
+      const sid = sessionId;
+      if (!sid) return;
+      let finish; const done = new Promise(res => { finish = res; });
       try {
         ensureAudio();
         setStatus("يجهّز الصوت...");
-        const r = await fetch(
-          API_BASE + `/osce/sessions/${sessionId}/messages/${messageId}/audio`,
-          { headers: authHeader() });
-        if (r.status === 503) { setStatus(SVC_DOWN + " (النص ظاهر فوق)", true); return; }
-        if (!r.ok) { setStatus("تعذّر الصوت (" + r.status + ") — النص ظاهر فوق."); return; }
-        const blob = await r.blob();
+        const got = await fetchPatientAudio(sid, messageId);
+        if (got.status === 503) { setStatus(SVC_DOWN + " (النص ظاهر فوق)", true); return; }
+        if (got.status !== 200) { setStatus("تعذّر الصوت (" + got.status + ") — النص ظاهر فوق."); return; }
+        const blob = got.blob;
         const url = URL.createObjectURL(blob);
         player.src = url;
 
@@ -856,12 +922,352 @@
         player.onended = () => {
           isSpeaking = false; cancelLipLoop(); cancelArLipLoop();
           setStatus("جاهز. اسألي سؤالاً آخر."); URL.revokeObjectURL(url);
+          finish();
         };
+        player.onerror = () => { isSpeaking = false; cancelLipLoop(); cancelArLipLoop(); finish(); };
         await player.play();
+        // احتياط: لو لم يصل حدث الانتهاء (تبويب بالخلفية/خطأ) لا نعلّق الدور للأبد.
+        const capMs = ((player.duration && isFinite(player.duration)) ? player.duration : 20) * 1000 + 4000;
+        await Promise.race([done, new Promise(res => setTimeout(res, capMs))]);
       } catch (e) {
-        console.warn(e); cancelLipLoop(); cancelArLipLoop();
+        console.warn(e); isSpeaking = false; cancelLipLoop(); cancelArLipLoop();
         setStatus("تعذّر تشغيل الصوت — النص ظاهر فوق.");
       }
+    }
+
+    // =====================================================================
+    // الجلسة المشتركة: مشاركون + كود الانضمام + قناة لحظية (WebSocket)
+    // =====================================================================
+    let myId = null, joinCode = null;
+    const people = new Map();           // student_id -> {name, role, color, online}
+    const SHARE_COLORS = ['#4f86f7', '#e0913a', '#b06fd8', '#3fb68b'];
+    const isShared = () => people.size > 1;
+    function whoLabel(id) {
+      if (id == null) return null;
+      if (id === myId) return 'أنت';
+      const p = people.get(id); return p ? p.name : 'زميل';
+    }
+    function whoColor(id) { const p = people.get(id); return p ? p.color : '#8fb6ff'; }
+    function setPeople(list) {
+      const wasOnline = new Set([...people].filter(([, p]) => p.online).map(([id]) => id));
+      people.clear();
+      (list || []).forEach((p, i) => people.set(p.student_id, {
+        name: p.full_name, role: p.role, color: SHARE_COLORS[i % SHARE_COLORS.length],
+        online: p.student_id === myId || wasOnline.has(p.student_id) }));
+    }
+    const normCode = (v) => String(v || '').replace(/[^0-9a-z]/gi, '').toUpperCase().slice(0, 8);
+    const fmtCode = (c) => (c && c.length === 6) ? c.slice(0, 3) + '-' + c.slice(3) : (c || '');
+
+    /** شريط المشاركة: الكود + زر نسخ + المشاركون. يُرسَم في واجهة الويب وفي بطاقة ?vr=1. */
+    function renderShare() {
+      document.querySelectorAll('.shareSlot').forEach(slot => {
+        slot.innerHTML = '';
+        if (!sessionId || !joinCode) { slot.hidden = true; return; }
+        slot.hidden = false;
+        slot.appendChild(el('span', 'lbl', 'كود الجلسة:'));
+        slot.appendChild(el('span', 'shareCode', fmtCode(joinCode)));
+        const cp = el('button', 'ghost shareCopy', 'نسخ');
+        cp.type = 'button';
+        cp.addEventListener('click', async () => {
+          const txt = fmtCode(joinCode);
+          try { await navigator.clipboard.writeText(txt); cp.textContent = 'انتسخ ✓'; }
+          catch (e) {                                   // بلا إذن الحافظة: حدّدي النص لتنسخيه يدويًا
+            const r = document.createRange(); r.selectNodeContents(slot.querySelector('.shareCode'));
+            const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+            cp.textContent = 'محدّد — Ctrl+C';
+          }
+          setTimeout(() => { cp.textContent = 'نسخ'; }, 1800);
+        });
+        slot.appendChild(cp);
+        const who = el('span', 'shareWho');
+        people.forEach((p, id) => {
+          const chip = el('span', 'chip' + (p.online ? '' : ' off'));
+          const dot = el('i'); dot.style.background = p.color; chip.appendChild(dot);
+          chip.appendChild(document.createTextNode(
+            p.name + (id === myId ? ' (أنت)' : '') + (p.online ? '' : ' · غير متصل')));
+          who.appendChild(chip);
+        });
+        slot.appendChild(who);
+        if (_rtState !== 'on') slot.appendChild(el('span', 'shareNet',
+          _rtState === 'retry' ? 'انقطع الاتصال اللحظي — يعيد المحاولة…' : 'يتصل…'));
+      });
+      try { renderChat3d(); } catch (e) {}
+    }
+
+    async function fetchState(sid) {
+      try {
+        const r = await fetch(API_BASE + `/osce/sessions/${sid}/state`, { headers: authHeader() });
+        return r.ok ? await r.json() : null;
+      } catch (e) { return null; }
+    }
+    async function fetchReport() {
+      const sid = sessionId || _lastSessionId;
+      if (!sid) return;
+      try {
+        const r = await fetch(API_BASE + `/osce/sessions/${sid}/report`, { headers: authHeader() });
+        if (!r.ok) { setStatus("تعذّر جلب التقرير (" + r.status + ").", true); return; }
+        showReport(await r.json());
+        endSessionLocally();
+      } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
+    }
+
+    /** يملأ المحادثة والمشاركين وحالة المريض من /state (دخول أول أو بعد إعادة اتصال). */
+    function applyState(st) {
+      sessionId = st.session_id; _lastSessionId = st.session_id;
+      if (st.you != null) myId = st.you;
+      joinCode = st.join_code || null;
+      setPeople(st.participants);
+      document.getElementById('transcript').innerHTML = '';
+      try { _chatTurns.length = 0; } catch (e) {}
+      (st.messages || []).forEach(m => {
+        if (m.speaker === 'patient' && m.id != null) _playedMsgs.add(m.id);   // قديمة: لا تُشغَّل
+        addLine(m.speaker === 'student' ? 'user' : 'patient', m.text, m.actor_student_id);
+      });
+      presentation = st.presentation || {};
+      renderShare();
+    }
+
+    let _lastSessionId = null;
+    async function enterSession(st) {
+      for (const k in openedResults) delete openedResults[k];
+      resultView = null; activeTab = null; _playedMsgs.clear();
+      people.clear(); floorHolder = null; _remotePatient = 0; _floorUses = 0;
+      applyState(st);
+      document.getElementById('caseArea').hidden = true;
+      document.getElementById('chatArea').hidden = false;
+      document.getElementById('invPanel').hidden = false;
+      setStatus("ابدئي السؤال، أو اطلبي فحصاً من اللوحة. (المريض: " +
+                st.patient_name + "، " + st.patient_age + " سنة)");
+      if (VR_MODE) {                           // شاشة إقلاع واحدة بدل واجهة الويب
+        const nm = document.getElementById('vrCaseName');
+        if (nm) nm.textContent = st.patient_name + ' · ' + st.patient_age + ' سنة';
+        document.getElementById('vrLaunch').classList.add('on');
+      } else {
+        document.getElementById('chatInput').focus();
+      }
+      await loadPanel();
+      initMonitor();                           // مونيتور 3D بالفحوصات (HTMLMesh)
+      startClinicalSigns();                    // علامات المريض السريرية من بيانات الحالة
+      connectRealtime();
+      updateTalkUi();
+    }
+
+    async function joinByCode(codeArg) {
+      const input = document.getElementById('joinCode');
+      const code = normCode(codeArg != null ? codeArg : input.value);
+      if (code.length < 6) { setStatus("الكود 6 خانات (أحرف وأرقام)، مثل ABC-2DE.", true); return; }
+      setStatus("جارٍ الدخول على الجلسة...");
+      try {
+        const r = await fetch(API_BASE + '/osce/sessions/join', {
+          method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code }) });
+        if (r.status === 404) { setStatus("ما في جلسة فعّالة بهذا الكود (تأكّدي منه، أو الجلسة انتهت).", true); return; }
+        if (r.status === 409) { setStatus("الجلسة ممتلئة (4 مشاركين كحدّ أقصى).", true); return; }
+        if (!r.ok) { setStatus("تعذّر الدخول (" + r.status + ").", true); return; }
+        input.value = '';
+        await enterSession(await r.json());
+      } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
+    }
+
+    /** بعد إعادة الاتصال (أو عند الشكّ): الحالة كاملة من الخادم — هو مصدر الحقيقة. */
+    let _resyncing = false;
+    async function resync() {
+      if (_resyncing || !sessionId) return;
+      _resyncing = true;
+      try {
+        const st = await fetchState(sessionId);
+        if (!st || st.session_id !== sessionId) return;
+        applyState(st);
+        try { applyPresentation(); } catch (e) {}
+        if (st.status !== 'in_progress') { await fetchReport(); return; }
+        await loadPanel();
+      } finally { _resyncing = false; }
+    }
+
+    function endSessionLocally() {
+      sessionId = null;
+      closeRealtime();
+      floorHolder = null; _remotePatient = 0;
+      renderShare(); updateTalkUi();
+    }
+
+    // ------------------------------ دور الكلام مع المريض ------------------------------
+    // مشارك واحد يكلّم المريض في كل لحظة. الخادم هو الحكم (floor)، وهذه الواجهة
+    // تقفل الإرسال والمايك عند الباقين وتعرض السبب.
+    let floorHolder = null, _floorWaiter = null, _remotePatient = 0;
+    const talkBlocked = () => (floorHolder != null && floorHolder !== myId) || _remotePatient > 0;
+    function talkText() {
+      if (_remotePatient > 0) return 'المريض بيجاوب…';
+      if (floorHolder != null && floorHolder !== myId) return whoLabel(floorHolder) + ' بيحكي…';
+      return '';
+    }
+    function updateTalkUi() {
+      const blocked = talkBlocked();
+      ['chatSend', 'chatInput', 'micBtn'].forEach(id => {
+        const e = document.getElementById(id); if (e) e.disabled = blocked;
+      });
+      const ts = document.getElementById('talkState');
+      if (ts) { ts.textContent = talkText(); ts.hidden = !blocked; }
+      try { renderChat3d(); } catch (e) {}
+    }
+    /** يطلب الدور. true = تفضّلي؛ false = غيرك يكلّم المريض الآن. بلا اتصال لحظي
+     *  (جلسة فردية أو انقطاع) لا يوجد ما يُنسَّق ⇒ true. */
+    let _floorUses = 0;                 // أدوار لي لم تنتهِ بعد (سؤال ثانٍ أثناء ردّ الأول)
+    async function takeFloor() {
+      const ok = await requestFloor();
+      if (ok) _floorUses++;
+      return ok;
+    }
+    async function requestFloor() {
+      if (talkBlocked()) { updateTalkUi(); setStatus(talkText(), true); return false; }
+      if (!rtOpen()) return true;
+      const got = new Promise(res => {
+        _floorWaiter = res; setTimeout(() => res(undefined), 1500);
+      });
+      rtSend({ type: 'floor_request' });
+      const holder = await got; _floorWaiter = null;
+      if (holder === undefined || holder === myId) return true;
+      updateTalkUi(); setStatus(talkText(), true); return false;
+    }
+    function releaseFloor() {
+      _floorUses = Math.max(0, _floorUses - 1);
+      if (_floorUses === 0 && rtOpen() && floorHolder === myId) rtSend({ type: 'floor_release' });
+    }
+
+    // ------------------------------ القناة اللحظية ------------------------------
+    let _ws = null, _wsWanted = false, _wsAttempt = 0, _wsRetryT = null;
+    let _hbT = null, _lastRx = 0, _rtState = 'off', _rtHelloSeen = false;   // off|connecting|on|retry
+    const rtOpen = () => !!(_ws && _ws.readyState === 1 && _rtState === 'on');
+    function rtSend(obj) { try { if (_ws && _ws.readyState === 1) _ws.send(JSON.stringify(obj)); } catch (e) {} }
+    function rtUrl() {
+      const base = API_BASE || location.origin;
+      return base.replace(/^http/i, 'ws') + `/osce/sessions/${sessionId}/ws`;
+    }
+    function connectRealtime() { closeRealtime(); _wsWanted = true; _wsAttempt = 0; _rtHelloSeen = false; openWs(); }
+    function closeRealtime() {
+      _wsWanted = false; clearTimeout(_wsRetryT); clearInterval(_hbT); _hbT = null;
+      const w = _ws; _ws = null; _rtState = 'off';
+      try { if (w) w.close(); } catch (e) {}
+      people.forEach((p, id) => { if (id !== myId) p.online = false; });
+    }
+    function openWs() {
+      if (!_wsWanted || !sessionId) return;
+      clearTimeout(_wsRetryT);
+      let sock;
+      try { sock = new WebSocket(rtUrl()); } catch (e) { rtDropped(null); return; }
+      _ws = sock; if (_rtState !== 'retry') _rtState = 'connecting';
+      // التوكن في أول رسالة لا في الرابط (الروابط تُسجَّل في سجلات الخادم).
+      sock.onopen = () => { try { sock.send(JSON.stringify({ type: 'auth', token: authToken })); } catch (e) {} };
+      // لا hello خلال 12 ث من المحاولة ⇒ اتصال معلّق (خادم مضغوط/شبكة): أسقطه وأعد المحاولة.
+      setTimeout(() => { if (sock === _ws && _rtState !== 'on') rtDropped(null); }, 12000);
+      sock.onmessage = (ev) => {
+        if (sock !== _ws) return;
+        _lastRx = Date.now();
+        let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+        try { onRealtime(m); } catch (e) { console.warn('[rt]', e); }
+      };
+      sock.onclose = (ev) => { if (sock === _ws) rtDropped(ev.code); };
+      sock.onerror = () => {};
+    }
+    function rtDropped(code) {
+      const w = _ws; _ws = null;
+      try { if (w) w.close(); } catch (e) {}
+      clearInterval(_hbT); _hbT = null;
+      people.forEach((p, id) => { if (id !== myId) p.online = false; });
+      floorHolder = null; if (_floorWaiter) _floorWaiter(undefined);
+      if (code === 4409) {                               // نفس الحساب فتح الجلسة من مكان آخر
+        _wsWanted = false; _rtState = 'off'; renderShare(); updateTalkUi();
+        setStatus('هذه الجلسة انفتحت بنفس الحساب من تبويب أو جهاز آخر — هذا التبويب توقّف عن المزامنة.', true);
+        return;
+      }
+      if (code === 4401 || code === 4404) { _wsWanted = false; _rtState = 'off'; renderShare(); updateTalkUi(); return; }
+      if (!_wsWanted) { _rtState = 'off'; return; }
+      _rtState = 'retry'; renderShare(); updateTalkUi();
+      // backoff أُسّي مع عشوائية: 1، 2، 4، 8 ثم 15 ثانية كحدّ أقصى.
+      const delay = Math.min(15000, 1000 * Math.pow(2, _wsAttempt)) * (0.7 + Math.random() * 0.6);
+      _wsAttempt++;
+      _wsRetryT = setTimeout(openWs, delay);
+    }
+    function startHeartbeat() {
+      clearInterval(_hbT);
+      _hbT = setInterval(() => {
+        const sock = _ws; if (!sock) return;
+        rtSend({ type: 'ping' });
+        const sentAt = Date.now();
+        setTimeout(() => {                                // لا ردّ خلال 10 ث ⇒ الاتصال ميّت
+          if (sock === _ws && _lastRx < sentAt) rtDropped(null);
+        }, 10000);
+      }, 25000);
+    }
+
+    function onRealtime(m) {
+      switch (m.type) {
+        case 'hello': {
+          const again = _rtHelloSeen;
+          _rtHelloSeen = true; _rtState = 'on'; _wsAttempt = 0;
+          if (m.you != null) myId = m.you;
+          const on = new Set((m.peers || []).map(p => p.student_id));
+          (m.peers || []).forEach(addPerson);
+          people.forEach((p, id) => { p.online = (id === myId) || on.has(id); });
+          floorHolder = m.floor == null ? null : m.floor;
+          startHeartbeat(); renderShare(); updateTalkUi();
+          if (again) resync();                            // رجعنا بعد انقطاع: الحالة كاملة من الخادم
+          break;
+        }
+        case 'peer_joined': {
+          const fresh = !people.has(m.peer.student_id) || !people.get(m.peer.student_id).online;
+          addPerson(m.peer); people.get(m.peer.student_id).online = true;
+          renderShare();
+          if (fresh) addNote(people.get(m.peer.student_id).name + ' دخل الجلسة.');
+          break;
+        }
+        case 'peer_left': {
+          const p = people.get(m.student_id);
+          if (p) { p.online = false; addNote(p.name + ' خرج من الجلسة.'); }
+          renderShare();
+          break;
+        }
+        case 'floor':
+          floorHolder = m.holder == null ? null : m.holder;
+          if (_floorWaiter) _floorWaiter(floorHolder);
+          updateTalkUi();
+          break;
+        case 'message':                                   // زميل سأل المريض
+          addLine('user', m.student_text, m.from);
+          addLine('patient', m.reply);
+          _remotePatient++; updateTalkUi();
+          enqueuePatientAudio(m.patient_message_id, m.reply)
+            .finally(() => { _remotePatient = Math.max(0, _remotePatient - 1); updateTalkUi(); });
+          break;
+        case 'action':                                    // زميل طلب فحصًا أو أعطى علاجًا
+          if (m.kind === 'intervention') {
+            if (m.status === 'given' && m.response_text) addNote(m.response_text, m.from);
+            if (m.presentation) { presentation = m.presentation; try { applyPresentation(); } catch (e) {} }
+          } else {
+            addNote('طلب فحص: ' + labelFor(m.key), m.from);
+          }
+          loadPanel();
+          break;
+        case 'result_viewed':                             // زميل فتح نتيجة: تظهر عندك في Results
+          if (m.result && m.result.status === 'ready') {
+            const isNew = !openedResults[m.key];
+            if (isNew) openedResults[m.key] = { label: labelFor(m.key), by: m.from, ...m.result };
+            if (isNew) addNote('فتح نتيجة: ' + labelFor(m.key) + ' (تجدينها في Results)', m.from);
+            renderPanel();
+          }
+          break;
+        case 'ended':                                     // زميل سلّم: نفس التقرير الجماعي للكل
+          overlay().hidden = true;
+          showReport(m.report);
+          setStatus(whoLabel(m.from) + ' سلّم الإجابة — انتهت المحطة للجميع.');
+          endSessionLocally();
+          break;
+      }
+    }
+    function addPerson(p) {
+      if (!p || people.has(p.student_id)) return;
+      people.set(p.student_id, { name: p.full_name, role: 'member', online: false,
+        color: SHARE_COLORS[people.size % SHARE_COLORS.length] });
     }
 
     // =====================================================================
@@ -932,7 +1338,9 @@
           act.className = 'act'; act.textContent = 'View';
           act.dataset.result = k;                        // للنسخة على المونيتور
           act.addEventListener('click', () => { resultView = k; renderPanel(); });
-          row.appendChild(nm); row.appendChild(act);
+          row.appendChild(nm);
+          if (openedResults[k].by != null && isShared()) row.appendChild(byChip(openedResults[k].by));
+          row.appendChild(act);
           items.appendChild(row);
         });
         return;
@@ -961,7 +1369,17 @@
         const meta = document.createElement('div'); meta.className = 'rmeta';
         meta.textContent = 'Ref: ' + d.reference_range; card.appendChild(meta);
       }
+      if (d.by != null && isShared()) card.appendChild(byChip(d.by, 'rmeta by', 'Opened by '));
       return card;
+    }
+
+    /** وسم "من عمله": الاسم بلون صاحبه (يظهر في الجلسة المشتركة فقط). */
+    function byChip(id, cls, prefix) {
+      const b = document.createElement('span');
+      b.className = cls || 'by';
+      b.textContent = (prefix || '') + (id === myId ? 'You' : (whoLabel(id) || ''));
+      b.style.color = whoColor(id);
+      return b;
     }
 
     function buildItem(kind, it) {
@@ -974,7 +1392,9 @@
       act.dataset.key = it.key;                          // للنسخة على المونيتور (proxy)
       act.dataset.kind = kind;
       act.dataset.state = it.state;
-      row.appendChild(nm); row.appendChild(act);
+      row.appendChild(nm);
+      if (it.by != null && isShared()) row.appendChild(byChip(it.by));
+      row.appendChild(act);
 
       if (kind === 'finding') {
         if (it.state === 'not_requested') {
@@ -1295,8 +1715,8 @@
     const _chatTurns = [];                     // {role:'user'|'patient'|'note', text}
     let _chatStatus = { text: '', err: false }, _micState = 'idle';   // idle|rec|busy
 
-    function noteChatTurn(role, text) {
-      _chatTurns.push({ role, text });
+    function noteChatTurn(role, text, who) {
+      _chatTurns.push({ role, text, who });
       const max = (LAYOUT.chat && LAYOUT.chat.maxTurns) || 8;
       while (_chatTurns.length > max) _chatTurns.shift();
       _chatScroll = Infinity;                  // آخر دور يبقى مرئيًا
@@ -1315,18 +1735,25 @@
       if (!dom) return;
       const esc = (t) => String(t == null ? '' : t)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const shared = isShared();
       const rows = _chatTurns.map(t => {
         if (t.role === 'note') {
-          return '<div class="c3-turn"><span class="c3-role">إجراء</span>' + esc(t.text) + '</div>';
+          const by = (shared && t.who != null) ? ' · ' + esc(whoLabel(t.who)) : '';
+          return '<div class="c3-turn"><span class="c3-role">إجراء' + by + '</span>' + esc(t.text) + '</div>';
         }
-        const who = (t.role === 'user') ? 'أنتِ' : 'المريض';
-        return '<div class="c3-turn ' + (t.role === 'user' ? 'c3-u' : '') + '">'
+        const mine = t.who == null || t.who === myId;
+        const who = (t.role === 'user') ? (mine ? 'أنتِ' : esc(whoLabel(t.who))) : 'المريض';
+        // سؤال زميل: نفس الفقاعة لكن بلونه (HTMLMesh يقرأ لون الخلفية المحسوب).
+        const tint = (t.role === 'user' && shared && !mine)
+          ? ' style="background:' + whoColor(t.who) + ';border-color:' + whoColor(t.who) + '"' : '';
+        return '<div class="c3-turn ' + (t.role === 'user' ? 'c3-u' : '') + '"' + tint + '>'
              + '<span class="c3-role">' + who + '</span>' + esc(t.text) + '</div>';
       }).join('');
       const auto = micIsAuto();
       const bars = '▁▂▃▄▅▆▇█';
       const lvl = bars[Math.max(0, _micLevelIdx)];
-      const micTxt = _micState === 'rec'
+      const micTxt = (talkBlocked() && _micState === 'idle') ? '⏸ ' + talkText()
+          : _micState === 'rec'
             ? (auto ? '● يسجّل ' + lvl + ' — توقّفي عن الكلام وبيرسل لحاله'
                     : '● يسجّل — ارفعي زرّ القبضة لترسلي')
           : _micState === 'busy' ? '… يفرّغ الكلام'
@@ -1335,7 +1762,10 @@
       const barCls = _micState === 'rec' ? ' rec' : (_micState === 'busy' ? ' busy' : '');
       const st = _chatStatus.text ? ' — ' + esc(_chatStatus.text) : '';
       dom.innerHTML =
-        '<div class="c3-title">محادثة المريض</div>'
+        '<div class="c3-title">محادثة المريض'
+        + (joinCode && sessionId ? ' · كود ' + esc(fmtCode(joinCode))
+            + (shared ? ' · ' + [...people.values()].filter(p => p.online).length + ' متصلين' : '') : '')
+        + '</div>'
         + '<div class="c3-view"><div class="c3-inner">'
         + (rows || '<div class="c3-turn"><span class="c3-role">&nbsp;</span>ابدئي السؤال…</div>')
         + '</div></div>'
@@ -1433,15 +1863,24 @@
     }
     async function startRec(useVad, stillHeld) {
       if (useVad === undefined) useVad = micIsAuto();
-      if (_rec || !sessionId) return;
-      const stream = await ensureMic();
-      if (!stream) return;
-      const mime = micMime();
+      if (_rec || _recStarting || !sessionId) return;
+      _recStarting = true;
       try {
-        _rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-      } catch (e) {
-        console.warn('[mic] MediaRecorder failed:', e); setStatus('تعذّر التسجيل.', true); return;
-      }
+        if (!(await takeFloor())) return;               // زميل يكلّم المريض الآن
+        const stream = await ensureMic();
+        if (!stream) { releaseFloor(); return; }
+        const mime = micMime();
+        try {
+          _rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        } catch (e) {
+          console.warn('[mic] MediaRecorder failed:', e); setStatus('تعذّر التسجيل.', true);
+          releaseFloor(); return;
+        }
+        beginRec(_rec, stream, useVad, stillHeld);
+      } finally { _recStarting = false; }
+    }
+    let _recStarting = false;
+    function beginRec(rec, stream, useVad, stillHeld) {
       _recChunks = [];
       _rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) _recChunks.push(ev.data); };
       _rec._done = new Promise(res => { _recStop = res; });
@@ -1517,6 +1956,7 @@
       try { await r._done; } catch (e) {}
       _recChunks = [];
       setMicState('idle');
+      releaseFloor();
     }
     async function stopRec() {
       const r = _rec;
@@ -1528,11 +1968,17 @@
       const blob = new Blob(_recChunks, { type: type });
       _recChunks = [];
       if (blob.size < 2000) {                       // ضغطة قصيرة جدًا ⇒ لا ترسل
-        setMicState('idle'); setStatus('التسجيل قصير جدًا — احتفظي بالزرّ مضغوطًا أطول.'); return;
+        setMicState('idle'); setStatus('التسجيل قصير جدًا — احتفظي بالزرّ مضغوطًا أطول.');
+        releaseFloor(); return;
       }
       await sendAudio(blob, type);
     }
     async function sendAudio(blob, type) {
+      try { await sendAudioInner(blob, type); }
+      finally { releaseFloor(); }                       // بعد انتهاء ردّ المريض أو عند أي فشل
+    }
+    async function sendAudioInner(blob, type) {
+      rtSend({ type: 'floor_request' });                // تجديد مهلة الدور (التسجيل قد يطول)
       setMicState('busy'); setStatus('يفرّغ الكلام…');
       const ext = type.includes('mp4') ? 'mp4' : (type.includes('ogg') ? 'ogg' : 'webm');
       const fd = new FormData();
@@ -1542,7 +1988,7 @@
         const r = await fetch(API_BASE + '/osce/sessions/' + sessionId + '/audio',
           { method: 'POST', headers: authHeader(), body: fd });
         if (r.status === 422) { setMicState('idle'); setStatus('ما سمعتك منيح، عيدي كمان مرة.', true); return; }
-        if (r.status === 409) { setMicState('idle'); setStatus('الجلسة انتهت.', true); return; }
+        if (r.status === 409) { setMicState('idle'); setStatus('الجلسة انتهت.', true); resync(); return; }
         if (r.status === 503) { setMicState('idle'); setStatus(SVC_DOWN, true); return; }
         if (!r.ok)            { setMicState('idle'); setStatus('خطأ من الخادم (' + r.status + ').', true); return; }
         data = await r.json();
@@ -1552,7 +1998,7 @@
       setMicState('idle');
       addLine('user', data.transcript);
       addLine('patient', data.reply);
-      playPatientAudio(data.patient_message_id, data.reply);
+      await enqueuePatientAudio(data.patient_message_id, data.reply);
     }
 
     // ========================= غرفة العيادة =========================
@@ -2385,7 +2831,9 @@
           await loadPanel();
           return;
         }
-        openedResults[key] = { label: labelFor(key), ...d };
+        // "من فتحها" = أول من فتحها في الجلسة (قد يكون زميلًا سبقك).
+        const prevBy = openedResults[key] ? openedResults[key].by : null;
+        openedResults[key] = { label: labelFor(key), by: prevBy != null ? prevBy : myId, ...d };
         resultView = key;                 // اعرضها فورًا بملء شاشة المونيتور
         renderPanel();
         setStatus("النتيجة جاهزة: " + labelFor(key));
@@ -2402,7 +2850,7 @@
         if (r.status === 409) { setStatus("الجلسة انتهت.", true); return; }
         if (!r.ok) { setStatus("تعذّر تنفيذ الإجراء (" + r.status + ").", true); return; }
         const d = await r.json();
-        if (d.status === 'given' && d.response_text) addNote(d.response_text);
+        if (d.status === 'given' && d.response_text) addNote(d.response_text, myId);
         if (d.presentation) { presentation = d.presentation; applyPresentation(); }
         await loadPanel();                               // الزرّ يصبح given
       } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
@@ -2477,10 +2925,17 @@
 
       <div id="caseArea" hidden>
         <div class="caseHead">اختاري حالة للبدء</div>
+        <div class="row joinRow">
+          <span class="lbl">أو ادخلي على جلسة زميل:</span>
+          <input id="joinCode" type="text" placeholder="XXX-XXX" maxlength="9" autocomplete="off"
+                 autocapitalize="characters" spellcheck="false" style="direction:ltr;">
+          <button id="joinBtn" class="alt" type="button">ادخل بكود</button>
+        </div>
         <div id="caseGroups"></div>
       </div>
 
       <div id="chatArea" hidden>
+        <div class="row shareSlot" hidden></div>
         <div class="row" style="margin-bottom:6px;">
           <span class="lbl">حركة الفم:</span>
           <select id="lipMode" title="للمقارنة أمام الدكتور">
@@ -2489,6 +2944,7 @@
           </select>
         </div>
         <div id="transcript"></div>
+        <div id="talkState" hidden></div>
         <div class="row" style="margin-top:8px;">
           <input id="chatInput" type="text" placeholder="اكتبي سؤالك للمريض... مثال: وين الوجع بالزبط؟">
           <button id="chatSend">اسأل</button>
@@ -2502,6 +2958,7 @@
       <!-- ?vr=1 : شاشة الإقلاع الوحيدة في وضع النضّارة -->
       <div id="vrLaunch">
         <div class="vrCase" id="vrCaseName"></div>
+        <div class="row shareSlot" hidden></div>
         <div class="vrSub">البسي النضّارة ثم اضغطي الزرّ. كل شيء بعدها داخل المشهد.</div>
         <div class="vrDiag" id="vrDiag">WebXR: يفحص…</div>
         <div class="vrSlot" id="vrBtnSlot"></div>

@@ -37,4 +37,9 @@ HEALTHCHECK --interval=15s --timeout=4s --start-period=20s --retries=5 \
 # --proxy-headers: Caddy terminates TLS; trust its X-Forwarded-* so the app
 # sees the real scheme/client. The api port is never published to the host,
 # so only containers on the compose network can reach it.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001", "--proxy-headers", "--forwarded-allow-ips", "*"]
+#
+# --workers 1 is REQUIRED, not a default left by accident: shared OSCE sessions
+# keep their WebSocket rooms, the talk-turn lock and the patient-voice cache in
+# this process's memory. With 2+ workers two students of the same session can
+# land on different processes and never see each other. See DEPLOY.md, Notes.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "1", "--proxy-headers", "--forwarded-allow-ips", "*"]

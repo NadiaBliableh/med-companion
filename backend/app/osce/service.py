@@ -10,10 +10,17 @@
   - المفتاح يأتي من الإعدادات/‎.env‎ فقط (settings.groq_api_key).
 """
 
+import http.client
 import json
+import logging
 import os
+import secrets
+import threading
+import time
 import urllib.error
 import urllib.request
+from collections import OrderedDict
+from concurrent.futures import Future
 from datetime import datetime, timedelta, timezone
 from math import ceil
 
@@ -23,10 +30,56 @@ from app.config import settings
 from app.database import get_connection
 from app.osce.scoring import evaluate
 
+# تحت uvicorn.error حتى يظهر في سجلات الخادم (docker compose logs api) بمستوى
+# INFO. لا يُسجَّل هنا أي مفتاح ولا نصّ محادثة — مدد وأحجام وأكواد حالة فقط.
+log = logging.getLogger("uvicorn.error").getChild("osce")
+
 
 def _now():
     """ساعة الخادم (seam). الاختبارات تستبدلها للتحكّم بالوقت."""
     return datetime.now(timezone.utc)
+
+
+# ---------------------------------------------------------------------------
+# الجلسة المشتركة: كود الانضمام + صلاحية الدخول
+# ---------------------------------------------------------------------------
+# بلا أحرف/أرقام ملتبسة (I, L, O, 0, 1) حتى يُملى الكود شفهيًا بلا أخطاء.
+_JOIN_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+_JOIN_CODE_LEN = 6
+MAX_PARTICIPANTS = 4  # صاحب الجلسة + 3 زملاء
+
+
+def _new_join_code(conn):
+    for _ in range(8):
+        code = "".join(secrets.choice(_JOIN_ALPHABET)
+                       for _ in range(_JOIN_CODE_LEN))
+        taken = conn.execute(
+            "SELECT 1 FROM public.osce_sessions WHERE join_code = %s;",
+            (code,),
+        ).fetchone()
+        if taken is None:
+            return code
+    raise HTTPException(status_code=503, detail="Could not allocate a join code.")
+
+
+def _can_access(conn, session_id, owner_id, student_id):
+    """صاحب الجلسة أو مشارك منضمّ إليها بالكود."""
+    if owner_id == student_id:
+        return True
+    return conn.execute(
+        "SELECT 1 FROM public.osce_session_participants "
+        "WHERE session_id = %s AND student_id = %s;",
+        (session_id, student_id),
+    ).fetchone() is not None
+
+
+def _lock_session(conn, session_id):
+    """قفل صفّ الجلسة حتى نهاية المعاملة: يمنع تصادم طالبين يكتبان بنفس اللحظة
+    (أرقام تسلسل الرسائل، وتكرار نفس الفعل)."""
+    conn.execute(
+        "SELECT 1 FROM public.osce_sessions WHERE id = %s FOR UPDATE;",
+        (session_id,),
+    )
 
 
 # خرائط التبويبات: (مفتاح التبويب، التسمية، أنواع المصدر)
@@ -140,10 +193,25 @@ def _groq_tts(text, *, voice):
         },
         method="POST",
     )
+    chars = len(body["input"])
+    t0 = time.monotonic()
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
-            return resp.read()
-    except (urllib.error.URLError, ValueError) as exc:
+            audio = resp.read()
+        log.info("groq tts ok: %d ms, %d bytes, %d chars",
+                 (time.monotonic() - t0) * 1000, len(audio), chars)
+        return audio
+    except urllib.error.HTTPError as exc:
+        # 429 = حدّ المعدّل. لا إعادة محاولة تلقائية هنا: الفشل يعود 503 والعميل يقرّر.
+        log.warning("groq tts HTTP %s after %d ms (retry-after=%s, %d chars)",
+                    exc.code, (time.monotonic() - t0) * 1000,
+                    exc.headers.get("retry-after") if exc.headers else None, chars)
+        raise GroqUnavailable(str(exc)) from exc
+    except (OSError, http.client.HTTPException, ValueError) as exc:
+        # OSError يشمل URLError والمهلة وانقطاع الاتصال أثناء قراءة الردّ
+        # (الأخير كان يفلت سابقًا كخطأ 500 بدل 503).
+        log.warning("groq tts failed after %d ms: %s (%d chars)",
+                    (time.monotonic() - t0) * 1000, type(exc).__name__, chars)
         raise GroqUnavailable(str(exc)) from exc
 
 
@@ -356,11 +424,18 @@ def create_session(student_id, case_id):
                 detail="Case has no opening line (presenting_complaint).",
             )
 
+        join_code = _new_join_code(conn)
         session_id = conn.execute(
-            "INSERT INTO public.osce_sessions (student_id, case_version_id) "
-            "VALUES (%s, %s) RETURNING id;",
-            (student_id, version["id"]),
+            "INSERT INTO public.osce_sessions "
+            "(student_id, case_version_id, join_code) "
+            "VALUES (%s, %s, %s) RETURNING id;",
+            (student_id, version["id"], join_code),
         ).fetchone()["id"]
+        conn.execute(
+            "INSERT INTO public.osce_session_participants "
+            "(session_id, student_id, role) VALUES (%s, %s, 'host');",
+            (session_id, student_id),
+        )
 
         conn.execute(
             "INSERT INTO public.session_messages "
@@ -371,6 +446,7 @@ def create_session(student_id, case_id):
 
     return {
         "session_id": session_id,
+        "join_code": join_code,
         "student_instructions": version["student_instructions"],
         "patient_name": version["patient_name"],
         "patient_age": version["patient_age"],
@@ -378,6 +454,95 @@ def create_session(student_id, case_id):
         "opening_line": opening["patient_answer"],
         "presentation": version["avatar_settings"] or {},
     }
+
+
+def _session_state(conn, session_id, student_id):
+    """الحالة الكاملة للجلسة لمن يدخل عليها (منضمّ جديد أو إعادة اتصال):
+    بيانات الحالة + الوقت المنقضي + المحادثة حتى الآن + المشاركون."""
+    row = conn.execute(
+        "SELECT s.id, s.status, s.join_code, s.started_at, s.case_version_id, "
+        "v.student_instructions, v.patient_name, v.patient_age, "
+        "v.time_limit_minutes "
+        "FROM public.osce_sessions AS s "
+        "JOIN public.case_versions AS v ON v.id = s.case_version_id "
+        "WHERE s.id = %s;",
+        (session_id,),
+    ).fetchone()
+    messages = conn.execute(
+        "SELECT id, speaker, message_text, actor_student_id "
+        "FROM public.session_messages WHERE session_id = %s "
+        "ORDER BY sequence_number;",
+        (session_id,),
+    ).fetchall()
+    participants = conn.execute(
+        "SELECT p.student_id, u.full_name, p.role "
+        "FROM public.osce_session_participants AS p "
+        "JOIN public.users AS u ON u.id = p.student_id "
+        "WHERE p.session_id = %s ORDER BY p.joined_at, p.student_id;",
+        (session_id,),
+    ).fetchall()
+    elapsed = max(0, int((_now() - row["started_at"]).total_seconds()))
+    return {
+        "session_id": row["id"],
+        "status": row["status"],
+        "join_code": row["join_code"],
+        "you": student_id,
+        "student_instructions": row["student_instructions"],
+        "patient_name": row["patient_name"],
+        "patient_age": row["patient_age"],
+        "time_limit_minutes": row["time_limit_minutes"],
+        "elapsed_seconds": elapsed,
+        "presentation": _effective_presentation(
+            conn, session_id, row["case_version_id"]),
+        "messages": [
+            {"id": m["id"], "speaker": m["speaker"], "text": m["message_text"],
+             "actor_student_id": m["actor_student_id"]}
+            for m in messages],
+        "participants": [dict(p) for p in participants],
+    }
+
+
+def join_session(student_id, code):
+    """ينضمّ الطالب إلى جلسة فعّالة عبر كودها، ويُرجع حالتها الكاملة.
+
+    كود غير موجود أو جلسة منتهية ⇒ 404 (نفس الردّ، فلا نكشف أيّهما).
+    الجلسة ممتلئة ⇒ 409. الانضمام مرّة ثانية لنفس الطالب لا يكرّر شيئًا."""
+    code = (code or "").strip().upper()
+    with get_connection() as conn:
+        sess = conn.execute(
+            "SELECT id, student_id FROM public.osce_sessions "
+            "WHERE join_code = %s;",
+            (code,),
+        ).fetchone()
+        if sess is None:
+            raise HTTPException(status_code=404, detail="Session not found.")
+        session_id = sess["id"]
+        _lock_session(conn, session_id)  # عدّ المشاركين ثم الإدخال بلا سباق
+        if _autoclose_if_expired(conn, session_id) != "in_progress":
+            raise HTTPException(status_code=404, detail="Session not found.")
+
+        if not _can_access(conn, session_id, sess["student_id"], student_id):
+            count = conn.execute(
+                "SELECT COUNT(*) AS n FROM public.osce_session_participants "
+                "WHERE session_id = %s;",
+                (session_id,),
+            ).fetchone()["n"]
+            if count >= MAX_PARTICIPANTS:
+                raise HTTPException(status_code=409, detail="Session is full.")
+            conn.execute(
+                "INSERT INTO public.osce_session_participants "
+                "(session_id, student_id, role) VALUES (%s, %s, 'member');",
+                (session_id, student_id),
+            )
+        return _session_state(conn, session_id, student_id)
+
+
+def get_session_state(session_id, student_id):
+    """حالة الجلسة لمشارك فيها (قراءة فقط). ليست له ⇒ 404."""
+    with get_connection() as conn:
+        _owned_session(conn, session_id, student_id)
+        _autoclose_if_expired(conn, session_id)
+        return _session_state(conn, session_id, student_id)
 
 
 def _effective_presentation(conn, session_id, cvid):
@@ -410,8 +575,9 @@ def _load_session_context(conn, session_id, student_id):
         "FROM public.osce_sessions WHERE id = %s;",
         (session_id,),
     ).fetchone()
-    # غير موجودة أو ليست للطالب الحالي ⇒ 404 (لا نكشف وجودها).
-    if sess is None or sess["student_id"] != student_id:
+    # غير موجودة أو الطالب ليس صاحبها ولا مشاركًا فيها ⇒ 404 (لا نكشف وجودها).
+    if sess is None or not _can_access(
+            conn, session_id, sess["student_id"], student_id):
         raise HTTPException(status_code=404, detail="Session not found.")
     # قد يكون الحدّ الزمني انقضى ⇒ أغلقها تلقائيًا ثم ارفض الطلب (409).
     if _autoclose_if_expired(conn, session_id) != "in_progress":
@@ -478,6 +644,7 @@ def post_message(session_id, student_id, text, input_method="text"):
 
     # 4) حفظ رسالتَي الطالب والمريض في معاملة واحدة بأرقام تسلسل صحيحة
     with get_connection() as conn:
+        _lock_session(conn, session_id)  # طالبان قد يسألان بنفس اللحظة
         base = conn.execute(
             "SELECT COALESCE(MAX(sequence_number), 0) AS m "
             "FROM public.session_messages WHERE session_id = %s;",
@@ -485,9 +652,9 @@ def post_message(session_id, student_id, text, input_method="text"):
         ).fetchone()["m"]
         conn.execute(
             "INSERT INTO public.session_messages (session_id, speaker, "
-            "message_text, input_method, sequence_number, matched_fact_keys) "
-            "VALUES (%s, 'student', %s, %s, %s, %s);",
-            (session_id, text, input_method, base + 1, matched),
+            "message_text, input_method, sequence_number, matched_fact_keys, "
+            "actor_student_id) VALUES (%s, 'student', %s, %s, %s, %s, %s);",
+            (session_id, text, input_method, base + 1, matched, student_id),
         )
         patient_message_id = conn.execute(
             "INSERT INTO public.session_messages (session_id, speaker, "
@@ -540,7 +707,8 @@ def align_audio(session_id, student_id, audio_bytes, filename, content_type):
             "SELECT student_id FROM public.osce_sessions WHERE id = %s;",
             (session_id,),
         ).fetchone()
-        if sess is None or sess["student_id"] != student_id:
+        if sess is None or not _can_access(
+                conn, session_id, sess["student_id"], student_id):
             raise HTTPException(status_code=404, detail="Session not found.")
     try:
         words = _groq_transcribe_words(audio_bytes, filename, content_type)
@@ -550,6 +718,62 @@ def align_audio(session_id, student_id, audio_bytes, filename, content_type):
         {"word": w.get("word", ""), "start": float(w.get("start", 0.0)),
          "end": float(w.get("end", 0.0))}
         for w in words]}
+
+
+# ---------------------------------------------------------------------------
+# صوت المريض: يُولَّد مرّة واحدة لكل رسالة ويُحفَظ في الذاكرة
+# ---------------------------------------------------------------------------
+# في الجلسة المشتركة كل المشاركين يطلبون صوت الردّ نفسه بنفس اللحظة. بدون هذا:
+# نداء Groq لكل مشارك (كلفة + حدّ المعدّل + أصوات قد تختلف بين الأجهزة).
+#   - cache: message_id -> WAV (نصّ الرسالة لا يتغيّر بعد حفظها). محدود الحجم.
+#   - single-flight: أول طلب يولّد، والطلبات المتزامنة لنفس الرسالة تنتظر نتيجته.
+#   - الفشل لا يُخزَّن: الطلب التالي يحاول من جديد.
+# في ذاكرة العملية — يفترض عامل uvicorn واحدًا (مثل غرف WebSocket).
+TTS_CACHE_MAX_BYTES = 48 * 1024 * 1024
+TTS_WAIT_SECONDS = 40
+_tts_cache = OrderedDict()      # message_id -> bytes (الأحدث استعمالًا في الآخر)
+_tts_cache_bytes = 0
+_tts_inflight = {}              # message_id -> Future
+_tts_guard = threading.Lock()
+
+
+def _patient_audio_once(message_id, text):
+    global _tts_cache_bytes
+    with _tts_guard:
+        audio = _tts_cache.get(message_id)
+        if audio is not None:
+            _tts_cache.move_to_end(message_id)
+            return audio
+        fut = _tts_inflight.get(message_id)
+        leader = fut is None
+        if leader:
+            fut = _tts_inflight[message_id] = Future()
+
+    if not leader:  # طلب متزامن لنفس الرسالة: انتظر التوليد الجاري
+        try:
+            return fut.result(timeout=TTS_WAIT_SECONDS)
+        except GroqUnavailable:
+            raise
+        except Exception as exc:  # noqa: BLE001 — مهلة الانتظار
+            raise GroqUnavailable("tts wait: " + type(exc).__name__) from exc
+
+    try:
+        audio = _groq_tts(text, voice=settings.groq_patient_voice)
+    except BaseException as exc:
+        with _tts_guard:
+            _tts_inflight.pop(message_id, None)
+        fut.set_exception(exc if isinstance(exc, GroqUnavailable)
+                          else GroqUnavailable(type(exc).__name__))
+        raise
+    with _tts_guard:
+        _tts_cache[message_id] = audio
+        _tts_cache_bytes += len(audio)
+        while _tts_cache_bytes > TTS_CACHE_MAX_BYTES and len(_tts_cache) > 1:
+            _, old = _tts_cache.popitem(last=False)
+            _tts_cache_bytes -= len(old)
+        _tts_inflight.pop(message_id, None)
+    fut.set_result(audio)
+    return audio
 
 
 def synthesize_patient_audio(session_id, student_id, message_id):
@@ -564,7 +788,8 @@ def synthesize_patient_audio(session_id, student_id, message_id):
             "SELECT student_id FROM public.osce_sessions WHERE id = %s;",
             (session_id,),
         ).fetchone()
-        if sess is None or sess["student_id"] != student_id:
+        if sess is None or not _can_access(
+                conn, session_id, sess["student_id"], student_id):
             raise HTTPException(status_code=404, detail="Session not found.")
 
         msg = conn.execute(
@@ -576,7 +801,7 @@ def synthesize_patient_audio(session_id, student_id, message_id):
             raise HTTPException(status_code=404, detail="Message not found.")
 
     try:
-        audio = _groq_tts(msg["message_text"], voice=settings.groq_patient_voice)
+        audio = _patient_audio_once(message_id, msg["message_text"])
     except GroqUnavailable:
         raise HTTPException(status_code=503, detail="Patient voice unavailable.")
     return audio
@@ -602,7 +827,8 @@ def _owned_session(conn, session_id, student_id):
         "FROM public.osce_sessions WHERE id = %s;",
         (session_id,),
     ).fetchone()
-    if sess is None or sess["student_id"] != student_id:
+    if sess is None or not _can_access(
+            conn, session_id, sess["student_id"], student_id):
         raise HTTPException(status_code=404, detail="Session not found.")
     return sess
 
@@ -630,24 +856,25 @@ def get_panel(session_id, student_id):
             (cvid,),
         ).fetchall()
         actions = conn.execute(
-            "SELECT action_type, finding_id, case_intervention_id, created_at "
-            "FROM public.session_actions WHERE session_id = %s;",
+            "SELECT action_type, finding_id, case_intervention_id, created_at, "
+            "actor_student_id FROM public.session_actions "
+            "WHERE session_id = %s ORDER BY created_at, id;",
             (session_id,),
         ).fetchall()
 
     now = _now()
-    # أقدم وقت طلب لكل finding
-    request_time = {}
+    # أقدم وقت طلب لكل finding (ومن طلبه)
+    request_time, requested_by, given_by = {}, {}, {}
     for a in actions:
         if a["action_type"] == "finding_requested" and a["finding_id"] is not None:
             fid, t = a["finding_id"], a["created_at"]
             if fid not in request_time or t < request_time[fid]:
                 request_time[fid] = t
-    given_ids = {
-        a["case_intervention_id"] for a in actions
-        if a["action_type"] in ("intervention_given", "escalation")
-        and a["case_intervention_id"] is not None
-    }
+                requested_by[fid] = a["actor_student_id"]
+        elif a["action_type"] in ("intervention_given", "escalation") \
+                and a["case_intervention_id"] is not None:
+            given_by.setdefault(a["case_intervention_id"], a["actor_student_id"])
+    given_ids = set(given_by)
 
     tabs = []
     for tab_key, tab_label, ftype in _FINDING_TABS:
@@ -658,7 +885,8 @@ def get_panel(session_id, student_id):
             state, ready_in = _finding_state(
                 f["result_delay_seconds"], request_time.get(f["id"]), now)
             items.append({"key": f["finding_key"], "label": f["finding_name"],
-                          "state": state, "ready_in_seconds": ready_in})
+                          "state": state, "ready_in_seconds": ready_in,
+                          "by": requested_by.get(f["id"])})
         tabs.append({"key": tab_key, "label": tab_label,
                      "kind": "finding", "items": items})
 
@@ -669,7 +897,8 @@ def get_panel(session_id, student_id):
                 continue
             state = "given" if iv["id"] in given_ids else "not_requested"
             items.append({"key": iv["intervention_key"], "label": iv["label"],
-                          "state": state, "ready_in_seconds": None})
+                          "state": state, "ready_in_seconds": None,
+                          "by": given_by.get(iv["id"])})
         tabs.append({"key": tab_key, "label": tab_label,
                      "kind": "intervention", "items": items})
 
@@ -680,6 +909,7 @@ def post_action(session_id, student_id, kind, key):
     """ينفّذ طلب فحص أو إجراء علاجي. الجلسة يجب أن تكون للطالب (404) وفعّالة (409)."""
     with get_connection() as conn:
         sess = _owned_session(conn, session_id, student_id)
+        _lock_session(conn, session_id)  # طالبان قد ينفّذان نفس الفعل معًا
         if _autoclose_if_expired(conn, session_id) != "in_progress":
             raise HTTPException(status_code=409, detail="Session is not active.")
         cvid = sess["case_version_id"]
@@ -704,9 +934,10 @@ def post_action(session_id, student_id, kind, key):
                 return {"status": state, "ready_in_seconds": ready_in}
             conn.execute(
                 "INSERT INTO public.session_actions (session_id, case_version_id, "
-                "action_type, finding_id, action_details, created_at) "
-                "VALUES (%s, %s, 'finding_requested', %s, '{}', %s);",
-                (session_id, cvid, f["id"], _now()),
+                "action_type, finding_id, action_details, created_at, "
+                "actor_student_id) "
+                "VALUES (%s, %s, 'finding_requested', %s, '{}', %s, %s);",
+                (session_id, cvid, f["id"], _now(), student_id),
             )
             if f["result_delay_seconds"] and f["result_delay_seconds"] > 0:
                 return {"status": "pending",
@@ -734,9 +965,9 @@ def post_action(session_id, student_id, kind, key):
             else "intervention_given"
         conn.execute(
             "INSERT INTO public.session_actions (session_id, case_version_id, "
-            "action_type, case_intervention_id, action_details, created_at) "
-            "VALUES (%s, %s, %s, %s, '{}', %s);",
-            (session_id, cvid, action_type, iv["id"], _now()),
+            "action_type, case_intervention_id, action_details, created_at, "
+            "actor_student_id) VALUES (%s, %s, %s, %s, '{}', %s, %s);",
+            (session_id, cvid, action_type, iv["id"], _now(), student_id),
         )
         return {"status": "given", "action_type": action_type,
                 "response_text": iv["response_text"],
@@ -781,9 +1012,9 @@ def get_result(session_id, student_id, finding_key):
         # جاهز: سجّل finding_viewed ثم أعِد النتيجة
         conn.execute(
             "INSERT INTO public.session_actions (session_id, case_version_id, "
-            "action_type, finding_id, action_details, created_at) "
-            "VALUES (%s, %s, 'finding_viewed', %s, '{}', %s);",
-            (session_id, cvid, f["id"], _now()),
+            "action_type, finding_id, action_details, created_at, "
+            "actor_student_id) VALUES (%s, %s, 'finding_viewed', %s, '{}', %s, %s);",
+            (session_id, cvid, f["id"], _now(), student_id),
         )
         return {"status": "ready", "result_text": f["result_text"],
                 "unit": f["unit"], "reference_range": f["reference_range"],
@@ -940,7 +1171,112 @@ def _evaluate_and_store(conn, session_id, cvid, submission):
         )
 
     return {**summary, "pass_mark": pass_mark, "passed": passed,
-            "evaluation_id": eval_id}
+            "evaluation_id": eval_id,
+            "contributions": _contributions(conn, session_id, items)}
+
+
+def _contributions(conn, session_id, items):
+    """مساهمة كل مشارك: عدّ ما فعله + نقاط البنود المكتسبة التي دليلها منه.
+    التقييم يبقى جماعيًا — هذا عرض فقط ولا يغيّر الدرجة."""
+    people = conn.execute(
+        "SELECT p.student_id, u.full_name, p.role "
+        "FROM public.osce_session_participants AS p "
+        "JOIN public.users AS u ON u.id = p.student_id "
+        "WHERE p.session_id = %s ORDER BY p.joined_at, p.student_id;",
+        (session_id,),
+    ).fetchall()
+    if not people:  # جلسة قديمة قبل 008: صاحبها فقط
+        people = conn.execute(
+            "SELECT s.student_id, u.full_name, 'host' AS role "
+            "FROM public.osce_sessions AS s "
+            "JOIN public.users AS u ON u.id = s.student_id WHERE s.id = %s;",
+            (session_id,),
+        ).fetchall()
+    out = {p["student_id"]: {
+        "student_id": p["student_id"], "full_name": p["full_name"],
+        "role": p["role"], "questions": 0, "findings_requested": 0,
+        "results_opened": 0, "interventions": 0, "points_from_evidence": 0.0,
+    } for p in people}
+
+    msg_actor = {}
+    for m in conn.execute(
+            "SELECT id, actor_student_id FROM public.session_messages "
+            "WHERE session_id = %s AND speaker = 'student';",
+            (session_id,)).fetchall():
+        msg_actor[m["id"]] = m["actor_student_id"]
+        if m["actor_student_id"] in out:
+            out[m["actor_student_id"]]["questions"] += 1
+
+    act_actor, opened = {}, set()
+    field = {"finding_requested": "findings_requested",
+             "intervention_given": "interventions", "escalation": "interventions"}
+    for a in conn.execute(
+            "SELECT id, action_type, finding_id, actor_student_id "
+            "FROM public.session_actions WHERE session_id = %s ORDER BY id;",
+            (session_id,)).fetchall():
+        who = a["actor_student_id"]
+        act_actor[a["id"]] = who
+        if who not in out:
+            continue
+        if a["action_type"] == "finding_viewed":
+            # كل فتح يُسجَّل في القاعدة؛ هنا نعدّ النتائج المختلفة التي فتحها.
+            if (who, a["finding_id"]) not in opened:
+                opened.add((who, a["finding_id"]))
+                out[who]["results_opened"] += 1
+        elif a["action_type"] in field:
+            out[who][field[a["action_type"]]] += 1
+
+    for i in items:
+        if i["status"] != "earned":
+            continue
+        who = (msg_actor.get(i.get("evidence_message_id"))
+               if i.get("evidence_message_id") is not None
+               else act_actor.get(i.get("evidence_action_id")))
+        if who in out:
+            out[who]["points_from_evidence"] += float(i["points"])
+    return list(out.values())
+
+
+def get_report(session_id, student_id):
+    """التقرير النهائي المحفوظ لجلسة منتهية، لأي مشارك فيها (قراءة فقط).
+    للمشارك الذي لم يكن متصلًا لحظة التسليم أو أعاد فتح الصفحة.
+    ليست له ⇒ 404. لم تنتهِ بعد ⇒ 409."""
+    with get_connection() as conn:
+        sess = _owned_session(conn, session_id, student_id)
+        if _autoclose_if_expired(conn, session_id) == "in_progress":
+            raise HTTPException(status_code=409, detail="Session is still active.")
+        ev = conn.execute(
+            "SELECT id FROM public.session_evaluations WHERE session_id = %s;",
+            (session_id,),
+        ).fetchone()
+        if ev is None:
+            raise HTTPException(status_code=404, detail="Report not found.")
+        rows = conn.execute(
+            """
+            SELECT ri.criterion_key AS key, ri.section, ri.is_critical,
+                   ei.max_score, ei.rationale AS status,
+                   ei.awarded_score AS points,
+                   ei.evidence_message_id, ei.evidence_action_id
+            FROM public.evaluation_items AS ei
+            JOIN public.rubric_items AS ri ON ri.id = ei.rubric_item_id
+            WHERE ei.evaluation_id = %s
+            ORDER BY ri.display_order, ri.id;
+            """,
+            (ev["id"],),
+        ).fetchall()
+        items = [{**dict(r), "max_score": float(r["max_score"]),
+                  "points": float(r["points"])} for r in rows]
+        summary = _summarize(items)
+        pass_mark = conn.execute(
+            "SELECT pass_mark FROM public.case_versions WHERE id = %s;",
+            (sess["case_version_id"],),
+        ).fetchone()["pass_mark"]
+        passed = (pass_mark is not None
+                  and summary["current_score"] >= pass_mark
+                  and not summary["critical_failed"])
+        return {**summary, "pass_mark": pass_mark, "passed": passed,
+                "evaluation_id": ev["id"],
+                "contributions": _contributions(conn, session_id, items)}
 
 
 def _autoclose_if_expired(conn, session_id):
@@ -973,8 +1309,10 @@ def submit_session(session_id, student_id, fields):
             "FROM public.osce_sessions WHERE id = %s;",
             (session_id,),
         ).fetchone()
-        if sess is None or sess["student_id"] != student_id:
+        if sess is None or not _can_access(
+                conn, session_id, sess["student_id"], student_id):
             raise HTTPException(status_code=404, detail="Session not found.")
+        _lock_session(conn, session_id)  # تسليم واحد فقط حتى لو ضغط اثنان معًا
         # الحدّ الزمني قد يكون انقضى: أغلقها تلقائيًا (ثم 409)
         if _autoclose_if_expired(conn, session_id) != "in_progress":
             raise HTTPException(status_code=409,

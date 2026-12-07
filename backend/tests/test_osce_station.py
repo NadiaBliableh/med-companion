@@ -145,8 +145,27 @@ def test_new_columns_seeded():
             "SELECT result_delay_seconds FROM public.case_findings "
             "WHERE case_version_id=%s AND finding_key='hs_troponin_0h';",
             (vid,)).fetchone()
-        check("case_findings.result_delay_seconds seeded (120)",
-              f["result_delay_seconds"] == 120, f["result_delay_seconds"])
+        # تأخير النتائج أُزيل قصدًا من الحالة (كل النتائج فورية)، وحلّت محلّه
+        # قاعدة التوقيت sf_no_wait_troponin (طلب PPCI خلال 120 ث من فتح الـECG).
+        check("case_findings.result_delay_seconds seeded (0, immediate)",
+              f["result_delay_seconds"] == 0, f["result_delay_seconds"])
+        delayed = conn.execute(
+            "SELECT COUNT(*) AS n FROM public.case_findings "
+            "WHERE case_version_id=%s AND result_delay_seconds <> 0;",
+            (vid,)).fetchone()["n"]
+        check("no finding in the case has a result delay", delayed == 0, delayed)
+        t = conn.execute(
+            "SELECT evidence_type, evidence_rule, is_critical "
+            "FROM public.rubric_items WHERE case_version_id=%s "
+            "AND criterion_key='sf_no_wait_troponin';", (vid,)).fetchone()
+        rule = (t or {}).get("evidence_rule") or {}
+        check("sf_no_wait_troponin is a critical timing rule",
+              t is not None and t["evidence_type"] == "timing"
+              and t["is_critical"], t)
+        check("sf_no_wait_troponin: PPCI call within 120 s of viewing the ECG",
+              rule.get("action") == {"intervention": "call_cardiology_ppci"}
+              and rule.get("after") == {"viewed": "ecg_12_lead"}
+              and rule.get("within_seconds") == 120, rule)
 
         # 006: pass_mark و scoring_guidance الاختيارية
         v = conn.execute(

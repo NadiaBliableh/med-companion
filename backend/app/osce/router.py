@@ -1,4 +1,7 @@
 from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
+from fastapi.concurrency import run_in_threadpool
+
+from app.osce.realtime import hub
 
 from app.osce.schemas import (
     ActionRequest,
@@ -9,11 +12,13 @@ from app.osce.schemas import (
     CreateSessionRequest,
     CreateSessionResponse,
     FinalReportResponse,
+    JoinSessionRequest,
     LiveScoreResponse,
     PanelResponse,
     PostMessageRequest,
     PostMessageResponse,
     ResultResponse,
+    SessionStateResponse,
     SubmitRequest,
 )
 from app.osce.service import (
@@ -21,7 +26,10 @@ from app.osce.service import (
     create_session,
     get_live_score,
     get_panel,
+    get_report,
     get_result,
+    get_session_state,
+    join_session,
     list_active_cases,
     post_action,
     post_message,
@@ -67,6 +75,39 @@ def start_session(
 
 
 @router.post(
+    "/sessions/join",
+    response_model=SessionStateResponse,
+    responses={
+        404: {"description": "No active session with this code"},
+        409: {"description": "Session is full"},
+    },
+)
+def join(
+    body: JoinSessionRequest,
+    response: Response,
+    session=Depends(get_student_session),
+):
+    result = join_session(session["id"], body.code)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.get(
+    "/sessions/{session_id}/state",
+    response_model=SessionStateResponse,
+    responses={404: {"description": "Session not found"}},
+)
+def read_state(
+    session_id: int,
+    response: Response,
+    session=Depends(get_student_session),
+):
+    result = get_session_state(session_id, session["id"])
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
     "/sessions/{session_id}/messages",
     response_model=PostMessageResponse,
     responses={
@@ -82,6 +123,11 @@ def send_message(
     session=Depends(get_student_session),
 ):
     result = post_message(session_id, session["id"], body.text)
+    hub.publish(session_id, {
+        "type": "message", "from": session["id"], "input_method": "text",
+        "student_text": body.text, "reply": result["reply"],
+        "patient_message_id": result["patient_message_id"],
+    }, exclude=session["id"])
     response.headers["Cache-Control"] = "no-store"
     return result
 
@@ -110,8 +156,16 @@ async def post_audio(
     data = await file.read()
     if len(data) > _MAX_AUDIO_BYTES:
         raise HTTPException(status_code=413, detail="Audio too large (max 25 MB).")
-    result = transcribe_and_reply(
+    # في threadpool: نداءات Groq تأخذ ثوانيَ، وحجز حلقة الأحداث يجمّد كل
+    # اتصالات WebSocket (حركة الزملاء وإشارات المكالمة) طوال تلك المدة.
+    result = await run_in_threadpool(
+        transcribe_and_reply,
         session_id, session["id"], data, file.filename or "audio", ctype)
+    hub.publish(session_id, {
+        "type": "message", "from": session["id"], "input_method": "speech",
+        "student_text": result["transcript"], "reply": result["reply"],
+        "patient_message_id": result["patient_message_id"],
+    }, exclude=session["id"])
     response.headers["Cache-Control"] = "no-store"
     return result
 
@@ -138,7 +192,8 @@ async def post_align(
     data = await file.read()
     if len(data) > _MAX_AUDIO_BYTES:
         raise HTTPException(status_code=413, detail="Audio too large (max 25 MB).")
-    result = align_audio(
+    result = await run_in_threadpool(
+        align_audio,
         session_id, session["id"], data, file.filename or "audio", ctype)
     response.headers["Cache-Control"] = "no-store"
     return result
@@ -195,6 +250,12 @@ def do_action(
     session=Depends(get_student_session),
 ):
     result = post_action(session_id, session["id"], body.kind, body.key)
+    hub.publish(session_id, {
+        "type": "action", "from": session["id"], "kind": body.kind,
+        "key": body.key, "status": result["status"],
+        "response_text": result.get("response_text"),
+        "presentation": result.get("presentation"),
+    }, exclude=session["id"])
     response.headers["Cache-Control"] = "no-store"
     return result
 
@@ -214,6 +275,13 @@ def read_result(
     session=Depends(get_student_session),
 ):
     result = get_result(session_id, session["id"], finding_key)
+    if result["status"] == "ready":
+        # النتيجة نفسها ضمن الحدث: الزملاء يرونها بلا طلب /results من كلٍّ منهم
+        # (كل طلب يُسجَّل finding_viewed، فيُنسَب الفتح خطأً لمن لم يفتح).
+        hub.publish(session_id, {
+            "type": "result_viewed", "from": session["id"], "key": finding_key,
+            "result": result,
+        }, exclude=session["id"])
     response.headers["Cache-Control"] = "no-store"
     return result
 
@@ -233,6 +301,24 @@ def read_live_score(
     return result
 
 
+@router.get(
+    "/sessions/{session_id}/report",
+    response_model=FinalReportResponse,
+    responses={
+        404: {"description": "Session or report not found"},
+        409: {"description": "Session is still active"},
+    },
+)
+def read_report(
+    session_id: int,
+    response: Response,
+    session=Depends(get_student_session),
+):
+    result = get_report(session_id, session["id"])
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
 @router.post(
     "/sessions/{session_id}/submit",
     response_model=FinalReportResponse,
@@ -248,5 +334,9 @@ def submit(
     session=Depends(get_student_session),
 ):
     result = submit_session(session_id, session["id"], body.model_dump())
+    # التقييم جماعي: التقرير نفسه يصل لكل المشاركين، والجلسة تنتهي عند الجميع.
+    hub.publish(session_id, {
+        "type": "ended", "from": session["id"], "report": result,
+    }, exclude=session["id"])
     response.headers["Cache-Control"] = "no-store"
     return result

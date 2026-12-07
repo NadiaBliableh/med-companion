@@ -227,5 +227,23 @@ start uvicorn as usual and open `http://127.0.0.1:8001/station/`.
 - `backend/sql/000_…` creates the whole schema on an empty database and already
   includes `auth_sessions`, so `migrate.sh` records `001_…` as applied instead
   of running it.
-- WebSocket upgrades pass through Caddy unchanged (needed later for shared
-  sessions); nothing extra to configure.
+- WebSocket upgrades pass through Caddy unchanged; nothing extra to configure.
+  Shared sessions use them at `/osce/sessions/<id>/ws`.
+- **The API must run as one uvicorn worker** (`--workers 1` in
+  `backend/Dockerfile`). Shared sessions keep three things in the memory of
+  that single process: the WebSocket room of each session (who is connected),
+  the talk-turn lock, and the cache of generated patient audio. With two or
+  more workers, or two `api` containers behind Caddy, students of the same
+  session can land on different processes: they would not see each other, and
+  the patient's voice would be generated once per process. Do not add
+  `--workers N`, gunicorn, or `docker compose up --scale api=2`. If one worker
+  ever becomes too small, the rooms and the cache have to move to a shared
+  store (Redis) first.
+- Because that state is in memory, **restarting the `api` container drops every
+  live connection**. The station page reconnects by itself within seconds and
+  reloads the session from the database, so nothing saved is lost — but avoid
+  `docker compose up -d --build` while students are in a station.
+- Migration `008_osce_shared_sessions.sql` adds the join code and the
+  participants table. `bash scripts/migrate.sh` applies it like any other; the
+  new API code fails on a database that does not have it, so run the migration
+  right after every update (section 7 already does).
