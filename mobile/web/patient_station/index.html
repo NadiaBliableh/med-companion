@@ -1063,6 +1063,7 @@
       startClinicalSigns();                    // علامات المريض السريرية من بيانات الحالة
       connectRealtime();
       updateTalkUi();
+      presenceStart();                         // هيئة الزملاء داخل الغرفة
     }
 
     async function joinByCode(codeArg) {
@@ -1102,6 +1103,7 @@
       closeRealtime();
       floorHolder = null; _remotePatient = 0;
       callCloseAll();
+      presenceStop();
       renderShare(); updateTalkUi();
     }
 
@@ -1241,6 +1243,7 @@
           const p = people.get(m.student_id);
           if (p) { p.online = false; addNote(p.name + ' خرج من الجلسة.'); }
           callClose(m.student_id);
+          presenceRemove(m.student_id);
           renderShare();
           break;
         }
@@ -1272,6 +1275,9 @@
             if (isNew) addNote('فتح نتيجة: ' + labelFor(m.key) + ' (تجدينها في Results)', m.from);
             renderPanel();
           }
+          break;
+        case 'pose':                                      // رأس/يدا زميل
+          presencePose(m.from, m.p);
           break;
         case 'rtc':                                       // إشارات المكالمة (offer/answer/ICE)
           callSignal(m.from, m.data || {});
@@ -1451,6 +1457,181 @@
       }
       return { me: myId, mic: !!_micStream, muted: callMuted, sameRoom: callSameRoom, calls: out };
     };
+
+    // =====================================================================
+    // هيئة الزملاء داخل الغرفة: رأس + جسم صغير + اسم (+ يدان داخل النضّارة)
+    // =====================================================================
+    // كل مشارك يرسل وضع رأسه (ويديه في XR) ~12 مرّة/ث عبر WebSocket (type:'pose')،
+    // والخادم يمرّره للباقين بلا حفظ. الرسم عندي فقط — لا أرى هيئتي.
+    //   - أنا وزميلي كلانا بالنضّارة: مكانه الحقيقي في الغرفة + يداه.
+    //   - غير ذلك (أحدنا على الشاشة): يقف في مكان ثابت بجانب السرير ظاهر في
+    //     الإطار الافتراضي، ورأسه يتبع ميل نظره. (على الشاشة لا مكان حقيقي له.)
+    const PRESENCE_HZ = 12;
+    const SEATS_X = [0, -0.6, 0.6, -1.2];                // إزاحة مكان الوقوف في XR حسب ترتيب الدخول
+    const GALLERY = [[-1.1, -0.1], [1.1, -0.1], [-1.35, 0.5], [1.35, 0.5]];   // [x, z] نسبةً للمريض
+    const DEV_TRUEPOSE = _params.get('devpose') === '1'; // تطوير: اعرض الأماكن الحقيقية خارج XR
+    const ghosts = new Map();           // peerId -> هيئة الزميل
+    let _P3 = null, _presT = null, _presLooping = false, _presLast = '', _presLastT = 0, _presPrevT = 0;
+
+    function seatOffsetX() {
+      if (!isShared()) return 0;
+      const idx = [...people.keys()].indexOf(myId);
+      return SEATS_X[Math.max(0, idx) % SEATS_X.length];
+    }
+    async function presenceStart() {
+      if (!_P3) { try { _P3 = await import('three'); } catch (e) { console.warn('[presence]', e); return; } }
+      clearInterval(_presT);
+      _presT = setInterval(presenceSend, Math.round(1000 / PRESENCE_HZ));   // setInterval يعمل داخل XR أيضًا
+    }
+    function presenceStop() {
+      clearInterval(_presT); _presT = null;
+      [...ghosts.keys()].forEach(presenceRemove);
+    }
+
+    // ------------------------------ الإرسال ------------------------------
+    function presenceSend() {
+      if (!_P3 || !rtOpen() || !head || !head.camera) return;
+      let others = false;
+      people.forEach((p, id) => { if (id !== myId && p.online) others = true; });
+      if (!others) return;
+      const r3 = (n) => Math.round(n * 1000) / 1000;
+      const v = new _P3.Vector3(), q = new _P3.Quaternion();
+      const pack = (o) => { o.getWorldPosition(v); o.getWorldQuaternion(q);
+        return [r3(v.x), r3(v.y), r3(v.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; };
+      const xr = inXR();
+      const p = { h: pack(head.camera), xr: xr ? 1 : 0 };
+      if (xr) {
+        const hands = [];
+        (_xrControllers || []).forEach(c => { if (c && c.visible) hands.push(pack(c)); });
+        if (hands.length) p.k = hands;
+      }
+      const now = performance.now(), sig = JSON.stringify(p);
+      if (sig === _presLast && now - _presLastT < 1000) return;   // ثابت: نبضة كل ثانية تكفي
+      _presLast = sig; _presLastT = now;
+      rtSend({ type: 'pose', p });
+    }
+
+    // ------------------------------ الاستقبال ------------------------------
+    const _pose7 = (a) => Array.isArray(a) && a.length === 7
+      && a.every(n => typeof n === 'number' && isFinite(n) && Math.abs(n) < 50);
+    function presencePose(from, p) {
+      if (!_P3 || !head || !head.scene || from == null || from === myId) return;
+      if (!p || !_pose7(p.h) || !people.has(from)) return;      // بيانات زميل: لا نثق بشكلها
+      let g = ghosts.get(from);
+      if (!g) { g = presenceCreate(from); if (!g) return; }
+      g.seen = performance.now();
+      g.xr = !!p.xr;
+      g.tHead = p.h;
+      g.tHands = (Array.isArray(p.k) ? p.k.filter(_pose7).slice(0, 2) : []);
+      if (!_presLooping) { _presLooping = true; _presPrevT = performance.now(); xraf(presenceTick); }
+    }
+
+    function presenceCreate(id) {
+      try {
+        const T = _P3, color = new T.Color(whoColor(id));
+        const group = new T.Group(); group.name = 'peer-' + id;
+        const skin = new T.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.0 });
+        const dark = new T.MeshStandardMaterial({ color: 0x15171c, roughness: 0.3 });
+        const headM = new T.Mesh(new T.SphereGeometry(0.105, 24, 16), skin);
+        const visor = new T.Mesh(new T.BoxGeometry(0.15, 0.05, 0.07), dark);
+        visor.position.set(0, 0.012, -0.075);             // ‎-Z = اتجاه النظر
+        headM.add(visor);
+        const body = new T.Mesh(new T.CapsuleGeometry(0.14, 0.34, 6, 16),
+          new T.MeshStandardMaterial({ color, roughness: 0.7, transparent: true, opacity: 0.9 }));
+        const hands = [0, 1].map(() => {
+          const h = new T.Mesh(new T.SphereGeometry(0.045, 16, 12), skin); h.visible = false; return h; });
+        const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+        const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
+        const label = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, toneMapped: false }));
+        label.scale.set(0.5, 0.125, 1);
+        group.add(headM, body, hands[0], hands[1], label);
+        group.visible = false;
+        head.scene.add(group);
+        const g = { id, group, headM, body, hands, label, cv, tex, labelKey: '', first: true,
+                    seen: 0, xr: false, tHead: null, tHands: [] };
+        ghosts.set(id, g);
+        return g;
+      } catch (e) { console.warn('[presence] create failed:', e); return null; }
+    }
+    function presenceRemove(id) {
+      const g = ghosts.get(id); if (!g) return;
+      ghosts.delete(id);
+      try {
+        head.scene.remove(g.group);
+        g.group.traverse(o => {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+        });
+      } catch (e) {}
+    }
+    function presenceLabel(g) {
+      const p = people.get(g.id); if (!p) return;
+      const talking = floorHolder === g.id;
+      const key = p.name + '|' + p.color + '|' + talking;
+      if (key === g.labelKey) return;
+      g.labelKey = key;
+      const c = g.cv.getContext('2d'), W = g.cv.width, H = g.cv.height;
+      c.clearRect(0, 0, W, H);
+      c.font = '600 54px system-ui, "Segoe UI", Tahoma, sans-serif';
+      const txt = (talking ? '🎤 ' : '') + p.name;
+      const tw = Math.min(W - 70, c.measureText(txt).width), bw = tw + 70, x0 = (W - bw) / 2;
+      c.fillStyle = talking ? 'rgba(13,138,128,0.92)' : 'rgba(20,22,27,0.82)';
+      c.beginPath(); c.roundRect(x0, 14, bw, H - 28, 34); c.fill();
+      c.lineWidth = 6; c.strokeStyle = p.color; c.stroke();
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(txt, W / 2, H / 2 + 3, W - 70);
+      g.tex.needsUpdate = true;
+    }
+
+    // ------------------------------ الرسم كل إطار ------------------------------
+    function presenceTick() {
+      if (!ghosts.size || !_P3) { _presLooping = false; return; }
+      const T = _P3, now = performance.now();
+      const dt = Math.min(0.1, Math.max(0.001, (now - _presPrevT) / 1000)); _presPrevT = now;
+      const k = 1 - Math.exp(-dt * 12);                   // تنعيم بين عيّنات 12 هرتز
+      const myPos = new T.Vector3(); head.camera.getWorldPosition(myPos);
+      const pp = LAYOUT.patient.position, iAmXr = inXR() || DEV_TRUEPOSE;
+      const tq = new T.Quaternion(), tv = new T.Vector3(), e = new T.Euler();
+      let slot = 0;
+      people.forEach((p, id) => {
+        if (id === myId) return;
+        const mySlot = slot++;
+        const g = ghosts.get(id); if (!g || !g.tHead) return;
+        const fresh = p.online && now - g.seen < 4000;      // انقطعت عيّناته ⇒ أخفِه
+        let showHands = false;
+        if (g.xr && iAmXr) {                                // مكانه الحقيقي
+          tv.set(g.tHead[0], g.tHead[1], g.tHead[2]);
+          tq.set(g.tHead[3], g.tHead[4], g.tHead[5], g.tHead[6]).normalize();
+          showHands = true;
+        } else {                                            // مكان ثابت بجانب السرير
+          const s = GALLERY[mySlot % GALLERY.length];
+          tv.set(pp[0] + s[0], 1.55, pp[2] + s[1]);
+          e.setFromQuaternion(tq.set(g.tHead[3], g.tHead[4], g.tHead[5], g.tHead[6]).normalize(), 'YXZ');
+          const yaw = Math.atan2(tv.x - pp[0], tv.z - pp[2]);   // يواجه المريض
+          tq.setFromEuler(e.set(Math.max(-0.6, Math.min(0.6, e.x)), yaw, 0, 'YXZ'));
+        }
+        if (g.first) { g.headM.position.copy(tv); g.headM.quaternion.copy(tq); g.first = false; }
+        else { g.headM.position.lerp(tv, k); g.headM.quaternion.slerp(tq, k); }
+        // الجسم تحت الرأس، منتصب، يدور مع اتجاه الرأس الأفقي فقط.
+        e.setFromQuaternion(g.headM.quaternion, 'YXZ');
+        g.body.position.set(g.headM.position.x, g.headM.position.y - 0.47, g.headM.position.z);
+        g.body.rotation.set(0, e.y, 0);
+        g.label.position.set(g.headM.position.x, g.headM.position.y + 0.21, g.headM.position.z);
+        g.hands.forEach((h, i) => {
+          const t = showHands ? g.tHands[i] : null;
+          if (!t) { h.visible = false; return; }
+          tv.set(t[0], t[1], t[2]);
+          if (!h.visible) { h.position.copy(tv); h.visible = true; } else h.position.lerp(tv, k);
+        });
+        presenceLabel(g);
+        // لا تُرسَم هيئة فوق عينيّ (زميل واقف مكاني تمامًا).
+        g.group.visible = fresh && g.headM.position.distanceTo(myPos) > 0.4;
+      });
+      xraf(presenceTick);
+    }
+    window.__presenceDebug = () => [...ghosts.values()].map(g => ({ id: g.id, visible: g.group.visible, xr: g.xr,
+      head: g.headM.position.toArray().map(n => Math.round(n * 100) / 100),
+      hands: g.hands.filter(h => h.visible).length }));
 
     // =====================================================================
     // لوحة الفحوصات والإجراءات (الخطوة B)
@@ -2804,8 +2985,11 @@
       const pp = LAYOUT.patient.position, sp = LAYOUT.student.position;
       if (sp && sp.length >= 3) {
         const dir = studentDir();
-        _xrDolly.position.set(sp[0], 0, sp[2]);
-        _xrDolly.rotation.set(0, Math.atan2(dir.x, dir.z), 0);   // الوجه نحو المريض
+        const sx = sp[0] + seatOffsetX();                 // جلسة مشتركة: لكل طالب مكانه
+        _xrDolly.position.set(sx, 0, sp[2]);
+        // الوجه نحو المريض (من مكان الطالب الفعلي إن كان مُزاحًا).
+        _xrDolly.rotation.set(0, sx === sp[0] ? Math.atan2(dir.x, dir.z)
+                                               : Math.atan2(sx - pp[0], sp[2] - pp[2]), 0);
       } else {
         _xrDolly.position.set(pp[0], 0, pp[2] + (LAYOUT.student.xrDistance || 1.5));
         _xrDolly.rotation.set(0, 0, 0);
