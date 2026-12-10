@@ -256,11 +256,14 @@ void main() {
     await tester.enterText(_field(ChangePhoneScreen, 0), '0599');
     await _tap(tester, find.text('Save number'));
     expect(find.text('Enter a valid phone number'), findsOneWidget);
+    expect(find.text('Enter your current password'), findsOneWidget);
     expect(server.count(path), 0);
 
     await tester.enterText(_field(ChangePhoneScreen, 0), ' 0599 700 499 ');
+    await tester.enterText(_field(ChangePhoneScreen, 1), _old);
     await _tap(tester, find.text('Save number'));
-    expect(server.body(path), {'phone': '0599 700 499'});
+    expect(server.body(path),
+        {'current_password': _old, 'phone': '0599 700 499'});
     expect(find.text('This phone number cannot be used.'), findsOneWidget);
 
     server.answers[path] =
@@ -280,6 +283,7 @@ void main() {
     await tester.pumpAndSettle();
     await _tap(tester, find.text('Phone number'));
     await tester.enterText(_field(ChangePhoneScreen, 0), '0599700499');
+    await tester.enterText(_field(ChangePhoneScreen, 1), _old);
     await _tap(tester, find.text('Save number'));
     expect(server.tokenCleared, 1);
     expect(server.signedOut, 1);

@@ -76,7 +76,7 @@ class AccountService {
     }));
   }
 
-  /// يرسل رمزًا إلى الإيميل الجديد. يعيد: email, code_ttl_seconds, resend_after_seconds.
+  /// يرسل رمزًا إلى الإيميل الجديد (بعد تأكيده تُلغى الجلسات الأخرى). يعيد: email, code_ttl_seconds, resend_after_seconds.
   Future<Map<String, dynamic>> startEmailChange({
     required String currentPassword,
     required String newEmail,
@@ -98,8 +98,15 @@ class AccountService {
         .send('POST', '/auth/account/email/verify', body: {'code': code})));
   }
 
-  Future<AccountInfo> changePhone(String phone) async {
-    return AccountInfo.fromJson(_json(await api
-        .send('POST', '/auth/account/phone', body: {'phone': phone.trim()})));
+  /// الجوال معرّف دخول: تغييره يحتاج كلمة السر الحالية.
+  Future<AccountInfo> changePhone({
+    required String currentPassword,
+    required String phone,
+  }) async {
+    return AccountInfo.fromJson(
+        _json(await api.send('POST', '/auth/account/phone', body: {
+      'current_password': currentPassword,
+      'phone': phone.trim(),
+    })));
   }
 }

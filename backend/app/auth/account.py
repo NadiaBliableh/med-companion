@@ -6,8 +6,10 @@
   POST /auth/account/email         كلمة السر الحالية + الإيميل الجديد ⇒ رمز من 6
                                    أرقام إلى الإيميل الجديد. لا يتغيّر شيء بعد.
   POST /auth/account/email/resend  رمز جديد لنفس الإيميل (كل 60 ثانية، 5 في الساعة).
-  POST /auth/account/email/verify  الرمز صحيح ⇒ يتغيّر الإيميل، وتنبيه للقديم.
-  POST /auth/account/phone         رقم جديد (E.164) ⇒ phone_verified = FALSE.
+  POST /auth/account/email/verify  الرمز صحيح ⇒ يتغيّر الإيميل، تُلغى كل الجلسات
+                                   الأخرى (الحالية تبقى)، وتنبيه للإيميل القديم.
+  POST /auth/account/phone         كلمة السر الحالية + رقم جديد (E.164) ⇒
+                                   phone_verified = FALSE.
 
 كلمة السر الحالية عليها حدّ محاولات: نفس عدّاد الدخول للحساب (5 خاطئة خلال 15
 دقيقة للحساب + IP)، فمن سرق جلسة مفتوحة لا يخمّن كلمة السر من هنا.
@@ -294,6 +296,11 @@ def verify_email_change(session, body, lang="en", send_later=_send_now):
                 # البريد سُجّل لحساب آخر أثناء الانتظار.
                 failure = (409, "email_change_failed")
             else:
+                # كل الجلسات الأخرى تُلغى؛ الجلسة التي أكّدت الرمز تبقى.
+                connection.execute(
+                    "UPDATE public.auth_sessions SET revoked_at = CURRENT_TIMESTAMP "
+                    "WHERE user_id = %s AND id <> %s AND revoked_at IS NULL;",
+                    (user["id"], session["session_id"]))
                 # رمز «نسيت كلمة السر» المعلّق أُرسل للبريد القديم: يُلغى.
                 connection.execute(
                     "DELETE FROM public.auth_codes "
@@ -308,7 +315,11 @@ def verify_email_change(session, body, lang="en", send_later=_send_now):
 
 
 # ------------------------------------------------------------------ الجوال
-def change_phone(session, body, lang="en"):
+def change_phone(session, body, client_ip=None, lang="en"):
+    # الجوال معرّف دخول: تغييره يحتاج كلمة السر الحالية (بنفس عدّاد المحاولات).
+    with get_connection() as connection:
+        user = _account(connection, session["id"])
+    _require_current_password(user, body.current_password, client_ip, lang)
     try:
         phone = normalize_phone(body.phone)
     except InvalidInput as exc:

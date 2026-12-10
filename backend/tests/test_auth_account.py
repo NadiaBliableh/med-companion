@@ -162,8 +162,8 @@ def verify_email(s, code, lang="ar", **kw):
     return account.verify_email_change(s, EmailChangeVerifyRequest(code=code), lang, **kw)
 
 
-def set_phone(s, phone, lang="ar"):
-    return account.change_phone(s, PhoneChangeRequest(phone=phone), lang)
+def set_phone(s, phone, current=OLD, ip=IP, lang="ar"):
+    return account.change_phone(s, PhoneChangeRequest(current_password=current, phone=phone), ip, lang)
 
 
 def login(identifier, password, ip=IP):
@@ -313,7 +313,10 @@ with ctx() as (conn, outbox, logs):
           len(outbox.sent) == 2 and notice.to == EMAIL and notice.kind == "email_changed" and not re.search(r"\d{6}", notice.text) and NEW_EMAIL not in notice.text)
     check("the code is single use", code_row(conn, uid) is None and fail(verify_email, s, code)[:2] == (400, "code_invalid"))
     check("sign-in now works with the new e-mail and not with the old one", login(NEW_EMAIL, OLD)["user"]["id"] == uid and fail(login, EMAIL, OLD)[0] == 401)
-    check("sessions stay signed in after an e-mail change", {s["session_id"], second["session_id"]} <= live(conn, uid))
+    check("every OTHER session is revoked after an e-mail change, the current one stays",
+          s["session_id"] in live(conn, uid) and second["session_id"] not in live(conn, uid), live(conn, uid))
+    check("sessions of other accounts are untouched by it", len(live(conn, other)) >= 1)
+    check("the notice says the other devices were signed out", "سُجّل خروجك من الأجهزة الأخرى" in notice.text)
     check("a pending forgot-password code (sent to the old address) is cancelled", code_row(conn, uid, "password_reset") is None)
     check("the session dependency reads the new e-mail from the database", "u.email" in inspect.getsource(get_current_session))
     check("codes and addresses never reach the logs", code not in logs.getvalue() and NEW_EMAIL not in logs.getvalue())
@@ -392,6 +395,15 @@ with ctx() as (conn, outbox, logs):
     uid = make_user(conn, phone_verified=True)
     make_user(conn, "other@example.com", "+970599700405")
     s = session_for(conn, uid)
+    r = fail(set_phone, s, "0599700499", WRONG)
+    check("phone change with a wrong current password: 400, nothing changes",
+          r[:2] == (400, "current_password_wrong") and user(conn, uid)["phone"] == PHONE and user(conn, uid)["phone_verified"] is True, r[:2])
+    try:
+        PhoneChangeRequest(phone="0599700499")
+        ok = False
+    except ValidationError:
+        ok = True
+    check("phone change without current_password is refused (422)", ok)
     res = set_phone(s, "0599 700 499")
     AccountResponse(**res)
     u = user(conn, uid)
@@ -407,6 +419,17 @@ with ctx() as (conn, outbox, logs):
     check("phone of another account: 409 with a generic message, nothing changes",
           r[:2] == (409, "phone_change_failed") and r[2].detail == "تعذّر استعمال هذا الرقم." and user(conn, uid)["phone"] == "+970599700499", r[:2])
     check("a foreign mobile number with its country code is accepted", fail(set_phone, s, "+447911123456")[0] is None and user(conn, uid)["phone"] == "+447911123456")
+
+with ctx() as (conn, outbox, logs):
+    uid = make_user(conn, phone_verified=True)
+    s = session_for(conn, uid)
+    tries = [fail(set_phone, s, "0599700499", WRONG)[0] for _ in range(5)]
+    r = fail(set_phone, s, "0599700499")
+    check("phone change shares the attempt counter: 5 wrong passwords, then 429 even with the right one",
+          tries == [400] * 5 and r[0] == 429 and 1 <= int(r[2].headers["Retry-After"]) <= 900 and user(conn, uid)["phone"] == PHONE, (tries, r[:2]))
+    check("and the block covers changing the password too", fail(change_pw, s)[0] == 429)
+    check("an invalid number still costs nothing when the password is right (other IP)",
+          fail(set_phone, s, "12345", OLD, "203.0.113.122")[0] == 422 and fail(set_phone, s, "0599700499", OLD, "203.0.113.122")[0] is None)
 
 with ctx() as (conn, outbox, logs):
     uid = conn.execute("INSERT INTO public.users (full_name, email, password_hash, role, email_verified) "
@@ -442,11 +465,14 @@ with ctx() as (conn, outbox, logs):
 for name in ("account_read", "account_password", "account_email", "account_email_resend", "account_email_verify", "account_phone"):
     params = inspect.signature(getattr(auth_router, name)).parameters
     check(f"route {name} requires a signed-in session", getattr(params["session"].default, "dependency", None) is get_current_session)
+for name in ("account_password", "account_email", "account_phone"):
+    check(f"route {name} passes the client IP (attempt limit on the current password)",
+          "request" in inspect.signature(getattr(auth_router, name)).parameters)
 for name in ("account_password", "account_email", "account_email_resend", "account_email_verify", "account_phone"):
     params = inspect.signature(getattr(auth_router, name)).parameters
     check(f"route {name} takes its language from Accept-Language", getattr(params["lang"].default, "dependency", None) is request_language)
 for model, extra in [(PasswordChangeRequest, dict(current_password=OLD, new_password=NEW)), (EmailChangeRequest, dict(current_password=OLD, new_email=NEW_EMAIL)),
-                     (EmailChangeVerifyRequest, dict(code="123456")), (PhoneChangeRequest, dict(phone="0599700401"))]:
+                     (EmailChangeVerifyRequest, dict(code="123456")), (PhoneChangeRequest, dict(current_password=OLD, phone="0599700401"))]:
     try:
         model(**extra, user_id=1)
         ok = False

@@ -39,6 +39,7 @@ _TEXTS = {
         "email_changed_subject": "تم تغيير بريد حسابك في Med Companion",
         "email_changed_lines": [
             "تم تغيير البريد الإلكتروني لحسابك، وهذا العنوان لم يعد مرتبطًا به.",
+            "سُجّل خروجك من الأجهزة الأخرى.",
             "إذا لم تكن أنت من غيّره، تواصل مع فريق التطبيق."],
     },
     "en": {
@@ -70,6 +71,7 @@ _TEXTS = {
         "email_changed_lines": [
             "The e-mail address of your account was changed, and this address is no "
             "longer linked to it.",
+            "You were signed out of your other devices.",
             "If this was not you, contact the app team."],
     },
 }

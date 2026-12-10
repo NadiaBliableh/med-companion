@@ -284,8 +284,8 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen>
         ),
         const SizedBox(height: 14),
         Text(
-          tr('سنرسل رمزًا إلى البريد الجديد. بريد حسابك لا يتغيّر إلا بعد إدخال الرمز.',
-              'We will send a code to the new e-mail. Your account e-mail changes only after you enter it.'),
+          tr('سنرسل رمزًا إلى البريد الجديد. بريد حسابك لا يتغيّر إلا بعد إدخال الرمز، وبعدها يُسجَّل خروجك من الأجهزة الأخرى.',
+              'We will send a code to the new e-mail. Your account e-mail changes only after you enter it, and you are then signed out of your other devices.'),
           style: const TextStyle(color: pMuted, fontSize: 13),
         ),
         if (error != null) AccountErrorBox(error!),
@@ -417,6 +417,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen>
     with AccountFormBehaviour {
   final _formKey = GlobalKey<FormState>();
   final _phone = TextEditingController();
+  final _password = TextEditingController();
+  bool _hidePassword = true;
 
   @override
   ProfileApi get api => widget.service.api;
@@ -426,13 +428,17 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen>
   @override
   void dispose() {
     _phone.dispose();
+    _password.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     if (busy || !_formKey.currentState!.validate()) return;
     await run(() async {
-      final account = await widget.service.changePhone(_phone.text);
+      final account = await widget.service.changePhone(
+        currentPassword: _password.text,
+        phone: _phone.text,
+      );
       if (mounted) Navigator.of(context).pop(account);
     });
   }
@@ -465,7 +471,6 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen>
           textAlign: align,
           style: const TextStyle(color: Colors.white),
           cursorColor: pNeonCyan,
-          onFieldSubmitted: (_) => _save(),
           decoration: accountDecoration(
             tr('رقم الجوال الجديد', 'New phone number'),
             helper: tr('مثال: 0599123456، أو مع مفتاح الدولة للأرقام الدولية.',
@@ -478,6 +483,16 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen>
             }
             return null;
           },
+        ),
+        const SizedBox(height: 14),
+        accountPasswordField(
+          controller: _password,
+          label: tr('كلمة السر الحالية', 'Current password'),
+          hidden: _hidePassword,
+          onToggle: () => setState(() => _hidePassword = !_hidePassword),
+          enabled: !busy,
+          autofillHints: const [AutofillHints.password],
+          validator: requiredCurrentPassword,
         ),
         if (error != null) AccountErrorBox(error!),
         const SizedBox(height: 24),

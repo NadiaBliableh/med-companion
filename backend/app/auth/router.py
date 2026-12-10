@@ -234,7 +234,8 @@ def account_email_verify(body: EmailChangeVerifyRequest, response: Response,
                          background: BackgroundTasks,
                          session=Depends(get_current_session),
                          lang: str = Depends(request_language)):
-    """الرمز صحيح ⇒ يتغيّر الإيميل، ويُرسَل تنبيه إلى الإيميل القديم."""
+    """الرمز صحيح ⇒ يتغيّر الإيميل، تُلغى الجلسات الأخرى (هذه تبقى)، ويُرسَل
+    تنبيه إلى الإيميل القديم."""
     result = account.verify_email_change(session, body, lang, background.add_task)
     response.headers["Cache-Control"] = "no-store"
     return result
@@ -244,14 +245,17 @@ def account_email_verify(body: EmailChangeVerifyRequest, response: Response,
     "/account/phone",
     response_model=AccountResponse,
     responses={
+        400: {"description": "The current password is not correct"},
         409: {"description": "This phone number cannot be used"},
         422: {"description": "Invalid phone number"},
+        429: {"description": "Too many wrong attempts on the current password"},
     },
 )
-def account_phone(body: PhoneChangeRequest, response: Response,
+def account_phone(body: PhoneChangeRequest, request: Request, response: Response,
                   session=Depends(get_current_session),
                   lang: str = Depends(request_language)):
-    """رقم جديد بصيغة E.164؛ يصبح غير مؤكَّد (phone_verified = FALSE)."""
-    result = account.change_phone(session, body, lang)
+    """كلمة السر الحالية + رقم جديد بصيغة E.164؛ يصبح غير مؤكَّد
+    (phone_verified = FALSE)."""
+    result = account.change_phone(session, body, _ip(request), lang)
     response.headers["Cache-Control"] = "no-store"
     return result

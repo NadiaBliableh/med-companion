@@ -99,6 +99,7 @@ class EmailChangeVerifyRequest(BaseModel):
 class PhoneChangeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    current_password: str = Field(min_length=1, max_length=1024)
     phone: str = Field(min_length=3, max_length=32)
 
 
