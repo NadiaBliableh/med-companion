@@ -37,6 +37,9 @@ MESSAGES = {
     "password_common": (
         "كلمة السر هذه شائعة أو سهلة التخمين. اختر جملة مختلفة.",
         "This password is common or easy to guess. Choose a different phrase."),
+    "password_pwned": (
+        "كلمة السر هذه ظهرت في تسريبات بيانات سابقة. اختر جملة مختلفة.",
+        "This password has appeared in a known data breach. Choose a different phrase."),
     "password_personal": (
         "كلمة السر لا يجوز أن تكون اسمك أو بريدك أو رقمك.",
         "The password must not be your name, e-mail or phone number."),

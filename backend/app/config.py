@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     # فارغ = أي إيميل مسموح.
     allowed_email_domains: str = ""
 
+    # فحص كلمة السر في تسريبات معروفة (Have I Been Pwned، يُرسَل 5 محارف من
+    # SHA-1 فقط). PASSWORD_PWNED_CHECK=false يطفئه (خادم بلا إنترنت خارجي).
+    password_pwned_check: bool = True
+
     # نسخة الشروط والخصوصية التي يوافق عليها المسجّل (تُحفَظ مع تاريخ الموافقة).
     terms_version: str = "2026-12"
 

@@ -15,10 +15,10 @@ from app.auth.validation import (
     PASSWORD_MAX_LENGTH,
     PASSWORD_MIN_LENGTH,
     InvalidInput,
-    check_password,
     normalize_email,
     normalize_phone,
 )
+from app.auth.pwned import check_password_policy
 from app.database import get_connection
 from app.security import hash_password
 
@@ -51,7 +51,7 @@ def main():
         print("Passwords do not match.")
         return
     try:
-        check_password(password, email=email, full_name=full_name, phone=phone)
+        check_password_policy(password, email=email, full_name=full_name, phone=phone)
     except InvalidInput as exc:
         print(exc.message("en"))
         return
