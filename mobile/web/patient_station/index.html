@@ -102,6 +102,8 @@
         if (_params.get('join')) { await showCasePicker(); await joinByCode(_params.get('join')); }
         else if (Number.isFinite(caseParam)) { await enterCase(caseParam); }
         else { await showCasePicker(); }
+      } else {
+        await resumeStationSession();
       }
     });
 
@@ -723,19 +725,61 @@
     }
 
     // --------------------------- تسجيل الدخول (نقطة auth الموجودة) ---------------------------
+    // توكن المحطة يُحفَظ في sessionStorage فقط: يبقى مع إعادة تحميل الصفحة، ويُمسَح
+    // بإغلاق التبويب. لا تخزين دائم (لا localStorage ولا cookies) — أجهزة المختبر مشتركة.
+    const STATION_TOKEN_KEY = 'mc_station_token';
+    function saveStationToken(token) { try { sessionStorage.setItem(STATION_TOKEN_KEY, token); } catch (e) {} }
+    function clearStationToken() { try { sessionStorage.removeItem(STATION_TOKEN_KEY); } catch (e) {} }
+
+    // عند فتح الصفحة: إن وُجد توكن محفوظ وما زال صالحًا نتخطّى نموذج الدخول.
+    async function resumeStationSession() {
+      let saved = null;
+      try { saved = sessionStorage.getItem(STATION_TOKEN_KEY); } catch (e) {}
+      if (!saved) return;
+      try {
+        const r = await fetch(API_BASE + '/auth/me', { headers: { "Authorization": "Bearer " + saved } });
+        if (r.status === 401) { clearStationToken(); setStatus("انتهت الجلسة. سجّلي الدخول من جديد.", true); return; }
+        if (!r.ok) return;                          // خطأ مؤقّت: يبقى التوكن ونموذج الدخول ظاهر
+        authToken = saved;
+        document.getElementById('loginArea').hidden = true;
+        await showCasePicker();
+      } catch (e) { console.error(e); }
+    }
+
+    // رسالة الخادم (detail) إن كانت نصًّا؛ وإلا null.
+    async function loginErrorDetail(r) {
+      try { const d = await r.json(); return (d && typeof d.detail === 'string') ? d.detail : null; }
+      catch (e) { return null; }
+    }
+
     async function login() {
-      const email = document.getElementById('email').value.trim();
+      const identifier = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
-      if (!email || !password) { setStatus("أدخلي الإيميل وكلمة السر.", true); return; }
+      if (!identifier || !password) { setStatus("أدخلي الإيميل أو رقم الجوال، وكلمة السر.", true); return; }
       setStatus("جارٍ تسجيل الدخول...");
       try {
         const r = await fetch(API_BASE + '/auth/login', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password, client: 'station' })
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept-Language': 'ar' },
+          body: JSON.stringify({ identifier, password, client: 'station' })
         });
-        if (!r.ok) { setStatus("فشل الدخول: تأكّدي من الإيميل وكلمة السر.", true); return; }
+        if (r.status === 429) {
+          // حظر مؤقّت بعد محاولات خاطئة كثيرة: رسالة الخادم + المدة من Retry-After.
+          const wait = parseInt(r.headers.get('Retry-After') || '', 10);
+          const detail = await loginErrorDetail(r);
+          const mins = Number.isFinite(wait) ? Math.max(1, Math.ceil(wait / 60)) : null;
+          setStatus(mins
+            ? "محاولات دخول كثيرة. جرّبي مرة أخرى بعد " + (mins === 1 ? "دقيقة" : mins + " دقيقة") + "."
+            : (detail || "محاولات دخول كثيرة. جرّبي مرة أخرى بعد قليل."), true);
+          return;
+        }
+        if (r.status === 401) { setStatus((await loginErrorDetail(r)) || "البيانات غير صحيحة.", true); return; }
+        if (r.status === 422) { setStatus("أدخلي إيميلًا أو رقم جوال صحيحًا، وكلمة السر.", true); return; }
+        if (!r.ok) { setStatus("تعذّر تسجيل الدخول (" + r.status + ").", true); return; }
         const d = await r.json();
-        authToken = d.access_token;                 // التوكن في الذاكرة فقط
+        authToken = d.access_token;
+        saveStationToken(authToken);                // هذا التبويب فقط
+        document.getElementById('password').value = '';
         document.getElementById('loginArea').hidden = true;
         await showCasePicker();
       } catch (e) {
@@ -3381,8 +3425,8 @@
       <div id="loginArea">
         <div class="row">
           <span class="lbl">دخول الطالب:</span>
-          <input id="email" type="email" placeholder="الإيميل" style="direction:ltr;">
-          <input id="password" type="password" placeholder="كلمة السر" style="direction:ltr;">
+          <input id="email" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="الإيميل أو رقم الجوال" style="direction:ltr;">
+          <input id="password" type="password" autocomplete="current-password" placeholder="كلمة السر" style="direction:ltr;">
           <button id="loginBtn">دخول</button>
         </div>
       </div>
