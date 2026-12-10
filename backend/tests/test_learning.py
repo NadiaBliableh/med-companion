@@ -95,7 +95,7 @@ def _mk_user(c, full_name, lang="en"):
         """
         INSERT INTO public.student_profiles
             (user_id, university, study_year, preferred_language)
-        VALUES (%s, 'Test U', 3, %s);
+        VALUES (%s, 'Test U', 'year_3', %s);
         """,
         (uid, lang),
     )

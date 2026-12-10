@@ -4,11 +4,16 @@ from typing import Literal
 from pydantic import (
     BaseModel,
     ConfigDict,
-    Field,
-    StrictInt,
     field_validator,
     model_validator,
 )
+
+
+# السنة الدراسية: قيم نصية ثابتة (نفس قيد CHECK في القاعدة، migration 009).
+# الواجهات تعرضها مترجمة (سنة أولى… امتياز / Year 1… Intern).
+StudyYear = Literal[
+    "year_1", "year_2", "year_3", "year_4", "year_5", "year_6", "intern"
+]
 
 
 class StudentProfileResponse(BaseModel):
@@ -16,7 +21,7 @@ class StudentProfileResponse(BaseModel):
     full_name: str
     email: str
     university: str | None
-    study_year: int | None
+    study_year: StudyYear | None
     preferred_language: Literal["ar", "en"]
 
 
@@ -29,7 +34,7 @@ class StudentProfileUpdate(BaseModel):
     # لذلك "الحقل غير المرسل" يبقى كما هو، بينما "null" المُرسَل يصل إلى التحقق.
     full_name: str | None = None
     university: str | None = None
-    study_year: StrictInt | None = Field(default=None, ge=1, le=6)
+    study_year: StudyYear | None = None
     preferred_language: Literal["ar", "en"] | None = None
 
     @field_validator("full_name")
@@ -83,7 +88,7 @@ class StudentProfileUpdate(BaseModel):
 class OverviewProfile(BaseModel):
     full_name: str
     avatar_url: str | None  # غير مخزَّن؛ تولّد الواجهة الأحرف الأولى من الاسم.
-    study_year: int | None
+    study_year: StudyYear | None
     preferred_language: Literal["ar", "en"]
 
 

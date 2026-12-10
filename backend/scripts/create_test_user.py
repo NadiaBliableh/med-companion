@@ -62,9 +62,10 @@ def main():
                     full_name,
                     email,
                     password_hash,
-                    role
+                    role,
+                    email_verified
                 )
-                VALUES (%s, %s, %s, 'student')
+                VALUES (%s, %s, %s, 'student', TRUE)
                 RETURNING id, full_name, email;
                 """,
                 (full_name, email, password_hash),

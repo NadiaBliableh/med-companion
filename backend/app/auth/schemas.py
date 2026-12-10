@@ -9,6 +9,9 @@ from pydantic import (
     field_validator,
 )
 
+from app.students.schemas import StudyYear
+
+
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=128)
@@ -35,7 +38,7 @@ class SignupRequest(BaseModel):
     email: EmailStr = Field(max_length=254)
     password: str = Field(min_length=15, max_length=128)
     university: str | None = Field(default=None, max_length=200)
-    study_year: int | None = Field(default=None, ge=1, le=6)
+    study_year: StudyYear | None = None
     preferred_language: Literal["ar", "en"] = "ar"
 
     @field_validator("full_name", mode="before")

@@ -25,7 +25,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _university;
-  late int? _year;
+  late String? _year;
   late String _lang;
 
   bool _saving = false;
@@ -163,16 +163,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           decoration: _decoration(tr('الجامعة', 'University')),
                         ),
                         const SizedBox(height: 14),
-                        DropdownButtonFormField<int?>(
+                        DropdownButtonFormField<String?>(
                           initialValue: _year,
                           dropdownColor: pField,
                           style: const TextStyle(color: Colors.white, fontSize: 15),
                           decoration: _decoration(tr('السنة الدراسية', 'Study year')),
                           items: [
-                            DropdownMenuItem<int?>(
+                            DropdownMenuItem<String?>(
                                 value: null, child: Text(unspecifiedLabel)),
-                            for (var y = 1; y <= 6; y++)
-                              DropdownMenuItem<int?>(
+                            for (final y in studyYearValues)
+                              DropdownMenuItem<String?>(
                                   value: y, child: Text(studyYearLabel(y))),
                           ],
                           onChanged: _saving ? null : (v) => setState(() => _year = v),

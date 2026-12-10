@@ -82,7 +82,7 @@ def _mk_student(conn, name):
     ).fetchone()["id"]
     conn.execute(
         "INSERT INTO public.student_profiles (user_id, university, study_year, "
-        "preferred_language) VALUES (%s, 'Test U', 4, 'ar');", (uid,))
+        "preferred_language) VALUES (%s, 'Test U', 'year_4', 'ar');", (uid,))
     return uid
 
 
