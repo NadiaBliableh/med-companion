@@ -10,14 +10,13 @@
 طلب تسجيل جديد. الرمز يُحفَظ hash فقط ولا يُسجَّل ولا يُعاد في أي ردّ.
 """
 
-import hashlib
 import secrets
 
 import psycopg
 from fastapi import HTTPException
 
 from app.auth.pwned import check_password_policy
-from app.auth.service import issue_session
+from app.auth.service import SIGNUP_ATTEMPT_KEY, issue_session
 from app.auth.validation import (
     InvalidInput,
     check_email_domain,
@@ -41,9 +40,9 @@ MAX_SENDS_PER_HOUR = 5
 PENDING_TTL_HOURS = 24
 DEFAULT_UNIVERSITY = "An-Najah National University"
 
-# طلبات التسجيل تُعَدّ لكل IP في جدول login_attempts تحت معرّف ثابت (لا يتصادم مع
-# محاولات الدخول: تلك معرّفها hash إيميل أو رقم جوال).
-SIGNUP_ATTEMPT_KEY = hashlib.sha256(b"signup-request").hexdigest()
+# طلبات التسجيل تُعَدّ لكل IP في جدول login_attempts تحت معرّف ثابت
+# (SIGNUP_ATTEMPT_KEY في service.py؛ لا يتصادم مع محاولات الدخول: تلك معرّفها
+# hash إيميل أو رقم جوال).
 SIGNUP_WINDOW_SECONDS = 3600
 
 MESSAGES = {

@@ -257,7 +257,7 @@ void main() {
     appLanguage.value = 'en';
     await http.runWithClient(
         () => AuthService.login(
-            email: 'sara@example.com', password: _password),
+            identifier: 'sara@example.com', password: _password),
         () => client);
     await api.postJson('/learning/lessons/1/progress',
         body: const {'status': 'completed'});

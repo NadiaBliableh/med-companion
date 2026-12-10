@@ -4,17 +4,30 @@ from typing import Literal
 from pydantic import (
     BaseModel,
     ConfigDict,
-    EmailStr,
     Field,
     field_validator,
+    model_validator,
 )
 
 from app.students.schemas import StudyYear
 
 
 class LoginRequest(BaseModel):
-    email: EmailStr
+    """الدخول بخانة واحدة: identifier = إيميل أو رقم جوال. الحقل القديم email
+    ما زال مقبولًا (نسخ أقدم من التطبيق والمحطة). client يحدّد مدة الجلسة."""
+
+    identifier: str | None = Field(default=None, max_length=254)
+    email: str | None = Field(default=None, max_length=254)
     password: str = Field(min_length=1, max_length=128)
+    client: Literal["app", "station"] = "app"
+
+    @model_validator(mode="after")
+    def _one_identifier(self):
+        value = (self.identifier or self.email or "").strip()
+        if not value:
+            raise ValueError("identifier is required")
+        self.identifier = value
+        return self
 
 
 class UserResponse(BaseModel):

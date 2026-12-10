@@ -153,20 +153,16 @@ class AuthService {
     throw _failure(response);
   }
 
+  /// الدخول بالإيميل أو برقم الجوال (خانة واحدة). جلسة التطبيق 30 يومًا.
   static Future<Map<String, dynamic>> login({
-    required String email,
+    required String identifier,
     required String password,
   }) async {
-    final response = await http
-        .post(
-          Uri.parse('$baseUrl/auth/login'),
-          headers: _jsonHeaders(),
-          body: jsonEncode({
-            'email': email.trim(),
-            'password': password,
-          }),
-        )
-        .timeout(const Duration(seconds: 15));
+    final response = await _post('/auth/login', {
+      'identifier': identifier.trim(),
+      'password': password,
+      'client': 'app',
+    });
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -174,6 +170,6 @@ class AuthService {
       return data;
     }
 
-    throw Exception(_errorMessage(response));
+    throw _failure(response);
   }
 }

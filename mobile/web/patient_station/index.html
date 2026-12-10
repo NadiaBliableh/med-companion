@@ -731,7 +731,7 @@
       try {
         const r = await fetch(API_BASE + '/auth/login', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
+          body: JSON.stringify({ email, password, client: 'station' })
         });
         if (!r.ok) { setStatus("فشل الدخول: تأكّدي من الإيميل وكلمة السر.", true); return; }
         const d = await r.json();

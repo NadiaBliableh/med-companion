@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show TextInput;
 import 'services/auth_service.dart';
 //import 'profile/profile_entry.dart';
 import 'l10n/app_language.dart';
@@ -62,7 +63,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _hidePassword = true;
-  bool _rememberMe = true;
 
 @override
 void initState() {
@@ -91,9 +91,12 @@ Future<void> _login() async {
 
   try {
     await AuthService.login(
-      email: _emailController.text,
+      identifier: _emailController.text,
       password: _passwordController.text,
     );
+
+    // دخول ناجح: يعرض النظام حفظ بيانات الدخول (Autofill).
+    TextInput.finishAutofillContext();
 
     if (!mounted) return;
 
@@ -186,7 +189,8 @@ Future<void> _login() async {
               constraints: const BoxConstraints(maxWidth: 520),
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 30),
-                child: Form(
+                child: AutofillGroup(
+                  child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -286,22 +290,30 @@ Container(
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
+                        autofillHints: const [
+                          AutofillHints.username,
+                          AutofillHints.email,
+                          AutofillHints.telephoneNumber,
+                        ],
+                        textInputAction: TextInputAction.next,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 15,
                         ),
                         cursorColor: neonCyan,
                         decoration: _inputDecoration(
-hint: tr('البريد الإلكتروني الجامعي', 'University email'),                          icon: Icons.person_outline,
+hint: tr('البريد الإلكتروني أو رقم الجوال', 'Email or phone number'),                          icon: Icons.person_outline,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-return tr('يرجى إدخال البريد الإلكتروني', 'Please enter your email');                          }
+return tr('يرجى إدخال البريد الإلكتروني أو رقم الجوال', 'Please enter your email or phone number');                          }
 
-                          if (!RegExp(
-                            r'^[^@]+@[^@]+\.[^@]+$',
-                          ).hasMatch(value.trim())) {
-                            return 'Enter a valid email address';
+                          final text = value.trim();
+                          final valid = text.contains('@')
+                              ? RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)
+                              : RegExp(r'^\+?[0-9][0-9 ()-]{6,18}$').hasMatch(text);
+                          if (!valid) {
+                            return tr('أدخل بريدًا إلكترونيًا أو رقم جوال صحيحًا', 'Enter a valid email or phone number');
                           }
 
                           return null;
@@ -314,6 +326,9 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                       TextFormField(
                         controller: _passwordController,
                         obscureText: _hidePassword,
+                        autofillHints: const [AutofillHints.password],
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _login(),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 15,
@@ -348,29 +363,10 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
 
                       const SizedBox(height: 12),
 
-                      // Remember me and Forgot password
+                      // Forgot password
                       Row(
                         children: [
-                          Checkbox(
-                            value: _rememberMe,
-                            activeColor: neonBlue,
-                            checkColor: Colors.white,
-                            side: const BorderSide(color: neonCyan),
-                            onChanged: (value) {
-                              setState(() {
-                                _rememberMe = value ?? false;
-                              });
-                            },
-                          ),
-                          const Expanded(
-                            child: Text(
-                              'Remember me',
-                              style: TextStyle(
-                                color: Color(0xFFB9D4E4),
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
+                          const Spacer(),
                           TextButton(
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(
@@ -464,10 +460,8 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                       OutlinedButton.icon(
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Google sign-in will be connected later.',
-                              ),
+                            SnackBar(
+                              content: Text(tr('قريباً', 'Coming soon')),
                             ),
                           );
                         },
@@ -528,6 +522,7 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
             ),
@@ -1096,10 +1091,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       OutlinedButton.icon(
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Google sign-in will be connected later.',
-                              ),
+                            SnackBar(
+                              content: Text(tr('قريباً', 'Coming soon')),
                             ),
                           );
                         },

@@ -49,6 +49,11 @@ class Settings(BaseSettings):
     # (SIGNUP_MAX_PER_HOUR_PER_IP). 0 = بلا حدّ.
     signup_max_per_hour_per_ip: int = Field(default=30, ge=0)
 
+    # أقصى عدد محاولات دخول خاطئة خلال 15 دقيقة من عنوان IP واحد على أي حسابات
+    # (LOGIN_MAX_FAILED_PER_IP، ضد تجربة كلمة سر واحدة على حسابات كثيرة). 0 = بلا حدّ.
+    # حدّ الحساب الواحد (5 خلال 15 دقيقة لنفس الحساب + IP) ثابت.
+    login_max_failed_per_ip: int = Field(default=30, ge=0)
+
     # نسخة الشروط والخصوصية التي يوافق عليها المسجّل (تُحفَظ مع تاريخ الموافقة).
     terms_version: str = "2026-12"
 

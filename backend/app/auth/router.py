@@ -22,9 +22,18 @@ from app.i18n import request_language
 router = APIRouter(prefix="/auth")
 
 
-@router.post("/login", response_model=LoginResponse)
-def login(body: LoginRequest, response: Response):
-    result = login_user(body)
+@router.post(
+    "/login",
+    response_model=LoginResponse,
+    responses={
+        401: {"description": "The details are not correct (one message for every reason)"},
+        429: {"description": "Too many failed sign-ins for this account or from this IP"},
+    },
+)
+def login(body: LoginRequest, request: Request, response: Response,
+          lang: str = Depends(request_language)):
+    client_ip = request.client.host if request.client else None
+    result = login_user(body, client_ip, lang)
     response.headers["Cache-Control"] = "no-store"
     return result
 
