@@ -5,6 +5,7 @@ import 'services/auth_service.dart';
 import 'l10n/app_language.dart';
 import 'shell/main_shell.dart';
 import 'auth/verify_code_screen.dart';
+import 'auth/forgot_password_screen.dart';
 import 'profile/profile_theme.dart' show studyYearLabel, studyYearValues;
 
 void main() {
@@ -369,10 +370,10 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                           const Spacer(),
                           TextButton(
                             onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Password recovery will be added later.',
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => ForgotPasswordScreen(
+                                    initialEmail: _emailController.text,
                                   ),
                                 ),
                               );

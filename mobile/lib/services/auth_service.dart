@@ -153,6 +153,43 @@ class AuthService {
     throw _failure(response);
   }
 
+  /// نسيت كلمة السر، الخطوة 1: يطلب رمزًا للإيميل. الردّ واحد سواء كان للإيميل
+  /// حساب أم لا. يعيد: code_ttl_seconds, resend_after_seconds.
+  static Future<Map<String, dynamic>> requestPasswordReset({
+    required String email,
+  }) async {
+    final response = await _post('/auth/password/forgot', {
+      'email': email.trim(),
+    });
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body) as Map<String, dynamic>;
+    }
+
+    throw _failure(response);
+  }
+
+  /// نسيت كلمة السر، الخطوة 2: الرمز + كلمة السر الجديدة. لا دخول تلقائي:
+  /// كل الجلسات تُلغى، والمستخدم يسجّل الدخول بكلمة السر الجديدة.
+  static Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    final response = await _post('/auth/password/reset', {
+      'email': email.trim(),
+      'code': code,
+      'new_password': newPassword,
+    });
+
+    if (response.statusCode == 200) {
+      accessToken = null;
+      return;
+    }
+
+    throw _failure(response);
+  }
+
   /// الدخول بالإيميل أو برقم الجوال (خانة واحدة). جلسة التطبيق 30 يومًا.
   static Future<Map<String, dynamic>> login({
     required String identifier,

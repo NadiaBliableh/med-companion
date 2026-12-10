@@ -46,6 +46,14 @@ DUMMY_PASSWORD_HASH = hash_password(generate_session_token())
 # طلبات التسجيل تُعَدّ في الجدول نفسه تحت هذا المفتاح (انظر registration.py)؛
 # تُستثنى من عدّ محاولات الدخول لكل IP.
 SIGNUP_ATTEMPT_KEY = hashlib.sha256(b"signup-request").hexdigest()
+# وكذلك طلبات «نسيت كلمة السر» (انظر password_reset.py).
+RESET_ATTEMPT_KEY = hashlib.sha256(b"password-reset-request").hexdigest()
+_NOT_SIGN_INS = [SIGNUP_ATTEMPT_KEY, RESET_ATTEMPT_KEY]
+
+
+def account_attempt_key(user_id):
+    """مفتاح عدّ محاولات الدخول لحساب موجود (إيميله وجواله عدّاد واحد)."""
+    return hashlib.sha256(f"account:{user_id}".encode("utf-8")).hexdigest()
 
 MESSAGES = {
     "invalid_credentials": ("البيانات غير صحيحة.", "The details are not correct."),
@@ -122,7 +130,7 @@ def _reserve_attempt(identifier_hash, ip, lang):
         ip_limit = settings.login_max_failed_per_ip
         if blocked_for is None and ip_limit:
             count, wait = _window(
-                connection, "ip = %s AND identifier_hash <> %s", (ip, SIGNUP_ATTEMPT_KEY))
+                connection, "ip = %s AND identifier_hash <> ALL(%s)", (ip, _NOT_SIGN_INS))
             if count >= ip_limit:
                 blocked_for = wait
         if blocked_for is None:
@@ -152,8 +160,9 @@ def login_user(body: LoginRequest, client_ip=None, lang="en"):
 
     # مفتاح العدّ: الحساب نفسه إن وُجد (إيميله وجواله عدّاد واحد)، وإلا ما كُتب بعد
     # توحيده. البادئة تمنع تطابق مفتاح حساب مع hash معرّف مكتوب.
-    counted = f"account:{user['id']}" if user is not None else f"identifier:{identifier}"
-    identifier_hash = hashlib.sha256(counted.encode("utf-8")).hexdigest()
+    identifier_hash = (
+        account_attempt_key(user["id"]) if user is not None
+        else hashlib.sha256(f"identifier:{identifier}".encode("utf-8")).hexdigest())
     _reserve_attempt(identifier_hash, ip, lang)
 
     # تُفحَص كلمة السر دائمًا — مع hash وهمي إن لم يوجد الحساب — ليتساوى وقت الردّ.

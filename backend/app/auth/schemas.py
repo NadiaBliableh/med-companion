@@ -44,6 +44,31 @@ class LoginResponse(BaseModel):
     user: UserResponse
 
 
+class PasswordForgotRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str = Field(min_length=3, max_length=254)
+
+
+class PasswordForgotResponse(BaseModel):
+    """الردّ نفسه دائمًا، وُجد الحساب أم لا."""
+    status: Literal["code_sent_if_registered"] = "code_sent_if_registered"
+    code_ttl_seconds: int
+    resend_after_seconds: int
+
+
+class PasswordResetRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str = Field(min_length=3, max_length=254)
+    code: str = Field(min_length=1, max_length=16)
+    new_password: str = Field(min_length=1, max_length=1024)
+
+
+class PasswordResetResponse(BaseModel):
+    status: Literal["password_changed"] = "password_changed"
+
+
 class SignupRequest(BaseModel):
     """بيانات إنشاء الحساب. الفحوص الدلالية (صيغة الإيميل والجوال، سياسة كلمة
     السر، الموافقة) تتم في الخدمة لتعود برسائل عربية واضحة."""
