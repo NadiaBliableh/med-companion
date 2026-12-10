@@ -10,6 +10,10 @@
                                    الأخرى (الحالية تبقى)، وتنبيه للإيميل القديم.
   POST /auth/account/phone         كلمة السر الحالية + رقم جديد (E.164) ⇒
                                    phone_verified = FALSE.
+  POST /auth/account/phone/verify/send  رمز SMS إلى رقم الحساب.
+  POST /auth/account/phone/verify       الرمز صحيح ⇒ phone_verified = TRUE.
+      المساران جاهزان، لكن ما دام SMS_PROVIDER=none يردّان 503 برسالة واضحة:
+      تأكيد الرقم برسالة نصية غير متاح حاليًا.
 
 كلمة السر الحالية عليها حدّ محاولات: نفس عدّاد الدخول للحساب (5 خاطئة خلال 15
 دقيقة للحساب + IP)، فمن سرق جلسة مفتوحة لا يخمّن كلمة السر من هنا.
@@ -43,6 +47,7 @@ from app.notifications.email import (
     EmailSendError,
     get_email_sender,
 )
+from app.notifications.sms import SmsDisabled, SmsSendError, get_sms_sender, sms_enabled
 from app.security import hash_password, verify_password
 
 log = logging.getLogger("uvicorn.error").getChild("auth.account")
@@ -64,6 +69,12 @@ MESSAGES = {
                      "Too many codes were requested. Try again in an hour."),
     "email_unavailable": ("تعذّر إرسال البريد الآن. حاول بعد قليل.",
                           "The e-mail could not be sent right now. Try again shortly."),
+    "sms_unavailable": ("تأكيد رقم الجوال برسالة نصية غير متاح حاليًا.",
+                        "Verifying the phone number by SMS is not available at the moment."),
+    "sms_failed": ("تعذّر إرسال الرسالة النصية الآن. حاول بعد قليل.",
+                   "The text message could not be sent right now. Try again shortly."),
+    "phone_missing": ("أضف رقم جوال إلى حسابك أولًا.", "Add a phone number to your account first."),
+    "phone_already_verified": ("رقم الجوال مؤكَّد من قبل.", "The phone number is already verified."),
     "email_not_configured": ("خدمة البريد غير مضبوطة على الخادم. تواصل مع فريق التطبيق.",
                              "E-mail is not configured on the server. Contact the app team."),
 }
@@ -334,9 +345,113 @@ def change_phone(session, body, client_ip=None, lang="en"):
                     connection.execute(
                         "UPDATE public.users SET phone = %s, phone_verified = FALSE WHERE id = %s;",
                         (phone, user["id"]))
+                    # رمز تأكيد أُرسل للرقم السابق لم يعد صالحًا.
+                    connection.execute(
+                        "DELETE FROM public.auth_codes "
+                        "WHERE user_id = %s AND purpose = 'phone_verify';", (user["id"],))
             except psycopg.errors.UniqueViolation:
                 taken = True
         user = _account(connection, session["id"])
     if taken:
         raise _error(409, "phone_change_failed", lang)
+    return {key: user[key] for key in ("email", "email_verified", "phone", "phone_verified")}
+
+
+# ------------------------------------------------------------------ تأكيد الجوال (SMS)
+_PHONE_CODE = """
+    SELECT id, target, code_hash, attempts, sends_in_window,
+           (expires_at <= CURRENT_TIMESTAMP) AS expired,
+           EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - last_sent_at))::int AS since_last,
+           EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - send_window_start))::int AS window_age
+    FROM public.auth_codes
+    WHERE user_id = %s AND purpose = 'phone_verify' AND consumed_at IS NULL
+    FOR UPDATE;
+"""
+
+
+def _require_sms(lang):
+    """لا مزوّد SMS ⇒ 503 برسالة واضحة، قبل أي قراءة أو كتابة."""
+    if not sms_enabled():
+        raise _error(503, "sms_unavailable", lang)
+
+
+def send_phone_code(session, lang="en"):
+    _require_sms(lang)
+    with get_connection() as connection:
+        user = _account(connection, session["id"])
+        if not user["phone"]:
+            raise _error(422, "phone_missing", lang)
+        if user["phone_verified"]:
+            raise _error(409, "phone_already_verified", lang)
+        row = connection.execute(_PHONE_CODE, (user["id"],)).fetchone()
+        if row is not None:
+            if row["since_last"] < RESEND_AFTER_SECONDS:
+                raise _error(429, "resend_too_soon", lang,
+                             retry_after=RESEND_AFTER_SECONDS - row["since_last"])
+            if row["window_age"] < 3600 and row["sends_in_window"] >= MAX_SENDS_PER_HOUR:
+                raise _error(429, "resend_limit", lang, retry_after=3600 - row["window_age"])
+        code = new_code()
+        text = templates.phone_verification_sms(code, minutes=CODE_TTL_MINUTES, lang=lang)
+        try:
+            # الكتابة والإرسال وحدة واحدة: فشل الإرسال يتراجع عن الكتابة.
+            with connection.transaction():
+                connection.execute(
+                    """
+                    INSERT INTO public.auth_codes AS c (user_id, purpose, target, code_hash, expires_at)
+                    VALUES (%s, 'phone_verify', %s, %s,
+                            CURRENT_TIMESTAMP + (%s * INTERVAL '1 minute'))
+                    ON CONFLICT (user_id, purpose) DO UPDATE SET
+                        target = EXCLUDED.target,
+                        code_hash = EXCLUDED.code_hash,
+                        expires_at = EXCLUDED.expires_at,
+                        attempts = 0,
+                        consumed_at = NULL,
+                        last_sent_at = CURRENT_TIMESTAMP,
+                        sends_in_window = CASE
+                            WHEN c.send_window_start <= CURRENT_TIMESTAMP - INTERVAL '1 hour'
+                            THEN 1 ELSE c.sends_in_window + 1 END,
+                        send_window_start = CASE
+                            WHEN c.send_window_start <= CURRENT_TIMESTAMP - INTERVAL '1 hour'
+                            THEN CURRENT_TIMESTAMP ELSE c.send_window_start END;
+                    """,
+                    (user["id"], user["phone"], hash_password(code), CODE_TTL_MINUTES))
+                get_sms_sender().send(user["phone"], text)
+        except SmsDisabled:
+            raise _error(503, "sms_unavailable", lang) from None
+        except SmsSendError:
+            raise _error(503, "sms_failed", lang) from None
+    return {
+        "status": "pending_verification",
+        "code_ttl_seconds": CODE_TTL_MINUTES * 60,
+        "resend_after_seconds": RESEND_AFTER_SECONDS,
+    }
+
+
+def verify_phone_code(session, body, lang="en"):
+    _require_sms(lang)
+    code = _clean_code(body.code)
+    if code is None:
+        raise _error(400, "code_invalid", lang)
+
+    failure = None
+    with get_connection() as connection:
+        user = _account(connection, session["id"])
+        row = connection.execute(_PHONE_CODE, (user["id"],)).fetchone()
+        if row is None or row["target"] != user["phone"]:
+            failure = "code_invalid"
+        elif row["expired"] or row["attempts"] >= CODE_MAX_ATTEMPTS:
+            failure = "code_expired"
+        elif not verify_password(code, row["code_hash"]):
+            connection.execute(
+                "UPDATE public.auth_codes SET attempts = attempts + 1 WHERE id = %s;",
+                (row["id"],))
+            failure = ("code_expired" if row["attempts"] + 1 >= CODE_MAX_ATTEMPTS
+                       else "code_invalid")
+        else:
+            connection.execute("DELETE FROM public.auth_codes WHERE id = %s;", (row["id"],))
+            connection.execute(
+                "UPDATE public.users SET phone_verified = TRUE WHERE id = %s;", (user["id"],))
+            user = _account(connection, session["id"])
+    if failure is not None:
+        raise _error(400, failure, lang)
     return {key: user[key] for key in ("email", "email_verified", "phone", "phone_verified")}

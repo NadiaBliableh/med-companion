@@ -98,6 +98,8 @@ void main() {
     expect(find.text('sara@example.com'), findsOneWidget);
     expect(find.text('+970599123456'), findsOneWidget);
     expect(find.byIcon(Icons.chevron_right), findsNWidgets(3));
+    // رقم مؤكَّد: بلا شارة
+    expect(find.text('Not verified'), findsNothing);
     final request = server.requests.single;
     expect(request.url.path, '/auth/account');
     expect(request.headers['Authorization'], 'Bearer ${'t' * 43}');
@@ -111,6 +113,7 @@ void main() {
     await tester.pumpWidget(server.app());
     await tester.pumpAndSettle();
     expect(find.text('Not added'), findsOneWidget);
+    expect(find.text('Not verified'), findsNothing); // لا رقم، لا شارة
   });
 
   testWidgets('change password: local checks, wrong current, success',
@@ -272,6 +275,9 @@ void main() {
     expect(find.byType(ChangePhoneScreen), findsNothing);
     expect(find.text('+970599700499'), findsOneWidget);
     expect(find.text('Change saved'), findsOneWidget);
+    // الرقم الجديد غير مؤكَّد: شارة صغيرة بجانبه، بلا زر تحقق
+    expect(find.text('Not verified'), findsOneWidget);
+    expect(find.widgetWithText(ElevatedButton, 'Verify'), findsNothing);
   });
 
   testWidgets('expired session: token cleared and the app signs out',
@@ -300,6 +306,7 @@ void main() {
     expect(find.text('البريد الإلكتروني'), findsOneWidget);
     expect(find.text('رقم الجوال'), findsOneWidget);
     expect(server.requests.single.headers['Accept-Language'], 'ar');
+    expect(find.text('غير متحقق'), findsNothing);
     await _tap(tester, find.text('كلمة السر'));
     expect(find.text('تغيير كلمة السر'), findsOneWidget);
     expect(find.text('كلمة السر الحالية'), findsOneWidget);

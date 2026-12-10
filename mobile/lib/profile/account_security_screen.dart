@@ -15,12 +15,16 @@ class _SecurityRow {
     required this.title,
     required this.value,
     required this.open,
+    this.badge,
   });
 
   final IconData icon;
   final String title;
   final String value;
   final Future<Object?> Function() open;
+
+  /// شارة صغيرة بجانب القيمة (مثل «غير متحقق»)، أو null.
+  final String? badge;
 }
 
 /// «الحساب والأمان»: قائمة صفوف، كل صف يفتح شاشة صغيرة خاصة به.
@@ -93,6 +97,10 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
           icon: Icons.phone_outlined,
           title: tr('رقم الجوال', 'Phone number'),
           value: account.phone ?? tr('غير مضاف', 'Not added'),
+          // التحقق بالـSMS غير مفعّل بعد: شارة فقط، بلا زر تحقق.
+          badge: (account.phone != null && !account.phoneVerified)
+              ? tr('غير متحقق', 'Not verified')
+              : null,
           open: () => _push(ChangePhoneScreen(
             service: _service,
             currentPhone: account.phone,
@@ -196,6 +204,18 @@ class _RowTile extends StatelessWidget {
                 ),
               ),
             ),
+            if (row.badge != null) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: pCardBorder),
+                ),
+                child: Text(row.badge!,
+                    style: const TextStyle(color: pMuted, fontSize: 11)),
+              ),
+            ],
             const SizedBox(width: 6),
             const Icon(Icons.chevron_right, color: pMuted, size: 22),
           ],

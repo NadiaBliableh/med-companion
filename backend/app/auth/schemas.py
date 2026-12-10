@@ -103,6 +103,18 @@ class PhoneChangeRequest(BaseModel):
     phone: str = Field(min_length=3, max_length=32)
 
 
+class PhoneVerifyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: str = Field(min_length=1, max_length=16)
+
+
+class PhoneCodeSentResponse(BaseModel):
+    status: Literal["pending_verification"] = "pending_verification"
+    code_ttl_seconds: int
+    resend_after_seconds: int
+
+
 class SignupRequest(BaseModel):
     """بيانات إنشاء الحساب. الفحوص الدلالية (صيغة الإيميل والجوال، سياسة كلمة
     السر، الموافقة) تتم في الخدمة لتعود برسائل عربية واضحة."""

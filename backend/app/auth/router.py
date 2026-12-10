@@ -12,6 +12,8 @@ from app.auth.schemas import (
     PasswordResetRequest,
     PasswordResetResponse,
     PhoneChangeRequest,
+    PhoneCodeSentResponse,
+    PhoneVerifyRequest,
     SignupPendingResponse,
     SignupRequest,
     SignupResendRequest,
@@ -257,5 +259,41 @@ def account_phone(body: PhoneChangeRequest, request: Request, response: Response
     """كلمة السر الحالية + رقم جديد بصيغة E.164؛ يصبح غير مؤكَّد
     (phone_verified = FALSE)."""
     result = account.change_phone(session, body, _ip(request), lang)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+_SMS_OFF = {"description": "SMS verification is not available (SMS_PROVIDER=none)"}
+
+
+@router.post(
+    "/account/phone/verify/send",
+    response_model=PhoneCodeSentResponse,
+    responses={
+        409: {"description": "The phone number is already verified"},
+        422: {"description": "The account has no phone number"},
+        429: {"description": "A code was sent too recently, or too many this hour"},
+        503: _SMS_OFF,
+    },
+)
+def account_phone_verify_send(response: Response,
+                              session=Depends(get_current_session),
+                              lang: str = Depends(request_language)):
+    """يرسل رمز SMS إلى رقم الحساب. ما دام SMS_PROVIDER=none: 503 برسالة واضحة."""
+    result = account.send_phone_code(session, lang)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
+    "/account/phone/verify",
+    response_model=AccountResponse,
+    responses={400: {"description": "Wrong or expired code"}, 503: _SMS_OFF},
+)
+def account_phone_verify(body: PhoneVerifyRequest, response: Response,
+                         session=Depends(get_current_session),
+                         lang: str = Depends(request_language)):
+    """الرمز صحيح ⇒ phone_verified = TRUE."""
+    result = account.verify_phone_code(session, body, lang)
     response.headers["Cache-Control"] = "no-store"
     return result

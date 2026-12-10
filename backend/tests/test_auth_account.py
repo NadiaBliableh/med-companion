@@ -38,11 +38,13 @@ from app.auth.schemas import (  # noqa: E402
     LoginRequest,
     PasswordChangeRequest,
     PhoneChangeRequest,
+    PhoneVerifyRequest,
 )
 from app.config import settings  # noqa: E402
 from app.dependencies import get_current_session  # noqa: E402
 from app.i18n import request_language  # noqa: E402
 from app.notifications import email as mail  # noqa: E402
+from app.notifications import sms  # noqa: E402
 from app.security import hash_password, verify_password  # noqa: E402
 from app.students import service as students  # noqa: E402
 from app.students.schemas import StudentProfileUpdate  # noqa: E402
@@ -438,6 +440,101 @@ with ctx() as (conn, outbox, logs):
     check("an old account without a phone reads phone = null", account.get_account(s)["phone"] is None)
     check("and can add one", set_phone(s, "0599700406")["phone"] == "+970599700406")
 
+# ============================================================ تأكيد الجوال (SMS)
+def verify_phone(s, code, lang="ar"):
+    return account.verify_phone_code(s, PhoneVerifyRequest(code=code), lang)
+
+
+class FailingSms:
+    def send(self, to, text):
+        raise sms.SmsSendError("provider down")
+
+
+# ---- SMS_PROVIDER=none (الوضع الحالي): رسالة واضحة، ولا شيء يُكتَب
+with ctx() as (conn, outbox, logs):
+    sms.use_sms_sender(None)
+    uid = make_user(conn)
+    s = session_for(conn, uid)
+    check("SMS is off by default (SMS_PROVIDER=none)", settings.sms_provider == "none" and not sms.sms_enabled())
+    r = fail(account.send_phone_code, s, "ar")
+    check("send while SMS is off: 503 sms_unavailable with a clear Arabic message",
+          r[:2] == (503, "sms_unavailable") and r[2].detail == "تأكيد رقم الجوال برسالة نصية غير متاح حاليًا.", r[:2])
+    check("English request -> the English message", fail(account.send_phone_code, s, "en")[2].detail == "Verifying the phone number by SMS is not available at the moment.")
+    r = fail(verify_phone, s, "123456")
+    check("verify while SMS is off: the same 503", r[:2] == (503, "sms_unavailable"), r[:2])
+    check("nothing is written and the number stays unverified", code_row(conn, uid, "phone_verify") is None and user(conn, uid)["phone_verified"] is False)
+
+# ---- مع مزوّد (MemorySmsSender): المسار كاملًا جاهز
+with ctx() as (conn, outbox, logs):
+    box = sms.MemorySmsSender()
+    sms.use_sms_sender(box)
+    try:
+        uid = make_user(conn)
+        other = make_user(conn, "other@example.com", "+970599700407")
+        s = session_for(conn, uid)
+        res = account.send_phone_code(s, "ar")
+        check("with a provider: pending response (10 minutes, resend after 60 s)",
+              res == {"status": "pending_verification", "code_ttl_seconds": 600, "resend_after_seconds": 60}, res)
+        to, text = box.sent[-1]
+        code = re.search(r"\b(\d{6})\b", text).group(1)
+        row = code_row(conn, uid, "phone_verify")
+        check("the SMS goes to the account's number, Arabic text, one message",
+              len(box.sent) == 1 and to == PHONE and text.startswith("رمز ") and len(text) <= 70)
+        check("only an argon2id hash is stored, with the number as target", row["code_hash"].startswith("$argon2id$") and code not in row["code_hash"] and row["target"] == PHONE)
+        check("the code and the number never reach the logs", code not in logs.getvalue() and PHONE not in logs.getvalue())
+        wrong = "000000" if code != "000000" else "111111"
+        r = fail(verify_phone, s, wrong)
+        check("wrong code: 400 code_invalid, attempt counted, still unverified",
+              r[:2] == (400, "code_invalid") and code_row(conn, uid, "phone_verify")["attempts"] == 1 and user(conn, uid)["phone_verified"] is False, r[:2])
+        check("another account cannot use this code", fail(verify_phone, session_for(conn, other), code)[:2] == (400, "code_invalid") and user(conn, other)["phone_verified"] is False)
+        r = fail(account.send_phone_code, s, "ar")
+        check("asking again within 60 s: 429 resend_too_soon", r[:2] == (429, "resend_too_soon") and len(box.sent) == 1, r[:2])
+        res = verify_phone(s, code)
+        check("right code: phone_verified becomes TRUE", res["phone_verified"] is True and res["phone"] == PHONE and user(conn, uid)["phone_verified"] is True, res)
+        check("the code is single use", code_row(conn, uid, "phone_verify") is None and fail(verify_phone, s, code)[:2] == (400, "code_invalid"))
+        check("an already verified number is not sent another code", fail(account.send_phone_code, s, "ar")[:2] == (409, "phone_already_verified") and len(box.sent) == 1)
+
+        # تغيير الرقم يلغي الرمز المعلّق ويعيد الحالة إلى غير مؤكَّد
+        s2 = session_for(conn, other)
+        account.send_phone_code(s2, "en")
+        old_code = re.search(r"\b(\d{6})\b", box.sent[-1][1]).group(1)
+        check("English request -> English SMS", box.sent[-1][1].startswith("Med Companion code: "))
+        account.change_phone(s2, PhoneChangeRequest(current_password=OLD, phone="0599700408"), IP, "ar")
+        check("changing the number cancels the code sent to the old one",
+              code_row(conn, other, "phone_verify") is None and fail(verify_phone, s2, old_code)[:2] == (400, "code_invalid") and user(conn, other)["phone_verified"] is False)
+
+        # محاولات، انتهاء، حدّ الساعة
+        account.send_phone_code(s2, "ar")
+        code = re.search(r"\b(\d{6})\b", box.sent[-1][1]).group(1)
+        wrong = "000000" if code != "000000" else "111111"
+        for _ in range(4):
+            fail(verify_phone, s2, wrong)
+        check("5th wrong code kills it, even the right one is refused",
+              fail(verify_phone, s2, wrong)[:2] == (400, "code_expired") and fail(verify_phone, s2, code)[:2] == (400, "code_expired"))
+        age(conn, other, 61)
+        account.send_phone_code(s2, "ar")
+        code = re.search(r"\b(\d{6})\b", box.sent[-1][1]).group(1)
+        age(conn, other, 601)
+        check("after 10 minutes the code has expired", fail(verify_phone, s2, code)[:2] == (400, "code_expired"))
+        sent_before = len(box.sent)
+        for _ in range(3):
+            age(conn, other, 61)
+            account.send_phone_code(s2, "ar")
+        age(conn, other, 61)
+        r = fail(account.send_phone_code, s2, "ar")
+        check("at most 5 SMS an hour per account: the 6th is 429 resend_limit", r[:2] == (429, "resend_limit") and len(box.sent) == sent_before + 3, (r[:2], len(box.sent) - sent_before))
+
+        uid3 = conn.execute("INSERT INTO public.users (full_name, email, password_hash, role, email_verified) "
+                            "VALUES ('No Phone', 'no.phone@example.com', %s, 'student', TRUE) RETURNING id;", (OLD_HASH,)).fetchone()["id"]
+        check("an account without a phone: 422 phone_missing", fail(account.send_phone_code, session_for(conn, uid3), "ar")[:2] == (422, "phone_missing"))
+
+        uid4 = make_user(conn, "sms.fail@example.com", "+970599700409")
+        sms.use_sms_sender(FailingSms())
+        r = fail(account.send_phone_code, session_for(conn, uid4), "ar")
+        check("provider failure: 503 sms_failed and no code is left behind", r[:2] == (503, "sms_failed") and code_row(conn, uid4, "phone_verify") is None, r[:2])
+    finally:
+        sms.use_sms_sender(None)
+
 # ============================================================ بيانات الملف (نفس تحقق التسجيل)
 with ctx() as (conn, outbox, logs):
     uid = make_user(conn)
@@ -462,7 +559,8 @@ with ctx() as (conn, outbox, logs):
     check("e-mail is untouched by profile edits", user(conn, uid)["email"] == EMAIL)
 
 # ============================================================ المسارات
-for name in ("account_read", "account_password", "account_email", "account_email_resend", "account_email_verify", "account_phone"):
+for name in ("account_read", "account_password", "account_email", "account_email_resend", "account_email_verify", "account_phone",
+             "account_phone_verify_send", "account_phone_verify"):
     params = inspect.signature(getattr(auth_router, name)).parameters
     check(f"route {name} requires a signed-in session", getattr(params["session"].default, "dependency", None) is get_current_session)
 for name in ("account_password", "account_email", "account_phone"):
