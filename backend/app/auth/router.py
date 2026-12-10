@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
 
 from app.auth.schemas import (
     LoginRequest,
@@ -60,13 +60,15 @@ def logout(session=Depends(get_current_session)):
     responses={
         409: {"description": "The account could not be created with these details"},
         422: {"description": "Invalid e-mail, phone, password or missing consent"},
-        429: {"description": "A code was sent too recently"},
+        429: {"description": "A code was sent too recently, or too many sign-ups from this IP"},
         503: {"description": "E-mail could not be sent / is not configured"},
     },
 )
-def signup(body: SignupRequest, response: Response):
+def signup(body: SignupRequest, request: Request, response: Response):
     """المرحلة 1: يحفظ البيانات مؤقتًا ويرسل رمز التأكيد. لا حساب بعد."""
-    result = start_signup(body)
+    # مع ‎--proxy-headers (انظر Dockerfile) هذا عنوان المتصفح الحقيقي لا عنوان Caddy.
+    client_ip = request.client.host if request.client else None
+    result = start_signup(body, client_ip)
     response.headers["Cache-Control"] = "no-store"
     return result
 

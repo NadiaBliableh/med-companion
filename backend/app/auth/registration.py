@@ -10,6 +10,7 @@
 طلب تسجيل جديد. الرمز يُحفَظ hash فقط ولا يُسجَّل ولا يُعاد في أي ردّ.
 """
 
+import hashlib
 import secrets
 
 import psycopg
@@ -40,6 +41,11 @@ MAX_SENDS_PER_HOUR = 5
 PENDING_TTL_HOURS = 24
 DEFAULT_UNIVERSITY = "An-Najah National University"
 
+# طلبات التسجيل تُعَدّ لكل IP في جدول login_attempts تحت معرّف ثابت (لا يتصادم مع
+# محاولات الدخول: تلك معرّفها hash إيميل أو رقم جوال).
+SIGNUP_ATTEMPT_KEY = hashlib.sha256(b"signup-request").hexdigest()
+SIGNUP_WINDOW_SECONDS = 3600
+
 MESSAGES = {
     "signup_failed": ("تعذّر إنشاء الحساب بهذه البيانات.",
                       "The account could not be created with these details."),
@@ -48,6 +54,8 @@ MESSAGES = {
     "code_invalid": ("الرمز غير صحيح.", "The code is not correct."),
     "code_expired": ("انتهت صلاحية الرمز أو تجاوزت عدد المحاولات. اطلب رمزًا جديدًا.",
                      "The code has expired or too many attempts were made. Request a new code."),
+    "signup_rate_limited": ("طلبات تسجيل كثيرة من هذه الشبكة. حاول مرة أخرى لاحقًا.",
+                            "Too many sign-up requests from this network. Try again later."),
     "resend_too_soon": ("انتظر قليلًا قبل طلب رمز جديد.",
                         "Please wait a little before requesting a new code."),
     "resend_limit": ("طلبت رموزًا كثيرة. حاول مرة أخرى بعد ساعة.",
@@ -124,8 +132,43 @@ def _deliver(connection, sender, message, lang, statement, params):
         raise _error(503, "email_unavailable", lang) from None
 
 
-def start_signup(body):
+def _count_signup_request(ip, lang):
+    """حدّ طلبات التسجيل لكل IP. يُحتسَب كل طلب (ولو رُفض لاحقًا) ويُحفَظ فورًا."""
+    limit = settings.signup_max_per_hour_per_ip
+    if not limit or not ip:
+        return
+    ip = str(ip)[:45]
+    blocked_for = None
+    with get_connection() as connection:
+        connection.execute(
+            "DELETE FROM public.login_attempts "
+            "WHERE attempted_at < CURRENT_TIMESTAMP - INTERVAL '1 day';")
+        # قفل استشاري لهذا الـIP: طلبان متزامنان لا يتجاوزان الحدّ معًا.
+        connection.execute(
+            "SELECT pg_advisory_xact_lock(hashtext(%s));", ("signup:" + ip,))
+        seen = connection.execute(
+            """
+            SELECT COUNT(*) AS n,
+                   EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - MIN(attempted_at)))::int
+                       AS oldest_age
+            FROM public.login_attempts
+            WHERE identifier_hash = %s AND ip = %s
+              AND attempted_at > CURRENT_TIMESTAMP - (%s * INTERVAL '1 second');
+            """,
+            (SIGNUP_ATTEMPT_KEY, ip, SIGNUP_WINDOW_SECONDS)).fetchone()
+        if seen["n"] >= limit:
+            blocked_for = SIGNUP_WINDOW_SECONDS - (seen["oldest_age"] or 0)
+        else:
+            connection.execute(
+                "INSERT INTO public.login_attempts (identifier_hash, ip) "
+                "VALUES (%s, %s);", (SIGNUP_ATTEMPT_KEY, ip))
+    if blocked_for is not None:
+        raise _error(429, "signup_rate_limited", lang, retry_after=blocked_for)
+
+
+def start_signup(body, client_ip=None):
     lang = body.preferred_language
+    _count_signup_request(client_ip, lang)
     try:
         email = normalize_email(body.email)
         check_email_domain(email)

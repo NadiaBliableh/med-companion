@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     # SHA-1 فقط). PASSWORD_PWNED_CHECK=false يطفئه (خادم بلا إنترنت خارجي).
     password_pwned_check: bool = True
 
+    # أقصى عدد طلبات إنشاء حساب في الساعة من عنوان IP واحد
+    # (SIGNUP_MAX_PER_HOUR_PER_IP). 0 = بلا حدّ.
+    signup_max_per_hour_per_ip: int = Field(default=30, ge=0)
+
     # نسخة الشروط والخصوصية التي يوافق عليها المسجّل (تُحفَظ مع تاريخ الموافقة).
     terms_version: str = "2026-12"
 

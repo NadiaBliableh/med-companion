@@ -10,7 +10,8 @@
 --                          account is created only after the code is confirmed.
 --   auth_codes             one-time codes for existing accounts
 --                          (password reset, e-mail change, phone verification).
---   login_attempts         failed sign-ins, for rate limiting (account + IP).
+--   login_attempts         rate limiting: failed sign-ins (account + IP) and
+--                          sign-up requests (per IP).
 --
 -- Existing accounts
 --   * keep working: every new column is nullable or has a default;
@@ -168,9 +169,11 @@ CREATE TABLE IF NOT EXISTS public.auth_codes (
 );
 
 -- ---------------------------------------------------------------- login_attempts
--- Failed sign-ins only. identifier_hash = SHA-256 of the normalised e-mail or
--- phone that was typed: enough to count attempts, without keeping a list of
--- what people typed. Old rows are deleted by the API as it goes.
+-- Failed sign-ins: identifier_hash = SHA-256 of the normalised e-mail or phone
+-- that was typed - enough to count attempts, without keeping a list of what
+-- people typed. Sign-up requests are counted here too, per IP, under one fixed
+-- identifier_hash (SHA-256 of "signup-request"). Old rows are deleted by the
+-- API as it goes.
 CREATE TABLE IF NOT EXISTS public.login_attempts (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     identifier_hash VARCHAR(64) NOT NULL CHECK (identifier_hash ~ '^[0-9a-f]{64}$'),

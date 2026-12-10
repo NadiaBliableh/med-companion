@@ -329,6 +329,44 @@ with ctx() as (conn, outbox, logs):
     check("SMTP not configured: 503 'not configured', nothing saved, nothing printed",
           s[:2] == (503, "email_not_configured") and pending(conn) is None, s[:2])
 
+# ============================================================ حدّ التسجيل لكل IP
+def n_attempts(conn, ip):
+    return conn.execute("SELECT count(*) AS n FROM public.login_attempts WHERE identifier_hash = %s AND ip = %s;",
+                        (reg.SIGNUP_ATTEMPT_KEY, ip)).fetchone()["n"]
+
+
+with ctx() as (conn, outbox, logs):
+    saved_limit = settings.signup_max_per_hour_per_ip
+    settings.signup_max_per_hour_per_ip = 3
+    try:
+        ip, other = "203.0.113.7", "203.0.113.8"
+        a = fail(reg.start_signup, form(email="not-an-email"), ip)
+        reg.start_signup(form(email="ip1@example.com", phone="0599700121"), ip)
+        reg.start_signup(form(email="ip2@example.com", phone="0599700122"), ip)
+        check("every request counts, including a rejected one", a[1] == "email_invalid" and n_attempts(conn, ip) == 3)
+        s = fail(reg.start_signup, form(email="ip3@example.com", phone="0599700123"), ip)
+        check("over the limit: 429 with Retry-After (up to an hour), Arabic message",
+              s[:2] == (429, "signup_rate_limited") and 1 <= int(s[2].headers["Retry-After"]) <= 3600 and "طلبات تسجيل كثيرة" in s[2].detail, s[:2])
+        check("blocked request: nothing saved, nothing sent, not counted again",
+              pending(conn, "ip3@example.com") is None and len(outbox.sent) == 2 and n_attempts(conn, ip) == 3)
+        res = reg.start_signup(form(email="ip3@example.com", phone="0599700123"), other)
+        check("another IP is not affected", res["status"] == "pending_verification")
+        conn.execute("UPDATE public.login_attempts SET attempted_at = attempted_at - INTERVAL '61 minutes' WHERE ip = %s;", (ip,))
+        res = reg.start_signup(form(email="ip4@example.com", phone="0599700124"), ip)
+        check("after an hour the same IP can sign up again", res["status"] == "pending_verification")
+        conn.execute("UPDATE public.login_attempts SET attempted_at = attempted_at - INTERVAL '2 days' WHERE ip = %s;", (other,))
+        reg.start_signup(form(email="ip5@example.com", phone="0599700125"), ip)
+        check("rows older than a day are cleaned up", n_attempts(conn, other) == 0)
+        check("the counter never stores what was typed (fixed key, IP only)",
+              conn.execute("SELECT count(DISTINCT identifier_hash) AS n FROM public.login_attempts WHERE ip = %s;", (ip,)).fetchone()["n"] == 1)
+        settings.signup_max_per_hour_per_ip = 0
+        before = n_attempts(conn, ip)
+        reg.start_signup(form(email="ip6@example.com", phone="0599700126"), ip)
+        check("SIGNUP_MAX_PER_HOUR_PER_IP=0 switches the limit off", n_attempts(conn, ip) == before)
+    finally:
+        settings.signup_max_per_hour_per_ip = saved_limit
+check("default limit is 30 per hour", type(settings).model_fields["signup_max_per_hour_per_ip"].default == 30)
+
 # ============================================================ الكود نفسه
 codes = {reg.new_code() for _ in range(300)}
 check("codes are always 6 digits (leading zeros kept) and vary", all(re.fullmatch(r"\d{6}", c) for c in codes) and len(codes) > 250)
