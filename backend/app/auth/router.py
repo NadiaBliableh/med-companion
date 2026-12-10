@@ -3,10 +3,18 @@ from fastapi import APIRouter, Depends, Response
 from app.auth.schemas import (
     LoginRequest,
     LoginResponse,
+    SignupPendingResponse,
     SignupRequest,
+    SignupResendRequest,
+    SignupVerifyRequest,
     UserResponse,
 )
-from app.auth.service import login_user, logout_session, signup_user
+from app.auth.registration import (
+    resend_signup_code,
+    start_signup,
+    verify_signup,
+)
+from app.auth.service import login_user, logout_session
 from app.dependencies import get_current_session
 
 
@@ -47,13 +55,47 @@ def logout(session=Depends(get_current_session)):
 
 @router.post(
     "/signup",
-    response_model=UserResponse,
-    status_code=201,
+    response_model=SignupPendingResponse,
+    status_code=202,
     responses={
-        409: {"description": "Email is already registered"},
+        409: {"description": "The account could not be created with these details"},
+        422: {"description": "Invalid e-mail, phone, password or missing consent"},
+        429: {"description": "A code was sent too recently"},
+        503: {"description": "E-mail could not be sent / is not configured"},
     },
 )
 def signup(body: SignupRequest, response: Response):
-    result = signup_user(body)
+    """المرحلة 1: يحفظ البيانات مؤقتًا ويرسل رمز التأكيد. لا حساب بعد."""
+    result = start_signup(body)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
+    "/signup/verify",
+    response_model=LoginResponse,
+    status_code=201,
+    responses={
+        400: {"description": "Wrong or expired code"},
+        409: {"description": "The account could not be created with these details"},
+    },
+)
+def signup_verify(body: SignupVerifyRequest, response: Response):
+    """المرحلة 2: الرمز صحيح ⇒ يُنشأ الحساب ويُعاد توكن دخول."""
+    result = verify_signup(body)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
+    "/signup/resend",
+    response_model=SignupPendingResponse,
+    responses={
+        429: {"description": "Too soon, or too many codes this hour"},
+        503: {"description": "E-mail could not be sent / is not configured"},
+    },
+)
+def signup_resend(body: SignupResendRequest, response: Response):
+    result = resend_signup_code(body)
     response.headers["Cache-Control"] = "no-store"
     return result

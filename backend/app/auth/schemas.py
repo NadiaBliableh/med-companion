@@ -32,20 +32,25 @@ class LoginResponse(BaseModel):
 
 
 class SignupRequest(BaseModel):
+    """بيانات إنشاء الحساب. الفحوص الدلالية (صيغة الإيميل والجوال، سياسة كلمة
+    السر، الموافقة) تتم في الخدمة لتعود برسائل عربية واضحة."""
     model_config = ConfigDict(extra="forbid")
 
     full_name: str = Field(min_length=1, max_length=150)
-    email: EmailStr = Field(max_length=254)
-    password: str = Field(min_length=15, max_length=128)
+    email: str = Field(min_length=3, max_length=254)
+    phone: str = Field(min_length=3, max_length=32)
+    password: str = Field(min_length=1, max_length=1024)
+    study_year: StudyYear
     university: str | None = Field(default=None, max_length=200)
-    study_year: StudyYear | None = None
     preferred_language: Literal["ar", "en"] = "ar"
+    accept_terms: bool
+    research_consent: bool = False
 
     @field_validator("full_name", mode="before")
     @classmethod
     def clean_full_name(cls, value):
         if isinstance(value, str):
-            return value.strip()
+            return " ".join(value.split())
         return value
 
     @field_validator("university", mode="before")
@@ -54,3 +59,25 @@ class SignupRequest(BaseModel):
         if isinstance(value, str):
             return value.strip() or None
         return value
+
+
+class SignupPendingResponse(BaseModel):
+    status: Literal["pending_verification"]
+    email: str
+    code_ttl_seconds: int
+    resend_after_seconds: int
+
+
+class SignupVerifyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str = Field(min_length=3, max_length=254)
+    code: str = Field(min_length=1, max_length=16)
+    lang: Literal["ar", "en"] = "ar"
+
+
+class SignupResendRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str = Field(min_length=3, max_length=254)
+    lang: Literal["ar", "en"] = "ar"
