@@ -210,9 +210,43 @@ for kind, m in {"password_changed": templates.password_changed_email(TO, full_na
                 "email_changed": templates.email_changed_notice(TO, full_name="Sara")}.items():
     check(f"{kind}: notice without any code", m.kind == kind and not any(ch.isdigit() for ch in m.text) and m.html)
 check("password_changed tells the user what to do if it was not them", "نسيت كلمة السر" in templates.password_changed_email(TO).text)
-check("no name -> neutral greeting", templates.verification_email(TO, CODE).text.startswith("مرحبًا،"))
+check("no name -> neutral greeting", templates.verification_email(TO, CODE).text.startswith("\u200fمرحبًا،"))
+# ---- الاتجاه (RTL)
+import re as _re  # noqa: E402
+EVERY = list(ALL.values()) + [templates.password_changed_email(TO, full_name="Sara"),
+                              templates.email_changed_notice(TO, full_name="Sara")]
+for m in EVERY:
+    lines = [ln for ln in m.text.split("\n") if ln.strip()]
+    check(f"{m.kind}: every non-empty plain-text line starts with RLM (U+200F)",
+          lines and all(ln.startswith("\u200f") for ln in lines), [ln[:12] for ln in lines if not ln.startswith("\u200f")])
+    check(f"{m.kind}: <html> and <body> carry dir=rtl and lang=ar",
+          '<html lang="ar" dir="rtl">' in m.html and '<body dir="rtl" lang="ar"' in m.html)
+    tags = _re.findall(r"<(p|div|td)\b([^>]*)>", m.html)
+    rtl_tags = [a for tag, a in tags if 'dir="ltr"' not in a]
+    check(f"{m.kind}: every text element (p/div) has dir=rtl, lang=ar and text-align:right",
+          rtl_tags and all('dir="rtl"' in a and 'lang="ar"' in a and "text-align:right" in a and "direction:rtl" in a for a in rtl_tags), rtl_tags)
+    check(f"{m.kind}: the app name is always isolated as left-to-right",
+          "Med Companion" in m.html and not _re.search(r'(?<!<span dir="ltr">)Med Companion', m.html))
+    arabic_parts = _re.sub(r'<span dir="ltr"[^>]*>.*?</span>', "", _re.sub(r"<(?!/?span)[^>]+>", "\n", m.html))
+    check(f"{m.kind}: no Latin word or number is left bare inside the Arabic sentences",
+          not _re.search(r"[A-Za-z0-9]", arabic_parts.replace("</span>", "")), _re.findall(r"[A-Za-z0-9]+", arabic_parts)[:5])
+sample = ALL["verify_email"]
+check("the sentence from the report is marked up: فريق <ltr>Med Companion</ltr> لن يطلبه",
+      'فريق <span dir="ltr">Med Companion</span> لن يطلبه منك أبدًا.' in sample.html)
+check("numbers inside sentences are isolated too (10 دقائق)", '<span dir="ltr">10</span> دقائق' in sample.html)
+check("first name in the greeting is isolated", 'مرحبًا <span dir="ltr">Sara</span>،' in sample.html)
+check("code box: the paragraph and the box are both dir=ltr, digits in order",
+      _re.search(r'<p dir="ltr"[^>]*><span dir="ltr"[^>]*>' + CODE + "</span></p>", sample.html) is not None)
+check("the visual design is unchanged (same font, sizes, colours, box)",
+      all(v in sample.html for v in ("font-family:Tahoma,Arial,sans-serif", "font-size:16px", "line-height:1.8", "max-width:480px",
+                                     "font-size:30px", "letter-spacing:8px", "border:1px solid #cfd8dc", "background:#f5f7f8", "color:#7b8794")))
+arabic_name = templates.verification_email(TO, CODE, full_name="سارة خليل")
+check("an Arabic name is not wrapped", "مرحبًا سارة،" in arabic_name.html)
+check("SMS starts with an Arabic word so phones show it right-to-left", templates.phone_verification_sms(CODE).startswith("رمز "))
+
 evil = templates.verification_email(TO, CODE, full_name='<script>alert(1)</script> X')
-check("a name with HTML is escaped in the HTML part", "<script>" not in evil.html and "&lt;script&gt;" in evil.html)
+check("a name with HTML is escaped in the HTML part",
+      "<script" not in evil.html and "alert(1)<" not in evil.html and "&lt;" in evil.html and "&gt;" in evil.html)
 check("15 minutes is worded correctly too", "15 دقيقة" in templates.verification_email(TO, CODE, minutes=15).text)
 
 # ------------------------------------------------------------------ SMS
