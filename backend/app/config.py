@@ -54,6 +54,10 @@ class Settings(BaseSettings):
     # حدّ الحساب الواحد (5 خلال 15 دقيقة لنفس الحساب + IP) ثابت.
     login_max_failed_per_ip: int = Field(default=30, ge=0)
 
+    # أقصى عدد طلبات «نسيت كلمة السر» في الساعة من عنوان IP واحد
+    # (FORGOT_MAX_PER_HOUR_PER_IP). 0 = بلا حدّ.
+    forgot_max_per_hour_per_ip: int = Field(default=30, ge=0)
+
     # نسخة الشروط والخصوصية التي يوافق عليها المسجّل (تُحفَظ مع تاريخ الموافقة).
     terms_version: str = "2026-12"
 

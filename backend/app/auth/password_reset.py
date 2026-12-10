@@ -8,7 +8,8 @@
                                ويُرسَل إيميل تنبيه أمان. لا دخول تلقائي.
 
 حدود الإرسال للحساب: مرة كل 60 ثانية، 5 في الساعة — تُطبَّق بصمت (الردّ لا يتغيّر،
-وإلا كُشف وجود الحساب). حدّ لكل IP على الطلبات كلها: 429 مع Retry-After.
+وإلا كُشف وجود الحساب). حدّ لكل IP على الطلبات كلها (FORGOT_MAX_PER_HOUR_PER_IP):
+429 مع Retry-After.
 """
 
 import logging
@@ -26,6 +27,7 @@ from app.auth.registration import (
     new_code,
 )
 from app.auth.validation import InvalidInput, normalize_email
+from app.config import settings
 from app.database import get_connection
 from app.notifications import templates
 from app.notifications.email import (
@@ -37,7 +39,6 @@ from app.security import hash_password, verify_password
 
 log = logging.getLogger("uvicorn.error").getChild("auth.reset")
 
-RESET_REQUESTS_PER_HOUR_PER_IP = 30
 RESET_WINDOW_SECONDS = 3600
 
 MESSAGES = {
@@ -77,6 +78,9 @@ def _send_quietly(sender, message):
 
 def _count_request(ip, lang):
     """حدّ طلبات «نسيت كلمة السر» لكل IP (كل طلب يُحتسَب، وُجد الحساب أم لا)."""
+    limit = settings.forgot_max_per_hour_per_ip
+    if not limit:
+        return
     ip = str(ip or "unknown")[:45]
     blocked_for = None
     with get_connection() as connection:
@@ -91,7 +95,7 @@ def _count_request(ip, lang):
               AND attempted_at > CURRENT_TIMESTAMP - (%s * INTERVAL '1 second');
             """,
             (service.RESET_ATTEMPT_KEY, ip, RESET_WINDOW_SECONDS)).fetchone()
-        if seen["n"] >= RESET_REQUESTS_PER_HOUR_PER_IP:
+        if seen["n"] >= limit:
             blocked_for = RESET_WINDOW_SECONDS - (seen["oldest_age"] or 0)
         else:
             connection.execute(

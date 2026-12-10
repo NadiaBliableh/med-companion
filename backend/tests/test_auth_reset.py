@@ -307,12 +307,12 @@ with ctx() as (conn, outbox, logs):
 # ============================================================ حدّ لكل IP
 with ctx() as (conn, outbox, logs):
     make_user(conn)
-    saved = pr.RESET_REQUESTS_PER_HOUR_PER_IP
-    pr.RESET_REQUESTS_PER_HOUR_PER_IP = 3
+    saved = settings.forgot_max_per_hour_per_ip
+    settings.forgot_max_per_hour_per_ip = 3
     try:
         ok = [forgot(f"someone{i}@example.com") for i in range(3)]
         s = fail(forgot, EMAIL)
-        check("per-IP limit on forgot requests: 429 reset_rate_limited with Retry-After, nothing sent",
+        check("FORGOT_MAX_PER_HOUR_PER_IP=3: the 4th request is 429 reset_rate_limited with Retry-After, nothing sent",
               ok == [EXPECTED] * 3 and s[:2] == (429, "reset_rate_limited") and 1 <= int(s[2].headers["Retry-After"]) <= 3600 and outbox.sent == [], s[:2])
         check("another IP is not affected", forgot(EMAIL, ip="203.0.113.99") == EXPECTED and len(outbox.sent) == 1)
         saved_limit = settings.login_max_failed_per_ip
@@ -321,9 +321,16 @@ with ctx() as (conn, outbox, logs):
             check("forgot requests do not count as failed sign-ins for that IP", fail(login, EMAIL, OLD)[0] is None)
         finally:
             settings.login_max_failed_per_ip = saved_limit
+        conn.execute("UPDATE public.login_attempts SET attempted_at = attempted_at - INTERVAL '61 minutes' WHERE ip = %s;", (IP,))
+        check("after an hour the IP can ask again", forgot("someone9@example.com") == EXPECTED)
+        settings.forgot_max_per_hour_per_ip = 0
+        before = conn.execute("SELECT count(*) AS n FROM public.login_attempts WHERE identifier_hash = %s;", (service.RESET_ATTEMPT_KEY,)).fetchone()["n"]
+        many = [forgot(f"anyone{i}@example.com") for i in range(40)]
+        after = conn.execute("SELECT count(*) AS n FROM public.login_attempts WHERE identifier_hash = %s;", (service.RESET_ATTEMPT_KEY,)).fetchone()["n"]
+        check("FORGOT_MAX_PER_HOUR_PER_IP=0 turns the limit off (40 requests pass, nothing counted)", many == [EXPECTED] * 40 and after == before, (after, before))
     finally:
-        pr.RESET_REQUESTS_PER_HOUR_PER_IP = saved
-    check("default per-IP limit is 30 an hour", saved == 30)
+        settings.forgot_max_per_hour_per_ip = saved
+    check("default is 30 an hour, set from the environment", saved == 30 and type(settings).model_fields["forgot_max_per_hour_per_ip"].default == 30)
 
 # ============================================================ حظر الدخول يُرفَع بعد إعادة التعيين
 with ctx() as (conn, outbox, logs):
