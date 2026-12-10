@@ -148,6 +148,31 @@ class ProfileApi {
     );
   }
 
+  /// طلب خام مع التوكن (GET أو POST بجسم JSON اختياري). يرمي عند 401 وانقطاع
+  /// الاتصال فقط؛ باقي الردود يفسّرها المستدعي (يحتاج رمز الخطأ و Retry-After).
+  Future<http.Response> send(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
+    final headers = await _headers(json: body != null);
+    final uri = Uri.parse('$baseUrl$path');
+    final http.Response res;
+    try {
+      res = await (method == 'GET'
+              ? _client.get(uri, headers: headers)
+              : _client.post(uri,
+                  headers: headers,
+                  body: body == null ? null : jsonEncode(body)))
+          .timeout(const Duration(seconds: 20));
+    } catch (_) {
+      throw ApiException(tr('تعذّر الاتصال بالخادم. تأكدي من الاتصال وحاولي مجددًا.',
+          'Could not reach the server. Check your connection and try again.'));
+    }
+    if (res.statusCode == 401) throw UnauthorizedException();
+    return res;
+  }
+
   /// GET /students/me
   Future<StudentProfile> getMe() async {
     final headers = await _headers();

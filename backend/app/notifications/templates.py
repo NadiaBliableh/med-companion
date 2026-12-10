@@ -31,6 +31,7 @@ _TEXTS = {
         "change_intro": "أدخل هذا الرمز في التطبيق لتأكيد أن هذا البريد لك وتغيير بريد حسابك إليه:",
         "change_ignore": "إذا لم تطلب تغيير البريد، تجاهل هذه الرسالة.",
         "password_changed_subject": "تم تغيير كلمة السر لحسابك في Med Companion",
+        "password_changed_others": "تم تغيير كلمة السر لحسابك، وسُجّل خروجك من الأجهزة الأخرى.",
         "password_changed_lines": [
             "تم تغيير كلمة السر لحسابك، وسُجّل خروجك من كل الأجهزة.",
             "إذا لم تكن أنت من غيّرها، استعمل «نسيت كلمة السر» في التطبيق فورًا "
@@ -59,6 +60,8 @@ _TEXTS = {
                         "and make it the e-mail of your account:",
         "change_ignore": "If you did not ask to change your e-mail, ignore this message.",
         "password_changed_subject": "Your Med Companion password was changed",
+        "password_changed_others": "The password of your account was changed, and you were "
+                                   "signed out of your other devices.",
         "password_changed_lines": [
             "The password of your account was changed, and you were signed out of all devices.",
             "If this was not you, use \u201cForgot password\u201d in the app right away "
@@ -203,13 +206,17 @@ def _notice(*, lang, to, subject, kind, full_name, lines):
                  html=_html(lang, greeting, lines), kind=kind)
 
 
-def password_changed_email(to, *, full_name=None, lang="en"):
-    """إشعار بعد تغيير كلمة السر (بلا رمز)."""
+def password_changed_email(to, *, full_name=None, lang="en", other_devices_only=False):
+    """إشعار بعد تغيير كلمة السر (بلا رمز). other_devices_only: التغيير من داخل
+    الحساب — الجهاز الذي غيّرها بقي داخلًا، والباقي سُجّل خروجه."""
     lang = _lang(lang)
     texts = _TEXTS[lang]
+    lines = list(texts["password_changed_lines"])
+    if other_devices_only:
+        lines[0] = texts["password_changed_others"]
     return _notice(
         lang=lang, to=to, kind="password_changed", full_name=full_name,
-        subject=texts["password_changed_subject"], lines=texts["password_changed_lines"])
+        subject=texts["password_changed_subject"], lines=lines)
 
 
 def email_changed_notice(to, *, full_name=None, lang="en"):

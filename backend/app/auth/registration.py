@@ -32,13 +32,13 @@ from app.notifications.email import (
     get_email_sender,
 )
 from app.security import hash_password, verify_password
+from app.students.schemas import DEFAULT_UNIVERSITY
 
 CODE_TTL_MINUTES = 10            # NIST SP 800-63B-4
 CODE_MAX_ATTEMPTS = 5
 RESEND_AFTER_SECONDS = 60
 MAX_SENDS_PER_HOUR = 5
 PENDING_TTL_HOURS = 24
-DEFAULT_UNIVERSITY = "An-Najah National University"
 
 # طلبات التسجيل تُعَدّ لكل IP في جدول login_attempts تحت معرّف ثابت
 # (SIGNUP_ATTEMPT_KEY في service.py؛ لا يتصادم مع محاولات الدخول: تلك معرّفها

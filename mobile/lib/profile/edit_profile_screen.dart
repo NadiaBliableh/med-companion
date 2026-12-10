@@ -169,8 +169,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           style: const TextStyle(color: Colors.white, fontSize: 15),
                           decoration: _decoration(tr('السنة الدراسية', 'Study year')),
                           items: [
-                            DropdownMenuItem<String?>(
-                                value: null, child: Text(unspecifiedLabel)),
+                            // كما في التسجيل: السنة لا تُمسَح بعد تحديدها.
+                            if (widget.profile.studyYear == null)
+                              DropdownMenuItem<String?>(
+                                  value: null, child: Text(unspecifiedLabel)),
                             for (final y in studyYearValues)
                               DropdownMenuItem<String?>(
                                   value: y, child: Text(studyYearLabel(y))),
@@ -193,7 +195,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         const SizedBox(height: 14),
                         // الإيميل للعرض فقط
                         InputDecorator(
-                          decoration: _decoration(tr('البريد الإلكتروني (لا يمكن تعديله)', 'Email (cannot be changed)')),
+                          decoration: _decoration(tr('البريد الإلكتروني (يُغيَّر من «الحساب والأمان»)', 'Email (change it in Account & security)')),
                           child: Text(widget.profile.email,
                               style: const TextStyle(color: pMuted)),
                         ),

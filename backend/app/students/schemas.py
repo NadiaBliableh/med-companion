@@ -11,6 +11,9 @@ from pydantic import (
 
 # السنة الدراسية: قيم نصية ثابتة (نفس قيد CHECK في القاعدة، migration 009).
 # الواجهات تعرضها مترجمة (سنة أولى… امتياز / Year 1… Intern).
+# الجامعة الافتراضية عند التسجيل وعند ترك الخانة فارغة.
+DEFAULT_UNIVERSITY = "An-Najah National University"
+
 StudyYear = Literal[
     "year_1", "year_2", "year_3", "year_4", "year_5", "year_6", "intern"
 ]
@@ -42,7 +45,8 @@ class StudentProfileUpdate(BaseModel):
     def clean_full_name(cls, value):
         if value is None:
             raise ValueError("full_name cannot be null.")
-        value = value.strip()
+        # كما في التسجيل: تُضغَط الفراغات المتتالية وتُحذف الطرفية.
+        value = " ".join(value.split())
         if not 1 <= len(value) <= 150:
             raise ValueError(
                 "full_name must be between 1 and 150 characters."
@@ -52,14 +56,22 @@ class StudentProfileUpdate(BaseModel):
     @field_validator("university")
     @classmethod
     def clean_university(cls, value):
-        # null أو نص فارغ يعني مسح الجامعة.
+        # كما في التسجيل: null أو نص فارغ ⇒ الجامعة الافتراضية.
         if value is None:
-            return None
+            return DEFAULT_UNIVERSITY
         value = value.strip()
         if value == "":
-            return None
+            return DEFAULT_UNIVERSITY
         if len(value) > 200:
             raise ValueError("university must be at most 200 characters.")
+        return value
+
+    @field_validator("study_year")
+    @classmethod
+    def check_study_year(cls, value):
+        # كما في التسجيل: السنة الدراسية مطلوبة، فلا تُمسَح بعد تحديدها.
+        if value is None:
+            raise ValueError("study_year cannot be null.")
         return value
 
     @field_validator("preferred_language")

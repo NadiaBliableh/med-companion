@@ -69,6 +69,39 @@ class PasswordResetResponse(BaseModel):
     status: Literal["password_changed"] = "password_changed"
 
 
+class AccountResponse(BaseModel):
+    email: str
+    email_verified: bool
+    phone: str | None
+    phone_verified: bool
+
+
+class PasswordChangeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: str = Field(min_length=1, max_length=1024)
+    new_password: str = Field(min_length=1, max_length=1024)
+
+
+class EmailChangeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: str = Field(min_length=1, max_length=1024)
+    new_email: str = Field(min_length=3, max_length=254)
+
+
+class EmailChangeVerifyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: str = Field(min_length=1, max_length=16)
+
+
+class PhoneChangeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    phone: str = Field(min_length=3, max_length=32)
+
+
 class SignupRequest(BaseModel):
     """بيانات إنشاء الحساب. الفحوص الدلالية (صيغة الإيميل والجوال، سياسة كلمة
     السر، الموافقة) تتم في الخدمة لتعود برسائل عربية واضحة."""

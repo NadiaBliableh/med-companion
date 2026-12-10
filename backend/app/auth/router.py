@@ -1,12 +1,17 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 
 from app.auth.schemas import (
+    AccountResponse,
+    EmailChangeRequest,
+    EmailChangeVerifyRequest,
     LoginRequest,
     LoginResponse,
+    PasswordChangeRequest,
     PasswordForgotRequest,
     PasswordForgotResponse,
     PasswordResetRequest,
     PasswordResetResponse,
+    PhoneChangeRequest,
     SignupPendingResponse,
     SignupRequest,
     SignupResendRequest,
@@ -18,6 +23,7 @@ from app.auth.registration import (
     start_signup,
     verify_signup,
 )
+from app.auth import account
 from app.auth.password_reset import request_password_reset, reset_password
 from app.auth.service import login_user, logout_session
 from app.dependencies import get_current_session
@@ -153,5 +159,99 @@ def password_reset(body: PasswordResetRequest, response: Response,
                    lang: str = Depends(request_language)):
     """رمز صحيح + كلمة سر مقبولة ⇒ تتغيّر كلمة السر وتُلغى كل الجلسات."""
     result = reset_password(body, lang, background.add_task)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+# ------------------------------------------------------------------ تعديل الحساب
+def _ip(request: Request):
+    return request.client.host if request.client else None
+
+
+@router.get("/account", response_model=AccountResponse)
+def account_read(response: Response, session=Depends(get_current_session)):
+    response.headers["Cache-Control"] = "no-store"
+    return account.get_account(session)
+
+
+@router.post(
+    "/account/password",
+    response_model=PasswordResetResponse,
+    responses={
+        400: {"description": "The current password is not correct"},
+        422: {"description": "The new password does not meet the policy, or equals the current one"},
+        429: {"description": "Too many wrong attempts on the current password"},
+    },
+)
+def account_password(body: PasswordChangeRequest, request: Request, response: Response,
+                     background: BackgroundTasks,
+                     session=Depends(get_current_session),
+                     lang: str = Depends(request_language)):
+    """يغيّر كلمة السر ويلغي كل الجلسات الأخرى (هذه الجلسة تبقى)."""
+    result = account.change_password(session, body, _ip(request), lang, background.add_task)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
+    "/account/email",
+    response_model=SignupPendingResponse,
+    responses={
+        400: {"description": "The current password is not correct"},
+        409: {"description": "This e-mail cannot be used"},
+        422: {"description": "Invalid e-mail, or the same as the current one"},
+        429: {"description": "Too many attempts, or a code was sent too recently"},
+        503: {"description": "E-mail could not be sent / is not configured"},
+    },
+)
+def account_email(body: EmailChangeRequest, request: Request, response: Response,
+                  session=Depends(get_current_session),
+                  lang: str = Depends(request_language)):
+    """يرسل رمزًا إلى الإيميل الجديد. إيميل الحساب لا يتغيّر قبل تأكيد الرمز."""
+    result = account.start_email_change(session, body, _ip(request), lang)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post("/account/email/resend", response_model=SignupPendingResponse)
+def account_email_resend(response: Response,
+                         session=Depends(get_current_session),
+                         lang: str = Depends(request_language)):
+    result = account.resend_email_change(session, lang)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
+    "/account/email/verify",
+    response_model=AccountResponse,
+    responses={
+        400: {"description": "Wrong or expired code"},
+        409: {"description": "This e-mail cannot be used"},
+    },
+)
+def account_email_verify(body: EmailChangeVerifyRequest, response: Response,
+                         background: BackgroundTasks,
+                         session=Depends(get_current_session),
+                         lang: str = Depends(request_language)):
+    """الرمز صحيح ⇒ يتغيّر الإيميل، ويُرسَل تنبيه إلى الإيميل القديم."""
+    result = account.verify_email_change(session, body, lang, background.add_task)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
+    "/account/phone",
+    response_model=AccountResponse,
+    responses={
+        409: {"description": "This phone number cannot be used"},
+        422: {"description": "Invalid phone number"},
+    },
+)
+def account_phone(body: PhoneChangeRequest, response: Response,
+                  session=Depends(get_current_session),
+                  lang: str = Depends(request_language)):
+    """رقم جديد بصيغة E.164؛ يصبح غير مؤكَّد (phone_verified = FALSE)."""
+    result = account.change_phone(session, body, lang)
     response.headers["Cache-Control"] = "no-store"
     return result
