@@ -194,9 +194,9 @@ with Env():
 
 # ------------------------------------------------------------------ القوالب
 ALL = {
-    "verify_email": templates.verification_email(TO, CODE, full_name="Sara Khalil"),
-    "password_reset": templates.password_reset_email(TO, CODE, full_name="Sara Khalil"),
-    "email_change": templates.email_change_email(TO, CODE, full_name="Sara Khalil"),
+    "verify_email": templates.verification_email(TO, CODE, full_name="Sara Khalil", lang="ar"),
+    "password_reset": templates.password_reset_email(TO, CODE, full_name="Sara Khalil", lang="ar"),
+    "email_change": templates.email_change_email(TO, CODE, full_name="Sara Khalil", lang="ar"),
 }
 for kind, m in ALL.items():
     check(f"{kind}: kind, recipient, code in text and HTML", m.kind == kind and m.to == TO and CODE in m.text and CODE in m.html)
@@ -206,15 +206,15 @@ for kind, m in ALL.items():
     check(f"{kind}: warns not to share the code", "لا تشارك" in m.text)
     check(f"{kind}: HTML is right-to-left, code shown left-to-right, no links or images",
           'dir="rtl"' in m.html and 'dir="ltr"' in m.html and "<a " not in m.html and "<img" not in m.html and "http" not in m.html)
-for kind, m in {"password_changed": templates.password_changed_email(TO, full_name="Sara"),
-                "email_changed": templates.email_changed_notice(TO, full_name="Sara")}.items():
+for kind, m in {"password_changed": templates.password_changed_email(TO, full_name="Sara", lang="ar"),
+                "email_changed": templates.email_changed_notice(TO, full_name="Sara", lang="ar")}.items():
     check(f"{kind}: notice without any code", m.kind == kind and not any(ch.isdigit() for ch in m.text) and m.html)
-check("password_changed tells the user what to do if it was not them", "نسيت كلمة السر" in templates.password_changed_email(TO).text)
-check("no name -> neutral greeting", templates.verification_email(TO, CODE).text.startswith("\u200fمرحبًا،"))
+check("password_changed tells the user what to do if it was not them", "نسيت كلمة السر" in templates.password_changed_email(TO, lang="ar").text)
+check("no name -> neutral greeting", templates.verification_email(TO, CODE, lang="ar").text.startswith("\u200fمرحبًا،"))
 # ---- الاتجاه (RTL)
 import re as _re  # noqa: E402
-EVERY = list(ALL.values()) + [templates.password_changed_email(TO, full_name="Sara"),
-                              templates.email_changed_notice(TO, full_name="Sara")]
+EVERY = list(ALL.values()) + [templates.password_changed_email(TO, full_name="Sara", lang="ar"),
+                              templates.email_changed_notice(TO, full_name="Sara", lang="ar")]
 for m in EVERY:
     lines = [ln for ln in m.text.split("\n") if ln.strip()]
     check(f"{m.kind}: every non-empty plain-text line starts with RLM (U+200F)",
@@ -226,28 +226,73 @@ for m in EVERY:
     check(f"{m.kind}: every text element (p/div) has dir=rtl, lang=ar and text-align:right",
           rtl_tags and all('dir="rtl"' in a and 'lang="ar"' in a and "text-align:right" in a and "direction:rtl" in a for a in rtl_tags), rtl_tags)
     check(f"{m.kind}: the app name is always isolated as left-to-right",
-          "Med Companion" in m.html and not _re.search(r'(?<!<span dir="ltr">)Med Companion', m.html))
-    arabic_parts = _re.sub(r'<span dir="ltr"[^>]*>.*?</span>', "", _re.sub(r"<(?!/?span)[^>]+>", "\n", m.html))
+          "Med Companion" in m.html and not _re.search(r'(?<!<bdi dir="ltr">)Med Companion', m.html))
+    no_code_box = _re.sub(r'<p dir="ltr".*?</p>', "", m.html)
+    arabic_parts = _re.sub(r'<bdi dir="ltr">.*?</bdi>', "", _re.sub(r"<(?!/?bdi)[^>]+>", "\n", no_code_box))
     check(f"{m.kind}: no Latin word or number is left bare inside the Arabic sentences",
-          not _re.search(r"[A-Za-z0-9]", arabic_parts.replace("</span>", "")), _re.findall(r"[A-Za-z0-9]+", arabic_parts)[:5])
+          not _re.search(r"[A-Za-z0-9]", arabic_parts), _re.findall(r"[A-Za-z0-9]+", arabic_parts)[:5])
 sample = ALL["verify_email"]
 check("the sentence from the report is marked up: فريق <ltr>Med Companion</ltr> لن يطلبه",
-      'فريق <span dir="ltr">Med Companion</span> لن يطلبه منك أبدًا.' in sample.html)
-check("numbers inside sentences are isolated too (10 دقائق)", '<span dir="ltr">10</span> دقائق' in sample.html)
-check("first name in the greeting is isolated", 'مرحبًا <span dir="ltr">Sara</span>،' in sample.html)
+      'فريق <bdi dir="ltr">Med Companion</bdi> لن يطلبه منك أبدًا.' in sample.html)
+check("numbers inside sentences are isolated too (10 دقائق)", '<bdi dir="ltr">10</bdi> دقائق' in sample.html)
+check("first name in the greeting is isolated", 'مرحبًا <bdi dir="ltr">Sara</bdi>،' in sample.html)
 check("code box: the paragraph and the box are both dir=ltr, digits in order",
       _re.search(r'<p dir="ltr"[^>]*><span dir="ltr"[^>]*>' + CODE + "</span></p>", sample.html) is not None)
 check("the visual design is unchanged (same font, sizes, colours, box)",
       all(v in sample.html for v in ("font-family:Tahoma,Arial,sans-serif", "font-size:16px", "line-height:1.8", "max-width:480px",
                                      "font-size:30px", "letter-spacing:8px", "border:1px solid #cfd8dc", "background:#f5f7f8", "color:#7b8794")))
-arabic_name = templates.verification_email(TO, CODE, full_name="سارة خليل")
+arabic_name = templates.verification_email(TO, CODE, full_name="سارة خليل", lang="ar")
 check("an Arabic name is not wrapped", "مرحبًا سارة،" in arabic_name.html)
-check("SMS starts with an Arabic word so phones show it right-to-left", templates.phone_verification_sms(CODE).startswith("رمز "))
+check("SMS starts with an Arabic word so phones show it right-to-left", templates.phone_verification_sms(CODE, lang="ar").startswith("رمز "))
 
-evil = templates.verification_email(TO, CODE, full_name='<script>alert(1)</script> X')
+evil = templates.verification_email(TO, CODE, full_name='<script>alert(1)</script> X', lang="ar")
 check("a name with HTML is escaped in the HTML part",
       "<script" not in evil.html and "alert(1)<" not in evil.html and "&lt;" in evil.html and "&gt;" in evil.html)
-check("15 minutes is worded correctly too", "15 دقيقة" in templates.verification_email(TO, CODE, minutes=15).text)
+check("15 minutes is worded correctly too", "15 دقيقة" in templates.verification_email(TO, CODE, minutes=15, lang="ar").text)
+
+# ---- النسخة الإنجليزية (نفس التصميم، من اليسار لليمين)
+EN = {
+    "verify_email": templates.verification_email(TO, CODE, full_name="Sara Khalil", lang="en"),
+    "password_reset": templates.password_reset_email(TO, CODE, full_name="Sara Khalil", lang="en"),
+    "email_change": templates.email_change_email(TO, CODE, full_name="Sara Khalil", lang="en"),
+    "password_changed": templates.password_changed_email(TO, full_name="Sara", lang="en"),
+    "email_changed": templates.email_changed_notice(TO, full_name="Sara", lang="en"),
+}
+AR = {m.kind: m for m in EVERY}
+def _shape(html):
+    """التصميم بلا نصوص ولا اتجاه: الوسوم وخصائص CSS فقط."""
+    html = _re.sub(r"</?bdi[^>]*>", "", html)
+    html = _re.sub(r">[^<]+<", "><", html)
+    html = _re.sub(r'\s(?:dir|lang)="[^"]*"', "", html)
+    return _re.sub(r"direction:\w+;text-align:\w+;", "", html)
+for kind, m in EN.items():
+    check(f"en {kind}: same kind and recipient, English subject and text, no Arabic letters, no RLM",
+          m.kind == kind and m.to == TO and "Med Companion" in m.subject
+          and not _re.search(r"[\u0600-\u06FF\u200f]", m.subject + m.text + m.html), m.subject)
+    check(f"en {kind}: greets by first name", m.text.startswith("Hello Sara,") and "Khalil" not in m.text)
+    check(f"en {kind}: <html>, <body> and every text element are ltr / lang=en / left-aligned",
+          '<html lang="en" dir="ltr">' in m.html and '<body dir="ltr" lang="en"' in m.html
+          and 'dir="rtl"' not in m.html and "text-align:right" not in m.html and "<bdi" not in m.html)
+    check(f"en {kind}: same design as the Arabic one (same tags and styles)", _shape(m.html) == _shape(AR[kind].html))
+    check(f"en {kind}: no links or images", "<a " not in m.html and "<img" not in m.html and "http" not in m.html)
+for kind in ("verify_email", "password_reset", "email_change"):
+    m = EN[kind]
+    check(f"en {kind}: code in text and HTML, not in the subject; 10 minutes, single use, do not share",
+          CODE in m.text and CODE in m.html and CODE not in m.subject
+          and "valid for 10 minutes" in m.text and "used once" in m.text and "Do not share this code" in m.text)
+check("en password_changed: notice without a code, tells the user what to do",
+      not any(ch.isdigit() for ch in EN["password_changed"].text) and "Forgot password" in EN["password_changed"].text)
+check("en: 1 minute is singular", "valid for 1 minute and" in templates.verification_email(TO, CODE, minutes=1, lang="en").text)
+check("en: no name -> neutral greeting", templates.verification_email(TO, CODE, lang="en").text.startswith("Hello,"))
+check("default language is English (no lang given, or an unknown one)",
+      templates.verification_email(TO, CODE) == templates.verification_email(TO, CODE, lang="en")
+      and templates.verification_email(TO, CODE, lang="fr") == templates.verification_email(TO, CODE, lang="en")
+      and templates.password_changed_email(TO).subject == EN["password_changed"].subject)
+evil_en = templates.verification_email(TO, CODE, full_name="<b>x</b> Y", lang="en")
+check("en: a name with HTML is escaped", "<b>" not in evil_en.html and "&lt;b&gt;" in evil_en.html)
+sms_en = templates.phone_verification_sms(CODE, lang="en")
+check("en SMS: has the code and fits one GSM SMS (<= 160 chars); default is English",
+      CODE in sms_en and len(sms_en) <= 160 and sms_en.isascii() and templates.phone_verification_sms(CODE) == sms_en, len(sms_en))
 
 # ------------------------------------------------------------------ SMS
 sms.use_sms_sender(None)
@@ -256,11 +301,11 @@ e = raised(sms.get_sms_sender().send, "+970599123456", "x")
 check("sending while off raises SmsDisabled (never silently 'succeeds')", isinstance(e, sms.SmsDisabled), repr(e))
 mem = sms.MemorySmsSender()
 sms.use_sms_sender(mem)
-sms.get_sms_sender().send("+970599123456", templates.phone_verification_sms(CODE))
+sms.get_sms_sender().send("+970599123456", templates.phone_verification_sms(CODE, lang="ar"))
 check("a provider can be plugged in (memory sender) and gets number + text",
       sms.sms_enabled() and mem.sent[0][0] == "+970599123456" and CODE in mem.sent[0][1])
 sms.use_sms_sender(None)
-text = templates.phone_verification_sms(CODE)
+text = templates.phone_verification_sms(CODE, lang="ar")
 check("SMS text: Arabic, has the code, fits one Unicode SMS (<= 70 chars)", CODE in text and len(text) <= 70, len(text))
 
 print(f"\nALL_PASS {all(results)} ({sum(results)}/{len(results)})")

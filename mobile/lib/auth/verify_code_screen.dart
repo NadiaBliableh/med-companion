@@ -72,7 +72,6 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
       await AuthService.verifySignup(
         email: widget.email,
         code: _codeController.text.trim(),
-        language: appLanguage.value,
       );
 
       if (!mounted) return;
@@ -105,7 +104,6 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
     try {
       final wait = await AuthService.resendSignupCode(
         email: widget.email,
-        language: appLanguage.value,
       );
       if (!mounted) return;
       _codeController.clear();

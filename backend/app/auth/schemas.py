@@ -73,11 +73,15 @@ class SignupVerifyRequest(BaseModel):
 
     email: str = Field(min_length=3, max_length=254)
     code: str = Field(min_length=1, max_length=16)
-    lang: Literal["ar", "en"] = "ar"
+    # قديم ومُهمَل: اللغة تؤخذ من ترويسة Accept-Language. يُقبَل حتى لا ترفض
+    # النسخ الأقدم من التطبيق.
+    lang: Literal["ar", "en"] | None = None
 
 
 class SignupResendRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     email: str = Field(min_length=3, max_length=254)
-    lang: Literal["ar", "en"] = "ar"
+    # قديم ومُهمَل: اللغة تؤخذ من ترويسة Accept-Language. يُقبَل حتى لا ترفض
+    # النسخ الأقدم من التطبيق.
+    lang: Literal["ar", "en"] | None = None

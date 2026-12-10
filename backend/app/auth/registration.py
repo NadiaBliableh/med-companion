@@ -67,11 +67,11 @@ MESSAGES = {
 }
 
 
-def _error(status, code, lang="ar", *, retry_after=None, message=None):
+def _error(status, code, lang="en", *, retry_after=None, message=None):
     """HTTPException برسالة للمستخدم + رمز ثابت في X-Error-Code للواجهة."""
     if message is None:
         ar, en = MESSAGES[code]
-        message = en if lang == "en" else ar
+        message = ar if lang == "ar" else en
     headers = {"X-Error-Code": code, "Cache-Control": "no-store"}
     if retry_after is not None:
         headers["Retry-After"] = str(max(1, int(retry_after)))
@@ -166,8 +166,9 @@ def _count_signup_request(ip, lang):
         raise _error(429, "signup_rate_limited", lang, retry_after=blocked_for)
 
 
-def start_signup(body, client_ip=None):
-    lang = body.preferred_language
+def start_signup(body, client_ip=None, lang="en"):
+    """lang: لغة الطلب (Accept-Language) — للرسائل والإيميل. اللغة المحفوظة في
+    الملف الشخصي تبقى body.preferred_language."""
     _count_signup_request(client_ip, lang)
     try:
         email = normalize_email(body.email)
@@ -206,7 +207,7 @@ def start_signup(body, client_ip=None):
         _deliver(
             connection, sender,
             templates.verification_email(email, code, full_name=body.full_name,
-                                         minutes=CODE_TTL_MINUTES),
+                                         minutes=CODE_TTL_MINUTES, lang=lang),
             lang,
             """
             INSERT INTO public.pending_registrations AS p (
@@ -239,7 +240,7 @@ def start_signup(body, client_ip=None):
                 created_at = CURRENT_TIMESTAMP;
             """,
             (body.full_name, email, phone, password_hash, university,
-             body.study_year, lang, settings.terms_version,
+             body.study_year, body.preferred_language, settings.terms_version,
              body.research_consent, code_hash, CODE_TTL_MINUTES))
 
     return _pending_response(email)
@@ -254,8 +255,7 @@ def _pending_response(email):
     }
 
 
-def resend_signup_code(body):
-    lang = body.lang
+def resend_signup_code(body, lang="en"):
     try:
         email = normalize_email(body.email)
     except InvalidInput as exc:
@@ -272,7 +272,7 @@ def resend_signup_code(body):
         _deliver(
             connection, sender,
             templates.verification_email(email, code, full_name=row["full_name"],
-                                         minutes=CODE_TTL_MINUTES),
+                                         minutes=CODE_TTL_MINUTES, lang=lang),
             lang,
             """
             UPDATE public.pending_registrations SET
@@ -293,9 +293,8 @@ def resend_signup_code(body):
     return _pending_response(email)
 
 
-def verify_signup(body):
+def verify_signup(body, lang="en"):
     """الرمز صحيح ⇒ ينشئ الحساب ويعيد توكن دخول. غير ذلك ⇒ 400 برسالة عامة."""
-    lang = body.lang
     try:
         email = normalize_email(body.email)
     except InvalidInput:

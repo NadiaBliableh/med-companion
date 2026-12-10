@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:mobile/auth/verify_code_screen.dart';
 import 'package:mobile/l10n/app_language.dart';
 import 'package:mobile/main.dart';
+import 'package:mobile/profile/profile_api.dart';
 import 'package:mobile/services/auth_service.dart';
 
 const _password = 'mango river window lamp 42';
@@ -98,6 +99,7 @@ void main() {
       await tester.pumpWidget(const SizedBox()); // يوقف العدّاد
     }, () => MockClient((request) async {
           expect(request.url.path, '/auth/signup');
+          expect(request.headers['Accept-Language'], 'en');
           sent = jsonDecode(request.body) as Map<String, dynamic>;
           return http.Response(
               jsonEncode({
@@ -205,6 +207,62 @@ void main() {
     await _tapVisible(tester, find.byType(DropdownButtonFormField<String>));
     expect(find.text('امتياز'), findsWidgets);
     expect(find.text('السنة الأولى'), findsWidgets);
+  });
+
+  test('every request carries Accept-Language = the current app language',
+      () async {
+    final seen = <String, String?>{};
+    final bodies = <String, Map<String, dynamic>>{};
+    final client = MockClient((request) async {
+      seen[request.url.path] = request.headers['Accept-Language'];
+      if (request.method == 'POST' && request.body.isNotEmpty) {
+        bodies[request.url.path] =
+            jsonDecode(request.body) as Map<String, dynamic>;
+      }
+      const json = {'content-type': 'application/json'};
+      switch (request.url.path) {
+        case '/auth/signup/verify':
+          return http.Response(jsonEncode({'access_token': 't' * 43}), 201,
+              headers: json);
+        case '/auth/login':
+          return http.Response(jsonEncode({'access_token': 't' * 43}), 200,
+              headers: json);
+        case '/auth/signup/resend':
+          return http.Response(jsonEncode({'resend_after_seconds': 60}), 200,
+              headers: json);
+        default:
+          return http.Response(jsonEncode({'cases': []}), 200, headers: json);
+      }
+    });
+
+    appLanguage.value = 'ar';
+    await http.runWithClient(() async {
+      await AuthService.verifySignup(email: 'sara@example.com', code: '123456');
+      await AuthService.resendSignupCode(email: 'sara@example.com');
+    }, () => client);
+    final api = ProfileApi(
+        baseUrl: 'http://server.test',
+        readToken: () async => 't' * 43,
+        clearToken: () async {},
+        client: client);
+    await api.getJson('/osce/cases');
+    expect(seen['/auth/signup/verify'], 'ar');
+    expect(seen['/auth/signup/resend'], 'ar');
+    expect(seen['/osce/cases'], 'ar');
+    // اللغة في الترويسة فقط، لا في جسم الطلب
+    expect(bodies['/auth/signup/verify']!.containsKey('lang'), isFalse);
+    expect(bodies['/auth/signup/resend']!.containsKey('lang'), isFalse);
+
+    // تغيير لغة التطبيق يغيّر الترويسة في الطلب التالي مباشرة
+    appLanguage.value = 'en';
+    await http.runWithClient(
+        () => AuthService.login(
+            email: 'sara@example.com', password: _password),
+        () => client);
+    await api.postJson('/learning/lessons/1/progress',
+        body: const {'status': 'completed'});
+    expect(seen['/auth/login'], 'en');
+    expect(seen['/learning/lessons/1/progress'], 'en');
   });
 
   test('server address: production unless API_BASE_URL is given', () {

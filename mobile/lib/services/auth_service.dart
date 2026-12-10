@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../l10n/app_language.dart';
+
 /// خطأ من الخادم برسالة جاهزة للعرض + رمز ثابت (X-Error-Code) لتمييز الحالات.
 class AuthException implements Exception {
   AuthException(this.message, {this.code, this.retryAfterSeconds});
@@ -67,11 +69,18 @@ class AuthService {
     );
   }
 
+  /// ترويسات كل طلب: لغة التطبيق الحالية في Accept-Language، والخادم يردّ
+  /// (رسائل الخطأ والإيميلات) بها.
+  static Map<String, String> _jsonHeaders() => {
+        'Content-Type': 'application/json',
+        'Accept-Language': appLanguage.value,
+      };
+
   static Future<http.Response> _post(String path, Map<String, dynamic> body) {
     return http
         .post(
           Uri.parse('$baseUrl$path'),
-          headers: {'Content-Type': 'application/json'},
+          headers: _jsonHeaders(),
           body: jsonEncode(body),
         )
         .timeout(const Duration(seconds: 20));
@@ -113,12 +122,10 @@ class AuthService {
   static Future<Map<String, dynamic>> verifySignup({
     required String email,
     required String code,
-    required String language,
   }) async {
     final response = await _post('/auth/signup/verify', {
       'email': email,
       'code': code,
-      'lang': language,
     });
 
     if (response.statusCode == 201) {
@@ -133,11 +140,9 @@ class AuthService {
   /// رمز جديد. يعيد عدد الثواني قبل السماح بطلب آخر.
   static Future<int> resendSignupCode({
     required String email,
-    required String language,
   }) async {
     final response = await _post('/auth/signup/resend', {
       'email': email,
-      'lang': language,
     });
 
     if (response.statusCode == 200) {
@@ -155,7 +160,7 @@ class AuthService {
     final response = await http
         .post(
           Uri.parse('$baseUrl/auth/login'),
-          headers: {'Content-Type': 'application/json'},
+          headers: _jsonHeaders(),
           body: jsonEncode({
             'email': email.trim(),
             'password': password,

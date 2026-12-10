@@ -16,6 +16,7 @@ from app.auth.registration import (
 )
 from app.auth.service import login_user, logout_session
 from app.dependencies import get_current_session
+from app.i18n import request_language
 
 
 router = APIRouter(prefix="/auth")
@@ -64,11 +65,12 @@ def logout(session=Depends(get_current_session)):
         503: {"description": "E-mail could not be sent / is not configured"},
     },
 )
-def signup(body: SignupRequest, request: Request, response: Response):
+def signup(body: SignupRequest, request: Request, response: Response,
+           lang: str = Depends(request_language)):
     """المرحلة 1: يحفظ البيانات مؤقتًا ويرسل رمز التأكيد. لا حساب بعد."""
     # مع ‎--proxy-headers (انظر Dockerfile) هذا عنوان المتصفح الحقيقي لا عنوان Caddy.
     client_ip = request.client.host if request.client else None
-    result = start_signup(body, client_ip)
+    result = start_signup(body, client_ip, lang)
     response.headers["Cache-Control"] = "no-store"
     return result
 
@@ -82,9 +84,10 @@ def signup(body: SignupRequest, request: Request, response: Response):
         409: {"description": "The account could not be created with these details"},
     },
 )
-def signup_verify(body: SignupVerifyRequest, response: Response):
+def signup_verify(body: SignupVerifyRequest, response: Response,
+                  lang: str = Depends(request_language)):
     """المرحلة 2: الرمز صحيح ⇒ يُنشأ الحساب ويُعاد توكن دخول."""
-    result = verify_signup(body)
+    result = verify_signup(body, lang)
     response.headers["Cache-Control"] = "no-store"
     return result
 
@@ -97,7 +100,8 @@ def signup_verify(body: SignupVerifyRequest, response: Response):
         503: {"description": "E-mail could not be sent / is not configured"},
     },
 )
-def signup_resend(body: SignupResendRequest, response: Response):
-    result = resend_signup_code(body)
+def signup_resend(body: SignupResendRequest, response: Response,
+                  lang: str = Depends(request_language)):
+    result = resend_signup_code(body, lang)
     response.headers["Cache-Control"] = "no-store"
     return result

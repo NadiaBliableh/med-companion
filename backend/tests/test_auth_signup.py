@@ -96,9 +96,14 @@ def form(**over):
     return SignupRequest(**data)
 
 
-def fail(fn, *a):
+def signup(body, ip=None, lang="ar"):
+    """طلب تسجيل بلغة الطلب (ما يصل من Accept-Language). الاختبارات عربية إلا إن ذُكر."""
+    return reg.start_signup(body, ip, lang)
+
+
+def fail(fn, *a, **kw):
     try:
-        fn(*a)
+        fn(*a, **kw)
     except HTTPException as e:
         return e.status_code, (e.headers or {}).get("X-Error-Code"), e
     return None, None, None
@@ -126,12 +131,12 @@ def age(conn, seconds, email=EMAIL):
 
 
 def verify(email, code, lang="ar"):
-    return reg.verify_signup(SignupVerifyRequest(email=email, code=code, lang=lang))
+    return reg.verify_signup(SignupVerifyRequest(email=email, code=code), lang)
 
 
 # ============================================================ المسار السعيد
 with ctx() as (conn, outbox, logs):
-    res = reg.start_signup(form(research_consent=True))
+    res = signup(form(research_consent=True))
     SignupPendingResponse(**res)
     check("signup answers 'pending', 10 minutes, resend after 60 s",
           res == {"status": "pending_verification", "email": EMAIL, "code_ttl_seconds": 600, "resend_after_seconds": 60}, res)
@@ -168,7 +173,7 @@ with ctx() as (conn, outbox, logs):
           all(x not in logged for x in (code, PASSWORD, EMAIL, "599700101")), logged[:300])
 
 with ctx() as (conn, outbox, logs):
-    reg.start_signup(form(research_consent=False, university="  Birzeit University ", study_year="intern", preferred_language="en"))
+    signup(form(research_consent=False, university="  Birzeit University ", study_year="intern", preferred_language="en"))
     verify(EMAIL, code_of(outbox.sent[0]))
     u = user(conn)
     check("no research consent -> false and no date; given university, intern and language kept",
@@ -186,13 +191,15 @@ with ctx() as (conn, outbox, logs):
         ("terms not accepted", dict(accept_terms=False), "terms_required"),
     ]
     for name, over, expected in cases:
-        status, err, exc = fail(reg.start_signup, form(**over))
+        status, err, exc = fail(signup, form(**over))
         check(f"{name}: 422 {expected}", (status, err) == (422, expected), (status, err))
     check("nothing saved and nothing sent for rejected input", pending(conn) is None and outbox.sent == [])
-    status, err, exc = fail(reg.start_signup, form(password="password1234567"))
+    status, err, exc = fail(signup, form(password="password1234567"))
     check("error text is Arabic and never echoes the password", "شائعة" in exc.detail and "password1234567" not in exc.detail)
-    status, err, exc = fail(reg.start_signup, form(password="short", preferred_language="en"))
-    check("English when the form says so", "too short" in exc.detail)
+    status, err, exc = fail(signup, form(password="short", preferred_language="ar"), lang="en")
+    check("English when the request language is English (not the form's preferred_language)", "too short" in exc.detail)
+    status, err, exc = fail(reg.start_signup, form(password="short", preferred_language="ar"))
+    check("no request language -> English", "too short" in exc.detail)
     for bad in (dict(study_year="year_9"), dict(study_year=4), dict(extra_field=1), dict(full_name="   ")):
         try:
             form(**bad); ok = False
@@ -200,18 +207,18 @@ with ctx() as (conn, outbox, logs):
             ok = True
         check(f"schema refuses {bad}", ok)
     settings.allowed_email_domains = "najah.edu"
-    check("ALLOWED_EMAIL_DOMAINS set: other domain refused", fail(reg.start_signup, form())[:2] == (422, "email_domain_not_allowed"))
-    res = reg.start_signup(form(email="s1@stu.najah.edu"))
+    check("ALLOWED_EMAIL_DOMAINS set: other domain refused", fail(signup, form())[:2] == (422, "email_domain_not_allowed"))
+    res = signup(form(email="s1@stu.najah.edu"))
     check("ALLOWED_EMAIL_DOMAINS set: sub-domain accepted", res["email"] == "s1@stu.najah.edu")
 
 # ============================================================ بيانات مكرّرة
 with ctx() as (conn, outbox, logs):
-    reg.start_signup(form())
+    signup(form())
     verify(EMAIL, code_of(outbox.sent[0]))
     outbox.sent.clear()
-    s1 = fail(reg.start_signup, form(phone="0599700102"))
-    s2 = fail(reg.start_signup, form(email="other@example.com"))
-    s3 = fail(reg.start_signup, form(email="other@example.com", phone="+972599700101"))
+    s1 = fail(signup, form(phone="0599700102"))
+    s2 = fail(signup, form(email="other@example.com"))
+    s3 = fail(signup, form(email="other@example.com", phone="+972599700101"))
     check("e-mail already registered: 409 generic", s1[:2] == (409, "signup_failed"), s1[:2])
     check("phone already registered: same 409 generic", s2[:2] == (409, "signup_failed"), s2[:2])
     check("same line written with +972 is the same phone", s3[:2] == (409, "signup_failed"), s3[:2])
@@ -221,8 +228,8 @@ with ctx() as (conn, outbox, logs):
 
 with ctx() as (conn, outbox, logs):
     # two people ask for the same phone; the first to confirm gets it
-    reg.start_signup(form(email="first@example.com"))
-    reg.start_signup(form(email="second@example.com"))
+    signup(form(email="first@example.com"))
+    signup(form(email="second@example.com"))
     verify("first@example.com", code_of(outbox.sent[0]))
     s = fail(verify, "second@example.com", code_of(outbox.sent[1]))
     check("phone taken while waiting: 409 generic, no second account, pending removed",
@@ -231,7 +238,7 @@ with ctx() as (conn, outbox, logs):
 
 # ============================================================ الرمز: محاولات وانتهاء
 with ctx() as (conn, outbox, logs):
-    reg.start_signup(form())
+    signup(form())
     code = code_of(outbox.sent[0])
     wrong = "000000" if code != "000000" else "111111"
     for bad in ("", "12345", "1234567", "abcdef", "١٢٣٤٥٦"):
@@ -245,7 +252,7 @@ with ctx() as (conn, outbox, logs):
     check("unknown e-mail: same 'invalid' answer", fail(verify, "nobody@example.com", code)[:2] == (400, "code_invalid"))
 
 with ctx() as (conn, outbox, logs):
-    reg.start_signup(form())
+    signup(form())
     code = code_of(outbox.sent[0])
     age(conn, 9 * 60 + 50)
     check("code still valid at 9:50", pending(conn) is not None and fail(verify, EMAIL, "000000" if code != "000000" else "111111")[1] == "code_invalid")
@@ -253,16 +260,16 @@ with ctx() as (conn, outbox, logs):
     check("code refused after 10 minutes, account not created", fail(verify, EMAIL, code)[:2] == (400, "code_expired") and user(conn) is None)
 
 # ============================================================ إعادة الإرسال
-def resend(email=EMAIL):
-    return reg.resend_signup_code(SignupResendRequest(email=email))
+def resend(email=EMAIL, lang="ar"):
+    return reg.resend_signup_code(SignupResendRequest(email=email), lang)
 
 
 with ctx() as (conn, outbox, logs):
-    reg.start_signup(form())
+    signup(form())
     first = code_of(outbox.sent[0])
     s = fail(resend)
     check("resend within 60 s: 429 with Retry-After", s[:2] == (429, "resend_too_soon") and 1 <= int(s[2].headers["Retry-After"]) <= 60, s[:2])
-    check("signing up again within 60 s is limited the same way (no mail flood)", fail(reg.start_signup, form())[:2] == (429, "resend_too_soon") and len(outbox.sent) == 1)
+    check("signing up again within 60 s is limited the same way (no mail flood)", fail(signup, form())[:2] == (429, "resend_too_soon") and len(outbox.sent) == 1)
     conn.execute("UPDATE public.pending_registrations SET attempts = 3 WHERE email = %s;", (EMAIL,))
     age(conn, 61)
     res = resend(" SIGNUP.case@example.com ")
@@ -275,7 +282,7 @@ with ctx() as (conn, outbox, logs):
     check("the new code works", verify(EMAIL, second)["user"]["email"] == EMAIL)
 
 with ctx() as (conn, outbox, logs):
-    reg.start_signup(form())
+    signup(form())
     for _ in range(4):
         age(conn, 61); resend()
     age(conn, 61)
@@ -291,26 +298,26 @@ with ctx() as (conn, outbox, logs):
 
 # ============================================================ تعديل البيانات قبل التأكيد + التنظيف
 with ctx() as (conn, outbox, logs):
-    reg.start_signup(form())
+    signup(form())
     age(conn, 61)
-    reg.start_signup(form(full_name="Sara K. Khalil", phone="0599700109", study_year="year_5", password="another long phrase 2026"))
+    signup(form(full_name="Sara K. Khalil", phone="0599700109", study_year="year_5", password="another long phrase 2026"))
     row = pending(conn)
     check("signing up again with the same e-mail replaces the pending data (one row)",
           conn.execute("SELECT count(*) AS n FROM public.pending_registrations WHERE email = %s;", (EMAIL,)).fetchone()["n"] == 1
           and (row["full_name"], row["phone"], row["study_year"]) == ("Sara K. Khalil", "+970599700109", "year_5")
           and verify_password("another long phrase 2026", row["password_hash"]))
     conn.execute("UPDATE public.pending_registrations SET created_at = created_at - INTERVAL '25 hours' WHERE email = %s;", (EMAIL,))
-    reg.start_signup(form(email="fresh@example.com", phone="0599700110"))
+    signup(form(email="fresh@example.com", phone="0599700110"))
     check("pending sign-ups older than 24 h are deleted when a new one arrives",
           pending(conn) is None and pending(conn, "fresh@example.com") is not None)
 
 # ============================================================ البريد لا يعمل
 with ctx(sender=FailingSender()) as (conn, outbox, logs):
-    s = fail(reg.start_signup, form())
+    s = fail(signup, form())
     check("SMTP failure: 503 with a clear Arabic message", s[:2] == (503, "email_unavailable") and "تعذّر إرسال البريد" in s[2].detail, s[:2])
     check("SMTP failure: nothing is left pending (user can simply retry)", pending(conn) is None)
 with ctx() as (conn, outbox, logs):
-    reg.start_signup(form())
+    signup(form())
     age(conn, 61)
     before = dict(pending(conn))
     mail.use_email_sender(FailingSender())
@@ -323,7 +330,7 @@ with ctx() as (conn, outbox, logs):
     saved = (settings.email_backend, settings.smtp_host)
     settings.email_backend, settings.smtp_host = "smtp", None
     try:
-        s = fail(reg.start_signup, form())
+        s = fail(signup, form())
     finally:
         settings.email_backend, settings.smtp_host = saved
     check("SMTP not configured: 503 'not configured', nothing saved, nothing printed",
@@ -340,32 +347,82 @@ with ctx() as (conn, outbox, logs):
     settings.signup_max_per_hour_per_ip = 3
     try:
         ip, other = "203.0.113.7", "203.0.113.8"
-        a = fail(reg.start_signup, form(email="not-an-email"), ip)
-        reg.start_signup(form(email="ip1@example.com", phone="0599700121"), ip)
-        reg.start_signup(form(email="ip2@example.com", phone="0599700122"), ip)
+        a = fail(signup, form(email="not-an-email"), ip)
+        signup(form(email="ip1@example.com", phone="0599700121"), ip)
+        signup(form(email="ip2@example.com", phone="0599700122"), ip)
         check("every request counts, including a rejected one", a[1] == "email_invalid" and n_attempts(conn, ip) == 3)
-        s = fail(reg.start_signup, form(email="ip3@example.com", phone="0599700123"), ip)
+        s = fail(signup, form(email="ip3@example.com", phone="0599700123"), ip)
         check("over the limit: 429 with Retry-After (up to an hour), Arabic message",
               s[:2] == (429, "signup_rate_limited") and 1 <= int(s[2].headers["Retry-After"]) <= 3600 and "طلبات تسجيل كثيرة" in s[2].detail, s[:2])
         check("blocked request: nothing saved, nothing sent, not counted again",
               pending(conn, "ip3@example.com") is None and len(outbox.sent) == 2 and n_attempts(conn, ip) == 3)
-        res = reg.start_signup(form(email="ip3@example.com", phone="0599700123"), other)
+        res = signup(form(email="ip3@example.com", phone="0599700123"), other)
         check("another IP is not affected", res["status"] == "pending_verification")
         conn.execute("UPDATE public.login_attempts SET attempted_at = attempted_at - INTERVAL '61 minutes' WHERE ip = %s;", (ip,))
-        res = reg.start_signup(form(email="ip4@example.com", phone="0599700124"), ip)
+        res = signup(form(email="ip4@example.com", phone="0599700124"), ip)
         check("after an hour the same IP can sign up again", res["status"] == "pending_verification")
         conn.execute("UPDATE public.login_attempts SET attempted_at = attempted_at - INTERVAL '2 days' WHERE ip = %s;", (other,))
-        reg.start_signup(form(email="ip5@example.com", phone="0599700125"), ip)
+        signup(form(email="ip5@example.com", phone="0599700125"), ip)
         check("rows older than a day are cleaned up", n_attempts(conn, other) == 0)
         check("the counter never stores what was typed (fixed key, IP only)",
               conn.execute("SELECT count(DISTINCT identifier_hash) AS n FROM public.login_attempts WHERE ip = %s;", (ip,)).fetchone()["n"] == 1)
         settings.signup_max_per_hour_per_ip = 0
         before = n_attempts(conn, ip)
-        reg.start_signup(form(email="ip6@example.com", phone="0599700126"), ip)
+        signup(form(email="ip6@example.com", phone="0599700126"), ip)
         check("SIGNUP_MAX_PER_HOUR_PER_IP=0 switches the limit off", n_attempts(conn, ip) == before)
     finally:
         settings.signup_max_per_hour_per_ip = saved_limit
 check("default limit is 30 per hour", type(settings).model_fields["signup_max_per_hour_per_ip"].default == 30)
+
+# ============================================================ لغة الطلب
+from app.i18n import parse_accept_language  # noqa: E402
+
+for header, want in [(None, "en"), ("", "en"), ("en", "en"), ("ar", "ar"), ("AR", "ar"), ("ar-PS", "ar"),
+                     ("ar-PS,ar;q=0.9,en;q=0.8", "ar"), ("en-US,en;q=0.9,ar;q=0.8", "en"),
+                     ("fr", "en"), ("fr-FR,ar;q=0.5", "en"), ("en;q=0.5,ar;q=0.9", "ar"),
+                     ("*", "en"), ("ar;q=0", "en"), ("ar;q=abc", "en"), (",,;", "en"), ("x" * 5000, "en")]:
+    check(f"Accept-Language {str(header)[:30]!r} -> {want}", parse_accept_language(header) == want, parse_accept_language(header))
+
+with ctx() as (conn, outbox, logs):
+    signup(form(preferred_language="en"), lang="ar")
+    m = outbox.sent[-1]
+    check("Arabic request -> Arabic e-mail (even if the saved profile language is English)",
+          "رمز تأكيد" in m.subject and 'dir="rtl"' in m.html and pending(conn)["preferred_language"] == "en", m.subject)
+    age(conn, 61)
+    resend(lang="en")
+    m = outbox.sent[-1]
+    check("resend follows the language of ITS request: English", m.subject == "Your Med Companion verification code" and '<html lang="en" dir="ltr">' in m.html, m.subject)
+    age(conn, 61)
+    reg.resend_signup_code(SignupResendRequest(email=EMAIL))
+    check("resend without a language -> English e-mail", outbox.sent[-1].subject == "Your Med Companion verification code")
+    s = fail(verify, EMAIL, "000000", "en")
+    check("wrong code, English request -> English message", s[:2] == (400, "code_invalid") and not re.search(r"[؀-ۿ]", s[2].detail), s[2].detail if s[2] else s)
+    s = fail(verify, EMAIL, "000000", "ar")
+    check("wrong code, Arabic request -> Arabic message", s[:2] == (400, "code_invalid") and re.search(r"[؀-ۿ]", s[2].detail), s[2].detail if s[2] else s)
+    check("old apps that still send 'lang' in the body are accepted (the value is ignored)",
+          SignupVerifyRequest(email=EMAIL, code="1", lang="ar").lang == "ar" and SignupResendRequest(email=EMAIL, lang="en").lang == "en")
+
+with ctx() as (conn, outbox, logs):
+    signup(form(preferred_language="ar"), lang="en")
+    check("English request -> English e-mail; profile language from the form stays Arabic",
+          outbox.sent[-1].subject == "Your Med Companion verification code" and pending(conn)["preferred_language"] == "ar")
+
+# من الترويسة إلى الدالة: الـDepends يقرأ الترويسة الحقيقية، والمسارات الثلاثة تستعمله.
+import inspect  # noqa: E402
+from starlette.requests import Request  # noqa: E402
+from app.auth import router as auth_router  # noqa: E402
+from app.i18n import request_language  # noqa: E402
+
+
+def _request(headers):
+    return Request({"type": "http", "headers": [(k.lower().encode(), v.encode()) for k, v in headers.items()]})
+
+
+for header, want in [({"Accept-Language": "ar"}, "ar"), ({"Accept-Language": "en"}, "en"), ({}, "en"), ({"Accept-Language": "de-DE"}, "en")]:
+    check(f"request header {header.get('Accept-Language')!r} -> {want}", request_language(_request(header)) == want)
+for name in ("signup", "signup_verify", "signup_resend"):
+    default = inspect.signature(getattr(auth_router, name)).parameters["lang"].default
+    check(f"route {name} takes its language from Accept-Language", getattr(default, "dependency", None) is request_language)
 
 # ============================================================ الكود نفسه
 codes = {reg.new_code() for _ in range(300)}

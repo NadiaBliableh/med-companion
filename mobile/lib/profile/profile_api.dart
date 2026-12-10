@@ -57,6 +57,7 @@ class ProfileApi {
     return {
       'Authorization': 'Bearer $token',
       'Accept': 'application/json',
+      'Accept-Language': appLanguage.value,
       if (json) 'Content-Type': 'application/json',
     };
   }
