@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFil
 from fastapi.concurrency import run_in_threadpool
 
 from app.osce.realtime import hub
+from app.osce.turn import get_ice_servers
 
 from app.osce.schemas import (
     ActionRequest,
@@ -12,6 +13,7 @@ from app.osce.schemas import (
     CreateSessionRequest,
     CreateSessionResponse,
     FinalReportResponse,
+    IceServersResponse,
     JoinSessionRequest,
     LiveScoreResponse,
     PanelResponse,
@@ -103,6 +105,26 @@ def read_state(
     session=Depends(get_student_session),
 ):
     result = get_session_state(session_id, session["id"])
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.get(
+    "/sessions/{session_id}/ice",
+    response_model=IceServersResponse,
+    response_model_exclude_none=True,
+    responses={
+        404: {"description": "Session not found"},
+        503: {"description": "TURN unavailable (page continues with STUN only)"},
+    },
+)
+def read_ice_servers(
+    session_id: int,
+    response: Response,
+    session=Depends(get_student_session),
+):
+    """خوادم ICE لمكالمة الزملاء: بيانات TURN مؤقّتة، للمشاركين في الجلسة فقط."""
+    result = get_ice_servers(session_id, session["id"])
     response.headers["Cache-Control"] = "no-store"
     return result
 

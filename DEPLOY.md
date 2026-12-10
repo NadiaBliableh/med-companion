@@ -76,6 +76,8 @@ Fill in:
 | `DB_USER` | e.g. `med_companion` |
 | `DB_PASSWORD` | a long random password (`openssl rand -base64 32`) |
 | `GROQ_API_KEY` | the team's Groq key |
+| `CLOUDFLARE_TURN_KEY_ID` | Cloudflare Realtime TURN key id (voice call between students) |
+| `CLOUDFLARE_TURN_API_TOKEN` | the API token of that TURN key |
 | `CORS_ORIGINS` | leave empty unless another website calls this API |
 
 `.env` is git-ignored. Never commit it and never paste it into a chat.
@@ -243,6 +245,18 @@ start uvicorn as usual and open `http://127.0.0.1:8001/station/`.
   live connection**. The station page reconnects by itself within seconds and
   reloads the session from the database, so nothing saved is lost — but avoid
   `docker compose up -d --build` while students are in a station.
+- **Voice call between students (TURN).** Two students on different networks
+  usually cannot reach each other directly, so the call is relayed through
+  Cloudflare Realtime TURN. The API trades `CLOUDFLARE_TURN_KEY_ID` /
+  `CLOUDFLARE_TURN_API_TOKEN` for credentials that last two hours
+  (`GET /osce/sessions/<id>/ice`, participants only); the two keys never reach
+  the browser and are never logged. Nothing to open on the firewall: the
+  browsers connect out to Cloudflare, not to this server. If the two variables
+  are missing or wrong the station still works, the call falls back to direct
+  connections only, and the page shows "⚠ بدون TURN". After changing them:
+  `docker compose up -d` (a restart alone does not re-read `.env`). To confirm
+  a call is relayed, open the station with `?relay=1` and look for candidate
+  type `relay` in `chrome://webrtc-internals`.
 - Migration `008_osce_shared_sessions.sql` adds the join code and the
   participants table. `bash scripts/migrate.sh` applies it like any other; the
   new API code fails on a database that does not have it, so run the migration
