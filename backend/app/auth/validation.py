@@ -26,7 +26,7 @@ MESSAGES = {
         "التسجيل متاح فقط ببريد من الجهات المعتمدة.",
         "Sign-up is limited to approved e-mail domains."),
     "phone_invalid": (
-        "رقم الجوال غير صالح. اكتبيه مثل 0599123456 أو ‎+970599123456.",
+        "رقم الجوال غير صالح. يُكتب مثل 0599123456 أو ‎+970599123456.",
         "The mobile number is not valid. Write it like 0599123456 or +970599123456."),
     "password_too_short": (
         f"كلمة السر قصيرة: {PASSWORD_MIN_LENGTH} حرفًا على الأقل. استخدم جملة سهلة تتذكرها.",

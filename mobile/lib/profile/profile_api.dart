@@ -25,7 +25,7 @@ class ApiException implements Exception {
 
 /// 401: الجلسة غير صالحة
 class UnauthorizedException extends ApiException {
-  UnauthorizedException() : super(tr('انتهت الجلسة، سجّلي الدخول من جديد.', 'Your session has expired. Please log in again.'));
+  UnauthorizedException() : super(tr('انتهت الجلسة، يرجى تسجيل الدخول من جديد.', 'Your session has expired. Please log in again.'));
 }
 
 /// 422: بيانات غير مقبولة
@@ -72,7 +72,7 @@ class ProfileApi {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException(tr('تعذّر الاتصال بالخادم. تأكدي من الاتصال وحاولي مجددًا.',
+      throw ApiException(tr('تعذّر الاتصال بالخادم. يرجى التأكد من الاتصال والمحاولة مجددًا.',
           'Could not reach the server. Check your connection and try again.'));
     }
     if (res.statusCode == 401) throw UnauthorizedException();
@@ -166,7 +166,7 @@ class ProfileApi {
                   body: body == null ? null : jsonEncode(body)))
           .timeout(const Duration(seconds: 20));
     } catch (_) {
-      throw ApiException(tr('تعذّر الاتصال بالخادم. تأكدي من الاتصال وحاولي مجددًا.',
+      throw ApiException(tr('تعذّر الاتصال بالخادم. يرجى التأكد من الاتصال والمحاولة مجددًا.',
           'Could not reach the server. Check your connection and try again.'));
     }
     if (res.statusCode == 401) throw UnauthorizedException();

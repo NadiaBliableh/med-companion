@@ -64,7 +64,7 @@ class _OsceLibraryScreenState extends State<OsceLibraryScreen> {
         }
         if (snap.hasError) {
           return _message(
-            tr('تعذّر جلب الحالات. تأكّدي من تسجيل الدخول واتصال الخادم.',
+            tr('تعذّر جلب الحالات. يرجى التأكد من تسجيل الدخول واتصال الخادم.',
                 'Could not load cases. Check your login and server connection.'),
             retry: true,
           );
@@ -72,7 +72,7 @@ class _OsceLibraryScreenState extends State<OsceLibraryScreen> {
         final cases = snap.data ?? const <OsceCase>[];
         if (cases.isEmpty) {
           return _message(tr(
-              'ما في حالات متاحة بعد. زرّعي حالة على الخادم لتظهر هنا.',
+              'ما في حالات متاحة بعد. يجب زرع حالة على الخادم لتظهر هنا.',
               'No cases yet. Seed a case on the server to see it here.'));
         }
 
