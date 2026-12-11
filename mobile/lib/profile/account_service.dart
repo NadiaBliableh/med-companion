@@ -27,6 +27,34 @@ class AccountInfo {
       );
 }
 
+/// جلسة دخول فعّالة كما تظهر في «الأجهزة المتصلة» (GET /auth/sessions).
+class DeviceSession {
+  const DeviceSession({
+    required this.id,
+    required this.label,
+    required this.client,
+    required this.lastSeenAt,
+    required this.current,
+  });
+
+  final int id;
+  final String label; // "Android app"، "Chrome on Windows"
+  final String client; // app أو station
+  final DateTime lastSeenAt;
+  final bool current;
+
+  bool get isStation => client == 'station';
+
+  factory DeviceSession.fromJson(Map<String, dynamic> json) => DeviceSession(
+        id: (json['id'] as num).toInt(),
+        label: (json['device_label'] ?? '') as String,
+        client: (json['client'] ?? 'app') as String,
+        lastSeenAt: DateTime.tryParse('${json['last_seen_at']}') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
+        current: json['current'] == true,
+      );
+}
+
 /// رفض من الخادم برسالته + رمز ثابت (X-Error-Code) + Retry-After عند 429.
 class AccountException extends ApiException {
   AccountException(super.message, {this.code, this.retryAfterSeconds});
@@ -60,6 +88,26 @@ class AccountService {
       code: res.headers['x-error-code'],
       retryAfterSeconds: int.tryParse(res.headers['retry-after'] ?? ''),
     );
+  }
+
+  /// الأجهزة المتصلة: الحالي أولًا.
+  Future<List<DeviceSession>> listSessions() async {
+    final data = _json(await api.send('GET', '/auth/sessions'));
+    return [
+      for (final item in (data['sessions'] as List? ?? const []))
+        DeviceSession.fromJson(item as Map<String, dynamic>),
+    ];
+  }
+
+  /// يسجّل الخروج من جهاز واحد.
+  Future<void> revokeSession(int id) async {
+    final res = await api.send('DELETE', '/auth/sessions/$id');
+    if (res.statusCode != 204) _json(res);
+  }
+
+  /// يسجّل الخروج من كل الأجهزة غير هذا الجهاز.
+  Future<void> revokeOtherSessions() async {
+    _json(await api.send('POST', '/auth/sessions/revoke-others'));
   }
 
   Future<AccountInfo> getAccount() async =>

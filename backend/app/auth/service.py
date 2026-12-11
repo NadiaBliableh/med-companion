@@ -16,6 +16,7 @@ import hashlib
 
 from fastapi import HTTPException
 
+from app.auth.devices import is_new_device, notify_new_device
 from app.auth.schemas import LoginRequest
 from app.auth.validation import (
     InvalidInput,
@@ -73,17 +74,22 @@ def _error(status, code, lang, *, retry_after=None):
                          headers=headers)
 
 
-def issue_session(connection, user_id, client="app"):
-    """ينشئ جلسة دخول ويعيد (التوكن، وقت الانتهاء). يُحفَظ hash التوكن فقط."""
+def issue_session(connection, user_id, client="app", device=None):
+    """ينشئ جلسة دخول ويعيد (التوكن، وقت الانتهاء). يُحفَظ hash التوكن فقط.
+    device: {"id", "label"} من ترويسات الطلب (انظر app.auth.devices)."""
     client = client if client in SESSION_HOURS else "app"
+    device = device or {}
     token = generate_session_token()
     session = connection.execute(
         """
-        INSERT INTO public.auth_sessions (user_id, token_hash, client, expires_at)
-        VALUES (%s, %s, %s, CURRENT_TIMESTAMP + (%s * INTERVAL '1 hour'))
+        INSERT INTO public.auth_sessions
+            (user_id, token_hash, client, device_id, device_label, last_seen_at, expires_at)
+        VALUES (%s, %s, %s, %s, %s, CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP + (%s * INTERVAL '1 hour'))
         RETURNING expires_at;
         """,
-        (user_id, hash_session_token(token), client, SESSION_HOURS[client]),
+        (user_id, hash_session_token(token), client, device.get("id"),
+         device.get("label"), SESSION_HOURS[client]),
     ).fetchone()
     return token, session["expires_at"]
 
@@ -141,7 +147,10 @@ def _reserve_attempt(identifier_hash, ip, lang):
         raise _error(429, "login_rate_limited", lang, retry_after=blocked_for)
 
 
-def login_user(body: LoginRequest, client_ip=None, lang="en"):
+def login_user(body: LoginRequest, client_ip=None, lang="en", device=None,
+               send_later=None):
+    """device: معرّف الجهاز واسمه من الترويسات. send_later: يؤجّل إيميل «جهاز
+    جديد» لما بعد الردّ (BackgroundTasks في المسار)؛ None = لا تنبيه."""
     kind, identifier = _normalize_identifier(body.identifier)
     ip = str(client_ip or "unknown")[:45]
 
@@ -178,7 +187,12 @@ def login_user(body: LoginRequest, client_ip=None, lang="en"):
         connection.execute(
             "DELETE FROM public.login_attempts WHERE identifier_hash = %s AND ip = %s;",
             (identifier_hash, ip))
-        token, expires_at = issue_session(connection, user["id"], body.client)
+        # يُسأل قبل إنشاء الجلسة الجديدة: هل للحساب أجهزة معروفة وهذا ليس منها؟
+        new_device = device is not None and is_new_device(connection, user["id"], device)
+        token, expires_at = issue_session(connection, user["id"], body.client, device)
+
+    if new_device and send_later is not None:
+        notify_new_device(user, device, body.client, lang, send_later)
 
     return {
         "access_token": token,

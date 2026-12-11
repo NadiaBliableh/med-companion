@@ -292,7 +292,7 @@ def resend_signup_code(body, lang="en"):
     return _pending_response(email)
 
 
-def verify_signup(body, lang="en"):
+def verify_signup(body, lang="en", device=None):
     """الرمز صحيح ⇒ ينشئ الحساب ويعيد توكن دخول. غير ذلك ⇒ 400 برسالة عامة."""
     try:
         email = normalize_email(body.email)
@@ -332,7 +332,7 @@ def verify_signup(body, lang="en"):
                 connection.execute(
                     "DELETE FROM public.pending_registrations WHERE id = %s;",
                     (row["id"],))
-                token, expires_at = issue_session(connection, user["id"])
+                token, expires_at = issue_session(connection, user["id"], device=device)
                 result = {
                     "access_token": token,
                     "token_type": "bearer",

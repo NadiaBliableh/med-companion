@@ -3,7 +3,8 @@
 How sign-up, sign-in, password reset and account changes work in Med Companion:
 the routes, the limits, the `.env` variables, and why each decision was made.
 
-Code: `backend/app/auth/`. Schema: `backend/sql/009_accounts_registration.sql`.
+Code: `backend/app/auth/`. Schema: `backend/sql/009_accounts_registration.sql`
+and `backend/sql/010_session_devices.sql`.
 Interactive route list with request and response bodies: `/docs` on the API.
 
 ---
@@ -19,6 +20,9 @@ Interactive route list with request and response bodies: `/docs` on the API.
   "exists" and "does not exist", in text and in response time.
 - Session tokens are random, stored only as a hash, and live 30 days for the
   app and 12 hours for the station page.
+- Each session remembers which device it belongs to. A sign-in from a device
+  the account has not used before sends a security e-mail, and the student can
+  see and sign out their devices.
 - Text messages are switched off. Phone numbers are stored but not verified.
 
 ---
@@ -70,6 +74,23 @@ terms version and the time of acceptance are stored with the account.
 
 Name, study year and university are edited through `/students/me`, not here.
 
+### Connected devices (signed in)
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/auth/sessions` 🔒 | Active sessions of the account: `{sessions: [{id, device_label, client, created_at, last_seen_at, current}]}`. The current one is first and has `current: true`. |
+| DELETE | `/auth/sessions/{id}` 🔒 | Signs out one device. `204`. Only sessions of the same account: anything else is `404 session_not_found`. |
+| POST | `/auth/sessions/revoke-others` 🔒 | Signs out every device except this one. Returns `{revoked: <count>}`. |
+
+### Device headers
+
+Sent with `/auth/login`, `/auth/signup` and `/auth/signup/verify`:
+
+| Header | Meaning |
+|---|---|
+| `X-Device-Id` | A random UUID the client creates once and keeps. The app stores it in secure storage (`flutter_secure_storage`), the station page in `localStorage`. It is not a secret and cannot be used to sign in. Accepted format: 8 to 64 letters, digits or `-`; anything else is ignored. |
+| `X-Device-Name` | Name shown in the device list, e.g. `Android app`, `iPhone app`. Optional. Without it the server derives a name from `User-Agent`, e.g. `Chrome on Windows`, `Quest Browser`. |
+
 ### Language of messages
 
 Error messages and e-mails follow the `Accept-Language` request header:
@@ -90,6 +111,7 @@ read them.
 |---|---|
 | 400 | `code_invalid`, `code_expired`, `current_password_wrong` |
 | 401 | `invalid_credentials` (also: missing or expired token) |
+| 404 | `session_not_found` |
 | 409 | `signup_failed`, `email_change_failed`, `phone_change_failed`, `phone_already_verified` |
 | 422 | `email_invalid`, `email_domain_not_allowed`, `phone_invalid`, `password_too_short`, `password_too_long`, `password_common`, `password_personal`, `password_same`, `email_same`, `phone_missing`, `terms_required` |
 | 429 | `login_rate_limited`, `signup_rate_limited`, `reset_rate_limited`, `resend_too_soon`, `resend_limit` |
@@ -114,6 +136,7 @@ A breached password is refused with the same code as a common one
 | Forgot-password requests from one IP | 30 per hour | `FORGOT_MAX_PER_HOUR_PER_IP` |
 | Session, app | 30 days | no |
 | Session, station page | 12 hours | no |
+| "Last used" of a session | written at most once every 5 minutes | no |
 | Breach lookup | 2 second timeout, then skipped | `PASSWORD_PWNED_CHECK` |
 | Sending an e-mail | 10 second timeout | no |
 
@@ -212,12 +235,25 @@ trusted from any proxy.
 |---|---|
 | Token: 32 random bytes (`secrets.token_urlsafe`), only its SHA-256 is stored | OWASP Session Management asks for at least 64 bits of entropy; this is 256. A database leak does not give usable tokens. |
 | App 30 days, station 12 hours | The station runs on shared lab computers and headsets; a session there should not outlive the day. |
-| Station keeps the token in `sessionStorage`, never `localStorage` or a cookie | OWASP HTML5 Security: prefer `sessionStorage` when persistence beyond the tab is not needed. It survives a reload and disappears when the tab is closed. |
+| Station keeps the token in `sessionStorage`, never `localStorage` or a cookie (only the non-secret device id is in `localStorage`) | OWASP HTML5 Security: prefer `sessionStorage` when persistence beyond the tab is not needed. It survives a reload and disappears when the tab is closed. |
 | App passes its token to the station in the URL **fragment** (`#token=`), and the page removes it with `history.replaceState` | OWASP Session Management: do not put session identifiers in URLs, because they end up in server logs and history. A fragment is never sent to the server, and removing it keeps it out of browser history. |
 | Any `401` during a station ends it: token cleared, back to the sign-in form | A revoked or expired session cannot keep a station open. |
 | Password reset ends all sessions; password or e-mail change ends all others | OWASP Forgot Password and NIST: after a credential change, earlier sessions must not stay valid. |
 | A security e-mail after password and e-mail changes; for an e-mail change it goes to the old address | The owner finds out if someone else made the change. |
 | Changing e-mail or phone needs the current password | A borrowed, unlocked session is not enough to take over the account. |
+
+### Devices
+
+| Decision | Why |
+|---|---|
+| An e-mail when the account signs in from a device it has not used before, with the device name, the time, and what to do | OWASP Authentication: tell the user about sign-ins from new devices so a stolen password is noticed. |
+| No e-mail for the first device after sign-up, or for the first sign-in of an account older than this feature | There is nothing to compare with yet, and an alert on every first sign-in would teach students to ignore it. |
+| A sign-in that sends no device id counts as a new device | Otherwise an attacker could avoid the alert by leaving the header out. |
+| The device id is a random value, not a fingerprint of the hardware | Nothing about the device is collected. Reinstalling the app or clearing the browser simply makes a new device. |
+| The IP address is not stored with the session | Not needed for the list or the alert, and it is personal data. |
+| "Last used" is updated at most every 5 minutes | One small write per session per 5 minutes instead of one per request. |
+| The list never returns tokens, token hashes or device ids | It is only for display and for choosing what to sign out. |
+| A student can sign out one device or all others | OWASP Session Management: let users see and end their active sessions. |
 
 ### Sign-up
 
@@ -243,6 +279,10 @@ Migration `009_accounts_registration.sql` (applied by `bash scripts/migrate.sh`)
 | `auth_codes` | One live code per user and purpose: `password_reset`, `email_change`, `phone_verify` |
 | `login_attempts` | Rate-limit counters. Identifiers are stored as SHA-256, never in clear |
 
+Migration `010_session_devices.sql` adds to `auth_sessions`: `device_id`,
+`device_label`, `last_seen_at`. Additions only; sessions created before it keep
+working and show as "Unknown device" until the next sign-in.
+
 ---
 
 ## 7. Tests
@@ -255,6 +295,7 @@ python tests/test_auth_signup.py
 python tests/test_auth_login.py
 python tests/test_auth_reset.py
 python tests/test_auth_account.py
+python tests/test_auth_devices.py
 python tests/test_auth_validation.py
 python tests/test_auth_pwned.py
 python tests/test_notifications.py
@@ -268,6 +309,5 @@ App: `flutter test` in `mobile/`.
 
 - Verifying the phone number by text message (needs an SMS provider).
 - Keeping the app signed in across restarts (the app holds its token in memory).
-- A "connected devices" list in the account screen.
 - Signing in on a VR headset with a short code shown on the phone.
 - Face ID / fingerprint, and "Continue with Google".

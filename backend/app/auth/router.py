@@ -2,6 +2,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 
 from app.auth.schemas import (
     AccountResponse,
+    DeviceSessionsResponse,
     EmailChangeRequest,
     EmailChangeVerifyRequest,
     LoginRequest,
@@ -14,6 +15,7 @@ from app.auth.schemas import (
     PhoneChangeRequest,
     PhoneCodeSentResponse,
     PhoneVerifyRequest,
+    SessionsRevokedResponse,
     SignupPendingResponse,
     SignupRequest,
     SignupResendRequest,
@@ -25,7 +27,7 @@ from app.auth.registration import (
     start_signup,
     verify_signup,
 )
-from app.auth import account
+from app.auth import account, devices
 from app.auth.password_reset import request_password_reset, reset_password
 from app.auth.service import login_user, logout_session
 from app.dependencies import get_current_session
@@ -44,9 +46,13 @@ router = APIRouter(prefix="/auth")
     },
 )
 def login(body: LoginRequest, request: Request, response: Response,
+          background: BackgroundTasks,
           lang: str = Depends(request_language)):
     client_ip = request.client.host if request.client else None
-    result = login_user(body, client_ip, lang)
+    # الجهاز من X-Device-Id / X-Device-Name (أو User-Agent). دخول من جهاز جديد
+    # يرسل تنبيهًا بالإيميل بعد الردّ.
+    result = login_user(body, client_ip, lang, devices.device_from_request(request),
+                        background.add_task)
     response.headers["Cache-Control"] = "no-store"
     return result
 
@@ -106,10 +112,10 @@ def signup(body: SignupRequest, request: Request, response: Response,
         409: {"description": "The account could not be created with these details"},
     },
 )
-def signup_verify(body: SignupVerifyRequest, response: Response,
+def signup_verify(body: SignupVerifyRequest, request: Request, response: Response,
                   lang: str = Depends(request_language)):
     """المرحلة 2: الرمز صحيح ⇒ يُنشأ الحساب ويُعاد توكن دخول."""
-    result = verify_signup(body, lang)
+    result = verify_signup(body, lang, devices.device_from_request(request))
     response.headers["Cache-Control"] = "no-store"
     return result
 
@@ -163,6 +169,33 @@ def password_reset(body: PasswordResetRequest, response: Response,
     result = reset_password(body, lang, background.add_task)
     response.headers["Cache-Control"] = "no-store"
     return result
+
+
+# ------------------------------------------------------------------ الأجهزة المتصلة
+@router.get("/sessions", response_model=DeviceSessionsResponse)
+def sessions_list(response: Response, session=Depends(get_current_session)):
+    """الجلسات الفعّالة للحساب (الأجهزة المتصلة). الحالية أولًا ومعلَّمة current."""
+    response.headers["Cache-Control"] = "no-store"
+    return devices.list_sessions(session)
+
+
+@router.post("/sessions/revoke-others", response_model=SessionsRevokedResponse)
+def sessions_revoke_others(response: Response, session=Depends(get_current_session)):
+    """يسجّل الخروج من كل الأجهزة غير هذا الجهاز."""
+    response.headers["Cache-Control"] = "no-store"
+    return devices.revoke_other_sessions(session)
+
+
+@router.delete(
+    "/sessions/{session_id}",
+    status_code=204,
+    responses={404: {"description": "Not a session of this account, or already signed out"}},
+)
+def sessions_revoke(session_id: int, session=Depends(get_current_session),
+                    lang: str = Depends(request_language)):
+    """يسجّل الخروج من جهاز واحد (جلسات الحساب نفسه فقط)."""
+    devices.revoke_session(session, session_id, lang)
+    return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
 
 # ------------------------------------------------------------------ تعديل الحساب

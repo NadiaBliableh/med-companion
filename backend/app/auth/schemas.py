@@ -76,6 +76,25 @@ class AccountResponse(BaseModel):
     phone_verified: bool
 
 
+class DeviceSession(BaseModel):
+    """جلسة دخول فعّالة كما تظهر في «الأجهزة المتصلة»."""
+
+    id: int
+    device_label: str
+    client: Literal["app", "station"]
+    created_at: datetime
+    last_seen_at: datetime
+    current: bool
+
+
+class DeviceSessionsResponse(BaseModel):
+    sessions: list[DeviceSession]
+
+
+class SessionsRevokedResponse(BaseModel):
+    revoked: int
+
+
 class PasswordChangeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

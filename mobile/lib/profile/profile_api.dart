@@ -148,7 +148,7 @@ class ProfileApi {
     );
   }
 
-  /// طلب خام مع التوكن (GET أو POST بجسم JSON اختياري). يرمي عند 401 وانقطاع
+  /// طلب خام مع التوكن (GET أو DELETE، أو POST بجسم JSON اختياري). يرمي عند 401 وانقطاع
   /// الاتصال فقط؛ باقي الردود يفسّرها المستدعي (يحتاج رمز الخطأ و Retry-After).
   Future<http.Response> send(
     String method,
@@ -161,9 +161,11 @@ class ProfileApi {
     try {
       res = await (method == 'GET'
               ? _client.get(uri, headers: headers)
-              : _client.post(uri,
-                  headers: headers,
-                  body: body == null ? null : jsonEncode(body)))
+              : method == 'DELETE'
+                  ? _client.delete(uri, headers: headers)
+                  : _client.post(uri,
+                      headers: headers,
+                      body: body == null ? null : jsonEncode(body)))
           .timeout(const Duration(seconds: 20));
     } catch (_) {
       throw ApiException(tr('تعذّر الاتصال بالخادم. يرجى التأكد من الاتصال والمحاولة مجددًا.',

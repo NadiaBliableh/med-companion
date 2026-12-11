@@ -742,7 +742,7 @@
 
     // --------------------------- تسجيل الدخول (نقطة auth الموجودة) ---------------------------
     // توكن المحطة يُحفَظ في sessionStorage فقط: يبقى مع إعادة تحميل الصفحة، ويُمسَح
-    // بإغلاق التبويب. لا تخزين دائم (لا localStorage ولا cookies) — أجهزة المختبر مشتركة.
+    // بإغلاق التبويب. لا تخزين دائم للتوكن (لا localStorage ولا cookies) — أجهزة المختبر مشتركة.
     const STATION_TOKEN_KEY = 'mc_station_token';
     function saveStationToken(token) { try { sessionStorage.setItem(STATION_TOKEN_KEY, token); } catch (e) {} }
     function clearStationToken() { try { sessionStorage.removeItem(STATION_TOKEN_KEY); } catch (e) {} }
@@ -782,6 +782,30 @@
       } catch (e) { console.error(e); }
     }
 
+    // معرّف هذا المتصفح: UUID عشوائي في localStorage، يُرسَل مع الدخول في X-Device-Id
+    // ليعرف الخادم هل دخل الحساب من هذا الجهاز من قبل (تنبيه «جهاز جديد» وقائمة
+    // «الأجهزة المتصلة»). ليس سرًّا ولا يكفي للدخول — لذلك يبقى بعد إغلاق التبويب،
+    // بعكس التوكن الذي لا يُحفَظ إلا في sessionStorage.
+    const DEVICE_ID_KEY = 'mc_device_id';
+    function stationDeviceId() {
+      const valid = /^[A-Za-z0-9-]{8,64}$/;
+      try {
+        const saved = localStorage.getItem(DEVICE_ID_KEY);
+        if (saved && valid.test(saved)) return saved;
+      } catch (e) {}
+      let id;
+      if (window.crypto && crypto.randomUUID) id = crypto.randomUUID();
+      else {
+        const b = new Uint8Array(16);
+        (window.crypto || window.msCrypto).getRandomValues(b);
+        b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+        const h = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+        id = h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+      }
+      try { localStorage.setItem(DEVICE_ID_KEY, id); } catch (e) {}
+      return id;
+    }
+
     // رسالة الخادم (detail) إن كانت نصًّا؛ وإلا null.
     async function loginErrorDetail(r) {
       try { const d = await r.json(); return (d && typeof d.detail === 'string') ? d.detail : null; }
@@ -796,7 +820,9 @@
       try {
         const r = await fetch(API_BASE + '/auth/login', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept-Language': 'ar' },
+          // اسم الجهاز يشتقّه الخادم من المتصفح ("Chrome on Windows"، "Quest Browser").
+          headers: { 'Content-Type': 'application/json', 'Accept-Language': 'ar',
+                     'X-Device-Id': stationDeviceId() },
           body: JSON.stringify({ identifier, password, client: 'station' })
         });
         if (r.status === 429) {

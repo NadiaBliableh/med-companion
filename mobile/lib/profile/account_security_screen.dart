@@ -4,11 +4,12 @@ import '../l10n/app_language.dart';
 import 'account_forms.dart';
 import 'account_service.dart';
 import 'account_widgets.dart';
+import 'connected_devices_screen.dart';
 import 'profile_api.dart';
 import 'profile_theme.dart';
 
-/// صف في «الحساب والأمان». لإضافة صف جديد (مثل «الأجهزة المتصلة») يكفي
-/// إضافة عنصر إلى القائمة في [_AccountSecurityScreenState._rows].
+/// صف في «الحساب والأمان». لإضافة صف جديد يكفي إضافة عنصر إلى القائمة في
+/// [_AccountSecurityScreenState._rows].
 class _SecurityRow {
   const _SecurityRow({
     required this.icon,
@@ -104,6 +105,15 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
           open: () => _push(ChangePhoneScreen(
             service: _service,
             currentPhone: account.phone,
+            onSessionExpired: widget.onSessionExpired,
+          )),
+        ),
+        _SecurityRow(
+          icon: Icons.devices_outlined,
+          title: tr('الأجهزة المتصلة', 'Connected devices'),
+          value: '',
+          open: () => _push(ConnectedDevicesScreen(
+            service: _service,
             onSessionExpired: widget.onSessionExpired,
           )),
         ),
