@@ -10,17 +10,19 @@ final Set<String> _registered = {};
 /// التطبيق وتتخطّى تسجيل الدخول (بلا دخول ثانٍ).
 Widget patientStationView({String? token, String? apiBase, int? caseId}) {
   final q = <String>[];
-  if (token != null && token.isNotEmpty) {
-    q.add('token=${Uri.encodeComponent(token)}');
-  }
   if (apiBase != null && apiBase.isNotEmpty) {
     q.add('api=${Uri.encodeComponent(apiBase)}');
   }
   if (caseId != null) {
     q.add('case=$caseId');
   }
+  // التوكن في الـfragment (#token=...): لا يُرسَل للخادم ولا يظهر في سجلاته،
+  // والصفحة تمسحه من العنوان بعد قراءته.
+  final fragment = (token != null && token.isNotEmpty)
+      ? '#token=${Uri.encodeComponent(token)}'
+      : '';
   final src =
-      'patient_station/index.html${q.isEmpty ? '' : '?${q.join('&')}'}';
+      'patient_station/index.html${q.isEmpty ? '' : '?${q.join('&')}'}$fragment';
   // viewType فريد حسب الحالة+التوكن حتى يُعاد تحميل الـiframe عند تغيّرهما.
   final vt = 'med-companion-patient-station-${caseId ?? 0}-${(token ?? '').hashCode}';
   if (!_registered.contains(vt)) {

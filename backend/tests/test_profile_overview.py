@@ -200,7 +200,7 @@ def test_overview_calculations():
             "WHERE l.status='published' AND l.is_content_ready"
         ).fetchone()["n"]
 
-        a = _mk_user(c, "Student A", 3, "en")
+        a = _mk_user(c, "Student A", "year_3", "en")
         _mk_progress(c, a, l1, "completed")
         _mk_progress(c, a, l2, "in_progress")
         _mk_focus(c, a, 0, 1800)
@@ -213,7 +213,7 @@ def test_overview_calculations():
         _mk_saved(c, a, l1)
         _mk_saved(c, a, l2)
 
-        b = _mk_user(c, "Student B", 1, "ar")
+        b = _mk_user(c, "Student B", "year_1", "ar")
         _mk_focus(c, b, 0, 500)
         _mk_saved(c, b, l1)
 
@@ -244,7 +244,7 @@ def test_overview_calculations():
         check("A profile avatar_url null, lang en, year 3",
               a_ov["profile"]["avatar_url"] is None
               and a_ov["profile"]["preferred_language"] == "en"
-              and a_ov["profile"]["study_year"] == 3)
+              and a_ov["profile"]["study_year"] == "year_3")
         check("B total_study_seconds = 500 (only B's own)",
               b_ov["stats"]["total_study_seconds"] == 500)
         check("B streak = 1",
@@ -281,7 +281,7 @@ def test_unpublished_in_progress_is_skipped():
         published = _mk_lesson(c, topic, "Published Lesson", 2,
                                status="published", ready=True)
 
-        s = _mk_user(c, "Student C", 2, "en")
+        s = _mk_user(c, "Student C", "year_2", "en")
         _mk_progress(c, s, archived, "in_progress")  # قيد التقدّم لكنه مؤرشَف
 
         ov = service.get_profile_overview(s)
@@ -305,7 +305,7 @@ def test_overall_filters_consistent():
                          ready=True)
         arch = _mk_lesson(c, topic, "Arch", 2, status="archived")
 
-        s = _mk_user(c, "Student D", 2, "en")
+        s = _mk_user(c, "Student D", "year_2", "en")
         _mk_progress(c, s, pub, "completed")    # مكتمل ومنشور ⇒ يُحتسب
         _mk_progress(c, s, arch, "completed")   # مكتمل لكنه مؤرشَف ⇒ لا يُحتسب
 
@@ -319,7 +319,7 @@ def test_overall_filters_consistent():
 def test_empty_state():
     """طالب بلا أي نشاط: أصفار + continue null + 7 أيام أصفار."""
     with seeded_tx() as c:
-        s = _mk_user(c, "Student E", 4, "ar")
+        s = _mk_user(c, "Student E", "year_4", "ar")
         ov = service.get_profile_overview(s)
         check("empty: zeros, continue null, 7 zero days",
               ov["stats"]["total_study_seconds"] == 0
@@ -344,7 +344,7 @@ def test_coming_soon_excluded_with_progress():
         soon = _mk_lesson(c, topic, "Coming Soon", 2, status="published")
         _mk_block(c, soon, 1, section="overview")
 
-        s = _mk_user(c, "Student CS", 2, "en")
+        s = _mk_user(c, "Student CS", "year_2", "en")
         _mk_progress(c, s, avail, "completed")
         _mk_progress(c, s, soon, "in_progress")
 
@@ -371,7 +371,7 @@ def test_all_available_completed():
         # درس Coming soon (منشور بلا بلوك) وغير مكتمل.
         _mk_lesson(c, topic, "Soon", 3, status="published")
 
-        s = _mk_user(c, "All Done Student", 3, "en")
+        s = _mk_user(c, "All Done Student", "year_3", "en")
         _mk_progress(c, s, a1, "completed")
         _mk_progress(c, s, a2, "completed")
 

@@ -1,0 +1,112 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../l10n/app_language.dart';
+import 'profile_api.dart';
+
+/// بيانات الدخول للحساب كما يعيدها الخادم (GET /auth/account).
+class AccountInfo {
+  const AccountInfo({
+    required this.email,
+    required this.emailVerified,
+    required this.phone,
+    required this.phoneVerified,
+  });
+
+  final String email;
+  final bool emailVerified;
+  final String? phone;
+  final bool phoneVerified;
+
+  factory AccountInfo.fromJson(Map<String, dynamic> json) => AccountInfo(
+        email: (json['email'] ?? '') as String,
+        emailVerified: json['email_verified'] == true,
+        phone: json['phone'] as String?,
+        phoneVerified: json['phone_verified'] == true,
+      );
+}
+
+/// رفض من الخادم برسالته + رمز ثابت (X-Error-Code) + Retry-After عند 429.
+class AccountException extends ApiException {
+  AccountException(super.message, {this.code, this.retryAfterSeconds});
+
+  final String? code; // current_password_wrong, code_invalid, code_expired, ...
+  final int? retryAfterSeconds;
+}
+
+/// تعديل الحساب: كلمة السر، الإيميل (برمز)، رقم الجوال.
+class AccountService {
+  AccountService(this.api);
+  final ProfileApi api;
+
+  Map<String, dynamic> _json(http.Response res) {
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+    }
+    var message = tr('حدث خطأ غير متوقع (${res.statusCode}).',
+        'Unexpected error (${res.statusCode}).');
+    try {
+      final detail = (jsonDecode(utf8.decode(res.bodyBytes)) as Map)['detail'];
+      if (detail is String) {
+        message = detail;
+      } else if (detail is List && detail.isNotEmpty) {
+        message = tr('البيانات المدخلة غير مقبولة.',
+            'The submitted data was not accepted.');
+      }
+    } catch (_) {}
+    throw AccountException(
+      message,
+      code: res.headers['x-error-code'],
+      retryAfterSeconds: int.tryParse(res.headers['retry-after'] ?? ''),
+    );
+  }
+
+  Future<AccountInfo> getAccount() async =>
+      AccountInfo.fromJson(_json(await api.send('GET', '/auth/account')));
+
+  /// يغيّر كلمة السر. الجلسات الأخرى تُلغى، وهذه تبقى.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    _json(await api.send('POST', '/auth/account/password', body: {
+      'current_password': currentPassword,
+      'new_password': newPassword,
+    }));
+  }
+
+  /// يرسل رمزًا إلى الإيميل الجديد (بعد تأكيده تُلغى الجلسات الأخرى). يعيد: email, code_ttl_seconds, resend_after_seconds.
+  Future<Map<String, dynamic>> startEmailChange({
+    required String currentPassword,
+    required String newEmail,
+  }) async {
+    return _json(await api.send('POST', '/auth/account/email', body: {
+      'current_password': currentPassword,
+      'new_email': newEmail.trim(),
+    }));
+  }
+
+  /// رمز جديد لنفس الإيميل. يعيد عدد الثواني قبل السماح بطلب آخر.
+  Future<int> resendEmailCode() async {
+    final data = _json(await api.send('POST', '/auth/account/email/resend'));
+    return (data['resend_after_seconds'] as num?)?.toInt() ?? 60;
+  }
+
+  Future<AccountInfo> verifyEmailChange(String code) async {
+    return AccountInfo.fromJson(_json(await api
+        .send('POST', '/auth/account/email/verify', body: {'code': code})));
+  }
+
+  /// الجوال معرّف دخول: تغييره يحتاج كلمة السر الحالية.
+  Future<AccountInfo> changePhone({
+    required String currentPassword,
+    required String phone,
+  }) async {
+    return AccountInfo.fromJson(
+        _json(await api.send('POST', '/auth/account/phone', body: {
+      'current_password': currentPassword,
+      'phone': phone.trim(),
+    })));
+  }
+}

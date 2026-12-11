@@ -1,3 +1,5 @@
+import 'profile_theme.dart';
+
 class StudentProfile {
   const StudentProfile({
     required this.fullName,
@@ -10,7 +12,7 @@ class StudentProfile {
   final String fullName;
   final String email; // للعرض فقط
   final String? university;
-  final int? studyYear;
+  final String? studyYear; // year_1 … year_6 | intern
   final String preferredLanguage; // 'ar' | 'en'
 
   factory StudentProfile.fromJson(Map<String, dynamic> json) {
@@ -22,7 +24,7 @@ class StudentProfile {
       fullName: (data['full_name'] ?? '') as String,
       email: (data['email'] ?? '') as String,
       university: data['university'] as String?,
-      studyYear: data['study_year'] as int?,
+      studyYear: parseStudyYear(data['study_year']),
       preferredLanguage: (data['preferred_language'] ?? 'ar') as String,
     );
   }

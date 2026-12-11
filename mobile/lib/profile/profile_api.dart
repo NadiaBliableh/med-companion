@@ -25,7 +25,7 @@ class ApiException implements Exception {
 
 /// 401: الجلسة غير صالحة
 class UnauthorizedException extends ApiException {
-  UnauthorizedException() : super(tr('انتهت الجلسة، سجّلي الدخول من جديد.', 'Your session has expired. Please log in again.'));
+  UnauthorizedException() : super(tr('انتهت الجلسة، يرجى تسجيل الدخول من جديد.', 'Your session has expired. Please log in again.'));
 }
 
 /// 422: بيانات غير مقبولة
@@ -57,6 +57,7 @@ class ProfileApi {
     return {
       'Authorization': 'Bearer $token',
       'Accept': 'application/json',
+      'Accept-Language': appLanguage.value,
       if (json) 'Content-Type': 'application/json',
     };
   }
@@ -71,7 +72,7 @@ class ProfileApi {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException(tr('تعذّر الاتصال بالخادم. تأكدي من الاتصال وحاولي مجددًا.',
+      throw ApiException(tr('تعذّر الاتصال بالخادم. يرجى التأكد من الاتصال والمحاولة مجددًا.',
           'Could not reach the server. Check your connection and try again.'));
     }
     if (res.statusCode == 401) throw UnauthorizedException();
@@ -145,6 +146,31 @@ class ProfileApi {
     return ProfileOverview.fromJson(
       jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>,
     );
+  }
+
+  /// طلب خام مع التوكن (GET أو POST بجسم JSON اختياري). يرمي عند 401 وانقطاع
+  /// الاتصال فقط؛ باقي الردود يفسّرها المستدعي (يحتاج رمز الخطأ و Retry-After).
+  Future<http.Response> send(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
+    final headers = await _headers(json: body != null);
+    final uri = Uri.parse('$baseUrl$path');
+    final http.Response res;
+    try {
+      res = await (method == 'GET'
+              ? _client.get(uri, headers: headers)
+              : _client.post(uri,
+                  headers: headers,
+                  body: body == null ? null : jsonEncode(body)))
+          .timeout(const Duration(seconds: 20));
+    } catch (_) {
+      throw ApiException(tr('تعذّر الاتصال بالخادم. يرجى التأكد من الاتصال والمحاولة مجددًا.',
+          'Could not reach the server. Check your connection and try again.'));
+    }
+    if (res.statusCode == 401) throw UnauthorizedException();
+    return res;
   }
 
   /// GET /students/me

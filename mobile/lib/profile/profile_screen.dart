@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_language.dart';
+import 'account_security_screen.dart';
 import 'edit_profile_screen.dart';
 import 'profile_api.dart';
 import 'profile_overview.dart';
@@ -99,6 +100,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _load(); // الاسم/السنة/عناوين الدروس (حسب اللغة) تتحدّث من الباك
   }
 
+  Future<void> _openAccount() async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => AccountSecurityScreen(
+          api: widget.api,
+          onSessionExpired: widget.onSignedOut,
+        ),
+      ),
+    );
+    if (changed == true && mounted) _load(); // الإيميل تغيّر
+  }
+
   void _openLesson(ContinueLearning lesson) {
     if (widget.onOpenLesson != null) {
       widget.onOpenLesson!(lesson);
@@ -177,6 +190,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             language: o.preferredLanguage,
             savedCount: o.savedLessonsCount,
             onLanguageTap: _edit,
+            onAccountTap: _openAccount,
           ),
           const SizedBox(height: 24),
           SizedBox(
@@ -596,10 +610,12 @@ class _LinksCard extends StatelessWidget {
     required this.language,
     required this.savedCount,
     required this.onLanguageTap,
+    required this.onAccountTap,
   });
   final String language;
   final int savedCount;
   final VoidCallback onLanguageTap;
+  final VoidCallback onAccountTap;
 
   @override
   Widget build(BuildContext context) {
@@ -619,6 +635,14 @@ class _LinksCard extends StatelessWidget {
             icon: Icons.bookmark_border,
             title: tr('الدروس المحفوظة', 'Saved lessons'),
             trailing: '$savedCount',
+          ),
+          const Divider(height: 1, color: pCardBorder),
+          _LinkRow(
+            icon: Icons.lock_outline,
+            title: tr('الحساب والأمان', 'Account & security'),
+            trailing: '',
+            showChevron: true,
+            onTap: onAccountTap,
           ),
         ],
       ),

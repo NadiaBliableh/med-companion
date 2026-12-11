@@ -253,7 +253,7 @@ def test_action_type_and_coupling():
             "RETURNING id;").fetchone()["id"]
         conn.execute(
             "INSERT INTO public.student_profiles (user_id, university, "
-            "study_year, preferred_language) VALUES (%s,'Test U',4,'ar');",
+            "study_year, preferred_language) VALUES (%s,'Test U','year_4','ar');",
             (uid,))
         sid = conn.execute(
             "INSERT INTO public.osce_sessions (student_id, case_version_id) "

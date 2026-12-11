@@ -25,7 +25,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _university;
-  late int? _year;
+  late String? _year;
   late String _lang;
 
   bool _saving = false;
@@ -163,16 +163,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           decoration: _decoration(tr('الجامعة', 'University')),
                         ),
                         const SizedBox(height: 14),
-                        DropdownButtonFormField<int?>(
+                        DropdownButtonFormField<String?>(
                           initialValue: _year,
                           dropdownColor: pField,
                           style: const TextStyle(color: Colors.white, fontSize: 15),
                           decoration: _decoration(tr('السنة الدراسية', 'Study year')),
                           items: [
-                            DropdownMenuItem<int?>(
-                                value: null, child: Text(unspecifiedLabel)),
-                            for (var y = 1; y <= 6; y++)
-                              DropdownMenuItem<int?>(
+                            // كما في التسجيل: السنة لا تُمسَح بعد تحديدها.
+                            if (widget.profile.studyYear == null)
+                              DropdownMenuItem<String?>(
+                                  value: null, child: Text(unspecifiedLabel)),
+                            for (final y in studyYearValues)
+                              DropdownMenuItem<String?>(
                                   value: y, child: Text(studyYearLabel(y))),
                           ],
                           onChanged: _saving ? null : (v) => setState(() => _year = v),
@@ -193,7 +195,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         const SizedBox(height: 14),
                         // الإيميل للعرض فقط
                         InputDecorator(
-                          decoration: _decoration(tr('البريد الإلكتروني (لا يمكن تعديله)', 'Email (cannot be changed)')),
+                          decoration: _decoration(tr('البريد الإلكتروني (يُغيَّر من «الحساب والأمان»)', 'Email (change it in Account & security)')),
                           child: Text(widget.profile.email,
                               style: const TextStyle(color: pMuted)),
                         ),

@@ -214,3 +214,14 @@ class FinalReportResponse(BaseModel):
     sections: list[ScoreSection]
     evaluation_id: int
     contributions: list[Contribution] = []
+
+
+class IceServer(BaseModel):
+    urls: list[str]
+    username: str | None = None
+    credential: str | None = None
+
+
+class IceServersResponse(BaseModel):
+    ice_servers: list[IceServer]
+    ttl: int

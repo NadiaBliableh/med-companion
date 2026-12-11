@@ -1,3 +1,5 @@
+import 'profile_theme.dart';
+
 /// GET /students/me/profile-overview
 class DayActivity {
   const DayActivity({required this.date, required this.studySeconds});
@@ -61,7 +63,7 @@ class ProfileOverview {
   });
 
   final String fullName;
-  final int? studyYear;
+  final String? studyYear; // year_1 … year_6 | intern
   final String preferredLanguage;
   final int streakDays;
   final int totalStudySeconds;
@@ -77,7 +79,7 @@ class ProfileOverview {
     final weekly = (json['weekly_activity'] as List?) ?? const [];
     return ProfileOverview(
       fullName: (profile['full_name'] ?? '') as String,
-      studyYear: (profile['study_year'] as num?)?.toInt(),
+      studyYear: parseStudyYear(profile['study_year']),
       preferredLanguage: (profile['preferred_language'] ?? 'ar') as String,
       streakDays: (stats['current_streak_days'] as num?)?.toInt() ?? 0,
       totalStudySeconds: (stats['total_study_seconds'] as num?)?.toInt() ?? 0,

@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -28,6 +29,57 @@ class Settings(BaseSettings):
 
     # تفريغ كلام الطالب عبر Groq Whisper. يُقرأ من .env (GROQ_STT_MODEL).
     groq_stt_model: str = "whisper-large-v3"
+
+    # TURN لمكالمة الجلسة المشتركة (Cloudflare Realtime). اختياريان: إن غابا تعمل
+    # المكالمة بـSTUN فقط (نفس الشبكة/شبكات منزلية). من .env فقط:
+    # CLOUDFLARE_TURN_KEY_ID و CLOUDFLARE_TURN_API_TOKEN. لا يصلان للمتصفح أبدًا.
+    cloudflare_turn_key_id: SecretStr | None = None
+    cloudflare_turn_api_token: SecretStr | None = None
+
+    # ---------------- الحسابات (التسجيل والدخول) ----------------
+    # نطاقات الإيميل المسموحة للتسجيل، مفصولة بفواصل (ALLOWED_EMAIL_DOMAINS).
+    # فارغ = أي إيميل مسموح.
+    allowed_email_domains: str = ""
+
+    # فحص كلمة السر في تسريبات معروفة (Have I Been Pwned، يُرسَل 5 محارف من
+    # SHA-1 فقط). PASSWORD_PWNED_CHECK=false يطفئه (خادم بلا إنترنت خارجي).
+    password_pwned_check: bool = True
+
+    # أقصى عدد طلبات إنشاء حساب في الساعة من عنوان IP واحد
+    # (SIGNUP_MAX_PER_HOUR_PER_IP). 0 = بلا حدّ.
+    signup_max_per_hour_per_ip: int = Field(default=30, ge=0)
+
+    # أقصى عدد محاولات دخول خاطئة خلال 15 دقيقة من عنوان IP واحد على أي حسابات
+    # (LOGIN_MAX_FAILED_PER_IP، ضد تجربة كلمة سر واحدة على حسابات كثيرة). 0 = بلا حدّ.
+    # حدّ الحساب الواحد (5 خلال 15 دقيقة لنفس الحساب + IP) ثابت.
+    login_max_failed_per_ip: int = Field(default=30, ge=0)
+
+    # أقصى عدد طلبات «نسيت كلمة السر» في الساعة من عنوان IP واحد
+    # (FORGOT_MAX_PER_HOUR_PER_IP). 0 = بلا حدّ.
+    forgot_max_per_hour_per_ip: int = Field(default=30, ge=0)
+
+    # نسخة الشروط والخصوصية التي يوافق عليها المسجّل (تُحفَظ مع تاريخ الموافقة).
+    terms_version: str = "2026-12"
+
+    # إرسال الإيميلات (EMAIL_BACKEND):
+    #   smtp    = الإرسال الحقيقي (الافتراضي). إن لم تُضبط قيم SMTP يفشل الطلب
+    #             بخطأ واضح — لا طباعة ولا تجاهل.
+    #   console = للتطوير على جهازك فقط: يطبع الرسالة (وفيها الكود) في الطرفية.
+    #             لا يُستعمل على الخادم أبدًا.
+    email_backend: Literal["smtp", "console"] = "smtp"
+    smtp_host: str | None = None
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_user: str | None = None
+    smtp_password: SecretStr | None = None
+    email_from: str | None = None
+
+    # الرسائل النصية (SMS_PROVIDER): none = مطفأة (تأكيد الجوال غير مفعّل بعد).
+    sms_provider: Literal["none"] = "none"
+
+    @property
+    def allowed_email_domains_list(self) -> list[str]:
+        return [d.strip().lower().lstrip("@")
+                for d in self.allowed_email_domains.split(",") if d.strip()]
 
     # أصول CORS المسموح بها، مفصولة بفواصل، من .env (CORS_ORIGINS).
     # الافتراضي يغطّي واجهة React (3000) وصفحة TalkingHead المحلّية (8001).

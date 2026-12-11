@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show TextInput;
 import 'services/auth_service.dart';
 //import 'profile/profile_entry.dart';
 import 'l10n/app_language.dart';
 import 'shell/main_shell.dart';
+import 'auth/verify_code_screen.dart';
+import 'auth/forgot_password_screen.dart';
+import 'profile/profile_theme.dart' show studyYearLabel, studyYearValues;
 
 void main() {
   runApp(const MedCompanionApp());
@@ -60,7 +64,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _hidePassword = true;
-  bool _rememberMe = true;
 
 @override
 void initState() {
@@ -89,9 +92,12 @@ Future<void> _login() async {
 
   try {
     await AuthService.login(
-      email: _emailController.text,
+      identifier: _emailController.text,
       password: _passwordController.text,
     );
+
+    // دخول ناجح: يعرض النظام حفظ بيانات الدخول (Autofill).
+    TextInput.finishAutofillContext();
 
     if (!mounted) return;
 
@@ -184,7 +190,8 @@ Future<void> _login() async {
               constraints: const BoxConstraints(maxWidth: 520),
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 30),
-                child: Form(
+                child: AutofillGroup(
+                  child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -284,22 +291,30 @@ Container(
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
+                        autofillHints: const [
+                          AutofillHints.username,
+                          AutofillHints.email,
+                          AutofillHints.telephoneNumber,
+                        ],
+                        textInputAction: TextInputAction.next,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 15,
                         ),
                         cursorColor: neonCyan,
                         decoration: _inputDecoration(
-hint: tr('البريد الإلكتروني الجامعي', 'University email'),                          icon: Icons.person_outline,
+hint: tr('البريد الإلكتروني أو رقم الجوال', 'Email or phone number'),                          icon: Icons.person_outline,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-return tr('يرجى إدخال البريد الإلكتروني', 'Please enter your email');                          }
+return tr('يرجى إدخال البريد الإلكتروني أو رقم الجوال', 'Please enter your email or phone number');                          }
 
-                          if (!RegExp(
-                            r'^[^@]+@[^@]+\.[^@]+$',
-                          ).hasMatch(value.trim())) {
-                            return 'Enter a valid email address';
+                          final text = value.trim();
+                          final valid = text.contains('@')
+                              ? RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)
+                              : RegExp(r'^\+?[0-9][0-9 ()-]{6,18}$').hasMatch(text);
+                          if (!valid) {
+                            return tr('أدخل بريدًا إلكترونيًا أو رقم جوال صحيحًا', 'Enter a valid email or phone number');
                           }
 
                           return null;
@@ -312,6 +327,9 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                       TextFormField(
                         controller: _passwordController,
                         obscureText: _hidePassword,
+                        autofillHints: const [AutofillHints.password],
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _login(),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 15,
@@ -346,35 +364,16 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
 
                       const SizedBox(height: 12),
 
-                      // Remember me and Forgot password
+                      // Forgot password
                       Row(
                         children: [
-                          Checkbox(
-                            value: _rememberMe,
-                            activeColor: neonBlue,
-                            checkColor: Colors.white,
-                            side: const BorderSide(color: neonCyan),
-                            onChanged: (value) {
-                              setState(() {
-                                _rememberMe = value ?? false;
-                              });
-                            },
-                          ),
-                          const Expanded(
-                            child: Text(
-                              'Remember me',
-                              style: TextStyle(
-                                color: Color(0xFFB9D4E4),
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
+                          const Spacer(),
                           TextButton(
                             onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Password recovery will be added later.',
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => ForgotPasswordScreen(
+                                    initialEmail: _emailController.text,
                                   ),
                                 ),
                               );
@@ -462,10 +461,8 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                       OutlinedButton.icon(
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Google sign-in will be connected later.',
-                              ),
+                            SnackBar(
+                              content: Text(tr('قريباً', 'Coming soon')),
                             ),
                           );
                         },
@@ -527,6 +524,7 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                     ],
                   ),
                 ),
+                ),
               ),
             ),
           ),
@@ -552,13 +550,21 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _universityController =
+      TextEditingController(text: 'An-Najah National University');
 
   bool _hidePassword = true;
   bool _hideConfirmPassword = true;
   bool _acceptedTerms = false;
+  bool _researchConsent = false;
+  bool _submitting = false;
+  String? _studyYear;
 
   @override
   void dispose() {
+    _phoneController.dispose();
+    _universityController.dispose();
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -620,6 +626,40 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     );
   }
 
+  // نفس مظهر حقول _buildField، للقائمة المنسدلة (السنة الدراسية).
+  InputDecoration _dropdownDecoration({
+    required String hint,
+    required IconData icon,
+  }) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(color: mutedText, fontSize: 15),
+      prefixIcon: Icon(icon, color: const Color(0xFF83DFFF), size: 25),
+      filled: true,
+      fillColor: fieldColor.withValues(alpha: 0.78),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 20,
+        vertical: 20,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(36),
+        borderSide: const BorderSide(color: neonBlue, width: 1.1),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(36),
+        borderSide: const BorderSide(color: neonCyan, width: 1.8),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(24),
+        borderSide: const BorderSide(color: Colors.redAccent),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(24),
+        borderSide: const BorderSide(color: Colors.redAccent),
+      ),
+    );
+  }
+
   Future<void> _submitForm() async {
   FocusScope.of(context).unfocus();
 
@@ -651,37 +691,52 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     return;
   }
 
+  if (_submitting) return;
+  setState(() => _submitting = true);
+
   try {
     final result = await AuthService.signup(
       fullName: _nameController.text,
       email: _emailController.text,
+      phone: _phoneController.text,
       password: _passwordController.text,
+      studyYear: _studyYear!,
+      university: _universityController.text,
+      language: appLanguage.value,
+      researchConsent: _researchConsent,
     );
 
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Account created successfully for ${result['email']}',
+    // الحساب لا يُنشأ إلا بعد إدخال الرمز المرسَل للإيميل.
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => VerifyCodeScreen(
+          email: result['email'] as String,
+          resendAfterSeconds:
+              (result['resend_after_seconds'] as num?)?.toInt() ?? 60,
+          codeTtlSeconds: (result['code_ttl_seconds'] as num?)?.toInt() ?? 600,
         ),
       ),
     );
+  } on AuthException catch (e) {
+    if (!mounted) return;
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen(),
-      ),
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(e.message)),
     );
   } catch (e) {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(e.toString().replaceFirst('Exception: ', '')),
+        content: Text(tr('تعذّر الاتصال بالخادم. حاول مرة أخرى.',
+            'Could not reach the server. Please try again.')),
       ),
     );
+  } finally {
+    if (mounted) setState(() => _submitting = false);
   }
 }
 
@@ -775,6 +830,67 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       ),
                       const SizedBox(height: 14),
 
+                      // Mobile number (always typed left-to-right)
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: _buildField(
+                          controller: _phoneController,
+                          hint: tr('رقم الجوال (مثال: 0599123456)',
+                              'Mobile number (e.g. 0599123456)'),
+                          icon: Icons.phone_iphone_outlined,
+                          keyboardType: TextInputType.phone,
+                          validator: (value) {
+                            final digits =
+                                (value ?? '').replaceAll(RegExp(r'[^0-9٠-٩]'), '');
+                            if (digits.isEmpty) {
+                              return tr('يرجى إدخال رقم الجوال',
+                                  'Please enter your mobile number');
+                            }
+                            if (digits.length < 9 || digits.length > 15) {
+                              return tr('رقم الجوال غير صالح',
+                                  'Enter a valid mobile number');
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Study year
+                      DropdownButtonFormField<String>(
+                        initialValue: _studyYear,
+                        isExpanded: true,
+                        dropdownColor: fieldColor,
+                        iconEnabledColor: mutedText,
+                        style: const TextStyle(color: Colors.white, fontSize: 15),
+                        decoration: _dropdownDecoration(
+                          hint: tr('السنة الدراسية', 'Study year'),
+                          icon: Icons.school_outlined,
+                        ),
+                        items: [
+                          for (final year in studyYearValues)
+                            DropdownMenuItem<String>(
+                              value: year,
+                              child: Text(studyYearLabel(year)),
+                            ),
+                        ],
+                        onChanged: (value) => setState(() => _studyYear = value),
+                        validator: (value) => value == null
+                            ? tr('يرجى اختيار السنة الدراسية',
+                                'Please choose your study year')
+                            : null,
+                      ),
+                      const SizedBox(height: 14),
+
+                      // University (optional)
+                      _buildField(
+                        controller: _universityController,
+                        hint: tr('الجامعة (اختياري)', 'University (optional)'),
+                        icon: Icons.account_balance_outlined,
+                        validator: (_) => null,
+                      ),
+                      const SizedBox(height: 14),
+
                       _buildField(
                         controller: _passwordController,
                         hint: 'Password',
@@ -823,6 +939,19 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                           }
                           return null;
                         },
+                      ),
+
+                      const SizedBox(height: 8),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          tr('استخدم جملة سهلة تتذكرها — 15 حرفًا على الأقل.',
+                              'Use a phrase you can remember — at least 15 characters.'),
+                          style: const TextStyle(
+                            color: Color(0xFFB9D4E4),
+                            fontSize: 13,
+                          ),
+                        ),
                       ),
 
                       const SizedBox(height: 14),
@@ -877,6 +1006,34 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                         ],
                       ),
 
+                      // Optional research consent
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Checkbox(
+                            value: _researchConsent,
+                            activeColor: neonBlue,
+                            checkColor: Colors.white,
+                            side: const BorderSide(color: neonCyan),
+                            onChanged: (value) {
+                              setState(() {
+                                _researchConsent = value ?? false;
+                              });
+                            },
+                          ),
+                          Expanded(
+                            child: Text(
+                              tr('أوافق على استخدام بياناتي لأغراض البحث بشكل مجهول الهوية (اختياري)',
+                                  'I agree to the anonymous use of my data for research (optional)'),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
                       const SizedBox(height: 12),
                       SizedBox(
                         height: 54,
@@ -897,7 +1054,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             ],
                           ),
                           child: ElevatedButton(
-                            onPressed: _submitForm,
+                            onPressed: _submitting ? null : _submitForm,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.transparent,
                               shadowColor: Colors.transparent,
@@ -935,10 +1092,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       OutlinedButton.icon(
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Google sign-in will be connected later.',
-                              ),
+                            SnackBar(
+                              content: Text(tr('قريباً', 'Coming soon')),
                             ),
                           );
                         },

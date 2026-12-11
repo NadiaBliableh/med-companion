@@ -206,7 +206,7 @@ def _mk_student(conn, name):
         "VALUES (%s, %s, 'x', 'student') RETURNING id;",
         (name, f"{name.replace(' ', '.').lower()}@test.local")).fetchone()["id"]
     conn.execute("INSERT INTO public.student_profiles (user_id, university, "
-                 "study_year, preferred_language) VALUES (%s,'U',4,'ar');", (uid,))
+                 "study_year, preferred_language) VALUES (%s,'U','year_4','ar');", (uid,))
     return uid
 
 

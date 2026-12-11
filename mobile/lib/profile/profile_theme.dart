@@ -18,11 +18,25 @@ const Color pTrack = Color(0xFF1E2A36);
 
 String get unspecifiedLabel => tr('غير محدد', 'Not specified');
 
+/// قيم السنة الدراسية كما يخزّنها الخادم (year_1 … year_6, intern).
+const List<String> studyYearValues = [
+  'year_1', 'year_2', 'year_3', 'year_4', 'year_5', 'year_6', 'intern',
+];
+
 const _years = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة'];
 
-String studyYearLabel(int? year) {
-  if (year == null || year < 1 || year > 6) return unspecifiedLabel;
-  return tr('السنة ${_years[year - 1]}', 'Year $year');
+/// يقبل قيمة الخادم الجديدة (نص)، والقديمة (رقم 1–6) من خادم لم يُحدَّث بعد.
+String? parseStudyYear(Object? raw) {
+  if (raw is num && raw >= 1 && raw <= 6) return 'year_${raw.toInt()}';
+  if (raw is String && studyYearValues.contains(raw)) return raw;
+  return null;
+}
+
+String studyYearLabel(String? year) {
+  if (year == 'intern') return tr('امتياز', 'Intern');
+  final index = year == null ? -1 : studyYearValues.indexOf(year);
+  if (index < 0) return unspecifiedLabel;
+  return tr('السنة ${_years[index]}', 'Year ${index + 1}');
 }
 
 String languageLabel(String code) => code == 'en' ? 'English' : 'العربية';

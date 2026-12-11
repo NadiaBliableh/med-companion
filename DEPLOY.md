@@ -76,7 +76,19 @@ Fill in:
 | `DB_USER` | e.g. `med_companion` |
 | `DB_PASSWORD` | a long random password (`openssl rand -base64 32`) |
 | `GROQ_API_KEY` | the team's Groq key |
+| `CLOUDFLARE_TURN_KEY_ID` | Cloudflare Realtime TURN key id (voice call between students) |
+| `CLOUDFLARE_TURN_API_TOKEN` | the API token of that TURN key |
+| `EMAIL_BACKEND` | `smtp` (never `console` on the server: it prints the codes) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | the mail account that sends the 6-digit codes. Gmail: `smtp.gmail.com`, `587`, the address, and an **App Password** |
+| `EMAIL_FROM` | sender shown to students, e.g. `Med Companion <address@gmail.com>` |
+| `ALLOWED_EMAIL_DOMAINS` | leave empty to allow any e-mail, or list domains separated by commas |
+| `SMS_PROVIDER` | `none` |
 | `CORS_ORIGINS` | leave empty unless another website calls this API |
+
+Optional, with safe defaults (see `.env.example` and `docs/AUTH.md`):
+`SIGNUP_MAX_PER_HOUR_PER_IP`, `LOGIN_MAX_FAILED_PER_IP`,
+`FORGOT_MAX_PER_HOUR_PER_IP` (each `30`; `0` turns the limit off),
+`PASSWORD_PWNED_CHECK` (`true`), `TERMS_VERSION`.
 
 `.env` is git-ignored. Never commit it and never paste it into a chat.
 
@@ -243,6 +255,27 @@ start uvicorn as usual and open `http://127.0.0.1:8001/station/`.
   live connection**. The station page reconnects by itself within seconds and
   reloads the session from the database, so nothing saved is lost — but avoid
   `docker compose up -d --build` while students are in a station.
+- **Voice call between students (TURN).** Two students on different networks
+  usually cannot reach each other directly, so the call is relayed through
+  Cloudflare Realtime TURN. The API trades `CLOUDFLARE_TURN_KEY_ID` /
+  `CLOUDFLARE_TURN_API_TOKEN` for credentials that last two hours
+  (`GET /osce/sessions/<id>/ice`, participants only); the two keys never reach
+  the browser and are never logged. Nothing to open on the firewall: the
+  browsers connect out to Cloudflare, not to this server. If the two variables
+  are missing or wrong the station still works, the call falls back to direct
+  connections only, and the page shows "⚠ بدون TURN". After changing them:
+  `docker compose up -d` (a restart alone does not re-read `.env`). To confirm
+  a call is relayed, open the station with `?relay=1` and look for candidate
+  type `relay` in `chrome://webrtc-internals`.
+- **Accounts (sign-up, sign-in, password reset).** Described in
+  `docs/AUTH.md`. Migration `009_accounts_registration.sql` adds the tables
+  and columns; the new API code fails without it, so run
+  `bash scripts/migrate.sh` right after the update. Sign-up and "forgot
+  password" need the `SMTP_*` values: without them they answer `503` with a
+  clear message instead of pretending to send. To check, sign up with a real
+  address and wait for the code. The API must stay reachable only through
+  Caddy (`expose`, not `ports`, in `docker-compose.yml`): the sign-in limits
+  use the client address that Caddy forwards.
 - Migration `008_osce_shared_sessions.sql` adds the join code and the
   participants table. `bash scripts/migrate.sh` applies it like any other; the
   new API code fails on a database that does not have it, so run the migration
