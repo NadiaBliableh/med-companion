@@ -80,7 +80,11 @@ def _counts(conn, vid):
         ).fetchone()["c"]
     return {
         "facts": n("case_facts"),
-        "findings": n("case_findings"),
+        # البنود المسحوبة (finding_type='other') لا تُحسب: ليست من الملف.
+        "findings": conn.execute(
+            "SELECT count(*) AS c FROM public.case_findings "
+            "WHERE case_version_id=%s AND finding_type <> 'other';",
+            (vid,)).fetchone()["c"],
         "interventions": n("case_interventions"),
         "rubric": n("rubric_items"),
         "sources": n("case_sources"),
@@ -96,8 +100,8 @@ def test_seed_twice_no_duplicates():
     with open(SEED_FILE, encoding="utf-8") as f:
         data = json.load(f)
     # الأعداد المتوقّعة لحالة أبو أحمد (STEMI) حسب المواصفة.
-    expected = {"facts": 26, "findings": 24, "interventions": 7,
-                "rubric": 44, "sources": 12}
+    expected = {"facts": 26, "findings": 22, "interventions": 7,
+                "rubric": 45, "sources": 12}
     json_lengths = {k: len(data.get(k, [])) for k in expected}
 
     with seeded_tx() as conn:
@@ -120,12 +124,67 @@ def test_seed_twice_no_duplicates():
         check("exactly one clinical_cases row after two runs", cases == 1, cases)
         check("JSON list lengths equal expected", json_lengths == expected,
               (json_lengths, expected))
-        check("seeded counts equal expected (26/24/7/44/12)",
+        check("seeded counts equal expected (26/22/7/45/12)",
               counts1 == expected, (counts1, expected))
-        check("rubric sum(max_score) = 55", int(agg["s"]) == 55, agg["s"])
+        check("rubric sum(max_score) = 56", int(agg["s"]) == 56, agg["s"])
         check("rubric is_critical = 7", agg["crit"] == 7, agg["crit"])
         check("re-run does not duplicate any child rows", counts2 == counts1,
               (counts1, counts2))
+
+
+def test_removed_findings_are_retired():
+    """بند حُذف من الملف: يُحذف من القاعدة إن لم يُستعمل، ويُخفى إن استُعمل."""
+    with seeded_tx() as conn:
+        _, vid = seed_mod.seed_case(SEED_FILE)
+
+        def add(key):
+            return conn.execute(
+                "INSERT INTO public.case_findings (case_version_id, "
+                "finding_key, finding_type, finding_name, result_text) "
+                "VALUES (%s,%s,'physical_exam',%s,'x') "
+                "ON CONFLICT (case_version_id, finding_key) DO UPDATE SET "
+                "finding_type='physical_exam' RETURNING id;",
+                (vid, key, key)).fetchone()["id"]
+
+        def row(fid):
+            return conn.execute(
+                "SELECT finding_type FROM public.case_findings WHERE id=%s;",
+                (fid,)).fetchone()
+
+        unused = add("zz_old_unused")
+        used = add("zz_old_used")
+        uid = conn.execute(
+            "SELECT user_id AS id FROM public.student_profiles "
+            "ORDER BY user_id LIMIT 1;").fetchone()
+        sid = None
+        if uid:
+            sid = conn.execute(
+                "INSERT INTO public.osce_sessions (student_id, "
+                "case_version_id) VALUES (%s,%s) RETURNING id;",
+                (uid["id"], vid)).fetchone()["id"]
+            conn.execute(
+                "INSERT INTO public.session_actions (session_id, "
+                "case_version_id, action_type, finding_id) "
+                "VALUES (%s,%s,'finding_requested',%s);", (sid, vid, used))
+        seed_mod.seed_case(SEED_FILE)
+        check("unused finding missing from the file is deleted",
+              row(unused) is None, row(unused))
+        if sid:
+            r = row(used)
+            check("used finding missing from the file is kept as 'other'",
+                  r is not None and r["finding_type"] == "other", r)
+        kept = conn.execute(
+            "SELECT count(*) AS c FROM public.case_findings "
+            "WHERE case_version_id=%s AND finding_key='general_inspection' "
+            "AND finding_type='physical_exam';", (vid,)).fetchone()["c"]
+        check("findings still in the file are untouched", kept == 1, kept)
+        gone = conn.execute(
+            "SELECT count(*) AS c FROM public.case_findings "
+            "WHERE case_version_id=%s AND finding_type='physical_exam' "
+            "AND finding_key IN ('heart_auscultation','lung_auscultation');",
+            (vid,)).fetchone()["c"]
+        check("no text auscultation findings left in the Exam tab",
+              gone == 0, gone)
 
 
 def test_new_columns_seeded():
@@ -171,13 +230,13 @@ def test_new_columns_seeded():
         v = conn.execute(
             "SELECT pass_mark FROM public.case_versions WHERE id=%s;",
             (vid,)).fetchone()
-        check("case_versions.pass_mark seeded (33)", v["pass_mark"] == 33,
+        check("case_versions.pass_mark seeded (34)", v["pass_mark"] == 34,
               v["pass_mark"])
         n_null = conn.execute(
             "SELECT COUNT(*) AS c FROM public.rubric_items "
             "WHERE case_version_id=%s AND scoring_guidance IS NULL;",
             (vid,)).fetchone()["c"]
-        check("rubric scoring_guidance NULL allowed (41 rows)", n_null == 41,
+        check("rubric scoring_guidance NULL allowed (42 rows)", n_null == 42,
               n_null)
 
 
@@ -350,6 +409,7 @@ def run():
         return
 
     test_seed_twice_no_duplicates()
+    test_removed_findings_are_retired()
     test_new_columns_seeded()
     test_evidence_type_nullable()
     test_submission_fields_match_columns()

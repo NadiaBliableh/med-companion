@@ -8,8 +8,11 @@
 """
 
 import copy
+import shutil
+import subprocess
 import glob
 import json
+from datetime import datetime, timedelta, timezone
 import os
 import sys
 import tempfile
@@ -27,6 +30,10 @@ except Exception:  # noqa: BLE001
 from app.config import settings  # noqa: E402
 from app.osce import service as osce  # noqa: E402
 from seeds import seed_case as seed_mod  # noqa: E402
+from fastapi import HTTPException  # noqa: E402
+
+from app.osce import auscultation  # noqa: E402
+from seeds import validate_case as vc  # noqa: E402
 from seeds.validate_case import (EVIDENCE_TYPES, SECTIONS,  # noqa: E402
                                  validate_case)
 
@@ -34,6 +41,7 @@ TEST_DB = os.environ.get("MED_TEST_DB", "med_companion_test")
 SEEDS_DIR = os.path.dirname(seed_mod.DEFAULT_SEED)
 ABU_AHMAD = seed_mod.DEFAULT_SEED
 NEW_FILES = ["abu_jihad_copd.json", "um_omar_ugib.json", "dana_anaphylaxis.json"]
+ALL_FILES = ["abu_ahmad_stemi.json"] + NEW_FILES
 _results = []
 
 # المتوقَّع لكل حالة: الأفاتار، العلامات الظاهرة، والبنود الحرجة.
@@ -104,6 +112,64 @@ def run_pure():
             crit = {r["criterion_key"] for r in data["rubric"] if r["is_critical"]}
             check(f"{name}: critical items", crit == exp["critical"], crit)
 
+    # ---- السماعة: القوائم متطابقة بين الخادم والفحص الآلي، وكل حالة لها الحقل ----
+    check("stethoscope sites match between server and validator",
+          set(auscultation.SITES) == vc.AUSCULTATION_SITES
+          and auscultation.HEART_SITES == vc.HEART_SITES
+          and auscultation.LUNG_SITES == vc.LUNG_SITES)
+    check("stethoscope sounds match between server and validator",
+          set(auscultation.SOUNDS) == vc.AUSCULTATION_SOUNDS)
+    # الربط المقصود لكل حالة، موقعًا موقعًا: أي تعديل يغيّر صوت موقع يُسقط الاختبار.
+    def table(heart, lungs, **sites):
+        t = {k: heart for k in auscultation.HEART_SITES}
+        t.update({k: lungs for k in auscultation.LUNG_SITES})
+        t.update(sites)
+        return t
+    want_sounds = {
+        "abu_ahmad_stemi.json": table("normal", "vesicular", mitral="s41"),
+        "abu_jihad_copd.json": table("normal", "wheeze"),
+        "um_omar_ugib.json": table("normal", "vesicular"),
+        "dana_anaphylaxis.json": table("normal", "wheeze"),
+    }
+    check("every case file has an intended stethoscope table",
+          set(want_sounds) == {os.path.basename(p) for p in ALL_FILES},
+          sorted(want_sounds))
+    station = os.path.join(os.path.dirname(os.path.dirname(SEEDS_DIR)),
+                           "mobile", "web", "patient_station")
+    for name, want in want_sounds.items():
+        cfg = _load(name)["version"]["avatar_settings"]
+        s = auscultation.site_sounds(cfg)
+        diff = {k: (s.get(k), want[k]) for k in want if s.get(k) != want[k]}
+        check(f"{name}: stethoscope sound at each of the 12 sites",
+              s == want, diff)
+        missing = [n for n in sorted(set(s.values())) if not os.path.isfile(
+            os.path.join(station, "sounds", "auscultation", n + ".mp3"))]
+        check(f"{name}: every mapped sound has its mp3 in the station",
+              not missing, missing)
+    check("Um Omar: all default (no overrides in the file)",
+          want_sounds["um_omar_ugib.json"] == auscultation.site_sounds({}))
+    # المحطة تحسب الربط بنفسها (lib/auscultation.mjs): لازم تطلع نفس الجدول.
+    node = shutil.which("node")
+    if node:
+        js = ("import {siteSounds} from 'file:///" + os.path.join(
+                  station, "lib", "auscultation.mjs").replace(os.sep, "/") + "';"
+              "import fs from 'fs';const o={};"
+              "for(const f of process.argv.slice(1)){o[f]=siteSounds(JSON.parse("
+              "fs.readFileSync(f,'utf8')).version.avatar_settings.auscultation);}"
+              "console.log(JSON.stringify(o));")
+        files = [os.path.join(SEEDS_DIR, n) for n in want_sounds]
+        r = subprocess.run([node, "--input-type=module", "-e", js] + files,
+                           capture_output=True, text=True, timeout=60)
+        got = json.loads(r.stdout) if r.returncode == 0 else {}
+        for name, f in zip(want_sounds, files):
+            check(f"{name}: station maps the same sounds as the server",
+                  got.get(f) == want_sounds[name], got.get(f) or r.stderr[-300:])
+    else:
+        print("SKIP station mapping check (node not found)")
+    check("no auscultation field -> defaults (normal / vesicular)",
+          auscultation.site_sounds({})["tricuspid"] == "normal"
+          and auscultation.site_sounds(None)["lung_back_lower_left"] == "vesicular")
+
     # ---- الأخطاء المقصودة تُكتشف ----
     base = _load("dana_anaphylaxis.json")
 
@@ -159,6 +225,25 @@ def run_pure():
            lambda d: d["version"]["avatar_settings"]["signs"].append(
                {"type": "pallor", "severity": "mild"}),
            "only one colour sign")
+    broken("text auscultation finding in the Exam tab",
+           lambda d: d["findings"].append(
+               {"finding_key": "heart_auscultation",
+                "finding_type": "physical_exam",
+                "finding_name": "Heart auscultation",
+                "result_text": "Normal S1 and S2"}),
+           "no text auscultation findings")
+    broken("stethoscope rule -> unknown site",
+           lambda d: _rule(d, "pe_lung_auscultation")["evidence_rule"]
+           ["auscultation"].append("left_knee"),
+           "auscultation site 'left_knee'")
+    broken("auscultation field -> unknown sound",
+           lambda d: d["version"]["avatar_settings"]["auscultation"].update(
+               lungs="snoring"),
+           "unknown sound 'snoring'")
+    broken("auscultation field -> unknown site",
+           lambda d: d["version"]["avatar_settings"]["auscultation"].update(
+               sites={"left_knee": "normal"}),
+           "unknown site 'left_knee'")
     broken("dynamic_signs not a boolean",
            lambda d: d["version"]["avatar_settings"].update(dynamic_signs="yes"),
            "dynamic_signs must be")
@@ -176,6 +261,30 @@ def run_pure():
     broken("duplicate key",
            lambda d: d["findings"].append(copy.deepcopy(d["findings"][0])),
            "duplicate finding_key")
+
+
+def run_prompt():
+    """تعليمات المصنّف عامة: لا مفاتيح حالة بعينها إلا إذا كانت في الحالة."""
+    seen = []
+    real = osce._groq_chat
+
+    def fake(messages, **kw):
+        seen.append(messages[0]["content"])
+        return '{"fact_keys": [], "kind": "unknown"}'
+    osce._groq_chat = fake
+    try:
+        for name in sorted(EXPECTED):
+            data = _load(name)
+            keys = {f["fact_key"] for f in data["facts"]}
+            osce.classify_question("وين الوجع؟",
+                                   [(f["fact_key"], f["fact_value"])
+                                    for f in data["facts"]])
+            prompt = seen[-1]
+            check(f"{name}: classifier prompt names only this case's keys",
+                  ("pain_site" in prompt) == ("pain_site" in keys)
+                  and "pain_onset" not in prompt)
+    finally:
+        osce._groq_chat = real
 
 
 # --------------------------- جزء قاعدة الاختبار ---------------------------
@@ -267,6 +376,9 @@ def run_db():
             check(f"{name}: listed by /osce/cases",
                   title in listed and listed[title]["id"] == case_id
                   and listed[title]["specialty"] == data["case"]["specialty"])
+            check(f"{name}: list carries the patient name for the library card",
+                  title in listed and listed[title].get("patient_name")
+                  == data["version"]["patient_name"])
             want = {"case_facts": len(data["facts"]),
                     "case_findings": len(data["findings"]),
                     "case_interventions": len(data["interventions"]),
@@ -326,6 +438,127 @@ def run_db():
         check("Abu Jihad + dynamic_signs: cyanosis clears",
               a["presentation"].get("signs") == [], a.get("presentation"))
 
+        # السماعة: التسجيل + حساب بند الفحص بعتبة المواقع
+        def lung_item(sid):
+            live = osce.get_live_score(sid, uid)
+            return next(i for s in live["sections"] for i in s["items"]
+                        if i["key"] == "pe_lung_auscultation")
+
+        sess = osce.create_session(uid, dana_case)
+        sid = sess["session_id"]
+        check("Dana: session presentation carries the auscultation field",
+              sess["presentation"].get("auscultation")
+              == {"heart": "normal", "lungs": "wheeze"}, sess["presentation"])
+        out = osce.post_auscultation(sid, uid, "lung_front_upper_right", 3.24)
+        check("stethoscope use is logged (site + seconds)",
+              out == {"status": "logged", "site": "lung_front_upper_right",
+                      "seconds": 3.2}, out)
+        for site in ("lung_front_upper_left", "lung_back_lower_right"):
+            osce.post_auscultation(sid, uid, site, 4)
+        osce.post_auscultation(sid, uid, "lung_back_lower_left", 0.8)   # قصيرة
+        check("3 sites + one too short -> lung item still pending",
+              lung_item(sid)["status"] == "pending", lung_item(sid))
+        osce.post_auscultation(sid, uid, "lung_back_lower_left", 1.5)   # المجموع 2.3
+        check("short listens add up -> 4 sites -> lung item earned",
+              lung_item(sid)["status"] == "earned", lung_item(sid))
+        row = conn.execute(
+            "SELECT action_type, action_details, actor_student_id "
+            "FROM public.session_actions WHERE session_id = %s "
+            "AND action_details->>'kind' = 'auscultation' ORDER BY id LIMIT 1;",
+            (sid,)).fetchone()
+        check("stored as a session action with site and duration",
+              row["action_type"] == "note_added" and row["actor_student_id"] == uid
+              and row["action_details"]["site"] == "lung_front_upper_right"
+              and row["action_details"]["seconds"] == 3.2, row)
+        try:
+            osce.post_auscultation(sid, uid, "left_knee", 3)
+            code = None
+        except HTTPException as exc:
+            code = exc.status_code
+        check("unknown stethoscope site -> 404", code == 404, code)
+
+        # تعقيم اليدين: التسجيل + بند «قبل الفحص» (الوقت مضبوط ليكون الترتيب واضحًا)
+        def hygiene_item(sid):
+            live = osce.get_live_score(sid, uid)
+            return next(i for s in live["sections"] for i in s["items"]
+                        if i["key"] == "comm_hand_hygiene")
+
+        real_now, clock = osce._now, [datetime.now(timezone.utc)]
+
+        def tick():
+            clock[0] += timedelta(seconds=5)
+            return clock[0]
+        osce._now = tick
+        try:
+            s1 = osce.create_session(uid, dana_case)["session_id"]
+            check("hand hygiene item starts pending",
+                  hygiene_item(s1)["status"] == "pending", hygiene_item(s1))
+            out = osce.post_protocol_action(s1, uid, "hand_hygiene")
+            check("hand hygiene is logged",
+                  out == {"status": "logged", "action": "hand_hygiene"}, out)
+            osce.post_action(s1, uid, "finding", "general_inspection")
+            check("hand hygiene then examination -> earned",
+                  hygiene_item(s1)["status"] == "earned", hygiene_item(s1))
+            row = conn.execute(
+                "SELECT action_type, action_details, actor_student_id "
+                "FROM public.session_actions WHERE session_id = %s "
+                "AND action_details->>'kind' = 'protocol';", (s1,)).fetchone()
+            check("stored as a session action (protocol / hand_hygiene)",
+                  row["action_type"] == "note_added"
+                  and row["action_details"] == {"kind": "protocol",
+                                                "action": "hand_hygiene"}
+                  and row["actor_student_id"] == uid, row)
+
+            s2 = osce.create_session(uid, dana_case)["session_id"]
+            osce.post_action(s2, uid, "finding", "heart_rate")      # علامات حيوية = فحص
+            check("examination before hand hygiene -> lost",
+                  hygiene_item(s2)["status"] == "lost", hygiene_item(s2))
+            osce.post_protocol_action(s2, uid, "hand_hygiene")
+            check("late hand hygiene stays lost",
+                  hygiene_item(s2)["status"] == "lost", hygiene_item(s2))
+
+            s3 = osce.create_session(uid, dana_case)["session_id"]
+            osce.post_action(s3, uid, "finding", "fbc")             # تحليل دم: ليس فحصًا
+            osce.post_protocol_action(s3, uid, "hand_hygiene")
+            osce.post_auscultation(s3, uid, "mitral", 1)
+            check("blood test first is fine; hygiene before the stethoscope -> earned",
+                  hygiene_item(s3)["status"] == "earned", hygiene_item(s3))
+
+            s4 = osce.create_session(uid, dana_case)["session_id"]
+            osce.post_auscultation(s4, uid, "mitral", 1)
+            check("stethoscope before hand hygiene -> lost",
+                  hygiene_item(s4)["status"] == "lost", hygiene_item(s4))
+            try:
+                osce.post_protocol_action(s4, uid, "dance")
+                code = None
+            except HTTPException as exc:
+                code = exc.status_code
+            check("unknown protocol action -> 404", code == 404, code)
+        finally:
+            osce._now = real_now
+
+        for name in ALL_FILES:
+            data = _load(name)
+            it = [r for r in data["rubric"] if r["criterion_key"] == "comm_hand_hygiene"]
+            check(f"{name}: has the hand hygiene item (communication, 1 point, not critical)",
+                  len(it) == 1 and it[0]["section"] == "communication"
+                  and it[0]["max_score"] == 1 and it[0]["is_critical"] is False, it)
+
+        # ردّ «مش فاهم» الثابت بصيغة المريض/المريضة (بدون شبكة: المصنّف مستبدَل)
+        real_classify = osce.classify_question
+        osce.classify_question = lambda q, facts: ([], "unknown")
+        try:
+            sess = osce.create_session(uid, dana_case)
+            out = osce.post_message(sess["session_id"], uid, "شو رأيك بالطقس؟")
+            check("Dana: fixed 'not understood' reply is feminine",
+                  out["reply"] == osce.UNKNOWN_REPLY_FEMALE, out["reply"])
+            sess = osce.create_session(uid, jihad_case)
+            out = osce.post_message(sess["session_id"], uid, "شو رأيك بالطقس؟")
+            check("Abu Jihad: fixed 'not understood' reply is masculine",
+                  out["reply"] == osce.UNKNOWN_REPLY, out["reply"])
+        finally:
+            osce.classify_question = real_classify
+
         # الزرع مرّة ثانية لا يكرّر شيئًا
         counts_1 = {n: _counts(conn, v) for n, (_, v) in ids.items()}
         for name in NEW_FILES:
@@ -362,6 +595,7 @@ def run_db():
 
 def run():
     run_pure()
+    run_prompt()
     run_db()
     passed = sum(1 for ok, _ in _results if ok)
     print(f"\nALL_PASS {passed == len(_results)} ({passed}/{len(_results)})")

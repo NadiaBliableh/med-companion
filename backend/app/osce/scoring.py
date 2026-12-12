@@ -19,6 +19,9 @@ session_data (يبنيه الطبقة الخدمية من القاعدة، وك�
       "findings_requested": {finding_key: {"action_id": int, "ts": datetime}},
       "findings_viewed": {finding_key: {"action_id": int, "ts": datetime}},
       "interventions": {intervention_key: {"action_id": int, "ts": datetime}},
+      "auscultated": {site: {"action_id": int, "ts": datetime}},  # السماعة
+      "protocol": {action: {"action_id": int, "ts": datetime}},   # تعقيم اليدين...
+      "first_exam": {"action_id": int, "ts": datetime} | None,    # أول فحص للمريض
     }
 """
 
@@ -72,6 +75,14 @@ def _ref_event(ref, sd):
         e = sd["findings_requested"].get(ref["finding"])
         return (e is not None, e["ts"] if e else None,
                 "action", e["action_id"] if e else None)
+    if "protocol" in ref:  # فعل بروتوكول (مثل hand_hygiene)
+        e = sd.get("protocol", {}).get(ref["protocol"])
+        return (e is not None, e["ts"] if e else None,
+                "action", e["action_id"] if e else None)
+    if "first_exam" in ref:  # أول فحص للمريض (سريري/علامات حيوية/سماعة)
+        e = sd.get("first_exam")
+        return (e is not None, e["ts"] if e else None,
+                "action", e["action_id"] if e else None)
     if "any_finding" in ref:
         # أوّل طلب لأيٍّ من الفحوصات المذكورة (مثل: «قبل أي فحوصات»).
         hits = [sd["findings_requested"][k] for k in ref["any_finding"]
@@ -104,6 +115,8 @@ def _eval_question(rule, sd):
 def _eval_action(rule, sd):
     if "interventions" in rule:
         done, keys = sd["interventions"], rule["interventions"]
+    elif "auscultation" in rule:  # مواقع فُحصت بالسماعة (مدة كافية)
+        done, keys = sd.get("auscultated", {}), rule["auscultation"]
     else:
         done, keys = sd["findings_requested"], rule.get("findings", [])
     ok, present = _threshold_met(done, keys,

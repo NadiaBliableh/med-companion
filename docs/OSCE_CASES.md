@@ -42,7 +42,7 @@ sources[]     title, source_type, url, used_for
 |---|---|---|
 | `llm` | `definition` | يُقيَّم بعد التسليم من نص المحادثة |
 | `question` | `facts[]`, `match` any/all, `min_count` | الطالب سأل عن المعلومة |
-| `action` | `findings[]` أو `interventions[]`, `match`, `min_count` | طُلب الفحص أو أُعطي العلاج |
+| `action` | `findings[]` أو `interventions[]` أو `auscultation[]`, `match`, `min_count` | طُلب الفحص، أُعطي العلاج، أو وُضعت السماعة على الموقع |
 | `timing` | `finding` أو `intervention` + `within_seconds` | الفعل خلال المدة من بداية المحطة |
 | `timing` | `action{…}`, `after{…}`, `within_seconds` | الفعل خلال المدة بعد حدث مرجعي |
 | `order` | `first{…}`, `then{…}`, `then_optional` | الأول حصل قبل الثاني |
@@ -51,7 +51,10 @@ sources[]     title, source_type, url, used_for
 
 مرجع الحدث `{…}` واحد من: `{"fact": key}`، `{"intervention": key}`،
 `{"finding": key}` (طلب الفحص)، `{"viewed": key}` (فتح النتيجة)،
-`{"any_finding": [keys]}` (أول طلب لأي فحص من القائمة).
+`{"any_finding": [keys]}` (أول طلب لأي فحص من القائمة)،
+`{"protocol": "hand_hygiene"}` (فعل بروتوكول: تعقيم اليدين من عبوة المعقّم)،
+`{"first_exam": true}` (أول فحص للمريض: أي طلب من تبويب Vitals أو Exam، أو أي استخدام
+للسماعة).
 
 شكلان أضيفا مع الحالات الجديدة، لبند دانا «أدرينالين فورًا قبل أي فحوصات»:
 
@@ -63,6 +66,58 @@ sources[]     title, source_type, url, used_for
   "then":  { "any_finding": ["ecg_12_lead", "abg", "fbc"] },
   "then_optional": true }
 ```
+
+## السماعة (`avatar_settings.auscultation`)
+
+```json
+"auscultation": { "heart": "normal", "lungs": "wheeze", "sites": { "mitral": "s41" } }
+```
+
+- `heart` صوت مواقع القلب الأربعة (الافتراضي `normal`)، `lungs` صوت مواقع الرئة
+  الثمانية (الافتراضي `vesicular`، تنفس طبيعي)، و`sites` يغيّر موقعًا بعينه. الحقل كله اختياري.
+- مواقع القلب: `aortic`, `pulmonary`, `tricuspid`, `mitral`.
+  مواقع الرئة: `lung_front_upper_right/left`, `lung_front_lower_right/left`,
+  `lung_back_upper_right/left`, `lung_back_lower_right/left`.
+- الأصوات: `normal`, `s31`, `s41`, `as-early`, `ms`, `mr`, `ar`, `ps`, `asd`, `vsd`,
+  `rub2`, `splits21`, `vesicular`, `b_breath` (قصبي), `wheeze`, `crackles`, `pleuralr`
+  (ملفات mp3 في `mobile/web/patient_station/sounds/auscultation/`).
+- القائمتان معرّفتان في `backend/app/osce/auscultation.py` وفي
+  `mobile/web/patient_station/lib/auscultation.mjs`، واختبار يتأكّد أنهما متطابقتان.
+- التسجيل: الصفحة ترسل `POST /osce/sessions/{id}/auscultation` بـ`{site, seconds}`
+  عند كل استخدام. يُحفظ صفًّا في `session_actions` من نوع `note_added` وتفاصيله
+  `{"kind": "auscultation", "site", "seconds"}` (بدون migration جديد).
+- الموقع يُحسب «مفحوصًا» عندما يصل مجموع زمن الاستماع عليه إلى ثانيتين.
+- `avatar_settings.show_auscultation_guides` (افتراضيًا `true`): نقاط إرشاد على مواقع
+  التسمّع مع أسمائها، والكبس على نقطة يضع السماعة عليها. عند `false` تختفي النقاط
+  ويختفي اسم الموقع من سطر الحالة (لوضع الامتحان لاحقًا). `?guides=0` في رابط المحطة
+  يطفئها للتجربة.
+- لا نضع بنود تسمّع نصّية في تبويب Exam (مثل «Heart auscultation» أو «Lung
+  auscultation»): الطالب يسمع بالسماعة فقط. `validate_case` يرفض أي فحص
+  `physical_exam` في مفتاحه أو اسمه كلمة auscultation.
+- بند التقييم:
+
+```json
+{ "type": "action",
+  "auscultation": ["lung_front_upper_right", "lung_front_upper_left", "…"],
+  "match": "any", "min_count": 4 }
+```
+
+## تعقيم اليدين (بروتوكول الافتتاحية)
+
+- عبوة معقّم قرب السرير في كل الحالات. الضغط عليها يرسل
+  `POST /osce/sessions/{id}/protocol` بـ`{"action": "hand_hygiene"}`، ويُحفظ صفًّا في
+  `session_actions` من نوع `note_added` وتفاصيله `{"kind": "protocol", "action": "hand_hygiene"}`.
+- الأفعال المعروفة في `backend/app/osce/protocol.py` (ونفسها في `validate_case.py`).
+- بند التقييم في الحالات الأربع (`comm_hand_hygiene`، قسم communication، درجة واحدة، غير حرج):
+
+```json
+{ "type": "order",
+  "first": { "protocol": "hand_hygiene" },
+  "then":  { "first_exam": true },
+  "then_optional": true }
+```
+
+  مكتسب إذا عُقّمت اليدان قبل أول فحص (أو بلا فحص)، ومفقود إذا بدأ الفحص قبل التعقيم.
 
 ## الفحص الآلي
 
@@ -86,7 +141,9 @@ cd backend
 
 `seed_case.py` يفحص الملف أولًا بـ`validate_case` ويرفض زرع ملف فيه خطأ. كل ملف
 معاملة مستقلة، والمطابقة بالعنوان ثم بالمفاتيح، فزرع حالة لا يمسّ صفوف حالة أخرى،
-وإعادة الزرع تحدّث ولا تكرّر.
+وإعادة الزرع تحدّث ولا تكرّر. فحص حُذف من الملف يُسحب من القاعدة عند إعادة الزرع:
+يُحذف إن لم يُستعمل في أي جلسة، وإلا يبقى لسجلّ الجلسات القديمة بنوع `other` الذي لا
+يظهر في أي تبويب.
 
 ```powershell
 cd backend

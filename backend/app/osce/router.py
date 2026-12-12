@@ -9,6 +9,10 @@ from app.osce.schemas import (
     ActionResponse,
     AlignResponse,
     AudioMessageResponse,
+    AuscultationRequest,
+    AuscultationResponse,
+    ProtocolActionRequest,
+    ProtocolActionResponse,
     CaseListResponse,
     CreateSessionRequest,
     CreateSessionResponse,
@@ -34,6 +38,8 @@ from app.osce.service import (
     join_session,
     list_active_cases,
     post_action,
+    post_auscultation,
+    post_protocol_action,
     post_message,
     submit_session,
     synthesize_patient_audio,
@@ -278,6 +284,44 @@ def do_action(
         "response_text": result.get("response_text"),
         "presentation": result.get("presentation"),
     }, exclude=session["id"])
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
+    "/sessions/{session_id}/auscultation",
+    response_model=AuscultationResponse,
+    responses={
+        404: {"description": "Session / auscultation site not found"},
+        409: {"description": "Session is not active"},
+    },
+)
+def log_auscultation(
+    session_id: int,
+    body: AuscultationRequest,
+    response: Response,
+    session=Depends(get_student_session),
+):
+    result = post_auscultation(session_id, session["id"], body.site, body.seconds)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
+    "/sessions/{session_id}/protocol",
+    response_model=ProtocolActionResponse,
+    responses={
+        404: {"description": "Session / protocol action not found"},
+        409: {"description": "Session is not active"},
+    },
+)
+def log_protocol_action(
+    session_id: int,
+    body: ProtocolActionRequest,
+    response: Response,
+    session=Depends(get_student_session),
+):
+    result = post_protocol_action(session_id, session["id"], body.action)
     response.headers["Cache-Control"] = "no-store"
     return result
 

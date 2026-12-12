@@ -15,6 +15,9 @@ idempotent: آمن للتشغيل أكثر من مرة دون تكرار صفو�
     .\\.venv\\Scripts\\python.exe seeds\\seed_case.py path\\to\\case.json
     .\\.venv\\Scripts\\python.exe seeds\\seed_case.py seeds\\a.json seeds\\b.json
 
+الفحوصات (findings) التي حُذفت من الملف تُسحب من القاعدة أيضاً: تُحذف إن لم
+تُستعمل في أي جلسة، وإلا تُخفى من اللوحة (finding_type='other').
+
 كل ملف يُفحص أولاً بـ validate_case (كل قاعدة تقييم تشير إلى معلومة أو فحص أو
 تدخّل موجود في الملف)، والملف الذي فيه أخطاء لا يُزرع. كل ملف معاملة مستقلة
 ولا يمسّ صفوف الحالات الأخرى.
@@ -152,6 +155,31 @@ def _upsert_findings(conn, vid, findings):
         )
 
 
+def _retire_findings(conn, vid, findings):
+    """فحوصات موجودة بالقاعدة لهذه النسخة وليست بالملف: تُحذف إن لم يُشر إليها
+    أي سجلّ جلسة، وإلا يُغيَّر نوعها إلى 'other' (لا يظهر بأي تبويب في اللوحة)
+    فيبقى سجلّ الجلسات القديمة سليماً."""
+    keep = [f["finding_key"] for f in findings]
+    rows = conn.execute(
+        "SELECT id, finding_key FROM public.case_findings "
+        "WHERE case_version_id=%s AND NOT (finding_key = ANY(%s));",
+        (vid, keep)).fetchall()
+    for row in rows:
+        used = conn.execute(
+            "SELECT 1 FROM public.session_actions WHERE finding_id=%s LIMIT 1;",
+            (row["id"],)).fetchone()
+        if used:
+            conn.execute(
+                "UPDATE public.case_findings SET finding_type='other' "
+                "WHERE id=%s;", (row["id"],))
+            print(f"  retired finding '{row['finding_key']}' (kept for old "
+                  f"sessions, hidden from the panel)")
+        else:
+            conn.execute(
+                "DELETE FROM public.case_findings WHERE id=%s;", (row["id"],))
+            print(f"  removed finding '{row['finding_key']}'")
+
+
 def _upsert_interventions(conn, vid, interventions):
     for it in interventions:
         conn.execute(
@@ -264,6 +292,7 @@ def seed_case(path=DEFAULT_SEED):
         version_id = _upsert_version(conn, case_id, data["version"])
         _upsert_facts(conn, version_id, data.get("facts", []))
         _upsert_findings(conn, version_id, data.get("findings", []))
+        _retire_findings(conn, version_id, data.get("findings", []))
         _upsert_interventions(conn, version_id, data.get("interventions", []))
         _upsert_rubric(conn, version_id, data.get("rubric", []))
         _upsert_sources(conn, version_id, data.get("sources", []))

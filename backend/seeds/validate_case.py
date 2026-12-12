@@ -49,7 +49,23 @@ SOURCE_TYPES = {"book", "article", "guideline", "website", "other",
 COLOUR_SIGNS = {"pallor", "cyanosis", "jaundice", "erythema"}
 SIGN_TYPES = COLOUR_SIGNS | {"sweating"}
 SEVERITIES = {"mild", "moderate", "severe"}
-REF_KINDS = ("fact", "intervention", "viewed", "finding", "any_finding")
+# السماعة: نفس القوائم في app/osce/auscultation.py (اختبار يتأكد من تطابقها).
+HEART_SITES = ("aortic", "pulmonary", "tricuspid", "mitral")
+LUNG_SITES = (
+    "lung_front_upper_right", "lung_front_upper_left",
+    "lung_front_lower_right", "lung_front_lower_left",
+    "lung_back_upper_right", "lung_back_upper_left",
+    "lung_back_lower_right", "lung_back_lower_left",
+)
+AUSCULTATION_SITES = set(HEART_SITES + LUNG_SITES)
+AUSCULTATION_SOUNDS = {
+    "normal", "s31", "s41", "as-early", "ms", "mr", "ar", "ps", "asd", "vsd",
+    "rub2", "splits21", "vesicular", "b_breath", "wheeze", "crackles",
+    "pleuralr"}
+REF_KINDS = ("fact", "intervention", "viewed", "finding", "any_finding",
+             "protocol", "first_exam")
+# أفعال البروتوكول: نفس القائمة في app/osce/protocol.py.
+PROTOCOL_ACTIONS = {"hand_hygiene"}
 
 
 def _keys(items, field, label, errors):
@@ -86,6 +102,29 @@ def _check_signs(signs, where, errors):
                       f"(pallor, cyanosis, jaundice or erythema)")
 
 
+def _check_auscultation(cfg, errors):
+    """avatar_settings.auscultation = {heart, lungs, sites{site: sound}}."""
+    where = "avatar_settings.auscultation"
+    if not isinstance(cfg, dict):
+        errors.append(f"{where} must be an object")
+        return
+    for k in cfg:
+        if k not in ("heart", "lungs", "sites"):
+            errors.append(f"{where}: unknown field '{k}'")
+    for k in ("heart", "lungs"):
+        if k in cfg and cfg[k] not in AUSCULTATION_SOUNDS:
+            errors.append(f"{where}.{k}: unknown sound '{cfg[k]}'")
+    sites = cfg.get("sites", {})
+    if not isinstance(sites, dict):
+        errors.append(f"{where}.sites must be an object")
+        return
+    for site, sound in sites.items():
+        if site not in AUSCULTATION_SITES:
+            errors.append(f"{where}.sites: unknown site '{site}'")
+        if sound not in AUSCULTATION_SOUNDS:
+            errors.append(f"{where}.sites: unknown sound '{sound}'")
+
+
 def _check_ref(ref, where, facts, findings, interventions, errors):
     """One event reference inside a timing or order rule."""
     if not isinstance(ref, dict):
@@ -102,6 +141,12 @@ def _check_ref(ref, where, facts, findings, interventions, errors):
     elif kind == "intervention":
         if value not in interventions:
             errors.append(f"{where}: intervention '{value}' is not in the file")
+    elif kind == "protocol":
+        if value not in PROTOCOL_ACTIONS:
+            errors.append(f"{where}: unknown protocol action '{value}'")
+    elif kind == "first_exam":
+        if value is not True:
+            errors.append(f"{where}: first_exam must be true")
     elif kind == "any_finding":
         if not isinstance(value, list) or not value:
             errors.append(f"{where}: any_finding needs a non-empty list")
@@ -157,8 +202,14 @@ def _check_rule(item, facts, findings, interventions, time_limit_s, errors):
         _check_list(rule, "facts", facts, "fact", where, errors)
 
     elif et == "action":
-        if ("findings" in rule) == ("interventions" in rule):
-            errors.append(f"{where}: action rule needs findings OR interventions")
+        sources = [s for s in ("findings", "interventions", "auscultation")
+                   if s in rule]
+        if len(sources) != 1:
+            errors.append(f"{where}: action rule needs exactly one of findings, "
+                          f"interventions, auscultation")
+        elif "auscultation" in rule:
+            _check_list(rule, "auscultation", AUSCULTATION_SITES,
+                        "auscultation site", where, errors)
         elif "interventions" in rule:
             _check_list(rule, "interventions", interventions, "intervention",
                         where, errors)
@@ -261,8 +312,13 @@ def validate_case(data, avatars_dir=AVATARS_DIR):
         settings = {}
     if "signs" in settings:
         _check_signs(settings["signs"], "avatar_settings", errors)
+    if "auscultation" in settings:
+        _check_auscultation(settings["auscultation"], errors)
     if not isinstance(settings.get("dynamic_signs", False), bool):
         errors.append("avatar_settings.dynamic_signs must be true or false")
+    if not isinstance(settings.get("show_auscultation_guides", True), bool):
+        errors.append(
+            "avatar_settings.show_auscultation_guides must be true or false")
     avatar = settings.get("avatar")
     if avatar is not None:
         if not isinstance(avatar, str) or not avatar.strip():
@@ -296,6 +352,11 @@ def validate_case(data, avatars_dir=AVATARS_DIR):
         if f.get("availability", "on_request") not in AVAILABILITY:
             errors.append(f"finding '{k}': availability "
                           f"'{f.get('availability')}' is not allowed")
+        if (f.get("finding_type") == "physical_exam" and "auscultation" in
+                f"{k} {f.get('finding_name')}".lower()):
+            errors.append(f"finding '{k}': no text auscultation findings - "
+                          "the student listens with the stethoscope "
+                          "(avatar_settings.auscultation)")
         for field in ("finding_name", "result_text"):
             if not str(f.get(field) or "").strip():
                 errors.append(f"finding '{k}': {field} is empty")

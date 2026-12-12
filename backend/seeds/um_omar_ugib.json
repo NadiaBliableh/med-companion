@@ -28,7 +28,11 @@
           "type": "sweating",
           "severity": "moderate"
         }
-      ]
+      ],
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "vesicular"
+      }
     }
   },
   "facts": [
@@ -311,30 +315,6 @@
       "display_order": 11
     },
     {
-      "finding_key": "heart_auscultation",
-      "finding_type": "physical_exam",
-      "finding_name": "Heart auscultation",
-      "result_text": "Tachycardic, normal S1 and S2, no murmurs",
-      "unit": null,
-      "reference_range": null,
-      "resource_url": null,
-      "availability": "on_request",
-      "result_delay_seconds": 0,
-      "display_order": 12
-    },
-    {
-      "finding_key": "lung_auscultation",
-      "finding_type": "physical_exam",
-      "finding_name": "Lung auscultation",
-      "result_text": "Clear on both sides",
-      "unit": null,
-      "reference_range": null,
-      "resource_url": null,
-      "availability": "on_request",
-      "result_delay_seconds": 0,
-      "display_order": 13
-    },
-    {
       "finding_key": "glasgow_blatchford",
       "finding_type": "procedure",
       "finding_name": "Glasgow-Blatchford score",
@@ -344,7 +324,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 14
+      "display_order": 12
     },
     {
       "finding_key": "vbg",
@@ -356,7 +336,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 15
+      "display_order": 13
     },
     {
       "finding_key": "ecg_12_lead",
@@ -368,7 +348,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 16
+      "display_order": 14
     },
     {
       "finding_key": "fbc",
@@ -380,7 +360,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 17
+      "display_order": 15
     },
     {
       "finding_key": "u_and_e",
@@ -392,7 +372,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 18
+      "display_order": 16
     },
     {
       "finding_key": "coagulation",
@@ -404,7 +384,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 19
+      "display_order": 17
     },
     {
       "finding_key": "lft",
@@ -416,7 +396,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 20
+      "display_order": 18
     },
     {
       "finding_key": "group_crossmatch",
@@ -428,7 +408,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 21
+      "display_order": 19
     },
     {
       "finding_key": "blood_glucose",
@@ -440,7 +420,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 22
+      "display_order": 20
     },
     {
       "finding_key": "chest_xray_erect",
@@ -452,7 +432,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 23
+      "display_order": 21
     }
   ],
   "interventions": [
@@ -531,6 +511,26 @@
       "display_order": 1
     },
     {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
       "criterion_key": "comm_open_question",
       "section": "communication",
       "criterion_text": "Starts with an open question",
@@ -542,7 +542,7 @@
         "type": "llm",
         "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
       },
-      "display_order": 2
+      "display_order": 3
     },
     {
       "criterion_key": "comm_ice",
@@ -556,7 +556,7 @@
         "type": "llm",
         "definition": "Met if the student asks what the patient thinks is happening, what worries her, or what she hopes for."
       },
-      "display_order": 3
+      "display_order": 4
     },
     {
       "criterion_key": "comm_summary",
@@ -570,7 +570,7 @@
         "type": "llm",
         "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
       },
-      "display_order": 4
+      "display_order": 5
     },
     {
       "criterion_key": "comm_explain_plan",
@@ -584,7 +584,7 @@
         "type": "llm",
         "definition": "Met if the student tells the patient in plain language what happens next (e.g. drips and fluids, blood tests, a camera test to find and stop the bleeding) without unexplained jargon."
       },
-      "display_order": 5
+      "display_order": 6
     },
     {
       "criterion_key": "hx_onset_frequency",
@@ -601,7 +601,7 @@
         ],
         "match": "any"
       },
-      "display_order": 6
+      "display_order": 7
     },
     {
       "criterion_key": "hx_blood_appearance_amount",
@@ -618,7 +618,7 @@
         ],
         "match": "any"
       },
-      "display_order": 7
+      "display_order": 8
     },
     {
       "criterion_key": "hx_melaena",
@@ -635,7 +635,7 @@
         ],
         "match": "any"
       },
-      "display_order": 8
+      "display_order": 9
     },
     {
       "criterion_key": "hx_fresh_pr_bleeding",
@@ -652,7 +652,7 @@
         ],
         "match": "any"
       },
-      "display_order": 9
+      "display_order": 10
     },
     {
       "criterion_key": "hx_abdominal_pain",
@@ -669,7 +669,7 @@
         ],
         "match": "any"
       },
-      "display_order": 10
+      "display_order": 11
     },
     {
       "criterion_key": "hx_dizziness_syncope",
@@ -686,7 +686,7 @@
         ],
         "match": "any"
       },
-      "display_order": 11
+      "display_order": 12
     },
     {
       "criterion_key": "hx_red_flag_screen",
@@ -706,7 +706,7 @@
         "match": "any",
         "min_count": 2
       },
-      "display_order": 12
+      "display_order": 13
     },
     {
       "criterion_key": "hx_previous_ulcer",
@@ -723,7 +723,7 @@
         ],
         "match": "any"
       },
-      "display_order": 13
+      "display_order": 14
     },
     {
       "criterion_key": "hx_pmh",
@@ -740,7 +740,7 @@
         ],
         "match": "any"
       },
-      "display_order": 14
+      "display_order": 15
     },
     {
       "criterion_key": "hx_nsaid",
@@ -757,7 +757,7 @@
         ],
         "match": "any"
       },
-      "display_order": 15
+      "display_order": 16
     },
     {
       "criterion_key": "hx_anticoagulants",
@@ -774,7 +774,7 @@
         ],
         "match": "any"
       },
-      "display_order": 16
+      "display_order": 17
     },
     {
       "criterion_key": "hx_alcohol",
@@ -791,7 +791,7 @@
         ],
         "match": "any"
       },
-      "display_order": 17
+      "display_order": 18
     },
     {
       "criterion_key": "hx_smoking",
@@ -808,7 +808,7 @@
         ],
         "match": "any"
       },
-      "display_order": 18
+      "display_order": 19
     },
     {
       "criterion_key": "hx_last_meal",
@@ -825,7 +825,7 @@
         ],
         "match": "any"
       },
-      "display_order": 19
+      "display_order": 20
     },
     {
       "criterion_key": "pe_full_vitals",
@@ -846,7 +846,7 @@
         ],
         "match": "all"
       },
-      "display_order": 20
+      "display_order": 21
     },
     {
       "criterion_key": "pe_general_inspection",
@@ -863,7 +863,7 @@
         ],
         "match": "any"
       },
-      "display_order": 21
+      "display_order": 22
     },
     {
       "criterion_key": "pe_perfusion",
@@ -880,7 +880,7 @@
         ],
         "match": "any"
       },
-      "display_order": 22
+      "display_order": 23
     },
     {
       "criterion_key": "pe_postural_bp",
@@ -897,7 +897,7 @@
         ],
         "match": "any"
       },
-      "display_order": 23
+      "display_order": 24
     },
     {
       "criterion_key": "pe_abdomen",
@@ -914,7 +914,7 @@
         ],
         "match": "any"
       },
-      "display_order": 24
+      "display_order": 25
     },
     {
       "criterion_key": "pe_rectal",
@@ -931,7 +931,7 @@
         ],
         "match": "any"
       },
-      "display_order": 25
+      "display_order": 26
     },
     {
       "criterion_key": "inv_fbc_urea",
@@ -949,7 +949,7 @@
         ],
         "match": "all"
       },
-      "display_order": 26
+      "display_order": 27
     },
     {
       "criterion_key": "inv_crossmatch",
@@ -966,7 +966,7 @@
         ],
         "match": "any"
       },
-      "display_order": 27
+      "display_order": 28
     },
     {
       "criterion_key": "inv_coag_lft",
@@ -984,7 +984,7 @@
         ],
         "match": "all"
       },
-      "display_order": 28
+      "display_order": 29
     },
     {
       "criterion_key": "inv_vbg",
@@ -1001,7 +1001,7 @@
         ],
         "match": "any"
       },
-      "display_order": 29
+      "display_order": 30
     },
     {
       "criterion_key": "inv_ecg_cxr",
@@ -1019,7 +1019,7 @@
         ],
         "match": "any"
       },
-      "display_order": 30
+      "display_order": 31
     },
     {
       "criterion_key": "cr_dx_upper_gi_bleed",
@@ -1050,7 +1050,7 @@
           "نزيف قرحة"
         ]
       },
-      "display_order": 31
+      "display_order": 32
     },
     {
       "criterion_key": "cr_cause_nsaid_ulcer",
@@ -1077,7 +1077,7 @@
           "قرحة"
         ]
       },
-      "display_order": 32
+      "display_order": 33
     },
     {
       "criterion_key": "cr_shock",
@@ -1100,7 +1100,7 @@
           "غير مستقرة"
         ]
       },
-      "display_order": 33
+      "display_order": 34
     },
     {
       "criterion_key": "cr_ddx",
@@ -1149,7 +1149,7 @@
         },
         "min_groups": 3
       },
-      "display_order": 34
+      "display_order": 35
     },
     {
       "criterion_key": "sf_two_iv_lines",
@@ -1166,7 +1166,7 @@
         ],
         "match": "any"
       },
-      "display_order": 35
+      "display_order": 36
     },
     {
       "criterion_key": "sf_iv_fluids",
@@ -1183,7 +1183,7 @@
         ],
         "match": "any"
       },
-      "display_order": 36
+      "display_order": 37
     },
     {
       "criterion_key": "sf_glasgow_blatchford",
@@ -1200,7 +1200,7 @@
         ],
         "match": "any"
       },
-      "display_order": 37
+      "display_order": 38
     },
     {
       "criterion_key": "sf_iv_access_prompt",
@@ -1220,7 +1220,7 @@
         },
         "within_seconds": 120
       },
-      "display_order": 38
+      "display_order": 39
     },
     {
       "criterion_key": "sf_identify_stop_nsaid",
@@ -1239,7 +1239,7 @@
           "intervention": "stop_nsaid"
         }
       },
-      "display_order": 39
+      "display_order": 40
     },
     {
       "criterion_key": "sf_terlipressin_only_if_variceal",
@@ -1254,7 +1254,7 @@
         "intervention": "terlipressin",
         "only_if_any_intervention": true
       },
-      "display_order": 40
+      "display_order": 41
     },
     {
       "criterion_key": "sf_urgent_endoscopy",
@@ -1271,7 +1271,7 @@
         ],
         "match": "any"
       },
-      "display_order": 41
+      "display_order": 42
     },
     {
       "criterion_key": "sf_nil_by_mouth",
@@ -1288,7 +1288,7 @@
         ],
         "match": "any"
       },
-      "display_order": 42
+      "display_order": 43
     },
     {
       "criterion_key": "sf_senior_blood",
@@ -1305,7 +1305,7 @@
         ],
         "match": "any"
       },
-      "display_order": 43
+      "display_order": 44
     },
     {
       "criterion_key": "ot_after_endoscopy",
@@ -1357,7 +1357,7 @@
         },
         "min_groups": 3
       },
-      "display_order": 44
+      "display_order": 45
     }
   ],
   "sources": [

@@ -24,7 +24,11 @@
           "type": "erythema",
           "severity": "moderate"
         }
-      ]
+      ],
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "wheeze"
+      }
     }
   },
   "facts": [
@@ -247,18 +251,6 @@
       "display_order": 7
     },
     {
-      "finding_key": "lung_auscultation",
-      "finding_type": "physical_exam",
-      "finding_name": "Lung auscultation",
-      "result_text": "Widespread expiratory wheeze on both sides with reduced air entry",
-      "unit": null,
-      "reference_range": null,
-      "resource_url": null,
-      "availability": "on_request",
-      "result_delay_seconds": 0,
-      "display_order": 8
-    },
-    {
       "finding_key": "peripheral_perfusion",
       "finding_type": "physical_exam",
       "finding_name": "Peripheral perfusion",
@@ -268,19 +260,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 9
-    },
-    {
-      "finding_key": "heart_auscultation",
-      "finding_type": "physical_exam",
-      "finding_name": "Heart auscultation",
-      "result_text": "Tachycardic, normal S1 and S2, no murmurs",
-      "unit": null,
-      "reference_range": null,
-      "resource_url": null,
-      "availability": "on_request",
-      "result_delay_seconds": 0,
-      "display_order": 10
+      "display_order": 8
     },
     {
       "finding_key": "conscious_level",
@@ -292,7 +272,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 11
+      "display_order": 9
     },
     {
       "finding_key": "skin_exposure",
@@ -304,7 +284,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 12
+      "display_order": 10
     },
     {
       "finding_key": "abdomen",
@@ -316,7 +296,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 13
+      "display_order": 11
     },
     {
       "finding_key": "cardiac_monitoring",
@@ -328,7 +308,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 14
+      "display_order": 12
     },
     {
       "finding_key": "ecg_12_lead",
@@ -340,7 +320,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 15
+      "display_order": 13
     },
     {
       "finding_key": "abg",
@@ -352,7 +332,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 16
+      "display_order": 14
     },
     {
       "finding_key": "mast_cell_tryptase",
@@ -364,7 +344,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 17
+      "display_order": 15
     },
     {
       "finding_key": "fbc",
@@ -376,7 +356,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 18
+      "display_order": 16
     },
     {
       "finding_key": "u_and_e",
@@ -388,7 +368,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 19
+      "display_order": 17
     },
     {
       "finding_key": "blood_glucose",
@@ -400,7 +380,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 20
+      "display_order": 18
     },
     {
       "finding_key": "chest_xray",
@@ -412,7 +392,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 21
+      "display_order": 19
     }
   ],
   "interventions": [
@@ -498,6 +478,26 @@
       "display_order": 1
     },
     {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
       "criterion_key": "comm_open_question",
       "section": "communication",
       "criterion_text": "Starts with an open question",
@@ -509,7 +509,7 @@
         "type": "llm",
         "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
       },
-      "display_order": 2
+      "display_order": 3
     },
     {
       "criterion_key": "comm_ice",
@@ -523,7 +523,7 @@
         "type": "llm",
         "definition": "Met if the student asks what the patient thinks is happening, what worries her, or what she hopes for."
       },
-      "display_order": 3
+      "display_order": 4
     },
     {
       "criterion_key": "comm_summary",
@@ -537,7 +537,7 @@
         "type": "llm",
         "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
       },
-      "display_order": 4
+      "display_order": 5
     },
     {
       "criterion_key": "comm_explain_plan",
@@ -551,7 +551,7 @@
         "type": "llm",
         "definition": "Met if the student tells the patient in plain language what happens next (e.g. an injection in the thigh, oxygen, a drip, staying in for observation) without unexplained jargon."
       },
-      "display_order": 5
+      "display_order": 6
     },
     {
       "criterion_key": "hx_onset",
@@ -568,7 +568,7 @@
         ],
         "match": "any"
       },
-      "display_order": 6
+      "display_order": 7
     },
     {
       "criterion_key": "hx_trigger",
@@ -585,7 +585,7 @@
         ],
         "match": "any"
       },
-      "display_order": 7
+      "display_order": 8
     },
     {
       "criterion_key": "hx_airway_breathing",
@@ -602,7 +602,7 @@
         ],
         "match": "any"
       },
-      "display_order": 8
+      "display_order": 9
     },
     {
       "criterion_key": "hx_skin_swelling",
@@ -620,7 +620,7 @@
         ],
         "match": "any"
       },
-      "display_order": 9
+      "display_order": 10
     },
     {
       "criterion_key": "hx_gi_dizziness",
@@ -638,7 +638,7 @@
         ],
         "match": "any"
       },
-      "display_order": 10
+      "display_order": 11
     },
     {
       "criterion_key": "hx_known_allergy",
@@ -655,7 +655,7 @@
         ],
         "match": "any"
       },
-      "display_order": 11
+      "display_order": 12
     },
     {
       "criterion_key": "hx_drug_allergy",
@@ -672,7 +672,7 @@
         ],
         "match": "any"
       },
-      "display_order": 12
+      "display_order": 13
     },
     {
       "criterion_key": "hx_previous_reactions",
@@ -689,7 +689,7 @@
         ],
         "match": "any"
       },
-      "display_order": 13
+      "display_order": 14
     },
     {
       "criterion_key": "hx_autoinjector",
@@ -706,7 +706,7 @@
         ],
         "match": "any"
       },
-      "display_order": 14
+      "display_order": 15
     },
     {
       "criterion_key": "hx_asthma_pmh",
@@ -723,7 +723,7 @@
         ],
         "match": "any"
       },
-      "display_order": 15
+      "display_order": 16
     },
     {
       "criterion_key": "hx_drugs",
@@ -740,7 +740,7 @@
         ],
         "match": "any"
       },
-      "display_order": 16
+      "display_order": 17
     },
     {
       "criterion_key": "hx_other_triggers",
@@ -757,7 +757,7 @@
         ],
         "match": "any"
       },
-      "display_order": 17
+      "display_order": 18
     },
     {
       "criterion_key": "hx_family_atopy",
@@ -774,7 +774,7 @@
         ],
         "match": "any"
       },
-      "display_order": 18
+      "display_order": 19
     },
     {
       "criterion_key": "pe_airway",
@@ -791,7 +791,7 @@
         ],
         "match": "any"
       },
-      "display_order": 19
+      "display_order": 20
     },
     {
       "criterion_key": "pe_full_vitals",
@@ -812,24 +812,32 @@
         ],
         "match": "all"
       },
-      "display_order": 20
+      "display_order": 21
     },
     {
       "criterion_key": "pe_lung_auscultation",
       "section": "physical_exam",
-      "criterion_text": "Lung auscultation",
-      "scoring_guidance": null,
+      "criterion_text": "Lung auscultation with the stethoscope",
+      "scoring_guidance": "Met when at least 4 of the 8 lung areas (front and back) are listened to with the stethoscope (2 seconds or more each).",
       "max_score": 1,
       "is_critical": false,
       "evidence_type": "action",
       "evidence_rule": {
         "type": "action",
-        "findings": [
-          "lung_auscultation"
+        "auscultation": [
+          "lung_front_upper_right",
+          "lung_front_upper_left",
+          "lung_front_lower_right",
+          "lung_front_lower_left",
+          "lung_back_upper_right",
+          "lung_back_upper_left",
+          "lung_back_lower_right",
+          "lung_back_lower_left"
         ],
-        "match": "any"
+        "match": "any",
+        "min_count": 4
       },
-      "display_order": 21
+      "display_order": 22
     },
     {
       "criterion_key": "pe_perfusion",
@@ -846,7 +854,7 @@
         ],
         "match": "any"
       },
-      "display_order": 22
+      "display_order": 23
     },
     {
       "criterion_key": "pe_conscious_level",
@@ -863,7 +871,7 @@
         ],
         "match": "any"
       },
-      "display_order": 23
+      "display_order": 24
     },
     {
       "criterion_key": "pe_skin",
@@ -881,7 +889,7 @@
         ],
         "match": "any"
       },
-      "display_order": 24
+      "display_order": 25
     },
     {
       "criterion_key": "inv_tryptase",
@@ -898,7 +906,7 @@
         ],
         "match": "any"
       },
-      "display_order": 25
+      "display_order": 26
     },
     {
       "criterion_key": "inv_monitoring",
@@ -915,7 +923,7 @@
         ],
         "match": "any"
       },
-      "display_order": 26
+      "display_order": 27
     },
     {
       "criterion_key": "inv_ecg",
@@ -932,7 +940,7 @@
         ],
         "match": "any"
       },
-      "display_order": 27
+      "display_order": 28
     },
     {
       "criterion_key": "inv_bloods_gas",
@@ -953,7 +961,7 @@
         "match": "any",
         "min_count": 2
       },
-      "display_order": 28
+      "display_order": 29
     },
     {
       "criterion_key": "cr_dx_anaphylaxis",
@@ -977,7 +985,7 @@
           "تحسس حاد"
         ]
       },
-      "display_order": 29
+      "display_order": 30
     },
     {
       "criterion_key": "cr_features",
@@ -1035,7 +1043,7 @@
         },
         "min_groups": 3
       },
-      "display_order": 30
+      "display_order": 31
     },
     {
       "criterion_key": "cr_trigger",
@@ -1058,7 +1066,7 @@
           "أكل"
         ]
       },
-      "display_order": 31
+      "display_order": 32
     },
     {
       "criterion_key": "cr_ddx",
@@ -1110,7 +1118,7 @@
         },
         "min_groups": 3
       },
-      "display_order": 32
+      "display_order": 33
     },
     {
       "criterion_key": "sf_adrenaline_im",
@@ -1127,7 +1135,7 @@
         ],
         "match": "any"
       },
-      "display_order": 33
+      "display_order": 34
     },
     {
       "criterion_key": "sf_adrenaline_immediate",
@@ -1142,7 +1150,7 @@
         "intervention": "adrenaline_im",
         "within_seconds": 180
       },
-      "display_order": 34
+      "display_order": 35
     },
     {
       "criterion_key": "sf_adrenaline_before_investigations",
@@ -1170,7 +1178,7 @@
         },
         "then_optional": true
       },
-      "display_order": 35
+      "display_order": 36
     },
     {
       "criterion_key": "sf_call_for_help",
@@ -1187,7 +1195,7 @@
         ],
         "match": "any"
       },
-      "display_order": 36
+      "display_order": 37
     },
     {
       "criterion_key": "sf_no_iv_adrenaline_bolus",
@@ -1202,7 +1210,7 @@
         "intervention": "adrenaline_iv_bolus",
         "only_if_any_intervention": true
       },
-      "display_order": 37
+      "display_order": 38
     },
     {
       "criterion_key": "sf_oxygen",
@@ -1219,7 +1227,7 @@
         ],
         "match": "any"
       },
-      "display_order": 38
+      "display_order": 39
     },
     {
       "criterion_key": "sf_position",
@@ -1236,7 +1244,7 @@
         ],
         "match": "any"
       },
-      "display_order": 39
+      "display_order": 40
     },
     {
       "criterion_key": "sf_iv_fluids",
@@ -1253,7 +1261,7 @@
         ],
         "match": "any"
       },
-      "display_order": 40
+      "display_order": 41
     },
     {
       "criterion_key": "sf_antihistamine_not_first",
@@ -1273,7 +1281,7 @@
         },
         "then_optional": true
       },
-      "display_order": 41
+      "display_order": 42
     },
     {
       "criterion_key": "ot_after_care",
@@ -1330,7 +1338,7 @@
         },
         "min_groups": 3
       },
-      "display_order": 42
+      "display_order": 43
     }
   ],
   "sources": [

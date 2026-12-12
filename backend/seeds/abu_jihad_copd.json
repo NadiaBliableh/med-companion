@@ -12,7 +12,7 @@
     "expected_diagnosis": "Infective exacerbation of COPD with type 2 respiratory failure",
     "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصل أبو جهاد، ٥٨ سنة، يشكو من ضيق نفس وسعال. المطلوب: أخذ القصة المرضية، وطلب الفحوصات المناسبة وتفسير نتائجها، ثم ذكر التشخيص الأرجح وخطة العلاج الأولية.",
     "time_limit_minutes": 10,
-    "pass_mark": 34,
+    "pass_mark": 35,
     "avatar_settings": {
       "pain_level": 0,
       "anxiety": true,
@@ -24,7 +24,11 @@
           "type": "cyanosis",
           "severity": "mild"
         }
-      ]
+      ],
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "wheeze"
+      }
     }
   },
   "facts": [
@@ -289,30 +293,6 @@
       "display_order": 8
     },
     {
-      "finding_key": "lung_auscultation",
-      "finding_type": "physical_exam",
-      "finding_name": "Lung auscultation",
-      "result_text": "Widespread expiratory wheeze with a prolonged expiratory phase and reduced air entry on both sides. No bronchial breathing.",
-      "unit": null,
-      "reference_range": null,
-      "resource_url": null,
-      "availability": "on_request",
-      "result_delay_seconds": 0,
-      "display_order": 9
-    },
-    {
-      "finding_key": "heart_auscultation",
-      "finding_type": "physical_exam",
-      "finding_name": "Heart auscultation",
-      "result_text": "Quiet heart sounds, normal S1 and S2, no murmurs",
-      "unit": null,
-      "reference_range": null,
-      "resource_url": null,
-      "availability": "on_request",
-      "result_delay_seconds": 0,
-      "display_order": 10
-    },
-    {
       "finding_key": "jvp",
       "finding_type": "physical_exam",
       "finding_name": "Jugular venous pressure",
@@ -322,7 +302,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 11
+      "display_order": 9
     },
     {
       "finding_key": "ankle_oedema",
@@ -334,7 +314,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 12
+      "display_order": 10
     },
     {
       "finding_key": "calves",
@@ -346,7 +326,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 13
+      "display_order": 11
     },
     {
       "finding_key": "abg",
@@ -358,7 +338,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 14
+      "display_order": 12
     },
     {
       "finding_key": "abg_repeat",
@@ -370,7 +350,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 15
+      "display_order": 13
     },
     {
       "finding_key": "ecg_12_lead",
@@ -382,7 +362,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 16
+      "display_order": 14
     },
     {
       "finding_key": "fbc",
@@ -394,7 +374,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 17
+      "display_order": 15
     },
     {
       "finding_key": "crp",
@@ -406,7 +386,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 18
+      "display_order": 16
     },
     {
       "finding_key": "u_and_e",
@@ -418,7 +398,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 19
+      "display_order": 17
     },
     {
       "finding_key": "blood_glucose",
@@ -430,7 +410,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 20
+      "display_order": 18
     },
     {
       "finding_key": "blood_cultures",
@@ -442,7 +422,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 21
+      "display_order": 19
     },
     {
       "finding_key": "sputum_culture",
@@ -454,7 +434,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 22
+      "display_order": 20
     },
     {
       "finding_key": "chest_xray",
@@ -466,7 +446,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 23
+      "display_order": 21
     }
   ],
   "interventions": [
@@ -545,6 +525,26 @@
       "display_order": 1
     },
     {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
       "criterion_key": "comm_open_question",
       "section": "communication",
       "criterion_text": "Starts with an open question",
@@ -556,7 +556,7 @@
         "type": "llm",
         "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
       },
-      "display_order": 2
+      "display_order": 3
     },
     {
       "criterion_key": "comm_ice",
@@ -570,7 +570,7 @@
         "type": "llm",
         "definition": "Met if the student asks what the patient thinks is happening, what worries him, or what he hopes for."
       },
-      "display_order": 3
+      "display_order": 4
     },
     {
       "criterion_key": "comm_summary",
@@ -584,7 +584,7 @@
         "type": "llm",
         "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
       },
-      "display_order": 4
+      "display_order": 5
     },
     {
       "criterion_key": "comm_explain_plan",
@@ -598,7 +598,7 @@
         "type": "llm",
         "definition": "Met if the student tells the patient in plain language what happens next (e.g. oxygen through a mask, nebulisers, a chest X-ray, tablets for the infection) without unexplained jargon."
       },
-      "display_order": 5
+      "display_order": 6
     },
     {
       "criterion_key": "hx_onset",
@@ -615,7 +615,7 @@
         ],
         "match": "any"
       },
-      "display_order": 6
+      "display_order": 7
     },
     {
       "criterion_key": "hx_exercise_tolerance",
@@ -632,7 +632,7 @@
         ],
         "match": "any"
       },
-      "display_order": 7
+      "display_order": 8
     },
     {
       "criterion_key": "hx_cough",
@@ -649,7 +649,7 @@
         ],
         "match": "any"
       },
-      "display_order": 8
+      "display_order": 9
     },
     {
       "criterion_key": "hx_sputum",
@@ -666,7 +666,7 @@
         ],
         "match": "any"
       },
-      "display_order": 9
+      "display_order": 10
     },
     {
       "criterion_key": "hx_wheeze",
@@ -683,7 +683,7 @@
         ],
         "match": "any"
       },
-      "display_order": 10
+      "display_order": 11
     },
     {
       "criterion_key": "hx_fever",
@@ -700,7 +700,7 @@
         ],
         "match": "any"
       },
-      "display_order": 11
+      "display_order": 12
     },
     {
       "criterion_key": "hx_red_flag_screen",
@@ -721,7 +721,7 @@
         "match": "any",
         "min_count": 2
       },
-      "display_order": 12
+      "display_order": 13
     },
     {
       "criterion_key": "hx_copd_background",
@@ -738,7 +738,7 @@
         ],
         "match": "any"
       },
-      "display_order": 13
+      "display_order": 14
     },
     {
       "criterion_key": "hx_previous_exacerbations",
@@ -755,7 +755,7 @@
         ],
         "match": "any"
       },
-      "display_order": 14
+      "display_order": 15
     },
     {
       "criterion_key": "hx_home_oxygen",
@@ -772,7 +772,7 @@
         ],
         "match": "any"
       },
-      "display_order": 15
+      "display_order": 16
     },
     {
       "criterion_key": "hx_drugs",
@@ -789,7 +789,7 @@
         ],
         "match": "any"
       },
-      "display_order": 16
+      "display_order": 17
     },
     {
       "criterion_key": "hx_adherence",
@@ -806,7 +806,7 @@
         ],
         "match": "any"
       },
-      "display_order": 17
+      "display_order": 18
     },
     {
       "criterion_key": "hx_smoking_pack_years",
@@ -823,7 +823,7 @@
         ],
         "match": "any"
       },
-      "display_order": 18
+      "display_order": 19
     },
     {
       "criterion_key": "hx_occupation",
@@ -840,7 +840,7 @@
         ],
         "match": "any"
       },
-      "display_order": 19
+      "display_order": 20
     },
     {
       "criterion_key": "hx_vaccination",
@@ -857,7 +857,7 @@
         ],
         "match": "any"
       },
-      "display_order": 20
+      "display_order": 21
     },
     {
       "criterion_key": "pe_full_vitals",
@@ -878,7 +878,7 @@
         ],
         "match": "all"
       },
-      "display_order": 21
+      "display_order": 22
     },
     {
       "criterion_key": "pe_general_inspection",
@@ -895,7 +895,7 @@
         ],
         "match": "any"
       },
-      "display_order": 22
+      "display_order": 23
     },
     {
       "criterion_key": "pe_conscious_level",
@@ -912,7 +912,7 @@
         ],
         "match": "any"
       },
-      "display_order": 23
+      "display_order": 24
     },
     {
       "criterion_key": "pe_chest",
@@ -929,29 +929,37 @@
         ],
         "match": "any"
       },
-      "display_order": 24
+      "display_order": 25
     },
     {
       "criterion_key": "pe_lung_auscultation",
       "section": "physical_exam",
-      "criterion_text": "Lung auscultation",
-      "scoring_guidance": null,
+      "criterion_text": "Lung auscultation with the stethoscope",
+      "scoring_guidance": "Met when at least 4 of the 8 lung areas (front and back) are listened to with the stethoscope (2 seconds or more each).",
       "max_score": 1,
       "is_critical": false,
       "evidence_type": "action",
       "evidence_rule": {
         "type": "action",
-        "findings": [
-          "lung_auscultation"
+        "auscultation": [
+          "lung_front_upper_right",
+          "lung_front_upper_left",
+          "lung_front_lower_right",
+          "lung_front_lower_left",
+          "lung_back_upper_right",
+          "lung_back_upper_left",
+          "lung_back_lower_right",
+          "lung_back_lower_left"
         ],
-        "match": "any"
+        "match": "any",
+        "min_count": 4
       },
-      "display_order": 25
+      "display_order": 26
     },
     {
       "criterion_key": "pe_right_heart",
       "section": "physical_exam",
-      "criterion_text": "Heart sounds, JVP and peripheral oedema",
+      "criterion_text": "JVP and peripheral oedema",
       "scoring_guidance": null,
       "max_score": 1,
       "is_critical": false,
@@ -959,14 +967,12 @@
       "evidence_rule": {
         "type": "action",
         "findings": [
-          "heart_auscultation",
           "jvp",
           "ankle_oedema"
         ],
-        "match": "any",
-        "min_count": 2
+        "match": "all"
       },
-      "display_order": 26
+      "display_order": 27
     },
     {
       "criterion_key": "pe_calves",
@@ -983,7 +989,7 @@
         ],
         "match": "any"
       },
-      "display_order": 27
+      "display_order": 28
     },
     {
       "criterion_key": "inv_abg_early",
@@ -998,7 +1004,7 @@
         "finding": "abg",
         "within_seconds": 240
       },
-      "display_order": 28
+      "display_order": 29
     },
     {
       "criterion_key": "inv_cxr",
@@ -1015,7 +1021,7 @@
         ],
         "match": "any"
       },
-      "display_order": 29
+      "display_order": 30
     },
     {
       "criterion_key": "inv_ecg",
@@ -1032,7 +1038,7 @@
         ],
         "match": "any"
       },
-      "display_order": 30
+      "display_order": 31
     },
     {
       "criterion_key": "inv_bloods_panel",
@@ -1054,7 +1060,7 @@
         "match": "any",
         "min_count": 3
       },
-      "display_order": 31
+      "display_order": 32
     },
     {
       "criterion_key": "inv_sputum_culture",
@@ -1071,7 +1077,7 @@
         ],
         "match": "any"
       },
-      "display_order": 32
+      "display_order": 33
     },
     {
       "criterion_key": "inv_abg_repeat",
@@ -1088,7 +1094,7 @@
         ],
         "match": "any"
       },
-      "display_order": 33
+      "display_order": 34
     },
     {
       "criterion_key": "cr_dx_copd_exacerbation",
@@ -1117,7 +1123,7 @@
           "الانسدادي"
         ]
       },
-      "display_order": 34
+      "display_order": 35
     },
     {
       "criterion_key": "cr_abg_type2_failure",
@@ -1141,7 +1147,7 @@
           "احتباس"
         ]
       },
-      "display_order": 35
+      "display_order": 36
     },
     {
       "criterion_key": "cr_infective_trigger",
@@ -1164,7 +1170,7 @@
           "بلغم أخضر"
         ]
       },
-      "display_order": 36
+      "display_order": 37
     },
     {
       "criterion_key": "cr_ddx",
@@ -1213,7 +1219,7 @@
         },
         "min_groups": 3
       },
-      "display_order": 37
+      "display_order": 38
     },
     {
       "criterion_key": "sf_controlled_oxygen",
@@ -1230,7 +1236,7 @@
         ],
         "match": "any"
       },
-      "display_order": 38
+      "display_order": 39
     },
     {
       "criterion_key": "sf_oxygen_prompt",
@@ -1250,7 +1256,7 @@
         },
         "within_seconds": 120
       },
-      "display_order": 39
+      "display_order": 40
     },
     {
       "criterion_key": "sf_no_high_flow_oxygen",
@@ -1265,7 +1271,7 @@
         "intervention": "oxygen_high_flow",
         "only_if_any_intervention": true
       },
-      "display_order": 40
+      "display_order": 41
     },
     {
       "criterion_key": "sf_bronchodilators",
@@ -1283,7 +1289,7 @@
         ],
         "match": "any"
       },
-      "display_order": 41
+      "display_order": 42
     },
     {
       "criterion_key": "sf_steroid",
@@ -1300,7 +1306,7 @@
         ],
         "match": "any"
       },
-      "display_order": 42
+      "display_order": 43
     },
     {
       "criterion_key": "sf_allergy_before_antibiotic",
@@ -1319,7 +1325,7 @@
           "intervention": "antibiotic"
         }
       },
-      "display_order": 43
+      "display_order": 44
     },
     {
       "criterion_key": "sf_antibiotic",
@@ -1336,7 +1342,7 @@
         ],
         "match": "any"
       },
-      "display_order": 44
+      "display_order": 45
     },
     {
       "criterion_key": "sf_escalation_niv",
@@ -1353,7 +1359,7 @@
         ],
         "match": "any"
       },
-      "display_order": 45
+      "display_order": 46
     },
     {
       "criterion_key": "ot_prevention_followup",
@@ -1407,7 +1413,7 @@
         },
         "min_groups": 3
       },
-      "display_order": 46
+      "display_order": 47
     }
   ],
   "sources": [

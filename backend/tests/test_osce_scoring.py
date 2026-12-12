@@ -209,6 +209,53 @@ def run_pure():
     check("timing intervention lost (window passed)",
           r["status"] == "lost", r["status"])
 
+    # ---- action بالسماعة (مواقع فُحصت) ----
+    rule_au = {"type": "action",
+               "auscultation": ["aortic", "pulmonary", "tricuspid", "mitral"],
+               "match": "any", "min_count": 3}
+    sd_current = sd(auscultated={"aortic": {"action_id": 11, "ts": ts(5)},
+                                 "mitral": {"action_id": 12, "ts": ts(9)}})
+    r = one("action", rule_au)
+    check("auscultation action pending (2 of 3 sites)",
+          r["status"] == "pending", r["status"])
+    sd_current = sd(auscultated={"aortic": {"action_id": 11, "ts": ts(5)},
+                                 "mitral": {"action_id": 12, "ts": ts(9)},
+                                 "pulmonary": {"action_id": 13, "ts": ts(14)}})
+    r = one("action", rule_au)
+    check("auscultation action earned (3 sites)",
+          r["status"] == "earned" and r["evidence_action_id"] == 11, r)
+    sd_current = sd()          # session_data قديم بلا مفتاح auscultated
+    sd_current.pop("auscultated", None)
+    r = one("action", rule_au)
+    check("auscultation action pending (no stethoscope data)",
+          r["status"] == "pending", r["status"])
+
+    # ---- hand hygiene before the first examination ----
+    rule_hh = {"type": "order", "first": {"protocol": "hand_hygiene"},
+               "then": {"first_exam": True}, "then_optional": True}
+    sd_current = sd()
+    r = one("order", rule_hh)
+    check("hand hygiene: nothing done yet -> pending",
+          r["status"] == "pending", r["status"])
+    sd_current = sd(protocol={"hand_hygiene": {"action_id": 31, "ts": ts(10)}},
+                    first_exam=None)
+    r = one("order", rule_hh)
+    check("hand hygiene done, no exam yet -> earned (evidence = the action)",
+          r["status"] == "earned" and r["evidence_action_id"] == 31, r)
+    sd_current = sd(protocol={"hand_hygiene": {"action_id": 31, "ts": ts(10)}},
+                    first_exam={"action_id": 32, "ts": ts(40)})
+    r = one("order", rule_hh)
+    check("hand hygiene before the first exam -> earned",
+          r["status"] == "earned", r["status"])
+    sd_current = sd(protocol={"hand_hygiene": {"action_id": 33, "ts": ts(60)}},
+                    first_exam={"action_id": 32, "ts": ts(40)})
+    r = one("order", rule_hh)
+    check("hand hygiene after the first exam -> lost",
+          r["status"] == "lost", r["status"])
+    sd_current = sd(first_exam={"action_id": 32, "ts": ts(40)})
+    r = one("order", rule_hh)
+    check("exam without hand hygiene -> lost", r["status"] == "lost", r["status"])
+
     # ---- deferred ----
     sd_current = sd()
     r = one("submission", {"type": "submission", "field": "x"})
@@ -294,7 +341,7 @@ def run_db():
 
         score = osce.get_live_score(sid, uid)
 
-    check("total is 55", score["total"] == 55, score["total"])
+    check("total is 56", score["total"] == 56, score["total"])
     check("critical_failed has allergy-before-aspirin",
           "sf_allergy_before_aspirin" in score["critical_failed"],
           score["critical_failed"])

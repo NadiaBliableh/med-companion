@@ -29,6 +29,7 @@ except Exception:  # noqa: BLE001
 
 from app.config import settings  # noqa: E402
 from app.osce import service as osce  # noqa: E402
+from app.osce import voices  # noqa: E402
 from seeds import seed_case as seed_mod  # noqa: E402
 
 TEST_DB = os.environ.get("MED_TEST_DB", "med_companion_test")
@@ -129,11 +130,63 @@ def test_audio_returns_wav_with_voice():
         audio = osce.synthesize_patient_audio(sess["session_id"], uid, msg["id"])
         check("returns WAV bytes", audio == WAV, len(audio))
         check("TTS called once", len(tts.calls) == 1, len(tts.calls))
-        check("voice from settings (fahad default)",
-              tts.calls[0]["voice"] == settings.groq_patient_voice,
-              tts.calls[0]["voice"])
+        check("voice from the case avatar (male_mid -> sultan)",
+              tts.calls[0]["voice"] == "sultan", tts.calls[0]["voice"])
         check("TTS text = patient message text",
               tts.calls[0]["text"] == msg["message_text"], "")
+
+
+def test_voice_follows_case_avatar():
+    """كل حالة تتكلّم بصوت أفاتارها من avatars.json؛ والاحتياطي من الإعدادات."""
+    seeds_dir = os.path.dirname(SEED_FILE)
+    expected = {
+        "abu_ahmad_stemi.json": "sultan",
+        "abu_jihad_copd.json": "sultan",
+        "um_omar_ugib.json": "lulwa",
+        "dana_anaphylaxis.json": "noura",
+    }
+    for name, want in expected.items():
+        with open(os.path.join(seeds_dir, name), encoding="utf-8") as fh:
+            av = json.load(fh)["version"]["avatar_settings"]
+        got = voices.voice_for(av)
+        check(f"{name}: voice {want}", got == want, got)
+
+    fallback = settings.groq_patient_voice
+    check("no avatar -> fallback voice", voices.voice_for({}) == fallback, "")
+    check("null settings -> fallback voice",
+          voices.voice_for(None) == fallback, "")
+    check("unknown avatar -> fallback voice",
+          voices.voice_for({"avatar": "no_such_avatar"}) == fallback, "")
+    check("avatar given with path and extension",
+          voices.voice_for({"avatar": "avatars/female_mid.glb"}) == "lulwa", "")
+
+    orig = settings.station_dir
+    settings.station_dir = os.path.join(seeds_dir, "no_station_here")
+    try:
+        check("registry missing -> fallback voice",
+              voices.voice_for({"avatar": "female_old"}) == fallback, "")
+    finally:
+        settings.station_dir = orig
+    check("registry back -> avatar voice again",
+          voices.voice_for({"avatar": "female_old"}) == "lulwa", "")
+
+    # عبر المسار الكامل: جلسة على حالة أم عمر => الصوت النسائي يصل إلى Groq.
+    tts = FakeTTS()
+    with ctx(tts) as conn:
+        uid = _mk_student(conn, "Voice Female")
+        seed_mod.seed_case(os.path.join(seeds_dir, "um_omar_ugib.json"))
+        with open(os.path.join(seeds_dir, "um_omar_ugib.json"),
+                  encoding="utf-8") as fh:
+            title = json.load(fh)["case"]["title"]
+        cid = conn.execute(
+            "SELECT id FROM public.clinical_cases WHERE title = %s;",
+            (title,)).fetchone()["id"]
+        sess = osce.create_session(uid, cid)
+        msg = _opening_patient_msg(conn, sess["session_id"])
+        osce.synthesize_patient_audio(sess["session_id"], uid, msg["id"])
+        check("female case reaches TTS with a female voice (lulwa)",
+              tts.calls and tts.calls[0]["voice"] == "lulwa",
+              tts.calls[0]["voice"] if tts.calls else "no call")
 
 
 def test_other_students_session_404():
@@ -370,6 +423,7 @@ def run():
         return
 
     test_audio_returns_wav_with_voice()
+    test_voice_follows_case_avatar()
     test_other_students_session_404()
     test_student_message_id_404()
     test_message_from_other_session_404()
