@@ -85,7 +85,7 @@ Finder _field(Type screen, int i) => find
 void main() {
   setUp(() => appLanguage.value = 'en');
 
-  testWidgets('list: four rows with the current e-mail and phone',
+  testWidgets('list: five rows with the current e-mail and phone',
       (tester) async {
     final server = _Server();
     await tester.pumpWidget(server.app());
@@ -96,9 +96,10 @@ void main() {
     expect(find.text('Email'), findsOneWidget);
     expect(find.text('Phone number'), findsOneWidget);
     expect(find.text('Connected devices'), findsOneWidget);
+    expect(find.text('Link a device'), findsOneWidget);
     expect(find.text('sara@example.com'), findsOneWidget);
     expect(find.text('+970599123456'), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_right), findsNWidgets(4));
+    expect(find.byIcon(Icons.chevron_right), findsNWidgets(5));
     // رقم مؤكَّد: بلا شارة
     expect(find.text('Not verified'), findsNothing);
     final request = server.requests.single;

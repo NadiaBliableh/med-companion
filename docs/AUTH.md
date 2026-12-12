@@ -4,7 +4,8 @@ How sign-up, sign-in, password reset and account changes work in Med Companion:
 the routes, the limits, the `.env` variables, and why each decision was made.
 
 Code: `backend/app/auth/`. Schema: `backend/sql/009_accounts_registration.sql`
-and `backend/sql/010_session_devices.sql`.
+`backend/sql/010_session_devices.sql` and
+`backend/sql/011_device_authorizations.sql`.
 Interactive route list with request and response bodies: `/docs` on the API.
 
 ---
@@ -23,6 +24,8 @@ Interactive route list with request and response bodies: `/docs` on the API.
 - Each session remembers which device it belongs to. A sign-in from a device
   the account has not used before sends a security e-mail, and the student can
   see and sign out their devices.
+- A headset or station can sign in without typing a password on it: it shows
+  a short code, and the student approves it from the app (RFC 8628).
 - Text messages are switched off. Phone numbers are stored but not verified.
 
 ---
@@ -82,6 +85,32 @@ Name, study year and university are edited through `/students/me`, not here.
 | DELETE | `/auth/sessions/{id}` 🔒 | Signs out one device. `204`. Only sessions of the same account: anything else is `404 session_not_found`. |
 | POST | `/auth/sessions/revoke-others` 🔒 | Signs out every device except this one. Returns `{revoked: <count>}`. |
 
+### Linking a headset or station with a code
+
+OAuth 2.0 Device Authorization Grant (RFC 8628). The device never sees the
+password.
+
+| Method | Path | Who | What it does |
+|---|---|---|---|
+| POST | `/auth/device/code` | device, not signed in | Returns `{device_code, user_code, expires_in: 600, interval: 5}`. `device_code` is long and secret and stays on the device. `user_code` looks like `BCDF-GHJK` and is shown to the student. |
+| POST | `/auth/device/token` | device, not signed in | Body `{device_code}`. Asked every `interval` seconds. Before approval: `400` with `{"error": ...}` (see below). After approval: `200` with the same body as `/auth/login`, a station session (12 hours), **once**. |
+| POST | `/auth/device/lookup` 🔒 | app | Body `{user_code}`. Returns `{user_code, device_label, requested_at, expires_in}` so the student can check it is their device. Changes nothing. |
+| POST | `/auth/device/approve` 🔒 | app | Body `{user_code}`. The device signs in on its next poll. |
+| POST | `/auth/device/deny` 🔒 | app | Body `{user_code}`. The device gets `access_denied`. |
+
+`user_code` is 8 letters from `BCDFGHJKLMNPQRSTVWXZ`. When typed, upper and
+lower case are the same, and dashes and spaces are ignored.
+
+Errors of `/auth/device/token` use the RFC 8628 shape, not `detail`:
+
+| `error` | Meaning |
+|---|---|
+| `authorization_pending` | Not approved yet. Ask again after `interval` seconds. |
+| `slow_down` | Asked too soon. The interval for this request grows by 5 seconds; the new value is in `interval`. |
+| `access_denied` | The student denied it (or the account was deactivated). |
+| `expired_token` | More than 10 minutes passed. Request a new code. |
+| `invalid_grant` | Unknown device code, or the token was already handed out. |
+
 ### Device headers
 
 Sent with `/auth/login`, `/auth/signup` and `/auth/signup/verify`:
@@ -109,12 +138,12 @@ read them.
 
 | Status | Codes |
 |---|---|
-| 400 | `code_invalid`, `code_expired`, `current_password_wrong` |
+| 400 | `code_invalid`, `code_expired`, `current_password_wrong`, `pairing_code_invalid` |
 | 401 | `invalid_credentials` (also: missing or expired token) |
 | 404 | `session_not_found` |
 | 409 | `signup_failed`, `email_change_failed`, `phone_change_failed`, `phone_already_verified` |
 | 422 | `email_invalid`, `email_domain_not_allowed`, `phone_invalid`, `password_too_short`, `password_too_long`, `password_common`, `password_personal`, `password_same`, `email_same`, `phone_missing`, `terms_required` |
-| 429 | `login_rate_limited`, `signup_rate_limited`, `reset_rate_limited`, `resend_too_soon`, `resend_limit` |
+| 429 | `login_rate_limited`, `signup_rate_limited`, `reset_rate_limited`, `resend_too_soon`, `resend_limit`, `pairing_rate_limited`, `device_code_rate_limited` |
 | 503 | `email_not_configured`, `email_unavailable`, `sms_unavailable`, `sms_failed` |
 
 A breached password is refused with the same code as a common one
@@ -137,6 +166,10 @@ A breached password is refused with the same code as a common one
 | Session, app | 30 days | no |
 | Session, station page | 12 hours | no |
 | "Last used" of a session | written at most once every 5 minutes | no |
+| Pairing code | 8 letters, valid 10 minutes, token handed out once | no |
+| Device polling | every 5 seconds; faster gets `slow_down` (+5 seconds) | no |
+| Wrong pairing codes, one account from one IP | 5 in 15 minutes, then `429` | no |
+| Pairing-code requests from one IP | 30 per hour | `DEVICE_CODE_MAX_PER_HOUR_PER_IP` |
 | Breach lookup | 2 second timeout, then skipped | `PASSWORD_PWNED_CHECK` |
 | Sending an e-mail | 10 second timeout | no |
 
@@ -167,6 +200,7 @@ All are read by `backend/app/config.py`. See `.env.example` for the layout.
 | `SIGNUP_MAX_PER_HOUR_PER_IP` | `30` | See limits. `0` = no limit. |
 | `LOGIN_MAX_FAILED_PER_IP` | `30` | See limits. `0` = no limit. |
 | `FORGOT_MAX_PER_HOUR_PER_IP` | `30` | See limits. `0` = no limit. |
+| `DEVICE_CODE_MAX_PER_HOUR_PER_IP` | `30` | See limits. `0` = no limit. |
 | `PASSWORD_PWNED_CHECK` | `true` | Check new passwords against Have I Been Pwned. `false` for a server without outbound internet. |
 | `TERMS_VERSION` | `2026-12` | Version of the terms stored with each new account. Change it when the terms change. |
 | `SMS_PROVIDER` | `none` | Only `none` exists for now. |
@@ -255,6 +289,21 @@ trusted from any proxy.
 | The list never returns tokens, token hashes or device ids | It is only for display and for choosing what to sign out. |
 | A student can sign out one device or all others | OWASP Session Management: let users see and end their active sessions. |
 
+### Linking a device with a code
+
+| Decision | Why |
+|---|---|
+| A headset signs in with a code approved in the app, not with the password | Typing a 15-character password with VR controllers is slow and is watched by everyone in the lab. RFC 8628 is the standard flow for devices with poor input. |
+| `user_code`: 8 letters from `BCDFGHJKLMNPQRSTVWXZ`, shown as `XXXX-XXXX` | RFC 8628 §6.1: no vowels, so no accidental words; no digits, so `0`/`O` and `1`/`I` cannot be confused. 20^8 is about 2.6 × 10^10 codes. |
+| `device_code` is 32 random bytes and only its SHA-256 is stored | It is a bearer secret for 10 minutes, so it is treated like a session token. |
+| Entering a code is limited to 5 wrong tries per account and IP in 15 minutes | RFC 8628 §5.1: a short code must be protected against guessing. With this limit a guess succeeds with a chance of about 1 in 5 billion per window. |
+| One message for a wrong, expired or used code | Does not reveal which codes exist. |
+| The student sees the device name and the time before approving, and can deny | RFC 8628 §5.4 (remote phishing): the user must be able to recognise the request as their own. |
+| The token is handed out once; then the request is `used` | A copied `device_code` cannot create a second session. |
+| Requesting codes is limited per IP | The route needs no sign-in; the limit stops someone filling the table. |
+| No "new device" e-mail for a linked device | The student approved it personally from a device that is already signed in. The device still appears in "connected devices". |
+| The linked device gets a station session (12 hours) | Same reason as any station sign-in: shared hardware. |
+
 ### Sign-up
 
 | Decision | Why |
@@ -279,6 +328,12 @@ Migration `009_accounts_registration.sql` (applied by `bash scripts/migrate.sh`)
 | `auth_codes` | One live code per user and purpose: `password_reset`, `email_change`, `phone_verify` |
 | `login_attempts` | Rate-limit counters. Identifiers are stored as SHA-256, never in clear |
 
+Migration `011_device_authorizations.sql` adds one table,
+`device_authorizations`: one row per pairing request, with the hash of the
+device code, the user code, the status (`pending`, `approved`, `denied`,
+`used`), who decided, the device, and the expiry. Expired rows are deleted when
+new codes are requested.
+
 Migration `010_session_devices.sql` adds to `auth_sessions`: `device_id`,
 `device_label`, `last_seen_at`. Additions only; sessions created before it keep
 working and show as "Unknown device" until the next sign-in.
@@ -296,6 +351,7 @@ python tests/test_auth_login.py
 python tests/test_auth_reset.py
 python tests/test_auth_account.py
 python tests/test_auth_devices.py
+python tests/test_auth_pairing.py
 python tests/test_auth_validation.py
 python tests/test_auth_pwned.py
 python tests/test_notifications.py
@@ -309,5 +365,4 @@ App: `flutter test` in `mobile/`.
 
 - Verifying the phone number by text message (needs an SMS provider).
 - Keeping the app signed in across restarts (the app holds its token in memory).
-- Signing in on a VR headset with a short code shown on the phone.
 - Face ID / fingerprint, and "Continue with Google".

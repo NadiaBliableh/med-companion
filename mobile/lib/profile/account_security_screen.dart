@@ -5,6 +5,7 @@ import 'account_forms.dart';
 import 'account_service.dart';
 import 'account_widgets.dart';
 import 'connected_devices_screen.dart';
+import 'pair_device_screen.dart';
 import 'profile_api.dart';
 import 'profile_theme.dart';
 
@@ -113,6 +114,15 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
           title: tr('الأجهزة المتصلة', 'Connected devices'),
           value: '',
           open: () => _push(ConnectedDevicesScreen(
+            service: _service,
+            onSessionExpired: widget.onSessionExpired,
+          )),
+        ),
+        _SecurityRow(
+          icon: Icons.link,
+          title: tr('ربط نظارة أو محطة', 'Link a device'),
+          value: '',
+          open: () => _push(PairDeviceScreen(
             service: _service,
             onSessionExpired: widget.onSessionExpired,
           )),

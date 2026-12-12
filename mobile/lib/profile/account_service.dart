@@ -55,6 +55,27 @@ class DeviceSession {
       );
 }
 
+/// طلب ربط جهاز معلَّق كما يعيده الخادم قبل الموافقة (POST /auth/device/lookup).
+class DevicePairingRequest {
+  const DevicePairingRequest({
+    required this.userCode,
+    required this.deviceLabel,
+    required this.requestedAt,
+  });
+
+  final String userCode; // BCDF-GHJK
+  final String deviceLabel; // "Quest Browser"، "Chrome on Windows"
+  final DateTime requestedAt;
+
+  factory DevicePairingRequest.fromJson(Map<String, dynamic> json) =>
+      DevicePairingRequest(
+        userCode: (json['user_code'] ?? '') as String,
+        deviceLabel: (json['device_label'] ?? '') as String,
+        requestedAt: DateTime.tryParse('${json['requested_at']}') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
+      );
+}
+
 /// رفض من الخادم برسالته + رمز ثابت (X-Error-Code) + Retry-After عند 429.
 class AccountException extends ApiException {
   AccountException(super.message, {this.code, this.retryAfterSeconds});
@@ -108,6 +129,24 @@ class AccountService {
   /// يسجّل الخروج من كل الأجهزة غير هذا الجهاز.
   Future<void> revokeOtherSessions() async {
     _json(await api.send('POST', '/auth/sessions/revoke-others'));
+  }
+
+  /// ربط نظارة أو محطة، الخطوة 1: يجد الطلب بالكود الظاهر على الجهاز.
+  Future<DevicePairingRequest> lookupDeviceRequest(String userCode) async {
+    return DevicePairingRequest.fromJson(_json(await api.send(
+        'POST', '/auth/device/lookup',
+        body: {'user_code': userCode.trim()})));
+  }
+
+  /// الخطوة 2: الموافقة تُدخل الجهاز إلى الحساب (جلسة محطة).
+  Future<void> approveDevice(String userCode) async {
+    _json(await api.send('POST', '/auth/device/approve',
+        body: {'user_code': userCode.trim()}));
+  }
+
+  Future<void> denyDevice(String userCode) async {
+    _json(await api.send('POST', '/auth/device/deny',
+        body: {'user_code': userCode.trim()}));
   }
 
   Future<AccountInfo> getAccount() async =>

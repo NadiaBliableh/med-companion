@@ -58,6 +58,11 @@ class Settings(BaseSettings):
     # (FORGOT_MAX_PER_HOUR_PER_IP). 0 = بلا حدّ.
     forgot_max_per_hour_per_ip: int = Field(default=30, ge=0)
 
+    # أقصى عدد طلبات «كود ربط جهاز» في الساعة من عنوان IP واحد
+    # (DEVICE_CODE_MAX_PER_HOUR_PER_IP). المسار بلا دخول، فالحدّ يمنع ملء الجدول.
+    # 0 = بلا حدّ.
+    device_code_max_per_hour_per_ip: int = Field(default=30, ge=0)
+
     # نسخة الشروط والخصوصية التي يوافق عليها المسجّل (تُحفَظ مع تاريخ الموافقة).
     terms_version: str = "2026-12"
 

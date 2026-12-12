@@ -49,7 +49,9 @@ DUMMY_PASSWORD_HASH = hash_password(generate_session_token())
 SIGNUP_ATTEMPT_KEY = hashlib.sha256(b"signup-request").hexdigest()
 # وكذلك طلبات «نسيت كلمة السر» (انظر password_reset.py).
 RESET_ATTEMPT_KEY = hashlib.sha256(b"password-reset-request").hexdigest()
-_NOT_SIGN_INS = [SIGNUP_ATTEMPT_KEY, RESET_ATTEMPT_KEY]
+# طلبات كود ربط الجهاز لكل IP (app.auth.pairing).
+DEVICE_CODE_ATTEMPT_KEY = hashlib.sha256(b"device-code-request").hexdigest()
+_NOT_SIGN_INS = [SIGNUP_ATTEMPT_KEY, RESET_ATTEMPT_KEY, DEVICE_CODE_ATTEMPT_KEY]
 
 
 def account_attempt_key(user_id):
