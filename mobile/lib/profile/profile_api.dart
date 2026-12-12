@@ -25,7 +25,13 @@ class ApiException implements Exception {
 
 /// 401: الجلسة غير صالحة
 class UnauthorizedException extends ApiException {
-  UnauthorizedException() : super(tr('انتهت الجلسة، سجّلي الدخول من جديد.', 'Your session has expired. Please log in again.'));
+  UnauthorizedException()
+    : super(
+        tr(
+          'انتهت الجلسة، سجّلي الدخول من جديد.',
+          'Your session has expired. Please log in again.',
+        ),
+      );
 }
 
 /// 422: بيانات غير مقبولة
@@ -67,21 +73,45 @@ class ProfileApi {
   }) async {
     final http.Response res;
     try {
-      res = await call().timeout(const Duration(seconds: 15));
+      res = await call().timeout(const Duration(seconds: 65));
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException(tr('تعذّر الاتصال بالخادم. تأكدي من الاتصال وحاولي مجددًا.',
-          'Could not reach the server. Check your connection and try again.'));
+      throw ApiException(
+        tr(
+          'تعذّر الاتصال بالخادم. تأكدي من الاتصال وحاولي مجددًا.',
+          'Could not reach the server. Check your connection and try again.',
+        ),
+      );
     }
     if (res.statusCode == 401) throw UnauthorizedException();
-    if (res.statusCode == 403) throw ApiException(tr('هذا الحساب ليس حساب طالب.', 'This account is not a student account.'));
-    if (res.statusCode == 404) {
-      throw ApiException(notFound ?? tr('لم يتم العثور على الملف الطلابي.', 'Student profile not found.'));
+    if (res.statusCode == 403) {
+      throw ApiException(
+        tr(
+          'هذا الحساب ليس حساب طالب.',
+          'This account is not a student account.',
+        ),
+      );
     }
-    if (res.statusCode == 422) throw ValidationException(_validationMessage(res));
+    if (res.statusCode == 404) {
+      throw ApiException(
+        notFound ??
+            tr(
+              'لم يتم العثور على الملف الطلابي.',
+              'Student profile not found.',
+            ),
+      );
+    }
+    if (res.statusCode == 422) {
+      throw ValidationException(_validationMessage(res));
+    }
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw ApiException(tr('حدث خطأ غير متوقع (${res.statusCode}).', 'Unexpected error (${res.statusCode}).'));
+      throw ApiException(
+        tr(
+          'حدث خطأ غير متوقع (${res.statusCode}).',
+          'Unexpected error (${res.statusCode}).',
+        ),
+      );
     }
     return res;
   }
@@ -98,11 +128,15 @@ class ProfileApi {
             .join('\n');
       }
     } catch (_) {}
-    return tr('البيانات المدخلة غير مقبولة.', 'The submitted data was not accepted.');
+    return tr(
+      'البيانات المدخلة غير مقبولة.',
+      'The submitted data was not accepted.',
+    );
   }
 
-  StudentProfile _parse(http.Response res) =>
-      StudentProfile.fromJson(jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>);
+  StudentProfile _parse(http.Response res) => StudentProfile.fromJson(
+    jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>,
+  );
 
   /// GET عام يرجّع JSON بعد فك الترميز (مع التوكن ومعالجة 401/403/422...)
   Future<dynamic> getJson(String path, {String? notFoundMessage}) async {

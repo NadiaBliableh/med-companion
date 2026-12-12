@@ -28,6 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.learning import service  # noqa: E402
 from app.students.router import get_student_session  # noqa: E402
 from app.config import settings  # noqa: E402
+from scripts import update_cardiovascular_curriculum as cv_curriculum  # noqa: E402
 
 TEST_DB = os.environ.get("MED_TEST_DB", "med_companion_test")
 
@@ -898,6 +899,74 @@ def test_no_leaked_quiz_answers():
         check("pedagogical think_reveal explanation still present (allowed)",
               bool(tr["think_reveal"]["explanation"]), tr["think_reveal"])
 
+def test_cardiovascular_curriculum_update_idempotent_and_available():
+    """The opt-in update creates lessons 02–05 without touching other work."""
+    with seeded_tx() as (c, _):
+        sid = _mk_subject(c, "Cardiovascular System", "test curriculum")
+        tid = _mk_topic(c, sid, "Heart Structure & Blood Flow", 1)
+        chamber = _mk_lesson(c, tid, "Heart Chambers", 1,
+                             summary="existing lesson 01", ready=False)
+        unrelated = _mk_lesson(c, tid, "Unfinished unrelated lesson", 9,
+                               ready=False)
+        original_get_connection = cv_curriculum.get_connection
+
+        @contextmanager
+        def _same_transaction():
+            yield c
+
+        cv_curriculum.get_connection = _same_transaction
+        try:
+            cv_curriculum.update_curriculum()
+            cv_curriculum.update_curriculum()
+        finally:
+            cv_curriculum.get_connection = original_get_connection
+
+        rows = c.execute(
+            "SELECT id,title_en,is_content_ready FROM public.lessons "
+            "WHERE topic_id=%s AND title_en = ANY(%s) "
+            "ORDER BY display_order,id",
+            (tid, [item["title"] for item in cv_curriculum.LESSONS]),
+        ).fetchall()
+        expected = [item["title"] for item in cv_curriculum.LESSONS]
+        actual = [row["title_en"] for row in rows]
+        check("CV update provides exactly four unique lesson 02–05 titles",
+              actual == expected and len({row["id"] for row in rows}) == 4,
+              actual)
+        check("lessons 02–05 have explicit ready status and content",
+              all(row["is_content_ready"] and c.execute(
+                  "SELECT count(*) AS n FROM public.lesson_blocks "
+                  "WHERE lesson_id=%s AND block_key IS NOT NULL "
+                  "AND NULLIF(BTRIM(text_content),'') IS NOT NULL",
+                  (row["id"],),
+              ).fetchone()["n"] >= 4 for row in rows))
+        check("repeated update does not duplicate blocks",
+              all(c.execute(
+                  "SELECT count(*) AS n FROM public.lesson_blocks "
+                  "WHERE lesson_id=%s AND block_key LIKE 'cv_%%'",
+                  (row["id"],),
+              ).fetchone()["n"] == len(cv_curriculum.LESSONS[i]["blocks"])
+                  for i, row in enumerate(rows)))
+        check("unrelated unfinished lesson remains unavailable",
+              c.execute("SELECT is_content_ready FROM public.lessons WHERE id=%s",
+                        (unrelated,)).fetchone()["is_content_ready"] is False)
+        chamber_after = c.execute(
+            "SELECT title_ar,summary,is_content_ready,display_order FROM public.lessons WHERE id=%s",
+            (chamber,),
+        ).fetchone()
+        check("Lesson 01 remains untouched and unavailable",
+              chamber_after == {"title_ar": "Heart Chambers AR",
+                                "summary": "existing lesson 01",
+                                "is_content_ready": False,
+                                "display_order": 1}, chamber_after)
+        outline = service.get_subject_outline(sid, student_id=-1)
+        lessons = [lesson for lesson in outline["topics"][0]["lessons"]
+                   if lesson["title"] in expected]
+        check("curriculum API returns four available lesson 02–05 entries",
+              len(lessons) == 4 and all(lesson["is_available"] for lesson in lessons))
+        for row in rows:
+            detail = service.get_lesson_detail(row["id"], student_id=-1)
+            check(f"lesson API serves content for {row['title_en']}",
+                  detail["can_open"] and bool(detail["sections"]))
 
 def run():
     try:
@@ -929,6 +998,7 @@ def run():
     test_mark_progress_isolation()
     test_mark_progress_requires_published()
     test_no_leaked_quiz_answers()
+    test_cardiovascular_curriculum_update_idempotent_and_available()
     test_auth_and_routes_unchanged()
 
     passed = sum(1 for ok, _ in _results if ok)

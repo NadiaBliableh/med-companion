@@ -30,6 +30,8 @@ class MedCompanionApp extends StatelessWidget {
           theme: ThemeData(
             brightness: Brightness.dark,
             scaffoldBackgroundColor: backgroundColor,
+            fontFamily: 'Roboto',
+            fontFamilyFallback: const ['Arial', 'Tahoma'],
             useMaterial3: true,
           ),
           builder: (context, child) {
@@ -269,8 +271,8 @@ Container(
 
                       const SizedBox(height: 12),
 
-                      const Text(
-                        'Your health, our priority',
+                      Text(
+                        tr('صحتك، أولويتنا', 'Your health, our priority'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 16,
@@ -299,7 +301,10 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                           if (!RegExp(
                             r'^[^@]+@[^@]+\.[^@]+$',
                           ).hasMatch(value.trim())) {
-                            return 'Enter a valid email address';
+                            return tr(
+                              'أدخلي بريداً إلكترونياً صحيحاً',
+                              'Enter a valid email address',
+                            );
                           }
 
                           return null;
@@ -318,7 +323,7 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                         ),
                         cursorColor: neonCyan,
                         decoration: _inputDecoration(
-                          hint: 'Password',
+                          hint: tr('كلمة المرور', 'Password'),
                           icon: Icons.lock_outline,
                           suffixIcon: IconButton(
                             tooltip: 'Show or hide password',
@@ -337,7 +342,10 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your password';
+                            return tr(
+                              'يرجى إدخال كلمة المرور',
+                              'Please enter your password',
+                            );
                           }
 
                           return null;
@@ -347,47 +355,69 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                       const SizedBox(height: 12),
 
                       // Remember me and Forgot password
-                      Row(
-                        children: [
-                          Checkbox(
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final rememberCheckbox = Checkbox(
                             value: _rememberMe,
                             activeColor: neonBlue,
                             checkColor: Colors.white,
                             side: const BorderSide(color: neonCyan),
-                            onChanged: (value) {
-                              setState(() {
-                                _rememberMe = value ?? false;
-                              });
-                            },
-                          ),
-                          const Expanded(
-                            child: Text(
-                              'Remember me',
-                              style: TextStyle(
-                                color: Color(0xFFB9D4E4),
-                                fontSize: 13,
-                              ),
+                            onChanged: (value) => setState(
+                              () => _rememberMe = value ?? false,
                             ),
-                          ),
-                          TextButton(
+                          );
+                          final rememberLabel = Text(
+                            tr('تذكرني', 'Remember me'),
+                            style: const TextStyle(
+                              color: Color(0xFFB9D4E4),
+                              fontSize: 13,
+                            ),
+                          );
+                          final forgotButton = TextButton(
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
+                                SnackBar(
+                                  content: Text(tr(
+                                    'سيتم إضافة استعادة كلمة المرور لاحقاً.',
                                     'Password recovery will be added later.',
-                                  ),
+                                  )),
                                 ),
                               );
                             },
-                            child: const Text(
-                              'Forgot password?',
-                              style: TextStyle(
+                            child: Text(
+                              tr('نسيت كلمة المرور؟', 'Forgot password?'),
+                              style: const TextStyle(
                                 color: neonCyan,
                                 fontSize: 13,
                               ),
                             ),
-                          ),
-                        ],
+                          );
+
+                          if (constraints.maxWidth < 360) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  children: [
+                                    rememberCheckbox,
+                                    Expanded(child: rememberLabel),
+                                  ],
+                                ),
+                                Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: forgotButton,
+                                ),
+                              ],
+                            );
+                          }
+                          return Row(
+                            children: [
+                              rememberCheckbox,
+                              Expanded(child: rememberLabel),
+                              forgotButton,
+                            ],
+                          );
+                        },
                       ),
 
                       const SizedBox(height: 18),
@@ -420,8 +450,8 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                                 borderRadius: BorderRadius.circular(32),
                               ),
                             ),
-                            child: const Text(
-                              'Log in',
+                            child: Text(
+                              tr('تسجيل الدخول', 'Log in'),
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 19,
@@ -434,7 +464,7 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                       const SizedBox(height: 28),
 
                       // Divider
-                      const Row(
+                      Row(
                         children: [
                           Expanded(
                             child: Divider(
@@ -444,7 +474,7 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                           Padding(
                             padding: EdgeInsets.symmetric(horizontal: 18),
                             child: Text(
-                              'or',
+                              tr('أو', 'or'),
                               style: TextStyle(color: neonCyan),
                             ),
                           ),
@@ -474,8 +504,8 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                           size: 36,
                           color: Colors.white,
                         ),
-                        label: const Text(
-                          'Continue with Google',
+                        label: Text(
+                          tr('المتابعة باستخدام Google', 'Continue with Google'),
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 15,
@@ -513,8 +543,8 @@ return tr('يرجى إدخال البريد الإلكتروني', 'Please enter
                                 ),
                               );
                             },
-                            child: const Text(
-                              'Sign up',
+                            child: Text(
+                              tr('إنشاء حساب', 'Sign up'),
                               style: TextStyle(
                                 color: neonCyan,
                                 fontSize: 13,

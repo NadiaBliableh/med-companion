@@ -38,6 +38,12 @@
   body.view-mode #scenarios,body.view-mode #references,body.view-mode #hint,body.view-mode #fsBtn,body.view-mode #info{display:none!important}
   #viewbar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:14;display:none;flex-direction:column;gap:8px;align-items:center;background:rgba(13,21,32,.93);border:1px solid #1C2A38;border-radius:14px;padding:10px 12px;width:min(94vw,540px)}
   body.view-mode #viewbar{display:flex}
+  body.embed-mode #scenarios,body.embed-mode #references,body.embed-mode #hint,body.embed-mode #fsBtn,body.embed-mode #viewbar{display:none!important}
+  body.embed-mode #info{top:8px;right:8px;width:min(250px,45vw);max-height:58vh;padding:11px 13px}
+  body.valve-lab #info,body.valve-lab .a-enter-vr{display:none!important}
+  body.valve-lab.embed-mode #fsBtn{display:block!important}
+  body.circulation-lab #info,body.circulation-lab .a-enter-vr{display:none!important}
+  body.circulation-lab.embed-mode #fsBtn{display:block!important}
   #viewtitle{font-size:14px;font-weight:700;color:#fff}
   #viewbar .vrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   #viewbar button{font:600 13px/1 system-ui,'Segoe UI',sans-serif;border:1px solid #1C2A38;border-radius:10px;padding:9px 12px;cursor:pointer;background:#1E2A36;color:#E6EEF5}
@@ -76,20 +82,23 @@
       <button id="vsend" type="button">Sends to</button>
       <button id="vstop" type="button">⏸ Pause</button>
       <button id="vreset" type="button">↺ Reset view</button>
+      <button id="vfullscreen" type="button">⛶ Fullscreen</button>
     </div>
     <div id="viewnote"></div>
   </div>
   <button id="fsBtn" title="Fullscreen" aria-label="Fullscreen" style="position:fixed;bottom:12px;right:14px;z-index:12;background:rgba(13,21,32,.88);color:#E6EEF5;border:1px solid #1C2A38;border-radius:10px;padding:7px 12px;font:600 12px/1 system-ui,'Segoe UI',sans-serif;cursor:pointer">⛶ Fullscreen</button>
 
+  <script src="valve-leaflet-motion.js"></script>
+  <script src="cardiac-cycle-motion.js"></script>
   <script>
     // ===== الشروحات التعليمية (مفتاح = كلمة بالاسم) =====
     // Explanations in English, drawn from Lesson 1 (Heart Chambers). The four
     // chambers use the lesson's wording; the other parts are kept consistent
     // with it. Keys (k) match the GLB node names and must not change.
     const INFO = [
-      {k:['left ventricle'], ar:'Left Ventricle', tag:['Muscle','#fde8e8','#b42318'],
+      {k:['left ventricle'], ar:'Left Ventricle', tag:['Chamber','#fde8e8','#b42318'],
        t:'The left ventricle receives blood from the left atrium and pumps it through the aortic valve into the aorta. Its muscular wall is thicker than the right ventricle’s because it generates the higher pressure needed for systemic circulation. Key point: the left ventricle supplies the systemic circulation.'},
-      {k:['right ventricle'], ar:'Right Ventricle', tag:['Muscle','#fde8e8','#b42318'],
+      {k:['right ventricle'], ar:'Right Ventricle', tag:['Chamber','#fde8e8','#b42318'],
        t:'The right ventricle receives blood from the right atrium. It pumps blood through the pulmonary valve into the pulmonary trunk, which divides into the pulmonary arteries leading to the lungs. Key point: the right ventricle supplies the pulmonary circulation.'},
       {k:['left atrium'], ar:'Left Atrium', tag:['Chamber','#fde8e8','#b42318'],
        t:'The left atrium receives oxygen-rich blood returning from the lungs through the pulmonary veins. Blood then passes through the mitral valve into the left ventricle. Key point: pulmonary veins carry oxygen-rich blood toward the heart.'},
@@ -127,12 +136,22 @@
 
     const loadingEl=document.getElementById('loading');
     const infoContent=document.getElementById('infoContent');
+    const viewerQuery=new URLSearchParams(location.search);
+
+    function reportViewerError(code,message,error){
+      console.error(message,error);
+      loadingEl.textContent=message;
+      loadingEl.style.display='';
+      bridgeSend('viewer.error',{code});
+    }
 
     AFRAME.registerComponent('heart-explorer',{
       init(){this.selected=null;this.all=[];this.natural=true;
-        this.el.addEventListener('model-error',()=>{loadingEl.textContent='⚠️ Could not load the heart model.';});
-        this.el.addEventListener('model-loaded',()=>{
-          const root=this.el.getObject3D('mesh');loadingEl.style.display='none';
+        this.el.addEventListener('model-error',event=>{
+          reportViewerError('model_load_failed','Could not load the anatomical heart model.',event.detail);
+        });
+        const initializeModel=()=>{
+          const root=this.el.getObject3D('mesh');
           const box=new THREE.Box3().setFromObject(root),size=new THREE.Vector3(),center=new THREE.Vector3();
           box.getSize(size);box.getCenter(center);
           const s=1.6/(Math.max(size.x,size.y,size.z)||1);
@@ -160,16 +179,31 @@
           });
           this.el.sceneEl.renderer.toneMapping=THREE.ACESFilmicToneMapping;
           this.el.sceneEl.renderer.toneMappingExposure=1.05;
-          const fit=()=>{const narrow=window.innerWidth<700;if(this._narrow===narrow)return;this._narrow=narrow;const cam=this.el.sceneEl.camera;cam.position.set(0,0,narrow?4.8:2.6);};fit();window.addEventListener('resize',fit);
-          this._click(root);
+          if(viewerQuery.get('valveLab')==='1'||viewerQuery.get('circulationLab')==='1'){
+            this.el.sceneEl.object3D.background=new THREE.Color('#101e29');
+            this.el.sceneEl.renderer.toneMappingExposure=.96;
+          }else{
+            const fit=()=>{const narrow=window.innerWidth<700;if(this._narrow===narrow)return;this._narrow=narrow;const cam=this.el.sceneEl.camera;cam.position.set(0,0,narrow?4.8:2.6);};fit();window.addEventListener('resize',fit);
+          }
+          if(!viewerQuery.get('view'))this._click(root);
           // refs + focused view-mode from URL (?view=<chamber>&flow=<receives|sends>)
           this.root=root;this._cam3=this.el.sceneEl.camera;
           const _wb=new THREE.Box3().setFromObject(root);this._modelRadius=_wb.getSize(new THREE.Vector3()).length()/2;
-          const _q=new URLSearchParams(location.search),_vp=_q.get('view');
+          const _vp=viewerQuery.get('view');
           if(_vp){document.body.classList.add('view-mode');this.enterView(_vp.replace(/[^a-z_]/g,''));
-            const _fp=_q.get('flow');if(_fp)this.setFlow(_fp.replace(/[^a-z]/g,''));}
+            const _fp=viewerQuery.get('flow');if(_fp)this.setFlow(_fp.replace(/[^a-z]/g,''));}
+        };
+        this.el.addEventListener('model-loaded',()=>{
+          try {
+            initializeModel();
+            loadingEl.style.display='none';
+            bridgeSend('viewer.ready',{nodeNames:this.all.map(o=>this._name(o))});
+          } catch(error) {
+            reportViewerError('viewer_init_failed','Could not initialize the heart explorer.',error);
+          }
         });},
       _name(o){while(o){if(o.name&&!/^(Scene|RootNode|mesh|Object_?\d*)$/i.test(o.name))return o.name.replace(/_/g,' ');o=o.parent;}return 'Part';},
+      _bridgeId(name){const n=name.toLowerCase();const exact=viewerQuery.get('valveLab')==='1'||viewerQuery.get('circulationLab')==='1';for(const [id,terms] of Object.entries(exact?VALVE_LAB_NODES:STRUCTURE_NODES)){if(terms.some(term=>exact?n===term:n.includes(term)))return id;}return null;},
       _show(name){
         const it=lookup(name);
         if(it){
@@ -184,27 +218,61 @@
         const cv=this.el.sceneEl.canvas,cam=this.el.sceneEl.camera;
         const rc=new THREE.Raycaster(),m=new THREE.Vector2();
         let dx=0,dy=0,mv=false;
-        cv.addEventListener('pointerdown',e=>{dx=e.clientX;dy=e.clientY;mv=false;});
+        cv.addEventListener('pointerdown',e=>{dx=e.clientX;dy=e.clientY;mv=false;this._valveCameraMove=null;});
+        cv.addEventListener('wheel',()=>{this._valveCameraMove=null;},{passive:true});
         cv.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-dx)>5||Math.abs(e.clientY-dy)>5)mv=true;});
         cv.addEventListener('pointerup',e=>{if(mv)return;
           const r=cv.getBoundingClientRect();
           m.x=((e.clientX-r.left)/r.width)*2-1;m.y=-((e.clientY-r.top)/r.height)*2+1;
           rc.setFromCamera(m,cam);
           const h=rc.intersectObject(root,true).filter(x=>x.object.visible);if(!h.length)return;
+          if(viewerQuery.get('valveLab')==='1'||viewerQuery.get('circulationLab')==='1'){
+            if(this._pressureLab)return;
+            const candidates=this._valvePractice&&!this._valveInternalView?h.slice(0,1):h;
+            const isTarget=entry=>{
+              const id=this._bridgeId(this._name(entry.object));
+              return id&&(!this._valvePractice||PRACTICE_PICK_IDS.has(id));
+            };
+            const interior=this._journeyPractice&&this._journeyExposed
+              ?candidates.find(entry=>PRACTICE_PICK_IDS.has(this._bridgeId(this._name(entry.object)))):null;
+            const hit=interior||candidates.find(isTarget);
+            if(hit){const nodeName=this._name(hit.object);bridgeSend('anatomy.selected',{structureId:this._bridgeId(nodeName),nodeName});}
+            return;
+          }
           const me=h[0].object;
           this.clearSelection();this.selected=me;this.selectedBase=me.material;me.material=me.material.clone();me.material.color.set('#2ec4ff');
-          this._show(this._name(me));});},
+          this._show(this._name(me));const structureId=this._bridgeId(this._name(me));if(structureId)bridgeSend('anatomy.selected',{structureId,nodeName:this._name(me)});});},
       clearSelection(){if(this.selected&&this.selectedBase){this.selected.material.dispose();this.selected.material=this.selectedBase;}this.selected=null;this.selectedBase=null;},
       togglePalette(){this.clearSelection();this.natural=!this.natural;this.all.forEach(o=>o.material=this.natural?o.userData.tissueMaterial:o.userData.sourceMaterial);const b=document.getElementById('paletteBtn');b.textContent=this.natural?'Colors: red & blue':'Colors: original';b.setAttribute('aria-pressed',String(this.natural));},
       hideSel(){if(this.selected){this.selected.visible=false;this.clearSelection();infoContent.innerHTML='<p class="placeholder">Part hidden — tap another part, or “Show full heart”.</p>'; }},
       // ===== Focused view-mode (per-chamber "View in 3D" popup). Phase 1: Right Atrium. =====
-      viewData(){return {
-        right_atrium:{title:'Right Atrium (RA)',meshes:['right atrium'],cam:{az:40,el:14,dist:1.5},
-          receives:{label:'Receives from',path:['superior vena cava','right atrium'],
-            note:'Receives oxygen-poor blood from the superior & inferior venae cavae (and the coronary sinus). Note: the inferior vena cava is not present in this model, so the path is shown from the superior vena cava.'},
-          sends:{label:'Sends to',path:['right atrium','right atrioventricular valve','right ventricle'],
-            note:'Sends blood through the tricuspid (right atrioventricular) valve into the right ventricle.'}}
-      };},
+      viewData(){
+        const tricuspid=['inferior leaflet of right atrioventricular valve','septal leaflet of right atrioventricular valve'];
+        const mitral=['posterior leaflet of left atrioventricular valve'];
+        const pulmonary=['anterior semilunar leaflet of pulmonary valve','left semilunar leaflet of pulmonary valve','right semilunar leaflet of pulmonary valve'];
+        const aortic=['left coronary leaflet','right coronary leaflet','non-coronary leaflet'];
+        const raToRv={paths:[['right atrium',tricuspid,'right ventricle']],note:'Oxygen-poor blood flows from the right atrium through the tricuspid valve into the right ventricle. The model shows only the available tricuspid leaflets.'};
+        const laToLv={paths:[['left atrium',mitral,'left ventricle']],note:'Oxygen-rich blood flows from the left atrium through the mitral valve into the left ventricle. Only the posterior mitral leaflet is modeled.'};
+        const chamber=(title,name,oxygenRich,receives,sends)=>({title,meshes:[name],oxygenRich,receives,sends,cam:{az:40,el:14,dist:1.5}});
+        return {
+          right_atrium:chamber('Right Atrium (RA)','right atrium',false,{
+            paths:['superior vena cava','coronary sinus'].map(name=>[name,'right atrium']),
+            note:'Oxygen-poor blood enters from the venae cavae and coronary sinus. The inferior vena cava is not present in this model.'
+          },raToRv),
+          right_ventricle:chamber('Right Ventricle (RV)','right ventricle',false,raToRv,{
+            paths:[['right ventricle',pulmonary,'pulmonary trunk','bifurcation of pulmonary trunk']],
+            note:'Oxygen-poor blood leaves through the pulmonary valve and pulmonary trunk toward the lungs. The lungs lie beyond the model.'
+          }),
+          left_atrium:chamber('Left Atrium (LA)','left atrium',true,{
+            paths:['left inferior pulmonary vein','left superior pulmonary vein','right inferior pulmonary vein','right superior pulmonary vein'].map(name=>[name,'left atrium']),
+            note:'Oxygen-rich blood returns from the lungs through the four pulmonary veins into the left atrium.'
+          },laToLv),
+          left_ventricle:chamber('Left Ventricle (LV)','left ventricle',true,laToLv,{
+            paths:[['left ventricle',aortic,'ascending aorta','aortic arch']],
+            note:'Oxygen-rich blood leaves through the aortic valve into the ascending aorta and continues through the aortic arch.'
+          })
+        };
+      },
       _meshesFor(keys){const ks=keys.map(k=>k.toLowerCase());return this.all.filter(o=>{const n=this._name(o).toLowerCase();return ks.some(k=>n.includes(k));});},
       _worldCenter(meshes){const b=new THREE.Box3();meshes.forEach(o=>{o.updateMatrixWorld(true);b.expandByObject(o);});return b.getCenter(new THREE.Vector3());},
       _controls(){const e=document.querySelector('[orbit-controls]');return e&&e.components['orbit-controls']&&e.components['orbit-controls'].controls;},
@@ -215,38 +283,66 @@
         else if(this._cam3){this._cam3.position.copy(pos);this._cam3.lookAt(center);}},
       enterView(key){const data=this.viewData()[key];if(!data){this._flowNote('This chamber’s 3D view is coming soon.');return;}
         this._view=key;this.clearSelection();
-        const hi=new Set(this._meshesFor(data.meshes));
+        const hi=new Set(this.all.filter(o=>data.meshes.includes(this._name(o).toLowerCase())));
         if(!hi.size){this._flowNote('Chamber mesh not found in the model.');return;}
-        this.all.forEach(o=>{const m=o.material;m.transparent=true;m.opacity=hi.has(o)?1:0.15;m.depthWrite=hi.has(o);});
-        this._hl=[...hi];this._hl.forEach(o=>{const c=o.material.clone();c.transparent=false;c.opacity=1;c.depthWrite=true;c.color.set('#2ec4ff');if(c.emissive)c.emissive.set('#13465f');o.material=c;});
+        const context=new Set(data.receives.paths.concat(data.sends.paths).flat(2));
+        this.all.forEach(o=>{
+          const selected=hi.has(o);
+          o.visible=selected||context.has(this._name(o).toLowerCase());
+          if(!o.visible)return;
+          const m=o.material;
+          m.transparent=!selected;m.opacity=selected?1:.20;m.depthWrite=selected;
+          if(selected){m.color.set('#2ec4ff');m.emissive.set('#13465f');}
+          else m.side=THREE.FrontSide;
+        });
+        this._hl=[...hi];
         const center=this._worldCenter(this._hl);this._teach={center,cam:data.cam};this._frame(center,data.cam);
         const t=document.getElementById('viewtitle');if(t)t.textContent=data.title;
-        this._flowNote('Tap “Receives from” or “Sends to” to trace the blood flow.');},
-      _pathPoints(path){const pts=[];path.forEach(k=>{const ms=this._meshesFor([k]);if(ms.length)pts.push(this._worldCenter(ms));});return pts;},
+        this._syncStop();
+        this._flowNote('Trace the flow with “Receives from” or “Sends to”. Blue indicates oxygen-poor blood and red indicates oxygen-rich blood.');},
+      _pathPoints(path){return path.map(step=>{
+        const names=Array.isArray(step)?step:[step];
+        const meshes=this.all.filter(o=>names.includes(this._name(o).toLowerCase()));
+        return meshes.length?this._worldCenter(meshes):null;
+      });},
       setFlow(which){const data=this.viewData()[this._view];if(!data)return;const f=data[which];if(!f)return;this._clearFlow();
         const rc=document.getElementById('vrecv'),sc=document.getElementById('vsend');
         if(rc)rc.classList.toggle('active',which==='receives');if(sc)sc.classList.toggle('active',which==='sends');
         this._flowNote(f.note);
-        const pts=this._pathPoints(f.path);
-        if(pts.length<2){this._flowNote(f.note+' (3D path unavailable in this model — shown as text.)');return;}
-        const col=which==='receives'?0x3fa9ff:0xff5a5a,r=this._modelRadius||1.2;
-        const curve=new THREE.CatmullRomCurve3(pts,false,'catmullrom',0.25);
+        const paths=f.paths.map(path=>this._pathPoints(path));
+        const available=paths.filter(path=>path.every(Boolean));
+        if(available.length!==paths.length)this._flowNote(f.note+' Some segments cannot be shown with the available anatomy.');
+        if(!available.length)return;
+        const col=data.oxygenRich?0xff5a5a:0x3fa9ff,r=this._modelRadius||1.2;
         const grp=new THREE.Group();this.el.sceneEl.object3D.add(grp);
-        const pgeo=new THREE.SphereGeometry(r*0.014,10,10),pmat=new THREE.MeshBasicMaterial({color:col});
-        const parts=[];for(let i=0;i<14;i++){const s=new THREE.Mesh(pgeo,pmat);grp.add(s);parts.push(s);}
-        const amat=new THREE.MeshBasicMaterial({color:col});
-        [0.5,0.9].forEach(tt=>{const cone=new THREE.Mesh(new THREE.ConeGeometry(r*0.032,r*0.08,12),amat);
-          const p=curve.getPointAt(tt),p2=curve.getPointAt(Math.min(1,tt+0.02));cone.position.copy(p);
-          const dir=p2.clone().sub(p);if(dir.lengthSq()>1e-9)cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());grp.add(cone);});
-        this._flow={which,curve,grp,parts};this._flowPlaying=true;this._syncStop();},
-      _tickFlow(){if(!this._flow||!this._flowPlaying)return;const n=this._flow.parts.length,base=(performance.now()*0.00018)%1;
-        for(let i=0;i<n;i++){const t=(base+i/n)%1;this._flow.parts[i].position.copy(this._flow.curve.getPointAt(t));}},
-      _clearFlow(){if(this._flow){this.el.sceneEl.object3D.remove(this._flow.grp);this._flow.grp.traverse(o=>{if(o.geometry&&o.geometry.dispose)o.geometry.dispose();});this._flow=null;}},
+        const tracks=available.map(points=>{
+          const curve=points.length===2?new THREE.LineCurve3(...points):new THREE.CatmullRomCurve3(points,false,'catmullrom',.25);
+          const parts=Array.from({length:available.length===1?12:5},()=>{
+            const particle=new THREE.Mesh(new THREE.SphereGeometry(r*.014,10,10),
+              new THREE.MeshBasicMaterial({color:col,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));
+            particle.renderOrder=10;grp.add(particle);return particle;
+          });
+          return {curve,parts};
+        });
+        this._flow={which,grp,tracks,progress:0};this._flowPlaying=true;this._tickFlow(0);this._syncStop();},
+      _tickFlow(delta){
+        if(!this._flow||!this._flowPlaying||!this._flow.tracks)return;
+        const flow=this._flow;
+        flow.progress=(flow.progress+Math.min(delta||0,50)*.00018*(flow.speed||1))%1;
+        for(const {curve,parts} of flow.tracks){
+          parts.forEach((particle,index)=>particle.position.copy(curve.getPointAt((flow.progress+index/parts.length)%1)));
+        }
+      },
+      _clearFlow(){if(this._flow){this.el.sceneEl.object3D.remove(this._flow.grp);this._flow.grp.traverse(o=>{if(o.geometry&&o.geometry.dispose)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose();});this._flow=null;}},
       toggleFlowPlay(){if(!this._flow)return;this._flowPlaying=!this._flowPlaying;this._syncStop();},
-      _syncStop(){const b=document.getElementById('vstop');if(b)b.textContent=this._flowPlaying?'⏸ Pause':'▶ Play';},
+      _syncStop(){const b=document.getElementById('vstop');if(b){b.disabled=!this._flow;b.textContent=this._flow&&!this._flowPlaying?'▶ Resume':'⏸ Pause';}},
       resetView(){if(this._teach)this._frame(this._teach.center,this._teach.cam);},
       _flowNote(s){const n=document.getElementById('viewnote');if(n)n.textContent=s;},
-      tick(){this._tickFlow();},
+      tick(time,delta){
+        this._tickFlow(delta);
+        if(this._leafletMotion)this._leafletMotion.tick(delta||0);
+        if(this._valveCameraMove)moveValveCamera(this,delta||0);
+      },
       // سيناريوهات: نخفي أجزاء حسب الكلمات
       scenario(sc){
         this.clearSelection();
@@ -270,6 +366,282 @@
           infoContent.innerHTML='<h2>Incoming venous pathway</h2><p>The venae cavae and pulmonary veins that bring blood into the atria. Trace it: oxygen-poor blood → right atrium, oxygen-rich blood → left atrium.</p>';return;}
       }
     });
+    // Typed Flutter bridge. Node aliases below map only to names verified in
+    // heart-natural.glb. External structures and conduction tissue are overlays.
+    const STRUCTURE_NODES={
+      right_atrium:['right atrium'],right_ventricle:['right ventricle'],
+      left_atrium:['left atrium'],left_ventricle:['left ventricle'],
+      tricuspid:['inferior leaflet of right atrioventricular valve','septal leaflet of right atrioventricular valve'],
+      pulmonary_valve:['semilunar leaflet of pulmonary valve'],
+      mitral:['posterior leaflet of left atrioventricular valve'],
+      aortic_valve:['coronary leaflet'],
+      pulmonary_arteries:['pulmonary trunk','bifurcation of pulmonary trunk'],
+      pulmonary_veins:['left inferior pulmonary vein','left superior pulmonary vein','right inferior pulmonary vein','right superior pulmonary vein'],
+      venae_cavae:['superior vena cava'],aorta:['ascending aorta','aortic arch','thoracic aorta'],
+      coronary_sinus:['coronary sinus']
+    };
+    const VALVE_LAB_NODES={...STRUCTURE_NODES,
+      pulmonary_valve:['anterior semilunar leaflet of pulmonary valve','left semilunar leaflet of pulmonary valve','right semilunar leaflet of pulmonary valve'],
+      aortic_valve:['left coronary leaflet','right coronary leaflet','non-coronary leaflet']
+    };
+    const INTERNAL_VALVE_IDS=['tricuspid','pulmonary_valve','mitral','aortic_valve'];
+    const PRACTICE_PICK_IDS=new Set([...INTERNAL_VALVE_IDS,'aorta','pulmonary_veins','pulmonary_arteries']);
+
+    function fitValveLab(viewer,focusMeshes=[],frontBounds=false){
+      const control=viewer._controls(),camera=viewer.el.sceneEl.camera;
+      if(!control||!camera)return;
+      const bounds=new THREE.Box3();
+      if(focusMeshes.length)focusMeshes.forEach(mesh=>bounds.expandByObject(mesh));
+      else bounds.setFromObject(viewer.root);
+      const sphere=bounds.getBoundingSphere(new THREE.Sphere());
+      const canvas=viewer.el.sceneEl.canvas;
+      const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
+      const vertical=THREE.MathUtils.degToRad(camera.fov/2);
+      const halfAngle=Math.min(vertical,Math.atan(Math.tan(vertical)*Math.max(.20,aspect)));
+      const extent=bounds.getSize(new THREE.Vector3());
+      const frontDistance=1.12*Math.max(extent.y/2/Math.tan(vertical),extent.x/2/Math.tan(halfAngle))+extent.z/2;
+      const distance=Math.max(.68,frontBounds&&!focusMeshes.length?frontDistance:sphere.radius*1.16/Math.sin(halfAngle));
+      const direction=focusMeshes.length?new THREE.Vector3(.28,.42,1).normalize():new THREE.Vector3(0,0,1);
+      viewer._valveCameraMove={control,camera,fromTarget:control.target.clone(),from:camera.position.clone(),
+        target:sphere.center,position:sphere.center.clone().addScaledVector(direction,distance),time:0};
+    }
+    function moveValveCamera(viewer,delta){
+      const move=viewer._valveCameraMove;
+      move.time+=Math.min(50,delta);
+      const t=Math.min(1,move.time/330),ease=t*t*(3-2*t);
+      move.control.target.lerpVectors(move.fromTarget,move.target,ease);
+      move.camera.position.lerpVectors(move.from,move.position,ease);
+      move.control.update();
+      if(t===1)viewer._valveCameraMove=null;
+    }
+    function bridgeSend(type,payload={}){
+      if(window.parent!==window)window.parent.postMessage(JSON.stringify({
+        channel:'med-companion-heart',version:1,attempt:viewerQuery.get('attempt'),type,payload
+      }),location.origin);
+    }
+    function validEnvelope(e){
+      if(e.origin!==location.origin||e.source!==window.parent||typeof e.data!=='string'||e.data.length>12000)return null;
+      try{
+        const message=JSON.parse(e.data);
+        if(!message||message.channel!=='med-companion-heart'||message.version!==1||
+          message.attempt!==viewerQuery.get('attempt')||typeof message.type!=='string'||
+          !message.payload||typeof message.payload!=='object'||Array.isArray(message.payload))return null;
+        return message;
+      }catch(_){return null;}
+    }
+    function updateBridgeFlow(viewer,payload){
+      const path=payload.path;
+      const supported=Array.isArray(path)&&path.length===2&&path.every(id=>
+        typeof id==='string'&&Object.prototype.hasOwnProperty.call(STRUCTURE_NODES,id));
+      if(!supported||!Number.isFinite(payload.flowProgress)){
+        if(viewer._flow?.bridgeKey)viewer._clearFlow();
+        return;
+      }
+      const bridgeKey=JSON.stringify([path,payload.oxygenation]);
+      if(viewer._flow?.bridgeKey!==bridgeKey){
+        viewer._clearFlow();
+        const meshes=path.map(id=>viewer._meshesFor(STRUCTURE_NODES[id]));
+        if(meshes.some(group=>group.length===0))return;
+        const [start,end]=meshes.map(group=>viewer._worldCenter(group));
+        const geometry=new THREE.SphereGeometry((viewer._modelRadius||1.2)*.02,10,10);
+        const material=new THREE.MeshBasicMaterial({color:payload.oxygenation==='oxygenRich'?0xff4b64:0x48a9ff});
+        const particle=new THREE.Mesh(geometry,material);
+        const grp=new THREE.Group();
+        grp.add(particle);
+        viewer.el.sceneEl.object3D.add(grp);
+        viewer._flow={bridgeKey,grp,particle,start,end};
+        viewer._flowPlaying=false;
+      }
+      const {particle,start,end}=viewer._flow;
+      particle.position.lerpVectors(start,end,Math.max(0,Math.min(1,payload.flowProgress)));
+    }
+    function updateValveLab(c,p){
+      const exact=id=>typeof id==='string'&&Object.hasOwn(VALVE_LAB_NODES,id)
+        ?c.all.filter(mesh=>VALVE_LAB_NODES[id].includes(c._name(mesh).toLowerCase())):[];
+      c._valvePractice=p.practice===true;
+      c._pressureLab=p.pressureLab===true;
+      const exposed=c._valvePractice&&p.internalView===true;
+      c._valveInternalView=exposed;
+      const key=JSON.stringify([p.structureId,p.isolate,c._valvePractice,exposed,c._pressureLab,p.focus]);
+      if(key!==c._valveSelection){
+        c._valveSelection=key;c.clearSelection();
+        const selected=new Set(exact(p.structureId));
+        const context=new Set(['right_atrium','right_ventricle','left_atrium','left_ventricle',
+          'pulmonary_arteries','venae_cavae','aorta'].flatMap(exact));
+        const anatomy=new Set(Array.from(PRACTICE_PICK_IDS).flatMap(exact));
+        c.all.forEach(mesh=>{
+          if(!mesh.userData.valveColor)mesh.userData.valveColor=mesh.material.color.clone();
+          const active=selected.has(mesh), dim=(exposed&&!anatomy.has(mesh))||(!c._valvePractice&&selected.size>0&&!active);
+          mesh.visible=exposed?(anatomy.has(mesh)||context.has(mesh)):!dim||(p.isolate!==true&&context.has(mesh));
+          mesh.material.color.copy(mesh.userData.valveColor);
+          const dimOpacity=exposed||(c._pressureLab&&p.focus) ? .09 : .22;
+          const spotlight=c._pressureLab&&p.focus&&active;
+          mesh.material.transparent=dim||spotlight;mesh.material.opacity=dim?dimOpacity:1;mesh.material.depthWrite=!dim;
+          if(c._pressureLab){
+            mesh.material.side=dim?THREE.FrontSide:THREE.DoubleSide;
+            mesh.renderOrder=spotlight?5:0;
+            mesh.material.needsUpdate=true;
+          }
+          if(active)mesh.material.color.set('#2ec4ff');
+        });
+      }
+      if(p.cameraRevision!==c._valveCameraRevision){
+        c._valveCameraRevision=p.cameraRevision;
+        const meshes=exact(p.structureId);
+        fitValveLab(c,p.focus===true?meshes:[]);
+      }
+      const motionId=c._pressureLab&&INTERNAL_VALVE_IDS.includes(p.structureId)?p.structureId:null;
+      if(motionId!==c._motionId){
+        c._leafletMotion?.dispose();c._leafletMotion=null;c._motionId=motionId;
+        const axis=Array.isArray(p.forwardAxis)?p.forwardAxis:null;
+        if(motionId&&axis?.length===3&&axis[1]===motionId){
+          const [inlet,leaflets,outlet]=axis.map(exact);
+          if(inlet.length&&leaflets.length&&outlet.length){
+            c._leafletMotion=new ValveLeafletMotion(THREE,leaflets,c._worldCenter(inlet),c._worldCenter(outlet),c._worldCenter(leaflets));
+          }
+        }
+      }
+      if(c._leafletMotion&&Number.isFinite(p.opening))c._leafletMotion.target=Math.min(1,Math.max(0,p.opening));
+      const groups=Array.isArray(p.path)&&p.path.length===3?p.path.map(exact):[];
+      if(groups.length!==3||groups.some(group=>!group.length)){
+        if(c._flow?.valveKey)c._clearFlow();return;
+      }
+      const valveKey=JSON.stringify([p.path,p.oxygenation,p.restricted]);
+      if(c._flow?.valveKey!==valveKey){
+        c._clearFlow();
+        const curve=new THREE.CatmullRomCurve3(groups.map(group=>c._worldCenter(group)),false,'catmullrom',.25);
+        const grp=new THREE.Group();c.el.sceneEl.object3D.add(grp);
+        const parts=Array.from({length:p.restricted===true?3:9},()=>{
+          const dot=new THREE.Mesh(new THREE.SphereGeometry(c._modelRadius*.014,10,10),new THREE.MeshBasicMaterial({
+            color:p.oxygenation==='oxygenRich'?0xff4b64:0x48a9ff,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));
+          dot.renderOrder=10;grp.add(dot);return dot;
+        });
+        c._flow={valveKey,grp,tracks:[{curve,parts}],progress:0};
+      }
+      c._flow.speed=(Number.isFinite(p.speed)?Math.max(.5,Math.min(2,p.speed)):1)*(p.restricted===true?.5:1);
+      c._flowPlaying=true;c._tickFlow(0);c._flowPlaying=p.playing===true;
+    }
+    function updateCirculationLab(c,p){
+      c._journeyPractice=p.practice===true;
+      c._journeyExposed=p.exposed===true;
+      const exact=id=>typeof id==='string'&&Object.hasOwn(VALVE_LAB_NODES,id)
+        ?c.all.filter(mesh=>VALVE_LAB_NODES[id].includes(c._name(mesh).toLowerCase())):[];
+      const key=JSON.stringify([p.structureId,p.exposed,p.practice]);
+      if(key!==c._journeySelection){
+        c._journeySelection=key;
+        const selected=new Set(exact(p.structureId));
+        const primary=new Set(Object.keys(VALVE_LAB_NODES).flatMap(exact));
+        c.all.forEach(mesh=>{
+          if(!mesh.userData.journeyColor)mesh.userData.journeyColor=mesh.material.color.clone();
+          const active=selected.has(mesh),dim=p.exposed===true&&!active&&
+            !(c._journeyPractice&&PRACTICE_PICK_IDS.has(c._bridgeId(c._name(mesh))));
+          mesh.visible=!dim||primary.has(mesh);
+          mesh.material.color.copy(mesh.userData.journeyColor);
+          if(active)mesh.material.color.set('#2ec4ff');
+          mesh.material.transparent=dim;mesh.material.opacity=dim?.16:1;mesh.material.depthWrite=!dim;
+        });
+      }
+      if(c._journeyRevision!==p.cameraRevision){
+        c._journeyRevision=p.cameraRevision;
+        fitValveLab(c,p.focus===true?exact(p.structureId):[],true);
+        if(p.reducedMotion===true&&c._valveCameraMove){
+          c._valveCameraMove.time=330;
+          moveValveCamera(c,0);
+        }
+      }
+      const axis=Array.isArray(p.valveAxis)&&p.valveAxis.length===3&&p.valveAxis[1]===p.structureId&&INTERNAL_VALVE_IDS.includes(p.structureId)?p.valveAxis:null;
+      if(c._journeyValve!==(axis?.[1]??null)){
+        c._leafletMotion?.dispose();c._leafletMotion=null;c._journeyValve=axis?.[1]??null;
+        if(axis){
+          const [inlet,leaflets,outlet]=axis.map(exact);
+          if(inlet.length&&leaflets.length&&outlet.length){
+            c._leafletMotion=new ValveLeafletMotion(THREE,leaflets,c._worldCenter(inlet),c._worldCenter(outlet),c._worldCenter(leaflets));
+            c._leafletMotion.target=.55;
+          }
+        }
+      }
+      if(!Array.isArray(p.path)||p.path.length!==2||p.path[0]!==p.structureId||!Number.isFinite(p.flowProgress)){
+        if(c._flow?.journeyKey)c._clearFlow();return;
+      }
+      const endpoints=p.path.map(id=>{
+        const group=exact(id);
+        if(id==='aorta')return group.filter(mesh=>c._name(mesh).toLowerCase()==='ascending aorta');
+        if(id==='pulmonary_arteries')return group.filter(mesh=>c._name(mesh).toLowerCase()==='pulmonary trunk');
+        if(id==='pulmonary_veins')return group.filter(mesh=>c._name(mesh).toLowerCase()==='left inferior pulmonary vein');
+        return group;
+      });
+      if(endpoints.some(group=>!group.length)){
+        if(c._flow?.journeyKey)c._clearFlow();return;
+      }
+      const journeyKey=JSON.stringify([p.path,p.oxygenation]);
+      if(c._flow?.journeyKey!==journeyKey){
+        c._clearFlow();
+        const grp=new THREE.Group();c.el.sceneEl.object3D.add(grp);
+        const radius=c._modelRadius*.023;
+        const color=p.oxygenation==='oxygenRich'?0xff5b71:0x57aaff;
+        const particle=new THREE.Mesh(new THREE.SphereGeometry(radius,12,12),new THREE.MeshBasicMaterial({color,depthTest:false,toneMapped:false}));
+        const halo=new THREE.Mesh(new THREE.SphereGeometry(radius*1.35,12,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.23,depthTest:false,depthWrite:false,toneMapped:false}));
+        particle.renderOrder=12;halo.renderOrder=11;
+        particle.add(halo);grp.add(particle);
+        const trail=[.045,.09,.135].map((offset,index)=>{
+          const dot=new THREE.Mesh(new THREE.SphereGeometry(radius*(.46-index*.09),8,8),new THREE.MeshBasicMaterial({
+            color,transparent:true,opacity:.45-index*.11,depthTest:false,depthWrite:false,toneMapped:false}));
+          dot.renderOrder=10;grp.add(dot);return {dot,offset};
+        });
+        const [start,end]=endpoints.map(group=>c._worldCenter(group));
+        c._flow={journeyKey,grp,particle,start,end,trail};c._flowPlaying=false;
+      }
+      const {particle,start,end,trail}=c._flow;
+      const progress=Math.min(1,Math.max(0,p.flowProgress));
+      particle.position.lerpVectors(start,end,progress);
+      for(const {dot,offset} of trail){
+        dot.visible=p.trail===true&&progress>offset;
+        dot.position.lerpVectors(start,end,Math.max(0,progress-offset));
+      }
+    }
+    function applyFlutterMessage(m){const c=document.getElementById('heart').components['heart-explorer'];if(!c||!c.root)return;const p=m.payload||{};
+      if(m.type==='simulation.update'){
+        if(p.lessonId===2&&viewerQuery.get('valveLab')==='1'){updateValveLab(c,p);return;}
+        if(p.lessonId===3&&p.journey===true&&viewerQuery.get('circulationLab')==='1'){updateCirculationLab(c,p);return;}
+        if(p.lessonId===4&&p.cardiac===true&&viewerQuery.get('cardiacLab')==='1'){
+          c._cardiacMotion ??= new CardiacCycleMotion(THREE,c,VALVE_LAB_NODES,fitValveLab);
+          c._cardiacMotion.update(p);
+          return;
+        }
+        if(p.lessonId===3)updateBridgeFlow(c,p);
+        const active=typeof p.structureId==='string'&&Object.prototype.hasOwnProperty.call(STRUCTURE_NODES,p.structureId)?p.structureId:null;
+        if(p.lessonId===3&&c._bridgeActive===active)return;
+        c._bridgeActive=active;
+        c.clearSelection();
+        if(c._bridgeHighlighted){c._bridgeHighlighted.forEach(o=>{if(o.material!==o.userData.tissueMaterial)o.material.dispose();});c._bridgeHighlighted=null;}
+        c.all.forEach(o=>{if(o.userData.tissueMaterial){o.material=o.userData.tissueMaterial;o.material.transparent=false;o.material.opacity=1;o.material.depthWrite=true;}});
+        if(active){const meshes=c._meshesFor(STRUCTURE_NODES[active]);if(meshes.length){const set=new Set(meshes);c.all.forEach(o=>{o.material.transparent=true;o.material.opacity=set.has(o)?1:.28;o.material.depthWrite=set.has(o);});meshes.forEach(o=>{const mat=o.material.clone();mat.color.set('#2ec4ff');if(mat.emissive)mat.emissive.set('#13465f');o.material=mat;});c._bridgeHighlighted=meshes;}}
+      } else if(m.type==='structure.highlight'){
+        if(typeof p.structureId==='string'&&STRUCTURE_NODES[p.structureId])applyFlutterMessage({type:'simulation.update',payload:{structureId:p.structureId}});
+      } else if(m.type==='structure.clear'){
+        c._bridgeActive=undefined;
+        c.clearSelection();
+        if(c._bridgeHighlighted){c._bridgeHighlighted.forEach(o=>{if(o.material!==o.userData.tissueMaterial)o.material.dispose();o.material=o.userData.tissueMaterial;o.material.transparent=false;o.material.opacity=1;o.material.depthWrite=true;});c._bridgeHighlighted=null;}
+        c.all.forEach(o=>{if(o.userData.tissueMaterial){o.material=o.userData.tissueMaterial;o.material.transparent=false;o.material.opacity=1;o.material.depthWrite=true;}});c.clearSelection();
+      } else if(m.type==='camera.focus'&&typeof p.structureId==='string'&&STRUCTURE_NODES[p.structureId]){const ms=c._meshesFor(STRUCTURE_NODES[p.structureId]);if(ms.length)c._frame(c._worldCenter(ms),{az:35,el:14,dist:1.7});}
+      else if(m.type==='camera.reset'){const ctl=c._controls();if(ctl)ctl.reset();else if(c._cam3){c._cam3.position.set(0,0,2.6);c._cam3.lookAt(0,0,0);}}
+      else if(m.type==='labels.set'&&typeof p.visible==='boolean'){const panel=document.getElementById('info');if(panel)panel.style.display=p.visible?'':'none';}
+      else if(m.type==='structure.visibility'&&typeof p.structureId==='string'&&STRUCTURE_NODES[p.structureId]&&typeof p.visible==='boolean'){c._meshesFor(STRUCTURE_NODES[p.structureId]).forEach(o=>o.visible=p.visible);}
+      else if(m.type==='structure.opacity'&&typeof p.structureId==='string'&&STRUCTURE_NODES[p.structureId]&&typeof p.opacity==='number'&&Number.isFinite(p.opacity)){const opacity=Math.min(1,Math.max(0,p.opacity));c._meshesFor(STRUCTURE_NODES[p.structureId]).forEach(o=>{o.material.transparent=opacity<1;o.material.opacity=opacity;});}
+    }
+    const bridgeListener=e=>{const m=validEnvelope(e);if(m)applyFlutterMessage(m);};
+    window.addEventListener('message',bridgeListener);
+    if(viewerQuery.get('embed')==='1')document.body.classList.add('embed-mode');
+    if(viewerQuery.get('valveLab')==='1')document.body.classList.add('valve-lab');
+    if(viewerQuery.get('circulationLab')==='1')document.body.classList.add('circulation-lab');
+    if(viewerQuery.get('cardiacLab')==='1'){
+      document.body.classList.add('circulation-lab');
+      window.addEventListener('pagehide',()=>{
+        const viewer=document.getElementById('heart').components['heart-explorer'];
+        viewer?._cardiacMotion?.dispose();
+        if(viewer)viewer._cardiacMotion=null;
+      });
+    }
     window.addEventListener('load',()=>{
       const c=()=>document.getElementById('heart').components['heart-explorer'];
       document.querySelectorAll('#scenarios button[data-sc]').forEach(b=>
@@ -278,12 +650,12 @@
       document.getElementById('hideBtn').onclick=()=>c()&&c().hideSel();
       // Fullscreen the whole page (not just the canvas) so the explanation
       // panel and controls stay visible while the model is enlarged.
-      const fsBtn=document.getElementById('fsBtn');
+      const fsButtons=['fsBtn','vfullscreen'].map(id=>document.getElementById(id));
       const fsEl=document.documentElement;
       const reqFs=fsEl.requestFullscreen||fsEl.webkitRequestFullscreen||fsEl.msRequestFullscreen;
       const exitFs=document.exitFullscreen||document.webkitExitFullscreen||document.msExitFullscreen;
       const inFs=()=>document.fullscreenElement||document.webkitFullscreenElement||document.msFullscreenElement;
-      if(fsBtn){
+      for(const fsBtn of fsButtons){
         fsBtn.onclick=()=>{ try{ inFs()? (exitFs&&exitFs.call(document)) : (reqFs&&reqFs.call(fsEl)); }catch(e){} };
         const sync=()=>{ fsBtn.textContent = inFs()? '⤢ Exit fullscreen' : '⛶ Fullscreen';
           try{ const comp=c(); if(comp&&comp.el&&comp.el.sceneEl&&comp.el.sceneEl.resize) comp.el.sceneEl.resize(); }catch(e){} };

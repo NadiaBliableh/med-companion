@@ -71,6 +71,13 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
           subjectTitle: s.title,
           onSignedOut: widget.onSignedOut,
           onOpenLesson: (lesson) {
+            final interactiveLessonNumber = switch (lesson.title) {
+              'Heart Valves & Great Vessels' => 2,
+              'Blood Flow Through the Heart' => 3,
+              'Cardiac Cycle' => 4,
+              'Cardiac Conduction System' => 5,
+              _ => null,
+            };
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => LessonDetailScreen(
@@ -78,6 +85,7 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
                   lessonId: lesson.id,
                   lessonTitle: lesson.title,
                   onSignedOut: widget.onSignedOut,
+                  interactiveLessonNumber: interactiveLessonNumber,
                 ),
               ),
             );

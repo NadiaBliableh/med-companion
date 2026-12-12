@@ -6,6 +6,7 @@ __pycache__/
 
 # Environment secrets
 .env
+backend/.env
 
 # Node.js
 node_modules/

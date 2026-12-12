@@ -485,3 +485,28 @@ Coming soon **لا تُختار** في `continue_learning`، ولا تُحتسب
 > (`overview`, `core_anatomy`)، `is_available=false` (غير جاهز بعد). الدرسان
 > `14, 15`: `can_open=false`. لا درس `is_available=true` ⇒
 > `available_lessons_count=0`، و`continue_learning=null`.
+## Cardiovascular interactive curriculum update (lessons 02–05)
+
+The opt-in local curriculum update script is:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe scripts\update_cardiovascular_curriculum.py
+```
+
+It requires migrations `003_lesson_content_ready_and_sections.sql` and
+`004_lesson_blocks_structured.sql`. It finds the cardiovascular subject and
+`Heart Structure & Blood Flow` unit by their English natural keys. It updates
+Heart Valves & Great Vessels, Blood Flow Through the Heart, Cardiac Cycle, and
+Cardiac Conduction System. It leaves Heart Chambers, including its ID, title,
+order, content, and readiness flag, untouched. The latter two lessons are added
+when absent. Repeated runs update only the four script-owned keyed lesson
+blocks rather than duplicating lessons or blocks. It does not touch student
+progress or unrelated lessons.
+
+For lessons 02–05, the script sets `is_content_ready = TRUE` only after the
+published lesson has non-empty keyed educational blocks. The Learn outline
+derives availability and counts from that flag, while the lesson endpoint
+continues to require actual published content. The Cardiovascular unit retains
+the existing five curriculum entries and ordering; this script publishes only
+lessons 02–05.

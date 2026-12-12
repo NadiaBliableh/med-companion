@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     db_name: str = Field(min_length=1)
     db_user: str = Field(min_length=1)
     db_password: SecretStr
+    openai_api_key: SecretStr | None = None
+    openai_model: str = "gpt-4o-mini"
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
