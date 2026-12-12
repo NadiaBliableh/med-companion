@@ -36,6 +36,9 @@ patient_station/
   avatars/              ستة أفاتارات (11.6–13.9MB لكلٍّ، ARKit + Oculus visemes)
     male_young.glb  male_mid.glb  male_old.glb
     female_young.glb  female_mid.glb  female_old.glb
+    signs/              صور العلامات الظاهرة (شحوب، زرقة، اصفرار، احمرار) + signs.json
+  lib/avatar-signs.mjs  تطبيق العلامات والتعرّق على الأفاتار (انظر docs/AVATAR_SIGNS.md)
+  signs_preview.html    صفحة تطوير: كل علامة بجانب الطبيعي
   LICENSE-TalkingHead   رخصة مكتبة TalkingHead (MIT)
   README.md
 ```

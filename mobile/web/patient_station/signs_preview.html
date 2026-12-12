@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>معاينة العلامات الظاهرة — تطوير</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #14181d; color: #e8ecf1; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
+    header { padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: #1c222a; border-bottom: 1px solid #2c3540; }
+    header h1 { font-size: 16px; margin: 0 0 0 8px; font-weight: 600; }
+    label { font-size: 13px; color: #aab4c0; display: flex; align-items: center; gap: 6px; }
+    select, button, input[type=range] { font: inherit; }
+    select, button { background: #262e38; color: #e8ecf1; border: 1px solid #3a4553; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+    button.on { background: #2f6fed; border-color: #2f6fed; }
+    .group { display: flex; gap: 4px; }
+    main { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; height: calc(100vh - 92px); min-height: 320px; }
+    .pane { position: relative; background: #20262e; overflow: hidden; }
+    .pane canvas { display: block; width: 100%; height: 100%; }
+    .tag { position: absolute; top: 10px; right: 12px; background: rgba(0,0,0,.55); padding: 4px 10px; border-radius: 6px; font-size: 14px; }
+    #status { padding: 6px 16px; font-size: 13px; color: #aab4c0; min-height: 30px; }
+    #status.err { color: #ff8f8f; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>معاينة العلامات الظاهرة</h1>
+    <label>الأفاتار <select id="avatar"></select></label>
+    <label>العلامة <select id="sign"></select></label>
+    <label>الشدة <span class="group" id="levels"></span></label>
+    <label>التعرّق <input type="range" id="sweat" min="0" max="100" value="0"> <span id="sweatVal">0%</span></label>
+    <label>المشهد <span class="group" id="views">
+      <button data-view="face">الوجه</button><button data-view="eyes">العيون</button><button data-view="hand">اليد</button>
+    </span></label>
+  </header>
+  <main>
+    <div class="pane" id="paneNormal"><span class="tag">طبيعي</span></div>
+    <div class="pane" id="paneSign"><span class="tag" id="signTag">—</span></div>
+  </main>
+  <div id="status">جارٍ التحميل…</div>
+
+  <script type="module">
+    // صفحة تطوير فقط: تعرض الأفاتار الطبيعي بجانب نسخته مع علامة ظاهرة. لا تتصل بالخادم.
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { AvatarSigns, loadSignsManifest } from './lib/avatar-signs.mjs';
+
+    const SIGN_NAMES = { pallor: 'شحوب', cyanosis: 'زرقة', jaundice: 'اصفرار', erythema: 'احمرار' };
+    const LEVEL_NAMES = { 1: 'خفيفة', 2: 'متوسطة', 3: 'شديدة' };
+    const $ = id => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const state = { avatar: null, sign: params.get('sign') || 'pallor', level: Number(params.get('level')) || 3,
+                    sweat: Number(params.get('sweat')) || 0, view: params.get('view') || 'face' };
+    const status = (text, err) => { $('status').textContent = text; $('status').className = err ? 'err' : ''; };
+
+    const camera = new THREE.PerspectiveCamera(24, 1, 0.05, 20);
+    function makeView(pane) {
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      pane.appendChild(renderer.domElement);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x20262e);
+      scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.55;
+      const key = new THREE.DirectionalLight(0xffffff, 1.6);
+      key.position.set(0.6, 2.4, 2.0);
+      scene.add(key, new THREE.HemisphereLight(0xffffff, 0x6b7280, 0.5));
+      return { pane, renderer, scene, root: null, signs: null };
+    }
+    const views = [makeView($('paneNormal')), makeView($('paneSign'))];
+    const controls = new OrbitControls(camera, $('paneSign'));
+    const controls2 = new OrbitControls(camera, $('paneNormal'));
+    for (const c of [controls, controls2]) { c.enableDamping = false; c.minDistance = 0.12; c.maxDistance = 4; }
+    controls2.target = controls.target;      // one shared camera and target for both panes
+
+    function resize() {
+      for (const v of views) {
+        const w = v.pane.clientWidth, h = v.pane.clientHeight;
+        v.renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+      }
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+
+    function setView(name) {
+      state.view = name;
+      for (const b of $('views').children) b.classList.toggle('on', b.dataset.view === name);
+      const root = views[0].root;
+      if (!root) return;
+      root.updateMatrixWorld(true);
+      const at = boneName => { const o = root.getObjectByName(boneName); return o ? o.getWorldPosition(new THREE.Vector3()) : null; };
+      let target, offset;
+      if (name === 'hand') { target = at('LeftHandMiddle1') || at('LeftHand'); offset = new THREE.Vector3(0, 0.42, 0.22); }
+      else if (name === 'eyes') { target = at('LeftEye'); offset = new THREE.Vector3(0.02, 0, 0.3); }
+      else { target = at('Head'); if (target) target.y += 0.07; offset = new THREE.Vector3(0, 0, 0.95); }
+      if (!target) return;
+      controls.target.copy(target);
+      camera.position.copy(target).add(offset);
+      camera.lookAt(target);
+    }
+
+    const loader = new GLTFLoader();
+    let loadCount = 0;
+    async function loadAvatar(entry) {
+      const mine = ++loadCount;
+      window.__ready = false;
+      status('جارٍ تحميل ' + entry.display_name + '…');
+      const key = entry.file.split('/').pop().replace(/\.glb$/, '');
+      // تنزيل واحد للملف، ثم نسختان مستقلتان (لكل لوحة موادّها وصورها).
+      const response = await fetch(entry.file);
+      if (!response.ok) throw new Error(entry.file + ': HTTP ' + response.status);
+      const bytes = await response.arrayBuffer();
+      const loaded = [];
+      for (const _ of views) loaded.push(await loader.parseAsync(bytes.slice(0), ''));
+      if (mine !== loadCount) return;
+      views.forEach((v, i) => {
+        if (v.signs) v.signs.dispose();
+        if (v.root) v.scene.remove(v.root);
+        v.root = loaded[i].scene;
+        v.root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+        v.scene.add(v.root);
+        v.signs = i === 1 ? new AvatarSigns(v.root, key) : null;
+      });
+      state.avatar = entry.id;
+      setView(state.view);
+      await applySign();
+    }
+
+    async function applySign() {
+      const v = views[1];
+      if (!v.signs) return;
+      window.__ready = false;
+      try {
+        await v.signs.setSign(state.sign === 'none' ? null : state.sign, state.level);
+        await v.signs.setSweat(state.sweat / 100);
+        const parts = [];
+        if (state.sign !== 'none') parts.push(SIGN_NAMES[state.sign] + ' — ' + LEVEL_NAMES[state.level]);
+        if (state.sweat > 0) parts.push('تعرّق ' + state.sweat + '%');
+        $('signTag').textContent = parts.join(' + ') || 'بدون علامة';
+        status('جاهز. السحب بالفأرة يدوّر، والعجلة تقرّب.');
+        window.__ready = true;
+      } catch (e) { console.error(e); status('تعذّر تطبيق العلامة: ' + e.message, true); }
+    }
+
+    function tick() {
+      for (const v of views) v.renderer.render(v.scene, camera);
+      requestAnimationFrame(tick);
+    }
+
+    (async () => {
+      try {
+        const [registry, manifest] = await Promise.all([
+          fetch('avatars.json', { cache: 'no-store' }).then(r => r.json()), loadSignsManifest()]);
+        for (const a of registry.avatars) $('avatar').add(new Option(a.display_name, a.id));
+        $('sign').add(new Option('بدون علامة', 'none'));
+        for (const s of Object.keys(manifest.signs)) $('sign').add(new Option(SIGN_NAMES[s] || s, s));
+        for (const lv of manifest.levels) {
+          const b = document.createElement('button');
+          b.textContent = LEVEL_NAMES[lv] || lv; b.dataset.level = lv;
+          b.onclick = () => { state.level = lv; syncUi(); applySign(); };
+          $('levels').appendChild(b);
+        }
+        const syncUi = () => {
+          $('sign').value = state.sign;
+          for (const b of $('levels').children) b.classList.toggle('on', Number(b.dataset.level) === state.level);
+          $('sweat').value = state.sweat; $('sweatVal').textContent = state.sweat + '%';
+        };
+        if (!(state.sign in manifest.signs)) state.sign = 'none';
+        if (!manifest.levels.includes(state.level)) state.level = manifest.levels[manifest.levels.length - 1];
+        const first = registry.avatars.find(a => a.id === params.get('avatar')) || registry.avatars.find(a => a.id === registry.default) || registry.avatars[0];
+        $('avatar').value = first.id;
+        syncUi();
+        $('avatar').onchange = () => loadAvatar(registry.avatars.find(a => a.id === $('avatar').value)).catch(e => status(e.message, true));
+        $('sign').onchange = () => { state.sign = $('sign').value; applySign(); };
+        $('sweat').oninput = () => { state.sweat = Number($('sweat').value); $('sweatVal').textContent = state.sweat + '%'; applySign(); };
+        for (const b of $('views').children) b.onclick = () => setView(b.dataset.view);
+        resize();
+        tick();
+        await loadAvatar(first);
+      } catch (e) { console.error(e); status('تعذّر تحميل الصفحة: ' + e.message, true); }
+    })();
+  </script>
+</body>
+</html>
