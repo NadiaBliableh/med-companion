@@ -45,6 +45,17 @@
     "width": 0.52
   },
 
+  "stethoscope": {
+    "position": [0.45, 1.0, 0.35],
+    "grabDistance": 0.18
+  },
+
+  "sanitizer": {
+    "position": [1.12, 1.15, -0.55],
+    "rotationY": -20,
+    "grabDistance": 0.2
+  },
+
   "stand": {
     "frameColor": "#f1eee8",
     "poleColor": "#9c9c9c",

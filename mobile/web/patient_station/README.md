@@ -32,28 +32,79 @@ patient_station/
     retargeter.mjs      تابع لـtalkinghead
     dynamicbones.mjs    تابع لـtalkinghead
     lipsync-ar.mjs      مزامنة الشفاه العربية (من تطويرنا: grapheme-to-viseme)
-  avatars/
-    elderly-patient.glb الأفاتار (≈11.5MB، ARKit + Oculus visemes)
+  avatars.json          سجلّ الأفاتارات: الجنس، العمر، الفئة العمرية، الملف، الصوت
+  avatars/              ستة أفاتارات (11.6–13.9MB لكلٍّ، ARKit + Oculus visemes)
+    male_young.glb  male_mid.glb  male_old.glb
+    female_young.glb  female_mid.glb  female_old.glb
+    signs/              صور العلامات الظاهرة (شحوب، زرقة، اصفرار، احمرار) + signs.json
+  lib/avatar-signs.mjs  تطبيق العلامات والتعرّق على الأفاتار (انظر docs/AVATAR_SIGNS.md)
+  lib/auscultation.mjs  السماعة: مواقع القلب والرئة على الجسم + الصوت حسب القرب (Web Audio)
+  sounds/auscultation/  ملفات أصوات السماعة (mp3) — الأسماء المتوقعة في README داخله
+  signs_preview.html    صفحة تطوير: كل علامة بجانب الطبيعي
   LICENSE-TalkingHead   رخصة مكتبة TalkingHead (MIT)
   README.md
 ```
+
+### الأفاتارات (`avatars.json`)
+| id | الملف | العمر | `age_group` | `voice_id` |
+|---|---|---|---|---|
+| `man-25` | `male_young.glb` | 25 | young | fahad |
+| `man-mid` (الافتراضي) | `male_mid.glb` | 57 | mid | sultan |
+| `man-65` | `male_old.glb` | 65 | old | sultan |
+| `woman-30` | `female_young.glb` | 30 | young | noura |
+| `woman-45` | `female_mid.glb` | 45 | mid | lulwa |
+| `woman-72` | `female_old.glb` | 72 | old | lulwa |
+
+- `voice_id` يقرؤه الخادم (`backend/app/osce/voices.py`): صوت المريض هو صوت أفاتار
+  الحالة (`avatar_settings.avatar`). إذا لم تسمِّ الحالة أفاتارًا، أو لم يوجد في هذا
+  الملف، يُستعمل `GROQ_PATIENT_VOICE`. تعديل الملف يُقرأ بدون إعادة تشغيل الخادم.
+- الوجه والجسم والعيون بصور منفصلة (`Head` و`Body` و`Eyes`، 1024×1024)، وخريطة الـUV
+  لها متطابقة في الأفاتارات الستة.
+- ملاحظة أداء (غير منفَّذة): معظم حجم الملف هندسة (72 morph target للوجه)، وصور كل
+  أفاتار تأخذ نحو 75–99MB من ذاكرة الـGPU بعد فكّها. إن لزم التخفيف على النظارة:
+  Meshopt للهندسة (Draco لا يضغط الـmorph targets) وKTX2 للصور، وكلاهما يحتاج تجهيز
+  الـloader في الصفحة.
 three.js لا يُنسخ — يُحمَّل من CDN (`cdn.jsdelivr.net/npm/three@0.186.1`).
+
+## داخل المحطة
+- **السماعة ونقاط الإرشاد:** نقطة على كل موقع تسمّع مع اسمه؛ تضوي عند اقتراب السماعة أو
+  المؤشّر، والكبس عليها يضع السماعة على الموقع (ويب: نقرة، VR: الشعاع + الزناد). الإعداد
+  `show_auscultation_guides` في ملف الحالة (افتراضيًا مفعّل)، و`?guides=0` يطفئها للتجربة.
+  للتطوير: `?devausc=1` (أو `?dev=1`) يكتب في الكونسول اسم الملف مع كل وضعة سماعة،
+  مثل `[auscultation] playing wheeze.mp3 @ left lower zone (back)`.
+  أصوات الحالة تُحمَّل مسبقًا، ومصدر صوت واحد فعّال في كل لحظة.
+- **المعقّم:** عبوة على حامل قرب السرير (`sanitizer` في `vr-layout.json`)؛ الضغط عليها يسجّل
+  تعقيم اليدين.
+- **عرض متكيّف:** على الويب (بلا جلسة WebXR) الضغط على شاشة داخل الغرفة (المونيتور أو لوحة المحادثة) يفتح نسختها 2D فوق المشهد،
+  والنتيجة الجديدة تُفتح بنفس اللوحة. داخل النظارة كل شيء 3D. `?panel=2d` يبقى كما كان.
+
+## مكتبة الحالات
+بعد الدخول، إذا لم يكن في الرابط `?case=<id>` ولا `?join=<code>`، تظهر مكتبة الحالات:
+بطاقة كبيرة لكل حالة (اسم المريض وعمره، الشكوى، التخصص، الصعوبة) من `GET /osce/cases`.
+عنوان الحالة لا يُعرض لأنه يذكر التشخيص. بعد التقييم زر «رجوع للمكتبة»، وفي المكتبة زر
+«تسجيل الخروج». عند الفتح من التطبيق (`#token=`) لا يظهر زر الخروج: التوكن يخصّ التطبيق.
+
+شاشة الدخول والمكتبة محايدتان: خلفية بلا مريض ولا غرفة، ولا يُحمَّل أي ملف GLB أو صوت قبل
+فتح حالة. الأفاتار والغرفة يُحمَّلان عند دخول الجلسة مع مؤشّر تحميل، وبعد تسجيل الخروج
+يُغطّى المشهد من جديد. أدوات التطوير (`?avatar=`، `?devmon=1`، `?demo=`) تحمّل فورًا كما كانت.
 
 ## ماذا تستدعي الصفحة من الباك-إند (كلها تحت `/osce`، محميّة بتوكن الطالب)
 | النقطة | الوظيفة |
 |---|---|
-| `POST /auth/login` | تسجيل الدخول (لم نلمس auth) |
+| `POST /auth/login` · `POST /auth/logout` | تسجيل الدخول، وزر «تسجيل الخروج» في مكتبة الحالات (يلغي توكن المحطة) |
 | `GET /osce/cases` · `POST /osce/sessions` | قائمة الحالات وبدء جلسة (ترجّع `presentation`) |
 | `POST /osce/sessions/{id}/messages` | سؤال نصّي → ردّ المريض + `patient_message_id` |
 | `POST /osce/sessions/{id}/audio` | سؤال صوتي (Whisper STT) → نفس التدفّق |
 | `GET  .../messages/{mid}/audio` | صوت المريض (Groq TTS Orpheus، WAV) |
 | `GET  .../panel` · `POST .../actions` · `GET .../results/{key}` | لوحة الفحوصات/العلاجات |
+| `POST .../auscultation` | تسجيل استخدام السماعة (`site` + `seconds`) |
+| `POST .../protocol` | تسجيل فعل بروتوكول (`hand_hygiene`: عبوة المعقّم قرب السرير) |
 | `GET  .../live-score` · `POST .../submit` | التقييم المباشر والتقرير النهائي |
 | `POST .../align` | (اختياري) أزمنة كلمات لمزامنة الشفاه الدقيقة |
 
 ## قاعدة البيانات (migrations المطلوبة في `backend/sql/`)
 `005_osce_station.sql` · `006_osce_case_fit.sql` · `007_intervention_effect.sql`
-+ البذرة `backend/seeds/abu_ahmad_stemi.json` عبر `backend/seeds/seed_case.py`.
++ بذور الحالات `backend/seeds/*.json` عبر `backend/seeds/seed_case.py` (انظر `docs/OSCE_CASES.md`).
 (مطبّقة على قاعدة التطوير وقاعدة الاختبار.)
 
 ## الاختبارات (الباك-إند، على `med_companion_test`)
@@ -65,5 +116,6 @@ three.js لا يُنسخ — يُحمَّل من CDN (`cdn.jsdelivr.net/npm/thre
 - **مكتبة TalkingHead**: رخصة **MIT**، Copyright (c) 2023-2024 Mika Suominen
   (انظر `LICENSE-TalkingHead`). الاستعمال والنسخ مسموحان مع إبقاء الرخصة.
 - **`lib/lipsync-ar.mjs`**: من تطويرنا.
-- **`elderly-patient.glb`**: أفاتار **مُصطنَع (غير شخص حقيقي)** بوجه مُولَّد، مجهّز
-  بكامل تعابير ARKit + Oculus visemes (نمط Avaturn/RPM). لا يستخدم صورة أي شخص حقيقي.
+- **الأفاتارات الستة في `avatars/`**: أفاتارات **مُصطنَعة (غير أشخاص حقيقيين)** بوجوه
+  مُولَّدة، مجهّزة بكامل تعابير ARKit + Oculus visemes (Avaturn.me، مصدَّرة عبر Blender).
+  لا تستخدم صورة أي شخص حقيقي.

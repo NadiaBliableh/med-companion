@@ -11,8 +11,16 @@ idempotent: آمن للتشغيل أكثر من مرة دون تكرار صفو�
 
 يستهدف القاعدة المحدّدة في الإعدادات (DB_NAME). للتشغيل على قاعدة الاختبار:
     $env:DB_NAME="med_companion_test"; .\\.venv\\Scripts\\python.exe seeds\\seed_case.py
-على ملف آخر:
+على ملف آخر (أو عدّة ملفات):
     .\\.venv\\Scripts\\python.exe seeds\\seed_case.py path\\to\\case.json
+    .\\.venv\\Scripts\\python.exe seeds\\seed_case.py seeds\\a.json seeds\\b.json
+
+الفحوصات (findings) التي حُذفت من الملف تُسحب من القاعدة أيضاً: تُحذف إن لم
+تُستعمل في أي جلسة، وإلا تُخفى من اللوحة (finding_type='other').
+
+كل ملف يُفحص أولاً بـ validate_case (كل قاعدة تقييم تشير إلى معلومة أو فحص أو
+تدخّل موجود في الملف)، والملف الذي فيه أخطاء لا يُزرع. كل ملف معاملة مستقلة
+ولا يمسّ صفوف الحالات الأخرى.
 """
 
 import json
@@ -24,6 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from psycopg.types.json import Json  # noqa: E402
 
 from app.database import get_connection  # noqa: E402
+from seeds.validate_case import validate_case  # noqa: E402
 
 DEFAULT_SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                             "abu_ahmad_stemi.json")
@@ -146,6 +155,31 @@ def _upsert_findings(conn, vid, findings):
         )
 
 
+def _retire_findings(conn, vid, findings):
+    """فحوصات موجودة بالقاعدة لهذه النسخة وليست بالملف: تُحذف إن لم يُشر إليها
+    أي سجلّ جلسة، وإلا يُغيَّر نوعها إلى 'other' (لا يظهر بأي تبويب في اللوحة)
+    فيبقى سجلّ الجلسات القديمة سليماً."""
+    keep = [f["finding_key"] for f in findings]
+    rows = conn.execute(
+        "SELECT id, finding_key FROM public.case_findings "
+        "WHERE case_version_id=%s AND NOT (finding_key = ANY(%s));",
+        (vid, keep)).fetchall()
+    for row in rows:
+        used = conn.execute(
+            "SELECT 1 FROM public.session_actions WHERE finding_id=%s LIMIT 1;",
+            (row["id"],)).fetchone()
+        if used:
+            conn.execute(
+                "UPDATE public.case_findings SET finding_type='other' "
+                "WHERE id=%s;", (row["id"],))
+            print(f"  retired finding '{row['finding_key']}' (kept for old "
+                  f"sessions, hidden from the panel)")
+        else:
+            conn.execute(
+                "DELETE FROM public.case_findings WHERE id=%s;", (row["id"],))
+            print(f"  removed finding '{row['finding_key']}'")
+
+
 def _upsert_interventions(conn, vid, interventions):
     for it in interventions:
         conn.execute(
@@ -248,11 +282,17 @@ def _upsert_sources(conn, vid, sources):
 def seed_case(path=DEFAULT_SEED):
     """يزرع الحالة من ملف JSON داخل معاملة واحدة. يُرجع (case_id, version_id)."""
     data = _load(path)
+    problems = validate_case(data)
+    if problems:
+        raise ValueError(
+            f"{os.path.basename(path)} is not valid:\n  - "
+            + "\n  - ".join(problems))
     with get_connection() as conn:
         case_id = _upsert_case(conn, data["case"])
         version_id = _upsert_version(conn, case_id, data["version"])
         _upsert_facts(conn, version_id, data.get("facts", []))
         _upsert_findings(conn, version_id, data.get("findings", []))
+        _retire_findings(conn, version_id, data.get("findings", []))
         _upsert_interventions(conn, version_id, data.get("interventions", []))
         _upsert_rubric(conn, version_id, data.get("rubric", []))
         _upsert_sources(conn, version_id, data.get("sources", []))
@@ -262,5 +302,5 @@ def seed_case(path=DEFAULT_SEED):
 
 
 if __name__ == "__main__":
-    seed_path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SEED
-    seed_case(seed_path)
+    for seed_path in (sys.argv[1:] or [DEFAULT_SEED]):
+        seed_case(seed_path)

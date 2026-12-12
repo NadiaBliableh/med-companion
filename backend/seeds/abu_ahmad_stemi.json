@@ -12,14 +12,32 @@
     "expected_diagnosis": "Anterior STEMI (LAD)",
     "student_instructions": "أنت طبيب في قسم الطوارئ. وصل أبو أحمد، ٥٧ سنة، يشكو من ألم في الصدر. خذ القصة المرضية، واطلب الفحوصات المناسبة وفسّر نتائجها، ثم اذكر التشخيص الأرجح وخطة العلاج الأولية.",
     "time_limit_minutes": 10,
-    "pass_mark": 33,
+    "pass_mark": 34,
     "avatar_settings": {
       "pain_level": 5,
       "sweating": true,
       "pallor": true,
       "anxiety": true,
       "respiratory_rate": 20,
-      "hand_on_chest": true
+      "hand_on_chest": true,
+      "avatar": "male_mid",
+      "signs": [
+        {
+          "type": "pallor",
+          "severity": "moderate"
+        },
+        {
+          "type": "sweating",
+          "severity": "moderate"
+        }
+      ],
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "vesicular",
+        "sites": {
+          "mitral": "s41"
+        }
+      }
     }
   },
   "facts": [
@@ -278,30 +296,6 @@
       "display_order": 8
     },
     {
-      "finding_key": "heart_auscultation",
-      "finding_type": "physical_exam",
-      "finding_name": "Heart auscultation",
-      "result_text": "Normal S1 and S2, no murmurs, no added sounds",
-      "unit": null,
-      "reference_range": null,
-      "resource_url": null,
-      "availability": "on_request",
-      "result_delay_seconds": 0,
-      "display_order": 9
-    },
-    {
-      "finding_key": "lung_auscultation",
-      "finding_type": "physical_exam",
-      "finding_name": "Lung auscultation",
-      "result_text": "Clear, no crackles at the bases",
-      "unit": null,
-      "reference_range": null,
-      "resource_url": null,
-      "availability": "on_request",
-      "result_delay_seconds": 0,
-      "display_order": 10
-    },
-    {
       "finding_key": "abdomen",
       "finding_type": "physical_exam",
       "finding_name": "Abdominal examination",
@@ -491,7 +485,9 @@
       "label": "GTN sublingual",
       "response_text": "تم إعطاء GTN تحت اللسان. المريض: \"خفّ شوي.\"",
       "display_order": 3,
-      "effect": { "pain_level": 4 }
+      "effect": {
+        "pain_level": 4
+      }
     },
     {
       "intervention_key": "morphine_iv_antiemetic",
@@ -499,7 +495,9 @@
       "label": "Morphine IV + antiemetic",
       "response_text": "تم إعطاء مورفين وريدي مع مضاد إقياء. المريض: \"أحسن شوي.\"",
       "display_order": 4,
-      "effect": { "pain_level": 2 }
+      "effect": {
+        "pain_level": 2
+      }
     },
     {
       "intervention_key": "anticoagulant",
@@ -911,34 +909,42 @@
     {
       "criterion_key": "pe_heart_auscultation",
       "section": "physical_exam",
-      "criterion_text": "Heart auscultation",
+      "criterion_text": "Heart auscultation with the stethoscope (3 of 4 areas)",
       "scoring_guidance": null,
       "max_score": 1,
       "is_critical": false,
       "evidence_type": "action",
       "evidence_rule": {
         "type": "action",
-        "findings": [
-          "heart_auscultation"
+        "auscultation": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "mitral"
         ],
-        "match": "any"
+        "match": "any",
+        "min_count": 3
       },
       "display_order": 24
     },
     {
       "criterion_key": "pe_lung_bases",
       "section": "physical_exam",
-      "criterion_text": "Lung bases",
+      "criterion_text": "Lung bases with the stethoscope (2 of 4 lower areas)",
       "scoring_guidance": null,
       "max_score": 1,
       "is_critical": false,
       "evidence_type": "action",
       "evidence_rule": {
         "type": "action",
-        "findings": [
-          "lung_auscultation"
+        "auscultation": [
+          "lung_front_lower_right",
+          "lung_front_lower_left",
+          "lung_back_lower_right",
+          "lung_back_lower_left"
         ],
-        "match": "any"
+        "match": "any",
+        "min_count": 2
       },
       "display_order": 25
     },
@@ -1345,6 +1351,26 @@
         "min_groups": 3
       },
       "display_order": 44
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 45
     }
   ],
   "sources": [

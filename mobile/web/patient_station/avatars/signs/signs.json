@@ -1,0 +1,148 @@
+{
+  "levels": [
+    1,
+    2,
+    3
+  ],
+  "materials": {
+    "head": "Head",
+    "body": "Body",
+    "eyes": "Eyes"
+  },
+  "sweat_mask": "masks/head_sweat.png",
+  "signs": {
+    "pallor": [
+      "body",
+      "head"
+    ],
+    "cyanosis": [
+      "body",
+      "head"
+    ],
+    "jaundice": [
+      "body",
+      "eyes",
+      "head"
+    ],
+    "erythema": [
+      "body",
+      "head"
+    ]
+  },
+  "avatars": {
+    "male_young": {
+      "pallor": {
+        "body": "male_young/pallor_{level}_body.jpg",
+        "head": "male_young/pallor_{level}_head.jpg"
+      },
+      "cyanosis": {
+        "body": "male_young/cyanosis_{level}_body.jpg",
+        "head": "male_young/cyanosis_{level}_head.jpg"
+      },
+      "jaundice": {
+        "body": "male_young/jaundice_{level}_body.jpg",
+        "eyes": "male_young/jaundice_{level}_eyes.jpg",
+        "head": "male_young/jaundice_{level}_head.jpg"
+      },
+      "erythema": {
+        "body": "male_young/erythema_{level}_body.jpg",
+        "head": "male_young/erythema_{level}_head.jpg"
+      }
+    },
+    "male_mid": {
+      "pallor": {
+        "body": "male_mid/pallor_{level}_body.jpg",
+        "head": "male_mid/pallor_{level}_head.jpg"
+      },
+      "cyanosis": {
+        "body": "male_mid/cyanosis_{level}_body.jpg",
+        "head": "male_mid/cyanosis_{level}_head.jpg"
+      },
+      "jaundice": {
+        "body": "male_mid/jaundice_{level}_body.jpg",
+        "eyes": "male_mid/jaundice_{level}_eyes.png",
+        "head": "male_mid/jaundice_{level}_head.jpg"
+      },
+      "erythema": {
+        "body": "male_mid/erythema_{level}_body.jpg",
+        "head": "male_mid/erythema_{level}_head.jpg"
+      }
+    },
+    "male_old": {
+      "pallor": {
+        "body": "male_old/pallor_{level}_body.jpg",
+        "head": "male_old/pallor_{level}_head.jpg"
+      },
+      "cyanosis": {
+        "body": "male_old/cyanosis_{level}_body.jpg",
+        "head": "male_old/cyanosis_{level}_head.jpg"
+      },
+      "jaundice": {
+        "body": "male_old/jaundice_{level}_body.jpg",
+        "eyes": "male_old/jaundice_{level}_eyes.jpg",
+        "head": "male_old/jaundice_{level}_head.jpg"
+      },
+      "erythema": {
+        "body": "male_old/erythema_{level}_body.jpg",
+        "head": "male_old/erythema_{level}_head.jpg"
+      }
+    },
+    "female_young": {
+      "pallor": {
+        "body": "female_young/pallor_{level}_body.jpg",
+        "head": "female_young/pallor_{level}_head.jpg"
+      },
+      "cyanosis": {
+        "body": "female_young/cyanosis_{level}_body.jpg",
+        "head": "female_young/cyanosis_{level}_head.jpg"
+      },
+      "jaundice": {
+        "body": "female_young/jaundice_{level}_body.jpg",
+        "eyes": "female_young/jaundice_{level}_eyes.jpg",
+        "head": "female_young/jaundice_{level}_head.jpg"
+      },
+      "erythema": {
+        "body": "female_young/erythema_{level}_body.jpg",
+        "head": "female_young/erythema_{level}_head.jpg"
+      }
+    },
+    "female_mid": {
+      "pallor": {
+        "body": "female_mid/pallor_{level}_body.jpg",
+        "head": "female_mid/pallor_{level}_head.jpg"
+      },
+      "cyanosis": {
+        "body": "female_mid/cyanosis_{level}_body.jpg",
+        "head": "female_mid/cyanosis_{level}_head.jpg"
+      },
+      "jaundice": {
+        "body": "female_mid/jaundice_{level}_body.jpg",
+        "eyes": "female_mid/jaundice_{level}_eyes.png",
+        "head": "female_mid/jaundice_{level}_head.jpg"
+      },
+      "erythema": {
+        "body": "female_mid/erythema_{level}_body.jpg",
+        "head": "female_mid/erythema_{level}_head.jpg"
+      }
+    },
+    "female_old": {
+      "pallor": {
+        "body": "female_old/pallor_{level}_body.jpg",
+        "head": "female_old/pallor_{level}_head.jpg"
+      },
+      "cyanosis": {
+        "body": "female_old/cyanosis_{level}_body.jpg",
+        "head": "female_old/cyanosis_{level}_head.jpg"
+      },
+      "jaundice": {
+        "body": "female_old/jaundice_{level}_body.jpg",
+        "eyes": "female_old/jaundice_{level}_eyes.jpg",
+        "head": "female_old/jaundice_{level}_head.jpg"
+      },
+      "erythema": {
+        "body": "female_old/erythema_{level}_body.jpg",
+        "head": "female_old/erythema_{level}_head.jpg"
+      }
+    }
+  }
+}

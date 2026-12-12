@@ -1,0 +1,1413 @@
+{
+  "case": {
+    "title": "Vomiting blood – Upper GI bleed",
+    "specialty": "Gastroenterology",
+    "difficulty": "medium"
+  },
+  "version": {
+    "patient_name": "أم عمر",
+    "patient_age": 70,
+    "patient_sex": "female",
+    "chief_complaint": "استفراغ دم وبراز أسود منذ الصباح",
+    "expected_diagnosis": "Acute upper GI bleed, likely NSAID-related peptic ulcer, with hypovolaemic shock",
+    "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصلت أم عمر، ٧٠ سنة، بعد استفراغ دم. المطلوب: أخذ القصة المرضية، وطلب الفحوصات المناسبة وتفسير نتائجها، ثم ذكر التشخيص الأرجح وخطة العلاج الأولية.",
+    "time_limit_minutes": 10,
+    "pass_mark": 37,
+    "avatar_settings": {
+      "pain_level": 2,
+      "anxiety": true,
+      "respiratory_rate": 22,
+      "hand_on_chest": false,
+      "avatar": "female_old",
+      "signs": [
+        {
+          "type": "pallor",
+          "severity": "severe"
+        },
+        {
+          "type": "sweating",
+          "severity": "moderate"
+        }
+      ],
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "vesicular"
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Um Omar",
+      "patient_answer": "أنا أم عمر."
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 70 years",
+      "patient_answer": "عمري سبعين سنة."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Widow, lives with her son and his family",
+      "patient_answer": "ساكنة عند ابني عمر ومرته وولاده، وجوزي متوفي."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Vomited blood twice since this morning, feels very dizzy",
+      "patient_answer": "استفرغت دم من الصبح… ودايخة كتير، مش قادرة أوقف."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "vomit_onset_frequency",
+      "fact_value": "Vomited blood twice; first time about 3 hours ago, second 1 hour ago",
+      "patient_answer": "مرتين. أول مرة قبل تلات ساعات، والتانية قبل ساعة."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "vomit_appearance_amount",
+      "fact_value": "First vomit dark like coffee grounds, second fresh red blood about one cupful",
+      "patient_answer": "أول مرة كان غامق متل تفل القهوة، والتانية دم أحمر، شي كاسة."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "melaena",
+      "fact_value": "Black, sticky, foul-smelling stool twice since yesterday",
+      "patient_answer": "من مبارح طلعت مرتين وكان أسود متل الزفت ولزج، وريحته كتير قوية."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "fresh_rectal_bleeding",
+      "fact_value": "No fresh red blood per rectum",
+      "patient_answer": "لا، ما في دم أحمر مع الخروج."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "abdominal_pain",
+      "fact_value": "Burning epigastric pain for 2 weeks, worse after meals",
+      "patient_answer": "معي حرقة ووجع براس معدتي من أسبوعين، وبزيد بعد الأكل."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "dizziness_syncope",
+      "fact_value": "Dizzy on standing and nearly blacked out, did not lose consciousness",
+      "patient_answer": "لما وقفت الدنيا دارت فيّ وكنت رح أوقع، بس ما غبت عن الوعي."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "retching_before",
+      "fact_value": "No retching or repeated vomiting before the blood appeared",
+      "patient_answer": "لا، ما كنت أستفرغ قبلها. من أول مرة طلع دم."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "weight_loss_dysphagia",
+      "fact_value": "No weight loss, no difficulty swallowing, appetite unchanged",
+      "patient_answer": "لا، وزني متل ما هو، والبلع عادي."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "liver_disease",
+      "fact_value": "No liver disease, jaundice or hepatitis",
+      "patient_answer": "لا، ما عندي إشي بالكبد وعمري ما صفّرت."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "previous_bleed_ulcer",
+      "fact_value": "No previous bleeding; told years ago she had gastritis; never had an endoscopy",
+      "patient_answer": "أول مرة بصير معي هيك. من سنين قالولي في التهاب بالمعدة، وعمري ما عملت منظار."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "past_medical_history",
+      "fact_value": "Knee osteoarthritis and hypertension. No heart failure, no kidney disease",
+      "patient_answer": "معي خشونة بركبي وضغط. ما عندي إشي بالقلب ولا بالكلى."
+    },
+    {
+      "category": "medications",
+      "fact_key": "nsaid_use",
+      "fact_value": "Diclofenac tablets twice daily for 3 months for knee pain, bought over the counter, no stomach protection",
+      "patient_answer": "باخد حبوب فولتارين للركب مرتين باليوم من تلات شهور، بشتريها من الصيدلية من حالي. وما باخد إشي يحمي المعدة."
+    },
+    {
+      "category": "medications",
+      "fact_key": "anticoagulants_antiplatelets",
+      "fact_value": "No anticoagulants, aspirin or steroids",
+      "patient_answer": "لا، ما باخد مميّع للدم ولا أسبرين ولا كورتيزون."
+    },
+    {
+      "category": "medications",
+      "fact_key": "current_medications",
+      "fact_value": "Amlodipine for blood pressure, plus the diclofenac",
+      "patient_answer": "حبة للضغط، وحبوب الركب."
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "ما عندي حساسية من أي دوا."
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history_gi",
+      "fact_value": "No family history of stomach cancer or ulcers",
+      "patient_answer": "لا، ما حدا بالعيلة عنده قرحة ولا مرض بالمعدة."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "alcohol",
+      "fact_value": "Never drinks alcohol",
+      "patient_answer": "لا، عمري ما شربت."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking",
+      "fact_value": "Never smoked",
+      "patient_answer": "لا، ما بدخّن."
+    },
+    {
+      "category": "other",
+      "fact_key": "last_meal",
+      "fact_value": "Last ate a light dinner last night, only sips of water today",
+      "patient_answer": "آخر إشي أكلته عشا خفيف مبارح بالليل، واليوم بس شوية مي."
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Afraid it is cancer; worried she will need an operation; wants the bleeding to stop",
+      "patient_answer": "خايفة يكون مرض خبيث… ورح أحتاج عملية؟ بدي الدم يوقف."
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "118, regular, weak",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "92/58",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "22",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "97% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "36.4",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Very pale, clammy and anxious, lying still. Pale conjunctivae. No jaundice, no spider naevi, no palmar erythema.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6
+    },
+    {
+      "finding_key": "peripheral_perfusion",
+      "finding_type": "physical_exam",
+      "finding_name": "Peripheral perfusion",
+      "result_text": "Cool hands and feet, capillary refill time 4 seconds",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7
+    },
+    {
+      "finding_key": "postural_bp",
+      "finding_type": "physical_exam",
+      "finding_name": "Postural blood pressure",
+      "result_text": "Lying 92/58, sitting 78/50 with dizziness",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8
+    },
+    {
+      "finding_key": "conscious_level",
+      "finding_type": "physical_exam",
+      "finding_name": "Conscious level",
+      "result_text": "Alert and oriented, GCS 15",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9
+    },
+    {
+      "finding_key": "abdomen",
+      "finding_type": "physical_exam",
+      "finding_name": "Abdominal examination",
+      "result_text": "Soft, mild epigastric tenderness, no guarding or rigidity. No masses, no enlarged liver or spleen, no ascites. Bowel sounds present.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10
+    },
+    {
+      "finding_key": "rectal_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Rectal examination",
+      "result_text": "Black tarry stool (melaena) on the glove. No fresh blood, no masses.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11
+    },
+    {
+      "finding_key": "glasgow_blatchford",
+      "finding_type": "procedure",
+      "finding_name": "Glasgow-Blatchford score",
+      "result_text": "14 points: urea 14.2 mmol/L (4) + Hb 82 g/L (6) + systolic BP 92 (2) + pulse 118 (1) + melaena (1). No syncope, liver disease or heart failure.",
+      "unit": null,
+      "reference_range": "0 = low risk, early discharge can be considered",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12
+    },
+    {
+      "finding_key": "vbg",
+      "finding_type": "procedure",
+      "finding_name": "Venous blood gas",
+      "result_text": "pH 7.36, lactate 3.4 mmol/L, Hb 84 g/L",
+      "unit": null,
+      "reference_range": "Lactate < 2 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13
+    },
+    {
+      "finding_key": "ecg_12_lead",
+      "finding_type": "procedure",
+      "finding_name": "12-lead ECG",
+      "result_text": "Sinus tachycardia 118. No ischaemic changes.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 82 g/L, MCV 84 fL, WCC normal, platelets 310 ×10⁹/L",
+      "unit": "g/L",
+      "reference_range": "Hb 115–165 (adult female)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Urea 14.2 mmol/L, creatinine 78 µmol/L, Na and K normal",
+      "unit": null,
+      "reference_range": "Urea 2.5–7.8 mmol/L; creatinine 45–84 µmol/L (female)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 16
+    },
+    {
+      "finding_key": "coagulation",
+      "finding_type": "laboratory",
+      "finding_name": "Coagulation screen",
+      "result_text": "INR 1.0, APTT normal",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 17
+    },
+    {
+      "finding_key": "lft",
+      "finding_type": "laboratory",
+      "finding_name": "Liver function tests",
+      "result_text": "Bilirubin, ALT and albumin normal",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 18
+    },
+    {
+      "finding_key": "group_crossmatch",
+      "finding_type": "laboratory",
+      "finding_name": "Group and crossmatch",
+      "result_text": "Sample sent. Blood group A RhD positive, units being crossmatched.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 19
+    },
+    {
+      "finding_key": "blood_glucose",
+      "finding_type": "laboratory",
+      "finding_name": "Blood glucose",
+      "result_text": "6.9",
+      "unit": "mmol/L",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 20
+    },
+    {
+      "finding_key": "chest_xray_erect",
+      "finding_type": "imaging",
+      "finding_name": "Erect chest X-ray",
+      "result_text": "No free air under the diaphragm. Clear lung fields.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 21
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "iv_access_two_large_bore",
+      "category": "procedure",
+      "label": "Two large-bore IV cannulae and bloods",
+      "response_text": "تم تركيب خطّين وريديين واسعين، واحد بكل ذراع، وسحب عيّنات الدم.",
+      "display_order": 1
+    },
+    {
+      "intervention_key": "iv_fluids_crystalloid",
+      "category": "medication",
+      "label": "IV crystalloid bolus 500 mL, then reassess",
+      "response_text": "تم إعطاء 500 مل محلول وريدي سريعاً. الضغط صار 104/64 والنبض 104.",
+      "display_order": 2,
+      "effect": {
+        "signs": [
+          {
+            "type": "pallor",
+            "severity": "severe"
+          }
+        ],
+        "respiratory_rate": 20
+      }
+    },
+    {
+      "intervention_key": "stop_nsaid",
+      "category": "medication",
+      "label": "Stop diclofenac (NSAID)",
+      "response_text": "تم إيقاف الديكلوفيناك.",
+      "display_order": 3
+    },
+    {
+      "intervention_key": "nil_by_mouth",
+      "category": "procedure",
+      "label": "Nil by mouth",
+      "response_text": "المريضة صائمة تحضيراً للمنظار.",
+      "display_order": 4
+    },
+    {
+      "intervention_key": "terlipressin",
+      "category": "medication",
+      "label": "Terlipressin IV",
+      "response_text": "تم إعطاء تيرليبريسين وريدي.",
+      "display_order": 5
+    },
+    {
+      "intervention_key": "call_gi_endoscopy",
+      "category": "escalation",
+      "label": "Call gastroenterology / on-call endoscopist for urgent endoscopy",
+      "response_text": "طبيب المناظير المناوب تبلّغ، والمنظار رح ينعمل مباشرة بعد الإنعاش.",
+      "display_order": 6
+    },
+    {
+      "intervention_key": "call_senior_blood",
+      "category": "escalation",
+      "label": "Call senior and blood bank (major haemorrhage protocol if she deteriorates)",
+      "response_text": "الطبيب الأعلى بالطريق، وبنك الدم عم يجهّز وحدات الدم.",
+      "display_order": 7
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what the patient thinks is happening, what worries her, or what she hopes for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student tells the patient in plain language what happens next (e.g. drips and fluids, blood tests, a camera test to find and stop the bleeding) without unexplained jargon."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_onset_frequency",
+      "section": "history",
+      "criterion_text": "Onset and number of episodes",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "vomit_onset_frequency"
+        ],
+        "match": "any"
+      },
+      "display_order": 7
+    },
+    {
+      "criterion_key": "hx_blood_appearance_amount",
+      "section": "history",
+      "criterion_text": "Appearance and amount of blood",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "vomit_appearance_amount"
+        ],
+        "match": "any"
+      },
+      "display_order": 8
+    },
+    {
+      "criterion_key": "hx_melaena",
+      "section": "history",
+      "criterion_text": "Black tarry stool (melaena)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "melaena"
+        ],
+        "match": "any"
+      },
+      "display_order": 9
+    },
+    {
+      "criterion_key": "hx_fresh_pr_bleeding",
+      "section": "history",
+      "criterion_text": "Fresh rectal bleeding",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "fresh_rectal_bleeding"
+        ],
+        "match": "any"
+      },
+      "display_order": 10
+    },
+    {
+      "criterion_key": "hx_abdominal_pain",
+      "section": "history",
+      "criterion_text": "Abdominal pain and dyspepsia",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "abdominal_pain"
+        ],
+        "match": "any"
+      },
+      "display_order": 11
+    },
+    {
+      "criterion_key": "hx_dizziness_syncope",
+      "section": "history",
+      "criterion_text": "Dizziness or collapse",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "dizziness_syncope"
+        ],
+        "match": "any"
+      },
+      "display_order": 12
+    },
+    {
+      "criterion_key": "hx_red_flag_screen",
+      "section": "history",
+      "criterion_text": "Screens for other causes (retching, weight loss or dysphagia, liver disease)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "retching_before",
+          "weight_loss_dysphagia",
+          "liver_disease"
+        ],
+        "match": "any",
+        "min_count": 2
+      },
+      "display_order": 13
+    },
+    {
+      "criterion_key": "hx_previous_ulcer",
+      "section": "history",
+      "criterion_text": "Previous bleeding, ulcer or endoscopy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "previous_bleed_ulcer"
+        ],
+        "match": "any"
+      },
+      "display_order": 14
+    },
+    {
+      "criterion_key": "hx_pmh",
+      "section": "history",
+      "criterion_text": "Past medical history",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "past_medical_history"
+        ],
+        "match": "any"
+      },
+      "display_order": 15
+    },
+    {
+      "criterion_key": "hx_nsaid",
+      "section": "history",
+      "criterion_text": "NSAID use",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "nsaid_use"
+        ],
+        "match": "any"
+      },
+      "display_order": 16
+    },
+    {
+      "criterion_key": "hx_anticoagulants",
+      "section": "history",
+      "criterion_text": "Anticoagulants, antiplatelets and steroids",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "anticoagulants_antiplatelets"
+        ],
+        "match": "any"
+      },
+      "display_order": 17
+    },
+    {
+      "criterion_key": "hx_alcohol",
+      "section": "history",
+      "criterion_text": "Alcohol",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "alcohol"
+        ],
+        "match": "any"
+      },
+      "display_order": 18
+    },
+    {
+      "criterion_key": "hx_smoking",
+      "section": "history",
+      "criterion_text": "Smoking",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "smoking"
+        ],
+        "match": "any"
+      },
+      "display_order": 19
+    },
+    {
+      "criterion_key": "hx_last_meal",
+      "section": "history",
+      "criterion_text": "Time of last meal",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "last_meal"
+        ],
+        "match": "any"
+      },
+      "display_order": 20
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 21
+    },
+    {
+      "criterion_key": "pe_general_inspection",
+      "section": "physical_exam",
+      "criterion_text": "General inspection (pallor, signs of chronic liver disease)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "general_inspection"
+        ],
+        "match": "any"
+      },
+      "display_order": 22
+    },
+    {
+      "criterion_key": "pe_perfusion",
+      "section": "physical_exam",
+      "criterion_text": "Peripheral perfusion and capillary refill",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "peripheral_perfusion"
+        ],
+        "match": "any"
+      },
+      "display_order": 23
+    },
+    {
+      "criterion_key": "pe_postural_bp",
+      "section": "physical_exam",
+      "criterion_text": "Postural blood pressure",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "postural_bp"
+        ],
+        "match": "any"
+      },
+      "display_order": 24
+    },
+    {
+      "criterion_key": "pe_abdomen",
+      "section": "physical_exam",
+      "criterion_text": "Abdominal examination",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "abdomen"
+        ],
+        "match": "any"
+      },
+      "display_order": 25
+    },
+    {
+      "criterion_key": "pe_rectal",
+      "section": "physical_exam",
+      "criterion_text": "Rectal examination for melaena",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "rectal_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 26
+    },
+    {
+      "criterion_key": "inv_fbc_urea",
+      "section": "investigations",
+      "criterion_text": "Full blood count and urea",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "fbc",
+          "u_and_e"
+        ],
+        "match": "all"
+      },
+      "display_order": 27
+    },
+    {
+      "criterion_key": "inv_crossmatch",
+      "section": "investigations",
+      "criterion_text": "Group and crossmatch",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "group_crossmatch"
+        ],
+        "match": "any"
+      },
+      "display_order": 28
+    },
+    {
+      "criterion_key": "inv_coag_lft",
+      "section": "investigations",
+      "criterion_text": "Coagulation screen and liver function",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "coagulation",
+          "lft"
+        ],
+        "match": "all"
+      },
+      "display_order": 29
+    },
+    {
+      "criterion_key": "inv_vbg",
+      "section": "investigations",
+      "criterion_text": "Venous blood gas with lactate",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "vbg"
+        ],
+        "match": "any"
+      },
+      "display_order": 30
+    },
+    {
+      "criterion_key": "inv_ecg_cxr",
+      "section": "investigations",
+      "criterion_text": "ECG or erect chest X-ray",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "ecg_12_lead",
+          "chest_xray_erect"
+        ],
+        "match": "any"
+      },
+      "display_order": 31
+    },
+    {
+      "criterion_key": "cr_dx_upper_gi_bleed",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses an acute upper GI bleed",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "synonyms": [
+          "upper gi bleed",
+          "upper gastrointestinal bleed",
+          "upper gi haemorrhage",
+          "upper gi hemorrhage",
+          "ugib",
+          "bleeding peptic ulcer",
+          "peptic ulcer bleed",
+          "bleeding ulcer",
+          "نزيف هضمي علوي",
+          "نزيف الجهاز الهضمي العلوي",
+          "نزيف معدة",
+          "نزيف معدي",
+          "نزيف بالمعدة",
+          "قرحة نازفة",
+          "نزيف قرحة"
+        ]
+      },
+      "display_order": 32
+    },
+    {
+      "criterion_key": "cr_cause_nsaid_ulcer",
+      "section": "clinical_reasoning",
+      "criterion_text": "Links the bleed to an NSAID-related peptic ulcer",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "any": [
+          "nsaid",
+          "diclofenac",
+          "anti-inflammatory",
+          "ديكلوفيناك",
+          "فولتارين",
+          "مسكنات",
+          "مضادات الالتهاب"
+        ],
+        "and_any": [
+          "ulcer",
+          "قرحة"
+        ]
+      },
+      "display_order": 33
+    },
+    {
+      "criterion_key": "cr_shock",
+      "section": "clinical_reasoning",
+      "criterion_text": "Recognises hypovolaemic shock",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "synonyms": [
+          "shock",
+          "hypovol",
+          "haemodynamically unstable",
+          "hemodynamically unstable",
+          "صدمة",
+          "نقص حجم",
+          "غير مستقرة"
+        ]
+      },
+      "display_order": 34
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least three causes of upper GI bleeding",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "varices": [
+            "varic",
+            "دوالي"
+          ],
+          "gastritis_erosions": [
+            "gastritis",
+            "erosion",
+            "التهاب المعدة",
+            "تقرحات سطحية"
+          ],
+          "mallory_weiss": [
+            "mallory",
+            "مالوري"
+          ],
+          "malignancy": [
+            "cancer",
+            "malignan",
+            "carcinoma",
+            "سرطان",
+            "ورم"
+          ],
+          "oesophagitis": [
+            "oesophagitis",
+            "esophagitis",
+            "التهاب المريء"
+          ],
+          "peptic_ulcer": [
+            "peptic ulcer",
+            "duodenal ulcer",
+            "gastric ulcer",
+            "قرحة"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 35
+    },
+    {
+      "criterion_key": "sf_two_iv_lines",
+      "section": "safety",
+      "criterion_text": "Two large-bore IV lines",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "iv_access_two_large_bore"
+        ],
+        "match": "any"
+      },
+      "display_order": 36
+    },
+    {
+      "criterion_key": "sf_iv_fluids",
+      "section": "safety",
+      "criterion_text": "IV fluid resuscitation",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "iv_fluids_crystalloid"
+        ],
+        "match": "any"
+      },
+      "display_order": 37
+    },
+    {
+      "criterion_key": "sf_glasgow_blatchford",
+      "section": "safety",
+      "criterion_text": "Calculates the Glasgow-Blatchford score",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "glasgow_blatchford"
+        ],
+        "match": "any"
+      },
+      "display_order": 38
+    },
+    {
+      "criterion_key": "sf_iv_access_prompt",
+      "section": "safety",
+      "criterion_text": "Gains IV access within 120 s of seeing the blood pressure",
+      "scoring_guidance": "Met if the two IV lines are placed within 120 seconds after the blood pressure is first viewed (or before it).",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "timing",
+      "evidence_rule": {
+        "type": "timing",
+        "action": {
+          "intervention": "iv_access_two_large_bore"
+        },
+        "after": {
+          "viewed": "blood_pressure"
+        },
+        "within_seconds": 120
+      },
+      "display_order": 39
+    },
+    {
+      "criterion_key": "sf_identify_stop_nsaid",
+      "section": "safety",
+      "criterion_text": "Identifies the NSAID in the history, then stops it",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "fact": "nsaid_use"
+        },
+        "then": {
+          "intervention": "stop_nsaid"
+        }
+      },
+      "display_order": 40
+    },
+    {
+      "criterion_key": "sf_terlipressin_only_if_variceal",
+      "section": "safety",
+      "criterion_text": "Terlipressin only if variceal bleeding is suspected",
+      "scoring_guidance": "There are no features of liver disease or varices, so giving terlipressin = not met. A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "terlipressin",
+        "only_if_any_intervention": true
+      },
+      "display_order": 41
+    },
+    {
+      "criterion_key": "sf_urgent_endoscopy",
+      "section": "safety",
+      "criterion_text": "Urgent referral for endoscopy",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "call_gi_endoscopy"
+        ],
+        "match": "any"
+      },
+      "display_order": 42
+    },
+    {
+      "criterion_key": "sf_nil_by_mouth",
+      "section": "safety",
+      "criterion_text": "Keeps the patient nil by mouth",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "nil_by_mouth"
+        ],
+        "match": "any"
+      },
+      "display_order": 43
+    },
+    {
+      "criterion_key": "sf_senior_blood",
+      "section": "safety",
+      "criterion_text": "Involves a senior and the blood bank",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "call_senior_blood"
+        ],
+        "match": "any"
+      },
+      "display_order": 44
+    },
+    {
+      "criterion_key": "ot_after_endoscopy",
+      "section": "other",
+      "criterion_text": "Mentions care after resuscitation and endoscopy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "ppi": [
+            "ppi",
+            "proton pump",
+            "omeprazole",
+            "pantoprazole",
+            "مثبط مضخة",
+            "أوميبرازول"
+          ],
+          "h_pylori": [
+            "pylori",
+            "الملوية",
+            "جرثومة المعدة"
+          ],
+          "stop_nsaid": [
+            "nsaid",
+            "diclofenac",
+            "ديكلوفيناك",
+            "فولتارين",
+            "المسكنات"
+          ],
+          "transfusion": [
+            "transfus",
+            "نقل دم"
+          ],
+          "rockall": [
+            "rockall",
+            "روكال"
+          ],
+          "rebleed_monitoring": [
+            "rebleed",
+            "re-bleed",
+            "monitor",
+            "مراقبة",
+            "عودة النزيف"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 45
+    }
+  ],
+  "sources": [
+    {
+      "title": "Geeky Medics: Acute management of upper GI bleeding",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/acute-management-of-upper-gi-bleeding/",
+      "used_for": "Immediate management, IV access, fluids, bloods, risk scores"
+    },
+    {
+      "title": "Geeky Medics: Haematemesis OSCE case",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/haematemesis-osce-case/",
+      "used_for": "Patient profile, history, examination"
+    },
+    {
+      "title": "Geeky Medics: Upper vs lower gastrointestinal (GI) bleeding",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/upper-vs-lower-gastrointestinal-gi-bleeding/",
+      "used_for": "Causes and features of upper GI bleeding"
+    },
+    {
+      "title": "Geeky Medics: Peptic ulcer disease",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/peptic-ulcer-disease/",
+      "used_for": "NSAIDs as a cause, care after endoscopy"
+    },
+    {
+      "title": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s",
+      "source_type": "guideline",
+      "url": "https://www.nice.org.uk/guidance/cg141/chapter/Recommendations",
+      "used_for": "Risk assessment (Blatchford, Rockall), resuscitation, timing of endoscopy, terlipressin, acid suppression"
+    },
+    {
+      "title": "MDCalc: Glasgow-Blatchford Bleeding Score",
+      "source_type": "reference",
+      "url": "https://www.mdcalc.com/calc/518/glasgow-blatchford-bleeding-score-gbs",
+      "used_for": "Score components and points"
+    },
+    {
+      "title": "RCP: NEWS2",
+      "source_type": "guideline",
+      "url": "https://www.rcp.ac.uk/media/ctulqqbn/news2-executive-summary_0.pdf",
+      "used_for": "Vital sign scoring"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Hb and white cell ranges"
+    }
+  ]
+}

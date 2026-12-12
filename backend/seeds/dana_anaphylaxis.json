@@ -1,0 +1,1394 @@
+{
+  "case": {
+    "title": "Acute allergic reaction – Anaphylaxis",
+    "specialty": "Emergency",
+    "difficulty": "medium"
+  },
+  "version": {
+    "patient_name": "دانا",
+    "patient_age": 20,
+    "patient_sex": "female",
+    "chief_complaint": "ضيق نفس وطفح جلدي بعد الأكل",
+    "expected_diagnosis": "Anaphylaxis (food-triggered, tree nut)",
+    "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصلت دانا، ٢٠ سنة، بضيق نفس وطفح جلدي بدأ بعد الأكل. المطلوب: تقييم الحالة وأخذ قصة مرضية مركّزة، والبدء بالعلاج المناسب، ثم ذكر التشخيص الأرجح وخطة العلاج.",
+    "time_limit_minutes": 10,
+    "pass_mark": 34,
+    "avatar_settings": {
+      "pain_level": 0,
+      "anxiety": true,
+      "respiratory_rate": 28,
+      "hand_on_chest": false,
+      "avatar": "female_young",
+      "signs": [
+        {
+          "type": "erythema",
+          "severity": "moderate"
+        }
+      ],
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "wheeze"
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Dana",
+      "patient_answer": "أنا دانا."
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 20 years",
+      "patient_answer": "عمري عشرين سنة."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "University student, lives with her parents",
+      "patient_answer": "طالبة جامعة، وساكنة مع أهلي."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Difficulty breathing with an itchy red rash all over, started after eating",
+      "patient_answer": "مش قادرة آخد نَفَسي… وجسمي كله بحكّني وصار أحمر."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "onset_timing",
+      "fact_value": "Started about 20 minutes ago, 10 minutes after eating, getting worse quickly",
+      "patient_answer": "بلّش قبل شي عشرين دقيقة، بعد الأكل بعشر دقايق… وعم يزيد بسرعة."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "trigger_food",
+      "fact_value": "Ate a dessert at a restaurant that turned out to contain walnuts",
+      "patient_answer": "كنت بمطعم مع صاحباتي وأكلت حلو… وطلع فيه جوز."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "breathing_throat",
+      "fact_value": "Throat feels tight, voice hoarse, hard to swallow, chest wheezy",
+      "patient_answer": "حاسّة حلقي عم يسكّر… صوتي تغيّر، وصدري بصفّر."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "skin_symptoms",
+      "fact_value": "Itchy raised red rash that started on the face and neck and spread over the body",
+      "patient_answer": "طلع لي طفح أحمر بحكّ كتير… بلّش بوجهي ورقبتي ونزل على جسمي كله."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "lip_tongue_swelling",
+      "fact_value": "Lips and tongue feel swollen",
+      "patient_answer": "شفايفي ولساني حاسّة فيهم وارمين."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "gi_symptoms",
+      "fact_value": "Nausea, abdominal cramps, vomited once",
+      "patient_answer": "معي مغص ولعيان، واستفرغت مرة."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "dizziness",
+      "fact_value": "Feels faint and light-headed, worse when sitting up",
+      "patient_answer": "دايخة وحاسّة حالي رح يغمى عليّ… خصوصاً لما أقعد."
+    },
+    {
+      "category": "allergies",
+      "fact_key": "food_allergy",
+      "fact_value": "As a child had lip swelling and hives after walnuts; avoids nuts; never had allergy testing",
+      "patient_answer": "وأنا صغيرة أكلت جوز وورمت شفايفي وطلع لي حبوب. من يومها ما باكل مكسرات. وعمري ما عملت فحص حساسية."
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "ما عندي حساسية من أي دوا."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "previous_reactions",
+      "fact_value": "One mild reaction in childhood, never this severe, never admitted to hospital",
+      "patient_answer": "مرة وحدة وأنا صغيرة وكانت خفيفة. أول مرة بصير معي هيك، وعمري ما نمت بمستشفى عشانها."
+    },
+    {
+      "category": "medications",
+      "fact_key": "adrenaline_autoinjector",
+      "fact_value": "Does not have an adrenaline auto-injector, never prescribed one",
+      "patient_answer": "لا، ما معي إبرة أدرينالين، وما حدا كتبلي إياها."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "past_medical_history",
+      "fact_value": "Asthma since childhood, well controlled; eczema as a child",
+      "patient_answer": "معي ربو من وأنا صغيرة بس مسيطر عليه، وكان معي إكزيما."
+    },
+    {
+      "category": "medications",
+      "fact_key": "current_medications",
+      "fact_value": "Salbutamol inhaler as needed; no other regular medication; took nothing since symptoms began",
+      "patient_answer": "بخاخ أزرق عند اللزوم وبس. وما أخدت إشي من لما بلّش."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "other_triggers",
+      "fact_value": "No new medication, no insect sting, no exercise around the meal",
+      "patient_answer": "لا، ما أخدت دوا جديد وما قرصني إشي."
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history_atopy",
+      "fact_value": "Brother has hay fever and eczema",
+      "patient_answer": "أخوي عنده حساسية ربيع وإكزيما."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking_alcohol",
+      "fact_value": "Does not smoke, no alcohol",
+      "patient_answer": "لا بدخّن ولا بشرب."
+    },
+    {
+      "category": "other",
+      "fact_key": "pregnancy",
+      "fact_value": "Not pregnant, last period 2 weeks ago",
+      "patient_answer": "لا، مش حامل. آخر دورة كانت قبل أسبوعين."
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Thinks it is the nut allergy again; terrified she will stop breathing; wants help fast",
+      "patient_answer": "أكيد من الجوز… خايفة أختنق. ساعدوني بسرعة."
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "128, regular",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "84/50",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "28",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "91% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "36.8",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Distressed and flushed, speaking in short phrases. Raised red itchy rash on the face, neck, chest and arms. Swollen lips.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6
+    },
+    {
+      "finding_key": "airway_assessment",
+      "finding_type": "physical_exam",
+      "finding_name": "Airway assessment",
+      "result_text": "Hoarse voice and mild inspiratory stridor. Tongue and uvula swollen. Airway still open.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7
+    },
+    {
+      "finding_key": "peripheral_perfusion",
+      "finding_type": "physical_exam",
+      "finding_name": "Peripheral perfusion",
+      "result_text": "Warm, flushed hands. Capillary refill time 3 seconds. Weak radial pulse.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8
+    },
+    {
+      "finding_key": "conscious_level",
+      "finding_type": "physical_exam",
+      "finding_name": "Conscious level",
+      "result_text": "Alert but frightened (AVPU: A), GCS 15",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9
+    },
+    {
+      "finding_key": "skin_exposure",
+      "finding_type": "physical_exam",
+      "finding_name": "Skin (full exposure)",
+      "result_text": "Generalised urticaria and redness over the trunk and limbs. No sting mark.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10
+    },
+    {
+      "finding_key": "abdomen",
+      "finding_type": "physical_exam",
+      "finding_name": "Abdominal examination",
+      "result_text": "Soft, mild generalised tenderness, no guarding",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11
+    },
+    {
+      "finding_key": "cardiac_monitoring",
+      "finding_type": "procedure",
+      "finding_name": "Continuous monitoring (ECG, BP, SpO2)",
+      "result_text": "Sinus tachycardia 120–130, no arrhythmia",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12
+    },
+    {
+      "finding_key": "ecg_12_lead",
+      "finding_type": "procedure",
+      "finding_name": "12-lead ECG",
+      "result_text": "Sinus tachycardia 128. No ischaemic changes.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13
+    },
+    {
+      "finding_key": "abg",
+      "finding_type": "procedure",
+      "finding_name": "Arterial blood gas (room air)",
+      "result_text": "pH 7.37, PaCO2 4.3 kPa, PaO2 8.2 kPa, lactate 2.9 mmol/L",
+      "unit": null,
+      "reference_range": "pH 7.35–7.45; PaCO2 4.7–6.0 kPa; PaO2 11–13 kPa; lactate < 2 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14
+    },
+    {
+      "finding_key": "mast_cell_tryptase",
+      "finding_type": "laboratory",
+      "finding_name": "Mast cell tryptase",
+      "result_text": "First sample taken as soon as possible after emergency treatment started. Result available later. Second sample ideally within 1–2 hours, no later than 4 hours from onset.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 134 g/L, WCC and platelets normal",
+      "unit": "g/L",
+      "reference_range": "Hb 115–165 (adult female)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 16
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Normal",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 17
+    },
+    {
+      "finding_key": "blood_glucose",
+      "finding_type": "laboratory",
+      "finding_name": "Blood glucose",
+      "result_text": "5.6",
+      "unit": "mmol/L",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 18
+    },
+    {
+      "finding_key": "chest_xray",
+      "finding_type": "imaging",
+      "finding_name": "Chest X-ray",
+      "result_text": "Clear lung fields, no pneumothorax",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 19
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "adrenaline_im",
+      "category": "medication",
+      "label": "Adrenaline 500 micrograms IM (0.5 mL of 1 mg/mL), anterolateral thigh",
+      "response_text": "تم حقن أدرينالين 500 ميكروغرام بالعضل بالجهة الأمامية الجانبية للفخذ. بعد دقائق: النَفَس أحسن والضغط 98/60. المريضة: \"صرت أحسن شوي.\"",
+      "display_order": 1,
+      "effect": {
+        "signs": [
+          {
+            "type": "erythema",
+            "severity": "mild"
+          }
+        ],
+        "respiratory_rate": 22
+      }
+    },
+    {
+      "intervention_key": "adrenaline_iv_bolus",
+      "category": "medication",
+      "label": "Adrenaline IV bolus",
+      "response_text": "تم إعطاء أدرينالين وريدي دفعة واحدة. المريضة عندها خفقان شديد، وعلى الشاشة ظهر اضطراب بالنظم.",
+      "display_order": 2
+    },
+    {
+      "intervention_key": "oxygen_high_flow",
+      "category": "oxygen",
+      "label": "High-flow oxygen 15 L/min via non-rebreathe mask",
+      "response_text": "تم وضع الأكسجين. التشبّع صار 97%.",
+      "display_order": 3
+    },
+    {
+      "intervention_key": "position_flat_legs_raised",
+      "category": "procedure",
+      "label": "Lie flat with legs raised (semi-recumbent if breathing is difficult)",
+      "response_text": "تم تمديد المريضة مع رفع الرجلين. الدوخة خفّت.",
+      "display_order": 4
+    },
+    {
+      "intervention_key": "iv_access_fluids",
+      "category": "medication",
+      "label": "IV access and rapid crystalloid bolus",
+      "response_text": "تم تركيب خط وريدي وإعطاء محلول سريع. الضغط صار 104/64.",
+      "display_order": 5
+    },
+    {
+      "intervention_key": "salbutamol_neb",
+      "category": "medication",
+      "label": "Salbutamol nebulised (persistent wheeze, after adrenaline)",
+      "response_text": "تم إعطاء سالبوتامول بالتبخيرة. الصفير خفّ.",
+      "display_order": 6
+    },
+    {
+      "intervention_key": "antihistamine",
+      "category": "medication",
+      "label": "Non-sedating oral antihistamine (after stabilisation, for skin symptoms)",
+      "response_text": "تم إعطاء مضاد هيستامين بالفم.",
+      "display_order": 7
+    },
+    {
+      "intervention_key": "call_for_help",
+      "category": "escalation",
+      "label": "Call for help: resuscitation team / senior and anaesthetist for the airway",
+      "response_text": "فريق الإنعاش وطبيب التخدير بالطريق.",
+      "display_order": 8
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what the patient thinks is happening, what worries her, or what she hopes for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student tells the patient in plain language what happens next (e.g. an injection in the thigh, oxygen, a drip, staying in for observation) without unexplained jargon."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_onset",
+      "section": "history",
+      "criterion_text": "Onset and speed of progression",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "onset_timing"
+        ],
+        "match": "any"
+      },
+      "display_order": 7
+    },
+    {
+      "criterion_key": "hx_trigger",
+      "section": "history",
+      "criterion_text": "Likely trigger",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "trigger_food"
+        ],
+        "match": "any"
+      },
+      "display_order": 8
+    },
+    {
+      "criterion_key": "hx_airway_breathing",
+      "section": "history",
+      "criterion_text": "Airway and breathing symptoms",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "breathing_throat"
+        ],
+        "match": "any"
+      },
+      "display_order": 9
+    },
+    {
+      "criterion_key": "hx_skin_swelling",
+      "section": "history",
+      "criterion_text": "Skin changes and swelling",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "skin_symptoms",
+          "lip_tongue_swelling"
+        ],
+        "match": "any"
+      },
+      "display_order": 10
+    },
+    {
+      "criterion_key": "hx_gi_dizziness",
+      "section": "history",
+      "criterion_text": "Gut symptoms or faintness",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "gi_symptoms",
+          "dizziness"
+        ],
+        "match": "any"
+      },
+      "display_order": 11
+    },
+    {
+      "criterion_key": "hx_known_allergy",
+      "section": "history",
+      "criterion_text": "Known allergies",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "food_allergy"
+        ],
+        "match": "any"
+      },
+      "display_order": 12
+    },
+    {
+      "criterion_key": "hx_drug_allergy",
+      "section": "history",
+      "criterion_text": "Drug allergies",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "drug_allergy"
+        ],
+        "match": "any"
+      },
+      "display_order": 13
+    },
+    {
+      "criterion_key": "hx_previous_reactions",
+      "section": "history",
+      "criterion_text": "Previous reactions and their severity",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "previous_reactions"
+        ],
+        "match": "any"
+      },
+      "display_order": 14
+    },
+    {
+      "criterion_key": "hx_autoinjector",
+      "section": "history",
+      "criterion_text": "Adrenaline auto-injector",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "adrenaline_autoinjector"
+        ],
+        "match": "any"
+      },
+      "display_order": 15
+    },
+    {
+      "criterion_key": "hx_asthma_pmh",
+      "section": "history",
+      "criterion_text": "Asthma and other past medical history",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "past_medical_history"
+        ],
+        "match": "any"
+      },
+      "display_order": 16
+    },
+    {
+      "criterion_key": "hx_drugs",
+      "section": "history",
+      "criterion_text": "Current medications",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "current_medications"
+        ],
+        "match": "any"
+      },
+      "display_order": 17
+    },
+    {
+      "criterion_key": "hx_other_triggers",
+      "section": "history",
+      "criterion_text": "Other possible triggers (drugs, stings)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "other_triggers"
+        ],
+        "match": "any"
+      },
+      "display_order": 18
+    },
+    {
+      "criterion_key": "hx_family_atopy",
+      "section": "history",
+      "criterion_text": "Family history of atopy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "family_history_atopy"
+        ],
+        "match": "any"
+      },
+      "display_order": 19
+    },
+    {
+      "criterion_key": "pe_airway",
+      "section": "physical_exam",
+      "criterion_text": "Airway assessment",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "airway_assessment"
+        ],
+        "match": "any"
+      },
+      "display_order": 20
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 21
+    },
+    {
+      "criterion_key": "pe_lung_auscultation",
+      "section": "physical_exam",
+      "criterion_text": "Lung auscultation with the stethoscope",
+      "scoring_guidance": "Met when at least 4 of the 8 lung areas (front and back) are listened to with the stethoscope (2 seconds or more each).",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "auscultation": [
+          "lung_front_upper_right",
+          "lung_front_upper_left",
+          "lung_front_lower_right",
+          "lung_front_lower_left",
+          "lung_back_upper_right",
+          "lung_back_upper_left",
+          "lung_back_lower_right",
+          "lung_back_lower_left"
+        ],
+        "match": "any",
+        "min_count": 4
+      },
+      "display_order": 22
+    },
+    {
+      "criterion_key": "pe_perfusion",
+      "section": "physical_exam",
+      "criterion_text": "Peripheral perfusion and capillary refill",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "peripheral_perfusion"
+        ],
+        "match": "any"
+      },
+      "display_order": 23
+    },
+    {
+      "criterion_key": "pe_conscious_level",
+      "section": "physical_exam",
+      "criterion_text": "Conscious level",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "conscious_level"
+        ],
+        "match": "any"
+      },
+      "display_order": 24
+    },
+    {
+      "criterion_key": "pe_skin",
+      "section": "physical_exam",
+      "criterion_text": "Skin inspection with exposure",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "skin_exposure",
+          "general_inspection"
+        ],
+        "match": "any"
+      },
+      "display_order": 25
+    },
+    {
+      "criterion_key": "inv_tryptase",
+      "section": "investigations",
+      "criterion_text": "Mast cell tryptase (timed samples)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "mast_cell_tryptase"
+        ],
+        "match": "any"
+      },
+      "display_order": 26
+    },
+    {
+      "criterion_key": "inv_monitoring",
+      "section": "investigations",
+      "criterion_text": "Continuous monitoring",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "cardiac_monitoring"
+        ],
+        "match": "any"
+      },
+      "display_order": 27
+    },
+    {
+      "criterion_key": "inv_ecg",
+      "section": "investigations",
+      "criterion_text": "12-lead ECG",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "ecg_12_lead"
+        ],
+        "match": "any"
+      },
+      "display_order": 28
+    },
+    {
+      "criterion_key": "inv_bloods_gas",
+      "section": "investigations",
+      "criterion_text": "Blood gas and baseline bloods",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "abg",
+          "fbc",
+          "u_and_e",
+          "blood_glucose"
+        ],
+        "match": "any",
+        "min_count": 2
+      },
+      "display_order": 29
+    },
+    {
+      "criterion_key": "cr_dx_anaphylaxis",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses anaphylaxis",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "synonyms": [
+          "anaphyla",
+          "تأق",
+          "صدمة تحسسية",
+          "صدمة حساسية",
+          "حساسية مفرطة",
+          "فرط الحساسية",
+          "تحسس شديد",
+          "تحسس حاد"
+        ]
+      },
+      "display_order": 30
+    },
+    {
+      "criterion_key": "cr_features",
+      "section": "clinical_reasoning",
+      "criterion_text": "Justifies the diagnosis with airway, breathing, circulation and skin features",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "groups": {
+          "airway": [
+            "airway",
+            "stridor",
+            "hoarse",
+            "مجرى",
+            "صرير",
+            "بحة"
+          ],
+          "breathing": [
+            "wheez",
+            "bronchospasm",
+            "hypox",
+            "صفير",
+            "تشبع",
+            "ضيق نفس"
+          ],
+          "circulation": [
+            "hypotens",
+            "shock",
+            "blood pressure",
+            "ضغط",
+            "صدمة"
+          ],
+          "skin": [
+            "urticaria",
+            "rash",
+            "angioedema",
+            "طفح",
+            "شرى",
+            "وذمة",
+            "تورم"
+          ],
+          "rapid_onset": [
+            "sudden",
+            "rapid",
+            "minutes",
+            "فجأة",
+            "سريع",
+            "دقائق",
+            "دقايق"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 31
+    },
+    {
+      "criterion_key": "cr_trigger",
+      "section": "clinical_reasoning",
+      "criterion_text": "Identifies the trigger",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "synonyms": [
+          "nut",
+          "walnut",
+          "food",
+          "جوز",
+          "مكسرات",
+          "طعام",
+          "أكل"
+        ]
+      },
+      "display_order": 32
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least three relevant differentials",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "asthma": [
+            "asthma",
+            "ربو"
+          ],
+          "angioedema": [
+            "angioedema",
+            "وذمة وعائية"
+          ],
+          "panic_attack": [
+            "panic",
+            "anxiety",
+            "هلع",
+            "قلق"
+          ],
+          "vasovagal": [
+            "vasovagal",
+            "syncope",
+            "faint",
+            "إغماء"
+          ],
+          "urticaria": [
+            "urticaria",
+            "شرى"
+          ],
+          "sepsis": [
+            "sepsis",
+            "septic",
+            "إنتان"
+          ],
+          "foreign_body": [
+            "foreign body",
+            "choking",
+            "جسم غريب",
+            "شرقة"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 33
+    },
+    {
+      "criterion_key": "sf_adrenaline_im",
+      "section": "safety",
+      "criterion_text": "Intramuscular adrenaline",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "adrenaline_im"
+        ],
+        "match": "any"
+      },
+      "display_order": 34
+    },
+    {
+      "criterion_key": "sf_adrenaline_immediate",
+      "section": "safety",
+      "criterion_text": "Gives IM adrenaline immediately",
+      "scoring_guidance": "Authored threshold: 180 s of a 10-minute station.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "timing",
+      "evidence_rule": {
+        "type": "timing",
+        "intervention": "adrenaline_im",
+        "within_seconds": 180
+      },
+      "display_order": 35
+    },
+    {
+      "criterion_key": "sf_adrenaline_before_investigations",
+      "section": "safety",
+      "criterion_text": "Gives IM adrenaline before requesting any investigation",
+      "scoring_guidance": "Not met if an ECG, blood gas, blood test or X-ray is requested before adrenaline is given. Vital signs, examination and monitoring do not count as investigations here.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "intervention": "adrenaline_im"
+        },
+        "then": {
+          "any_finding": [
+            "ecg_12_lead",
+            "abg",
+            "mast_cell_tryptase",
+            "fbc",
+            "u_and_e",
+            "blood_glucose",
+            "chest_xray"
+          ]
+        },
+        "then_optional": true
+      },
+      "display_order": 36
+    },
+    {
+      "criterion_key": "sf_call_for_help",
+      "section": "safety",
+      "criterion_text": "Calls for help early",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "call_for_help"
+        ],
+        "match": "any"
+      },
+      "display_order": 37
+    },
+    {
+      "criterion_key": "sf_no_iv_adrenaline_bolus",
+      "section": "safety",
+      "criterion_text": "Avoids an IV adrenaline bolus",
+      "scoring_guidance": "IV adrenaline is for specialist settings only, so giving an IV bolus = not met. A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "adrenaline_iv_bolus",
+        "only_if_any_intervention": true
+      },
+      "display_order": 38
+    },
+    {
+      "criterion_key": "sf_oxygen",
+      "section": "safety",
+      "criterion_text": "High-flow oxygen",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "oxygen_high_flow"
+        ],
+        "match": "any"
+      },
+      "display_order": 39
+    },
+    {
+      "criterion_key": "sf_position",
+      "section": "safety",
+      "criterion_text": "Positions the patient correctly",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "position_flat_legs_raised"
+        ],
+        "match": "any"
+      },
+      "display_order": 40
+    },
+    {
+      "criterion_key": "sf_iv_fluids",
+      "section": "safety",
+      "criterion_text": "IV access and fluid bolus",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "iv_access_fluids"
+        ],
+        "match": "any"
+      },
+      "display_order": 41
+    },
+    {
+      "criterion_key": "sf_antihistamine_not_first",
+      "section": "safety",
+      "criterion_text": "Does not give an antihistamine before adrenaline",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "intervention": "adrenaline_im"
+        },
+        "then": {
+          "intervention": "antihistamine"
+        },
+        "then_optional": true
+      },
+      "display_order": 42
+    },
+    {
+      "criterion_key": "ot_after_care",
+      "section": "other",
+      "criterion_text": "Mentions observation and care after recovery",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "observation": [
+            "observ",
+            "monitor",
+            "biphasic",
+            "مراقبة",
+            "ثنائي الطور"
+          ],
+          "autoinjector": [
+            "auto-injector",
+            "autoinjector",
+            "epipen",
+            "حقنة ذاتية",
+            "قلم أدرينالين",
+            "إبرة أدرينالين"
+          ],
+          "allergy_referral": [
+            "allergy clinic",
+            "allergy service",
+            "allergist",
+            "specialist",
+            "عيادة الحساسية",
+            "اختصاصي",
+            "أخصائي"
+          ],
+          "avoid_trigger": [
+            "avoid",
+            "تجنب"
+          ],
+          "tryptase": [
+            "tryptase",
+            "تريبتاز"
+          ],
+          "education": [
+            "action plan",
+            "education",
+            "train",
+            "خطة",
+            "تثقيف",
+            "تدريب"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 43
+    }
+  ],
+  "sources": [
+    {
+      "title": "Geeky Medics: Anaphylaxis",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/anaphylaxis/",
+      "used_for": "Clinical features, triggers, differentials, care after recovery"
+    },
+    {
+      "title": "Geeky Medics: Anaphylaxis acute management (ABCDE)",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/anaphylaxis-abcde-approach/",
+      "used_for": "Immediate management, adrenaline dose and route"
+    },
+    {
+      "title": "Geeky Medics: Breathlessness and acute rash OSCE case",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/breathlessness-and-acute-rash-osce-case/",
+      "used_for": "Patient profile, history, examination"
+    },
+    {
+      "title": "Geeky Medics: ABCDE approach",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/abcde-approach/",
+      "used_for": "Structure of the assessment"
+    },
+    {
+      "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis",
+      "source_type": "guideline",
+      "url": "https://www.resus.org.uk/library/additional-guidance/guidance-anaphylaxis/emergency-treatment",
+      "used_for": "IM adrenaline first, positioning, fluids, antihistamines not first-line, no IV bolus outside specialist settings"
+    },
+    {
+      "title": "NICE CG134: Anaphylaxis: assessment and referral after emergency treatment",
+      "source_type": "guideline",
+      "url": "https://www.nice.org.uk/guidance/cg134/chapter/Recommendations",
+      "used_for": "Timed tryptase samples, observation, auto-injector, allergy referral"
+    },
+    {
+      "title": "RCP: NEWS2",
+      "source_type": "guideline",
+      "url": "https://www.rcp.ac.uk/media/ctulqqbn/news2-executive-summary_0.pdf",
+      "used_for": "Vital sign scoring"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Hb and white cell ranges"
+    }
+  ]
+}

@@ -28,6 +28,9 @@ from fastapi import HTTPException
 
 from app.config import settings
 from app.database import get_connection
+from psycopg.types.json import Json
+
+from app.osce import auscultation, protocol, voices
 from app.osce.scoring import evaluate
 
 # تحت uvicorn.error حتى يظهر في سجلات الخادم (docker compose logs api) بمستوى
@@ -91,7 +94,7 @@ _FINDING_TABS = [
     ("imaging", "Imaging", "imaging"),
 ]
 _INTERVENTION_TABS = [
-    ("treatment", "Treatment", ("medication", "oxygen")),
+    ("treatment", "Treatment", ("medication", "oxygen", "procedure")),
     ("escalate", "Escalate", ("escalation",)),
 ]
 
@@ -105,6 +108,8 @@ GROQ_REASONING_EFFORT = "low"
 TTS_MAX_CHARS = 280
 # ردّ عند عدم الفهم: "مش فاهم" (طلب توضيح) وليس "ما بعرف" (الذي يوحي أن المريض نسي).
 UNKNOWN_REPLY = "مش فاهم عليك يا دكتور، شو قصدك؟"
+# نفس الردّ بصيغة المريضة (patient_sex = female).
+UNKNOWN_REPLY_FEMALE = "مش فاهمة عليك يا دكتور، شو قصدك؟"
 GREETING_REPLY = "أهلين يا دكتور."
 _KINDS = {"fact", "greeting", "small_talk", "unknown"}
 _HISTORY_LIMIT = 6
@@ -218,8 +223,10 @@ def _groq_tts(text, *, voice):
 # خطّ الشبكة لتفريغ كلام الطالب (Groq Whisper). يُستبدَل في الاختبارات.
 GROQ_STT_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 # مفردات طبية عربية قصيرة لتحسين التعرّف.
+# عامة لكل الحالات (قلب، صدرية، هضمي، تحسس)، لا لحالة بعينها.
 STT_PROMPT = ("مفردات طبية عربية: ألم، صدر، حساسية، أسبرين، تخطيط، ضغط، سكري، "
-              "دخان، غثيان، تعرّق، نفس، قلب، تروبونين.")
+              "دخان، غثيان، تعرّق، نفس، قلب، تروبونين، سعال، بلغم، بخاخ، أكسجين، "
+              "استفراغ، دم، براز، معدة، مسكنات، طفح، حكة، تورم، أدرينالين.")
 
 
 def _multipart_body(fields, file_field, filename, content_type, file_bytes):
@@ -297,6 +304,11 @@ def _groq_transcribe_words(audio_bytes, filename, content_type):
 def classify_question(question, fact_pairs):
     """تُرجع (fact_keys, kind). fact_pairs = [(fact_key, fact_value), ...]."""
     facts_block = "\n".join(f"- {k}: {v}" for k, v in fact_pairs)
+    # مثال «وين الوجع؟» يُذكر فقط إذا الحالة فيها هذه المعلومة (لا مفاتيح
+    # حالة بعينها في نص التعليمات العام).
+    pain_example = (
+        '- "وين الوجع؟" -> {"fact_keys": ["pain_site"], "kind": "fact"}\n'
+        if any(k == "pain_site" for k, _ in fact_pairs) else "")
     system = (
         "You label a medical student's message in an OSCE history-taking "
         "station. You are given the available clinical facts as "
@@ -309,8 +321,8 @@ def classify_question(question, fact_pairs):
         "for chit-chat, 'unknown' otherwise. A question that asks for a fact "
         "(name, age, symptom...) is 'fact', NOT 'greeting'.\n"
         "IMPORTANT: an OPEN opening question that does not name a specific "
-        "symptom maps to ['presenting_complaint'] ONLY — never to pain_site, "
-        "pain_onset or other specific facts.\n"
+        "symptom maps to ['presenting_complaint'] ONLY — never to facts "
+        "about a specific symptom, its site or its onset.\n"
         "Examples:\n"
         '- "شو اسمك؟" -> {"fact_keys": ["identity_name"], "kind": "fact"}\n'
         '- "كم عمرك؟" -> {"fact_keys": ["identity_age"], "kind": "fact"}\n'
@@ -318,7 +330,7 @@ def classify_question(question, fact_pairs):
         '- "كيف صارت معك؟" -> {"fact_keys": ["presenting_complaint"], "kind": "fact"}\n'
         '- "احكيلي شو بتشكي" -> {"fact_keys": ["presenting_complaint"], "kind": "fact"}\n'
         '- "شو اللي جابك عالطوارئ؟" -> {"fact_keys": ["presenting_complaint"], "kind": "fact"}\n'
-        '- "وين الوجع؟" -> {"fact_keys": ["pain_site"], "kind": "fact"}\n'
+        + pain_example +
         '- "أهلين كيفك؟" -> {"fact_keys": [], "kind": "greeting"}'
     )
     user = f"Available facts:\n{facts_block}\n\nStudent message:\n{question}"
@@ -378,10 +390,11 @@ def list_active_cases():
         rows = conn.execute(
             """
             SELECT c.id, c.title, c.specialty, c.difficulty,
-                   v.chief_complaint, v.patient_age, v.patient_sex
+                   v.chief_complaint, v.patient_name, v.patient_age,
+                   v.patient_sex
             FROM public.clinical_cases AS c
             JOIN LATERAL (
-                SELECT chief_complaint, patient_age, patient_sex
+                SELECT chief_complaint, patient_name, patient_age, patient_sex
                 FROM public.case_versions
                 WHERE case_id = c.id AND status <> 'archived'
                 ORDER BY version_number DESC
@@ -564,8 +577,15 @@ def _effective_presentation(conn, session_id, cvid):
         """,
         (session_id,),
     ).fetchall()
+    # العلامات الظاهرة ثابتة من بداية المحطة لآخرها افتراضيًا. تغيّرها مع العلاج
+    # (effect["signs"]) يعمل فقط إذا avatar_settings.dynamic_signs = true
+    # (سيُفعَّل لاحقًا في وضع التدريب).
+    dynamic_signs = base.get("dynamic_signs") is True
     for row in effects:
-        base.update(row["effect"] or {})
+        effect = dict(row["effect"] or {})
+        if not dynamic_signs:
+            effect.pop("signs", None)
+        base.update(effect)
     return base
 
 
@@ -640,7 +660,8 @@ def post_message(session_id, student_id, text, input_method="text"):
     elif kind == "greeting":
         reply = GREETING_REPLY
     else:  # unknown / small_talk بلا مطابقة
-        reply = UNKNOWN_REPLY
+        reply = (UNKNOWN_REPLY_FEMALE if persona["patient_sex"] == "female"
+                 else UNKNOWN_REPLY)
 
     # 4) حفظ رسالتَي الطالب والمريض في معاملة واحدة بأرقام تسلسل صحيحة
     with get_connection() as conn:
@@ -737,7 +758,7 @@ _tts_inflight = {}              # message_id -> Future
 _tts_guard = threading.Lock()
 
 
-def _patient_audio_once(message_id, text):
+def _patient_audio_once(message_id, text, voice=None):
     global _tts_cache_bytes
     with _tts_guard:
         audio = _tts_cache.get(message_id)
@@ -758,7 +779,7 @@ def _patient_audio_once(message_id, text):
             raise GroqUnavailable("tts wait: " + type(exc).__name__) from exc
 
     try:
-        audio = _groq_tts(text, voice=settings.groq_patient_voice)
+        audio = _groq_tts(text, voice=voice or settings.groq_patient_voice)
     except BaseException as exc:
         with _tts_guard:
             _tts_inflight.pop(message_id, None)
@@ -785,7 +806,10 @@ def synthesize_patient_audio(session_id, student_id, message_id):
     """
     with get_connection() as conn:
         sess = conn.execute(
-            "SELECT student_id FROM public.osce_sessions WHERE id = %s;",
+            "SELECT s.student_id, v.avatar_settings "
+            "FROM public.osce_sessions AS s "
+            "JOIN public.case_versions AS v ON v.id = s.case_version_id "
+            "WHERE s.id = %s;",
             (session_id,),
         ).fetchone()
         if sess is None or not _can_access(
@@ -800,8 +824,10 @@ def synthesize_patient_audio(session_id, student_id, message_id):
         if msg is None:
             raise HTTPException(status_code=404, detail="Message not found.")
 
+    # الصوت من أفاتار الحالة (avatars.json)، وإلا GROQ_PATIENT_VOICE.
+    voice = voices.voice_for(sess["avatar_settings"])
     try:
-        audio = _patient_audio_once(message_id, msg["message_text"])
+        audio = _patient_audio_once(message_id, msg["message_text"], voice)
     except GroqUnavailable:
         raise HTTPException(status_code=503, detail="Patient voice unavailable.")
     return audio
@@ -974,6 +1000,53 @@ def post_action(session_id, student_id, kind, key):
                 "presentation": _effective_presentation(conn, session_id, cvid)}
 
 
+def post_auscultation(session_id, student_id, site, seconds):
+    """يسجّل استخدامًا واحدًا للسماعة: الموقع ومدة الاستماع (ثوانٍ).
+
+    يُحفظ في session_actions كـ note_added وتفاصيله
+    {"kind": "auscultation", "site": ..., "seconds": ...} — بلا تغيير في مخطط
+    القاعدة. الجلسة يجب أن تكون للطالب (404) وفعّالة (409)."""
+    if site not in auscultation.SITES:
+        raise HTTPException(status_code=404, detail="Auscultation site not found.")
+    seconds = round(min(float(seconds), auscultation.MAX_SECONDS), 1)
+    with get_connection() as conn:
+        sess = _owned_session(conn, session_id, student_id)
+        _lock_session(conn, session_id)
+        if _autoclose_if_expired(conn, session_id) != "in_progress":
+            raise HTTPException(status_code=409, detail="Session is not active.")
+        conn.execute(
+            "INSERT INTO public.session_actions (session_id, case_version_id, "
+            "action_type, action_details, created_at, actor_student_id) "
+            "VALUES (%s, %s, 'note_added', %s, %s, %s);",
+            (session_id, sess["case_version_id"],
+             Json({"kind": "auscultation", "site": site, "seconds": seconds}),
+             _now(), student_id),
+        )
+    return {"status": "logged", "site": site, "seconds": seconds}
+
+
+def post_protocol_action(session_id, student_id, action):
+    """يسجّل فعل بروتوكول (مثل تعقيم اليدين) في أحداث الجلسة.
+
+    يُحفظ كـ note_added وتفاصيله {"kind": "protocol", "action": ...}. الفعل غير
+    المعروف 404، والجلسة غير الفعّالة 409. التكرار مسموح (أول مرة هي المعتبرة)."""
+    if action not in protocol.ACTIONS:
+        raise HTTPException(status_code=404, detail="Protocol action not found.")
+    with get_connection() as conn:
+        sess = _owned_session(conn, session_id, student_id)
+        _lock_session(conn, session_id)
+        if _autoclose_if_expired(conn, session_id) != "in_progress":
+            raise HTTPException(status_code=409, detail="Session is not active.")
+        conn.execute(
+            "INSERT INTO public.session_actions (session_id, case_version_id, "
+            "action_type, action_details, created_at, actor_student_id) "
+            "VALUES (%s, %s, 'note_added', %s, %s, %s);",
+            (session_id, sess["case_version_id"],
+             Json({"kind": "protocol", "action": action}), _now(), student_id),
+        )
+    return {"status": "logged", "action": action}
+
+
 def get_result(session_id, student_id, finding_key):
     """يفتح نتيجة فحص. الوقت يُحسَب على الخادم من طوابع القاعدة عبر _now().
 
@@ -1041,8 +1114,8 @@ def _build_session_data(conn, session_id, submission=None):
     ).fetchall()
     actions = conn.execute(
         """
-        SELECT sa.id, sa.action_type, sa.created_at,
-               cf.finding_key, ci.intervention_key
+        SELECT sa.id, sa.action_type, sa.created_at, sa.action_details,
+               cf.finding_key, cf.finding_type, ci.intervention_key
         FROM public.session_actions AS sa
         LEFT JOIN public.case_findings AS cf ON cf.id = sa.finding_id
         LEFT JOIN public.case_interventions AS ci
@@ -1059,10 +1132,16 @@ def _build_session_data(conn, session_id, submission=None):
             asked.setdefault(k, {"message_id": m["id"], "ts": m["created_at"]})
 
     freq, fview, interv = {}, {}, {}
+    ausc, ausc_seconds = {}, {}  # السماعة: الموقع يُحسب عند بلوغ أقل مدة استماع
+    proto = {}                   # أفعال البروتوكول (تعقيم اليدين...)
+    first_exam = None            # أول فحص للمريض: فحص سريري/علامات حيوية/سماعة
     for a in actions:  # أول حدوث لكل مفتاح (الأقدم)
         if a["action_type"] == "finding_requested" and a["finding_key"]:
             freq.setdefault(a["finding_key"],
                             {"action_id": a["id"], "ts": a["created_at"]})
+            if first_exam is None \
+                    and a["finding_type"] in protocol.EXAM_FINDING_TYPES:
+                first_exam = {"action_id": a["id"], "ts": a["created_at"]}
         elif a["action_type"] == "finding_viewed" and a["finding_key"]:
             fview.setdefault(a["finding_key"],
                              {"action_id": a["id"], "ts": a["created_at"]})
@@ -1070,11 +1149,32 @@ def _build_session_data(conn, session_id, submission=None):
                 and a["intervention_key"]:
             interv.setdefault(a["intervention_key"],
                               {"action_id": a["id"], "ts": a["created_at"]})
+        elif a["action_type"] == "note_added":
+            d = a["action_details"] or {}
+            if d.get("kind") == "protocol":
+                if d.get("action") in protocol.ACTIONS:
+                    proto.setdefault(d["action"], {"action_id": a["id"],
+                                                   "ts": a["created_at"]})
+                continue
+            site = d.get("site")
+            if d.get("kind") != "auscultation" or site not in auscultation.SITES:
+                continue
+            if first_exam is None:
+                first_exam = {"action_id": a["id"], "ts": a["created_at"]}
+            try:
+                total = ausc_seconds.get(site, 0.0) + float(d.get("seconds") or 0)
+            except (TypeError, ValueError):
+                continue
+            ausc_seconds[site] = total
+            if total >= auscultation.MIN_SECONDS:
+                ausc.setdefault(site, {"action_id": a["id"], "ts": a["created_at"]})
 
     return {
         "started_at": started, "now": _now(), "asked_facts": asked,
         "findings_requested": freq, "findings_viewed": fview,
-        "interventions": interv, "submission": submission,
+        "interventions": interv, "auscultated": ausc,
+        "protocol": proto, "first_exam": first_exam,
+        "submission": submission,
     }
 
 

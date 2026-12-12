@@ -10,6 +10,7 @@ class CaseListItem(BaseModel):
     difficulty: Literal["easy", "medium", "hard"]
     # من أحدث نسخة غير مؤرشفة — لعرض بطاقة الحالة (الشكوى + المريض) في الواجهة.
     chief_complaint: str | None = None
+    patient_name: str | None = None
     patient_age: int | None = None
     patient_sex: str | None = None
 
@@ -139,6 +140,30 @@ class ActionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     kind: Literal["finding", "intervention"]
     key: str = Field(min_length=1, max_length=100)
+
+
+class AuscultationRequest(BaseModel):
+    """استخدام واحد للسماعة: الموقع ومدة الاستماع بالثواني."""
+    model_config = ConfigDict(extra="forbid")
+    site: str = Field(min_length=1, max_length=40)
+    seconds: float = Field(gt=0, le=3600)
+
+
+class AuscultationResponse(BaseModel):
+    status: Literal["logged"]
+    site: str
+    seconds: float
+
+
+class ProtocolActionRequest(BaseModel):
+    """فعل بروتوكول في المحطة، مثل تعقيم اليدين."""
+    model_config = ConfigDict(extra="forbid")
+    action: str = Field(min_length=1, max_length=40)
+
+
+class ProtocolActionResponse(BaseModel):
+    status: Literal["logged"]
+    action: str
 
 
 class ActionResponse(BaseModel):

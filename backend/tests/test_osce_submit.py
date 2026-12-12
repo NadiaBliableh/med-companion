@@ -39,8 +39,7 @@ QUESTION_FACTS = [
 ]
 FINDINGS = [
     "heart_rate", "blood_pressure", "respiratory_rate", "oxygen_saturation",
-    "temperature", "bp_both_arms", "general_inspection", "heart_auscultation",
-    "lung_auscultation", "jvp", "ankle_oedema", "calves", "hs_troponin_0h",
+    "temperature", "bp_both_arms", "general_inspection", "jvp", "ankle_oedema", "calves", "hs_troponin_0h",
     "hs_troponin_repeat", "fbc", "u_and_e", "blood_glucose", "lipid_profile",
     "chest_xray", "cardiac_monitoring", "ecg_12_lead",
 ]
@@ -150,7 +149,7 @@ def test_submit_completed_then_409():
         ei = conn.execute("SELECT count(*) n FROM public.evaluation_items "
                           "WHERE session_id=%s;", (sid,)).fetchone()["n"]
         check("one session_evaluations row", ev == 1, ev)
-        check("evaluation_items = 44", ei == 44, ei)
+        check("evaluation_items = 45", ei == 45, ei)
 
         # بعد التسليم: /actions و/messages و/submit => 409
         for fn, args in [(osce.post_action, (sid, uid, "finding", "heart_rate")),

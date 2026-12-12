@@ -1,0 +1,1481 @@
+{
+  "case": {
+    "title": "Breathlessness – Infective exacerbation of COPD",
+    "specialty": "Respiratory",
+    "difficulty": "medium"
+  },
+  "version": {
+    "patient_name": "أبو جهاد",
+    "patient_age": 58,
+    "patient_sex": "male",
+    "chief_complaint": "ضيق نفس وسعال منذ ثلاثة أيام",
+    "expected_diagnosis": "Infective exacerbation of COPD with type 2 respiratory failure",
+    "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصل أبو جهاد، ٥٨ سنة، يشكو من ضيق نفس وسعال. المطلوب: أخذ القصة المرضية، وطلب الفحوصات المناسبة وتفسير نتائجها، ثم ذكر التشخيص الأرجح وخطة العلاج الأولية.",
+    "time_limit_minutes": 10,
+    "pass_mark": 35,
+    "avatar_settings": {
+      "pain_level": 0,
+      "anxiety": true,
+      "respiratory_rate": 28,
+      "hand_on_chest": false,
+      "avatar": "male_mid",
+      "signs": [
+        {
+          "type": "cyanosis",
+          "severity": "mild"
+        }
+      ],
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "wheeze"
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Abu Jihad",
+      "patient_answer": "أنا أبو جهاد."
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 58 years",
+      "patient_answer": "عمري تمنية وخمسين سنة."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Lives with his wife in a second-floor flat, stairs only",
+      "patient_answer": "ساكن مع مرتي بالطابق التاني، وما في مصعد."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Worsening breathlessness and cough for 3 days",
+      "patient_answer": "نَفَسي مقطوع من تلات أيام… وكل يوم أسوأ من اللي قبله."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "sob_onset",
+      "fact_value": "Breathlessness worsened gradually over 3 days, much worse since last night",
+      "patient_answer": "بلّش يزيد شوي شوي من تلات أيام، ومن مبارح بالليل صار كتير أسوأ."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "exercise_tolerance",
+      "fact_value": "Usually walks about 100 m on the flat before stopping; now breathless crossing the room and when talking",
+      "patient_answer": "بالعادة بمشي شي مية متر وبوقف أرتاح. هلأ من الغرفة للحمّام بنقطع نَفَسي، وحتى الحكي بتعبني."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "cough",
+      "fact_value": "Cough more frequent than his usual morning cough, day and night",
+      "patient_answer": "السعلة زادت كتير عن العادة، بالليل وبالنهار."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "sputum",
+      "fact_value": "Sputum increased in volume, changed from white to thick green; no blood",
+      "patient_answer": "البلغم صار أكتر، وكان أبيض وصار أخضر وتخين."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "wheeze",
+      "fact_value": "Audible wheeze, worse than usual",
+      "patient_answer": "آه، صدري بصفّر، وأكتر من العادة."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "fever",
+      "fact_value": "Felt feverish with chills for 2 days",
+      "patient_answer": "حاسس بسخونة وقشعريرة من يومين."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "chest_pain",
+      "fact_value": "No chest pain, including on deep breathing",
+      "patient_answer": "لا، ما في وجع بصدري."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "haemoptysis_weight_loss",
+      "fact_value": "No haemoptysis, no weight loss, no night sweats",
+      "patient_answer": "لا، ما في دم مع البلغم، ووزني متل ما هو."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "leg_swelling_orthopnoea",
+      "fact_value": "No ankle swelling; sleeps on two pillows as always; no waking at night gasping",
+      "patient_answer": "رجليّ مش وارمات. بنام على مخدتين من زمان، وما بصحى مخنوق."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "calf_pain_travel",
+      "fact_value": "No calf pain, no long travel or immobility",
+      "patient_answer": "لا."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "sick_contact",
+      "fact_value": "Grandson had a cold last week",
+      "patient_answer": "حفيدي كان مرشّح الأسبوع الماضي وكان عنا بالبيت."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "copd_background",
+      "fact_value": "COPD diagnosed 6 years ago; hypertension. No diabetes, no heart disease",
+      "patient_answer": "معي انسداد بالرئة من ست سنين، وضغط. ما عندي سكري ولا قلب."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "previous_exacerbations",
+      "fact_value": "Two exacerbations in the last year, one hospital admission for 4 days; never needed a breathing machine or intensive care",
+      "patient_answer": "السنة الماضية صار معي هيك مرتين، ومرة منهم نمت بالمستشفى أربع أيام. عمرهم ما حطّوني على جهاز تنفس ولا دخلت عناية."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "home_oxygen",
+      "fact_value": "No home oxygen, no home nebuliser",
+      "patient_answer": "لا، ما عندي أكسجين بالبيت ولا جهاز تبخيرة."
+    },
+    {
+      "category": "medications",
+      "fact_key": "current_medications",
+      "fact_value": "Salbutamol inhaler as needed (now every 2 hours with little benefit), a once-daily long-acting inhaler, amlodipine",
+      "patient_answer": "البخاخ الأزرق عند اللزوم، وهاليومين بوخده كل ساعتين وما عم ينفع. وبخاخ تاني مرة باليوم، وحبة للضغط."
+    },
+    {
+      "category": "medications",
+      "fact_key": "inhaler_adherence",
+      "fact_value": "Often forgets the daily long-acting inhaler",
+      "patient_answer": "بصراحة البخاخ اليومي كتير بنساه."
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "ما عندي حساسية من أي دوا."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "vaccinations",
+      "fact_value": "No influenza vaccine this year, never had pneumococcal vaccine",
+      "patient_answer": "لا، ما أخدت طعم الإنفلونزا هالسنة."
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history_lung",
+      "fact_value": "Father was a heavy smoker and died of chronic lung disease",
+      "patient_answer": "أبوي كان يدخّن كتير وتوفى من مرض بالرئة."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking",
+      "fact_value": "30 cigarettes/day for 40 years = 60 pack-years, still smoking",
+      "patient_answer": "بدخّن ٣٠ سيجارة باليوم من أربعين سنة، ولسّا بدخّن."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "alcohol",
+      "fact_value": "No alcohol",
+      "patient_answer": "لا، ما بشرب."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "occupation",
+      "fact_value": "Retired stone cutter, years of dust exposure without a mask",
+      "patient_answer": "كنت أشتغل بمنشار حجر سنين طويلة، وكله غبرة وبدون كمامة. هلأ قاعد بالبيت."
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Thinks it is a chest infection on top of his lung disease; afraid of suffocating and of being put on a machine; wants to breathe comfortably",
+      "patient_answer": "شكله التهاب نزل على صدري… خايف أختنق أو يحطّوني على جهاز. بدي بس أعرف آخد نَفَسي."
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "112, regular",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "138/84",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "28",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "84% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "38.1",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Sitting forward with arms braced, using accessory muscles, pursed-lip breathing, speaks in short sentences. Bluish lips (mild central cyanosis). Tar-stained fingers.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6
+    },
+    {
+      "finding_key": "conscious_level",
+      "finding_type": "physical_exam",
+      "finding_name": "Conscious level",
+      "result_text": "Alert and oriented, GCS 15. No drowsiness, no flapping tremor.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7
+    },
+    {
+      "finding_key": "chest_inspection_percussion",
+      "finding_type": "physical_exam",
+      "finding_name": "Chest inspection and percussion",
+      "result_text": "Barrel-shaped, hyperinflated chest with reduced expansion. Hyper-resonant percussion note on both sides.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8
+    },
+    {
+      "finding_key": "jvp",
+      "finding_type": "physical_exam",
+      "finding_name": "Jugular venous pressure",
+      "result_text": "Not raised",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9
+    },
+    {
+      "finding_key": "ankle_oedema",
+      "finding_type": "physical_exam",
+      "finding_name": "Peripheral oedema",
+      "result_text": "No pitting oedema",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10
+    },
+    {
+      "finding_key": "calves",
+      "finding_type": "physical_exam",
+      "finding_name": "Calf examination",
+      "result_text": "Soft, non-tender, no swelling",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11
+    },
+    {
+      "finding_key": "abg",
+      "finding_type": "procedure",
+      "finding_name": "Arterial blood gas (room air)",
+      "result_text": "pH 7.33, PaCO2 7.3 kPa, PaO2 6.9 kPa, HCO3 28 mmol/L, lactate 1.4 mmol/L",
+      "unit": null,
+      "reference_range": "pH 7.35–7.45; PaCO2 4.7–6.0 kPa; PaO2 11–13 kPa; HCO3 22–26 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12
+    },
+    {
+      "finding_key": "abg_repeat",
+      "finding_type": "procedure",
+      "finding_name": "Repeat arterial blood gas (after 30–60 min on controlled oxygen)",
+      "result_text": "On 28% Venturi mask: pH 7.34, PaCO2 7.1 kPa, PaO2 8.4 kPa, HCO3 28 mmol/L",
+      "unit": null,
+      "reference_range": "pH 7.35–7.45; PaCO2 4.7–6.0 kPa; PaO2 11–13 kPa; HCO3 22–26 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13
+    },
+    {
+      "finding_key": "ecg_12_lead",
+      "finding_type": "procedure",
+      "finding_name": "12-lead ECG",
+      "result_text": "Sinus tachycardia 112. No acute ST or T wave changes.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 152 g/L, WCC 15.8 ×10⁹/L (neutrophils 12.9), platelets normal",
+      "unit": null,
+      "reference_range": "Hb 130–180 g/L (adult male); WCC 4.0–11.0 ×10⁹/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15
+    },
+    {
+      "finding_key": "crp",
+      "finding_type": "laboratory",
+      "finding_name": "CRP",
+      "result_text": "86",
+      "unit": "mg/L",
+      "reference_range": "< 5 mg/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 16
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Na 138, K 4.2 mmol/L, urea 6.8 mmol/L, creatinine 88 µmol/L",
+      "unit": null,
+      "reference_range": "K 3.5–5.1 mmol/L; creatinine 59–104 µmol/L (male)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 17
+    },
+    {
+      "finding_key": "blood_glucose",
+      "finding_type": "laboratory",
+      "finding_name": "Blood glucose",
+      "result_text": "6.4",
+      "unit": "mmol/L",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 18
+    },
+    {
+      "finding_key": "blood_cultures",
+      "finding_type": "laboratory",
+      "finding_name": "Blood cultures",
+      "result_text": "Taken. Result pending.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 19
+    },
+    {
+      "finding_key": "sputum_culture",
+      "finding_type": "laboratory",
+      "finding_name": "Sputum microscopy and culture",
+      "result_text": "Purulent sample sent. Result pending.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 20
+    },
+    {
+      "finding_key": "chest_xray",
+      "finding_type": "imaging",
+      "finding_name": "Chest X-ray",
+      "result_text": "Hyperinflated lungs with flattened diaphragms. No consolidation, no pneumothorax, no pulmonary oedema.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 21
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "oxygen_controlled",
+      "category": "oxygen",
+      "label": "Controlled oxygen: Venturi mask 24–28%, target SpO2 88–92%",
+      "response_text": "تم وضع قناع فنتوري 28% والهدف تشبّع 88–92%. التشبّع صار 90%.",
+      "display_order": 1,
+      "effect": {
+        "signs": [],
+        "respiratory_rate": 24
+      }
+    },
+    {
+      "intervention_key": "oxygen_high_flow",
+      "category": "oxygen",
+      "label": "High-flow oxygen 15 L/min via non-rebreathe mask",
+      "response_text": "تم وضع أكسجين 15 لتر بالدقيقة. التشبّع ارتفع إلى 99%، وبعد قليل صار المريض نعسان وتجاوبه أقل.",
+      "display_order": 2,
+      "effect": {
+        "signs": [],
+        "anxiety": false,
+        "respiratory_rate": 14
+      }
+    },
+    {
+      "intervention_key": "salbutamol_neb",
+      "category": "medication",
+      "label": "Salbutamol 5 mg nebulised (driven by air)",
+      "response_text": "تم إعطاء سالبوتامول بالتبخيرة (مدفوعة بالهواء). المريض: \"نَفَسي فتح شوي.\"",
+      "display_order": 3
+    },
+    {
+      "intervention_key": "ipratropium_neb",
+      "category": "medication",
+      "label": "Ipratropium 500 micrograms nebulised",
+      "response_text": "تم إعطاء إبراتروبيوم بالتبخيرة.",
+      "display_order": 4
+    },
+    {
+      "intervention_key": "prednisolone_oral",
+      "category": "medication",
+      "label": "Prednisolone 30 mg oral",
+      "response_text": "تم إعطاء بريدنيزولون 30 ملغ بالفم.",
+      "display_order": 5
+    },
+    {
+      "intervention_key": "antibiotic",
+      "category": "medication",
+      "label": "Antibiotic per local guideline",
+      "response_text": "تم إعطاء المضاد الحيوي حسب البروتوكول المحلي.",
+      "display_order": 6
+    },
+    {
+      "intervention_key": "call_senior_niv",
+      "category": "escalation",
+      "label": "Call senior / respiratory team: consider NIV if acidosis persists",
+      "response_text": "الطبيب الأعلى وفريق الصدرية بالطريق، وجهاز التهوية غير الباضعة (NIV) جاهز إذا استمرّ الحُماض.",
+      "display_order": 7
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what the patient thinks is happening, what worries him, or what he hopes for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student tells the patient in plain language what happens next (e.g. oxygen through a mask, nebulisers, a chest X-ray, tablets for the infection) without unexplained jargon."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_onset",
+      "section": "history",
+      "criterion_text": "Onset and progression of breathlessness",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "sob_onset"
+        ],
+        "match": "any"
+      },
+      "display_order": 7
+    },
+    {
+      "criterion_key": "hx_exercise_tolerance",
+      "section": "history",
+      "criterion_text": "Exercise tolerance now compared with baseline",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "exercise_tolerance"
+        ],
+        "match": "any"
+      },
+      "display_order": 8
+    },
+    {
+      "criterion_key": "hx_cough",
+      "section": "history",
+      "criterion_text": "Change in cough",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "cough"
+        ],
+        "match": "any"
+      },
+      "display_order": 9
+    },
+    {
+      "criterion_key": "hx_sputum",
+      "section": "history",
+      "criterion_text": "Sputum volume and colour",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "sputum"
+        ],
+        "match": "any"
+      },
+      "display_order": 10
+    },
+    {
+      "criterion_key": "hx_wheeze",
+      "section": "history",
+      "criterion_text": "Wheeze",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "wheeze"
+        ],
+        "match": "any"
+      },
+      "display_order": 11
+    },
+    {
+      "criterion_key": "hx_fever",
+      "section": "history",
+      "criterion_text": "Fever",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "fever"
+        ],
+        "match": "any"
+      },
+      "display_order": 12
+    },
+    {
+      "criterion_key": "hx_red_flag_screen",
+      "section": "history",
+      "criterion_text": "Screens red flags for other diagnoses",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "chest_pain",
+          "haemoptysis_weight_loss",
+          "leg_swelling_orthopnoea",
+          "calf_pain_travel"
+        ],
+        "match": "any",
+        "min_count": 2
+      },
+      "display_order": 13
+    },
+    {
+      "criterion_key": "hx_copd_background",
+      "section": "history",
+      "criterion_text": "Known lung disease and other past medical history",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "copd_background"
+        ],
+        "match": "any"
+      },
+      "display_order": 14
+    },
+    {
+      "criterion_key": "hx_previous_exacerbations",
+      "section": "history",
+      "criterion_text": "Previous exacerbations, admissions and ventilation",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "previous_exacerbations"
+        ],
+        "match": "any"
+      },
+      "display_order": 15
+    },
+    {
+      "criterion_key": "hx_home_oxygen",
+      "section": "history",
+      "criterion_text": "Home oxygen or nebulisers",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "home_oxygen"
+        ],
+        "match": "any"
+      },
+      "display_order": 16
+    },
+    {
+      "criterion_key": "hx_drugs",
+      "section": "history",
+      "criterion_text": "Current medications and inhaler use",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "current_medications"
+        ],
+        "match": "any"
+      },
+      "display_order": 17
+    },
+    {
+      "criterion_key": "hx_adherence",
+      "section": "history",
+      "criterion_text": "Inhaler adherence",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "inhaler_adherence"
+        ],
+        "match": "any"
+      },
+      "display_order": 18
+    },
+    {
+      "criterion_key": "hx_smoking_pack_years",
+      "section": "history",
+      "criterion_text": "Smoking with pack-years",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "smoking"
+        ],
+        "match": "any"
+      },
+      "display_order": 19
+    },
+    {
+      "criterion_key": "hx_occupation",
+      "section": "history",
+      "criterion_text": "Occupational exposure",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "occupation"
+        ],
+        "match": "any"
+      },
+      "display_order": 20
+    },
+    {
+      "criterion_key": "hx_vaccination",
+      "section": "history",
+      "criterion_text": "Vaccination status",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "vaccinations"
+        ],
+        "match": "any"
+      },
+      "display_order": 21
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 22
+    },
+    {
+      "criterion_key": "pe_general_inspection",
+      "section": "physical_exam",
+      "criterion_text": "General inspection",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "general_inspection"
+        ],
+        "match": "any"
+      },
+      "display_order": 23
+    },
+    {
+      "criterion_key": "pe_conscious_level",
+      "section": "physical_exam",
+      "criterion_text": "Conscious level (signs of CO2 retention)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "conscious_level"
+        ],
+        "match": "any"
+      },
+      "display_order": 24
+    },
+    {
+      "criterion_key": "pe_chest",
+      "section": "physical_exam",
+      "criterion_text": "Chest inspection and percussion",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "chest_inspection_percussion"
+        ],
+        "match": "any"
+      },
+      "display_order": 25
+    },
+    {
+      "criterion_key": "pe_lung_auscultation",
+      "section": "physical_exam",
+      "criterion_text": "Lung auscultation with the stethoscope",
+      "scoring_guidance": "Met when at least 4 of the 8 lung areas (front and back) are listened to with the stethoscope (2 seconds or more each).",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "auscultation": [
+          "lung_front_upper_right",
+          "lung_front_upper_left",
+          "lung_front_lower_right",
+          "lung_front_lower_left",
+          "lung_back_upper_right",
+          "lung_back_upper_left",
+          "lung_back_lower_right",
+          "lung_back_lower_left"
+        ],
+        "match": "any",
+        "min_count": 4
+      },
+      "display_order": 26
+    },
+    {
+      "criterion_key": "pe_right_heart",
+      "section": "physical_exam",
+      "criterion_text": "JVP and peripheral oedema",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "jvp",
+          "ankle_oedema"
+        ],
+        "match": "all"
+      },
+      "display_order": 27
+    },
+    {
+      "criterion_key": "pe_calves",
+      "section": "physical_exam",
+      "criterion_text": "Calf examination",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "calves"
+        ],
+        "match": "any"
+      },
+      "display_order": 28
+    },
+    {
+      "criterion_key": "inv_abg_early",
+      "section": "investigations",
+      "criterion_text": "Arterial blood gas within the first minutes",
+      "scoring_guidance": "Authored threshold: 240 s of a 10-minute station.",
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "timing",
+      "evidence_rule": {
+        "type": "timing",
+        "finding": "abg",
+        "within_seconds": 240
+      },
+      "display_order": 29
+    },
+    {
+      "criterion_key": "inv_cxr",
+      "section": "investigations",
+      "criterion_text": "Chest X-ray",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "chest_xray"
+        ],
+        "match": "any"
+      },
+      "display_order": 30
+    },
+    {
+      "criterion_key": "inv_ecg",
+      "section": "investigations",
+      "criterion_text": "12-lead ECG",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "ecg_12_lead"
+        ],
+        "match": "any"
+      },
+      "display_order": 31
+    },
+    {
+      "criterion_key": "inv_bloods_panel",
+      "section": "investigations",
+      "criterion_text": "Blood panel (FBC, CRP, U&E, glucose, cultures)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "fbc",
+          "crp",
+          "u_and_e",
+          "blood_glucose",
+          "blood_cultures"
+        ],
+        "match": "any",
+        "min_count": 3
+      },
+      "display_order": 32
+    },
+    {
+      "criterion_key": "inv_sputum_culture",
+      "section": "investigations",
+      "criterion_text": "Sputum culture",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "sputum_culture"
+        ],
+        "match": "any"
+      },
+      "display_order": 33
+    },
+    {
+      "criterion_key": "inv_abg_repeat",
+      "section": "investigations",
+      "criterion_text": "Repeats the blood gas after starting oxygen",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "abg_repeat"
+        ],
+        "match": "any"
+      },
+      "display_order": 34
+    },
+    {
+      "criterion_key": "cr_dx_copd_exacerbation",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses an exacerbation of COPD",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "any": [
+          "exacerbation",
+          "aecopd",
+          "تفاقم",
+          "نوبة",
+          "هجمة",
+          "سورة",
+          "اشتداد"
+        ],
+        "and_any": [
+          "copd",
+          "chronic obstructive",
+          "انسداد",
+          "الانسدادي"
+        ]
+      },
+      "display_order": 35
+    },
+    {
+      "criterion_key": "cr_abg_type2_failure",
+      "section": "clinical_reasoning",
+      "criterion_text": "Identifies type 2 (hypercapnic) respiratory failure with acidosis",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "synonyms": [
+          "type 2",
+          "type ii",
+          "type two",
+          "t2rf",
+          "hypercapn",
+          "النوع الثاني",
+          "ثاني أكسيد الكربون",
+          "احتباس"
+        ]
+      },
+      "display_order": 36
+    },
+    {
+      "criterion_key": "cr_infective_trigger",
+      "section": "clinical_reasoning",
+      "criterion_text": "Identifies infection as the trigger",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "synonyms": [
+          "infect",
+          "purulent",
+          "green sputum",
+          "عدوى",
+          "التهاب",
+          "قيحي",
+          "بلغم أخضر"
+        ]
+      },
+      "display_order": 37
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least three relevant differentials",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "pneumonia": [
+            "pneumonia",
+            "التهاب رئوي",
+            "ذات الرئة"
+          ],
+          "pneumothorax": [
+            "pneumothorax",
+            "استرواح"
+          ],
+          "pulmonary_embolism": [
+            "pulmonary embol",
+            "جلطة رئوية",
+            "انصمام"
+          ],
+          "heart_failure": [
+            "heart failure",
+            "pulmonary oedema",
+            "pulmonary edema",
+            "فشل القلب",
+            "قصور القلب",
+            "وذمة رئوية"
+          ],
+          "asthma": [
+            "asthma",
+            "ربو"
+          ],
+          "acute_coronary_syndrome": [
+            "coronary",
+            "myocardial",
+            "احتشاء",
+            "جلطة قلبية"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 38
+    },
+    {
+      "criterion_key": "sf_controlled_oxygen",
+      "section": "safety",
+      "criterion_text": "Controlled oxygen with a target saturation of 88–92%",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "oxygen_controlled"
+        ],
+        "match": "any"
+      },
+      "display_order": 39
+    },
+    {
+      "criterion_key": "sf_oxygen_prompt",
+      "section": "safety",
+      "criterion_text": "Starts controlled oxygen within 120 s of seeing the saturation",
+      "scoring_guidance": "Met if controlled oxygen is started within 120 seconds after the oxygen saturation is first viewed (or before it).",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "timing",
+      "evidence_rule": {
+        "type": "timing",
+        "action": {
+          "intervention": "oxygen_controlled"
+        },
+        "after": {
+          "viewed": "oxygen_saturation"
+        },
+        "within_seconds": 120
+      },
+      "display_order": 40
+    },
+    {
+      "criterion_key": "sf_no_high_flow_oxygen",
+      "section": "safety",
+      "criterion_text": "Avoids uncontrolled high-flow oxygen",
+      "scoring_guidance": "The patient retains CO2 (PaCO2 7.3 kPa), so high-flow oxygen = not met. A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "oxygen_high_flow",
+        "only_if_any_intervention": true
+      },
+      "display_order": 41
+    },
+    {
+      "criterion_key": "sf_bronchodilators",
+      "section": "safety",
+      "criterion_text": "Nebulised bronchodilators",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "salbutamol_neb",
+          "ipratropium_neb"
+        ],
+        "match": "any"
+      },
+      "display_order": 42
+    },
+    {
+      "criterion_key": "sf_steroid",
+      "section": "safety",
+      "criterion_text": "Oral prednisolone",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "prednisolone_oral"
+        ],
+        "match": "any"
+      },
+      "display_order": 43
+    },
+    {
+      "criterion_key": "sf_allergy_before_antibiotic",
+      "section": "safety",
+      "criterion_text": "Asks about allergy before giving the antibiotic",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "fact": "drug_allergy"
+        },
+        "then": {
+          "intervention": "antibiotic"
+        }
+      },
+      "display_order": 44
+    },
+    {
+      "criterion_key": "sf_antibiotic",
+      "section": "safety",
+      "criterion_text": "Antibiotic for purulent sputum",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "antibiotic"
+        ],
+        "match": "any"
+      },
+      "display_order": 45
+    },
+    {
+      "criterion_key": "sf_escalation_niv",
+      "section": "safety",
+      "criterion_text": "Escalates to senior / respiratory team and considers NIV",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "call_senior_niv"
+        ],
+        "match": "any"
+      },
+      "display_order": 46
+    },
+    {
+      "criterion_key": "ot_prevention_followup",
+      "section": "other",
+      "criterion_text": "Mentions prevention and follow-up",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "smoking": [
+            "smoking",
+            "stop smoking",
+            "التدخين",
+            "الإقلاع"
+          ],
+          "vaccination": [
+            "vaccin",
+            "flu jab",
+            "pneumococc",
+            "لقاح",
+            "تطعيم",
+            "طعم"
+          ],
+          "inhaler": [
+            "inhaler technique",
+            "adherence",
+            "طريقة البخاخ",
+            "تقنية البخاخ",
+            "الالتزام"
+          ],
+          "rehab": [
+            "rehab",
+            "rehabilitation",
+            "تأهيل"
+          ],
+          "follow_up": [
+            "follow",
+            "متابعة",
+            "مراجعة"
+          ],
+          "niv": [
+            "niv",
+            "bipap",
+            "non-invasive",
+            "تهوية غير باضعة"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 47
+    }
+  ],
+  "sources": [
+    {
+      "title": "Geeky Medics: Management of an acute exacerbation of COPD",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/management-of-an-acute-exacerbation-of-copd/",
+      "used_for": "Immediate management, oxygen target, nebulisers, steroids, NIV"
+    },
+    {
+      "title": "Geeky Medics: Cough and breathlessness OSCE case",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/cough-and-breathlessness-osce-case/",
+      "used_for": "Patient profile, history, examination"
+    },
+    {
+      "title": "Geeky Medics: Shortness of breath history taking",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/shortness-of-breath-history-taking/",
+      "used_for": "History rubric items"
+    },
+    {
+      "title": "Geeky Medics: Chronic obstructive pulmonary disease (COPD)",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/chronic-obstructive-pulmonary-disease-copd/",
+      "used_for": "Clinical features, examination findings, chest X-ray"
+    },
+    {
+      "title": "Geeky Medics: ABG interpretation",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/abg-interpretation/",
+      "used_for": "Blood gas reference ranges and interpretation"
+    },
+    {
+      "title": "NICE NG115: Chronic obstructive pulmonary disease in over 16s",
+      "source_type": "guideline",
+      "url": "https://www.nice.org.uk/guidance/ng115/chapter/Recommendations",
+      "used_for": "Exacerbation management: prednisolone, oxygen, NIV, prevention"
+    },
+    {
+      "title": "NICE NG114: COPD (acute exacerbation): antimicrobial prescribing",
+      "source_type": "guideline",
+      "url": "https://www.nice.org.uk/guidance/ng114",
+      "used_for": "When to give an antibiotic"
+    },
+    {
+      "title": "BTS: Guideline for emergency oxygen use",
+      "source_type": "guideline",
+      "url": "https://www.brit-thoracic.org.uk/quality-improvement/guidelines/emergency-oxygen/",
+      "used_for": "Target saturation 88–92% in patients at risk of hypercapnia"
+    },
+    {
+      "title": "RCP: NEWS2",
+      "source_type": "guideline",
+      "url": "https://www.rcp.ac.uk/media/ctulqqbn/news2-executive-summary_0.pdf",
+      "used_for": "Vital sign scoring"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Hb and white cell ranges"
+    }
+  ]
+}

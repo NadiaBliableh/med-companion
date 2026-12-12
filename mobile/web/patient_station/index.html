@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>المريض الافتراضي — محطة OSCE (أبو أحمد)</title>
+  <title>المريض الافتراضي — محطة OSCE</title>
 
   <link rel="stylesheet" href="ui-web.css">
 
@@ -17,6 +17,8 @@
   <script type="module">
     import { TalkingHead } from "./lib/talkinghead.mjs";
     import { LipsyncAr } from "./lib/lipsync-ar.mjs";
+    import { AvatarSigns } from "./lib/avatar-signs.mjs";
+    import { Auscultation, createStethoscope, SITES as AUSC_SITES } from "./lib/auscultation.mjs";
 
     // سياق WebGL متوافق مع XR من لحظة إنشائه.
     // بدون هذا، three.js ينادي gl.makeXRCompatible() عند دخول VR، فيعيد Chrome
@@ -54,7 +56,6 @@
     // الباك-إند)، فكل الطلبات مسارات نسبية. ?api=<origin> يبقى لحالة واحدة: الصفحة
     // مضمَّنة داخل تطبيق Flutter على أصل آخر.
     const API_BASE = (_params.get('api') || "").replace(/\/+$/, "");
-    const CASE_TITLE = "Chest pain – Anterior STEMI";     // حالة أبو أحمد
     const SVC_DOWN   = "المريض مش قادر يرد هلأ، يرجى المحاولة كمان مرة.";
     // خيار اختياري مطفأ افتراضيًا: جلب أزمنة الكلمات الحقيقية من Whisper
     // (verbose_json) لمزامنة أدقّ. يضيف زمن انتظار إضافي (يُطبع بالميلي ثانية).
@@ -70,6 +71,10 @@
     function setStatus(t, isErr=false) {
       const el = statusEl(); el.textContent = t;
       el.classList.toggle('err', !!isErr);
+      const lib = document.getElementById('libStatus');   // نفس السطر داخل شاشة المكتبة
+      const ld = document.getElementById('caseLoadingText');
+      if (ld && !isErr) ld.textContent = t;
+      if (lib) { lib.textContent = t; lib.classList.toggle('err', !!isErr); }
       try { noteChatStatus(t, isErr); } catch (e) {}   // نسخة داخل العالم (XR)
     }
     const authHeader = () => ({ "Authorization": "Bearer " + authToken });
@@ -84,8 +89,15 @@
       await loadAvatarsRegistry();
       // تطوير/اختبار: ?avatar=<id> يحمّل أفاتارًا معيّنًا (يُستخدم لقائمة Step 4)، وإلا الافتراضي.
       const _devAvatar = _params.get('avatar');
-      await loadAvatarById(_devAvatar || AVATAR_DEFAULT);
-      loadRoom();                         // غرفة العيادة (لا ننتظرها: المريض يظهر أولًا)
+      // لا أفاتار ولا غرفة قبل فتح حالة: التحميل يبدأ من ensureCaseAvatar عند دخول الجلسة.
+      // (أدوات التطوير ?avatar= و?devmon=1 و?demo= تحمّل فورًا كما كانت.)
+      if (_devAvatar || _params.get('devmon') === '1' || _params.get('demo')) {
+        await loadAvatarById(_devAvatar || AVATAR_DEFAULT);
+        ensureRoom();
+        document.body.classList.add('in-case');
+      } else {
+        setStatus("يرجى تسجيل الدخول للبدء.");
+      }
       // تطوير: ?devmon=1 يبني الشاشتين بلا تسجيل دخول (لضبط المواضع والتقاط الأخطاء).
       if (_params.get('devmon') === '1') { try { await initMonitor(); } catch (e) { console.warn('[devmon]', e); } }
       // ?view=full|mid|upper|head (تطوير): توسيع الإطار لرؤية الجلوس.
@@ -110,11 +122,9 @@
       const urlToken = _urlToken;
       if (urlToken) {
         authToken = urlToken;
+        _tokenFromApp = true;                       // توكن التطبيق: لا زر خروج هنا
         document.getElementById('loginArea').hidden = true;
-        const caseParam = parseInt(_params.get('case') || '', 10);
-        if (_params.get('join')) { await showCasePicker(); await joinByCode(_params.get('join')); }
-        else if (Number.isFinite(caseParam)) { await enterCase(caseParam); }
-        else { await showCasePicker(); }
+        await openAfterAuth();
       } else {
         let expired = null;
         try { expired = sessionStorage.getItem(STATION_EXPIRED_KEY); sessionStorage.removeItem(STATION_EXPIRED_KEY); } catch (e) {}
@@ -135,10 +145,13 @@
       } catch (e) { console.error('avatars.json:', e); AVATARS = []; AVATAR_DEFAULT = null; }
     }
     function avatarById(id) { return AVATARS.find(a => a.id === id) || AVATARS[0] || null; }
+    // اسم ملف الأفاتار بلا امتداد (مثل "male_mid") — به تسمّي الحالة أفاتارها وبه تُحفظ صور العلامات.
+    const avatarKey = (a) => a ? a.file.split('/').pop().replace(/\.glb$/i, '') : null;
     async function loadAvatarById(id) {
       const a = avatarById(id);
       if (!a) { setStatus("تعذّر قراءة سجلّ الأفاتارات (avatars.json).", true); return; }
       currentAvatarId = a.id;
+      resetAvatarSigns();                 // موادّ الأفاتار السابق لم تعد صالحة
       await loadAvatar(a.file, (a.sex === 'female' ? 'F' : 'M'));
       applySeatedMode();
       widenCamera();
@@ -259,16 +272,32 @@
     async function loadAvatar(url, body = 'M') {
       try {
         setStatus("جارٍ تحميل الأفاتار... (قد يأخذ لحظات لأول مرة)");
-        await head.showAvatar({ url, body, avatarMood: 'neutral', lipsyncLang: 'en' },
+        await showAvatarKeepingScene({ url, body, avatarMood: 'neutral', lipsyncLang: 'en' },
           (ev) => { if (ev.lengthComputable)
             setStatus("جارٍ تحميل الأفاتار... " + Math.round(ev.loaded/ev.total*100) + "%"); },
           (gltf) => validateGltf(gltf));
-        setStatus("جاهز. يرجى تسجيل الدخول للبدء.");
+        if (!authToken) setStatus("جاهز. يرجى تسجيل الدخول للبدء.");
         try { applyRoomLighting(); } catch (e) {}
       } catch (err) {
         console.error(err);
         setStatus("تعذّر تحميل الأفاتار: " + err.toString(), true);
       }
+    }
+    // البيئة (الغرفة، السرير، الإضاءة، الشاشات، الزملاء) مشتركة لكل الحالات وتبقى
+    // كما هي عند تبديل الأفاتار. مكتبة TalkingHead تمسح المشهد كله عند تحميل أفاتار
+    // ثانٍ (clearThree(scene))، فنحصر المسح هنا بالأفاتار القديم وحده.
+    async function showAvatarKeepingScene(opts, onProgress, onPre) {
+      const scene = head.scene, arm = head.armature;
+      if (!scene || !arm) return head.showAvatar(opts, onProgress, onPre);   // أول تحميل
+      let root = arm;
+      while (root.parent && root.parent !== scene) root = root.parent;
+      const clear = head.clearThree;
+      head.clearThree = function (obj) {
+        if (obj !== scene) return clear.call(head, obj);
+        if (root.parent === scene) { clear.call(head, root); scene.remove(root); }
+      };
+      try { return await head.showAvatar(opts, onProgress, onPre); }
+      finally { delete head.clearThree; }
     }
     function validateGltf(gltf) {
       const bones = new Set(), morphs = new Set();
@@ -512,10 +541,56 @@
     }
     function stopBreathing() { if (breathTimer) { clearInterval(breathTimer); breathTimer = null; } }
 
+    // ---- العلامات الظاهرة من ملف الحالة: presentation.signs = [{type, severity}] ----
+    // type: pallor | cyanosis | jaundice | erythema | sweating، severity: mild | moderate | severe.
+    // الصور من avatars/signs (انظر docs/AVATAR_SIGNS.md)؛ علامة لون واحدة + تعرّق اختياري.
+    const SIGN_LEVEL = { mild: 1, moderate: 2, severe: 3 };
+    const SWEAT_AMOUNT = { mild: 0.35, moderate: 0.65, severe: 1 };
+    let avatarSigns = null, avatarSignsRoot = null;
+    function resetAvatarSigns() {
+      if (avatarSigns) { try { avatarSigns.dispose(); } catch (e) {} }
+      avatarSigns = null; avatarSignsRoot = null; origMats = null;
+    }
+    async function applyCaseSigns(list) {
+      const root = head.armature || head.scene;
+      const key = avatarKey(AVATARS.find(a => a.id === currentAvatarId));
+      if (!root || !key) return;
+      if (!avatarSigns || avatarSignsRoot !== root) {
+        resetAvatarSigns();
+        avatarSigns = new AvatarSigns(root, key); avatarSignsRoot = root;
+      }
+      const colour = list.find(s => s && s.type !== 'sweating' && SIGN_LEVEL[s.severity]);
+      const sweat = list.find(s => s && s.type === 'sweating');
+      await avatarSigns.setSign(colour ? colour.type : null, colour ? SIGN_LEVEL[colour.severity] : 2);
+      await avatarSigns.setSweat(sweat ? (SWEAT_AMOUNT[sweat.severity] || SWEAT_AMOUNT.moderate) : 0);
+    }
+    // الحالة تسمّي أفاتارها (presentation.avatar = اسم الملف بلا امتداد)؛ نبدّله إن لزم.
+    async function ensureCaseAvatar() {
+      const want = presentation && presentation.avatar;
+      let a = want ? AVATARS.find(x => avatarKey(x) === want) : null;
+      if (want && !a) console.warn('case avatar not in avatars.json:', want);
+      // أول حالة تُفتح: لا شيء محمَّل بعد، فنحمّل أفاتار الحالة (أو الافتراضي) ثم الغرفة.
+      if (!a && !currentAvatarId) a = avatarById(AVATAR_DEFAULT);
+      if (a && a.id !== currentAvatarId) await loadAvatarById(a.id);
+      ensureRoom();                       // غرفة العيادة (لا ننتظرها: المريض يظهر أولًا)
+    }
+    let _roomAsked = false;
+    function ensureRoom() { if (!_roomAsked) { _roomAsked = true; loadRoom(); } }
+    /** مؤشّر تحميل الحالة (فوق المكتبة) أثناء تنزيل الأفاتار. */
+    function caseLoading(on) {
+      const el = document.getElementById('caseLoading');
+      if (el) el.hidden = !on;
+    }
+
     // شحوب (إزالة تشبّع لون البشرة) + تعرّق (لمعان: خشونة أقل)
     function applyMaterialSigns() {
       const root = head.armature || head.scene;
       if (!root) return;
+      if (Array.isArray(presentation.signs)) {          // حالة فيها حقل signs: الطريقة الجديدة فقط
+        applyCaseSigns(presentation.signs).catch(e => console.warn('case signs:', e));
+        return;
+      }
+      if (avatarSigns) applyCaseSigns([]).catch(() => {});   // حالة بلا signs: أزل علامات الحالة السابقة
       if (!origMats) {
         origMats = [];
         root.traverse(o => {
@@ -656,9 +731,11 @@
         m.appendChild(sc);
       }
       const btns = el('div', 'modalBtns');
-      const close = el('button', '', 'إغلاق');
+      const lib = el('button', '', 'رجوع للمكتبة');
+      lib.addEventListener('click', () => { overlay().hidden = true; backToCases(); });
+      const close = el('button', 'alt', 'إغلاق');
       close.addEventListener('click', () => overlay().hidden = true);
-      btns.appendChild(close); m.appendChild(btns);
+      btns.appendChild(lib); btns.appendChild(close); m.appendChild(btns);
       overlay().hidden = false;
       setStatus('انتهت المحطة: ' + (rep.passed ? 'ناجحة' : 'راسبة')
         + ' — ' + rep.current_score + '/' + rep.total);
@@ -710,6 +787,10 @@
       document.getElementById('vrEndBtn').addEventListener('click', openEndForm);
       document.getElementById('vrBackBtn').addEventListener('click', backToCases);
       document.getElementById('resetViewBtn').addEventListener('click', resetView);
+      document.getElementById('stethBtn').addEventListener('click', toggleSteth);
+      document.getElementById('logoutBtn').addEventListener('click', logoutStation);
+      document.getElementById('screen2dClose').addEventListener('click', close2d);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close2d(); });
       document.getElementById('joinBtn').addEventListener('click', () => joinByCode());
       const jc = document.getElementById('joinCode');
       jc.addEventListener('keydown', e => { if (e.key === 'Enter') joinByCode(); });
@@ -781,7 +862,7 @@
         if (!r.ok) return;                          // خطأ مؤقّت: يبقى التوكن ونموذج الدخول ظاهر
         authToken = saved;
         document.getElementById('loginArea').hidden = true;
-        await showCasePicker();
+        await openAfterAuth();
       } catch (e) { console.error(e); }
     }
 
@@ -846,7 +927,7 @@
         stopPairing(true);
         document.getElementById('password').value = '';
         document.getElementById('loginArea').hidden = true;
-        await showCasePicker();
+        await openAfterAuth();
       } catch (e) {
         console.error(e); setStatus("تعذّر الاتصال بالخادم. يرجى التأكد أنّ باك-إند OSCE شغّال.", true);
       }
@@ -933,7 +1014,7 @@
         saveStationToken(authToken);                 // هذا التبويب فقط، مثل الدخول العادي
         document.getElementById('password').value = '';
         document.getElementById('loginArea').hidden = true;
-        await showCasePicker();
+        await openAfterAuth();                       // مثل الدخول العادي: ?case / ?join ثم المكتبة
         return;
       }
       const err = d && d.error;
@@ -944,7 +1025,47 @@
       again();                                       // خطأ غير متوقّع من الخادم: نحاول من جديد
     }
 
-    // --------------------------- قائمة الحالات (مقسّمة حسب الجهاز) ---------------------------
+    // بعد الدخول: رابط فيه كود جلسة مشتركة (?join=) أو حالة (?case=) يفتحها مباشرة،
+    // وبدونهما تظهر مكتبة الحالات. الرابط يُستعمل مرة واحدة: الرجوع للمكتبة بعدها
+    // يعرض المكتبة ولا يعيد فتح نفس الحالة.
+    let _tokenFromApp = false, _deepLinkUsed = false;
+    async function openAfterAuth() {
+      const join = _deepLinkUsed ? null : _params.get('join');
+      const caseParam = _deepLinkUsed ? NaN : parseInt(_params.get('case') || '', 10);
+      _deepLinkUsed = true;
+      if (join) { await showCasePicker(); await joinByCode(join); }
+      else if (Number.isFinite(caseParam)) { await enterCase(caseParam); }
+      else { await showCasePicker(); }
+    }
+
+    // تسجيل الخروج: يُلغى توكن المحطة على الخادم ثم يُمسح من هذا التبويب ونرجع لشاشة الدخول.
+    async function logoutStation() {
+      const btn = document.getElementById('logoutBtn');
+      const token = authToken;
+      if (!token) return;
+      btn.disabled = true;
+      let revoked = false;
+      try {
+        const r = await fetch(API_BASE + '/auth/logout', {
+          method: 'POST', headers: { "Authorization": "Bearer " + token } });
+        revoked = r.status === 204 || r.status === 401;   // 401 = ملغى أو منتهٍ أصلًا
+      } catch (e) { console.warn('[logout]', e); }
+      btn.disabled = false;
+      endSessionLocally();
+      clearStationToken(); authToken = null;
+      document.getElementById('caseArea').hidden = true;
+      document.getElementById('chatArea').hidden = true;
+      document.getElementById('invPanel').hidden = true;
+      document.getElementById('vrLaunch').classList.remove('on');
+      overlay().hidden = true;
+      document.getElementById('caseGroups').innerHTML = '';
+      document.getElementById('loginArea').hidden = false;
+      document.body.classList.remove('in-case');       // شاشة الدخول محايدة: لا مريض ولا غرفة
+      setStatus(revoked ? "تم تسجيل الخروج."
+        : "تم تسجيل الخروج من هذا الجهاز، لكن تعذّر تأكيد ذلك من الخادم.", !revoked);
+    }
+
+    // --------------------------- مكتبة الحالات (مقسّمة حسب التخصص) ---------------------------
     const SPECIALTY_MAP = {
       cardiology:{ar:'القلب',icon:'❤️'}, respiratory:{ar:'الرئة',icon:'🫁'},
       pulmonology:{ar:'الرئة',icon:'🫁'}, gastroenterology:{ar:'الجهاز الهضمي',icon:'🩻'},
@@ -962,30 +1083,39 @@
       const area = document.getElementById('caseArea');
       const groupsEl = document.getElementById('caseGroups');
       area.hidden = false; groupsEl.innerHTML = '';
+      document.getElementById('logoutBtn').hidden = _tokenFromApp;
       try {
         const cr = await apiFetch(API_BASE + '/osce/cases', { headers: authHeader() });
         if (!cr.ok) { setStatus("تعذّر جلب الحالات (" + cr.status + ").", true); return; }
         const cases = (await cr.json()).cases || [];
         if (!cases.length) {
           groupsEl.innerHTML = '<div class="caseEmpty">ما في حالات متاحة بعد. يجب زرع حالة على الخادم لتظهر هنا.</div>';
-          setStatus("يرجى اختيار حالة للبدء."); return;
+          setStatus("لا توجد حالات متاحة."); return;
         }
+        // شبكة واحدة ببطاقات كبيرة؛ التخصص مكتوب على كل بطاقة، والحالات مرتّبة حسبه.
         const groups = {};
         cases.forEach(c => { const k=(c.specialty||'').toLowerCase(); (groups[k]=groups[k]||[]).push(c); });
+        const grid = document.createElement('div'); grid.className='caseGrid';
+        groupsEl.appendChild(grid);
         Object.keys(groups).forEach(k => {
           const info = specInfo(k);
-          const g = document.createElement('div'); g.className='caseGroup';
-          g.innerHTML = `<div class="caseGroupTitle">${info.icon} ${info.ar} <span style="color:var(--muted)">· ${groups[k].length}</span></div>`;
-          const grid = document.createElement('div'); grid.className='caseGrid';
           groups[k].forEach(c => {
             const d=(c.difficulty||'medium').toLowerCase();
             const card = document.createElement('button'); card.className='caseCard'; card.type='button';
-            card.innerHTML = `<span class="ct"></span><span class="cmeta"><span class="diff ${d}">${DIFF_MAP[d]||d}</span></span>`;
-            card.querySelector('.ct').textContent = c.title;   // آمن ضد الحقن
+            card.innerHTML = `<span class="ct"></span><span class="cc"></span><span class="cmeta"><span class="spec"></span><span class="diff ${DIFF_MAP[d] ? d : ''}"></span></span>`;
+            // الاسم = اسم المريض (وعمره)، لا عنوان الحالة: العنوان يذكر التشخيص.
+            // textContent لكل النصوص: آمن ضد الحقن.
+            const name = c.patient_name
+              ? c.patient_name + (c.patient_age != null ? '، ' + c.patient_age + ' سنة' : '')
+              : (c.chief_complaint || 'حالة ' + c.id);
+            card.querySelector('.ct').textContent = name;
+            const cc = card.querySelector('.cc');
+            if (c.patient_name && c.chief_complaint) cc.textContent = c.chief_complaint; else cc.remove();
+            card.querySelector('.spec').textContent = info.icon + ' ' + info.ar;
+            card.querySelector('.diff').textContent = DIFF_MAP[d] || d;
             card.onclick = () => enterCase(c.id);
             grid.appendChild(card);
           });
-          g.appendChild(grid); groupsEl.appendChild(g);
         });
         setStatus("يرجى اختيار حالة للبدء.");
       } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
@@ -1252,6 +1382,10 @@
       resultView = null; activeTab = null; _playedMsgs.clear();
       people.clear(); floorHolder = null; _remotePatient = 0; _floorUses = 0;
       applyState(st);
+      caseLoading(true);
+      try { await ensureCaseAvatar(); } catch (e) { console.warn('case avatar:', e); }
+      document.body.classList.add('in-case');          // المشهد يظهر الآن فقط
+      caseLoading(false);
       document.getElementById('caseArea').hidden = true;
       document.getElementById('chatArea').hidden = false;
       document.getElementById('invPanel').hidden = false;
@@ -1267,6 +1401,8 @@
       await loadPanel();
       initMonitor();                           // مونيتور 3D بالفحوصات (HTMLMesh)
       startClinicalSigns();                    // علامات المريض السريرية من بيانات الحالة
+      auscStart().then(() => { try { stethVrBuild(); } catch (e) { console.warn('[auscultation] vr:', e); } });
+      sanitizerBuild().catch(e => console.warn('[sanitizer]', e));   // عبوة المعقّم قرب السرير
       connectRealtime();
       updateTalkUi();
       presenceStart();                         // هيئة الزملاء داخل الغرفة
@@ -1310,6 +1446,8 @@
       floorHolder = null; _remotePatient = 0;
       callCloseAll();
       presenceStop();
+      try { auscStop(); } catch (e) {}
+      try { close2d(); } catch (e) {}
       renderShare(); updateTalkUi();
     }
 
@@ -2077,6 +2215,46 @@
       return row;
     }
 
+    // ======================= عرض متكيّف: ويب 2D / نظارة 3D =======================
+    // على الويب (لا جلسة WebXR): العلامات الحيوية بطاقة HUD ثابتة بزاوية المشهد، ولوحة
+    // الفحوصات والمحادثة تُفتحان كلوحة 2D فوق المشهد (بالضغط على شاشتها داخل الغرفة،
+    // أو تلقائيًا عند فتح نتيجة). داخل النظارة كل شيء 3D كما هو. التمييز تلقائي: inXR().
+    const web2d = () => !inXR() && PANEL_MODE === '3d' && !VR_MODE;
+    let _screen2d = null, _chat2dObs = null, _invWasHidden = false;
+
+    function open2d(which) {
+      if (!sessionId || _screen2d === which) return;
+      close2d();
+      const box = document.getElementById('screen2d'), body = document.getElementById('screen2dBody');
+      if (which === 'panel') {
+        const inv = document.getElementById('invPanel');
+        _invWasHidden = inv.style.display === 'none';
+        body.appendChild(inv); inv.style.display = '';     // اللوحة الحقيقية نفسها: أزرارها تعمل مباشرة
+        document.getElementById('screen2dTitle').textContent = 'الفحوصات والإجراءات';
+      } else {
+        const src = document.getElementById('transcript'), v = document.createElement('div');
+        v.className = 'chat2d';
+        const sync = () => { v.innerHTML = src.innerHTML; v.scrollTop = v.scrollHeight; };
+        body.appendChild(v); sync();
+        _chat2dObs = new MutationObserver(sync);
+        _chat2dObs.observe(src, { childList: true, subtree: true, characterData: true });
+        document.getElementById('screen2dTitle').textContent = 'المحادثة';
+      }
+      box.dataset.which = which; box.hidden = false; _screen2d = which;
+    }
+    function close2d() {
+      if (!_screen2d) return;
+      const box = document.getElementById('screen2d'), body = document.getElementById('screen2dBody');
+      if (_screen2d === 'panel') {
+        const inv = document.getElementById('invPanel');
+        document.querySelector('.stage').appendChild(inv);   // ترجع لمكانها (مصدر شاشة المونيتور 3D)
+        if (_invWasHidden) inv.style.display = 'none';
+      }
+      if (_chat2dObs) { _chat2dObs.disconnect(); _chat2dObs = null; }
+      body.innerHTML = '';
+      box.hidden = true; _screen2d = null;
+    }
+
     // ======================= مونيتور الفحوصات 3D (HTMLMesh) =======================
     // شاشة مونيتور مثبّتة بالعالم داخل مشهد TalkingHead، تعرض نسخة اللوحة (إنجليزية).
     // التخطيط كلّه من vr-layout.json. النقر عبر raycast خاص (ماوس + أشعّة VR).
@@ -2100,6 +2278,8 @@
       patient: { position: [0, 0, 0] },
       monitor: { position: [-0.64, 1.42, -0.45], rotationY: 18, width: 0.52 },
       stand: { frameColor: '#f1eee8', poleColor: '#9c9c9c', poleRadius: 0.018, baseRadius: 0.20 },
+      stethoscope: { position: [0.45, 1.0, 0.35], grabDistance: 0.18 },
+      sanitizer: { position: [1.12, 1.15, -0.55], rotationY: -20, grabDistance: 0.2 },
       chat: { position: [0.64, 1.42, -0.45], rotationY: -18, width: 0.52,
               xrWidth: 0.80, maxTurns: 8 },
       chatPanel: { textureWidth: 1000, textureHeight: 900, paddingPx: 30,
@@ -2336,8 +2516,10 @@
       if (_exitConfirm && _exitConfirm.visible) objs.push(_exitConfirm);
       if (_exitDoor) objs.push(_exitDoor);
       if (_exitSign) objs.push(_exitSign);
+      if (_sanitizerHit) objs.push(_sanitizerHit);
       if (!objs.length) return null;
       const hit = ray.intersectObjects(objs, false)[0];
+      if (hit && hit.object === _sanitizerHit) return { which: 'sanitizer' };
       if (!hit || !hit.uv) return null;
       if (hit.object === _exitConfirm) return { which: 'exitConfirm', uv: hit.uv };
       if (hit.object === _exitDoor || hit.object === _exitSign) return { which: 'exit', uv: hit.uv };
@@ -2357,6 +2539,11 @@
     function clickPick(p) {
       if (!p) return false;
       if (p.which === 'exit') { exitDoorClicked(); return true; }
+      if (p.which === 'sanitizer') { sanitizerUse(); return true; }
+      // الويب: الضغط على شاشة داخل الغرفة يفتح نسختها 2D الواضحة. داخل النظارة: الشاشة نفسها.
+      if (web2d() && (p.which === 'monitor' || p.which === 'chat')) {
+        open2d(p.which === 'chat' ? 'chat' : 'panel'); return true;
+      }
       if (p.which === 'exitConfirm') { exitConfirmClicked(p.uv); return true; }
       return p.which === 'chat' ? clickChatAtUV(p.uv) : clickAtUV(p.uv);
     }
@@ -2662,6 +2849,351 @@
       addLine('user', data.transcript);
       addLine('patient', data.reply);
       await enqueuePatientAudio(data.patient_message_id, data.reply);
+    }
+
+
+    // =====================================================================
+    //  السماعة (Auscultation) — المواقع والصوت في lib/auscultation.mjs، وهنا الربط:
+    //  الويب: زر السماعة ثم الضغط على صدر أو ظهر المريض يضعها.
+    //  VR: سماعة 3D على حامل قرب المريض؛ الزناد قربها يمسكها، وتقريبها من الصدر
+    //  يُسمِع الصوت، والزناد مرة ثانية يرجّعها للحامل.
+    //  صوت كل موقع من presentation.auscultation (ملف الحالة).
+    // =====================================================================
+    const DEV_AUSC = _params.get('devausc');
+    let ausc = null, _auscT = null, _stethOn = false, _stethMark = null, _stethPoint = null, _stethNormal = null;
+    let _stethTimer = null, _stethSite = undefined, _stethDown = null;
+    let _stethVr = null, _stethStand = null, _stethHand = null, _stethPinned = null;
+    let _guideHover = null, _guideRaf = 0;
+    // نقاط الإرشاد واسم الموقع: إعداد الحالة show_auscultation_guides (افتراضيًا مفعّل).
+    // وضع الامتحان لاحقًا يطفئه. ?guides=0 يطفئه للتجربة.
+    const guidesEnabled = () => presentation.show_auscultation_guides !== false && _params.get('guides') !== '0';
+
+    async function logAuscultation(site, seconds) {
+      const sid = sessionId;
+      if (!sid || !authToken) return;
+      try {
+        await apiFetch(API_BASE + `/osce/sessions/${sid}/auscultation`, {
+          method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ site, seconds }) });
+      } catch (e) { console.warn('[auscultation] log failed:', e); }
+    }
+
+    /** عند دخول الجلسة: تجهيز السماعة لهذا المريض وهذه الحالة. */
+    async function auscStart() {
+      try {
+        if (!ausc) {
+          _auscT = await import('three');
+          ausc = new Auscultation({
+            THREE: _auscT,
+            getAudioContext: () => { ensureAudio(); return audioCtx; },
+            onUse: logAuscultation,
+            debug: !!DEV_AUSC || _params.get('dev') === '1' });
+          const cv = head.renderer.domElement;
+          cv.addEventListener('pointerdown', (ev) => { _stethDown = [ev.clientX, ev.clientY]; });
+          // capture: قبل مستمع نقر الشاشتين والباب، حتى لا تفتح نقرة على الجسم لوحة خلفه.
+          cv.addEventListener('click', stethClick, true);
+          cv.addEventListener('pointermove', guidePointerMove);
+          cv.addEventListener('pointerleave', () => { _guideHover = null; });
+        }
+        await new Promise(r => setTimeout(r, 400));      // بعد أن يُرسَم الأفاتار بوضعيته
+        ausc.setAvatar(head.armature);
+        ausc.setCase(presentation.auscultation);     // يحمّل أصوات الحالة مسبقًا
+        ausc.showGuides(guidesEnabled());
+        if (!_guideRaf) _guideRaf = requestAnimationFrame(guideFrame);
+        const b = document.getElementById('stethBtn'); if (b) b.hidden = false;
+        if (DEV_AUSC) {
+          window.__ausc = { sanitizer: () => _sanitizer, sanitizerVr: sanitizerVrSelect, vrPin: stethVrPin, guideClick: stethGuideClickVr, ausc, screen: auscScreenPoints, state: () => ({ on: _stethOn, site: _stethSite, hand: !!_stethHand, ...ausc.debugState() }),
+            vrBuild: stethVrBuild, vrSelect: stethVrSelect, vrTick: stethVrTick, three: _auscT,
+            view: (deg) => { const c = head.controls, cam = head.camera, a = deg * Math.PI / 180;
+              const dx = cam.position.x - c.target.x, dz = cam.position.z - c.target.z;
+              cam.position.x = c.target.x + dx * Math.cos(a) + dz * Math.sin(a);
+              cam.position.z = c.target.z - dx * Math.sin(a) + dz * Math.cos(a); c.update(); } };
+        }
+      } catch (e) { console.warn('[auscultation] init failed:', e); }
+    }
+    /** مواضع المواقع على الشاشة (تطوير/فحص). */
+    function auscScreenPoints() {
+      const el = head.renderer.domElement, r = el.getBoundingClientRect(), out = {};
+      head.camera.updateMatrixWorld(true);
+      for (const k of Object.keys(AUSC_SITES)) {
+        const w = ausc.siteWorld(k); if (!w) continue;
+        const cam = w.clone().applyMatrix4(head.camera.matrixWorldInverse);
+        const p = w.clone().project(head.camera);
+        out[k] = { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height,
+                   depth: -cam.z, world: [w.x, w.y, w.z] };
+      }
+      return out;
+    }
+
+    function auscStop() {
+      setStethMode(false);
+      try { stethVrRelease(); } catch (e) {}
+      if (ausc) { ausc.stop(); ausc.showGuides(false); }
+      if (_guideRaf) { cancelAnimationFrame(_guideRaf); _guideRaf = 0; }
+      _guideHover = null;
+      const b = document.getElementById('stethBtn'); if (b) b.hidden = true;   // تظهر مع الجلسة التالية
+    }
+
+    function stethSay(r) {
+      const site = r ? r.site : null;
+      if (site === _stethSite) return;                    // لا نكرّر الرسالة كل إطار
+      _stethSite = site;
+      if (!guidesEnabled()) { setStatus("السماعة على جسم المريض."); return; }   // بلا اسم الموقع
+      setStatus(site ? "السماعة على: " + AUSC_SITES[site].ar + "."
+                     : "السماعة خارج مواقع الفحص. يمكن تجربة موضع آخر على الصدر أو الظهر.");
+    }
+
+    // ------------------------------ نقاط الإرشاد ------------------------------
+    function canvasRay(ev) {
+      const T = _auscT, el = head.renderer.domElement, r = el.getBoundingClientRect();
+      const ray = new T.Raycaster();
+      ray.setFromCamera(new T.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1,
+                                      -((ev.clientY - r.top) / r.height) * 2 + 1), head.camera);
+      return ray;
+    }
+    function guidePointerMove(ev) {
+      if (!ausc || inXR()) return;
+      const h = ausc.guideHit(canvasRay(ev));
+      _guideHover = h ? h.site : null;
+      const el = head.renderer.domElement;
+      el.style.cursor = _guideHover ? 'pointer' : (_stethOn ? 'crosshair' : '');
+    }
+    /** الويب، كل إطار: النقاط الظاهرة والمضيئة. داخل XR يقوم stethVrTick بذلك. */
+    function guideFrame() {
+      _guideRaf = requestAnimationFrame(guideFrame);
+      if (!ausc || inXR()) return;
+      try {
+        const probe = _stethPoint ? ausc.fromBody(_stethPoint) : null;
+        ausc.tick(head.camera.getWorldPosition(new _auscT.Vector3()), probe, _guideHover);
+      } catch (e) {}
+    }
+    /** يضع سماعة الويب على نقطة بالعالم (كبسة على الجسم أو على نقطة إرشاد). */
+    function stethPlace(point, normal) {
+      const T = _auscT;
+      if (!_stethMark) { _stethMark = createStethoscope(T); head.scene.add(_stethMark); }
+      _stethMark.visible = true;
+      _stethPoint = ausc.toBody(point);                   // منسوبة للجسم: تتبع حركة المريض
+      _stethNormal = normal;
+      _stethSite = undefined;
+      stethFollow();
+      if (!_stethTimer) _stethTimer = setInterval(stethFollow, 100);   // يتبع الجسم ويكمل حساب المدة
+    }
+
+    // ------------------------------ الويب ------------------------------
+    function setStethMode(on) {
+      _stethOn = !!on;
+      const b = document.getElementById('stethBtn');
+      if (b) { b.classList.toggle('ghost', !_stethOn); b.classList.toggle('alt', _stethOn); }
+      try { head.renderer.domElement.style.cursor = _stethOn ? 'crosshair' : ''; } catch (e) {}
+      if (!_stethOn) stethRemove();
+    }
+    function toggleSteth() {
+      setStethMode(!_stethOn);
+      if (_stethOn) { ensureAudio(); setStatus("السماعة جاهزة: الضغط على صدر أو ظهر المريض يضعها، والضغط خارج الجسم يشيلها."); }
+      else setStatus("انشالت السماعة.");
+    }
+    function stethRemove() {
+      if (_stethTimer) { clearInterval(_stethTimer); _stethTimer = null; }
+      if (_stethMark) _stethMark.visible = false;
+      _stethPoint = null; _stethNormal = null; _stethSite = undefined;
+      if (ausc) ausc.stop();
+    }
+    function stethClick(ev) {
+      if (!ausc || inXR()) return;
+      if (_stethDown && Math.hypot(ev.clientX - _stethDown[0], ev.clientY - _stethDown[1]) > 6) return;   // سحب للكاميرا
+      const ray = canvasRay(ev);
+      // نقطة إرشاد: الكبسة عليها تضع السماعة على الموقع مباشرة (حتى لو السماعة مش مفعّلة).
+      const gh = ausc.guideHit(ray);
+      if (gh) {
+        ev.stopImmediatePropagation();
+        if (!_stethOn) { setStethMode(true); }
+        try { ensureAudio(); } catch (e) {}
+        const pose = ausc.sitePose(gh.site);
+        stethPlace(pose.point, pose.normal);
+        return;
+      }
+      if (!_stethOn) return;
+      const hit = ausc.hitBody(ray);
+      if (!hit) {
+        if (pickFromPointer(ev)) return;                  // نقرة على إحدى الشاشتين أو الباب: تُترك لهم
+        stethRemove(); setStatus("انشالت السماعة."); return;
+      }
+      ev.stopImmediatePropagation();                      // النقرة للسماعة فقط
+      stethPlace(hit.point, hit.normal);
+    }
+    function stethFollow() {
+      if (!_stethPoint || !ausc) return;
+      const p = ausc.fromBody(_stethPoint);
+      if (!p) return;
+      _stethMark.position.copy(p).addScaledVector(_stethNormal, 0.004);
+      _stethMark.lookAt(p.clone().add(_stethNormal));     // القرص على الجسم والخرطوم للخارج
+      stethSay(ausc.listenAt(p));
+    }
+
+    // ------------------------------ VR ------------------------------
+    function stethVrBuild() {
+      if (_stethStand || !ausc || !head || !head.scene) return;
+      const T = _auscT, cfg = LAYOUT.stethoscope || {}, pos = cfg.position || [0.45, 1.0, 0.35];
+      const stand = new T.Group(); stand.name = 'stethoscopeStand';
+      const mat = new T.MeshStandardMaterial({ color: new T.Color((LAYOUT.stand || {}).poleColor || '#9c9c9c'), metalness: 0.6, roughness: 0.4 });
+      const pole = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, pos[1], 14), mat); pole.position.y = -pos[1] / 2;
+      const tray = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.008, 28),
+        new T.MeshStandardMaterial({ color: new T.Color((LAYOUT.stand || {}).frameColor || '#f1eee8'), roughness: 0.6 }));
+      const base = new T.Mesh(new T.CylinderGeometry(0.12, 0.12, 0.012, 28), mat); base.position.y = -pos[1] + 0.006;
+      stand.add(pole, tray, base);
+      stand.position.set(pos[0], pos[1], pos[2]);
+      _stethVr = createStethoscope(T);
+      stethVrRest(stand);
+      stand.visible = false;                              // يظهر داخل جلسة XR فقط
+      head.scene.add(stand);
+      _stethStand = stand;
+    }
+    function stethVrRest(stand) {
+      stand.add(_stethVr);
+      _stethVr.position.set(0, 0.03, -0.05);
+      _stethVr.rotation.set(-Math.PI / 2, 0, 0);          // مستلقية على الصينية
+    }
+    function stethVrRelease() {
+      if (!_stethHand && !_stethPinned) return;
+      _stethHand = null; _stethPinned = null;
+      if (_stethStand && _stethVr) stethVrRest(_stethStand);
+      _stethSite = undefined;
+      if (ausc) ausc.stop();
+      setStatus("رجعت السماعة لمكانها.");
+    }
+    /** ضغطة الزناد: ترجّع true إذا استُهلكت للسماعة (مسك أو إرجاع). */
+    /** شعاع الذراع (من أصلها باتجاه -Z). */
+    function controllerRay(c) {
+      const T = _auscT, o = new T.Vector3(), q = new T.Quaternion();
+      c.getWorldPosition(o); c.getWorldQuaternion(q);
+      const ray = new T.Raycaster(); ray.set(o, new T.Vector3(0, 0, -1).applyQuaternion(q));
+      return ray;
+    }
+    /** VR: السماعة تنحطّ على الموقع وتبقى عليه (بدون إمساك). نفس النقطة مرة ثانية ترجّعها للحامل. */
+    function stethVrPin(site) {
+      if (!_stethStand || !_stethVr || !ausc || !ausc.sitePose(site)) return false;
+      if (_stethPinned === site) { stethVrRelease(); return true; }
+      _stethHand = null; _stethPinned = site;
+      head.scene.add(_stethVr);
+      try { ensureAudio(); } catch (e) {}
+      _stethSite = undefined;
+      return true;
+    }
+    /** ضغطة الزناد والشعاع على نقطة إرشاد: ترجّع true إذا انحطّت السماعة عليها. */
+    function stethGuideClickVr(c) {
+      if (!ausc || !_stethStand) return false;
+      const gh = ausc.guideHit(controllerRay(c));
+      return gh ? stethVrPin(gh.site) : false;
+    }
+    function stethVrSelect(c) {
+      if (!_stethStand || !_stethVr || !ausc) return false;
+      // نقطة إرشاد: أولوية على المسك. والسماعة بهذه اليد شعاعها دائمًا على الصدر، فالزناد يرجّعها.
+      if (_stethHand !== c && stethGuideClickVr(c)) return true;
+      if (_stethHand === c) { stethVrRelease(); return true; }
+      if (_stethHand) return false;
+      const T = _auscT, a = c.getWorldPosition(new T.Vector3()), b = _stethVr.getWorldPosition(new T.Vector3());
+      if (a.distanceTo(b) > ((LAYOUT.stethoscope || {}).grabDistance || 0.18)) return false;
+      _stethHand = c; _stethPinned = null;
+      c.add(_stethVr);
+      _stethVr.position.set(0, 0, -0.07);                 // رأس السماعة أمام الذراع
+      _stethVr.rotation.set(0, 0, 0);
+      try { ensureAudio(); } catch (e) {}
+      _stethSite = undefined;
+      setStatus("السماعة باليد: تقريبها من صدر أو ظهر المريض يُسمِع الصوت. الزناد مرة ثانية يرجّعها.");
+      return true;
+    }
+    /** كل إطار داخل XR: موضع رأس السماعة ⇒ الصوت. */
+    function stethVrTick() {
+      if (_stethStand) _stethStand.visible = inXR() || DEV_AUSC === 'vr';
+      if (!ausc) return;
+      const T = _auscT;
+      if (_stethPinned) {                                 // على الموقع: تتبع حركة الجسم
+        const pose = ausc.sitePose(_stethPinned);
+        _stethVr.position.copy(pose.point).addScaledVector(pose.normal, 0.004);
+        _stethVr.lookAt(pose.point.clone().add(pose.normal));
+      }
+      const held = _stethHand || _stethPinned;
+      const probe = held ? _stethVr.getWorldPosition(new T.Vector3()) : null;
+      // النقاط: تضوي مع قرب السماعة أو مع تصويب شعاع أي ذراع عليها.
+      try {
+        let hover = null;
+        for (const c of _xrControllers) { const gh = ausc.guideHit(controllerRay(c)); if (gh) { hover = gh.site; break; } }
+        const xr = head.renderer.xr, cam = (xr && xr.isPresenting) ? xr.getCamera() : head.camera;
+        ausc.tick(cam.getWorldPosition(new T.Vector3()), probe, hover);
+      } catch (e) {}
+      if (!held) return;
+      const r = ausc.listenAt(probe);
+      if (r || _stethSite) stethSay(r);
+    }
+    function stethVrEnd() { try { stethVrRelease(); } catch (e) {} if (_stethStand) _stethStand.visible = false; }
+
+    // =====================================================================
+    //  بروتوكول الافتتاحية: عبوة معقّم على حامل قرب السرير، في كل الحالات.
+    //  الضغط عليها (ويب: نقرة، VR: الشعاع + الزناد أو الزناد واليد قربها) يسجّل
+    //  فعل «تعقيم اليدين» في أحداث الجلسة (POST /osce/sessions/{id}/protocol).
+    // =====================================================================
+    let _sanitizer = null, _sanitizerHit = null, _sanitizerPump = null, _sanitizerBusy = false;
+
+    async function sanitizerBuild() {
+      if (_sanitizer || !head || !head.scene) return;
+      const T = await import('three');
+      if (_sanitizer) return;
+      const cfg = LAYOUT.sanitizer || {}, pos = cfg.position || [1.12, 1.15, -0.55];
+      const g = new T.Group(); g.name = 'handSanitizer';
+      const metal = new T.MeshStandardMaterial({ color: new T.Color((LAYOUT.stand || {}).poleColor || '#9c9c9c'), metalness: 0.6, roughness: 0.4 });
+      const white = new T.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.45 });
+      const gel = new T.MeshStandardMaterial({ color: 0x8fd3f4, roughness: 0.2, transparent: true, opacity: 0.85 });
+      const teal = new T.MeshStandardMaterial({ color: 0x0d8a80, roughness: 0.5 });
+      // حامل أرضي: قاعدة + عمود + رفّ صغير
+      const base = new T.Mesh(new T.CylinderGeometry(0.14, 0.14, 0.014, 28), metal); base.position.y = -pos[1] + 0.007;
+      const pole = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, pos[1], 14), metal); pole.position.y = -pos[1] / 2;
+      const shelf = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 0.01, 28), white);
+      // العبوة: جسم شفّاف + ملصق + رقبة + رأس مضخّة
+      const body = new T.Mesh(new T.CylinderGeometry(0.038, 0.042, 0.15, 24), gel); body.position.y = 0.08;
+      const label = new T.Mesh(new T.CylinderGeometry(0.0425, 0.0435, 0.06, 24), teal); label.position.y = 0.075;
+      const neck = new T.Mesh(new T.CylinderGeometry(0.014, 0.02, 0.03, 14), white); neck.position.y = 0.17;
+      const pump = new T.Group(); pump.position.y = 0.195;
+      const stem = new T.Mesh(new T.CylinderGeometry(0.006, 0.006, 0.03, 10), white);
+      const top = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 0.012, 16), white); top.position.y = 0.018;
+      const spout = new T.Mesh(new T.CylinderGeometry(0.005, 0.005, 0.045, 8), white);
+      spout.rotation.x = Math.PI / 2; spout.position.set(0, 0.018, 0.03);
+      pump.add(stem, top, spout);
+      // منطقة الكبس أكبر من العبوة لتسهيل التصويب
+      const hit = new T.Mesh(new T.SphereGeometry(0.13, 12, 10), new T.MeshBasicMaterial({ visible: false }));
+      hit.position.y = 0.1;
+      g.add(base, pole, shelf, body, label, neck, pump, hit);
+      g.position.set(pos[0], pos[1], pos[2]);
+      g.rotation.y = ((cfg.rotationY || 0) * Math.PI) / 180;
+      head.scene.add(g);
+      _sanitizer = g; _sanitizerHit = hit; _sanitizerPump = pump;
+    }
+    async function sanitizerUse() {
+      if (_sanitizerBusy) return;
+      const sid = sessionId;
+      if (!sid) { setStatus("لا توجد جلسة فعّالة.", true); return; }
+      _sanitizerBusy = true;
+      if (_sanitizerPump) {                              // ضغطة المضخّة
+        const y0 = 0.195; _sanitizerPump.position.y = y0 - 0.014;
+        setTimeout(() => { if (_sanitizerPump) _sanitizerPump.position.y = y0; }, 280);
+      }
+      try {
+        const r = await apiFetch(API_BASE + `/osce/sessions/${sid}/protocol`, {
+          method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'hand_hygiene' }) });
+        if (r.ok) { setStatus("تم تعقيم اليدين."); addNote("تعقيم اليدين", myId); }
+        else if (r.status === 409) setStatus("الجلسة انتهت.", true);
+        else setStatus("تعذّر تسجيل تعقيم اليدين (" + r.status + ").", true);
+      } catch (e) { console.warn('[sanitizer]', e); setStatus("تعذّر الاتصال بالخادم.", true); }
+      setTimeout(() => { _sanitizerBusy = false; }, 800);   // ضغطة واحدة لا تُسجَّل مرتين
+    }
+    /** VR: الزناد واليد قرب العبوة = مسكها ⇒ تعقيم. */
+    function sanitizerVrSelect(c) {
+      if (!_sanitizer || !_sanitizerHit) return false;
+      const T = _auscT; if (!T) return false;
+      const a = c.getWorldPosition(new T.Vector3()), b = _sanitizerHit.getWorldPosition(new T.Vector3());
+      if (a.distanceTo(b) > ((LAYOUT.sanitizer || {}).grabDistance || 0.2)) return false;
+      sanitizerUse();
+      return true;
     }
 
     // ========================= غرفة العيادة =========================
@@ -3156,7 +3688,12 @@
           // الزناد = النقر على اللوحات فقط. الكلام على زرّ القبضة (انظر
           // updateXrInput): ربط الكلام باتجاه الشعاع كان ملتبسًا — الطالب قد
           // يكون مصوّبًا على لوحة لحظة ما يريد أن يسأل.
-          c.addEventListener('select', () => clickPick(pickFromController(c)));
+          // السماعة أولًا: الزناد قربها يمسكها، ومع الإمساك يرجّعها.
+          c.addEventListener('selectstart', () => { c.userData.stethUsed = sanitizerVrSelect(c) || stethVrSelect(c); });
+          c.addEventListener('select', () => {
+            if (c.userData.stethUsed) { c.userData.stethUsed = false; return; }
+            clickPick(pickFromController(c));
+          });
           // three.js يبثّ connected/disconnected على الـcontroller نفسه — دليل مباشر
           // على أنّ الذراع وُصِلت وأنّ شعاعها سيُرسَم.
           c.addEventListener('connected', (ev) => {
@@ -3195,6 +3732,7 @@
         r.xr.addEventListener('sessionstart', () => {
           // لو كانت حلقة TalkingHead متوقّفة، animate يخرج فورًا ⇒ لا رسم.
           document.body.classList.add('xr-on');   // لا شيء من الويب أثناء الجلسة
+          try { close2d(); } catch (e) {}   // داخل النظارة: الشاشات 3D فقط
           setTimeout(reportInputs, 1200);        // بعد أن تلتقط الجلسة الأذرع
           // الحدث يُبَثّ على XRSession لا على renderer.xr — ولولا هذا لما عمل أبدًا.
           try {
@@ -3233,6 +3771,7 @@
             _runFrame(t);                           // شفاه + تعابير داخل XR
             try { updateXrInput(); }
             catch (e) { if (!_xrErrLogged) { _xrErrLogged = true; console.warn('[xr] input:', e); } }
+            try { stethVrTick(); } catch (e) {}       // السماعة باليد ⇒ الصوت حسب القرب
           });
           console.log('[xr] session start: setAnimationLoop on, frame-throttle off, user offset',
                       (LAYOUT.student.xrDistance || 1.5), 'm in front of patient.');
@@ -3250,6 +3789,7 @@
           if (_xrPrevFrameDur !== null) { head.animFrameDur = _xrPrevFrameDur; _xrPrevFrameDur = null; }
           head.animTimeLast = performance.now();
           _pttOn = false; _gripHeld = false; _exitHoldT = 0;
+          stethVrEnd();
           try { if (_rec) cancelRec(); } catch (e) {}         // لا تسجيل معلّق بعد الخروج
           try { resetView(); } catch (e) {}                   // كاميرا سطح المكتب لمكانها
           try { if (!head._raf) head.animate(performance.now()); } catch (e) {}
@@ -3500,8 +4040,9 @@
         // "من فتحها" = أول من فتحها في الجلسة (قد يكون زميلًا سبقك).
         const prevBy = openedResults[key] ? openedResults[key].by : null;
         openedResults[key] = { label: labelFor(key), by: prevBy != null ? prevBy : myId, ...d };
-        resultView = key;                 // اعرضها فورًا بملء شاشة المونيتور
+        resultView = key;     // اعرضها فورًا بملء شاشة المونيتور
         renderPanel();
+        if (web2d()) open2d('panel');            // الويب: النتيجة بلوحة 2D فوق المشهد
         setStatus("النتيجة جاهزة: " + labelFor(key));
       } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
     }
@@ -3567,6 +4108,17 @@
   <div class="wrap">
     <div class="stage">
       <div id="avatar"></div>
+      <!-- قبل فتح حالة: خلفية محايدة تغطّي المشهد (لا مريض ولا غرفة) -->
+      <div id="stageIdle" aria-hidden="true"><div class="idleMark">✚</div><div class="idleName">Med Companion</div><div class="idleSub">محطة OSCE</div></div>
+
+      <!-- الويب فقط: النسخة 2D من شاشة داخل الغرفة (لوحة الفحوصات أو المحادثة) -->
+      <div id="screen2d" hidden>
+        <div class="s2Head">
+          <span id="screen2dTitle"></span>
+          <button id="screen2dClose" class="ghost" type="button">✕ إغلاق</button>
+        </div>
+        <div id="screen2dBody"></div>
+      </div>
 
       <!-- لوحة الفحوصات والإجراءات (تظهر بعد بدء الجلسة) -->
       <aside id="invPanel" hidden dir="ltr">
@@ -3597,8 +4149,17 @@
         </div>
       </div>
 
+      <div id="caseLoading" hidden role="status" aria-live="polite">
+        <div class="spin"></div>
+        <div id="caseLoadingText">جارٍ تحميل الحالة...</div>
+      </div>
+
       <div id="caseArea" hidden>
-        <div class="caseHead">اختيار حالة للبدء</div>
+        <div class="libTop">
+          <div class="caseHead">مكتبة الحالات</div>
+          <button id="logoutBtn" class="alt" type="button">⎋ تسجيل الخروج</button>
+        </div>
+        <div id="libStatus"></div>
         <div class="row joinRow">
           <span class="lbl">أو الدخول إلى جلسة أحد الزملاء:</span>
           <input id="joinCode" type="text" placeholder="XXX-XXX" maxlength="9" autocomplete="off"
@@ -3624,8 +4185,9 @@
           <button id="chatSend">اسأل</button>
           <button id="micBtn" class="alt" title="ضغط مع الاستمرار ثم الكلام">🎤 تسجيل</button>
           <button id="endBtn" class="alt">إنهاء المحطة</button>
-          <button id="backBtn" class="ghost">↩ الحالات</button>
+          <button id="backBtn" class="ghost">↩ المكتبة</button>
           <button id="resetViewBtn" class="ghost">↺ Reset view</button>
+          <button id="stethBtn" class="ghost" type="button" hidden title="وضع السماعة على صدر أو ظهر المريض">🩺 السماعة</button>
         </div>
       </div>
 
@@ -3638,11 +4200,14 @@
         <div class="vrSlot" id="vrBtnSlot"></div>
         <div class="vrActs">
           <button id="vrEndBtn" class="alt">إنهاء المحطة وتسليم الإجابة</button>
-          <button id="vrBackBtn" class="ghost">↩ الحالات</button>
+          <button id="vrBackBtn" class="ghost">↩ المكتبة</button>
         </div>
         <div class="vrKeys">
           <span><b>القبضة (Grip)</b> مع إمساكها يمكن الكلام مع المريض</span>
           <span><b>الزناد (Trigger)</b> نقر على أزرار الشاشتين</span>
+          <span><b>السماعة</b> الزناد قربها يمسكها، وتقريبها من الصدر يُسمِع الصوت، والزناد مرة ثانية يرجّعها</span>
+          <span><b>نقاط التسمّع</b> التصويب على نقطة وضغط الزناد يضع السماعة عليها</span>
+          <span><b>المعقّم</b> العبوة قرب السرير: التصويب عليها وضغط الزناد يعقّم اليدين</span>
           <span><b>A / X</b> رجوع أمام المريض</span>
           <span><b>الباب (EXIT)</b> التصويب عليه وضغط الزناد ينهي المحطة</span>
           <span><b>B / Y</b> (ثانية كاملة) خروج من VR بدون إنهاء</span>
@@ -3653,7 +4218,7 @@
       <div id="status">...</div>
       <div class="hint">
         <b>طريقة التشغيل:</b> الصفحة والـAPI من نفس الخادم: تُفتح من <code>/station/</code> على الباك-إند.
-        المريض = حالة أبو أحمد الحقيقية من قاعدة البيانات؛ يرد بصوت عربي، واللوحة لطلب
+        المريض = الحالة المختارة من قاعدة البيانات؛ يرد بصوت عربي، واللوحة لطلب
         الفحوصات وإعطاء العلاج.
       </div>
     </div>
