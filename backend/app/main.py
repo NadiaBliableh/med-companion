@@ -21,8 +21,9 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
-    allow_methods=["GET", "POST", "PATCH"],
-    allow_headers=["Content-Type", "Authorization", "Accept-Language"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type", "Authorization", "Accept-Language",
+                   "X-Device-Id", "X-Device-Name"],
     # رمز الخطأ ومدة الحظر تقرؤهما الواجهات (تطبيق الويب وصفحة المحطة).
     expose_headers=["X-Error-Code", "Retry-After"],
 )

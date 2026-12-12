@@ -1,6 +1,7 @@
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.auth.devices import touch_session
 from app.database import get_connection
 from app.security import hash_session_token
 
@@ -39,7 +40,9 @@ def get_current_session(
                 u.id,
                 u.full_name,
                 u.email,
-                u.role
+                u.role,
+                (s.last_seen_at IS NULL
+                 OR s.last_seen_at < CURRENT_TIMESTAMP - INTERVAL '5 minutes') AS stale
             FROM public.auth_sessions AS s
             JOIN public.users AS u ON u.id = s.user_id
             WHERE s.token_hash = %s
@@ -49,6 +52,10 @@ def get_current_session(
             """,
             (token_hash,),
         ).fetchone()
+
+        # «آخر استخدام» في قائمة الأجهزة: كتابة واحدة كل 5 دقائق على الأكثر لكل جلسة.
+        if session is not None and session.pop("stale"):
+            touch_session(connection, session["session_id"])
 
     if session is None:
         raise unauthorized()

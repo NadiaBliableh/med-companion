@@ -41,6 +41,15 @@ _TEXTS = {
             "تم تغيير البريد الإلكتروني لحسابك، وهذا العنوان لم يعد مرتبطًا به.",
             "سُجّل خروجك من الأجهزة الأخرى.",
             "إذا لم تكن أنت من غيّره، تواصل مع فريق التطبيق."],
+        "new_device_subject": "دخول إلى حسابك في Med Companion من جهاز جديد",
+        "new_device_intro": "تم تسجيل الدخول إلى حسابك من جهاز جديد.",
+        "new_device_device": "الجهاز: {device} ({client})",
+        "new_device_time": "الوقت: {when}",
+        "new_device_time_local": "الوقت: {when} (بتوقيت فلسطين)",
+        "new_device_action": "إذا لم تكن أنت، غيّر كلمة السر وسجّل الخروج من الأجهزة "
+                             "الأخرى من «الحساب والأمان» في التطبيق.",
+        "client_app": "التطبيق",
+        "client_station": "صفحة المحطة",
     },
     "en": {
         "ignore": "If you did not request this, ignore this message and nothing "
@@ -73,6 +82,15 @@ _TEXTS = {
             "longer linked to it.",
             "You were signed out of your other devices.",
             "If this was not you, contact the app team."],
+        "new_device_subject": "New device signed in to your Med Companion account",
+        "new_device_intro": "Your account was signed in to from a new device.",
+        "new_device_device": "Device: {device} ({client})",
+        "new_device_time": "Time: {when}",
+        "new_device_time_local": "Time: {when} (Palestine time)",
+        "new_device_action": "If this was not you, change your password and sign out of "
+                             "the other devices from \"Account & security\" in the app.",
+        "client_app": "app",
+        "client_station": "station page",
     },
 }
 
@@ -228,6 +246,22 @@ def email_changed_notice(to, *, full_name=None, lang="en"):
     return _notice(
         lang=lang, to=to, kind="email_changed", full_name=full_name,
         subject=texts["email_changed_subject"], lines=texts["email_changed_lines"])
+
+
+def new_device_email(to, *, device, when, client="app", palestine_time=True,
+                     full_name=None, lang="en"):
+    """تنبيه بعد دخول من جهاز لم يدخل منه الحساب من قبل (بلا رمز)."""
+    lang = _lang(lang)
+    texts = _TEXTS[lang]
+    client_name = texts["client_station" if client == "station" else "client_app"]
+    time_line = texts["new_device_time_local" if palestine_time else "new_device_time"]
+    return _notice(
+        lang=lang, to=to, kind="new_device", full_name=full_name,
+        subject=texts["new_device_subject"],
+        lines=[texts["new_device_intro"],
+               texts["new_device_device"].format(device=device, client=client_name),
+               time_line.format(when=when),
+               texts["new_device_action"]])
 
 
 def phone_verification_sms(code, *, minutes=10, lang="en"):

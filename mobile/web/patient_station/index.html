@@ -699,6 +699,9 @@
 
     function wireUi() {
       document.getElementById('loginBtn').addEventListener('click', login);
+      document.getElementById('pairBtn').addEventListener('click', startPairing);
+      document.getElementById('pairNewBtn').addEventListener('click', startPairing);
+      document.getElementById('pairCancelBtn').addEventListener('click', () => { stopPairing(true); setStatus("جاهز. يرجى تسجيل الدخول للبدء."); });
       document.getElementById('password').addEventListener('keydown', e => { if (e.key==='Enter') login(); });
       document.getElementById('chatSend').addEventListener('click', askPatient);
       document.getElementById('chatInput').addEventListener('keydown', e => { if (e.key==='Enter') askPatient(); });
@@ -742,7 +745,7 @@
 
     // --------------------------- تسجيل الدخول (نقطة auth الموجودة) ---------------------------
     // توكن المحطة يُحفَظ في sessionStorage فقط: يبقى مع إعادة تحميل الصفحة، ويُمسَح
-    // بإغلاق التبويب. لا تخزين دائم (لا localStorage ولا cookies) — أجهزة المختبر مشتركة.
+    // بإغلاق التبويب. لا تخزين دائم للتوكن (لا localStorage ولا cookies) — أجهزة المختبر مشتركة.
     const STATION_TOKEN_KEY = 'mc_station_token';
     function saveStationToken(token) { try { sessionStorage.setItem(STATION_TOKEN_KEY, token); } catch (e) {} }
     function clearStationToken() { try { sessionStorage.removeItem(STATION_TOKEN_KEY); } catch (e) {} }
@@ -782,6 +785,30 @@
       } catch (e) { console.error(e); }
     }
 
+    // معرّف هذا المتصفح: UUID عشوائي في localStorage، يُرسَل مع الدخول في X-Device-Id
+    // ليعرف الخادم هل دخل الحساب من هذا الجهاز من قبل (تنبيه «جهاز جديد» وقائمة
+    // «الأجهزة المتصلة»). ليس سرًّا ولا يكفي للدخول — لذلك يبقى بعد إغلاق التبويب،
+    // بعكس التوكن الذي لا يُحفَظ إلا في sessionStorage.
+    const DEVICE_ID_KEY = 'mc_device_id';
+    function stationDeviceId() {
+      const valid = /^[A-Za-z0-9-]{8,64}$/;
+      try {
+        const saved = localStorage.getItem(DEVICE_ID_KEY);
+        if (saved && valid.test(saved)) return saved;
+      } catch (e) {}
+      let id;
+      if (window.crypto && crypto.randomUUID) id = crypto.randomUUID();
+      else {
+        const b = new Uint8Array(16);
+        (window.crypto || window.msCrypto).getRandomValues(b);
+        b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+        const h = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+        id = h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+      }
+      try { localStorage.setItem(DEVICE_ID_KEY, id); } catch (e) {}
+      return id;
+    }
+
     // رسالة الخادم (detail) إن كانت نصًّا؛ وإلا null.
     async function loginErrorDetail(r) {
       try { const d = await r.json(); return (d && typeof d.detail === 'string') ? d.detail : null; }
@@ -796,7 +823,9 @@
       try {
         const r = await fetch(API_BASE + '/auth/login', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept-Language': 'ar' },
+          // اسم الجهاز يشتقّه الخادم من المتصفح ("Chrome on Windows"، "Quest Browser").
+          headers: { 'Content-Type': 'application/json', 'Accept-Language': 'ar',
+                     'X-Device-Id': stationDeviceId() },
           body: JSON.stringify({ identifier, password, client: 'station' })
         });
         if (r.status === 429) {
@@ -814,12 +843,105 @@
         const d = await r.json();
         authToken = d.access_token;
         saveStationToken(authToken);                // هذا التبويب فقط
+        stopPairing(true);
         document.getElementById('password').value = '';
         document.getElementById('loginArea').hidden = true;
         await showCasePicker();
       } catch (e) {
         console.error(e); setStatus("تعذّر الاتصال بالخادم. يرجى التأكد أنّ باك-إند OSCE شغّال.", true);
       }
+    }
+
+    // --------------------------- الدخول عبر التطبيق (RFC 8628) ---------------------------
+    // الصفحة تطلب كودًا قصيرًا وتعرضه؛ الطالب يكتبه في التطبيق ويوافق؛ والصفحة تسأل
+    // الخادم كل بضع ثوانٍ حتى تأخذ التوكن. لا كلمة سر تُكتَب على هذا الجهاز.
+    // device_code سرّي ويبقى في الذاكرة فقط (لا يُخزَّن ولا يُعرَض).
+    let _pair = null;      // { deviceCode, interval, expiresAt, pollT, tickT }
+
+    function stopPairing(hide) {
+      if (_pair) { clearTimeout(_pair.pollT); clearInterval(_pair.tickT); }
+      _pair = null;
+      if (hide) document.getElementById('pairArea').hidden = true;
+    }
+
+    // انتهى الطلب بلا دخول: الكود يبقى ظاهرًا باهتًا مع زر «طلب كود جديد».
+    function endPairing(message) {
+      stopPairing(false);
+      document.getElementById('pairCode').style.opacity = '0.35';
+      document.getElementById('pairTime').textContent = '';
+      document.getElementById('pairNewBtn').hidden = false;
+      setStatus(message, true);
+    }
+
+    function pairingTick() {
+      if (!_pair) return;
+      const left = Math.max(0, Math.round((_pair.expiresAt - Date.now()) / 1000));
+      document.getElementById('pairTime').textContent =
+        "ينتهي خلال " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, '0');
+      if (left <= 0) endPairing("انتهت صلاحية الكود.");
+    }
+
+    async function startPairing() {
+      stopPairing(false);
+      const area = document.getElementById('pairArea'), codeEl = document.getElementById('pairCode');
+      setStatus("جارٍ طلب الكود...");
+      try {
+        const r = await fetch(API_BASE + '/auth/device/code', {
+          method: 'POST',
+          headers: { 'Accept-Language': 'ar', 'X-Device-Id': stationDeviceId() }
+        });
+        if (r.status === 429) {
+          const wait = parseInt(r.headers.get('Retry-After') || '', 10);
+          const mins = Number.isFinite(wait) ? Math.max(1, Math.ceil(wait / 60)) : null;
+          setStatus("طلبات كثيرة من هذا الجهاز. يرجى المحاولة " +
+                    (mins ? "بعد " + (mins === 1 ? "دقيقة" : mins + " دقيقة") : "بعد قليل") + ".", true);
+          return;
+        }
+        if (!r.ok) { setStatus("تعذّر طلب الكود (" + r.status + ").", true); return; }
+        const d = await r.json();
+        _pair = { deviceCode: d.device_code, interval: Math.max(1, d.interval || 5),
+                  expiresAt: Date.now() + (d.expires_in || 600) * 1000, pollT: null, tickT: null };
+        codeEl.textContent = d.user_code;
+        codeEl.style.opacity = '1';
+        document.getElementById('pairNewBtn').hidden = true;
+        area.hidden = false;
+        setStatus("بانتظار الموافقة من التطبيق...");
+        pairingTick();
+        _pair.tickT = setInterval(pairingTick, 1000);
+        _pair.pollT = setTimeout(pollPairing, _pair.interval * 1000);
+      } catch (e) {
+        console.error(e); setStatus("تعذّر الاتصال بالخادم. يرجى التأكد أنّ باك-إند OSCE شغّال.", true);
+      }
+    }
+
+    async function pollPairing() {
+      const mine = _pair;
+      if (!mine) return;
+      const again = () => { if (_pair === mine) mine.pollT = setTimeout(pollPairing, mine.interval * 1000); };
+      let r, d = null;
+      try {
+        r = await fetch(API_BASE + '/auth/device/token', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ device_code: mine.deviceCode })
+        });
+        try { d = await r.json(); } catch (e) {}
+      } catch (e) { again(); return; }               // انقطاع مؤقّت: نحاول في الموعد التالي
+      if (_pair !== mine) return;                    // أُلغي أو طُلب كود جديد أثناء الانتظار
+      if (r.ok && d && d.access_token) {
+        stopPairing(true);
+        authToken = d.access_token;
+        saveStationToken(authToken);                 // هذا التبويب فقط، مثل الدخول العادي
+        document.getElementById('password').value = '';
+        document.getElementById('loginArea').hidden = true;
+        await showCasePicker();
+        return;
+      }
+      const err = d && d.error;
+      if (err === 'authorization_pending') { again(); return; }
+      if (err === 'slow_down') { mine.interval = Math.max(mine.interval + 5, (d && d.interval) || 0); again(); return; }
+      if (err === 'access_denied') { endPairing("تم رفض الطلب من التطبيق."); return; }
+      if (err === 'expired_token' || err === 'invalid_grant') { endPairing("انتهت صلاحية الكود."); return; }
+      again();                                       // خطأ غير متوقّع من الخادم: نحاول من جديد
     }
 
     // --------------------------- قائمة الحالات (مقسّمة حسب الجهاز) ---------------------------
@@ -3464,6 +3586,14 @@
           <input id="email" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="الإيميل أو رقم الجوال" style="direction:ltr;">
           <input id="password" type="password" autocomplete="current-password" placeholder="كلمة السر" style="direction:ltr;">
           <button id="loginBtn">دخول</button>
+          <button id="pairBtn" class="alt" title="بدون كتابة كلمة السر على هذا الجهاز">الدخول عبر التطبيق</button>
+        </div>
+        <div id="pairArea" class="row" hidden>
+          <span class="lbl">في التطبيق: الحساب والأمان ← ربط نظارة أو محطة، ثم إدخال هذا الكود:</span>
+          <span id="pairCode" style="direction:ltr; font-family:ui-monospace,Consolas,monospace; font-size:40px; font-weight:700; letter-spacing:4px; line-height:1.2; color:#fff;"></span>
+          <span id="pairTime" class="lbl"></span>
+          <button id="pairNewBtn" class="alt" hidden>طلب كود جديد</button>
+          <button id="pairCancelBtn" class="alt">إلغاء</button>
         </div>
       </div>
 

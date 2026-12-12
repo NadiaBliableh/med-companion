@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../l10n/app_language.dart';
+import 'device_identity.dart';
 
 /// خطأ من الخادم برسالة جاهزة للعرض + رمز ثابت (X-Error-Code) لتمييز الحالات.
 class AuthException implements Exception {
@@ -76,11 +77,18 @@ class AuthService {
         'Accept-Language': appLanguage.value,
       };
 
-  static Future<http.Response> _post(String path, Map<String, dynamic> body) {
+  /// [device]: يضيف X-Device-Id و X-Device-Name (الطلبات التي تنشئ جلسة أو تمهّد
+  /// لها: الدخول والتسجيل)، ليعرف الخادم الجهاز في «الأجهزة المتصلة».
+  static Future<http.Response> _post(String path, Map<String, dynamic> body,
+      {bool device = false}) async {
+    final headers = {
+      ..._jsonHeaders(),
+      if (device) ...await DeviceIdentity.headers(),
+    };
     return http
         .post(
           Uri.parse('$baseUrl$path'),
-          headers: _jsonHeaders(),
+          headers: headers,
           body: jsonEncode(body),
         )
         .timeout(const Duration(seconds: 20));
@@ -109,7 +117,7 @@ class AuthService {
       'preferred_language': language,
       'accept_terms': true,
       'research_consent': researchConsent,
-    });
+    }, device: true);
 
     if (response.statusCode == 202) {
       return jsonDecode(response.body) as Map<String, dynamic>;
@@ -126,7 +134,7 @@ class AuthService {
     final response = await _post('/auth/signup/verify', {
       'email': email,
       'code': code,
-    });
+    }, device: true);
 
     if (response.statusCode == 201) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -199,7 +207,7 @@ class AuthService {
       'identifier': identifier.trim(),
       'password': password,
       'client': 'app',
-    });
+    }, device: true);
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;

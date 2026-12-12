@@ -76,6 +76,59 @@ class AccountResponse(BaseModel):
     phone_verified: bool
 
 
+class DeviceSession(BaseModel):
+    """جلسة دخول فعّالة كما تظهر في «الأجهزة المتصلة»."""
+
+    id: int
+    device_label: str
+    client: Literal["app", "station"]
+    created_at: datetime
+    last_seen_at: datetime
+    current: bool
+
+
+class DeviceSessionsResponse(BaseModel):
+    sessions: list[DeviceSession]
+
+
+class SessionsRevokedResponse(BaseModel):
+    revoked: int
+
+
+class DeviceCodeResponse(BaseModel):
+    """RFC 8628 §3.2. device_code يبقى في الجهاز؛ user_code يُعرَض للطالب."""
+
+    device_code: str
+    user_code: str
+    expires_in: int
+    interval: int
+
+
+class DeviceTokenRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    device_code: str = Field(min_length=1, max_length=200)
+
+
+class DeviceUserCodeRequest(BaseModel):
+    """ما يكتبه الطالب في التطبيق (الشرطة والمسافات وحالة الأحرف لا تهمّ)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    user_code: str = Field(min_length=1, max_length=32)
+
+
+class DeviceRequestInfo(BaseModel):
+    user_code: str
+    device_label: str
+    requested_at: datetime
+    expires_in: int
+
+
+class DeviceDecisionResponse(DeviceRequestInfo):
+    status: Literal["approved", "denied"]
+
+
 class PasswordChangeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
