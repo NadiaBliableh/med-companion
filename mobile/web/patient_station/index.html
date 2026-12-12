@@ -17,6 +17,7 @@
   <script type="module">
     import { TalkingHead } from "./lib/talkinghead.mjs";
     import { LipsyncAr } from "./lib/lipsync-ar.mjs";
+    import { AvatarSigns } from "./lib/avatar-signs.mjs";
 
     // سياق WebGL متوافق مع XR من لحظة إنشائه.
     // بدون هذا، three.js ينادي gl.makeXRCompatible() عند دخول VR، فيعيد Chrome
@@ -135,10 +136,13 @@
       } catch (e) { console.error('avatars.json:', e); AVATARS = []; AVATAR_DEFAULT = null; }
     }
     function avatarById(id) { return AVATARS.find(a => a.id === id) || AVATARS[0] || null; }
+    // اسم ملف الأفاتار بلا امتداد (مثل "male_mid") — به تسمّي الحالة أفاتارها وبه تُحفظ صور العلامات.
+    const avatarKey = (a) => a ? a.file.split('/').pop().replace(/\.glb$/i, '') : null;
     async function loadAvatarById(id) {
       const a = avatarById(id);
       if (!a) { setStatus("تعذّر قراءة سجلّ الأفاتارات (avatars.json).", true); return; }
       currentAvatarId = a.id;
+      resetAvatarSigns();                 // موادّ الأفاتار السابق لم تعد صالحة
       await loadAvatar(a.file, (a.sex === 'female' ? 'F' : 'M'));
       applySeatedMode();
       widenCamera();
@@ -512,10 +516,47 @@
     }
     function stopBreathing() { if (breathTimer) { clearInterval(breathTimer); breathTimer = null; } }
 
+    // ---- العلامات الظاهرة من ملف الحالة: presentation.signs = [{type, severity}] ----
+    // type: pallor | cyanosis | jaundice | erythema | sweating، severity: mild | moderate | severe.
+    // الصور من avatars/signs (انظر docs/AVATAR_SIGNS.md)؛ علامة لون واحدة + تعرّق اختياري.
+    const SIGN_LEVEL = { mild: 1, moderate: 2, severe: 3 };
+    const SWEAT_AMOUNT = { mild: 0.35, moderate: 0.65, severe: 1 };
+    let avatarSigns = null, avatarSignsRoot = null;
+    function resetAvatarSigns() {
+      if (avatarSigns) { try { avatarSigns.dispose(); } catch (e) {} }
+      avatarSigns = null; avatarSignsRoot = null; origMats = null;
+    }
+    async function applyCaseSigns(list) {
+      const root = head.armature || head.scene;
+      const key = avatarKey(AVATARS.find(a => a.id === currentAvatarId));
+      if (!root || !key) return;
+      if (!avatarSigns || avatarSignsRoot !== root) {
+        resetAvatarSigns();
+        avatarSigns = new AvatarSigns(root, key); avatarSignsRoot = root;
+      }
+      const colour = list.find(s => s && s.type !== 'sweating' && SIGN_LEVEL[s.severity]);
+      const sweat = list.find(s => s && s.type === 'sweating');
+      await avatarSigns.setSign(colour ? colour.type : null, colour ? SIGN_LEVEL[colour.severity] : 2);
+      await avatarSigns.setSweat(sweat ? (SWEAT_AMOUNT[sweat.severity] || SWEAT_AMOUNT.moderate) : 0);
+    }
+    // الحالة تسمّي أفاتارها (presentation.avatar = اسم الملف بلا امتداد)؛ نبدّله إن لزم.
+    async function ensureCaseAvatar() {
+      const want = presentation && presentation.avatar;
+      if (!want) return;
+      const a = AVATARS.find(x => avatarKey(x) === want);
+      if (!a) { console.warn('case avatar not in avatars.json:', want); return; }
+      if (a.id !== currentAvatarId) await loadAvatarById(a.id);
+    }
+
     // شحوب (إزالة تشبّع لون البشرة) + تعرّق (لمعان: خشونة أقل)
     function applyMaterialSigns() {
       const root = head.armature || head.scene;
       if (!root) return;
+      if (Array.isArray(presentation.signs)) {          // حالة فيها حقل signs: الطريقة الجديدة فقط
+        applyCaseSigns(presentation.signs).catch(e => console.warn('case signs:', e));
+        return;
+      }
+      if (avatarSigns) applyCaseSigns([]).catch(() => {});   // حالة بلا signs: أزل علامات الحالة السابقة
       if (!origMats) {
         origMats = [];
         root.traverse(o => {
@@ -1130,6 +1171,7 @@
       resultView = null; activeTab = null; _playedMsgs.clear();
       people.clear(); floorHolder = null; _remotePatient = 0; _floorUses = 0;
       applyState(st);
+      try { await ensureCaseAvatar(); } catch (e) { console.warn('case avatar:', e); }
       document.getElementById('caseArea').hidden = true;
       document.getElementById('chatArea').hidden = false;
       document.getElementById('invPanel').hidden = false;

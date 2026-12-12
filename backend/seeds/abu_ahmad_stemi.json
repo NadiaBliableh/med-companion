@@ -19,7 +19,12 @@
       "pallor": true,
       "anxiety": true,
       "respiratory_rate": 20,
-      "hand_on_chest": true
+      "hand_on_chest": true,
+      "avatar": "male_mid",
+      "signs": [
+        { "type": "pallor", "severity": "moderate" },
+        { "type": "sweating", "severity": "moderate" }
+      ]
     }
   },
   "facts": [
