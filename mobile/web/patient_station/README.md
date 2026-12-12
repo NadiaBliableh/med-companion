@@ -32,11 +32,32 @@ patient_station/
     retargeter.mjs      تابع لـtalkinghead
     dynamicbones.mjs    تابع لـtalkinghead
     lipsync-ar.mjs      مزامنة الشفاه العربية (من تطويرنا: grapheme-to-viseme)
-  avatars/
-    elderly-patient.glb الأفاتار (≈11.5MB، ARKit + Oculus visemes)
+  avatars.json          سجلّ الأفاتارات: الجنس، العمر، الفئة العمرية، الملف، الصوت
+  avatars/              ستة أفاتارات (11.6–13.9MB لكلٍّ، ARKit + Oculus visemes)
+    male_young.glb  male_mid.glb  male_old.glb
+    female_young.glb  female_mid.glb  female_old.glb
   LICENSE-TalkingHead   رخصة مكتبة TalkingHead (MIT)
   README.md
 ```
+
+### الأفاتارات (`avatars.json`)
+| id | الملف | العمر | `age_group` | `voice_id` |
+|---|---|---|---|---|
+| `man-25` | `male_young.glb` | 25 | young | fahad |
+| `man-mid` (الافتراضي) | `male_mid.glb` | 57 | mid | sultan |
+| `man-65` | `male_old.glb` | 65 | old | sultan |
+| `woman-30` | `female_young.glb` | 30 | young | noura |
+| `woman-45` | `female_mid.glb` | 45 | mid | lulwa |
+| `woman-72` | `female_old.glb` | 72 | old | lulwa |
+
+- `voice_id` مسجَّل في الملف فقط: الصفحة لا تقرؤه بعد، والخادم يستخدم صوتًا واحدًا
+  (`GROQ_PATIENT_VOICE`) لكل الأفاتارات.
+- الوجه والجسم والعيون بصور منفصلة (`Head` و`Body` و`Eyes`، 1024×1024)، وخريطة الـUV
+  لها متطابقة في الأفاتارات الستة.
+- ملاحظة أداء (غير منفَّذة): معظم حجم الملف هندسة (72 morph target للوجه)، وصور كل
+  أفاتار تأخذ نحو 75–99MB من ذاكرة الـGPU بعد فكّها. إن لزم التخفيف على النظارة:
+  Meshopt للهندسة (Draco لا يضغط الـmorph targets) وKTX2 للصور، وكلاهما يحتاج تجهيز
+  الـloader في الصفحة.
 three.js لا يُنسخ — يُحمَّل من CDN (`cdn.jsdelivr.net/npm/three@0.186.1`).
 
 ## ماذا تستدعي الصفحة من الباك-إند (كلها تحت `/osce`، محميّة بتوكن الطالب)
@@ -65,5 +86,6 @@ three.js لا يُنسخ — يُحمَّل من CDN (`cdn.jsdelivr.net/npm/thre
 - **مكتبة TalkingHead**: رخصة **MIT**، Copyright (c) 2023-2024 Mika Suominen
   (انظر `LICENSE-TalkingHead`). الاستعمال والنسخ مسموحان مع إبقاء الرخصة.
 - **`lib/lipsync-ar.mjs`**: من تطويرنا.
-- **`elderly-patient.glb`**: أفاتار **مُصطنَع (غير شخص حقيقي)** بوجه مُولَّد، مجهّز
-  بكامل تعابير ARKit + Oculus visemes (نمط Avaturn/RPM). لا يستخدم صورة أي شخص حقيقي.
+- **الأفاتارات الستة في `avatars/`**: أفاتارات **مُصطنَعة (غير أشخاص حقيقيين)** بوجوه
+  مُولَّدة، مجهّزة بكامل تعابير ARKit + Oculus visemes (Avaturn.me، مصدَّرة عبر Blender).
+  لا تستخدم صورة أي شخص حقيقي.
