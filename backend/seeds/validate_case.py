@@ -1,0 +1,385 @@
+"""Checks an OSCE case JSON file before it is seeded.
+
+The main check: every rubric rule points at a fact, finding or intervention
+that exists in the same file. It also checks the values the database restricts
+(categories, types, sections), the visible signs and the avatar.
+
+    validate_case(data) -> list of error strings (empty list = valid)
+
+Command line (no database needed):
+    .\\.venv\\Scripts\\python.exe seeds\\validate_case.py            # every seeds\\*.json
+    .\\.venv\\Scripts\\python.exe seeds\\validate_case.py path\\to\\case.json
+Exit code 1 if any file has errors.
+"""
+
+import glob
+import json
+import os
+import sys
+
+SEEDS_DIR = os.path.dirname(os.path.abspath(__file__))
+# The avatars folder: in the repository, or next to the app in the api image.
+_AVATAR_DIRS = [
+    os.path.join(SEEDS_DIR, "..", "..", "mobile", "web", "patient_station",
+                 "avatars"),
+    os.path.join(SEEDS_DIR, "..", "station", "avatars"),
+]
+AVATARS_DIR = next(
+    (os.path.normpath(d) for d in _AVATAR_DIRS if os.path.isdir(d)),
+    os.path.normpath(_AVATAR_DIRS[0]))
+
+DIFFICULTIES = {"easy", "medium", "hard"}
+SEXES = {"male", "female", "other", "unknown"}
+FACT_CATEGORIES = {
+    "presenting_history", "associated_symptoms", "medical_history",
+    "surgical_history", "medications", "allergies", "family_history",
+    "social_history", "other"}
+FINDING_TYPES = {"vital_sign", "physical_exam", "laboratory", "imaging",
+                 "procedure", "other"}
+AVAILABILITY = {"initial", "on_request"}
+INTERVENTION_CATEGORIES = {"medication", "oxygen", "escalation", "procedure"}
+SECTIONS = {"history", "communication", "physical_exam", "investigations",
+            "clinical_reasoning", "safety", "other"}
+EVIDENCE_TYPES = {"llm", "question", "action", "timing", "order", "absence",
+                  "submission"}
+SUBMISSION_FIELDS = {"proposed_diagnosis", "differential_diagnosis",
+                     "diagnostic_reasoning", "management_plan"}
+SOURCE_TYPES = {"book", "article", "guideline", "website", "other",
+                "educational_website", "reference", "reference_range"}
+COLOUR_SIGNS = {"pallor", "cyanosis", "jaundice", "erythema"}
+SIGN_TYPES = COLOUR_SIGNS | {"sweating"}
+SEVERITIES = {"mild", "moderate", "severe"}
+REF_KINDS = ("fact", "intervention", "viewed", "finding", "any_finding")
+
+
+def _keys(items, field, label, errors):
+    """Collects the keys of a list and reports missing or repeated ones."""
+    seen = set()
+    for i, item in enumerate(items):
+        key = item.get(field)
+        if not key:
+            errors.append(f"{label}[{i}]: missing {field}")
+        elif key in seen:
+            errors.append(f"{label}: duplicate {field} '{key}'")
+        seen.add(key)
+    return seen
+
+
+def _check_signs(signs, where, errors):
+    if not isinstance(signs, list):
+        errors.append(f"{where}: signs must be a list")
+        return
+    colours = 0
+    for s in signs:
+        if not isinstance(s, dict):
+            errors.append(f"{where}: each sign must be an object")
+            continue
+        if s.get("type") not in SIGN_TYPES:
+            errors.append(f"{where}: unknown sign type '{s.get('type')}'")
+        if s.get("severity") not in SEVERITIES:
+            errors.append(f"{where}: unknown severity '{s.get('severity')}' "
+                          f"for sign '{s.get('type')}'")
+        if s.get("type") in COLOUR_SIGNS:
+            colours += 1
+    if colours > 1:
+        errors.append(f"{where}: only one colour sign at a time "
+                      f"(pallor, cyanosis, jaundice or erythema)")
+
+
+def _check_ref(ref, where, facts, findings, interventions, errors):
+    """One event reference inside a timing or order rule."""
+    if not isinstance(ref, dict):
+        errors.append(f"{where}: must be an object")
+        return
+    kinds = [k for k in REF_KINDS if k in ref]
+    if len(kinds) != 1:
+        errors.append(f"{where}: needs exactly one of {', '.join(REF_KINDS)}")
+        return
+    kind, value = kinds[0], ref[kinds[0]]
+    if kind == "fact":
+        if value not in facts:
+            errors.append(f"{where}: fact '{value}' is not in the file")
+    elif kind == "intervention":
+        if value not in interventions:
+            errors.append(f"{where}: intervention '{value}' is not in the file")
+    elif kind == "any_finding":
+        if not isinstance(value, list) or not value:
+            errors.append(f"{where}: any_finding needs a non-empty list")
+        else:
+            for k in value:
+                if k not in findings:
+                    errors.append(f"{where}: finding '{k}' is not in the file")
+    elif value not in findings:  # viewed / finding
+        errors.append(f"{where}: finding '{value}' is not in the file")
+
+
+def _check_list(rule, field, known, kind, where, errors):
+    keys = rule.get(field)
+    if not isinstance(keys, list) or not keys:
+        errors.append(f"{where}: '{field}' needs a non-empty list")
+        return
+    for k in keys:
+        if k not in known:
+            errors.append(f"{where}: {kind} '{k}' is not in the file")
+    if rule.get("match", "any") not in ("any", "all"):
+        errors.append(f"{where}: match must be 'any' or 'all'")
+    mc = rule.get("min_count")
+    if mc is not None and not (isinstance(mc, int) and 1 <= mc <= len(keys)):
+        errors.append(f"{where}: min_count {mc} does not fit {len(keys)} keys")
+
+
+def _check_words(words, where, errors):
+    if not isinstance(words, list) or not words or \
+            not all(isinstance(w, str) and w.strip() for w in words):
+        errors.append(f"{where}: needs a non-empty list of words")
+
+
+def _check_rule(item, facts, findings, interventions, time_limit_s, errors):
+    key = item.get("criterion_key")
+    where = f"rubric '{key}'"
+    et = item.get("evidence_type")
+    rule = item.get("evidence_rule")
+    if et not in EVIDENCE_TYPES:
+        errors.append(f"{where}: unknown evidence_type '{et}'")
+        return
+    if not isinstance(rule, dict):
+        errors.append(f"{where}: evidence_rule must be an object")
+        return
+    if rule.get("type") != et:
+        errors.append(f"{where}: evidence_rule.type '{rule.get('type')}' "
+                      f"differs from evidence_type '{et}'")
+
+    if et == "llm":
+        if not str(rule.get("definition") or "").strip():
+            errors.append(f"{where}: llm rule needs a definition")
+
+    elif et == "question":
+        _check_list(rule, "facts", facts, "fact", where, errors)
+
+    elif et == "action":
+        if ("findings" in rule) == ("interventions" in rule):
+            errors.append(f"{where}: action rule needs findings OR interventions")
+        elif "interventions" in rule:
+            _check_list(rule, "interventions", interventions, "intervention",
+                        where, errors)
+        else:
+            _check_list(rule, "findings", findings, "finding", where, errors)
+
+    elif et == "timing":
+        within = rule.get("within_seconds")
+        if not isinstance(within, (int, float)) or within <= 0:
+            errors.append(f"{where}: within_seconds must be a positive number")
+        elif time_limit_s and within > time_limit_s:
+            errors.append(f"{where}: within_seconds {within} is longer than "
+                          f"the station ({time_limit_s} s)")
+        if "action" in rule or "after" in rule:
+            _check_ref(rule.get("action"), f"{where} action", facts, findings,
+                       interventions, errors)
+            _check_ref(rule.get("after"), f"{where} after", facts, findings,
+                       interventions, errors)
+        elif "intervention" in rule:
+            if rule["intervention"] not in interventions:
+                errors.append(f"{where}: intervention '{rule['intervention']}' "
+                              f"is not in the file")
+        elif rule.get("finding") not in findings:
+            errors.append(f"{where}: finding '{rule.get('finding')}' "
+                          f"is not in the file")
+
+    elif et == "order":
+        _check_ref(rule.get("first"), f"{where} first", facts, findings,
+                   interventions, errors)
+        _check_ref(rule.get("then"), f"{where} then", facts, findings,
+                   interventions, errors)
+
+    elif et == "absence":
+        if rule.get("intervention") not in interventions:
+            errors.append(f"{where}: intervention '{rule.get('intervention')}' "
+                          f"is not in the file")
+
+    elif et == "submission":
+        if rule.get("field") not in SUBMISSION_FIELDS:
+            errors.append(f"{where}: unknown submission field "
+                          f"'{rule.get('field')}'")
+        shapes = [s for s in ("synonyms", "any", "groups") if s in rule]
+        if len(shapes) != 1:
+            errors.append(f"{where}: submission rule needs exactly one of "
+                          f"synonyms, any, groups")
+        elif shapes[0] == "synonyms":
+            _check_words(rule["synonyms"], f"{where} synonyms", errors)
+        elif shapes[0] == "any":
+            _check_words(rule["any"], f"{where} any", errors)
+            if "and_any" in rule:
+                _check_words(rule["and_any"], f"{where} and_any", errors)
+        else:
+            groups = rule["groups"]
+            if not isinstance(groups, dict) or not groups:
+                errors.append(f"{where}: groups must be a non-empty object")
+            else:
+                for name, words in groups.items():
+                    _check_words(words, f"{where} group '{name}'", errors)
+                need = rule.get("min_groups", 1)
+                if not (isinstance(need, int) and 1 <= need <= len(groups)):
+                    errors.append(f"{where}: min_groups {need} does not fit "
+                                  f"{len(groups)} groups")
+
+
+def validate_case(data, avatars_dir=AVATARS_DIR):
+    """Returns the list of problems found in one case (empty = valid)."""
+    errors = []
+    for part in ("case", "version", "facts", "findings", "interventions",
+                 "rubric", "sources"):
+        if part not in data:
+            errors.append(f"missing top-level '{part}'")
+    if errors:
+        return errors
+
+    case, v = data["case"], data["version"]
+    for f in ("title", "specialty"):
+        if not str(case.get(f) or "").strip():
+            errors.append(f"case.{f} is empty")
+    if case.get("difficulty", "medium") not in DIFFICULTIES:
+        errors.append(f"case.difficulty '{case.get('difficulty')}' is not allowed")
+
+    for f in ("patient_name", "chief_complaint", "expected_diagnosis",
+              "student_instructions"):
+        if not str(v.get(f) or "").strip():
+            errors.append(f"version.{f} is empty")
+    if not isinstance(v.get("patient_age"), int) or not 0 <= v["patient_age"] <= 120:
+        errors.append("version.patient_age must be a whole number 0-120")
+    if v.get("patient_sex") not in SEXES:
+        errors.append(f"version.patient_sex '{v.get('patient_sex')}' is not allowed")
+    limit = v.get("time_limit_minutes")
+    if limit is not None and not (isinstance(limit, int) and limit > 0):
+        errors.append("version.time_limit_minutes must be a positive whole number")
+        limit = None
+    time_limit_s = limit * 60 if limit else None
+
+    # ---- avatar and visible signs ----
+    settings = v.get("avatar_settings", {})
+    if not isinstance(settings, dict):
+        errors.append("version.avatar_settings must be an object")
+        settings = {}
+    if "signs" in settings:
+        _check_signs(settings["signs"], "avatar_settings", errors)
+    if not isinstance(settings.get("dynamic_signs", False), bool):
+        errors.append("avatar_settings.dynamic_signs must be true or false")
+    avatar = settings.get("avatar")
+    if avatar is not None:
+        if not isinstance(avatar, str) or not avatar.strip():
+            errors.append("avatar_settings.avatar must be a file name without .glb")
+        elif os.path.isdir(avatars_dir) and not os.path.isfile(
+                os.path.join(avatars_dir, avatar + ".glb")):
+            errors.append(f"avatar_settings.avatar '{avatar}' has no "
+                          f"{avatar}.glb in the avatars folder")
+
+    # ---- facts ----
+    facts = _keys(data["facts"], "fact_key", "facts", errors)
+    for f in data["facts"]:
+        k = f.get("fact_key")
+        if f.get("category") not in FACT_CATEGORIES:
+            errors.append(f"fact '{k}': category '{f.get('category')}' is not allowed")
+        if not str(f.get("fact_value") or "").strip():
+            errors.append(f"fact '{k}': fact_value is empty")
+        if not str(f.get("patient_answer") or "").strip():
+            errors.append(f"fact '{k}': patient_answer is empty")
+    if "presenting_complaint" not in facts:
+        errors.append("facts: 'presenting_complaint' is missing "
+                      "(the patient's opening line)")
+
+    # ---- findings ----
+    findings = _keys(data["findings"], "finding_key", "findings", errors)
+    for f in data["findings"]:
+        k = f.get("finding_key")
+        if f.get("finding_type") not in FINDING_TYPES:
+            errors.append(f"finding '{k}': finding_type "
+                          f"'{f.get('finding_type')}' is not allowed")
+        if f.get("availability", "on_request") not in AVAILABILITY:
+            errors.append(f"finding '{k}': availability "
+                          f"'{f.get('availability')}' is not allowed")
+        for field in ("finding_name", "result_text"):
+            if not str(f.get(field) or "").strip():
+                errors.append(f"finding '{k}': {field} is empty")
+        delay = f.get("result_delay_seconds", 0)
+        if not isinstance(delay, int) or delay < 0:
+            errors.append(f"finding '{k}': result_delay_seconds must be 0 or more")
+
+    # ---- interventions ----
+    interventions = _keys(data["interventions"], "intervention_key",
+                          "interventions", errors)
+    for it in data["interventions"]:
+        k = it.get("intervention_key")
+        if it.get("category") not in INTERVENTION_CATEGORIES:
+            errors.append(f"intervention '{k}': category "
+                          f"'{it.get('category')}' is not allowed")
+        for field in ("label", "response_text"):
+            if not str(it.get(field) or "").strip():
+                errors.append(f"intervention '{k}': {field} is empty")
+        effect = it.get("effect", {})
+        if not isinstance(effect, dict):
+            errors.append(f"intervention '{k}': effect must be an object")
+        elif "signs" in effect:
+            _check_signs(effect["signs"], f"intervention '{k}' effect", errors)
+
+    # ---- rubric ----
+    _keys(data["rubric"], "criterion_key", "rubric", errors)
+    total = 0
+    for item in data["rubric"]:
+        k = item.get("criterion_key")
+        if item.get("section") not in SECTIONS:
+            errors.append(f"rubric '{k}': section '{item.get('section')}' "
+                          f"is not allowed")
+        if not str(item.get("criterion_text") or "").strip():
+            errors.append(f"rubric '{k}': criterion_text is empty")
+        score = item.get("max_score", 1)
+        if not isinstance(score, (int, float)) or score <= 0:
+            errors.append(f"rubric '{k}': max_score must be more than 0")
+        else:
+            total += score
+        _check_rule(item, facts, findings, interventions, time_limit_s, errors)
+    if not data["rubric"]:
+        errors.append("rubric is empty")
+    pass_mark = v.get("pass_mark")
+    if pass_mark is not None and not 0 < pass_mark <= total:
+        errors.append(f"version.pass_mark {pass_mark} must be between 1 and "
+                      f"the rubric total ({total})")
+
+    # ---- sources ----
+    for i, s in enumerate(data["sources"]):
+        if not str(s.get("title") or "").strip():
+            errors.append(f"sources[{i}]: title is empty")
+        if s.get("source_type") not in SOURCE_TYPES:
+            errors.append(f"sources[{i}]: source_type "
+                          f"'{s.get('source_type')}' is not allowed")
+        if not str(s.get("url") or "").startswith("https://"):
+            errors.append(f"sources[{i}]: url must start with https://")
+        if not str(s.get("used_for") or "").strip():
+            errors.append(f"sources[{i}]: used_for is empty")
+    return errors
+
+
+def validate_file(path):
+    with open(path, "r", encoding="utf-8") as f:
+        return validate_case(json.load(f))
+
+
+def main(argv):
+    paths = argv or sorted(glob.glob(os.path.join(SEEDS_DIR, "*.json")))
+    if not paths:
+        print("no case files found")
+        return 1
+    bad = 0
+    for path in paths:
+        errors = validate_file(path)
+        name = os.path.basename(path)
+        if errors:
+            bad += 1
+            print(f"FAIL {name}: {len(errors)} problem(s)")
+            for e in errors:
+                print(f"   - {e}")
+        else:
+            print(f"OK   {name}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

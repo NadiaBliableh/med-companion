@@ -91,7 +91,7 @@ _FINDING_TABS = [
     ("imaging", "Imaging", "imaging"),
 ]
 _INTERVENTION_TABS = [
-    ("treatment", "Treatment", ("medication", "oxygen")),
+    ("treatment", "Treatment", ("medication", "oxygen", "procedure")),
     ("escalate", "Escalate", ("escalation",)),
 ]
 
@@ -564,8 +564,15 @@ def _effective_presentation(conn, session_id, cvid):
         """,
         (session_id,),
     ).fetchall()
+    # العلامات الظاهرة ثابتة من بداية المحطة لآخرها افتراضيًا. تغيّرها مع العلاج
+    # (effect["signs"]) يعمل فقط إذا avatar_settings.dynamic_signs = true
+    # (سيُفعَّل لاحقًا في وضع التدريب).
+    dynamic_signs = base.get("dynamic_signs") is True
     for row in effects:
-        base.update(row["effect"] or {})
+        effect = dict(row["effect"] or {})
+        if not dynamic_signs:
+            effect.pop("signs", None)
+        base.update(effect)
     return base
 
 

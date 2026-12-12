@@ -72,6 +72,13 @@ def _ref_event(ref, sd):
         e = sd["findings_requested"].get(ref["finding"])
         return (e is not None, e["ts"] if e else None,
                 "action", e["action_id"] if e else None)
+    if "any_finding" in ref:
+        # أوّل طلب لأيٍّ من الفحوصات المذكورة (مثل: «قبل أي فحوصات»).
+        hits = [sd["findings_requested"][k] for k in ref["any_finding"]
+                if k in sd["findings_requested"]]
+        e = min(hits, key=lambda x: x["ts"]) if hits else None
+        return (e is not None, e["ts"] if e else None,
+                "action", e["action_id"] if e else None)
     return (False, None, None, None)
 
 
@@ -112,9 +119,13 @@ def _eval_timing(rule, sd):
     # (مثل: الاتصال بالقلبية خلال 120 ث بعد أوّل مشاهدة لنتيجة الـECG).
     if "after" in rule or "action" in rule:
         return _eval_timing_after(rule, sd)
-    # الصيغة القديمة: طلب finding خلال نافذة من بداية الجلسة.
-    key, within = rule["finding"], rule["within_seconds"]
-    req = sd["findings_requested"].get(key)
+    # الصيغة القديمة: طلب finding (أو إعطاء intervention) خلال نافذة من
+    # بداية الجلسة.
+    within = rule["within_seconds"]
+    if "intervention" in rule:
+        req = sd["interventions"].get(rule["intervention"])
+    else:
+        req = sd["findings_requested"].get(rule["finding"])
     start = sd["started_at"]
     if req is not None:
         if (req["ts"] - start).total_seconds() <= within:

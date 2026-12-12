@@ -162,6 +162,53 @@ def run_pure():
                         "only_if_any_intervention": True})
     check("absence lost (forbidden given)", r["status"] == "lost", r["status"])
 
+    # ---- order مع any_finding (الفعل قبل أي فحص من القائمة) ----
+    rule_any = {"type": "order", "first": {"intervention": "adrenaline_im"},
+                "then": {"any_finding": ["ecg_12_lead", "fbc"]},
+                "then_optional": True}
+    sd_current = sd(interventions={"adrenaline_im": {"action_id": 3, "ts": ts(20)}})
+    r = one("order", rule_any)
+    check("order any_finding earned (no investigation yet)",
+          r["status"] == "earned" and r["evidence_action_id"] == 3, r["status"])
+    sd_current = sd(interventions={"adrenaline_im": {"action_id": 3, "ts": ts(20)}},
+                    findings_requested={"fbc": {"action_id": 5, "ts": ts(60)}})
+    r = one("order", rule_any)
+    check("order any_finding earned (investigation after)",
+          r["status"] == "earned", r["status"])
+    sd_current = sd(interventions={"adrenaline_im": {"action_id": 3, "ts": ts(90)}},
+                    findings_requested={"ecg_12_lead": {"action_id": 6, "ts": ts(100)},
+                                        "fbc": {"action_id": 5, "ts": ts(30)}})
+    r = one("order", rule_any)
+    check("order any_finding lost (earliest investigation first)",
+          r["status"] == "lost", r["status"])
+    sd_current = sd(findings_requested={"fbc": {"action_id": 5, "ts": ts(30)}})
+    r = one("order", rule_any)
+    check("order any_finding lost (investigation, no action)",
+          r["status"] == "lost", r["status"])
+    sd_current = sd()
+    r = one("order", rule_any)
+    check("order any_finding pending (nothing yet)",
+          r["status"] == "pending", r["status"])
+
+    # ---- timing من بداية الجلسة لتدخّل (intervention) ----
+    rule_ti = {"type": "timing", "intervention": "adrenaline_im",
+               "within_seconds": 180}
+    sd_current = sd(interventions={"adrenaline_im": {"action_id": 3, "ts": ts(100)}})
+    r = one("timing", rule_ti)
+    check("timing intervention earned (in window)",
+          r["status"] == "earned" and r["evidence_action_id"] == 3, r["status"])
+    sd_current = sd(interventions={"adrenaline_im": {"action_id": 3, "ts": ts(200)}})
+    r = one("timing", rule_ti)
+    check("timing intervention lost (late)", r["status"] == "lost", r["status"])
+    sd_current = sd(now=ts(60))
+    r = one("timing", rule_ti)
+    check("timing intervention pending (window open)",
+          r["status"] == "pending", r["status"])
+    sd_current = sd(now=ts(300))
+    r = one("timing", rule_ti)
+    check("timing intervention lost (window passed)",
+          r["status"] == "lost", r["status"])
+
     # ---- deferred ----
     sd_current = sd()
     r = one("submission", {"type": "submission", "field": "x"})

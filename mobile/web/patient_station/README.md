@@ -77,7 +77,7 @@ three.js لا يُنسخ — يُحمَّل من CDN (`cdn.jsdelivr.net/npm/thre
 
 ## قاعدة البيانات (migrations المطلوبة في `backend/sql/`)
 `005_osce_station.sql` · `006_osce_case_fit.sql` · `007_intervention_effect.sql`
-+ البذرة `backend/seeds/abu_ahmad_stemi.json` عبر `backend/seeds/seed_case.py`.
++ بذور الحالات `backend/seeds/*.json` عبر `backend/seeds/seed_case.py` (انظر `docs/OSCE_CASES.md`).
 (مطبّقة على قاعدة التطوير وقاعدة الاختبار.)
 
 ## الاختبارات (الباك-إند، على `med_companion_test`)
