@@ -388,5 +388,41 @@ check("login hands the notice to BackgroundTasks (sent after the response)", "ba
 cors = next(m for m in app.user_middleware if m.cls.__name__ == "CORSMiddleware").kwargs
 check("CORS lets a web client send X-Device-Id / X-Device-Name and call DELETE",
       {"X-Device-Id", "X-Device-Name"} <= set(cors["allow_headers"]) and "DELETE" in cors["allow_methods"])
+check("CORS still exposes X-Error-Code and Retry-After", {"X-Error-Code", "Retry-After"} <= set(cors["expose_headers"]))
+check("CORS never allows every origin and sends no credentials", "*" not in cors["allow_origins"] and not cors.get("allow_credentials"))
+
+
+def _preflight(origin):
+    """طلب preflight على التطبيق نفسه (ASGI مباشرة، بلا شبكة ولا قاعدة بيانات)."""
+    import asyncio
+    from types import SimpleNamespace
+    sent = []
+    scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "OPTIONS",
+             "scheme": "https", "path": "/auth/login", "raw_path": b"/auth/login", "query_string": b"",
+             "root_path": "", "client": ("127.0.0.1", 1), "server": ("test", 443),
+             "headers": [(b"origin", origin.encode()), (b"access-control-request-method", b"POST"),
+                         (b"access-control-request-headers", b"content-type,x-device-id")]}
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message):
+        sent.append(message)
+
+    asyncio.run(app(scope, receive, send))
+    start = next(m for m in sent if m["type"] == "http.response.start")
+    return SimpleNamespace(status_code=start["status"],
+                           headers={k.decode().lower(): v.decode() for k, v in start["headers"]})
+
+
+for origin in ("http://localhost:3100", "http://localhost:54321", "http://127.0.0.1:8080", "http://localhost"):
+    r = _preflight(origin)
+    check(f"CORS allows the local dev origin {origin}",
+          r.status_code == 200 and r.headers.get("access-control-allow-origin") == origin)
+for origin in ("https://evil.example", "http://localhost.evil.example", "http://localhost:3000.evil.example",
+               "http://evil.example/?http://localhost:3000", "https://localhost:3000", "http://192.168.1.5:3000",
+               "http://xlocalhost:3000", "null"):
+    r = _preflight(origin)
+    check(f"CORS refuses {origin}", "access-control-allow-origin" not in r.headers)
 
 print(f"\nALL_PASS {all(results)} ({sum(results)}/{len(results)})")

@@ -93,6 +93,11 @@ class Settings(BaseSettings):
         "http://localhost:8001,http://127.0.0.1:8001"
     )
 
+    # أصول التطوير على نفس الجهاز بأي منفذ (flutter run -d chrome يختار منفذاً
+    # عشوائياً). http فقط ولـlocalhost/127.0.0.1 فقط، فلا يطابق أي موقع على
+    # الإنترنت. من .env (CORS_ORIGIN_REGEX)؛ قيمة فارغة تعطّله.
+    cors_origin_regex: str = r"http://(localhost|127\.0\.0\.1)(:\d+)?"
+
     # مجلّد صفحة محطة المريض (static) التي يقدّمها الباك-إند على /station من نفس
     # الأصل. اختياري (STATION_DIR): إن غاب يُستعمل mobile/web/patient_station من
     # المستودع إن وُجد (تطوير محلّي)؛ داخل Docker يُضبط على /app/station.
