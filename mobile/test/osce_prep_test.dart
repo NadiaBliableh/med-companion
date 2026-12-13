@@ -12,6 +12,7 @@ import 'package:mobile/osce_prep/prep_lesson_screen.dart';
 import 'package:mobile/osce_prep/prep_models.dart';
 import 'package:mobile/osce_prep/prep_repository.dart';
 import 'package:mobile/osce_prep/prep_screens.dart';
+import 'package:mobile/osce_prep/prep_values.dart';
 
 /// يقرأ ملفات assets الحقيقية من القرص: الاختبار يفحص المحتوى الذي يُشحن مع التطبيق.
 class _DiskBundle extends CachingAssetBundle {
@@ -45,8 +46,47 @@ Future<void> _tap(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
 }
 
+/// يجيب السؤال الافتتاحي (الخيار الأول) ثم يفتح الدرس.
+Future<void> _start(WidgetTester tester) async {
+  await _tap(tester, find.byKey(const ValueKey('prep-pre-0')));
+  await _tap(tester, find.byKey(const ValueKey('prep-start')));
+}
+
+Future<void> _openSection(WidgetTester tester, String id) =>
+    _tap(tester, find.byKey(ValueKey('prep-section-$id-header')));
+
 void main() {
   setUp(() => appLanguage.value = 'en');
+
+  group('numeric values', () {
+    List<String> chips(String text) =>
+        prepValues(text).where((v) => v.chip).map((v) => v.label).toList();
+
+    test('thresholds, doses and durations are found with their units', () {
+      expect(chips('oral prednisolone 30 mg daily for 5 days'), ['30 mg', '5 days']);
+      expect(chips('aiming for a saturation of 88 to 92%'), ['88 to 92%']);
+      expect(chips('pH stays below 7.35 with PaCO2 above 6.5 kPa'), ['7.35', '6.5 kPa']);
+      expect(chips('A 24% or 28% Venturi mask'), ['24%', '28%']);
+      expect(chips('count below 50 × 10⁹/L'), ['50 × 10⁹/L']);
+      expect(chips('a blood pressure of 75/40'), ['75/40']);
+      expect(chips('respiratory rate of 25 or more per minute'), ['25']);
+    });
+
+    test('Arabic text gives Arabic units', () {
+      expect(chips('بريدنيزولون فموي 30 ملغ يومياً لمدة 5 أيام'), ['30 ملغ', '5 أيام']);
+      expect(chips('بهدف تشبّع 88 إلى 92%'), ['88 إلى 92%']);
+      expect(chips('مع PaCO2 أعلى من 6.5 كيلوباسكال'), ['6.5 كيلوباسكال']);
+      expect(chips('بريدنيزولون 30 ملغ لمدة 5 أيام، ومضاد حيوي'), ['30 ملغ', '5 أيام']); // فاصلة عربية
+      expect(chips('وضعية 45 درجة ثم انتظار 30 ثانية'), ['45 درجة', '30 ثانية']);
+    });
+
+    test('names that contain digits are not values', () {
+      expect(prepValues('PaCO2 and FT4 with CHA2DS2-VASc, HbA1c and vitamin B12'), isEmpty);
+      expect(prepValues('12-lead ECG, knee jerk (L3/L4), ankle jerk (S1), T10'), isEmpty);
+      expect(chips('more than 5 beats'), ['5 beats']);
+      expect(chips('more than 5 is abnormal'), isEmpty); // رقم مفرد بلا وحدة: لا بطاقة
+    });
+  });
 
   group('content files', () {
     final catalogJson = _json(PrepRepository.catalogAsset);
@@ -241,7 +281,12 @@ void main() {
 
       await _tap(tester, find.byKey(const ValueKey('prep-card-im.cvs.chest-pain')));
       expect(find.byType(PrepLessonScreen), findsOneWidget);
+      // السؤال الافتتاحي أولًا، وباقي الدرس بعده
+      expect(find.byKey(const ValueKey('prep-pre-question')), findsOneWidget);
+      expect(find.text('Learning objectives'), findsNothing);
+      await _start(tester);
       for (final title in [
+        'Key points',
         'Learning objectives',
         'Focused history',
         'Examination steps',
@@ -284,6 +329,19 @@ void main() {
               tester, PrepLessonScreen(key: UniqueKey(), lessonRef: ref, repository: repo));
           final lesson = PrepLesson.fromJson(_json(ref.asset!));
           expect(find.text(lesson.title.text), findsWidgets, reason: ref.id);
+          expect(find.text(lesson.preQuestion!.question.text), findsOneWidget, reason: ref.id);
+          await _start(tester);
+          expect(find.byKey(const ValueKey('prep-key-points')), findsOneWidget, reason: ref.id);
+          for (final id in ['history', 'examination', 'investigations', 'pitfalls']) {
+            await _openSection(tester, id);
+          }
+          expect(find.text(lesson.history.first.items.first.text, findRichText: true),
+              findsWidgets, reason: ref.id);
+          expect(find.text(lesson.examination.last.title.text), findsOneWidget, reason: ref.id);
+          expect(find.text(lesson.investigations.last.title.text), findsOneWidget,
+              reason: ref.id);
+          expect(find.text(lesson.pitfalls.last.text, findRichText: true), findsWidgets,
+              reason: ref.id);
           for (final q in lesson.quiz) {
             expect(find.byKey(ValueKey('quiz-${q.id}-0')), findsOneWidget,
                 reason: '${ref.id} ${q.id}');
@@ -299,8 +357,10 @@ void main() {
       final repo = PrepRepository(bundle: _DiskBundle());
       final catalog = await tester.runAsync(repo.catalog);
       await _pump(tester, PrepLessonScreen(lessonRef: chestPain(catalog!), repository: repo));
+      await _start(tester);
 
       expect(find.byKey(const ValueKey('quiz-q1-explanation')), findsNothing);
+      expect(find.text('0/5'), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('quiz-q1-0'))); // خطأ (الصحيح 1)
       expect(find.byKey(const ValueKey('quiz-q1-explanation')), findsOneWidget);
       expect(find.text('Not correct'), findsOneWidget);
@@ -320,6 +380,7 @@ void main() {
       await _tap(tester, find.byKey(const ValueKey('quiz-q4-3')));
       await _tap(tester, find.byKey(const ValueKey('quiz-q5-0')));
       expect(find.text('Score: 4 of 5'), findsOneWidget);
+      expect(find.text('5/5'), findsOneWidget);
 
       await _tap(tester, find.byKey(const ValueKey('prep-quiz-retry')));
       expect(find.byKey(const ValueKey('prep-quiz-score')), findsNothing);
@@ -336,6 +397,7 @@ void main() {
               lessonRef: chestPain(catalog!),
               repository: repo,
               loadCases: () async => [_case(9, 'Breathlessness – COPD')]));
+      await _start(tester);
       expect(find.byKey(const ValueKey('prep-practice')), findsNothing);
 
       await _pump(
@@ -345,6 +407,7 @@ void main() {
               lessonRef: chestPain(catalog),
               repository: repo,
               loadCases: () async => throw Exception('offline')));
+      await _start(tester);
       expect(find.text('Learning objectives'), findsOneWidget); // الدرس يعمل بلا خادم
       expect(find.byKey(const ValueKey('prep-practice')), findsNothing);
 
@@ -356,6 +419,7 @@ void main() {
               repository: repo,
               loadCases: () async =>
                   [_case(9, 'Breathlessness – COPD'), _case(7, 'Chest pain – Anterior STEMI')]));
+      await _start(tester);
       expect(find.byKey(const ValueKey('prep-practice')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('prep-practice')));
@@ -372,12 +436,164 @@ void main() {
       final catalog = await tester.runAsync(repo.catalog);
       await _pump(tester, PrepLessonScreen(lessonRef: chestPain(catalog!), repository: repo));
       expect(find.text('تقييم ألم الصدر'), findsOneWidget);
+      expect(find.text('سؤال قبل البدء'), findsOneWidget);
+      TextDirection dirOf(Finder f) =>
+          Directionality.of(tester.element(f.first));
+      expect(dirOf(find.text('سؤال قبل البدء')), TextDirection.rtl);
+      await _tap(tester, find.byKey(const ValueKey('prep-pre-1')));
+      expect(find.text('إجابة صحيحة'), findsOneWidget);
+      await _tap(tester, find.widgetWithText(ElevatedButton, 'ابدأ الدرس'));
+
+      expect(find.text('أهم النقاط'), findsOneWidget);
       expect(find.text('أهداف التعلّم'), findsOneWidget);
       expect(find.text('الأخطاء الشائعة'), findsOneWidget);
-      final dir = tester.widget<Directionality>(find
-          .ancestor(of: find.text('أهداف التعلّم'), matching: find.byType(Directionality))
-          .first);
-      expect(dir.textDirection, TextDirection.rtl);
+      expect(dirOf(find.text('أهداف التعلّم')), TextDirection.rtl);
+      // عنوان القسم يبدأ من اليمين والسهم في اليسار
+      final header = find.byKey(const ValueKey('prep-section-history-header'));
+      final title = tester.getCenter(find.text('التاريخ المرضي المركّز'));
+      final arrow = tester.getCenter(
+          find.descendant(of: header, matching: find.byIcon(Icons.expand_more)));
+      expect(title.dx, greaterThan(arrow.dx));
+      // القيم الرقمية بوحدات عربية، والعدّاد يبقى مقروءًا من اليسار
+      expect(find.byKey(const ValueKey('prep-value-10 دقائق')), findsOneWidget);
+      await _openSection(tester, 'examination');
+      await _tap(tester, find.byKey(const ValueKey('prep-check-prepare')));
+      expect(find.text('1/8'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('opening question: answer, marking and explanation, then the lesson',
+        (tester) async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      final catalog = await tester.runAsync(repo.catalog);
+      await _pump(tester, PrepLessonScreen(lessonRef: chestPain(catalog!), repository: repo));
+
+      expect(find.byKey(const ValueKey('prep-pre-question')), findsOneWidget);
+      expect(find.text('Before you start'), findsOneWidget);
+      expect(find.byKey(const ValueKey('prep-start')), findsNothing); // لا تخطّي قبل الإجابة
+      expect(find.byKey(const ValueKey('prep-key-points')), findsNothing);
+      expect(find.byKey(const ValueKey('prep-section-quiz')), findsNothing);
+
+      await _tap(tester, find.byKey(const ValueKey('prep-pre-0'))); // خطأ (الصحيح 1)
+      expect(find.text('Not correct'), findsOneWidget);
+      expect(find.byKey(const ValueKey('prep-pre-explanation')), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('prep-pre-1'))); // لا تغيير بعد الإجابة
+      expect(find.text('Not correct'), findsOneWidget);
+
+      await _tap(tester, find.byKey(const ValueKey('prep-start')));
+      expect(find.byKey(const ValueKey('prep-pre-question')), findsNothing);
+      expect(find.byKey(const ValueKey('prep-key-points')), findsOneWidget);
+      expect(find.byKey(const ValueKey('prep-section-quiz')), findsOneWidget);
+    });
+
+    testWidgets('key points card shows the five points with their values', (tester) async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      final catalog = await tester.runAsync(repo.catalog);
+      final ref = chestPain(catalog!);
+      await _pump(tester, PrepLessonScreen(lessonRef: ref, repository: repo));
+      await _start(tester);
+
+      final card = find.byKey(const ValueKey('prep-key-points'));
+      final lesson = PrepLesson.fromJson(_json(ref.asset!));
+      expect(lesson.keyPoints.length, 5);
+      for (final point in lesson.keyPoints) {
+        expect(find.descendant(of: card, matching: find.text(point.text, findRichText: true)),
+            findsOneWidget);
+      }
+      // قيمة لها مصدر: بطاقة صغيرة واسم المصدر تحتها
+      expect(find.descendant(of: card, matching: find.byKey(const ValueKey('prep-value-10 minutes'))),
+          findsOneWidget);
+      expect(find.descendant(of: card, matching: find.byKey(const ValueKey('prep-value-94%'))),
+          findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('NICE CG95')), findsOneWidget);
+    });
+
+    testWidgets('sections are collapsed except the first and open one at a time',
+        (tester) async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      final catalog = await tester.runAsync(repo.catalog);
+      final ref = chestPain(catalog!);
+      await _pump(tester, PrepLessonScreen(lessonRef: ref, repository: repo));
+      await _start(tester);
+      final lesson = PrepLesson.fromJson(_json(ref.asset!));
+
+      expect(find.text(lesson.objectives.first.text), findsOneWidget); // الأول مفتوح
+      expect(find.text(lesson.history.first.title.text), findsNothing);
+      expect(find.text(lesson.examination.first.title.text), findsNothing);
+      expect(
+          find.descendant(
+              of: find.byKey(const ValueKey('prep-section-investigations')),
+              matching: find.text(lesson.investigations.first.title.text)),
+          findsNothing);
+      expect(find.text(lesson.pitfalls.first.text), findsNothing);
+
+      await _openSection(tester, 'history');
+      expect(find.text(lesson.history.first.title.text), findsOneWidget);
+      expect(find.text(lesson.objectives.first.text), findsOneWidget); // لا يُغلق غيره
+
+      await _openSection(tester, 'history');
+      expect(find.text(lesson.history.first.title.text), findsNothing);
+      await _openSection(tester, 'objectives');
+      expect(find.text(lesson.objectives.first.text), findsNothing);
+    });
+
+    testWidgets('examination steps are a checklist with a progress counter', (tester) async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      final catalog = await tester.runAsync(repo.catalog);
+      await _pump(tester, PrepLessonScreen(lessonRef: chestPain(catalog!), repository: repo));
+      await _start(tester);
+
+      Text counter() => tester.widget<Text>(find.descendant(
+          of: find.byKey(const ValueKey('prep-exam-progress')), matching: find.byType(Text)));
+      expect(counter().data, '0/8'); // ظاهر والقسم مطوي
+      expect(find.byKey(const ValueKey('prep-check-prepare')), findsNothing);
+
+      await _openSection(tester, 'examination');
+      await _tap(tester, find.byKey(const ValueKey('prep-check-prepare')));
+      await _tap(tester, find.byKey(const ValueKey('prep-check-vitals')));
+      await _tap(tester, find.byKey(const ValueKey('prep-check-heart')));
+      expect(counter().data, '3/8');
+      expect(find.byIcon(Icons.check), findsNWidgets(3));
+
+      await _tap(tester, find.byKey(const ValueKey('prep-check-vitals'))); // إلغاء التعليم
+      expect(counter().data, '2/8');
+
+      // التعليم يبقى عند طيّ القسم وفتحه، ولا يُحفظ بعد إغلاق الدرس
+      await _openSection(tester, 'examination');
+      await _openSection(tester, 'examination');
+      expect(counter().data, '2/8');
+      await _pump(
+          tester,
+          PrepLessonScreen(
+              key: UniqueKey(), lessonRef: chestPain(catalog), repository: repo));
+      await _start(tester);
+      expect(counter().data, '0/8');
+    });
+
+    testWidgets('numeric values with a source stand out as chips', (tester) async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      final catalog = await tester.runAsync(repo.catalog);
+      await _pump(
+          tester,
+          PrepLessonScreen(
+              lessonRef: catalog!.lessonById('im.resp.copd-exacerbation')!, repository: repo));
+      await _start(tester);
+      await _openSection(tester, 'investigations');
+      final section = find.byKey(const ValueKey('prep-section-investigations'));
+      for (final value in ['30 mg', '5 days', '88 to 92%', '7.35', '6.5 kPa', '24%', '28%']) {
+        expect(find.descendant(of: section, matching: find.byKey(ValueKey('prep-value-$value'))),
+            findsWidgets, reason: value);
+      }
+      // بند بلا مصدر: لا بطاقات
+      await _openSection(tester, 'pitfalls');
+      expect(
+          find.descendant(
+              of: find.byKey(const ValueKey('prep-section-pitfalls')),
+              matching: find.byWidgetPredicate((w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key! as ValueKey<String>).value.startsWith('prep-value-'))),
+          findsNothing);
     });
   });
 }
