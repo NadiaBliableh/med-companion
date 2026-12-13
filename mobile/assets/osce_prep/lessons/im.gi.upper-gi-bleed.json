@@ -1,0 +1,566 @@
+{
+  "id": "im.gi.upper-gi-bleed",
+  "version": 2,
+  "title": {
+    "ar": "النزيف الهضمي العلوي",
+    "en": "Upper gastrointestinal bleeding"
+  },
+  "summary": {
+    "ar": "مريض بتقيؤ دم أو براز أسود: تقييم الاستقرار والإنعاش أولاً، ثم تاريخ مركّز عن السبب، تقييم الخطورة، وتنظير في الوقت المناسب.",
+    "en": "A patient with vomiting of blood or black stool: stability and resuscitation first, then a focused history of the cause, risk scoring, and endoscopy at the right time."
+  },
+  "minutes": 12,
+  "pre_question": {
+    "id": "pre",
+    "question": {
+      "ar": "مريض يتقيأ دماً، نبضه 124 وضغطه 85/50. ما الأولوية الأولى؟",
+      "en": "A patient is vomiting blood, with a heart rate of 124 and a blood pressure of 85/50. What is the first priority?"
+    },
+    "options": [
+      {
+        "ar": "تنظير المعدة فوراً قبل أي شيء آخر",
+        "en": "Immediate endoscopy before anything else"
+      },
+      {
+        "ar": "إنعاش بطريقة ABCDE: خطّان وريديان واسعان وسوائل ودم",
+        "en": "ABCDE resuscitation: two wide-bore cannulae, fluids and blood"
+      },
+      {
+        "ar": "أخذ تاريخ مرضي كامل",
+        "en": "A full history"
+      },
+      {
+        "ar": "مثبّط مضخة البروتون والانتظار",
+        "en": "A proton pump inhibitor and waiting"
+      }
+    ],
+    "answer": 1,
+    "explanation": {
+      "ar": "المريض في صدمة نزفية. الإنعاش يسبق كل شيء، والتنظير يُجرى مباشرة بعد الإنعاش عند المريض غير المستقر.",
+      "en": "The patient is in haemorrhagic shock. Resuscitation comes before everything, and endoscopy follows immediately after resuscitation in an unstable patient."
+    },
+    "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+  },
+  "objectives": [
+    {
+      "ar": "تمييز النزيف الهضمي العلوي: تقيؤ دم أحمر أو بلون القهوة، وبراز أسود.",
+      "en": "Recognise upper GI bleeding: vomiting of red or coffee-ground blood, and black stool."
+    },
+    {
+      "ar": "تقييم الاستقرار الدوراني والبدء بالإنعاش قبل إكمال التاريخ المرضي.",
+      "en": "Judge haemodynamic stability and start resuscitation before the history is complete."
+    },
+    {
+      "ar": "أخذ تاريخ مركّز يميّز القرحة عن الدوالي وباقي الأسباب.",
+      "en": "Take a focused history that separates ulcer from varices and the other causes."
+    },
+    {
+      "ar": "استعمال مقياس Glasgow-Blatchford عند التقييم الأول ومقياس Rockall بعد التنظير.",
+      "en": "Use the Glasgow-Blatchford score at first assessment and the Rockall score after endoscopy."
+    },
+    {
+      "ar": "معرفة توقيت التنظير والعلاج الخاص بنزيف الدوالي.",
+      "en": "Know the timing of endoscopy and the specific treatment of variceal bleeding."
+    }
+  ],
+  "history": [
+    {
+      "id": "bleed",
+      "title": {
+        "ar": "النزيف",
+        "en": "The bleed"
+      },
+      "items": [
+        {
+          "ar": "تقيؤ دم: أحمر طازج أم بلون القهوة، الكمية وعدد المرات.",
+          "en": "Vomiting blood: fresh red or coffee-ground, the amount and the number of episodes."
+        },
+        {
+          "ar": "براز أسود لزج كريه الرائحة، أو دم أحمر من الشرج.",
+          "en": "Black, sticky, foul-smelling stool, or red blood from the rectum."
+        },
+        {
+          "ar": "أعراض فقد الدم: دوخة، إغماء، خفقان، ضيق نفس، ألم صدر.",
+          "en": "Symptoms of blood loss: dizziness, collapse, palpitations, breathlessness, chest pain."
+        },
+        {
+          "ar": "تقيؤ شديد متكرر قبل ظهور الدم (تمزّق Mallory-Weiss).",
+          "en": "Forceful repeated vomiting before the blood appeared (Mallory-Weiss tear)."
+        }
+      ]
+    },
+    {
+      "id": "cause",
+      "title": {
+        "ar": "أسئلة عن السبب",
+        "en": "Questions about the cause"
+      },
+      "items": [
+        {
+          "ar": "قرحة: ألم أعلى البطن، عسر هضم، قرحة سابقة أو جرثومة المعدة.",
+          "en": "Ulcer: epigastric pain, dyspepsia, a previous ulcer or Helicobacter pylori."
+        },
+        {
+          "ar": "دوالي: مرض كبدي معروف، كحول، يرقان، انتفاخ البطن.",
+          "en": "Varices: known liver disease, alcohol, jaundice, abdominal swelling."
+        },
+        {
+          "ar": "ورم: نقص وزن، صعوبة بلع، فقدان شهية، شبع مبكر.",
+          "en": "Cancer: weight loss, difficulty swallowing, loss of appetite, early fullness."
+        },
+        {
+          "ar": "نزيف سابق مشابه وتنظير سابق.",
+          "en": "A similar previous bleed and previous endoscopy."
+        }
+      ]
+    },
+    {
+      "id": "drugs",
+      "title": {
+        "ar": "الأدوية",
+        "en": "Medication"
+      },
+      "items": [
+        {
+          "ar": "مضادات الالتهاب غير الستيرويدية والأسبرين.",
+          "en": "Non-steroidal anti-inflammatory drugs and aspirin."
+        },
+        {
+          "ar": "مميّعات الدم ومضادات الصفيحات.",
+          "en": "Anticoagulants and antiplatelets."
+        },
+        {
+          "ar": "الكورتيزون ومضادات الاكتئاب من نوع SSRI.",
+          "en": "Steroids and SSRI antidepressants."
+        },
+        {
+          "ar": "أقراص الحديد (تسوّد البراز دون نزيف)، والحساسية الدوائية.",
+          "en": "Iron tablets (black stool without bleeding), and drug allergies."
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "title": {
+        "ar": "الخلفية",
+        "en": "Background"
+      },
+      "items": [
+        {
+          "ar": "أمراض القلب والكلى والكبد (تزيد الخطورة).",
+          "en": "Heart, kidney and liver disease (these raise the risk)."
+        },
+        {
+          "ar": "الكحول: الكمية والمدة.",
+          "en": "Alcohol: amount and duration."
+        },
+        {
+          "ar": "آخر وجبة (للتنظير).",
+          "en": "The last meal (for endoscopy)."
+        }
+      ]
+    }
+  ],
+  "examination": [
+    {
+      "id": "prepare",
+      "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+      },
+      "detail": {
+        "ar": "تعقيم اليدين، التعريف بالنفس، التأكد من اسم المريض، شرح مختصر وأخذ الموافقة. المريض غير المستقر يُفحص ويُنعَش في الوقت نفسه مع طلب المساعدة مبكراً.",
+        "en": "Hand hygiene, introduction, confirming the patient's name, a brief explanation and consent. An unstable patient is examined and resuscitated at the same time, with help called early."
+      }
+    },
+    {
+      "id": "abcde",
+      "title": {
+        "ar": "تقييم ABCDE",
+        "en": "ABCDE assessment"
+      },
+      "detail": {
+        "ar": "مجرى الهواء (خطر الاستنشاق مع التقيؤ)، التنفس، الدورة الدموية، الوعي، ثم كشف المريض.",
+        "en": "Airway (risk of aspiration with vomiting), breathing, circulation, disability, then exposure."
+      },
+      "source": "Resuscitation Council UK: The ABCDE approach"
+    },
+    {
+      "id": "shock",
+      "title": {
+        "ar": "علامات الصدمة",
+        "en": "Signs of shock"
+      },
+      "detail": {
+        "ar": "نبض سريع، ضغط منخفض، أطراف باردة متعرّقة، زمن امتلاء شعري طويل، تشوّش، قلة البول. هبوط الضغط عند الوقوف علامة مبكرة.",
+        "en": "A fast pulse, low blood pressure, cold clammy peripheries, a prolonged capillary refill time, confusion and low urine output. A postural drop in blood pressure is an early sign."
+      }
+    },
+    {
+      "id": "liver_signs",
+      "title": {
+        "ar": "علامات مرض الكبد المزمن",
+        "en": "Signs of chronic liver disease"
+      },
+      "detail": {
+        "ar": "يرقان، عنكبوتيات وعائية، احمرار الراحتين، استسقاء، تضخّم الطحال. وجودها يرجّح نزيف الدوالي.",
+        "en": "Jaundice, spider naevi, palmar erythema, ascites, an enlarged spleen. Their presence favours variceal bleeding."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "abdomen",
+      "title": {
+        "ar": "فحص البطن",
+        "en": "Abdominal examination"
+      },
+      "detail": {
+        "ar": "ألم أعلى البطن (قرحة)، كتلة، وعلامات التهاب الصفاق (انثقاب).",
+        "en": "Epigastric tenderness (ulcer), a mass, and signs of peritonitis (perforation)."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "pr",
+      "title": {
+        "ar": "الفحص الشرجي",
+        "en": "Rectal examination"
+      },
+      "detail": {
+        "ar": "يُذكر أنه يُجرى للبحث عن براز أسود أو دم.",
+        "en": "State that it would be done to look for black stool or blood."
+      }
+    },
+    {
+      "id": "anaemia",
+      "title": {
+        "ar": "علامات فقر الدم",
+        "en": "Signs of anaemia"
+      },
+      "detail": {
+        "ar": "شحوب الملتحمة والراحتين.",
+        "en": "Pallor of the conjunctivae and palms."
+      }
+    }
+  ],
+  "investigations": [
+    {
+      "id": "access_bloods",
+      "title": {
+        "ar": "خطّان وريديان وتحاليل الدم",
+        "en": "Two cannulae and bloods"
+      },
+      "detail": {
+        "ar": "خطّان وريديان واسعان. تعداد الدم، وظائف الكلى (اليوريا ترتفع بعد النزيف الهضمي العلوي)، وظائف الكبد، التخثر، وفصيلة الدم مع تحضير وحدات دم. الهيموغلوبين قد يكون طبيعياً في البداية.",
+        "en": "Two wide-bore cannulae. Full blood count, renal function (urea rises after an upper GI bleed), liver function, clotting, and a group and crossmatch. Haemoglobin can be normal early on."
+      }
+    },
+    {
+      "id": "resus",
+      "title": {
+        "ar": "الإنعاش ونقل الدم",
+        "en": "Resuscitation and transfusion"
+      },
+      "detail": {
+        "ar": "سوائل وريدية، ونقل الدم في النزيف الغزير حسب بروتوكول النزيف الكبير في المستشفى. صفيحات إذا كان النزيف مستمراً والعدد أقل من 50 × 10⁹/ل. بلازما طازجة مجمّدة إذا كان زمن البروثرومبين أو INR أكثر من 1.5 ضعف الطبيعي. مركّز معقّد البروثرومبين لمريض الوارفارين الذي ينزف.",
+        "en": "Intravenous fluids, and blood for massive bleeding according to the local major haemorrhage protocol. Platelets for active bleeding with a count below 50 × 10⁹/L. Fresh frozen plasma when the prothrombin time or INR is more than 1.5 times normal. Prothrombin complex concentrate for a bleeding patient on warfarin."
+      },
+      "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+    },
+    {
+      "id": "blatchford",
+      "title": {
+        "ar": "مقياس Glasgow-Blatchford",
+        "en": "Glasgow-Blatchford score"
+      },
+      "detail": {
+        "ar": "يُحسب عند التقييم الأول من اليوريا والهيموغلوبين والضغط والنبض ووجود براز أسود أو إغماء أو مرض كبدي أو قلبي. مجموع صفر يسمح بالتفكير في إخراج مبكر مع تنظير خارجي.",
+        "en": "Calculated at first assessment from urea, haemoglobin, blood pressure, pulse, and the presence of melaena, syncope, or liver or heart disease. A score of 0 allows early discharge with outpatient endoscopy to be considered."
+      },
+      "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+    },
+    {
+      "id": "endoscopy",
+      "title": {
+        "ar": "التنظير العلوي",
+        "en": "Upper GI endoscopy"
+      },
+      "detail": {
+        "ar": "مباشرة بعد الإنعاش للمريض غير المستقر ذي النزيف الشديد، وخلال 24 ساعة من الدخول لباقي المرضى. يشخّص السبب ويعالجه.",
+        "en": "Immediately after resuscitation for an unstable patient with severe bleeding, and within 24 hours of admission for all others. It finds the cause and treats it."
+      },
+      "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+    },
+    {
+      "id": "rockall",
+      "title": {
+        "ar": "مقياس Rockall",
+        "en": "Rockall score"
+      },
+      "detail": {
+        "ar": "يُحسب كاملاً بعد التنظير لتقدير خطر عودة النزيف والوفاة.",
+        "en": "Calculated in full after endoscopy to estimate the risk of rebleeding and death."
+      },
+      "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+    },
+    {
+      "id": "ppi",
+      "title": {
+        "ar": "مثبّط مضخة البروتون",
+        "en": "Proton pump inhibitor"
+      },
+      "detail": {
+        "ar": "لا يُعطى قبل التنظير عند الشك بنزيف غير الدوالي. يُعطى بعد التنظير إذا وُجدت علامات نزيف حديث من قرحة.",
+        "en": "Not given before endoscopy for suspected non-variceal bleeding. Given after endoscopy when there are stigmata of recent bleeding from an ulcer."
+      },
+      "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+    },
+    {
+      "id": "variceal",
+      "title": {
+        "ar": "عند الشك بنزيف الدوالي",
+        "en": "When variceal bleeding is suspected"
+      },
+      "detail": {
+        "ar": "تيرليبريسين ومضاد حيوي وقائي عند الوصول وقبل التنظير، ثم ربط الدوالي المريئية بالتنظير.",
+        "en": "Terlipressin and a prophylactic antibiotic at presentation, before endoscopy, then band ligation of oesophageal varices at endoscopy."
+      },
+      "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+    },
+    {
+      "id": "drugs_stop",
+      "title": {
+        "ar": "مراجعة الأدوية",
+        "en": "Medication review"
+      },
+      "detail": {
+        "ar": "إيقاف مضادات الالتهاب غير الستيرويدية، ومراجعة مميّعات الدم مع الطبيب المسؤول.",
+        "en": "Stop non-steroidal anti-inflammatory drugs, and review anticoagulants with a senior."
+      },
+      "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+    }
+  ],
+  "pitfalls": [
+    {
+      "ar": "أخذ تاريخ طويل من مريض غير مستقر قبل البدء بالإنعاش.",
+      "en": "Taking a long history from an unstable patient before resuscitation starts."
+    },
+    {
+      "ar": "الاطمئنان إلى هيموغلوبين طبيعي في الساعات الأولى من النزيف.",
+      "en": "Being reassured by a normal haemoglobin in the first hours of a bleed."
+    },
+    {
+      "ar": "عدم السؤال عن مضادات الالتهاب غير الستيرويدية ومميّعات الدم.",
+      "en": "Not asking about non-steroidal anti-inflammatory drugs and anticoagulants."
+    },
+    {
+      "ar": "عدم البحث عن علامات مرض الكبد المزمن التي ترجّح الدوالي.",
+      "en": "Not looking for signs of chronic liver disease that favour varices."
+    },
+    {
+      "ar": "نسيان طلب فصيلة الدم وتحضير وحدات دم.",
+      "en": "Forgetting the group and crossmatch."
+    },
+    {
+      "ar": "عدم ذكر مقياس الخطورة وتوقيت التنظير.",
+      "en": "Not mentioning a risk score and the timing of endoscopy."
+    },
+    {
+      "ar": "عدم طلب مساعدة الطبيب المسؤول وفريق التنظير مبكراً.",
+      "en": "Not calling a senior and the endoscopy team early."
+    }
+  ],
+  "key_points": [
+    {
+      "ar": "الإنعاش أولاً: ABCDE، خطّان وريديان واسعان، وفصيلة الدم مع تحضير وحدات.",
+      "en": "Resuscitation first: ABCDE, two wide-bore cannulae, and a group and crossmatch."
+    },
+    {
+      "ar": "السببان الأهم: القرحة الهضمية والدوالي. يُسأل عن مضادات الالتهاب والكحول ومرض الكبد.",
+      "en": "The two key causes: peptic ulcer and varices. Ask about anti-inflammatory drugs, alcohol and liver disease."
+    },
+    {
+      "ar": "Glasgow-Blatchford عند التقييم الأول، وRockall كاملاً بعد التنظير.",
+      "en": "Glasgow-Blatchford at first assessment, and the full Rockall after endoscopy.",
+      "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+    },
+    {
+      "ar": "التنظير مباشرة بعد الإنعاش لغير المستقر، وخلال 24 ساعة للباقين.",
+      "en": "Endoscopy immediately after resuscitation for the unstable, and within 24 hours for the rest.",
+      "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+    },
+    {
+      "ar": "الشك بالدوالي: تيرليبريسين ومضاد حيوي وقائي قبل التنظير.",
+      "en": "Suspected varices: terlipressin and a prophylactic antibiotic before endoscopy.",
+      "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+    }
+  ],
+  "practice": {
+    "case_title": "Vomiting blood – Upper GI bleed",
+    "station_title": {
+      "ar": "محطة تدريب: تقيؤ الدم",
+      "en": "Practice station: vomiting blood"
+    }
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "question": {
+        "ar": "أي مقياس يُستعمل عند التقييم الأول لمريض النزيف الهضمي العلوي، قبل التنظير؟",
+        "en": "Which score is used at the first assessment of a patient with upper GI bleeding, before endoscopy?"
+      },
+      "options": [
+        {
+          "ar": "CHA2DS2-VASc",
+          "en": "CHA2DS2-VASc"
+        },
+        {
+          "ar": "Glasgow-Blatchford",
+          "en": "Glasgow-Blatchford"
+        },
+        {
+          "ar": "Rockall الكامل",
+          "en": "The full Rockall"
+        },
+        {
+          "ar": "Child-Pugh",
+          "en": "Child-Pugh"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "Glasgow-Blatchford يعتمد على معطيات سريرية ومخبرية متوفرة قبل التنظير. Rockall الكامل يحتاج نتيجة التنظير.",
+        "en": "Glasgow-Blatchford uses clinical and laboratory data available before endoscopy. The full Rockall needs the endoscopy findings."
+      },
+      "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+    },
+    {
+      "id": "q2",
+      "question": {
+        "ar": "مريض مستقر بعد براز أسود ليوم واحد، وأُدخل المستشفى. متى يُجرى التنظير؟",
+        "en": "A stable patient is admitted after one day of black stool. When is endoscopy done?"
+      },
+      "options": [
+        {
+          "ar": "خلال 24 ساعة من الدخول",
+          "en": "Within 24 hours of admission"
+        },
+        {
+          "ar": "بعد أسبوع",
+          "en": "After a week"
+        },
+        {
+          "ar": "فقط إذا عاد النزيف",
+          "en": "Only if the bleeding returns"
+        },
+        {
+          "ar": "بعد شهر من العلاج",
+          "en": "After a month of treatment"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "كل مريض نزيف هضمي علوي مستقر يُدخل المستشفى يُجرى له تنظير خلال 24 ساعة. غير المستقر يُنظَّر مباشرة بعد الإنعاش.",
+        "en": "Every stable patient admitted with upper GI bleeding has endoscopy within 24 hours. An unstable patient has it immediately after resuscitation."
+      },
+      "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+    },
+    {
+      "id": "q3",
+      "question": {
+        "ar": "مريض تشمّع كبد معروف يتقيأ دماً أحمر بغزارة. ما الذي يُعطى عند الوصول إضافة إلى الإنعاش؟",
+        "en": "A patient with known cirrhosis is vomiting large amounts of red blood. What is given at presentation in addition to resuscitation?"
+      },
+      "options": [
+        {
+          "ar": "تيرليبريسين ومضاد حيوي وقائي",
+          "en": "Terlipressin and a prophylactic antibiotic"
+        },
+        {
+          "ar": "مضاد التهاب غير ستيرويدي",
+          "en": "A non-steroidal anti-inflammatory drug"
+        },
+        {
+          "ar": "أسبرين",
+          "en": "Aspirin"
+        },
+        {
+          "ar": "مدرّ بول",
+          "en": "A diuretic"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "التشخيص الأرجح نزيف دوالي. التيرليبريسين يخفض ضغط الوريد البابي، والمضاد الحيوي الوقائي يقلّل العدوى والوفيات.",
+        "en": "The likely diagnosis is variceal bleeding. Terlipressin lowers portal pressure, and a prophylactic antibiotic reduces infection and deaths."
+      },
+      "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+    },
+    {
+      "id": "q4",
+      "question": {
+        "ar": "أي نتيجة مخبرية تدعم أن مصدر النزيف من الجهاز الهضمي العلوي؟",
+        "en": "Which laboratory result supports an upper GI source of bleeding?"
+      },
+      "options": [
+        {
+          "ar": "ارتفاع اليوريا مع كرياتينين طبيعي",
+          "en": "A raised urea with a normal creatinine"
+        },
+        {
+          "ar": "انخفاض الصوديوم",
+          "en": "A low sodium"
+        },
+        {
+          "ar": "ارتفاع البوتاسيوم",
+          "en": "A raised potassium"
+        },
+        {
+          "ar": "ارتفاع الكالسيوم",
+          "en": "A raised calcium"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الدم في الأمعاء يُهضم كبروتين ويُمتص، فترتفع اليوريا أكثر من الكرياتينين.",
+        "en": "Blood in the gut is digested as protein and absorbed, so the urea rises more than the creatinine."
+      }
+    },
+    {
+      "id": "q5",
+      "question": {
+        "ar": "متى يُعطى مثبّط مضخة البروتون في النزيف غير الدوالي؟",
+        "en": "When is a proton pump inhibitor given in non-variceal bleeding?"
+      },
+      "options": [
+        {
+          "ar": "لكل مريض قبل التنظير",
+          "en": "To every patient before endoscopy"
+        },
+        {
+          "ar": "بعد التنظير إذا وُجدت علامات نزيف حديث",
+          "en": "After endoscopy when there are stigmata of recent bleeding"
+        },
+        {
+          "ar": "لا يُعطى أبداً",
+          "en": "Never"
+        },
+        {
+          "ar": "فقط إذا كان المريض يتناول الوارفارين",
+          "en": "Only when the patient takes warfarin"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "إعطاؤه قبل التنظير لا يُنصح به. يُعطى بعد التنظير عند وجود علامات نزيف حديث من قرحة.",
+        "en": "Giving it before endoscopy is not recommended. It is given after endoscopy when there are stigmata of recent bleeding from an ulcer."
+      },
+      "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+    }
+  ],
+  "sources": [
+    "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management",
+    "Resuscitation Council UK: The ABCDE approach",
+    "Geeky Medics: Abdominal examination (OSCE guide)"
+  ]
+}

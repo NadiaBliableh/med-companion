@@ -21,6 +21,8 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
+    # أصول التطوير المحلّية بأي منفذ (مطابقة كاملة للأصل، لا جزء منه).
+    allow_origin_regex=settings.cors_origin_regex.strip() or None,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Content-Type", "Authorization", "Accept-Language",
                    "X-Device-Id", "X-Device-Name"],

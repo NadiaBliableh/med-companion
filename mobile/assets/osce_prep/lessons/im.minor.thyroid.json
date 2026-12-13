@@ -1,0 +1,557 @@
+{
+  "id": "im.minor.thyroid",
+  "version": 2,
+  "title": {
+    "ar": "فحص الغدة الدرقية وداء Graves",
+    "en": "Thyroid examination and Graves' disease"
+  },
+  "summary": {
+    "ar": "فحص حالة الدرقية من اليدين إلى الرقبة والعينين والساقين، مع تمييز علامات فرط النشاط العامة عن العلامات الخاصة بداء Graves، وطلب الفحوصات المؤكِّدة.",
+    "en": "The thyroid status examination from the hands to the neck, eyes and legs, separating the general signs of an overactive thyroid from the signs specific to Graves' disease, and requesting the confirming tests."
+  },
+  "minutes": 12,
+  "pre_question": {
+    "id": "pre",
+    "question": {
+      "ar": "أي علامة خاصة بداء Graves ولا تظهر في الأسباب الأخرى لفرط نشاط الدرقية؟",
+      "en": "Which sign is specific to Graves' disease and not seen in other causes of an overactive thyroid?"
+    },
+    "options": [
+      {
+        "ar": "رجفة دقيقة في اليدين",
+        "en": "A fine tremor of the hands"
+      },
+      {
+        "ar": "نبض سريع",
+        "en": "A fast pulse"
+      },
+      {
+        "ar": "جحوظ العينين",
+        "en": "Protrusion of the eyes (exophthalmos)"
+      },
+      {
+        "ar": "نقص الوزن",
+        "en": "Weight loss"
+      }
+    ],
+    "answer": 2,
+    "explanation": {
+      "ar": "الأجسام المضادة في داء Graves تهاجم أنسجة الحجاج فيبرز العينان. الرجفة والنبض السريع ونقص الوزن تنتج عن زيادة هرمون الدرقية مهما كان السبب.",
+      "en": "The antibodies in Graves' disease act on the tissues of the orbit, pushing the eyes forward. Tremor, a fast pulse and weight loss follow from excess thyroid hormone whatever the cause."
+    },
+    "source": "Geeky Medics: Thyroid status examination"
+  },
+  "objectives": [
+    {
+      "ar": "أخذ تاريخ مركّز عن أعراض فرط وقصور نشاط الدرقية وأعراض الضغط في الرقبة.",
+      "en": "Take a focused history of the symptoms of an overactive and underactive thyroid and of pressure in the neck."
+    },
+    {
+      "ar": "إجراء فحص حالة الدرقية بترتيب ثابت: اليدان، النبض، الوجه والعينان، الرقبة، الساقان.",
+      "en": "Perform the thyroid status examination in a fixed order: hands, pulse, face and eyes, neck, legs."
+    },
+    {
+      "ar": "فحص كتلة الرقبة: حركتها مع البلع ومع إخراج اللسان، والجسّ من الخلف.",
+      "en": "Examine a neck lump: movement with swallowing and tongue protrusion, and palpation from behind."
+    },
+    {
+      "ar": "تمييز العلامات الخاصة بداء Graves: مرض العين، وذمة مخاطية أمام الظنبوب، وتعجّر درقي.",
+      "en": "Recognise the signs specific to Graves' disease: eye disease, pretibial myxoedema and thyroid acropachy."
+    },
+    {
+      "ar": "طلب الفحوصات المؤكِّدة وذكر خيارات العلاج الأساسية.",
+      "en": "Request the confirming tests and name the main treatment options."
+    }
+  ],
+  "history": [
+    {
+      "id": "hyper",
+      "title": {
+        "ar": "أعراض فرط النشاط",
+        "en": "Symptoms of an overactive thyroid"
+      },
+      "items": [
+        {
+          "ar": "نقص وزن مع شهية جيدة.",
+          "en": "Weight loss with a good appetite."
+        },
+        {
+          "ar": "عدم تحمّل الحرارة وتعرّق زائد.",
+          "en": "Heat intolerance and excessive sweating."
+        },
+        {
+          "ar": "خفقان، رجفة، قلق، وأرق.",
+          "en": "Palpitations, tremor, anxiety and poor sleep."
+        },
+        {
+          "ar": "إسهال أو تكرار التبرز.",
+          "en": "Diarrhoea or frequent stools."
+        },
+        {
+          "ar": "اضطراب الدورة الشهرية.",
+          "en": "Menstrual disturbance."
+        },
+        {
+          "ar": "ضعف عضلات الفخذين والكتفين (صعوبة صعود الدرج).",
+          "en": "Weakness of the thigh and shoulder muscles (difficulty climbing stairs)."
+        }
+      ]
+    },
+    {
+      "id": "hypo",
+      "title": {
+        "ar": "أعراض قصور النشاط",
+        "en": "Symptoms of an underactive thyroid"
+      },
+      "items": [
+        {
+          "ar": "زيادة وزن، عدم تحمّل البرد، تعب، إمساك.",
+          "en": "Weight gain, cold intolerance, tiredness and constipation."
+        },
+        {
+          "ar": "جفاف الجلد، تساقط الشعر، بحّة الصوت، وغزارة الدورة الشهرية.",
+          "en": "Dry skin, hair loss, a hoarse voice and heavy periods."
+        }
+      ]
+    },
+    {
+      "id": "neck_eyes",
+      "title": {
+        "ar": "الرقبة والعينان",
+        "en": "Neck and eyes"
+      },
+      "items": [
+        {
+          "ar": "كتلة في الرقبة: متى لوحظت، وهل تكبر، وهل هي مؤلمة.",
+          "en": "A neck lump: when it was noticed, whether it is growing, and whether it is painful."
+        },
+        {
+          "ar": "أعراض الضغط: صعوبة بلع، ضيق نفس عند الاستلقاء، بحّة.",
+          "en": "Pressure symptoms: difficulty swallowing, breathlessness lying flat, hoarseness."
+        },
+        {
+          "ar": "العينان: بروز، إحساس بالرمل، ألم، ازدواج الرؤية، تغيّر النظر.",
+          "en": "Eyes: prominence, grittiness, pain, double vision, change in vision."
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "title": {
+        "ar": "الخلفية والأدوية",
+        "en": "Background and medication"
+      },
+      "items": [
+        {
+          "ar": "مرض درقي أو مناعي ذاتي في المريض أو العائلة.",
+          "en": "Thyroid or autoimmune disease in the patient or family."
+        },
+        {
+          "ar": "الأدوية: أميودارون، ليثيوم، ليفوثيروكسين، والحساسية الدوائية.",
+          "en": "Medication: amiodarone, lithium, levothyroxine, and drug allergies."
+        },
+        {
+          "ar": "حمل حالي أو ولادة حديثة، وتعرّض سابق للإشعاع في الرقبة.",
+          "en": "Current pregnancy or recent delivery, and previous radiation to the neck."
+        },
+        {
+          "ar": "التدخين (يزيد مرض العين في Graves).",
+          "en": "Smoking (worsens Graves' eye disease)."
+        }
+      ]
+    }
+  ],
+  "examination": [
+    {
+      "id": "prepare",
+      "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+      },
+      "detail": {
+        "ar": "تعقيم اليدين، التعريف بالنفس، التأكد من اسم المريض، شرح الفحص وأخذ الموافقة. المريض جالس على كرسي مع كشف الرقبة، ويُحضَّر كأس ماء.",
+        "en": "Hand hygiene, introduction, confirming the patient's name, explaining and gaining consent. The patient sits on a chair with the neck exposed, and a glass of water is ready."
+      },
+      "source": "Geeky Medics: Thyroid status examination"
+    },
+    {
+      "id": "general",
+      "title": {
+        "ar": "المظهر العام",
+        "en": "General inspection"
+      },
+      "detail": {
+        "ar": "الوزن، الملابس (خفيفة في جو بارد أو ثقيلة في جو حار)، القلق والتململ أو البطء، وبحّة الصوت.",
+        "en": "Weight, clothing (light in the cold or heavy in the heat), anxiety and restlessness or slowness, and a hoarse voice."
+      },
+      "source": "Geeky Medics: Thyroid status examination"
+    },
+    {
+      "id": "hands",
+      "title": {
+        "ar": "اليدان",
+        "en": "Hands"
+      },
+      "detail": {
+        "ar": "رجفة دقيقة (ورقة فوق اليدين الممدودتين تُظهرها)، راحتان دافئتان متعرّقتان أو جلد جاف بارد، احمرار الراحتين، وتعجّر درقي في الأصابع.",
+        "en": "A fine tremor (a sheet of paper on the outstretched hands shows it), warm sweaty palms or dry cold skin, palmar erythema, and thyroid acropachy of the fingers."
+      },
+      "source": "Geeky Medics: Thyroid status examination"
+    },
+    {
+      "id": "pulse",
+      "title": {
+        "ar": "النبض",
+        "en": "Pulse"
+      },
+      "detail": {
+        "ar": "المعدل والانتظام: نبض سريع أو رجفان أذيني في فرط النشاط، ونبض بطيء في القصور.",
+        "en": "Rate and rhythm: a fast pulse or atrial fibrillation in an overactive thyroid, a slow pulse in an underactive one."
+      },
+      "source": "Geeky Medics: Thyroid status examination"
+    },
+    {
+      "id": "eyes",
+      "title": {
+        "ar": "العينان",
+        "en": "Eyes"
+      },
+      "detail": {
+        "ar": "المعاينة من الأمام والجانب ومن الأعلى: جحوظ، انكماش الجفن (ظهور الصلبة فوق القزحية)، احمرار وتورّم. تأخر الجفن: يتابع المريض إصبعاً ينزل ببطء فيتأخر الجفن العلوي عن العين. ثم حركات العين والسؤال عن ازدواج الرؤية.",
+        "en": "Inspection from the front, the side and above: exophthalmos, lid retraction (sclera visible above the iris), redness and swelling. Lid lag: the patient follows a finger moving slowly down and the upper lid lags behind the eye. Then eye movements, asking about double vision."
+      },
+      "source": "Geeky Medics: Thyroid status examination"
+    },
+    {
+      "id": "neck_inspection",
+      "title": {
+        "ar": "معاينة الرقبة",
+        "en": "Inspection of the neck"
+      },
+      "detail": {
+        "ar": "ندب، كتلة، أوردة متوسّعة. يبتلع المريض رشفة ماء: الدرقية ترتفع مع البلع. يُخرج المريض لسانه: الكيسة الدرقية اللسانية ترتفع، والدرقية لا ترتفع.",
+        "en": "Scars, a lump, dilated veins. The patient swallows a sip of water: the thyroid rises with swallowing. The patient sticks the tongue out: a thyroglossal cyst rises, the thyroid does not."
+      },
+      "source": "Geeky Medics: Thyroid status examination"
+    },
+    {
+      "id": "palpation",
+      "title": {
+        "ar": "جسّ الدرقية",
+        "en": "Palpation of the thyroid"
+      },
+      "detail": {
+        "ar": "من خلف المريض بعد إخباره: الفصّان والبرزخ في الراحة ثم مع البلع. يُوصف الحجم، التناظر، القوام، وجود عقيدات، والألم. ثم جسّ العقد اللمفاوية في الرقبة وموقع الرغامى.",
+        "en": "From behind, after telling the patient: both lobes and the isthmus at rest, then on swallowing. Describe size, symmetry, consistency, nodules and tenderness. Then the cervical lymph nodes and the position of the trachea."
+      },
+      "source": "Geeky Medics: Thyroid status examination"
+    },
+    {
+      "id": "percuss_auscultate",
+      "title": {
+        "ar": "القرع والتسمّع",
+        "en": "Percussion and auscultation"
+      },
+      "detail": {
+        "ar": "قرع أعلى القص: الصمم يدل على امتداد خلف القص. تسمّع كل فص: اللغط يدل على زيادة التروية في داء Graves.",
+        "en": "Percussion over the upper sternum: dullness suggests retrosternal extension. Auscultation over each lobe: a bruit indicates the increased blood flow of Graves' disease."
+      },
+      "source": "Geeky Medics: Thyroid status examination"
+    },
+    {
+      "id": "legs",
+      "title": {
+        "ar": "الساقان والمنعكسات",
+        "en": "Legs and reflexes"
+      },
+      "detail": {
+        "ar": "وذمة مخاطية أمام الظنبوب، ضعف العضلات القريبة (الوقوف من الكرسي دون استعمال اليدين)، ومنعكس الكاحل: نشط في فرط النشاط وبطيء الارتخاء في القصور.",
+        "en": "Pretibial myxoedema, proximal muscle weakness (standing from the chair without using the hands), and the ankle jerk: brisk in an overactive thyroid and slow-relaxing in an underactive one."
+      },
+      "source": "Geeky Medics: Thyroid status examination"
+    },
+    {
+      "id": "complete",
+      "title": {
+        "ar": "إتمام الفحص",
+        "en": "Completing the examination"
+      },
+      "detail": {
+        "ar": "شكر المريض وتعقيم اليدين. يُذكر طلب وظائف الدرقية وتخطيط القلب.",
+        "en": "Thanking the patient and hand hygiene. State that thyroid function tests and an ECG would be requested."
+      },
+      "source": "Geeky Medics: Thyroid status examination"
+    }
+  ],
+  "investigations": [
+    {
+      "id": "tfts",
+      "title": {
+        "ar": "وظائف الدرقية",
+        "en": "Thyroid function tests"
+      },
+      "detail": {
+        "ar": "يُقاس TSH أولاً. إذا كان منخفضاً يُقاس FT4 وFT3. فرط النشاط: TSH منخفض مع ارتفاع FT4 أو FT3.",
+        "en": "TSH is measured first. If it is low, FT4 and FT3 are measured. An overactive thyroid: low TSH with raised FT4 or FT3."
+      },
+      "source": "NICE NG145: Thyroid disease: assessment and management"
+    },
+    {
+      "id": "trab",
+      "title": {
+        "ar": "الأجسام المضادة لمستقبل TSH",
+        "en": "TSH receptor antibodies (TRAbs)"
+      },
+      "detail": {
+        "ar": "تُطلب لتحديد سبب فرط النشاط. إيجابيتها تؤكّد داء Graves.",
+        "en": "Requested to find the cause of an overactive thyroid. A positive result confirms Graves' disease."
+      },
+      "source": "NICE NG145: Thyroid disease: assessment and management"
+    },
+    {
+      "id": "scan",
+      "title": {
+        "ar": "التصوير الومضاني",
+        "en": "Technetium scan"
+      },
+      "detail": {
+        "ar": "يُنظر فيه إذا كانت الأجسام المضادة سلبية. Graves: التقاط منتشر. عقيدة سامة: التقاط بؤري. التهاب الدرقية: التقاط منخفض.",
+        "en": "Considered when the antibodies are negative. Graves' disease: diffuse uptake. Toxic nodule: focal uptake. Thyroiditis: low uptake."
+      },
+      "source": "NICE NG145: Thyroid disease: assessment and management"
+    },
+    {
+      "id": "ultrasound",
+      "title": {
+        "ar": "تصوير الدرقية بالأمواج فوق الصوتية",
+        "en": "Thyroid ultrasound"
+      },
+      "detail": {
+        "ar": "عند وجود عقيدة مجسوسة.",
+        "en": "When there is a palpable nodule."
+      },
+      "source": "NICE NG145: Thyroid disease: assessment and management"
+    },
+    {
+      "id": "ecg",
+      "title": {
+        "ar": "تخطيط القلب",
+        "en": "ECG"
+      },
+      "detail": {
+        "ar": "للبحث عن الرجفان الأذيني.",
+        "en": "To look for atrial fibrillation."
+      }
+    },
+    {
+      "id": "treatment",
+      "title": {
+        "ar": "خيارات العلاج في داء Graves",
+        "en": "Treatment options in Graves' disease"
+      },
+      "detail": {
+        "ar": "حاصر بيتا لتخفيف الأعراض. العلاج المحدِّد: اليود المشع هو الخيار الأول عند معظم البالغين، أو دواء مضاد للدرقية (كاربيمازول) لمدة 12 إلى 18 شهراً، أو الجراحة. اليود المشع لا يُعطى في الحمل.",
+        "en": "A beta-blocker for symptom relief. Definitive treatment: radioactive iodine is the first choice for most adults, or an antithyroid drug (carbimazole) for 12 to 18 months, or surgery. Radioactive iodine is not given in pregnancy."
+      },
+      "source": "NICE NG145: Thyroid disease: assessment and management",
+      "needs_review": true,
+      "review_note": "Radioactive iodine as first-line and the 12 to 18 month carbimazole course: confirm the exact wording and exceptions in NICE NG145, and whether local practice at Najah starts with antithyroid drugs."
+    },
+    {
+      "id": "carbimazole",
+      "title": {
+        "ar": "تحذير الكاربيمازول",
+        "en": "Carbimazole warning"
+      },
+      "detail": {
+        "ar": "قد يسبب نقص العدلات الشديد. المريض الذي يصاب بالتهاب حلق أو حمى يوقف الدواء ويُجري تعداد دم عاجلاً.",
+        "en": "It can cause agranulocytosis. A patient who develops a sore throat or fever stops the drug and has an urgent full blood count."
+      },
+      "source": "NICE NG145: Thyroid disease: assessment and management"
+    }
+  ],
+  "pitfalls": [
+    {
+      "ar": "جسّ الرقبة من الخلف دون إخبار المريض.",
+      "en": "Palpating the neck from behind without telling the patient."
+    },
+    {
+      "ar": "فحص الرقبة فقط ونسيان اليدين والنبض والعينين والساقين.",
+      "en": "Examining only the neck and forgetting the hands, pulse, eyes and legs."
+    },
+    {
+      "ar": "نسيان فحص حركة الكتلة مع البلع ومع إخراج اللسان.",
+      "en": "Forgetting to check movement of the lump with swallowing and tongue protrusion."
+    },
+    {
+      "ar": "نسيان تسمّع الدرقية للبحث عن لغط.",
+      "en": "Forgetting to listen over the thyroid for a bruit."
+    },
+    {
+      "ar": "عدم فحص تأخر الجفن وحركات العين.",
+      "en": "Not testing lid lag and eye movements."
+    },
+    {
+      "ar": "عدم السؤال عن الحمل قبل ذكر خيارات العلاج.",
+      "en": "Not asking about pregnancy before naming treatment options."
+    },
+    {
+      "ar": "عدم تلخيص حالة الدرقية عند العرض: فرط نشاط، قصور، أو طبيعية.",
+      "en": "Not summarising thyroid status when presenting: overactive, underactive or normal."
+    }
+  ],
+  "key_points": [
+    {
+      "ar": "فحص حالة الدرقية يشمل اليدين والنبض والعينين والرقبة والساقين، وليس الرقبة فقط.",
+      "en": "The thyroid status examination covers the hands, pulse, eyes, neck and legs, not the neck alone."
+    },
+    {
+      "ar": "الدرقية ترتفع مع البلع، والكيسة الدرقية اللسانية ترتفع مع إخراج اللسان.",
+      "en": "The thyroid rises with swallowing, and a thyroglossal cyst rises with tongue protrusion."
+    },
+    {
+      "ar": "خاص بـGraves: جحوظ العينين، وذمة مخاطية أمام الظنبوب، تعجّر درقي، ودرقية متضخمة منتشرة مع لغط.",
+      "en": "Specific to Graves' disease: exophthalmos, pretibial myxoedema, thyroid acropachy, and a diffuse goitre with a bruit."
+    },
+    {
+      "ar": "TSH أولاً، ثم FT4 وFT3، ثم الأجسام المضادة لمستقبل TSH لتأكيد Graves.",
+      "en": "TSH first, then FT4 and FT3, then TSH receptor antibodies to confirm Graves' disease.",
+      "source": "NICE NG145: Thyroid disease: assessment and management"
+    },
+    {
+      "ar": "التهاب حلق أو حمى مع الكاربيمازول يعني إيقافه وتعداد دم عاجلاً.",
+      "en": "A sore throat or fever on carbimazole means stopping it and an urgent full blood count.",
+      "source": "NICE NG145: Thyroid disease: assessment and management"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": {
+        "ar": "كتلة في منتصف الرقبة ترتفع عندما يُخرج المريض لسانه. ما هي؟",
+        "en": "A midline neck lump rises when the patient sticks the tongue out. What is it?"
+      },
+      "options": [
+        {
+          "ar": "درقية متضخمة",
+          "en": "A goitre"
+        },
+        {
+          "ar": "كيسة درقية لسانية",
+          "en": "A thyroglossal cyst"
+        },
+        {
+          "ar": "عقدة لمفاوية",
+          "en": "A lymph node"
+        },
+        {
+          "ar": "كيسة خيشومية",
+          "en": "A branchial cyst"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الكيسة الدرقية اللسانية متصلة بقاعدة اللسان عبر بقايا القناة الدرقية اللسانية، فترتفع مع إخراجه. الدرقية ترتفع مع البلع فقط.",
+        "en": "A thyroglossal cyst is attached to the base of the tongue by the remnant of the thyroglossal duct, so it rises when the tongue is protruded. The thyroid rises with swallowing only."
+      },
+      "source": "Geeky Medics: Thyroid status examination"
+    },
+    {
+      "id": "q2",
+      "question": {
+        "ar": "مريضة لديها نقص وزن ورجفة وخفقان، ودرقية متضخمة منتشرة مع لغط، وجحوظ في العينين. ما التشخيص الأرجح؟",
+        "en": "A patient has weight loss, tremor and palpitations, a diffuse goitre with a bruit, and exophthalmos. What is the most likely diagnosis?"
+      },
+      "options": [
+        {
+          "ar": "عقيدة سامة مفردة",
+          "en": "A single toxic nodule"
+        },
+        {
+          "ar": "داء Graves",
+          "en": "Graves' disease"
+        },
+        {
+          "ar": "التهاب الدرقية Hashimoto",
+          "en": "Hashimoto's thyroiditis"
+        },
+        {
+          "ar": "سرطان الدرقية",
+          "en": "Thyroid cancer"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "فرط النشاط مع تضخّم منتشر ولغط ومرض العين يشكّل صورة Graves. العقيدة السامة لا تسبب مرض العين.",
+        "en": "An overactive thyroid with a diffuse goitre, a bruit and eye disease is the picture of Graves' disease. A toxic nodule does not cause eye disease."
+      },
+      "source": "Geeky Medics: Thyroid status examination"
+    },
+    {
+      "id": "q3",
+      "question": {
+        "ar": "ما نتيجة وظائف الدرقية المتوقعة في داء Graves غير المعالَج؟",
+        "en": "What thyroid function result is expected in untreated Graves' disease?"
+      },
+      "options": [
+        {
+          "ar": "TSH مرتفع وFT4 منخفض",
+          "en": "High TSH and low FT4"
+        },
+        {
+          "ar": "TSH منخفض وFT4 مرتفع",
+          "en": "Low TSH and high FT4"
+        },
+        {
+          "ar": "TSH مرتفع وFT4 مرتفع",
+          "en": "High TSH and high FT4"
+        },
+        {
+          "ar": "TSH طبيعي وFT4 طبيعي",
+          "en": "Normal TSH and normal FT4"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الدرقية تفرز الهرمون بزيادة فيرتفع FT4، والنخامى تستجيب بتثبيط إفراز TSH.",
+        "en": "The thyroid oversecretes hormone, so FT4 rises, and the pituitary responds by suppressing TSH."
+      },
+      "source": "NICE NG145: Thyroid disease: assessment and management"
+    },
+    {
+      "id": "q4",
+      "question": {
+        "ar": "مريض يتناول كاربيمازول منذ 3 أسابيع يراجع بالتهاب حلق وحمى. ما التصرف الصحيح؟",
+        "en": "A patient who has taken carbimazole for 3 weeks presents with a sore throat and fever. What is the right action?"
+      },
+      "options": [
+        {
+          "ar": "مضاد حيوي فموي ومتابعة بعد أسبوع",
+          "en": "An oral antibiotic and review in a week"
+        },
+        {
+          "ar": "إيقاف الكاربيمازول وتعداد دم عاجل",
+          "en": "Stop carbimazole and an urgent full blood count"
+        },
+        {
+          "ar": "زيادة جرعة الكاربيمازول",
+          "en": "Increase the carbimazole dose"
+        },
+        {
+          "ar": "طمأنة المريض",
+          "en": "Reassure the patient"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الكاربيمازول قد يسبب نقص العدلات الشديد، والتهاب الحلق مع الحمى قد يكون أول علاماته.",
+        "en": "Carbimazole can cause agranulocytosis, and a sore throat with fever can be its first sign."
+      },
+      "source": "NICE NG145: Thyroid disease: assessment and management"
+    }
+  ],
+  "sources": [
+    "NICE NG145: Thyroid disease: assessment and management",
+    "Geeky Medics: Thyroid status examination (OSCE guide)"
+  ]
+}

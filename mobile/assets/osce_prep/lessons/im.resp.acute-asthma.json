@@ -1,0 +1,567 @@
+{
+  "id": "im.resp.acute-asthma",
+  "version": 2,
+  "title": {
+    "ar": "نوبة الربو الحادة",
+    "en": "Acute asthma attack"
+  },
+  "summary": {
+    "ar": "مريض ربو بضيق نفس وصفير: تصنيف شدة النوبة خلال الدقائق الأولى، تمييز العلامات المهدِّدة للحياة، والعلاج الأولي بالترتيب.",
+    "en": "A patient with asthma, breathlessness and wheeze: grading the attack in the first minutes, recognising the life-threatening features, and the initial treatment in order."
+  },
+  "minutes": 12,
+  "pre_question": {
+    "id": "pre",
+    "question": {
+      "ar": "مريض بنوبة ربو حادة، وعند التسمّع لا يُسمع أي صفير وأصوات التنفس خافتة جداً. ماذا يعني ذلك؟",
+      "en": "A patient is having an acute asthma attack, and on auscultation there is no wheeze and the breath sounds are very quiet. What does this mean?"
+    },
+    "options": [
+      {
+        "ar": "النوبة تتحسن",
+        "en": "The attack is improving"
+      },
+      {
+        "ar": "النوبة خفيفة",
+        "en": "The attack is mild"
+      },
+      {
+        "ar": "علامة مهدِّدة للحياة: الهواء لا يكاد يتحرك",
+        "en": "A life-threatening feature: almost no air is moving"
+      },
+      {
+        "ar": "التشخيص ليس ربواً",
+        "en": "The diagnosis is not asthma"
+      }
+    ],
+    "answer": 2,
+    "explanation": {
+      "ar": "الصدر الصامت يعني أن تضيّق القصبات شديد إلى درجة أن الهواء لا يتحرك بما يكفي لإحداث صفير. هذه علامة مهدِّدة للحياة وتستدعي طلب المساعدة فوراً.",
+      "en": "A silent chest means the airways are so narrow that too little air moves to make a wheeze. It is a life-threatening feature and calls for immediate senior help."
+    },
+    "source": "BTS/SIGN 158: British guideline on the management of asthma"
+  },
+  "objectives": [
+    {
+      "ar": "أخذ تاريخ مركّز للنوبة الحالية وعوامل الخطورة لنوبة قاتلة.",
+      "en": "Take a focused history of the current attack and the risk factors for a fatal attack."
+    },
+    {
+      "ar": "تصنيف النوبة: متوسطة، شديدة، مهدِّدة للحياة، أو شبه قاتلة.",
+      "en": "Grade the attack: moderate, severe, life-threatening or near-fatal."
+    },
+    {
+      "ar": "قياس ذروة الجريان ومقارنتها بأفضل قيمة للمريض أو بالمتوقعة.",
+      "en": "Measure peak flow and compare it with the patient's best or predicted value."
+    },
+    {
+      "ar": "بدء العلاج الأولي بالترتيب: أكسجين، سالبوتامول، كورتيزون، إبراتروبيوم، مغنيسيوم.",
+      "en": "Start the initial treatment in order: oxygen, salbutamol, steroid, ipratropium and magnesium."
+    },
+    {
+      "ar": "معرفة متى تُطلب غازات الدم ومتى يُطلب فريق العناية المركزة.",
+      "en": "Know when a blood gas is requested and when intensive care is called."
+    }
+  ],
+  "history": [
+    {
+      "id": "current",
+      "title": {
+        "ar": "النوبة الحالية",
+        "en": "The current attack"
+      },
+      "items": [
+        {
+          "ar": "متى بدأت، وسرعة تطورها.",
+          "en": "When it started and how fast it developed."
+        },
+        {
+          "ar": "ضيق نفس، صفير، سعال، ضيق في الصدر.",
+          "en": "Breathlessness, wheeze, cough and chest tightness."
+        },
+        {
+          "ar": "المحرّض: عدوى، مسبب حساسية، جهد، هواء بارد، دخان، دواء (مضاد التهاب غير ستيرويدي أو حاصر بيتا).",
+          "en": "The trigger: infection, allergen, exercise, cold air, smoke, a drug (a non-steroidal anti-inflammatory or a beta-blocker)."
+        },
+        {
+          "ar": "عدد بخّات البخاخ المسعف المستعملة اليوم ومدى الاستجابة.",
+          "en": "Number of reliever puffs used today and the response."
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "title": {
+        "ar": "ضبط الربو المعتاد",
+        "en": "Usual asthma control"
+      },
+      "items": [
+        {
+          "ar": "أعراض ليلية، أعراض مع الجهد، وعدد مرات استعمال البخاخ المسعف في الأسبوع.",
+          "en": "Night symptoms, symptoms on exertion, and reliever use per week."
+        },
+        {
+          "ar": "البخاخ الوقائي والالتزام به وطريقة الاستعمال.",
+          "en": "The preventer inhaler, adherence and technique."
+        },
+        {
+          "ar": "أفضل قيمة معروفة لذروة الجريان.",
+          "en": "The best known peak flow."
+        }
+      ]
+    },
+    {
+      "id": "risk",
+      "title": {
+        "ar": "عوامل الخطورة لنوبة قاتلة",
+        "en": "Risk factors for a fatal attack"
+      },
+      "items": [
+        {
+          "ar": "دخول سابق للعناية المركزة أو تنبيب بسبب الربو.",
+          "en": "A previous intensive care admission or intubation for asthma."
+        },
+        {
+          "ar": "دخول للمستشفى أو زيارة الطوارئ بسبب الربو في السنة الماضية.",
+          "en": "A hospital admission or emergency attendance for asthma in the past year."
+        },
+        {
+          "ar": "دورات متكررة من الكورتيزون الفموي، أو استعمال مفرط للبخاخ المسعف.",
+          "en": "Repeated courses of oral steroids, or heavy reliever use."
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "title": {
+        "ar": "الخلفية والأدوية",
+        "en": "Background and medication"
+      },
+      "items": [
+        {
+          "ar": "إكزيما، حساسية الأنف، حساسية طعام.",
+          "en": "Eczema, hay fever and food allergy."
+        },
+        {
+          "ar": "التدخين، الحيوانات الأليفة، والمهنة.",
+          "en": "Smoking, pets and occupation."
+        },
+        {
+          "ar": "الأدوية الحالية والحساسية الدوائية.",
+          "en": "Current medication and drug allergies."
+        }
+      ]
+    }
+  ],
+  "examination": [
+    {
+      "id": "prepare",
+      "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+      },
+      "detail": {
+        "ar": "تعقيم اليدين، التعريف بالنفس، التأكد من اسم المريض، شرح مختصر وأخذ الموافقة، وإجلاس المريض منتصباً. المريض المتعب يُفحص ويُعالج في الوقت نفسه.",
+        "en": "Hand hygiene, introduction, confirming the patient's name, a brief explanation and consent, and sitting the patient upright. A sick patient is examined and treated at the same time."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "speech",
+      "title": {
+        "ar": "الكلام والمظهر العام",
+        "en": "Speech and general appearance"
+      },
+      "detail": {
+        "ar": "هل يكمل المريض الجملة بنَفَس واحد؟ استعمال العضلات المساعدة، زرقة، إنهاك، تشوّش أو نعاس.",
+        "en": "Can the patient finish a sentence in one breath? Use of accessory muscles, cyanosis, exhaustion, confusion or drowsiness."
+      }
+    },
+    {
+      "id": "vitals",
+      "title": {
+        "ar": "العلامات الحيوية",
+        "en": "Vital signs"
+      },
+      "detail": {
+        "ar": "معدل التنفس، النبض، تشبّع الأكسجين، ضغط الدم، الحرارة.",
+        "en": "Respiratory rate, heart rate, oxygen saturation, blood pressure and temperature."
+      }
+    },
+    {
+      "id": "peak_flow",
+      "title": {
+        "ar": "ذروة الجريان الزفيري",
+        "en": "Peak expiratory flow"
+      },
+      "detail": {
+        "ar": "أفضل قراءة من ثلاث محاولات، وتُحسب كنسبة من أفضل قيمة للمريض أو من المتوقعة.",
+        "en": "The best of three attempts, expressed as a percentage of the patient's best or predicted value."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "id": "severe",
+      "title": {
+        "ar": "علامات النوبة الشديدة",
+        "en": "Features of a severe attack"
+      },
+      "detail": {
+        "ar": "ذروة الجريان 33 إلى 50%، معدل التنفس 25 أو أكثر في الدقيقة، النبض 110 أو أكثر في الدقيقة، أو العجز عن إكمال الجملة بنَفَس واحد.",
+        "en": "Peak flow 33 to 50%, respiratory rate of 25 or more per minute, heart rate of 110 or more per minute, or inability to complete a sentence in one breath."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "id": "life_threatening",
+      "title": {
+        "ar": "العلامات المهدِّدة للحياة",
+        "en": "Life-threatening features"
+      },
+      "detail": {
+        "ar": "ذروة الجريان أقل من 33%، تشبّع الأكسجين أقل من 92%، صدر صامت، زرقة، ضعف الجهد التنفسي، إنهاك، تشوّش، اضطراب النظم، أو هبوط الضغط.",
+        "en": "Peak flow below 33%, oxygen saturation below 92%, a silent chest, cyanosis, poor respiratory effort, exhaustion, altered consciousness, arrhythmia or hypotension."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "id": "chest",
+      "title": {
+        "ar": "فحص الصدر",
+        "en": "Chest examination"
+      },
+      "detail": {
+        "ar": "تمدّد الصدر في الجهتين، قرع مفرط الرنين، صفير زفيري منتشر. الرغامى في المنتصف، وأصوات التنفس متساوية في الجهتين لاستبعاد استرواح الصدر.",
+        "en": "Expansion on both sides, hyper-resonant percussion, widespread expiratory wheeze. The trachea is central and breath sounds are equal on both sides, to exclude pneumothorax."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    }
+  ],
+  "investigations": [
+    {
+      "id": "sats",
+      "title": {
+        "ar": "تشبّع الأكسجين",
+        "en": "Oxygen saturation"
+      },
+      "detail": {
+        "ar": "يُقاس لكل مريض، ويُعطى الأكسجين بهدف تشبّع 94 إلى 98%.",
+        "en": "Measured in every patient, with oxygen given to a target saturation of 94 to 98%."
+      },
+      "source": "BTS Guideline for oxygen use in adults in healthcare and emergency settings (2017)"
+    },
+    {
+      "id": "abg",
+      "title": {
+        "ar": "غازات الدم الشرياني",
+        "en": "Arterial blood gas"
+      },
+      "detail": {
+        "ar": "تُطلب إذا كان التشبّع أقل من 92% أو وُجدت علامة مهدِّدة للحياة. PaCO2 طبيعي (4.6 إلى 6.0 كيلوباسكال) علامة مهدِّدة للحياة، وارتفاعه يعني نوبة شبه قاتلة.",
+        "en": "Requested when saturation is below 92% or there is a life-threatening feature. A normal PaCO2 (4.6 to 6.0 kPa) is a life-threatening feature, and a raised PaCO2 means a near-fatal attack."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "id": "cxr",
+      "title": {
+        "ar": "صورة الصدر",
+        "en": "Chest X-ray"
+      },
+      "detail": {
+        "ar": "ليست روتينية. تُطلب عند الشك باسترواح الصدر أو التهاب رئوي، أو في النوبة المهدِّدة للحياة، أو عند عدم الاستجابة للعلاج.",
+        "en": "Not routine. Requested for suspected pneumothorax or pneumonia, in a life-threatening attack, or when treatment is not working."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "id": "bloods",
+      "title": {
+        "ar": "تحاليل الدم",
+        "en": "Blood tests"
+      },
+      "detail": {
+        "ar": "البوتاسيوم (ينخفض مع السالبوتامول)، السكر، تعداد الدم ومؤشرات الالتهاب عند الشك بعدوى.",
+        "en": "Potassium (falls with salbutamol), glucose, full blood count and inflammatory markers when infection is suspected."
+      }
+    },
+    {
+      "id": "salbutamol",
+      "title": {
+        "ar": "السالبوتامول",
+        "en": "Salbutamol"
+      },
+      "detail": {
+        "ar": "5 ملغ بالبخار المدفوع بالأكسجين، ويُكرَّر كل 15 إلى 30 دقيقة أو يُعطى متواصلاً إذا كانت الاستجابة ضعيفة.",
+        "en": "5 mg by oxygen-driven nebuliser, repeated every 15 to 30 minutes or given continuously when the response is poor."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "id": "steroid",
+      "title": {
+        "ar": "الكورتيزون",
+        "en": "Steroid"
+      },
+      "detail": {
+        "ar": "بريدنيزولون فموي 40 إلى 50 ملغ يومياً لمدة 5 أيام على الأقل، أو هيدروكورتيزون وريدي 100 ملغ كل 6 ساعات إذا تعذّر البلع.",
+        "en": "Oral prednisolone 40 to 50 mg daily for at least 5 days, or intravenous hydrocortisone 100 mg every 6 hours when swallowing is not possible."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "id": "ipratropium",
+      "title": {
+        "ar": "إبراتروبيوم",
+        "en": "Ipratropium"
+      },
+      "detail": {
+        "ar": "0.5 ملغ بالبخار كل 4 إلى 6 ساعات، يُضاف في النوبة الشديدة أو المهدِّدة للحياة أو عند ضعف الاستجابة للسالبوتامول.",
+        "en": "0.5 mg nebulised every 4 to 6 hours, added in a severe or life-threatening attack or when the response to salbutamol is poor."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "id": "magnesium",
+      "title": {
+        "ar": "كبريتات المغنيسيوم",
+        "en": "Magnesium sulfate"
+      },
+      "detail": {
+        "ar": "جرعة وريدية واحدة 1.2 إلى 2 غرام خلال 20 دقيقة، بعد استشارة الطبيب المسؤول، في النوبة الشديدة غير المستجيبة أو المهدِّدة للحياة.",
+        "en": "A single intravenous dose of 1.2 to 2 g over 20 minutes, after senior advice, in a severe attack that is not responding or a life-threatening attack."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "id": "escalate",
+      "title": {
+        "ar": "طلب العناية المركزة",
+        "en": "Calling intensive care"
+      },
+      "detail": {
+        "ar": "عند تدهور ذروة الجريان، استمرار نقص الأكسجة، ارتفاع PaCO2، إنهاك، نعاس أو تشوّش.",
+        "en": "For a falling peak flow, persistent hypoxia, a rising PaCO2, exhaustion, drowsiness or confusion."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    }
+  ],
+  "pitfalls": [
+    {
+      "ar": "عدم قياس ذروة الجريان أو عدم مقارنتها بأفضل قيمة للمريض.",
+      "en": "Not measuring peak flow, or not comparing it with the patient's best."
+    },
+    {
+      "ar": "اعتبار غياب الصفير علامة تحسّن.",
+      "en": "Taking the absence of wheeze as a sign of improvement."
+    },
+    {
+      "ar": "اعتبار PaCO2 الطبيعي نتيجة مطمئنة في نوبة حادة.",
+      "en": "Taking a normal PaCO2 as reassuring in an acute attack."
+    },
+    {
+      "ar": "تأخير الكورتيزون إلى ما بعد جرعات البخار.",
+      "en": "Delaying the steroid until after the nebulisers."
+    },
+    {
+      "ar": "عدم السؤال عن دخول سابق للعناية المركزة.",
+      "en": "Not asking about a previous intensive care admission."
+    },
+    {
+      "ar": "عدم إعادة التقييم بعد كل علاج.",
+      "en": "Not reassessing after each treatment."
+    },
+    {
+      "ar": "إخراج المريض دون مراجعة طريقة استعمال البخاخ وخطة مكتوبة وموعد متابعة.",
+      "en": "Discharging the patient without an inhaler technique check, a written plan and a follow-up appointment."
+    }
+  ],
+  "key_points": [
+    {
+      "ar": "شدة النوبة تُصنَّف بذروة الجريان والعلامات الحيوية والقدرة على الكلام.",
+      "en": "The attack is graded by peak flow, vital signs and the ability to speak."
+    },
+    {
+      "ar": "شديدة: ذروة الجريان 33 إلى 50%، تنفس 25 أو أكثر، نبض 110 أو أكثر، أو جملة غير مكتملة.",
+      "en": "Severe: peak flow 33 to 50%, respiratory rate 25 or more, heart rate 110 or more, or an unfinished sentence.",
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "ar": "مهدِّدة للحياة: ذروة الجريان أقل من 33%، تشبّع أقل من 92%، صدر صامت، زرقة، إنهاك، تشوّش.",
+      "en": "Life-threatening: peak flow below 33%, saturation below 92%, silent chest, cyanosis, exhaustion, confusion.",
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "ar": "العلاج: أكسجين بهدف 94 إلى 98%، سالبوتامول 5 ملغ بالبخار، بريدنيزولون 40 إلى 50 ملغ، ثم إبراتروبيوم ومغنيسيوم إذا لزم.",
+      "en": "Treatment: oxygen to 94 to 98%, nebulised salbutamol 5 mg, prednisolone 40 to 50 mg, then ipratropium and magnesium if needed.",
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "ar": "PaCO2 الطبيعي أو المرتفع في نوبة حادة يعني أن المريض يُنهَك: طلب المساعدة فوراً.",
+      "en": "A normal or raised PaCO2 in an acute attack means the patient is tiring: call for help at once.",
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": {
+        "ar": "مريض ربو: ذروة الجريان 40% من أفضل قيمة له، معدل التنفس 28، النبض 118، ولا يكمل الجملة. التشبّع 95%. ما تصنيف النوبة؟",
+        "en": "A patient with asthma: peak flow 40% of best, respiratory rate 28, heart rate 118, unable to finish a sentence. Saturation 95%. How is the attack graded?"
+      },
+      "options": [
+        {
+          "ar": "متوسطة",
+          "en": "Moderate"
+        },
+        {
+          "ar": "شديدة",
+          "en": "Severe"
+        },
+        {
+          "ar": "مهدِّدة للحياة",
+          "en": "Life-threatening"
+        },
+        {
+          "ar": "شبه قاتلة",
+          "en": "Near-fatal"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "ذروة الجريان بين 33 و50% مع تنفس 25 أو أكثر ونبض 110 أو أكثر وجملة غير مكتملة كلها علامات نوبة شديدة. لا توجد علامة مهدِّدة للحياة لأن التشبّع 92% أو أعلى.",
+        "en": "Peak flow of 33 to 50% with a respiratory rate of 25 or more, a heart rate of 110 or more and an unfinished sentence are all features of a severe attack. There is no life-threatening feature because saturation is 92% or above."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "id": "q2",
+      "question": {
+        "ar": "أي من هذه علامة مهدِّدة للحياة في نوبة الربو؟",
+        "en": "Which of these is a life-threatening feature in an asthma attack?"
+      },
+      "options": [
+        {
+          "ar": "صفير زفيري عالٍ",
+          "en": "Loud expiratory wheeze"
+        },
+        {
+          "ar": "النبض 115",
+          "en": "Heart rate 115"
+        },
+        {
+          "ar": "تشبّع الأكسجين 90%",
+          "en": "Oxygen saturation 90%"
+        },
+        {
+          "ar": "ذروة الجريان 60%",
+          "en": "Peak flow 60%"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "تشبّع أقل من 92% علامة مهدِّدة للحياة ويستدعي غازات الدم الشرياني. النبض 115 علامة نوبة شديدة، وذروة الجريان 60% تعني نوبة متوسطة.",
+        "en": "A saturation below 92% is a life-threatening feature and calls for an arterial blood gas. A heart rate of 115 is a feature of a severe attack, and a peak flow of 60% means a moderate attack."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "id": "q3",
+      "question": {
+        "ar": "غازات الدم لمريض بنوبة ربو شديدة منذ ساعتين تُظهر PaCO2 5.5 كيلوباسكال. كيف تُفسَّر النتيجة؟",
+        "en": "The blood gas of a patient two hours into a severe asthma attack shows a PaCO2 of 5.5 kPa. How is this interpreted?"
+      },
+      "options": [
+        {
+          "ar": "طبيعية ومطمئنة",
+          "en": "Normal and reassuring"
+        },
+        {
+          "ar": "علامة مهدِّدة للحياة: المريض يُنهَك",
+          "en": "A life-threatening feature: the patient is tiring"
+        },
+        {
+          "ar": "خطأ مخبري",
+          "en": "A laboratory error"
+        },
+        {
+          "ar": "دليل على فرط التهوية",
+          "en": "Evidence of hyperventilation"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "المريض في نوبة ربو يتنفس بسرعة فينخفض PaCO2. عودته إلى الطبيعي تعني أن التهوية بدأت تفشل، وارتفاعه يعني نوبة شبه قاتلة.",
+        "en": "A patient in an asthma attack breathes fast, so the PaCO2 falls. A return to normal means ventilation is starting to fail, and a raised level means a near-fatal attack."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "id": "q4",
+      "question": {
+        "ar": "ما هدف تشبّع الأكسجين في نوبة الربو الحادة؟",
+        "en": "What is the oxygen saturation target in an acute asthma attack?"
+      },
+      "options": [
+        {
+          "ar": "88 إلى 92%",
+          "en": "88 to 92%"
+        },
+        {
+          "ar": "94 إلى 98%",
+          "en": "94 to 98%"
+        },
+        {
+          "ar": "100% دائماً",
+          "en": "Always 100%"
+        },
+        {
+          "ar": "لا حاجة للأكسجين",
+          "en": "Oxygen is not needed"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "مريض الربو ليس معرّضاً لاحتباس ثاني أكسيد الكربون المزمن كمريض COPD، فالهدف 94 إلى 98%.",
+        "en": "A patient with asthma is not at risk of chronic carbon dioxide retention as in COPD, so the target is 94 to 98%."
+      },
+      "source": "BTS Guideline for oxygen use in adults in healthcare and emergency settings (2017)"
+    },
+    {
+      "id": "q5",
+      "question": {
+        "ar": "نوبة شديدة لم تتحسن بعد السالبوتامول والإبراتروبيوم والكورتيزون. ما العلاج التالي بعد استشارة الطبيب المسؤول؟",
+        "en": "A severe attack has not improved after salbutamol, ipratropium and a steroid. What comes next, after senior advice?"
+      },
+      "options": [
+        {
+          "ar": "كبريتات المغنيسيوم الوريدية",
+          "en": "Intravenous magnesium sulfate"
+        },
+        {
+          "ar": "مضاد حيوي وريدي",
+          "en": "An intravenous antibiotic"
+        },
+        {
+          "ar": "مدرّ بول وريدي",
+          "en": "An intravenous diuretic"
+        },
+        {
+          "ar": "حاصر بيتا",
+          "en": "A beta-blocker"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "جرعة واحدة من المغنيسيوم الوريدي 1.2 إلى 2 غرام خلال 20 دقيقة توسّع القصبات. المضاد الحيوي ليس روتينياً في الربو، وحاصرات بيتا تزيد تضيّق القصبات.",
+        "en": "A single intravenous dose of magnesium, 1.2 to 2 g over 20 minutes, relaxes the airways. Antibiotics are not routine in asthma, and beta-blockers worsen bronchoconstriction."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    }
+  ],
+  "sources": [
+    "BTS/SIGN 158: British guideline on the management of asthma (2019)",
+    "BTS Guideline for oxygen use in adults in healthcare and emergency settings (2017)",
+    "Geeky Medics: Respiratory examination (OSCE guide)"
+  ]
+}

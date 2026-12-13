@@ -1,0 +1,577 @@
+{
+  "id": "im.resp.copd-exacerbation",
+  "version": 2,
+  "title": {
+    "ar": "تفاقم COPD",
+    "en": "COPD exacerbation"
+  },
+  "summary": {
+    "ar": "مريض COPD بضيق نفس متزايد: تاريخ مركّز عن التغيّر عن الحالة المعتادة، فحص يقيّم الشدة، غازات الدم، والأكسجين المضبوط مع العلاج الأولي.",
+    "en": "A patient with COPD and worsening breathlessness: a focused history of the change from baseline, an examination that judges severity, a blood gas, and controlled oxygen with the initial treatment."
+  },
+  "minutes": 12,
+  "pre_question": {
+    "id": "pre",
+    "question": {
+      "ar": "مريض COPD معروف بضيق نفس متزايد وتشبّع أكسجين 84% على هواء الغرفة. ما هدف التشبّع عند بدء الأكسجين وقبل ظهور نتيجة غازات الدم؟",
+      "en": "A patient with known COPD has worsening breathlessness and a saturation of 84% on room air. What is the saturation target when oxygen is started, before the blood gas result is back?"
+    },
+    "options": [
+      {
+        "ar": "100%",
+        "en": "100%"
+      },
+      {
+        "ar": "94 إلى 98%",
+        "en": "94 to 98%"
+      },
+      {
+        "ar": "88 إلى 92%",
+        "en": "88 to 92%"
+      },
+      {
+        "ar": "80 إلى 85%",
+        "en": "80 to 85%"
+      }
+    ],
+    "answer": 2,
+    "explanation": {
+      "ar": "مريض COPD معرّض لاحتباس ثاني أكسيد الكربون، والأكسجين الزائد يزيده سوءاً. لذلك يُعطى الأكسجين مضبوطاً بهدف 88 إلى 92% إلى أن تظهر غازات الدم.",
+      "en": "A patient with COPD is at risk of carbon dioxide retention, and too much oxygen makes it worse. Oxygen is therefore controlled, aiming for 88 to 92% until the blood gas is available."
+    },
+    "source": "BTS Guideline for oxygen use in adults in healthcare and emergency settings (2017)"
+  },
+  "objectives": [
+    {
+      "ar": "تمييز التفاقم: ازدياد ضيق النفس أو السعال أو كمية البلغم أو تغيّر لونه عن الحالة المعتادة.",
+      "en": "Recognise an exacerbation: more breathlessness, cough or sputum, or a change in sputum colour from baseline."
+    },
+    {
+      "ar": "أخذ تاريخ مركّز يشمل الحالة المعتادة والتفاقمات السابقة والمحرّض.",
+      "en": "Take a focused history covering baseline, previous exacerbations and the trigger."
+    },
+    {
+      "ar": "تقييم شدة التفاقم سريرياً وتمييز علامات احتباس ثاني أكسيد الكربون.",
+      "en": "Judge the severity clinically and recognise the signs of carbon dioxide retention."
+    },
+    {
+      "ar": "إعطاء الأكسجين المضبوط بهدف 88 إلى 92% وتفسير غازات الدم الشرياني.",
+      "en": "Give controlled oxygen aiming for 88 to 92% and interpret the arterial blood gas."
+    },
+    {
+      "ar": "بدء العلاج الأولي ومعرفة متى تُطلب التهوية غير الباضعة.",
+      "en": "Start the initial treatment and know when non-invasive ventilation is requested."
+    }
+  ],
+  "history": [
+    {
+      "id": "current",
+      "title": {
+        "ar": "النوبة الحالية",
+        "en": "The current episode"
+      },
+      "items": [
+        {
+          "ar": "ضيق النفس: متى بدأ يسوء، ومقارنته بالحالة المعتادة.",
+          "en": "Breathlessness: when it began to worsen, compared with baseline."
+        },
+        {
+          "ar": "السعال والبلغم: هل زادت الكمية؟ هل تغيّر اللون إلى الأصفر أو الأخضر؟",
+          "en": "Cough and sputum: more of it? A change in colour to yellow or green?"
+        },
+        {
+          "ar": "صفير، حمى، ألم صدر يزيد مع التنفس، نفث دم.",
+          "en": "Wheeze, fever, pleuritic chest pain, haemoptysis."
+        },
+        {
+          "ar": "تورّم الكاحلين، وتشوّش أو نعاس غير معتاد.",
+          "en": "Ankle swelling, and unusual confusion or drowsiness."
+        },
+        {
+          "ar": "المحرّض: عدوى تنفسية، مخالطة مريض، انقطاع عن البخاخات.",
+          "en": "The trigger: a respiratory infection, a sick contact, stopping inhalers."
+        }
+      ]
+    },
+    {
+      "id": "baseline",
+      "title": {
+        "ar": "الحالة المعتادة",
+        "en": "Baseline"
+      },
+      "items": [
+        {
+          "ar": "تحمّل الجهد المعتاد: المسافة أو عدد الدرجات.",
+          "en": "Usual exercise tolerance: distance or number of stairs."
+        },
+        {
+          "ar": "البخاخات المستعملة والالتزام بها، والأكسجين المنزلي أو جهاز البخار.",
+          "en": "Inhalers used and adherence, home oxygen or a home nebuliser."
+        },
+        {
+          "ar": "عدد التفاقمات في السنة الماضية، ودورات الكورتيزون والمضادات الحيوية.",
+          "en": "Number of exacerbations in the past year, and courses of steroids and antibiotics."
+        },
+        {
+          "ar": "دخول سابق للمستشفى أو العناية المركزة، واستعمال سابق للتهوية غير الباضعة.",
+          "en": "Previous hospital or intensive care admissions, and previous non-invasive ventilation."
+        }
+      ]
+    },
+    {
+      "id": "smoking",
+      "title": {
+        "ar": "التدخين والتعرّض",
+        "en": "Smoking and exposures"
+      },
+      "items": [
+        {
+          "ar": "التدخين: الكمية والمدة، وهل ما زال مستمراً.",
+          "en": "Smoking: amount and duration, and whether it continues."
+        },
+        {
+          "ar": "المهنة والتعرّض للغبار أو الأبخرة.",
+          "en": "Occupation and exposure to dust or fumes."
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "title": {
+        "ar": "الخلفية والأدوية",
+        "en": "Background and medication"
+      },
+      "items": [
+        {
+          "ar": "أمراض القلب والسكري وهشاشة العظام.",
+          "en": "Heart disease, diabetes and osteoporosis."
+        },
+        {
+          "ar": "الأدوية الحالية والحساسية الدوائية، خصوصاً للمضادات الحيوية.",
+          "en": "Current medication and drug allergies, especially to antibiotics."
+        },
+        {
+          "ar": "الوضع المنزلي: من يساعد المريض، وهل يستطيع العناية بنفسه.",
+          "en": "Home situation: who helps, and whether the patient copes alone."
+        }
+      ]
+    }
+  ],
+  "examination": [
+    {
+      "id": "prepare",
+      "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+      },
+      "detail": {
+        "ar": "تعقيم اليدين، التعريف بالنفس، التأكد من اسم المريض، شرح الفحص وأخذ الموافقة، وإجلاس المريض منتصباً.",
+        "en": "Hand hygiene, introduction, confirming the patient's name, explaining and gaining consent, and sitting the patient upright."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "general",
+      "title": {
+        "ar": "المظهر العام",
+        "en": "General inspection"
+      },
+      "detail": {
+        "ar": "هل يكمل المريض الجملة؟ استعمال العضلات المساعدة، التنفس بشفتين مزمومتين، زرقة، صدر برميلي.",
+        "en": "Can the patient finish a sentence? Use of accessory muscles, pursed-lip breathing, cyanosis, a barrel chest."
+      }
+    },
+    {
+      "id": "vitals",
+      "title": {
+        "ar": "العلامات الحيوية",
+        "en": "Vital signs"
+      },
+      "detail": {
+        "ar": "معدل التنفس، تشبّع الأكسجين، النبض، ضغط الدم، الحرارة.",
+        "en": "Respiratory rate, oxygen saturation, heart rate, blood pressure and temperature."
+      }
+    },
+    {
+      "id": "co2",
+      "title": {
+        "ar": "علامات احتباس ثاني أكسيد الكربون",
+        "en": "Signs of carbon dioxide retention"
+      },
+      "detail": {
+        "ar": "نعاس أو تشوّش، رجفة خافقة مع مدّ الرسغين، نبض قافز، أطراف دافئة.",
+        "en": "Drowsiness or confusion, a flapping tremor with the wrists extended, a bounding pulse, warm peripheries."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "hands",
+      "title": {
+        "ar": "اليدان",
+        "en": "Hands"
+      },
+      "detail": {
+        "ar": "اصفرار الأصابع من التبغ ورجفة دقيقة من موسّعات القصبات. تعجّر الأصابع ليس من علامات COPD ويستدعي البحث عن سبب آخر.",
+        "en": "Tar staining and a fine tremor from bronchodilators. Clubbing is not a sign of COPD and calls for another cause to be sought."
+      }
+    },
+    {
+      "id": "chest",
+      "title": {
+        "ar": "فحص الصدر",
+        "en": "Chest examination"
+      },
+      "detail": {
+        "ar": "نقص تمدّد الصدر في الجهتين، قرع مفرط الرنين، أصوات تنفس خافتة، صفير منتشر، وزفير طويل. خراخر أو تنفس قصبي في منطقة واحدة يدل على التهاب رئوي.",
+        "en": "Reduced expansion on both sides, hyper-resonant percussion, quiet breath sounds, widespread wheeze and a long expiratory phase. Crackles or bronchial breathing in one area suggest pneumonia."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "heart",
+      "title": {
+        "ar": "علامات قصور القلب الأيمن",
+        "en": "Signs of right heart failure"
+      },
+      "detail": {
+        "ar": "ارتفاع الوريد الوداجي ووذمة الكاحلين (القلب الرئوي).",
+        "en": "Raised JVP and ankle oedema (cor pulmonale)."
+      }
+    },
+    {
+      "id": "differentials",
+      "title": {
+        "ar": "استبعاد أسباب أخرى",
+        "en": "Excluding other causes"
+      },
+      "detail": {
+        "ar": "جهة واحدة بلا أصوات تنفس (استرواح الصدر)، تورّم ساق واحدة (انصمام رئوي).",
+        "en": "One side with no breath sounds (pneumothorax), one swollen calf (pulmonary embolism)."
+      }
+    }
+  ],
+  "investigations": [
+    {
+      "id": "abg",
+      "title": {
+        "ar": "غازات الدم الشرياني",
+        "en": "Arterial blood gas"
+      },
+      "detail": {
+        "ar": "يُسجَّل تركيز الأكسجين المعطى وقت السحب. القصور التنفسي من النوع الثاني: PaO2 أقل من 8 كيلوباسكال مع PaCO2 أعلى من 6 كيلوباسكال. الحماض (pH أقل من 7.35) يدل على تفاقم شديد.",
+        "en": "The inspired oxygen concentration is recorded with the sample. Type 2 respiratory failure: PaO2 below 8 kPa with PaCO2 above 6 kPa. Acidosis (pH below 7.35) marks a severe exacerbation."
+      },
+      "source": "BTS Guideline for oxygen use in adults in healthcare and emergency settings (2017)"
+    },
+    {
+      "id": "cxr",
+      "title": {
+        "ar": "صورة الصدر",
+        "en": "Chest X-ray"
+      },
+      "detail": {
+        "ar": "التهاب رئوي، استرواح الصدر، قصور قلب، مع فرط انتفاخ الرئتين.",
+        "en": "Pneumonia, pneumothorax, heart failure, alongside hyperinflated lungs."
+      },
+      "source": "NICE NG115: Chronic obstructive pulmonary disease in over 16s: diagnosis and management"
+    },
+    {
+      "id": "ecg",
+      "title": {
+        "ar": "تخطيط القلب",
+        "en": "ECG"
+      },
+      "detail": {
+        "ar": "اضطراب النظم وإقفار عضلة القلب وعلامات إجهاد القلب الأيمن.",
+        "en": "Arrhythmia, ischaemia and signs of right heart strain."
+      },
+      "source": "NICE NG115: Chronic obstructive pulmonary disease in over 16s: diagnosis and management"
+    },
+    {
+      "id": "bloods",
+      "title": {
+        "ar": "تحاليل الدم",
+        "en": "Blood tests"
+      },
+      "detail": {
+        "ar": "تعداد الدم، وظائف الكلى والأملاح، مؤشرات الالتهاب، ومستوى الثيوفيلين إذا كان المريض يتناوله.",
+        "en": "Full blood count, urea and electrolytes, inflammatory markers, and a theophylline level if the patient takes it."
+      },
+      "source": "NICE NG115: Chronic obstructive pulmonary disease in over 16s: diagnosis and management"
+    },
+    {
+      "id": "cultures",
+      "title": {
+        "ar": "الزراعة",
+        "en": "Cultures"
+      },
+      "detail": {
+        "ar": "زراعة البلغم إذا كان قيحياً، وزراعة الدم إذا كانت هناك حمى.",
+        "en": "Sputum culture if it is purulent, and blood cultures if there is fever."
+      },
+      "source": "NICE NG115: Chronic obstructive pulmonary disease in over 16s: diagnosis and management"
+    },
+    {
+      "id": "oxygen",
+      "title": {
+        "ar": "الأكسجين المضبوط",
+        "en": "Controlled oxygen"
+      },
+      "detail": {
+        "ar": "قناع Venturi بتركيز 24% أو 28% بهدف تشبّع 88 إلى 92%، مع إعادة غازات الدم بعد 30 إلى 60 دقيقة.",
+        "en": "A 24% or 28% Venturi mask aiming for a saturation of 88 to 92%, with the blood gas repeated after 30 to 60 minutes."
+      },
+      "source": "BTS Guideline for oxygen use in adults in healthcare and emergency settings (2017)"
+    },
+    {
+      "id": "treatment",
+      "title": {
+        "ar": "العلاج الأولي",
+        "en": "Initial treatment"
+      },
+      "detail": {
+        "ar": "موسّعات قصبات قصيرة المفعول بالبخار (سالبوتامول مع إبراتروبيوم)، وبريدنيزولون فموي 30 ملغ يومياً لمدة 5 أيام، ومضاد حيوي إذا كان البلغم قيحياً أو وُجدت علامات التهاب رئوي.",
+        "en": "Nebulised short-acting bronchodilators (salbutamol with ipratropium), oral prednisolone 30 mg daily for 5 days, and an antibiotic if the sputum is purulent or there are signs of pneumonia."
+      },
+      "source": "NICE NG115: Chronic obstructive pulmonary disease in over 16s: diagnosis and management; NICE NG114: COPD (acute exacerbation): antimicrobial prescribing"
+    },
+    {
+      "id": "niv",
+      "title": {
+        "ar": "التهوية غير الباضعة",
+        "en": "Non-invasive ventilation"
+      },
+      "detail": {
+        "ar": "تُطلب إذا استمر pH أقل من 7.35 مع PaCO2 أعلى من 6.5 كيلوباسكال بعد ساعة من العلاج الدوائي الأمثل والأكسجين المضبوط.",
+        "en": "Requested when pH stays below 7.35 with PaCO2 above 6.5 kPa after an hour of optimal medical treatment and controlled oxygen."
+      },
+      "source": "BTS/ICS Guideline for the ventilatory management of acute hypercapnic respiratory failure in adults (2016)"
+    }
+  ],
+  "pitfalls": [
+    {
+      "ar": "إعطاء أكسجين بتركيز عالٍ دون هدف تشبّع محدد.",
+      "en": "Giving high-concentration oxygen with no saturation target."
+    },
+    {
+      "ar": "حرمان مريض ناقص الأكسجة من الأكسجين خوفاً من احتباس ثاني أكسيد الكربون.",
+      "en": "Withholding oxygen from a hypoxic patient for fear of carbon dioxide retention."
+    },
+    {
+      "ar": "عدم طلب غازات الدم الشرياني أو عدم إعادتها بعد بدء الأكسجين.",
+      "en": "Not requesting an arterial blood gas, or not repeating it after oxygen is started."
+    },
+    {
+      "ar": "عدم السؤال عن الحالة المعتادة وتحمّل الجهد قبل التفاقم.",
+      "en": "Not asking about baseline and exercise tolerance before the exacerbation."
+    },
+    {
+      "ar": "وصف مضاد حيوي دون السؤال عن لون البلغم والحساسية الدوائية.",
+      "en": "Prescribing an antibiotic without asking about sputum colour and drug allergy."
+    },
+    {
+      "ar": "عدم استبعاد استرواح الصدر والالتهاب الرئوي والانصمام الرئوي.",
+      "en": "Not excluding pneumothorax, pneumonia and pulmonary embolism."
+    },
+    {
+      "ar": "نسيان نصيحة الإقلاع عن التدخين ومراجعة طريقة استعمال البخاخات.",
+      "en": "Forgetting smoking cessation advice and a check of inhaler technique."
+    }
+  ],
+  "key_points": [
+    {
+      "ar": "التفاقم هو ازدياد ضيق النفس أو السعال أو البلغم عن الحالة المعتادة.",
+      "en": "An exacerbation is more breathlessness, cough or sputum than baseline."
+    },
+    {
+      "ar": "أكسجين مضبوط بهدف تشبّع 88 إلى 92%.",
+      "en": "Controlled oxygen aiming for a saturation of 88 to 92%.",
+      "source": "BTS Guideline for oxygen use in adults in healthcare and emergency settings (2017)"
+    },
+    {
+      "ar": "غازات الدم الشرياني مبكراً، وتُعاد بعد بدء الأكسجين.",
+      "en": "An early arterial blood gas, repeated after oxygen is started."
+    },
+    {
+      "ar": "موسّعات قصبات بالبخار، بريدنيزولون 30 ملغ لمدة 5 أيام، ومضاد حيوي إذا كان البلغم قيحياً.",
+      "en": "Nebulised bronchodilators, prednisolone 30 mg for 5 days, and an antibiotic if the sputum is purulent.",
+      "source": "NICE NG115: Chronic obstructive pulmonary disease in over 16s: diagnosis and management"
+    },
+    {
+      "ar": "pH أقل من 7.35 مع PaCO2 أعلى من 6.5 كيلوباسكال رغم العلاج يعني طلب التهوية غير الباضعة.",
+      "en": "pH below 7.35 with PaCO2 above 6.5 kPa despite treatment means asking for non-invasive ventilation.",
+      "source": "BTS/ICS Guideline for the ventilatory management of acute hypercapnic respiratory failure in adults (2016)"
+    }
+  ],
+  "practice": {
+    "case_title": "Breathlessness – Infective exacerbation of COPD",
+    "station_title": {
+      "ar": "محطة تدريب: ضيق النفس",
+      "en": "Practice station: breathlessness"
+    }
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "question": {
+        "ar": "أي جهاز يُستعمل لإعطاء الأكسجين المضبوط في تفاقم COPD؟",
+        "en": "Which device gives controlled oxygen in a COPD exacerbation?"
+      },
+      "options": [
+        {
+          "ar": "قناع بخزّان بتدفق 15 لتراً في الدقيقة",
+          "en": "A reservoir mask at 15 litres per minute"
+        },
+        {
+          "ar": "قناع Venturi بتركيز 24% أو 28%",
+          "en": "A 24% or 28% Venturi mask"
+        },
+        {
+          "ar": "قناع بسيط بتدفق 10 لترات في الدقيقة",
+          "en": "A simple face mask at 10 litres per minute"
+        },
+        {
+          "ar": "لا يُعطى أكسجين أبداً",
+          "en": "No oxygen at all"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "قناع Venturi يعطي تركيزاً ثابتاً ومعروفاً، فيمكن ضبط الأكسجين على هدف 88 إلى 92%. القناع بالخزّان يعطي تركيزاً عالياً قد يزيد احتباس ثاني أكسيد الكربون.",
+        "en": "A Venturi mask delivers a fixed, known concentration, so oxygen can be titrated to 88 to 92%. A reservoir mask gives a high concentration that can worsen carbon dioxide retention."
+      },
+      "source": "BTS Guideline for oxygen use in adults in healthcare and emergency settings (2017)"
+    },
+    {
+      "id": "q2",
+      "question": {
+        "ar": "ما جرعة ومدة البريدنيزولون الفموي في تفاقم COPD؟",
+        "en": "What is the dose and duration of oral prednisolone in a COPD exacerbation?"
+      },
+      "options": [
+        {
+          "ar": "5 ملغ يومياً لمدة شهر",
+          "en": "5 mg daily for a month"
+        },
+        {
+          "ar": "30 ملغ يومياً لمدة 5 أيام",
+          "en": "30 mg daily for 5 days"
+        },
+        {
+          "ar": "60 ملغ يومياً لمدة 14 يوماً",
+          "en": "60 mg daily for 14 days"
+        },
+        {
+          "ar": "100 ملغ جرعة واحدة",
+          "en": "100 mg as a single dose"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "دورة قصيرة 30 ملغ لمدة 5 أيام تسرّع التعافي، والدورات الأطول تزيد الآثار الجانبية دون فائدة إضافية.",
+        "en": "A short course of 30 mg for 5 days speeds recovery, and longer courses add side effects without extra benefit."
+      },
+      "source": "NICE NG115: Chronic obstructive pulmonary disease in over 16s: diagnosis and management"
+    },
+    {
+      "id": "q3",
+      "question": {
+        "ar": "بعد ساعة من العلاج الأمثل والأكسجين المضبوط: pH 7.28 وPaCO2 8.2 كيلوباسكال والمريض نعسان. ما الخطوة التالية؟",
+        "en": "After an hour of optimal treatment and controlled oxygen: pH 7.28, PaCO2 8.2 kPa, and the patient is drowsy. What is the next step?"
+      },
+      "options": [
+        {
+          "ar": "زيادة الأكسجين إلى 15 لتراً في الدقيقة",
+          "en": "Increase oxygen to 15 litres per minute"
+        },
+        {
+          "ar": "إيقاف الأكسجين كلياً",
+          "en": "Stop oxygen completely"
+        },
+        {
+          "ar": "طلب التهوية غير الباضعة والطبيب المسؤول",
+          "en": "Ask for non-invasive ventilation and senior help"
+        },
+        {
+          "ar": "إعادة غازات الدم بعد 6 ساعات",
+          "en": "Repeat the blood gas in 6 hours"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "حماض تنفسي مستمر رغم العلاج يحتاج دعم التهوية. زيادة الأكسجين تزيد الاحتباس، وإيقافه يسبب نقص أكسجة خطيراً.",
+        "en": "Persistent respiratory acidosis despite treatment needs ventilatory support. More oxygen worsens retention, and stopping it causes dangerous hypoxia."
+      },
+      "source": "BTS/ICS Guideline for the ventilatory management of acute hypercapnic respiratory failure in adults (2016)"
+    },
+    {
+      "id": "q4",
+      "question": {
+        "ar": "متى يُضاف مضاد حيوي في تفاقم COPD؟",
+        "en": "When is an antibiotic added in a COPD exacerbation?"
+      },
+      "options": [
+        {
+          "ar": "لكل مريض دون استثناء",
+          "en": "For every patient without exception"
+        },
+        {
+          "ar": "إذا كان البلغم قيحياً أو وُجدت علامات التهاب رئوي",
+          "en": "When the sputum is purulent or there are signs of pneumonia"
+        },
+        {
+          "ar": "فقط إذا كانت الحرارة أعلى من 40",
+          "en": "Only when the temperature is above 40"
+        },
+        {
+          "ar": "لا يُعطى أبداً",
+          "en": "Never"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "كثير من التفاقمات سببها فيروسات أو ليست عدوى، فالمضاد الحيوي يُعطى عند وجود دليل على عدوى بكتيرية: بلغم قيحي أو علامات تصلّد.",
+        "en": "Many exacerbations are viral or not infective, so an antibiotic is given when there is evidence of bacterial infection: purulent sputum or signs of consolidation."
+      },
+      "source": "NICE NG114: COPD (acute exacerbation): antimicrobial prescribing"
+    },
+    {
+      "id": "q5",
+      "question": {
+        "ar": "أي علامة تدل على احتباس ثاني أكسيد الكربون؟",
+        "en": "Which sign points to carbon dioxide retention?"
+      },
+      "options": [
+        {
+          "ar": "تعجّر الأصابع",
+          "en": "Finger clubbing"
+        },
+        {
+          "ar": "رجفة خافقة مع نعاس",
+          "en": "A flapping tremor with drowsiness"
+        },
+        {
+          "ar": "شحوب الملتحمة",
+          "en": "Conjunctival pallor"
+        },
+        {
+          "ar": "تضخّم العقد اللمفاوية",
+          "en": "Enlarged lymph nodes"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "ارتفاع ثاني أكسيد الكربون يسبب نعاساً وتشوّشاً ورجفة خافقة ونبضاً قافزاً. تعجّر الأصابع ليس من علامات COPD.",
+        "en": "A high carbon dioxide level causes drowsiness, confusion, a flapping tremor and a bounding pulse. Clubbing is not a sign of COPD."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    }
+  ],
+  "sources": [
+    "NICE NG115: Chronic obstructive pulmonary disease in over 16s: diagnosis and management",
+    "NICE NG114: Chronic obstructive pulmonary disease (acute exacerbation): antimicrobial prescribing",
+    "BTS Guideline for oxygen use in adults in healthcare and emergency settings (2017)",
+    "BTS/ICS Guideline for the ventilatory management of acute hypercapnic respiratory failure in adults (2016)",
+    "Geeky Medics: Respiratory examination (OSCE guide)"
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "version": 2,
+  "specialties": [
+    {
+      "id": "im",
+      "title": {
+        "ar": "الباطني",
+        "en": "Internal Medicine"
+      },
+      "icon": "medical_services",
+      "status": "available",
+      "systems": [
+        {
+          "id": "im.cvs",
+          "title": {
+            "ar": "القلب والأوعية",
+            "en": "Cardiovascular"
+          },
+          "short": "CVS",
+          "icon": "favorite",
+          "status": "available",
+          "lessons": [
+            {
+              "id": "im.cvs.chest-pain",
+              "title": {
+                "ar": "تقييم ألم الصدر",
+                "en": "Chest pain assessment"
+              },
+              "status": "available",
+              "minutes": 12,
+              "asset": "assets/osce_prep/lessons/im.cvs.chest-pain.json"
+            },
+            {
+              "id": "im.cvs.aortic-stenosis",
+              "title": {
+                "ar": "تضيّق الأبهر وتمييزه عن HOCM",
+                "en": "Aortic stenosis and how it differs from HOCM"
+              },
+              "status": "available",
+              "minutes": 12,
+              "asset": "assets/osce_prep/lessons/im.cvs.aortic-stenosis.json"
+            },
+            {
+              "id": "im.cvs.atrial-fibrillation",
+              "title": {
+                "ar": "الرجفان الأذيني",
+                "en": "Atrial fibrillation"
+              },
+              "status": "available",
+              "minutes": 12,
+              "asset": "assets/osce_prep/lessons/im.cvs.atrial-fibrillation.json"
+            }
+          ]
+        },
+        {
+          "id": "im.resp",
+          "title": {
+            "ar": "الجهاز التنفسي",
+            "en": "Respiratory"
+          },
+          "short": "Resp",
+          "icon": "air",
+          "status": "available",
+          "lessons": [
+            {
+              "id": "im.resp.examination",
+              "title": {
+                "ar": "فحص الصدر الكامل",
+                "en": "Full chest examination"
+              },
+              "status": "available",
+              "minutes": 12,
+              "asset": "assets/osce_prep/lessons/im.resp.examination.json"
+            },
+            {
+              "id": "im.resp.copd-exacerbation",
+              "title": {
+                "ar": "تفاقم COPD",
+                "en": "COPD exacerbation"
+              },
+              "status": "available",
+              "minutes": 12,
+              "asset": "assets/osce_prep/lessons/im.resp.copd-exacerbation.json"
+            },
+            {
+              "id": "im.resp.acute-asthma",
+              "title": {
+                "ar": "نوبة الربو الحادة",
+                "en": "Acute asthma attack"
+              },
+              "status": "available",
+              "minutes": 12,
+              "asset": "assets/osce_prep/lessons/im.resp.acute-asthma.json"
+            }
+          ]
+        },
+        {
+          "id": "im.gi",
+          "title": {
+            "ar": "الجهاز الهضمي",
+            "en": "Gastrointestinal"
+          },
+          "short": "GI",
+          "icon": "restaurant",
+          "status": "available",
+          "lessons": [
+            {
+              "id": "im.gi.examination",
+              "title": {
+                "ar": "فحص البطن الكامل",
+                "en": "Full abdominal examination"
+              },
+              "status": "available",
+              "minutes": 12,
+              "asset": "assets/osce_prep/lessons/im.gi.examination.json"
+            },
+            {
+              "id": "im.gi.cirrhosis-ascites",
+              "title": {
+                "ar": "تشمّع الكبد والاستسقاء (SAAG وSBP)",
+                "en": "Cirrhosis and ascites (SAAG and SBP)"
+              },
+              "status": "available",
+              "minutes": 14,
+              "asset": "assets/osce_prep/lessons/im.gi.cirrhosis-ascites.json"
+            },
+            {
+              "id": "im.gi.upper-gi-bleed",
+              "title": {
+                "ar": "النزيف الهضمي العلوي",
+                "en": "Upper gastrointestinal bleeding"
+              },
+              "status": "available",
+              "minutes": 12,
+              "asset": "assets/osce_prep/lessons/im.gi.upper-gi-bleed.json"
+            }
+          ]
+        },
+        {
+          "id": "im.minor",
+          "title": {
+            "ar": "الحالات الصغرى",
+            "en": "Minor cases"
+          },
+          "short": "Minor",
+          "icon": "science",
+          "status": "available",
+          "lessons": [
+            {
+              "id": "im.minor.lower-limb-neuro",
+              "title": {
+                "ar": "الفحص العصبي للأطراف السفلية (UMNL)",
+                "en": "Lower limb neurological examination (UMNL)"
+              },
+              "status": "available",
+              "minutes": 12,
+              "asset": "assets/osce_prep/lessons/im.minor.lower-limb-neuro.json"
+            },
+            {
+              "id": "im.minor.thyroid",
+              "title": {
+                "ar": "فحص الغدة الدرقية وداء Graves",
+                "en": "Thyroid examination and Graves' disease"
+              },
+              "status": "available",
+              "minutes": 12,
+              "asset": "assets/osce_prep/lessons/im.minor.thyroid.json"
+            },
+            {
+              "id": "im.minor.osa",
+              "title": {
+                "ar": "انقطاع النفس الانسدادي النومي (OSA)",
+                "en": "Obstructive sleep apnoea (OSA)"
+              },
+              "status": "available",
+              "minutes": 10,
+              "asset": "assets/osce_prep/lessons/im.minor.osa.json"
+            }
+          ]
+        },
+        {
+          "id": "im.neuro",
+          "title": {
+            "ar": "الجهاز العصبي",
+            "en": "Neurology"
+          },
+          "short": "Neuro",
+          "icon": "psychology",
+          "status": "coming_soon",
+          "lessons": []
+        },
+        {
+          "id": "im.renal",
+          "title": {
+            "ar": "الكلى",
+            "en": "Renal"
+          },
+          "short": "Renal",
+          "icon": "water_drop",
+          "status": "coming_soon",
+          "lessons": []
+        },
+        {
+          "id": "im.endo",
+          "title": {
+            "ar": "الغدد الصماء",
+            "en": "Endocrine"
+          },
+          "short": "Endo",
+          "icon": "science",
+          "status": "coming_soon",
+          "lessons": []
+        }
+      ]
+    },
+    {
+      "id": "surgery",
+      "title": {
+        "ar": "الجراحة",
+        "en": "Surgery"
+      },
+      "icon": "healing",
+      "status": "coming_soon",
+      "systems": []
+    },
+    {
+      "id": "paeds",
+      "title": {
+        "ar": "طب الأطفال",
+        "en": "Paediatrics"
+      },
+      "icon": "child_care",
+      "status": "coming_soon",
+      "systems": []
+    },
+    {
+      "id": "obgyn",
+      "title": {
+        "ar": "النسائية والتوليد",
+        "en": "Obstetrics and Gynaecology"
+      },
+      "icon": "pregnant_woman",
+      "status": "coming_soon",
+      "systems": []
+    },
+    {
+      "id": "psych",
+      "title": {
+        "ar": "الطب النفسي",
+        "en": "Psychiatry"
+      },
+      "icon": "self_improvement",
+      "status": "coming_soon",
+      "systems": []
+    }
+  ]
+}

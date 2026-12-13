@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_language.dart';
+import '../osce/osce_service.dart';
+import '../osce_prep/prep_screens.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
 import 'learn_models.dart';
@@ -135,6 +137,19 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
           Text(
             tr('ابنِ فهمك درسًا بعد درس.', 'Build your understanding, one lesson at a time.'),
             style: const TextStyle(color: pMuted, fontSize: 15),
+          ),
+          const SizedBox(height: 24),
+          // مدخل قسم OSCE Prep (دروس من ملفات assets، لا تحتاج الخادم).
+          PrepCard(
+            key: const ValueKey('osce-prep-entry'),
+            icon: Icons.fact_check_outlined,
+            title: tr('التحضير لـOSCE', 'OSCE Prep'),
+            subtitle: tr('دروس قصيرة وكويز قبل المحطة', 'Short lessons and a quiz before the station'),
+            highlight: true,
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => PrepSpecialtiesScreen(
+                  loadCases: OsceService(widget.api).getCases),
+            )),
           ),
           const SizedBox(height: 28),
           Text(tr('المواد', 'Your subjects'),

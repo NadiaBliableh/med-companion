@@ -1,0 +1,524 @@
+{
+  "id": "im.cvs.aortic-stenosis",
+  "version": 2,
+  "title": {
+    "ar": "تضيّق الأبهر وتمييزه عن HOCM",
+    "en": "Aortic stenosis and how it differs from HOCM"
+  },
+  "summary": {
+    "ar": "محطة نفخة انقباضية قذفية: كيف يُفحص المريض، ما العلامات التي تدل على تضيّق الأبهر، وما المناورات التي تميّزه عن اعتلال عضلة القلب الضخامي الانسدادي (HOCM).",
+    "en": "The ejection systolic murmur station: how to examine the patient, which signs point to aortic stenosis, and which manoeuvres separate it from hypertrophic obstructive cardiomyopathy (HOCM)."
+  },
+  "minutes": 12,
+  "pre_question": {
+    "id": "pre",
+    "question": {
+      "ar": "نفخة انقباضية قذفية تصبح أعلى عند الوقوف وعند مناورة Valsalva وتخفت عند القرفصاء. ما التشخيص الأرجح؟",
+      "en": "An ejection systolic murmur gets louder on standing and with the Valsalva manoeuvre and softer on squatting. What is the most likely diagnosis?"
+    },
+    "options": [
+      {
+        "ar": "تضيّق الأبهر",
+        "en": "Aortic stenosis"
+      },
+      {
+        "ar": "اعتلال عضلة القلب الضخامي الانسدادي (HOCM)",
+        "en": "Hypertrophic obstructive cardiomyopathy (HOCM)"
+      },
+      {
+        "ar": "قصور الصمام التاجي",
+        "en": "Mitral regurgitation"
+      },
+      {
+        "ar": "تضيّق الصمام التاجي",
+        "en": "Mitral stenosis"
+      }
+    ],
+    "answer": 1,
+    "explanation": {
+      "ar": "نقص امتلاء البطين الأيسر (الوقوف، Valsalva) يزيد الانسداد في HOCM فتعلو النفخة. نفخة تضيّق الأبهر تخفت في الحالتين.",
+      "en": "Less left ventricular filling (standing, Valsalva) worsens the obstruction in HOCM, so the murmur gets louder. The murmur of aortic stenosis gets softer in both."
+    }
+  },
+  "objectives": [
+    {
+      "ar": "تمييز أعراض تضيّق الأبهر الثلاثة: ألم صدر جهدي، إغماء جهدي، ضيق نفس جهدي.",
+      "en": "Recognise the three symptoms of aortic stenosis: exertional chest pain, exertional syncope and exertional breathlessness."
+    },
+    {
+      "ar": "إجراء فحص قلبي كامل بترتيب ثابت ووصف النفخة: التوقيت، الموقع، الانتشار، الشدة.",
+      "en": "Perform a full cardiovascular examination in a fixed order and describe a murmur: timing, site, radiation and loudness."
+    },
+    {
+      "ar": "ذكر العلامات السريرية التي تدل على تضيّق أبهر شديد.",
+      "en": "List the clinical signs that point to severe aortic stenosis."
+    },
+    {
+      "ar": "استعمال المناورات (Valsalva، الوقوف، القرفصاء) لتمييز HOCM عن تضيّق الأبهر.",
+      "en": "Use manoeuvres (Valsalva, standing, squatting) to separate HOCM from aortic stenosis."
+    },
+    {
+      "ar": "طلب الفحص المؤكِّد (تصوير القلب بالأمواج فوق الصوتية) وذكر متى يُحال المريض.",
+      "en": "Request the confirming test (echocardiography) and state when the patient is referred."
+    }
+  ],
+  "history": [
+    {
+      "id": "symptoms",
+      "title": {
+        "ar": "الأعراض",
+        "en": "Symptoms"
+      },
+      "items": [
+        {
+          "ar": "ألم صدر مع الجهد.",
+          "en": "Chest pain on exertion."
+        },
+        {
+          "ar": "إغماء أو دوخة مع الجهد.",
+          "en": "Syncope or dizziness on exertion."
+        },
+        {
+          "ar": "ضيق نفس مع الجهد، وضيق نفس عند الاستلقاء أو ليلاً.",
+          "en": "Breathlessness on exertion, orthopnoea or paroxysmal nocturnal dyspnoea."
+        },
+        {
+          "ar": "خفقان.",
+          "en": "Palpitations."
+        },
+        {
+          "ar": "تحمّل الجهد: ما المسافة أو عدد الدرجات قبل التوقف، وهل تغيّر مؤخراً؟",
+          "en": "Exercise tolerance: how far or how many stairs before stopping, and has it changed recently?"
+        }
+      ]
+    },
+    {
+      "id": "causes",
+      "title": {
+        "ar": "أسئلة عن السبب",
+        "en": "Questions about the cause"
+      },
+      "items": [
+        {
+          "ar": "العمر: التكلّس مع التقدم في العمر هو السبب الأشيع عند كبار السن.",
+          "en": "Age: calcific degeneration is the commonest cause in older people."
+        },
+        {
+          "ar": "صمام أبهري ثنائي الشرف معروف، أو نفخة منذ الصغر.",
+          "en": "A known bicuspid aortic valve, or a murmur since childhood."
+        },
+        {
+          "ar": "حمى روماتيزمية في الطفولة.",
+          "en": "Rheumatic fever in childhood."
+        }
+      ]
+    },
+    {
+      "id": "hocm",
+      "title": {
+        "ar": "أسئلة تدل على HOCM",
+        "en": "Questions that point to HOCM"
+      },
+      "items": [
+        {
+          "ar": "موت مفاجئ في العائلة في عمر صغير.",
+          "en": "Sudden death in the family at a young age."
+        },
+        {
+          "ar": "قريب مشخَّص باعتلال عضلة القلب الضخامي.",
+          "en": "A relative diagnosed with hypertrophic cardiomyopathy."
+        },
+        {
+          "ar": "إغماء أو ألم صدر مع الرياضة عند مريض شاب.",
+          "en": "Syncope or chest pain during sport in a young patient."
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "title": {
+        "ar": "الخلفية والأدوية",
+        "en": "Background and medication"
+      },
+      "items": [
+        {
+          "ar": "عوامل الخطورة القلبية: ضغط الدم، السكري، الكوليسترول، التدخين.",
+          "en": "Cardiovascular risk factors: blood pressure, diabetes, cholesterol and smoking."
+        },
+        {
+          "ar": "الأدوية الحالية، خصوصاً موسّعات الأوعية والنترات ومدرّات البول.",
+          "en": "Current medication, especially vasodilators, nitrates and diuretics."
+        },
+        {
+          "ar": "الحساسية الدوائية.",
+          "en": "Drug allergies."
+        }
+      ]
+    }
+  ],
+  "examination": [
+    {
+      "id": "prepare",
+      "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+      },
+      "detail": {
+        "ar": "تعقيم اليدين، التعريف بالنفس، التأكد من اسم المريض، شرح الفحص وأخذ الموافقة، وضعية 45 درجة مع كشف الصدر.",
+        "en": "Hand hygiene, introduction, confirming the patient's name, explaining and gaining consent, positioning at 45 degrees with the chest exposed."
+      },
+      "source": "Geeky Medics: Cardiovascular examination"
+    },
+    {
+      "id": "general",
+      "title": {
+        "ar": "المظهر العام",
+        "en": "General inspection"
+      },
+      "detail": {
+        "ar": "ضيق نفس عند الراحة، شحوب، ندبة جراحية في منتصف الصدر، أدوية أو أكسجين حول السرير.",
+        "en": "Breathlessness at rest, pallor, a midline sternotomy scar, medication or oxygen at the bedside."
+      }
+    },
+    {
+      "id": "pulse",
+      "title": {
+        "ar": "النبض",
+        "en": "Pulse"
+      },
+      "detail": {
+        "ar": "المعدل والانتظام في النبض الكعبري، ثم طبيعة النبض وحجمه في السباتي. في تضيّق الأبهر: نبض بطيء الصعود وضعيف الحجم. في HOCM: نبض سريع الصعود (متقطّع).",
+        "en": "Rate and rhythm at the radial pulse, then character and volume at the carotid. In aortic stenosis: a slow-rising, low-volume pulse. In HOCM: a brisk, jerky pulse."
+      }
+    },
+    {
+      "id": "bp",
+      "title": {
+        "ar": "ضغط الدم",
+        "en": "Blood pressure"
+      },
+      "detail": {
+        "ar": "ضغط نبضي ضيّق (الفرق بين الانقباضي والانبساطي صغير) في تضيّق الأبهر الشديد.",
+        "en": "A narrow pulse pressure (small gap between systolic and diastolic) in severe aortic stenosis."
+      }
+    },
+    {
+      "id": "jvp",
+      "title": {
+        "ar": "الوريد الوداجي",
+        "en": "Jugular venous pressure"
+      },
+      "detail": {
+        "ar": "يُفحص بوضعية 45 درجة. ارتفاعه يدل على قصور القلب.",
+        "en": "Assessed at 45 degrees. A raised JVP suggests heart failure."
+      }
+    },
+    {
+      "id": "apex",
+      "title": {
+        "ar": "جسّ الصدر",
+        "en": "Palpation of the precordium"
+      },
+      "detail": {
+        "ar": "ضربة القمة: قوية ومستمرة وغير منزاحة في تضيّق الأبهر. ضربة مزدوجة في HOCM. رعشة انقباضية في المنطقة الأبهرية.",
+        "en": "Apex beat: forceful, sustained and not displaced in aortic stenosis. A double impulse in HOCM. A systolic thrill in the aortic area."
+      }
+    },
+    {
+      "id": "auscultation",
+      "title": {
+        "ar": "التسمّع",
+        "en": "Auscultation"
+      },
+      "detail": {
+        "ar": "المناطق الأربع مع جسّ السباتي لتحديد التوقيت. تضيّق الأبهر: نفخة انقباضية قذفية أعلى ما تكون في المنطقة الأبهرية (المسافة الوربية الثانية يمين القص) وتنتشر إلى السباتيين، مع صوت ثانٍ خافت.",
+        "en": "The four areas while feeling the carotid to time the murmur. Aortic stenosis: an ejection systolic murmur loudest in the aortic area (second right intercostal space) radiating to the carotids, with a soft second heart sound."
+      },
+      "source": "Geeky Medics: Cardiovascular examination"
+    },
+    {
+      "id": "manoeuvres",
+      "title": {
+        "ar": "المناورات",
+        "en": "Manoeuvres"
+      },
+      "detail": {
+        "ar": "الجلوس مع الانحناء للأمام والزفير يُظهر نفخات الأبهر. Valsalva أو الوقوف: نفخة HOCM تعلو ونفخة تضيّق الأبهر تخفت. القرفصاء أو رفع الساقين: نفخة HOCM تخفت.",
+        "en": "Sitting forward in expiration brings out aortic murmurs. Valsalva or standing: the HOCM murmur gets louder and the aortic stenosis murmur softer. Squatting or passive leg raising: the HOCM murmur gets softer."
+      }
+    },
+    {
+      "id": "hocm_signs",
+      "title": {
+        "ar": "علامات ترجّح HOCM",
+        "en": "Signs that favour HOCM"
+      },
+      "detail": {
+        "ar": "النفخة أعلى ما تكون عند الحافة اليسرى السفلية للقص ولا تنتشر عادةً إلى السباتيين، والصوت الثاني طبيعي، والمريض غالباً شاب.",
+        "en": "The murmur is loudest at the lower left sternal edge and usually does not radiate to the carotids, the second heart sound is normal, and the patient is often young."
+      }
+    },
+    {
+      "id": "complete",
+      "title": {
+        "ar": "إتمام الفحص",
+        "en": "Completing the examination"
+      },
+      "detail": {
+        "ar": "تسمّع قاعدتي الرئتين (خراخر)، وذمة الكاحلين والعجز، وجسّ النبض المحيطي.",
+        "en": "Listening to the lung bases (crackles), ankle and sacral oedema, and peripheral pulses."
+      }
+    }
+  ],
+  "investigations": [
+    {
+      "id": "ecg",
+      "title": {
+        "ar": "تخطيط القلب 12 قطباً",
+        "en": "12-lead ECG"
+      },
+      "detail": {
+        "ar": "علامات ضخامة البطين الأيسر وإجهاده، واضطراب النظم أو حصار التوصيل.",
+        "en": "Signs of left ventricular hypertrophy and strain, arrhythmia or conduction block."
+      }
+    },
+    {
+      "id": "echo",
+      "title": {
+        "ar": "تصوير القلب بالأمواج فوق الصوتية",
+        "en": "Echocardiography"
+      },
+      "detail": {
+        "ar": "الفحص المؤكِّد. تضيّق الأبهر الشديد: سرعة قصوى 4 م/ث أو أكثر، متوسط الممال 40 ملم زئبق أو أكثر، ومساحة الصمام 1.0 سم² أو أقل.",
+        "en": "The confirming test. Severe aortic stenosis: peak velocity of 4 m/s or more, mean gradient of 40 mmHg or more, and a valve area of 1.0 cm² or less."
+      },
+      "source": "ESC/EACTS 2021 Guidelines for the management of valvular heart disease"
+    },
+    {
+      "id": "echo_hocm",
+      "title": {
+        "ar": "تصوير القلب في HOCM",
+        "en": "Echocardiography in HOCM"
+      },
+      "detail": {
+        "ar": "سماكة جدار البطين الأيسر 15 ملم أو أكثر دون سبب آخر يفسّرها، مع انسداد في مخرج البطين الأيسر وحركة أمامية انقباضية للصمام التاجي.",
+        "en": "Left ventricular wall thickness of 15 mm or more with no other explanation, with left ventricular outflow obstruction and systolic anterior motion of the mitral valve."
+      },
+      "source": "ESC 2023 Guidelines for the management of cardiomyopathies"
+    },
+    {
+      "id": "cxr",
+      "title": {
+        "ar": "صورة الصدر",
+        "en": "Chest X-ray"
+      },
+      "detail": {
+        "ar": "تكلّس الصمام، حجم القلب، واحتقان رئوي.",
+        "en": "Valve calcification, heart size and pulmonary congestion."
+      }
+    },
+    {
+      "id": "bloods",
+      "title": {
+        "ar": "تحاليل الدم",
+        "en": "Blood tests"
+      },
+      "detail": {
+        "ar": "تعداد الدم (فقر الدم يزيد الأعراض)، وظائف الكلى، وNT-proBNP عند الشك بقصور القلب.",
+        "en": "Full blood count (anaemia worsens symptoms), renal function, and NT-proBNP when heart failure is suspected."
+      }
+    },
+    {
+      "id": "referral",
+      "title": {
+        "ar": "الإحالة",
+        "en": "Referral"
+      },
+      "detail": {
+        "ar": "تضيّق أبهر شديد مع أعراض يُحال لفريق القلب لتقييم استبدال الصمام (جراحياً أو عبر القسطرة TAVI). HOCM يُحال لطبيب القلب مع فحص أقارب الدرجة الأولى.",
+        "en": "Severe symptomatic aortic stenosis is referred to the heart team for valve replacement (surgical or transcatheter, TAVI). HOCM is referred to cardiology, with screening of first-degree relatives."
+      },
+      "source": "ESC/EACTS 2021 Guidelines for the management of valvular heart disease; ESC 2023 Guidelines for the management of cardiomyopathies"
+    }
+  ],
+  "pitfalls": [
+    {
+      "ar": "وصف النفخة دون تحديد توقيتها بجسّ النبض السباتي.",
+      "en": "Describing a murmur without timing it against the carotid pulse."
+    },
+    {
+      "ar": "عدم تسمّع السباتيين للبحث عن انتشار النفخة.",
+      "en": "Not listening over the carotids for radiation."
+    },
+    {
+      "ar": "نسيان المناورات التي تميّز HOCM.",
+      "en": "Forgetting the manoeuvres that separate HOCM."
+    },
+    {
+      "ar": "عدم السؤال عن موت مفاجئ في العائلة عند مريض شاب لديه نفخة.",
+      "en": "Not asking about sudden death in the family in a young patient with a murmur."
+    },
+    {
+      "ar": "الاكتفاء بالتسمّع دون فحص طبيعة النبض وضغط الدم وضربة القمة.",
+      "en": "Listening only, without assessing pulse character, blood pressure and the apex beat."
+    },
+    {
+      "ar": "نسيان تعقيم اليدين وأخذ الموافقة قبل كشف الصدر.",
+      "en": "Forgetting hand hygiene and consent before exposing the chest."
+    },
+    {
+      "ar": "عدم ذكر تصوير القلب بالأمواج فوق الصوتية كفحص مؤكِّد.",
+      "en": "Not naming echocardiography as the confirming test."
+    }
+  ],
+  "key_points": [
+    {
+      "ar": "أعراض تضيّق الأبهر الثلاثة: ألم صدر، إغماء، ضيق نفس، وكلها مع الجهد.",
+      "en": "The three symptoms of aortic stenosis: chest pain, syncope and breathlessness, all on exertion."
+    },
+    {
+      "ar": "نفخة تضيّق الأبهر: انقباضية قذفية في المنطقة الأبهرية تنتشر إلى السباتيين.",
+      "en": "The murmur of aortic stenosis: ejection systolic, in the aortic area, radiating to the carotids."
+    },
+    {
+      "ar": "علامات الشدة: نبض بطيء الصعود، ضغط نبضي ضيّق، صوت ثانٍ خافت.",
+      "en": "Signs of severity: slow-rising pulse, narrow pulse pressure and a soft second heart sound."
+    },
+    {
+      "ar": "Valsalva والوقوف يرفعان نفخة HOCM ويخفّضان نفخة تضيّق الأبهر.",
+      "en": "Valsalva and standing make the HOCM murmur louder and the aortic stenosis murmur softer."
+    },
+    {
+      "ar": "تصوير القلب بالأمواج فوق الصوتية يؤكّد التشخيص ويحدّد الشدة.",
+      "en": "Echocardiography confirms the diagnosis and grades severity."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": {
+        "ar": "أين تُسمع نفخة تضيّق الأبهر بأعلى شدة، وإلى أين تنتشر؟",
+        "en": "Where is the murmur of aortic stenosis loudest, and where does it radiate?"
+      },
+      "options": [
+        {
+          "ar": "عند القمة وتنتشر إلى الإبط",
+          "en": "At the apex, radiating to the axilla"
+        },
+        {
+          "ar": "المسافة الوربية الثانية يمين القص وتنتشر إلى السباتيين",
+          "en": "Second right intercostal space, radiating to the carotids"
+        },
+        {
+          "ar": "الحافة اليسرى السفلية للقص دون انتشار",
+          "en": "Lower left sternal edge, with no radiation"
+        },
+        {
+          "ar": "المسافة الوربية الثانية يسار القص وتنتشر إلى الظهر",
+          "en": "Second left intercostal space, radiating to the back"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "المنطقة الأبهرية هي المسافة الوربية الثانية يمين القص، والدم المندفع عبر الصمام المتضيّق ينقل النفخة إلى السباتيين. الانتشار إلى الإبط يميّز قصور الصمام التاجي.",
+        "en": "The aortic area is the second right intercostal space, and the jet across the narrowed valve carries the murmur to the carotids. Radiation to the axilla is typical of mitral regurgitation."
+      }
+    },
+    {
+      "id": "q2",
+      "question": {
+        "ar": "أي علامة تدل على أن تضيّق الأبهر شديد؟",
+        "en": "Which sign suggests that aortic stenosis is severe?"
+      },
+      "options": [
+        {
+          "ar": "نبض قافز واسع الحجم",
+          "en": "A bounding, large-volume pulse"
+        },
+        {
+          "ar": "صوت ثانٍ عالٍ",
+          "en": "A loud second heart sound"
+        },
+        {
+          "ar": "نبض بطيء الصعود مع صوت ثانٍ خافت",
+          "en": "A slow-rising pulse with a soft second heart sound"
+        },
+        {
+          "ar": "ضغط نبضي واسع",
+          "en": "A wide pulse pressure"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "الصمام المتكلّس قليل الحركة يُخفت الصوت الثاني ويؤخّر صعود النبض. النبض القافز والضغط النبضي الواسع من علامات قصور الأبهر.",
+        "en": "A calcified, immobile valve softens the second sound and delays the pulse upstroke. A bounding pulse and wide pulse pressure are signs of aortic regurgitation."
+      }
+    },
+    {
+      "id": "q3",
+      "question": {
+        "ar": "مريض عمره 22 سنة لديه نفخة انقباضية وأخ توفي فجأة أثناء الرياضة. ما المناورة التي ترفع شدة النفخة إذا كان السبب HOCM؟",
+        "en": "A 22-year-old has a systolic murmur and a brother who died suddenly during sport. Which manoeuvre makes the murmur louder if the cause is HOCM?"
+      },
+      "options": [
+        {
+          "ar": "القرفصاء",
+          "en": "Squatting"
+        },
+        {
+          "ar": "رفع الساقين",
+          "en": "Passive leg raising"
+        },
+        {
+          "ar": "مناورة Valsalva",
+          "en": "The Valsalva manoeuvre"
+        },
+        {
+          "ar": "الاستلقاء",
+          "en": "Lying flat"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "Valsalva تقلّل العائد الوريدي فيصغر حجم البطين ويزيد الانسداد. القرفصاء ورفع الساقين يزيدان الامتلاء فتخفت النفخة.",
+        "en": "Valsalva reduces venous return, so the ventricle is smaller and the obstruction greater. Squatting and leg raising increase filling, so the murmur softens."
+      }
+    },
+    {
+      "id": "q4",
+      "question": {
+        "ar": "ما الفحص الذي يؤكّد تشخيص تضيّق الأبهر ويحدّد شدته؟",
+        "en": "Which test confirms aortic stenosis and grades its severity?"
+      },
+      "options": [
+        {
+          "ar": "تخطيط القلب",
+          "en": "ECG"
+        },
+        {
+          "ar": "صورة الصدر",
+          "en": "Chest X-ray"
+        },
+        {
+          "ar": "التروبونين",
+          "en": "Troponin"
+        },
+        {
+          "ar": "تصوير القلب بالأمواج فوق الصوتية",
+          "en": "Echocardiography"
+        }
+      ],
+      "answer": 3,
+      "explanation": {
+        "ar": "تصوير القلب يقيس سرعة الدم عبر الصمام والممال ومساحة الصمام ووظيفة البطين. تخطيط القلب وصورة الصدر يدعمان التشخيص فقط.",
+        "en": "Echocardiography measures the velocity across the valve, the gradient, the valve area and ventricular function. The ECG and chest X-ray only support the diagnosis."
+      }
+    }
+  ],
+  "sources": [
+    "ESC/EACTS 2021 Guidelines for the management of valvular heart disease",
+    "ESC 2023 Guidelines for the management of cardiomyopathies",
+    "NICE NG208: Heart valve disease presenting in adults: investigation and management",
+    "Geeky Medics: Cardiovascular examination (OSCE guide)"
+  ]
+}

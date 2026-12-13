@@ -1,0 +1,554 @@
+{
+  "id": "im.minor.lower-limb-neuro",
+  "version": 2,
+  "title": {
+    "ar": "الفحص العصبي للأطراف السفلية (UMNL)",
+    "en": "Lower limb neurological examination (UMNL)"
+  },
+  "summary": {
+    "ar": "فحص عصبي للساقين بترتيب ثابت: المعاينة، المشية، التوتر العضلي، القوة، المنعكسات، الإحساس، والتناسق، مع تمييز نمط آفة العصبون المحرّك العلوي عن السفلي.",
+    "en": "A neurological examination of the legs in a fixed order: inspection, gait, tone, power, reflexes, sensation and coordination, separating an upper motor neuron pattern from a lower motor neuron one."
+  },
+  "minutes": 12,
+  "pre_question": {
+    "id": "pre",
+    "question": {
+      "ar": "أي مجموعة علامات تدل على آفة العصبون المحرّك العلوي في الساقين؟",
+      "en": "Which group of signs points to an upper motor neuron lesion in the legs?"
+    },
+    "options": [
+      {
+        "ar": "ضمور عضلي واضح، ارتجافات حزمية، منعكسات غائبة",
+        "en": "Marked wasting, fasciculations and absent reflexes"
+      },
+      {
+        "ar": "توتر عضلي زائد، منعكسات نشطة، واستجابة أخمصية باسطة",
+        "en": "Increased tone, brisk reflexes and an extensor plantar response"
+      },
+      {
+        "ar": "توتر عضلي منخفض ومنعكسات غائبة",
+        "en": "Reduced tone and absent reflexes"
+      },
+      {
+        "ar": "فقد الإحساس فقط دون ضعف",
+        "en": "Sensory loss only, with no weakness"
+      }
+    ],
+    "answer": 1,
+    "explanation": {
+      "ar": "آفة العصبون المحرّك العلوي تزيل التثبيط عن القوس الانعكاسي الشوكي، فيزيد التوتر وتنشط المنعكسات وترتفع إصبع القدم الكبرى عند فحص الأخمص. الضمور والارتجافات الحزمية والمنعكسات الغائبة علامات آفة العصبون السفلي.",
+      "en": "An upper motor neuron lesion removes inhibition from the spinal reflex arc, so tone rises, reflexes are brisk and the big toe goes up on plantar testing. Wasting, fasciculations and absent reflexes are lower motor neuron signs."
+    },
+    "source": "Geeky Medics: Lower limb neurological examination"
+  },
+  "objectives": [
+    {
+      "ar": "إجراء فحص عصبي للأطراف السفلية بترتيب ثابت خلال وقت المحطة.",
+      "en": "Perform a lower limb neurological examination in a fixed order within the station time."
+    },
+    {
+      "ar": "فحص التوتر العضلي والرمع الكاحلي بالطريقة الصحيحة.",
+      "en": "Assess tone and ankle clonus correctly."
+    },
+    {
+      "ar": "فحص القوة حسب مقياس MRC وربط كل حركة بجذرها العصبي.",
+      "en": "Test power on the MRC scale and link each movement to its nerve root."
+    },
+    {
+      "ar": "فحص المنعكسات والاستجابة الأخمصية وتفسيرها.",
+      "en": "Elicit and interpret the reflexes and the plantar response."
+    },
+    {
+      "ar": "تمييز نمط آفة العصبون المحرّك العلوي عن السفلي واقتراح مكان الآفة.",
+      "en": "Separate an upper from a lower motor neuron pattern and suggest the site of the lesion."
+    }
+  ],
+  "history": [
+    {
+      "id": "weakness",
+      "title": {
+        "ar": "الضعف",
+        "en": "Weakness"
+      },
+      "items": [
+        {
+          "ar": "البداية: مفاجئة (وعائية)، خلال أيام (التهابية)، أو تدريجية (ضغط أو تنكّس).",
+          "en": "Onset: sudden (vascular), over days (inflammatory) or gradual (compression or degeneration)."
+        },
+        {
+          "ar": "التوزّع: ساق واحدة أم الساقان، قريب من الجذع أم بعيد عنه.",
+          "en": "Distribution: one leg or both, proximal or distal."
+        },
+        {
+          "ar": "تيبّس الساقين، تشنّجات، صعوبة المشي، وسقوط متكرر.",
+          "en": "Stiffness of the legs, spasms, difficulty walking and falls."
+        }
+      ]
+    },
+    {
+      "id": "sensory_sphincter",
+      "title": {
+        "ar": "الإحساس والمصرّات",
+        "en": "Sensation and sphincters"
+      },
+      "items": [
+        {
+          "ar": "خدر أو تنميل، ومستوى على الجذع ينتهي عنده الإحساس الطبيعي.",
+          "en": "Numbness or tingling, and a level on the trunk below which sensation changes."
+        },
+        {
+          "ar": "احتباس البول أو سلسه، وسلس البراز أو إمساك جديد.",
+          "en": "Urinary retention or incontinence, and bowel incontinence or new constipation."
+        },
+        {
+          "ar": "خدر حول الشرج والمنطقة التناسلية.",
+          "en": "Numbness around the anus and genital area."
+        },
+        {
+          "ar": "ألم الظهر، وهل يزيد ليلاً.",
+          "en": "Back pain, and whether it is worse at night."
+        }
+      ]
+    },
+    {
+      "id": "cause",
+      "title": {
+        "ar": "أسئلة عن السبب",
+        "en": "Questions about the cause"
+      },
+      "items": [
+        {
+          "ar": "رضّ على الظهر أو الرقبة.",
+          "en": "Trauma to the back or neck."
+        },
+        {
+          "ar": "سرطان معروف، نقص وزن، حمى.",
+          "en": "Known cancer, weight loss or fever."
+        },
+        {
+          "ar": "نوبات سابقة من ضعف أو خدر أو اضطراب رؤية (التصلّب المتعدد).",
+          "en": "Previous episodes of weakness, numbness or visual disturbance (multiple sclerosis)."
+        },
+        {
+          "ar": "عوامل الخطورة الوعائية: ضغط الدم، السكري، التدخين، رجفان أذيني.",
+          "en": "Vascular risk factors: blood pressure, diabetes, smoking, atrial fibrillation."
+        },
+        {
+          "ar": "أعراض في الذراعين أو الوجه أو الكلام.",
+          "en": "Symptoms in the arms, face or speech."
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "title": {
+        "ar": "الخلفية والأدوية",
+        "en": "Background and medication"
+      },
+      "items": [
+        {
+          "ar": "الأدوية الحالية والحساسية الدوائية.",
+          "en": "Current medication and drug allergies."
+        },
+        {
+          "ar": "أثر الضعف على الحياة اليومية والحاجة لمساعدات المشي.",
+          "en": "The effect on daily life and the need for walking aids."
+        }
+      ]
+    }
+  ],
+  "examination": [
+    {
+      "id": "prepare",
+      "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+      },
+      "detail": {
+        "ar": "تعقيم اليدين، التعريف بالنفس، التأكد من اسم المريض، شرح الفحص وأخذ الموافقة، كشف الساقين كاملتين، والسؤال عن وجود ألم.",
+        "en": "Hand hygiene, introduction, confirming the patient's name, explaining and gaining consent, exposing both legs fully, and asking about pain."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination"
+    },
+    {
+      "id": "inspection",
+      "title": {
+        "ar": "المعاينة",
+        "en": "Inspection"
+      },
+      "detail": {
+        "ar": "ندب، ضمور عضلي، حركات لاإرادية، ارتجافات حزمية، ورجفة. حول السرير: مساعدات مشي، كرسي متحرك، قسطرة بولية.",
+        "en": "Scars, wasting, involuntary movements, fasciculations and tremor. Around the bed: walking aids, a wheelchair, a urinary catheter."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination"
+    },
+    {
+      "id": "gait",
+      "title": {
+        "ar": "المشية",
+        "en": "Gait"
+      },
+      "detail": {
+        "ar": "يمشي المريض ويستدير ويعود، ثم يمشي كعباً لإصبع. المشية التشنّجية: ساقان متيبّستان مع جرّ مقدّم القدم أو حركة مقصّية. ثم اختبار Romberg.",
+        "en": "The patient walks, turns and comes back, then walks heel to toe. A spastic gait: stiff legs with the toes dragging or a scissoring movement. Then Romberg's test."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination"
+    },
+    {
+      "id": "tone",
+      "title": {
+        "ar": "التوتر العضلي",
+        "en": "Tone"
+      },
+      "detail": {
+        "ar": "دحرجة الساق ومراقبة القدم، ثم رفع الركبة بسرعة ومراقبة الكعب. في التشنّج يرتفع الكعب عن السرير.",
+        "en": "Rolling the leg while watching the foot, then lifting the knee briskly while watching the heel. In spasticity the heel lifts off the bed."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination"
+    },
+    {
+      "id": "clonus",
+      "title": {
+        "ar": "الرمع الكاحلي",
+        "en": "Ankle clonus"
+      },
+      "detail": {
+        "ar": "ثني القدم ظهرياً بسرعة مع إبقائها. أكثر من 5 نبضات إيقاعية يُعدّ غير طبيعي ويدل على آفة العصبون المحرّك العلوي.",
+        "en": "Brisk dorsiflexion of the foot, held in place. More than 5 rhythmic beats is abnormal and points to an upper motor neuron lesion."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination",
+      "needs_review": true,
+      "review_note": "The cut-off of more than 5 beats of clonus: confirm against the Geeky Medics guide."
+    },
+    {
+      "id": "power",
+      "title": {
+        "ar": "القوة",
+        "en": "Power"
+      },
+      "detail": {
+        "ar": "تُقارن الجهتان وتُسجَّل على مقياس MRC من 0 إلى 5. ثني الورك (L1/L2)، بسط الورك (L5/S1)، ثني الركبة (S1)، بسط الركبة (L3/L4)، ثني الكاحل ظهرياً (L4/L5)، ثني الكاحل أخمصياً (S1/S2)، بسط إصبع القدم الكبرى (L5).",
+        "en": "Both sides are compared and graded on the MRC scale from 0 to 5. Hip flexion (L1/L2), hip extension (L5/S1), knee flexion (S1), knee extension (L3/L4), ankle dorsiflexion (L4/L5), ankle plantarflexion (S1/S2), big toe extension (L5)."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination",
+      "needs_review": true,
+      "review_note": "Nerve root levels differ slightly between textbooks. Confirm against the Geeky Medics guide and what Najah teaches."
+    },
+    {
+      "id": "pyramidal",
+      "title": {
+        "ar": "نمط الضعف الهرمي",
+        "en": "Pyramidal pattern of weakness"
+      },
+      "detail": {
+        "ar": "في آفة العصبون المحرّك العلوي تضعف العضلات القابضة في الساق أكثر من الباسطة: ثني الورك وثني الركبة وثني الكاحل ظهرياً.",
+        "en": "In an upper motor neuron lesion the flexors of the leg are weaker than the extensors: hip flexion, knee flexion and ankle dorsiflexion."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination"
+    },
+    {
+      "id": "reflexes",
+      "title": {
+        "ar": "المنعكسات",
+        "en": "Reflexes"
+      },
+      "detail": {
+        "ar": "منعكس الركبة (L3/L4) ومنعكس الكاحل (S1). إذا غاب المنعكس يُعاد مع مناورة التقوية (شدّ اليدين المتشابكتين).",
+        "en": "The knee jerk (L3/L4) and the ankle jerk (S1). If a reflex is absent it is repeated with reinforcement (pulling the clasped hands apart)."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination",
+      "needs_review": true,
+      "review_note": "Nerve root levels differ slightly between textbooks. Confirm against the Geeky Medics guide and what Najah teaches."
+    },
+    {
+      "id": "plantar",
+      "title": {
+        "ar": "الاستجابة الأخمصية",
+        "en": "Plantar response"
+      },
+      "detail": {
+        "ar": "تمرير أداة غير حادة على الحافة الخارجية لأخمص القدم. ارتفاع إصبع القدم الكبرى (علامة Babinski) غير طبيعي عند البالغ ويدل على آفة العصبون المحرّك العلوي.",
+        "en": "A blunt object is run along the outer edge of the sole. An upgoing big toe (Babinski sign) is abnormal in an adult and points to an upper motor neuron lesion."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination"
+    },
+    {
+      "id": "sensation",
+      "title": {
+        "ar": "الإحساس",
+        "en": "Sensation"
+      },
+      "detail": {
+        "ar": "اللمس الخفيف والوخز في كل قطاع جلدي مع مقارنة الجهتين، ثم الاهتزاز وحسّ الوضعة بدءاً من إصبع القدم الكبرى. يُبحث عن مستوى حسّي على الجذع.",
+        "en": "Light touch and pin-prick in each dermatome comparing both sides, then vibration and joint position sense starting at the big toe. Look for a sensory level on the trunk."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination"
+    },
+    {
+      "id": "coordination",
+      "title": {
+        "ar": "التناسق",
+        "en": "Coordination"
+      },
+      "detail": {
+        "ar": "اختبار الكعب على قصبة الساق في كل جهة.",
+        "en": "The heel-to-shin test on each side."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination"
+    },
+    {
+      "id": "complete",
+      "title": {
+        "ar": "إتمام الفحص",
+        "en": "Completing the examination"
+      },
+      "detail": {
+        "ar": "شكر المريض وتغطيته وتعقيم اليدين. يُذكر فحص الأطراف العلوية والأعصاب القحفية، وفحص العمود الفقري، وإحساس المنطقة حول الشرج وتوتر المصرّة عند الشك بانضغاط.",
+        "en": "Thanking and covering the patient and hand hygiene. State that the upper limbs and cranial nerves, the spine, and perianal sensation and anal tone when compression is suspected would complete it."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination"
+    }
+  ],
+  "investigations": [
+    {
+      "id": "mri",
+      "title": {
+        "ar": "الرنين المغناطيسي للنخاع الشوكي",
+        "en": "MRI of the spinal cord"
+      },
+      "detail": {
+        "ar": "الفحص الأول عند علامات عصبون علوي في الساقين مع مستوى حسّي أو اضطراب المصرّات. يُطلب إسعافياً عند الشك بانضغاط النخاع.",
+        "en": "The first test for upper motor neuron signs in both legs with a sensory level or sphincter disturbance. Requested urgently when cord compression is suspected."
+      },
+      "needs_review": true,
+      "review_note": "Imaging timing for suspected cord compression: cite the agreed source (NICE NG234 on spinal metastases and metastatic spinal cord compression) once confirmed."
+    },
+    {
+      "id": "brain",
+      "title": {
+        "ar": "تصوير الدماغ",
+        "en": "Brain imaging"
+      },
+      "detail": {
+        "ar": "عند علامات في جهة واحدة من الجسم أو أعراض في الوجه أو الكلام.",
+        "en": "For signs on one side of the body or symptoms in the face or speech."
+      }
+    },
+    {
+      "id": "bloods",
+      "title": {
+        "ar": "تحاليل الدم",
+        "en": "Blood tests"
+      },
+      "detail": {
+        "ar": "تعداد الدم، مؤشرات الالتهاب، السكر، فيتامين B12، وظائف الدرقية، والكالسيوم.",
+        "en": "Full blood count, inflammatory markers, glucose, vitamin B12, thyroid function and calcium."
+      }
+    },
+    {
+      "id": "bladder",
+      "title": {
+        "ar": "تصوير المثانة",
+        "en": "Bladder scan"
+      },
+      "detail": {
+        "ar": "يقيس البول المتبقي عند الشك باحتباس.",
+        "en": "Measures the residual volume when retention is suspected."
+      }
+    },
+    {
+      "id": "lp_ncs",
+      "title": {
+        "ar": "فحوصات حسب الشك",
+        "en": "Tests guided by suspicion"
+      },
+      "detail": {
+        "ar": "بزل قطني عند الشك بمرض التهابي، ودراسة توصيل الأعصاب عند نمط العصبون السفلي.",
+        "en": "Lumbar puncture for suspected inflammatory disease, and nerve conduction studies for a lower motor neuron pattern."
+      }
+    }
+  ],
+  "pitfalls": [
+    {
+      "ar": "البدء بفحص القوة مباشرة وتجاوز المعاينة والمشية والتوتر العضلي.",
+      "en": "Going straight to power and skipping inspection, gait and tone."
+    },
+    {
+      "ar": "عدم مقارنة الجهتين في كل خطوة.",
+      "en": "Not comparing both sides at each step."
+    },
+    {
+      "ar": "نسيان الرمع الكاحلي والاستجابة الأخمصية.",
+      "en": "Forgetting ankle clonus and the plantar response."
+    },
+    {
+      "ar": "اعتبار المنعكس غائباً دون تجربة مناورة التقوية.",
+      "en": "Calling a reflex absent without trying reinforcement."
+    },
+    {
+      "ar": "استعمال أداة حادة في فحص الأخمص أو إعادة استعمال دبوس الوخز.",
+      "en": "Using a sharp object for the plantar response or reusing a pin."
+    },
+    {
+      "ar": "عدم السؤال عن البول والبراز عند ضعف الساقين.",
+      "en": "Not asking about bladder and bowel in leg weakness."
+    },
+    {
+      "ar": "وصف العلامات دون تلخيصها كنمط عصبون علوي أو سفلي.",
+      "en": "Listing signs without summarising them as an upper or lower motor neuron pattern."
+    }
+  ],
+  "key_points": [
+    {
+      "ar": "الترتيب: معاينة، مشية، توتر، قوة، منعكسات، إحساس، تناسق.",
+      "en": "The order: inspection, gait, tone, power, reflexes, sensation, coordination."
+    },
+    {
+      "ar": "العصبون العلوي: توتر زائد، منعكسات نشطة، رمع، واستجابة أخمصية باسطة.",
+      "en": "Upper motor neuron: increased tone, brisk reflexes, clonus and an extensor plantar response."
+    },
+    {
+      "ar": "العصبون السفلي: ضمور، ارتجافات حزمية، توتر منخفض، ومنعكسات ضعيفة أو غائبة.",
+      "en": "Lower motor neuron: wasting, fasciculations, reduced tone and reduced or absent reflexes."
+    },
+    {
+      "ar": "الضعف الهرمي في الساق يصيب العضلات القابضة أكثر من الباسطة.",
+      "en": "Pyramidal weakness in the leg affects the flexors more than the extensors."
+    },
+    {
+      "ar": "ضعف الساقين مع مستوى حسّي أو اضطراب المصرّات يعني تصوير النخاع إسعافياً.",
+      "en": "Weakness of both legs with a sensory level or sphincter disturbance means urgent imaging of the cord."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": {
+        "ar": "ما الترتيب الصحيح للفحص العصبي للأطراف السفلية بعد المعاينة والمشية؟",
+        "en": "After inspection and gait, what is the correct order of the lower limb neurological examination?"
+      },
+      "options": [
+        {
+          "ar": "قوة، توتر، إحساس، منعكسات، تناسق",
+          "en": "Power, tone, sensation, reflexes, coordination"
+        },
+        {
+          "ar": "توتر، قوة، منعكسات، إحساس، تناسق",
+          "en": "Tone, power, reflexes, sensation, coordination"
+        },
+        {
+          "ar": "منعكسات، قوة، توتر، تناسق، إحساس",
+          "en": "Reflexes, power, tone, coordination, sensation"
+        },
+        {
+          "ar": "إحساس، تناسق، قوة، توتر، منعكسات",
+          "en": "Sensation, coordination, power, tone, reflexes"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "التوتر يُفحص والعضلات مرتخية قبل أن تتعب بفحص القوة، ثم المنعكسات فالإحساس فالتناسق.",
+        "en": "Tone is tested with the muscles relaxed, before they tire from power testing, then reflexes, sensation and coordination."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination"
+    },
+    {
+      "id": "q2",
+      "question": {
+        "ar": "أي جذر عصبي يُفحص بمنعكس الكاحل؟",
+        "en": "Which nerve root is tested by the ankle jerk?"
+      },
+      "options": [
+        {
+          "ar": "L2",
+          "en": "L2"
+        },
+        {
+          "ar": "L3/L4",
+          "en": "L3/L4"
+        },
+        {
+          "ar": "L5",
+          "en": "L5"
+        },
+        {
+          "ar": "S1",
+          "en": "S1"
+        }
+      ],
+      "answer": 3,
+      "explanation": {
+        "ar": "منعكس الكاحل يمر عبر S1، ومنعكس الركبة عبر L3/L4.",
+        "en": "The ankle jerk runs through S1, and the knee jerk through L3/L4."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination",
+      "needs_review": true,
+      "review_note": "Nerve root levels differ slightly between textbooks. Confirm against the Geeky Medics guide and what Najah teaches."
+    },
+    {
+      "id": "q3",
+      "question": {
+        "ar": "مريض لديه ضعف في الساقين، توتر زائد، منعكسات نشطة، واستجابة أخمصية باسطة في الجهتين، مع فقد الإحساس تحت مستوى السرّة واحتباس بول. أين الآفة؟",
+        "en": "A patient has weakness of both legs, increased tone, brisk reflexes and extensor plantars on both sides, with sensory loss below the umbilicus and urinary retention. Where is the lesion?"
+      },
+      "options": [
+        {
+          "ar": "الأعصاب المحيطية",
+          "en": "The peripheral nerves"
+        },
+        {
+          "ar": "النخاع الشوكي الصدري",
+          "en": "The thoracic spinal cord"
+        },
+        {
+          "ar": "الوصل العصبي العضلي",
+          "en": "The neuromuscular junction"
+        },
+        {
+          "ar": "العضلات",
+          "en": "The muscles"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "علامات عصبون علوي في الساقين مع مستوى حسّي على الجذع واضطراب المصرّات تحدّد الآفة في النخاع الشوكي فوق ذلك المستوى. السرّة تقابل القطاع الجلدي T10.",
+        "en": "Upper motor neuron signs in both legs with a sensory level on the trunk and sphincter disturbance place the lesion in the spinal cord above that level. The umbilicus corresponds to the T10 dermatome."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination"
+    },
+    {
+      "id": "q4",
+      "question": {
+        "ar": "أي علامة تدل على آفة العصبون المحرّك السفلي وليس العلوي؟",
+        "en": "Which sign points to a lower rather than an upper motor neuron lesion?"
+      },
+      "options": [
+        {
+          "ar": "رمع كاحلي مستمر",
+          "en": "Sustained ankle clonus"
+        },
+        {
+          "ar": "استجابة أخمصية باسطة",
+          "en": "An extensor plantar response"
+        },
+        {
+          "ar": "ارتجافات حزمية مع ضمور عضلي",
+          "en": "Fasciculations with wasting"
+        },
+        {
+          "ar": "توتر عضلي زائد",
+          "en": "Increased tone"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "فقد تعصيب العضلة يسبب ضمورها وارتجافات حزمية. الرمع والتوتر الزائد والاستجابة الباسطة علامات عصبون علوي.",
+        "en": "Loss of the nerve supply to a muscle causes wasting and fasciculations. Clonus, increased tone and an extensor plantar are upper motor neuron signs."
+      },
+      "source": "Geeky Medics: Lower limb neurological examination"
+    }
+  ],
+  "sources": [
+    "Geeky Medics: Lower limb neurological examination (OSCE guide)"
+  ]
+}
