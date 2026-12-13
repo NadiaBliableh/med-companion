@@ -4,16 +4,19 @@ import '../l10n/app_language.dart';
 
 /// نص بلغتين من ملفات المحتوى: {"ar": "...", "en": "..."}.
 class PrepText {
-  const PrepText(this.ar, this.en);
+  const PrepText(this.ar, this.en, {this.source});
   final String ar;
   final String en;
+
+  /// مصدر القيم الرقمية في النص (إن ذُكر في الملف): تُعرض قيمه بارزة.
+  final String? source;
 
   factory PrepText.fromJson(Object? j) {
     if (j is String) return PrepText(j, j);
     final m = (j as Map?) ?? const {};
     final ar = (m['ar'] ?? '') as String;
     final en = (m['en'] ?? '') as String;
-    return PrepText(ar.isEmpty ? en : ar, en.isEmpty ? ar : en);
+    return PrepText(ar.isEmpty ? en : ar, en.isEmpty ? ar : en, source: _source(m));
   }
 
   /// النص بلغة التطبيق الحالية.
@@ -22,6 +25,11 @@ class PrepText {
 }
 
 bool _available(Object? status) => status == 'available';
+
+String? _source(Map m) {
+  final s = m['source'];
+  return s is String && s.trim().isNotEmpty ? s.trim() : null;
+}
 
 List<Map<String, dynamic>> _maps(Object? j) =>
     ((j as List?) ?? const []).map((e) => (e as Map).cast<String, dynamic>()).toList();
@@ -153,15 +161,17 @@ class PrepGroup {
 
 /// خطوة فحص أو فحص مخبري (عنوان + تفصيل).
 class PrepStep {
-  PrepStep({required this.id, required this.title, required this.detail});
+  PrepStep({required this.id, required this.title, required this.detail, this.source});
   final String id;
   final PrepText title;
   final PrepText detail;
+  final String? source; // مصدر القيم الرقمية في التفصيل
 
   factory PrepStep.fromJson(Map<String, dynamic> j) => PrepStep(
         id: (j['id'] ?? '') as String,
         title: PrepText.fromJson(j['title']),
         detail: PrepText.fromJson(j['detail']),
+        source: _source(j),
       );
 }
 
@@ -220,6 +230,8 @@ class PrepLesson {
     required this.quiz,
     required this.sources,
     this.practice,
+    this.preQuestion,
+    this.keyPoints = const [],
   });
   final String id;
   final PrepText title;
@@ -230,6 +242,8 @@ class PrepLesson {
   final List<PrepStep> investigations;
   final List<PrepText> pitfalls;
   final PrepPractice? practice;
+  final PrepQuestion? preQuestion; // سؤال واحد قبل الدرس
+  final List<PrepText> keyPoints; // أهم نقاط الدرس
   final List<PrepQuestion> quiz;
   final List<String> sources;
 
@@ -243,6 +257,10 @@ class PrepLesson {
         investigations: _maps(j['investigations']).map(PrepStep.fromJson).toList(),
         pitfalls: ((j['pitfalls'] as List?) ?? const []).map(PrepText.fromJson).toList(),
         practice: PrepPractice.fromJson(j['practice']),
+        preQuestion: j['pre_question'] is Map
+            ? PrepQuestion.fromJson((j['pre_question'] as Map).cast<String, dynamic>())
+            : null,
+        keyPoints: ((j['key_points'] as List?) ?? const []).map(PrepText.fromJson).toList(),
         quiz: _maps(j['quiz']).map(PrepQuestion.fromJson).toList(),
         sources: ((j['sources'] as List?) ?? const []).map((e) => e as String).toList(),
       );
