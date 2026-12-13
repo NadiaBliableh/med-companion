@@ -1,0 +1,383 @@
+// قسم OSCE Prep: سلامة ملفات المحتوى + التنقّل + الدرس + الكويز (لا شبكة).
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/l10n/app_language.dart';
+import 'package:mobile/osce/osce_models.dart';
+import 'package:mobile/osce/patient_station_screen.dart';
+import 'package:mobile/osce_prep/prep_lesson_screen.dart';
+import 'package:mobile/osce_prep/prep_models.dart';
+import 'package:mobile/osce_prep/prep_repository.dart';
+import 'package:mobile/osce_prep/prep_screens.dart';
+
+/// يقرأ ملفات assets الحقيقية من القرص: الاختبار يفحص المحتوى الذي يُشحن مع التطبيق.
+class _DiskBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async =>
+      ByteData.sublistView(File(key).readAsBytesSync()); // متزامن: يعمل داخل ساعة الاختبار الوهمية
+}
+
+Map<String, dynamic> _json(String path) =>
+    jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
+
+void _bothLanguages(Object? j, String where) {
+  final m = j as Map;
+  expect((m['ar'] as String).trim(), isNotEmpty, reason: '$where: ar');
+  expect((m['en'] as String).trim(), isNotEmpty, reason: '$where: en');
+}
+
+OsceCase _case(int id, String title) =>
+    OsceCase(id: id, title: title, specialty: 'Cardiology', difficulty: 'medium');
+
+Future<void> _pump(WidgetTester tester, Widget home) async {
+  tester.view.physicalSize = const Size(600, 12000); // كل القائمة مبنية بلا تمرير
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(MaterialApp(key: UniqueKey(), home: home)); // تطبيق جديد: بلا صفحات سابقة
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tap(WidgetTester tester, Finder f) async {
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUp(() => appLanguage.value = 'en');
+
+  group('content files', () {
+    final catalogJson = _json(PrepRepository.catalogAsset);
+    final catalog = PrepCatalog.fromJson(catalogJson);
+
+    test('Internal Medicine is open, the other specialties are locked', () {
+      final open = catalog.specialties.where((s) => s.available).map((s) => s.id).toList();
+      expect(open, ['im']);
+      expect(catalog.specialties.length, greaterThan(1));
+    });
+
+    test('CVS, Resp, GI and Minor are open in Internal Medicine', () {
+      final im = catalog.specialties.firstWhere((s) => s.id == 'im');
+      final open = im.systems.where((s) => s.available).map((s) => s.id).toSet();
+      expect(open, {'im.cvs', 'im.resp', 'im.gi', 'im.minor'});
+    });
+
+    test('lesson ids are unique and prefixed by their system id', () {
+      final ids = catalog.allLessons.map((l) => l.id).toList();
+      expect(ids.toSet().length, ids.length);
+      for (final sp in catalog.specialties) {
+        for (final sys in sp.systems) {
+          expect(sys.id, startsWith('${sp.id}.'));
+          for (final l in sys.lessons) {
+            expect(l.id, startsWith('${sys.id}.'));
+          }
+        }
+      }
+    });
+
+    test('every title has Arabic and English', () {
+      for (final sp in catalogJson['specialties'] as List) {
+        _bothLanguages(sp['title'], 'specialty ${sp['id']}');
+        for (final sys in sp['systems'] as List) {
+          _bothLanguages(sys['title'], 'system ${sys['id']}');
+          for (final l in sys['lessons'] as List) {
+            _bothLanguages(l['title'], 'lesson ${l['id']}');
+          }
+        }
+      }
+    });
+
+    test('the catalog holds the final lesson list (four exam rooms)', () {
+      expect(catalog.allLessons.map((l) => l.id).toList(), [
+        'im.cvs.chest-pain',
+        'im.cvs.aortic-stenosis',
+        'im.cvs.atrial-fibrillation',
+        'im.resp.examination',
+        'im.resp.copd-exacerbation',
+        'im.resp.acute-asthma',
+        'im.gi.examination',
+        'im.gi.cirrhosis-ascites',
+        'im.gi.upper-gi-bleed',
+        'im.minor.lower-limb-neuro',
+        'im.minor.thyroid',
+        'im.minor.osa',
+      ]);
+    });
+
+    test('a lesson is available exactly when its content file exists', () {
+      for (final l in catalog.allLessons) {
+        expect(l.asset, 'assets/osce_prep/lessons/${l.id}.json');
+        expect(l.available, File(l.asset!).existsSync(), reason: l.id);
+      }
+    });
+
+    test('practice links exist only for lessons with a station case', () {
+      final linked = <String, String>{};
+      for (final ref in catalog.allLessons.where((l) => l.available)) {
+        final practice = PrepLesson.fromJson(_json(ref.asset!)).practice;
+        if (practice != null) {
+          linked[ref.id] = practice.caseTitle;
+          expect(practice.stationTitle.isEmpty, isFalse, reason: ref.id);
+        }
+      }
+      const allowed = {
+        'im.cvs.chest-pain': 'Chest pain – Anterior STEMI',
+        'im.resp.copd-exacerbation': 'Breathlessness – Infective exacerbation of COPD',
+        'im.gi.upper-gi-bleed': 'Vomiting blood – Upper GI bleed',
+      };
+      linked.forEach((id, title) => expect(allowed[id], title, reason: id));
+    });
+
+    test('every available lesson has a complete content file', () {
+      for (final ref in catalog.allLessons.where((l) => l.available)) {
+        expect(File(ref.asset!).existsSync(), isTrue, reason: ref.asset);
+        final raw = _json(ref.asset!);
+        final lesson = PrepLesson.fromJson(raw);
+        expect(lesson.id, ref.id);
+        expect(lesson.objectives, isNotEmpty);
+        expect(lesson.history, isNotEmpty);
+        expect(lesson.examination, isNotEmpty);
+        expect(lesson.investigations, isNotEmpty);
+        expect(lesson.pitfalls, isNotEmpty);
+        expect(lesson.quiz.length, inInclusiveRange(3, 5));
+        final qids = lesson.quiz.map((q) => q.id).toList();
+        expect(qids.toSet().length, qids.length);
+        for (final q in lesson.quiz) {
+          expect(q.options.length, greaterThanOrEqualTo(3), reason: q.id);
+          expect(q.answer, inInclusiveRange(0, q.options.length - 1), reason: q.id);
+        }
+        // سؤال ما قبل الدرس: اختيار من متعدد واحد مع شرح
+        final pre = PrepQuestion.fromJson((raw['pre_question'] as Map).cast<String, dynamic>());
+        expect(pre.id, 'pre', reason: ref.id);
+        expect(pre.options.length, greaterThanOrEqualTo(3), reason: ref.id);
+        expect(pre.answer, inInclusiveRange(0, pre.options.length - 1), reason: ref.id);
+        expect(pre.explanation.isEmpty, isFalse, reason: ref.id);
+        // أهم خمس نقاط
+        expect((raw['key_points'] as List).length, 5, reason: '${ref.id}: key_points');
+        for (final q in lesson.quiz) {
+          expect(q.explanation.isEmpty, isFalse, reason: '${ref.id} ${q.id}');
+        }
+        expect(lesson.sources, isNotEmpty, reason: ref.id);
+        // ids ثابتة وفريدة داخل كل قسم
+        for (final section in ['history', 'examination', 'investigations']) {
+          final ids = (raw[section] as List).map((e) => (e as Map)['id'] as String).toList();
+          expect(ids.every((i) => i.trim().isNotEmpty), isTrue, reason: '${ref.id}.$section');
+          expect(ids.toSet().length, ids.length, reason: '${ref.id}.$section');
+        }
+        // كل نص في الدرس بلغتين، وعلامة المراجعة معها سببها
+        void walk(Object? node, String where) {
+          if (node is Map) {
+            if (node.containsKey('needs_review')) {
+              expect(node['needs_review'], isTrue, reason: where);
+              expect((node['review_note'] as String).trim(), isNotEmpty, reason: where);
+            }
+            if (node.containsKey('source')) {
+              expect((node['source'] as String).trim(), isNotEmpty, reason: where);
+            }
+            if (node.containsKey('ar') || node.containsKey('en')) {
+              _bothLanguages(node, where);
+            } else {
+              node.forEach((k, v) => walk(v, '$where.$k'));
+            }
+            if (node.containsKey('options')) walk(node['options'], '$where.options');
+          } else if (node is List) {
+            for (var i = 0; i < node.length; i++) {
+              walk(node[i], '$where[$i]');
+            }
+          }
+        }
+        walk(raw, ref.id);
+      }
+    });
+
+    test('content files are shipped with the app (declared in pubspec)', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final repo = PrepRepository(); // rootBundle: ما يُشحن فعلًا مع التطبيق
+      final shipped = await repo.catalog();
+      for (final ref in shipped.allLessons.where((l) => l.available)) {
+        expect((await repo.lesson(ref)).id, ref.id);
+      }
+    });
+
+    test('repository rejects a lesson file with a different id', () async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      final wrong = PrepLessonRef(
+          id: 'im.cvs.other',
+          title: const PrepText('x', 'x'),
+          available: true,
+          asset: 'assets/osce_prep/lessons/im.cvs.chest-pain.json');
+      await expectLater(repo.lesson(wrong), throwsStateError);
+    });
+  });
+
+  group('screens', () {
+    testWidgets('specialties -> systems -> lessons -> lesson', (tester) async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      await _pump(tester, PrepSpecialtiesScreen(repository: repo));
+
+      expect(find.text('Internal Medicine'), findsOneWidget);
+      expect(find.text('Surgery'), findsOneWidget);
+      expect(find.text('Coming soon'), findsNWidgets(4));
+
+      // تخصص مقفل: لا ينتقل
+      await _tap(tester, find.byKey(const ValueKey('prep-card-surgery')));
+      expect(find.byType(PrepSystemsScreen), findsNothing);
+
+      await _tap(tester, find.byKey(const ValueKey('prep-card-im')));
+      expect(find.byType(PrepSystemsScreen), findsOneWidget);
+      expect(find.text('Cardiovascular · CVS'), findsOneWidget);
+      expect(find.text('Respiratory · Resp'), findsOneWidget);
+      expect(find.text('Gastrointestinal · GI'), findsOneWidget);
+
+      await _tap(tester, find.byKey(const ValueKey('prep-card-im.neuro')));
+      expect(find.byType(PrepLessonsScreen), findsNothing);
+
+      await _tap(tester, find.byKey(const ValueKey('prep-card-im.cvs')));
+      expect(find.byType(PrepLessonsScreen), findsOneWidget);
+      expect(find.text('Chest pain assessment'), findsOneWidget);
+      expect(find.text('Atrial fibrillation'), findsOneWidget);
+
+      await _tap(tester, find.byKey(const ValueKey('prep-card-im.cvs.chest-pain')));
+      expect(find.byType(PrepLessonScreen), findsOneWidget);
+      for (final title in [
+        'Learning objectives',
+        'Focused history',
+        'Examination steps',
+        'Investigations',
+        'Common mistakes',
+        'Quick quiz',
+      ]) {
+        expect(find.text(title), findsOneWidget, reason: title);
+      }
+      // بلا رابط حالات: لا زر تدريب
+      expect(find.byKey(const ValueKey('prep-practice')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Resp, GI and Minor open and list their lessons', (tester) async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      final catalog = await tester.runAsync(repo.catalog);
+      final im = catalog!.specialties.first;
+      await _pump(tester, PrepSystemsScreen(specialty: im, repository: repo));
+      await _tap(tester, find.byKey(const ValueKey('prep-card-im.resp')));
+      expect(find.byType(PrepLessonsScreen), findsOneWidget);
+      expect(find.text('Full chest examination'), findsOneWidget);
+      expect(find.text('COPD exacerbation'), findsOneWidget);
+      expect(find.text('Acute asthma attack'), findsOneWidget);
+
+      await _pump(tester, PrepSystemsScreen(key: UniqueKey(), specialty: im, repository: repo));
+      expect(find.text('Minor cases · Minor'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('prep-card-im.minor')));
+      expect(find.text('Obstructive sleep apnoea (OSA)'), findsOneWidget);
+    });
+
+    testWidgets('every available lesson opens with all its sections, in both languages',
+        (tester) async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      final catalog = await tester.runAsync(repo.catalog);
+      for (final lang in ['en', 'ar']) {
+        appLanguage.value = lang;
+        for (final ref in catalog!.allLessons.where((l) => l.available)) {
+          await _pump(
+              tester, PrepLessonScreen(key: UniqueKey(), lessonRef: ref, repository: repo));
+          final lesson = PrepLesson.fromJson(_json(ref.asset!));
+          expect(find.text(lesson.title.text), findsWidgets, reason: ref.id);
+          for (final q in lesson.quiz) {
+            expect(find.byKey(ValueKey('quiz-${q.id}-0')), findsOneWidget,
+                reason: '${ref.id} ${q.id}');
+          }
+          expect(tester.takeException(), isNull, reason: ref.id);
+        }
+      }
+    });
+
+    PrepLessonRef chestPain(PrepCatalog c) => c.lessonById('im.cvs.chest-pain')!;
+
+    testWidgets('quiz marks the answer at once and explains it', (tester) async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      final catalog = await tester.runAsync(repo.catalog);
+      await _pump(tester, PrepLessonScreen(lessonRef: chestPain(catalog!), repository: repo));
+
+      expect(find.byKey(const ValueKey('quiz-q1-explanation')), findsNothing);
+      await _tap(tester, find.byKey(const ValueKey('quiz-q1-0'))); // خطأ (الصحيح 1)
+      expect(find.byKey(const ValueKey('quiz-q1-explanation')), findsOneWidget);
+      expect(find.text('Not correct'), findsOneWidget);
+      expect(find.byIcon(Icons.cancel), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsOneWidget); // الصحيح يُعلَّم أيضًا
+
+      // لا تغيير بعد الإجابة
+      await _tap(tester, find.byKey(const ValueKey('quiz-q1-1')));
+      expect(find.text('Not correct'), findsOneWidget);
+      expect(find.text('Correct'), findsNothing);
+
+      await _tap(tester, find.byKey(const ValueKey('quiz-q2-2')));
+      expect(find.text('Correct'), findsOneWidget);
+      expect(find.byKey(const ValueKey('prep-quiz-score')), findsNothing);
+
+      await _tap(tester, find.byKey(const ValueKey('quiz-q3-0')));
+      await _tap(tester, find.byKey(const ValueKey('quiz-q4-3')));
+      await _tap(tester, find.byKey(const ValueKey('quiz-q5-0')));
+      expect(find.text('Score: 4 of 5'), findsOneWidget);
+
+      await _tap(tester, find.byKey(const ValueKey('prep-quiz-retry')));
+      expect(find.byKey(const ValueKey('prep-quiz-score')), findsNothing);
+      expect(find.byKey(const ValueKey('quiz-q1-explanation')), findsNothing);
+    });
+
+    testWidgets('practice button appears only when the linked case exists', (tester) async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      final catalog = await tester.runAsync(repo.catalog);
+
+      await _pump(
+          tester,
+          PrepLessonScreen(
+              lessonRef: chestPain(catalog!),
+              repository: repo,
+              loadCases: () async => [_case(9, 'Breathlessness – COPD')]));
+      expect(find.byKey(const ValueKey('prep-practice')), findsNothing);
+
+      await _pump(
+          tester,
+          PrepLessonScreen(
+              key: UniqueKey(),
+              lessonRef: chestPain(catalog),
+              repository: repo,
+              loadCases: () async => throw Exception('offline')));
+      expect(find.text('Learning objectives'), findsOneWidget); // الدرس يعمل بلا خادم
+      expect(find.byKey(const ValueKey('prep-practice')), findsNothing);
+
+      await _pump(
+          tester,
+          PrepLessonScreen(
+              key: UniqueKey(),
+              lessonRef: chestPain(catalog),
+              repository: repo,
+              loadCases: () async =>
+                  [_case(9, 'Breathlessness – COPD'), _case(7, 'Chest pain – Anterior STEMI')]));
+      expect(find.byKey(const ValueKey('prep-practice')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('prep-practice')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      final station = tester.widget<PatientStationScreen>(find.byType(PatientStationScreen));
+      expect(station.caseId, 7);
+      expect(station.caseTitle, 'Practice station: chest pain'); // بلا ذكر التشخيص
+    });
+
+    testWidgets('Arabic: right-to-left with Arabic titles', (tester) async {
+      appLanguage.value = 'ar';
+      final repo = PrepRepository(bundle: _DiskBundle());
+      final catalog = await tester.runAsync(repo.catalog);
+      await _pump(tester, PrepLessonScreen(lessonRef: chestPain(catalog!), repository: repo));
+      expect(find.text('تقييم ألم الصدر'), findsOneWidget);
+      expect(find.text('أهداف التعلّم'), findsOneWidget);
+      expect(find.text('الأخطاء الشائعة'), findsOneWidget);
+      final dir = tester.widget<Directionality>(find
+          .ancestor(of: find.text('أهداف التعلّم'), matching: find.byType(Directionality))
+          .first);
+      expect(dir.textDirection, TextDirection.rtl);
+    });
+  });
+}

@@ -1,0 +1,572 @@
+{
+  "id": "im.cvs.atrial-fibrillation",
+  "version": 2,
+  "title": {
+    "ar": "الرجفان الأذيني",
+    "en": "Atrial fibrillation"
+  },
+  "summary": {
+    "ar": "محطة النبض غير المنتظم: تأكيد التشخيص بتخطيط القلب، البحث عن السبب، تقييم الاستقرار، ثم قراران أساسيان: ضبط المعدل أو النظم، والوقاية من السكتة الدماغية.",
+    "en": "The irregular pulse station: confirming the diagnosis on the ECG, looking for the cause, judging stability, then two core decisions: rate or rhythm control, and stroke prevention."
+  },
+  "minutes": 12,
+  "pre_question": {
+    "id": "pre",
+    "question": {
+      "ar": "مريض عمره 76 سنة لديه رجفان أذيني وارتفاع ضغط الدم، وحالته مستقرة. ما الإجراء الأهم لتقليل خطر السكتة الدماغية؟",
+      "en": "A 76-year-old has atrial fibrillation and hypertension and is stable. What matters most for lowering the risk of stroke?"
+    },
+    "options": [
+      {
+        "ar": "الأسبرين وحده",
+        "en": "Aspirin alone"
+      },
+      {
+        "ar": "حاصرات بيتا",
+        "en": "A beta-blocker"
+      },
+      {
+        "ar": "مضاد تخثر فموي بعد تقييم خطر السكتة والنزيف",
+        "en": "An oral anticoagulant after assessing stroke and bleeding risk"
+      },
+      {
+        "ar": "الديجوكسين",
+        "en": "Digoxin"
+      }
+    ],
+    "answer": 2,
+    "explanation": {
+      "ar": "العمر 75 أو أكثر يعطي نقطتين وارتفاع الضغط نقطة في CHA2DS2-VASc، فالمجموع 3 ويُعرض مضاد التخثر. حاصرات بيتا والديجوكسين تضبط المعدل ولا تقي من السكتة، والأسبرين وحده لا يُعطى لهذا الغرض.",
+      "en": "Age 75 or over scores two points and hypertension one on CHA2DS2-VASc, so the total is 3 and anticoagulation is offered. Beta-blockers and digoxin control the rate but do not prevent stroke, and aspirin alone is not given for this purpose."
+    },
+    "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+  },
+  "objectives": [
+    {
+      "ar": "تمييز النبض غير المنتظم كلياً وتأكيد الرجفان الأذيني بتخطيط القلب.",
+      "en": "Recognise an irregularly irregular pulse and confirm atrial fibrillation on the ECG."
+    },
+    {
+      "ar": "أخذ تاريخ مركّز يبحث عن الأعراض، وقت البداية، والأسباب القابلة للعلاج.",
+      "en": "Take a focused history covering symptoms, time of onset and treatable causes."
+    },
+    {
+      "ar": "تمييز المريض غير المستقر الذي يحتاج تقويم نظم كهربائياً إسعافياً.",
+      "en": "Identify the unstable patient who needs emergency electrical cardioversion."
+    },
+    {
+      "ar": "حساب CHA2DS2-VASc وتقييم خطر النزيف قبل وصف مضاد التخثر.",
+      "en": "Calculate CHA2DS2-VASc and assess bleeding risk before anticoagulation."
+    },
+    {
+      "ar": "شرح الفرق بين ضبط المعدل وضبط النظم ومتى يُختار كل منهما.",
+      "en": "Explain the difference between rate control and rhythm control and when each is chosen."
+    }
+  ],
+  "history": [
+    {
+      "id": "symptoms",
+      "title": {
+        "ar": "الأعراض",
+        "en": "Symptoms"
+      },
+      "items": [
+        {
+          "ar": "خفقان: سريع أم بطيء، منتظم أم غير منتظم (يُطلب من المريض النقر على الطاولة لتقليده).",
+          "en": "Palpitations: fast or slow, regular or irregular (the patient can tap the rhythm out on the table)."
+        },
+        {
+          "ar": "ضيق نفس، ألم صدر، دوخة أو إغماء، تعب وقلة تحمّل الجهد.",
+          "en": "Breathlessness, chest pain, dizziness or syncope, fatigue and reduced exercise tolerance."
+        },
+        {
+          "ar": "قد لا توجد أعراض ويُكتشف النبض غير المنتظم صدفة.",
+          "en": "There may be no symptoms, with the irregular pulse found by chance."
+        }
+      ]
+    },
+    {
+      "id": "onset",
+      "title": {
+        "ar": "البداية والنمط",
+        "en": "Onset and pattern"
+      },
+      "items": [
+        {
+          "ar": "متى بدأت النوبة بالضبط؟ أقل من 48 ساعة أم أكثر أم غير معروف؟",
+          "en": "When exactly did this episode start? Less than 48 hours ago, longer, or unknown?",
+          "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+        },
+        {
+          "ar": "نوبات تأتي وتزول من تلقاء نفسها (انتيابي) أم مستمرة؟",
+          "en": "Episodes that come and go on their own (paroxysmal) or continuous?"
+        },
+        {
+          "ar": "نوبات سابقة وكيف عولجت.",
+          "en": "Previous episodes and how they were treated."
+        }
+      ]
+    },
+    {
+      "id": "causes",
+      "title": {
+        "ar": "أسئلة عن السبب",
+        "en": "Questions about the cause"
+      },
+      "items": [
+        {
+          "ar": "أمراض القلب: ارتفاع الضغط، مرض الشرايين التاجية، قصور القلب، مرض صمامي.",
+          "en": "Heart disease: hypertension, coronary disease, heart failure and valve disease."
+        },
+        {
+          "ar": "أعراض فرط نشاط الدرقية: نقص وزن، عدم تحمّل الحرارة، رجفة، تعرّق.",
+          "en": "Symptoms of an overactive thyroid: weight loss, heat intolerance, tremor and sweating."
+        },
+        {
+          "ar": "عدوى حديثة: حمى، سعال، أعراض بولية.",
+          "en": "Recent infection: fever, cough or urinary symptoms."
+        },
+        {
+          "ar": "الكحول والكافيين والمنبّهات.",
+          "en": "Alcohol, caffeine and stimulants."
+        },
+        {
+          "ar": "أعراض انصمام رئوي: ألم يزيد مع التنفس، تورّم ساق.",
+          "en": "Symptoms of pulmonary embolism: pleuritic pain, a swollen calf."
+        }
+      ]
+    },
+    {
+      "id": "stroke_bleeding",
+      "title": {
+        "ar": "خطر السكتة والنزيف",
+        "en": "Stroke and bleeding risk"
+      },
+      "items": [
+        {
+          "ar": "سكتة دماغية أو نوبة إقفارية عابرة أو جلطة سابقة.",
+          "en": "Previous stroke, transient ischaemic attack or thromboembolism."
+        },
+        {
+          "ar": "السكري، قصور القلب، مرض وعائي (احتشاء سابق، مرض شرايين محيطية).",
+          "en": "Diabetes, heart failure, vascular disease (previous infarction, peripheral arterial disease)."
+        },
+        {
+          "ar": "نزيف سابق، قرحة معدة، مرض كبدي أو كلوي، سقوط متكرر.",
+          "en": "Previous bleeding, peptic ulcer, liver or kidney disease, recurrent falls."
+        },
+        {
+          "ar": "الأدوية: مميّعات الدم، مضادات الصفيحات، مضادات الالتهاب غير الستيرويدية، والحساسية الدوائية.",
+          "en": "Medication: anticoagulants, antiplatelets, non-steroidal anti-inflammatory drugs, and drug allergies."
+        }
+      ]
+    }
+  ],
+  "examination": [
+    {
+      "id": "prepare",
+      "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+      },
+      "detail": {
+        "ar": "تعقيم اليدين، التعريف بالنفس، التأكد من اسم المريض، شرح الفحص وأخذ الموافقة.",
+        "en": "Hand hygiene, introduction, confirming the patient's name, explaining and gaining consent."
+      },
+      "source": "Geeky Medics: Cardiovascular examination"
+    },
+    {
+      "id": "general",
+      "title": {
+        "ar": "المظهر العام",
+        "en": "General inspection"
+      },
+      "detail": {
+        "ar": "ضيق نفس، شحوب، تعرّق، رجفة اليدين، نحول، جحوظ العينين.",
+        "en": "Breathlessness, pallor, sweating, hand tremor, weight loss, prominent eyes."
+      }
+    },
+    {
+      "id": "pulse",
+      "title": {
+        "ar": "النبض",
+        "en": "Pulse"
+      },
+      "detail": {
+        "ar": "النبض الكعبري لمدة دقيقة كاملة: غير منتظم كلياً. معدل القلب عند القمة بالسماعة أعلى من معدل النبض الكعبري (عجز النبض).",
+        "en": "Radial pulse for a full minute: irregularly irregular. The apical rate with the stethoscope is higher than the radial rate (pulse deficit)."
+      }
+    },
+    {
+      "id": "stability",
+      "title": {
+        "ar": "علامات عدم الاستقرار",
+        "en": "Signs of instability"
+      },
+      "detail": {
+        "ar": "صدمة (ضغط منخفض، أطراف باردة، تشوّش)، إغماء، ألم صدر إقفاري، قصور قلب شديد. وجود أي منها يعني طلب المساعدة فوراً.",
+        "en": "Shock (low blood pressure, cold peripheries, confusion), syncope, ischaemic chest pain, severe heart failure. Any one of these means calling for help at once."
+      },
+      "source": "Resuscitation Council UK: Adult tachycardia algorithm"
+    },
+    {
+      "id": "vitals",
+      "title": {
+        "ar": "العلامات الحيوية",
+        "en": "Vital signs"
+      },
+      "detail": {
+        "ar": "ضغط الدم، معدل التنفس، تشبّع الأكسجين، الحرارة.",
+        "en": "Blood pressure, respiratory rate, oxygen saturation and temperature."
+      }
+    },
+    {
+      "id": "heart",
+      "title": {
+        "ar": "تسمّع القلب",
+        "en": "Heart auscultation"
+      },
+      "detail": {
+        "ar": "صوت أول متغيّر الشدة، ونفخات تدل على مرض صمامي، خصوصاً الصمام التاجي.",
+        "en": "A first heart sound of varying loudness, and murmurs of valve disease, especially mitral."
+      }
+    },
+    {
+      "id": "failure",
+      "title": {
+        "ar": "علامات قصور القلب",
+        "en": "Signs of heart failure"
+      },
+      "detail": {
+        "ar": "ارتفاع الوريد الوداجي، خراخر في قاعدتي الرئتين، وذمة الكاحلين.",
+        "en": "Raised JVP, crackles at the lung bases and ankle oedema."
+      }
+    },
+    {
+      "id": "thyroid",
+      "title": {
+        "ar": "الغدة الدرقية",
+        "en": "Thyroid"
+      },
+      "detail": {
+        "ar": "تضخّم الدرقية، رجفة دقيقة، علامات العين.",
+        "en": "Goitre, fine tremor and eye signs."
+      }
+    },
+    {
+      "id": "neuro",
+      "title": {
+        "ar": "فحص عصبي سريع",
+        "en": "Brief neurological check"
+      },
+      "detail": {
+        "ar": "ضعف في جهة من الوجه أو الأطراف أو اضطراب الكلام يدل على سكتة دماغية.",
+        "en": "Weakness of one side of the face or limbs, or disturbed speech, suggests stroke."
+      }
+    }
+  ],
+  "investigations": [
+    {
+      "id": "ecg",
+      "title": {
+        "ar": "تخطيط القلب 12 قطباً",
+        "en": "12-lead ECG"
+      },
+      "detail": {
+        "ar": "يُجرى لكل مريض لديه نبض غير منتظم. الرجفان الأذيني: غياب موجات P ومسافات RR غير منتظمة كلياً.",
+        "en": "Performed in everyone with an irregular pulse. Atrial fibrillation: no P waves and irregularly irregular RR intervals."
+      },
+      "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+    },
+    {
+      "id": "ambulatory",
+      "title": {
+        "ar": "تخطيط القلب المتنقّل",
+        "en": "Ambulatory ECG"
+      },
+      "detail": {
+        "ar": "عند الشك برجفان انتيابي لم يظهر في التخطيط العادي. جهاز 24 ساعة إذا كانت النوبات تتكرر بفاصل أقل من 24 ساعة.",
+        "en": "When paroxysmal atrial fibrillation is suspected and not seen on the standard ECG. A 24-hour monitor when episodes are less than 24 hours apart."
+      },
+      "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+    },
+    {
+      "id": "bloods",
+      "title": {
+        "ar": "تحاليل الدم",
+        "en": "Blood tests"
+      },
+      "detail": {
+        "ar": "وظائف الدرقية، تعداد الدم، وظائف الكلى والأملاح (مع المغنيسيوم)، وظائف الكبد وتخثر الدم قبل مضاد التخثر.",
+        "en": "Thyroid function, full blood count, urea and electrolytes (with magnesium), liver function and clotting before anticoagulation."
+      }
+    },
+    {
+      "id": "echo",
+      "title": {
+        "ar": "تصوير القلب بالأمواج فوق الصوتية",
+        "en": "Echocardiography"
+      },
+      "detail": {
+        "ar": "عند الشك بمرض قلبي بنيوي أو صمامي، أو عند التفكير بضبط النظم.",
+        "en": "When structural or valve disease is suspected, or when rhythm control is being considered."
+      },
+      "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+    },
+    {
+      "id": "cha2ds2vasc",
+      "title": {
+        "ar": "خطر السكتة: CHA2DS2-VASc",
+        "en": "Stroke risk: CHA2DS2-VASc"
+      },
+      "detail": {
+        "ar": "قصور القلب 1، ارتفاع الضغط 1، العمر 75 أو أكثر 2، السكري 1، سكتة أو نوبة عابرة أو جلطة سابقة 2، مرض وعائي 1، العمر 65 إلى 74 نقطة، الجنس الأنثوي 1. يُعرض مضاد التخثر عند مجموع 2 أو أكثر، ويُنظر فيه للذكور عند مجموع 1.",
+        "en": "Heart failure 1, hypertension 1, age 75 or over 2, diabetes 1, previous stroke, TIA or thromboembolism 2, vascular disease 1, age 65 to 74 1, female sex 1. Anticoagulation is offered at a score of 2 or more and considered in men with a score of 1."
+      },
+      "source": "NICE NG196: Atrial fibrillation: diagnosis and management",
+      "needs_review": true,
+      "review_note": "NICE NG196 uses CHA2DS2-VASc. The ESC 2024 atrial fibrillation guideline uses CHA2DS2-VA (no sex point). Decide which one the Najah exam expects."
+    },
+    {
+      "id": "orbit",
+      "title": {
+        "ar": "خطر النزيف: ORBIT",
+        "en": "Bleeding risk: ORBIT"
+      },
+      "detail": {
+        "ar": "يُحسب قبل بدء مضاد التخثر لتحديد عوامل الخطر القابلة للتعديل، وليس لمنع العلاج.",
+        "en": "Calculated before anticoagulation to find modifiable risk factors, not to withhold treatment."
+      },
+      "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+    },
+    {
+      "id": "treatment",
+      "title": {
+        "ar": "خطة العلاج",
+        "en": "Treatment plan"
+      },
+      "detail": {
+        "ar": "غير مستقر: تقويم نظم كهربائي متزامن إسعافي. مستقر: ضبط المعدل هو الخط الأول بحاصر بيتا أو حاصر كالسيوم ضابط للمعدل (ديلتيازيم أو فيراباميل). ضبط النظم يُنظر فيه إذا بدأت النوبة قبل أقل من 48 ساعة أو كان السبب قابلاً للعلاج. مضاد التخثر الفموي المباشر (DOAC) هو الخيار الأول للوقاية من السكتة.",
+        "en": "Unstable: emergency synchronised electrical cardioversion. Stable: rate control is first line, with a beta-blocker or a rate-limiting calcium-channel blocker (diltiazem or verapamil). Rhythm control is considered when the episode began less than 48 hours ago or the cause is reversible. A direct oral anticoagulant (DOAC) is the first choice for stroke prevention."
+      },
+      "source": "NICE NG196: Atrial fibrillation: diagnosis and management; Resuscitation Council UK: Adult tachycardia algorithm"
+    }
+  ],
+  "pitfalls": [
+    {
+      "ar": "جسّ النبض لأقل من دقيقة فيفوت عدم الانتظام.",
+      "en": "Feeling the pulse for less than a minute, so the irregularity is missed."
+    },
+    {
+      "ar": "عدم السؤال عن وقت بداية النوبة.",
+      "en": "Not asking when the episode started."
+    },
+    {
+      "ar": "نسيان البحث عن السبب، خصوصاً فرط نشاط الدرقية والعدوى والكحول.",
+      "en": "Forgetting to look for the cause, especially an overactive thyroid, infection and alcohol."
+    },
+    {
+      "ar": "التركيز على ضبط المعدل ونسيان الوقاية من السكتة الدماغية.",
+      "en": "Concentrating on rate control and forgetting stroke prevention."
+    },
+    {
+      "ar": "اقتراح الأسبرين وحده للوقاية من السكتة.",
+      "en": "Suggesting aspirin alone for stroke prevention."
+    },
+    {
+      "ar": "وصف مضاد التخثر دون تقييم خطر النزيف والسؤال عن الأدوية الحالية.",
+      "en": "Starting anticoagulation without assessing bleeding risk and asking about current medication."
+    },
+    {
+      "ar": "عدم تمييز المريض غير المستقر وتأخير طلب المساعدة.",
+      "en": "Not recognising the unstable patient and delaying the call for help."
+    }
+  ],
+  "key_points": [
+    {
+      "ar": "النبض غير المنتظم كلياً يحتاج تخطيط قلب: غياب موجات P ومسافات RR غير منتظمة.",
+      "en": "An irregularly irregular pulse needs an ECG: no P waves and irregular RR intervals."
+    },
+    {
+      "ar": "البحث عن السبب دائماً: الدرقية، العدوى، الكحول، مرض القلب.",
+      "en": "Always look for the cause: thyroid, infection, alcohol and heart disease."
+    },
+    {
+      "ar": "غير مستقر (صدمة، إغماء، إقفار، قصور قلب شديد) يعني تقويم نظم كهربائي إسعافي.",
+      "en": "Unstable (shock, syncope, ischaemia, severe heart failure) means emergency electrical cardioversion.",
+      "source": "Resuscitation Council UK: Adult tachycardia algorithm"
+    },
+    {
+      "ar": "ضبط المعدل بحاصر بيتا أو حاصر كالسيوم ضابط للمعدل هو الخط الأول عند معظم المرضى.",
+      "en": "Rate control with a beta-blocker or a rate-limiting calcium-channel blocker is first line for most patients.",
+      "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+    },
+    {
+      "ar": "CHA2DS2-VASc 2 أو أكثر: يُعرض مضاد تخثر فموي، والأسبرين وحده لا يكفي.",
+      "en": "CHA2DS2-VASc of 2 or more: an oral anticoagulant is offered, and aspirin alone is not enough.",
+      "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": {
+        "ar": "ما الذي يميّز الرجفان الأذيني في تخطيط القلب؟",
+        "en": "What identifies atrial fibrillation on the ECG?"
+      },
+      "options": [
+        {
+          "ar": "موجات P طبيعية مع مسافات RR منتظمة",
+          "en": "Normal P waves with regular RR intervals"
+        },
+        {
+          "ar": "غياب موجات P مع مسافات RR غير منتظمة كلياً",
+          "en": "No P waves with irregularly irregular RR intervals"
+        },
+        {
+          "ar": "موجات منشارية منتظمة",
+          "en": "Regular sawtooth waves"
+        },
+        {
+          "ar": "ارتفاع ST في قطبين متجاورين",
+          "en": "ST elevation in two contiguous leads"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الأذينان يرتجفان دون انقباض منظّم فتغيب موجات P، والعقدة الأذينية البطينية تمرّر النبضات بشكل عشوائي. الموجات المنشارية المنتظمة تميّز الرفرفة الأذينية.",
+        "en": "The atria fibrillate without organised contraction, so P waves are absent, and the AV node conducts at random. Regular sawtooth waves are typical of atrial flutter."
+      }
+    },
+    {
+      "id": "q2",
+      "question": {
+        "ar": "مريض برجفان أذيني سريع، ضغطه 75/40، متشوّش وأطرافه باردة. ما العلاج الصحيح؟",
+        "en": "A patient in fast atrial fibrillation has a blood pressure of 75/40, is confused and has cold peripheries. What is the right treatment?"
+      },
+      "options": [
+        {
+          "ar": "حاصر بيتا فموي",
+          "en": "An oral beta-blocker"
+        },
+        {
+          "ar": "ديجوكسين وريدي",
+          "en": "Intravenous digoxin"
+        },
+        {
+          "ar": "تقويم نظم كهربائي متزامن إسعافي",
+          "en": "Emergency synchronised electrical cardioversion"
+        },
+        {
+          "ar": "مضاد تخثر والانتظار 3 أسابيع",
+          "en": "Anticoagulation and waiting 3 weeks"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "الصدمة علامة خطر، والعلاج صدمة كهربائية متزامنة فوراً مع طلب المساعدة. الأدوية أبطأ وقد تخفض الضغط أكثر.",
+        "en": "Shock is an adverse feature, and the treatment is an immediate synchronised shock with senior help. Drugs are slower and can lower the blood pressure further."
+      },
+      "source": "Resuscitation Council UK: Adult tachycardia algorithm"
+    },
+    {
+      "id": "q3",
+      "question": {
+        "ar": "امرأة عمرها 68 سنة لديها رجفان أذيني وسكري، دون أمراض أخرى. كم مجموع CHA2DS2-VASc؟",
+        "en": "A 68-year-old woman has atrial fibrillation and diabetes and no other conditions. What is her CHA2DS2-VASc score?"
+      },
+      "options": [
+        {
+          "ar": "1",
+          "en": "1"
+        },
+        {
+          "ar": "2",
+          "en": "2"
+        },
+        {
+          "ar": "3",
+          "en": "3"
+        },
+        {
+          "ar": "4",
+          "en": "4"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "العمر 65 إلى 74 نقطة، السكري نقطة، الجنس الأنثوي نقطة: المجموع 3، فيُعرض مضاد التخثر.",
+        "en": "Age 65 to 74 scores one, diabetes one and female sex one: the total is 3, so anticoagulation is offered."
+      },
+      "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+    },
+    {
+      "id": "q4",
+      "question": {
+        "ar": "ما الخط الأول لضبط المعدل عند مريض مستقر برجفان أذيني مستمر؟",
+        "en": "What is first line for rate control in a stable patient with persistent atrial fibrillation?"
+      },
+      "options": [
+        {
+          "ar": "حاصر بيتا أو حاصر كالسيوم ضابط للمعدل",
+          "en": "A beta-blocker or a rate-limiting calcium-channel blocker"
+        },
+        {
+          "ar": "أميودارون",
+          "en": "Amiodarone"
+        },
+        {
+          "ar": "الأسبرين",
+          "en": "Aspirin"
+        },
+        {
+          "ar": "أملوديبين",
+          "en": "Amlodipine"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "حاصرات بيتا وديلتيازيم وفيراباميل تبطّئ التوصيل عبر العقدة الأذينية البطينية. أملوديبين لا يضبط المعدل، والأسبرين لا علاقة له بالمعدل.",
+        "en": "Beta-blockers, diltiazem and verapamil slow conduction through the AV node. Amlodipine does not control the rate, and aspirin has no effect on it."
+      },
+      "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+    },
+    {
+      "id": "q5",
+      "question": {
+        "ar": "نوبة رجفان أذيني بدأت قبل 5 أيام عند مريض مستقر، ويُخطَّط لتقويم نظم اختياري. ما المطلوب قبله؟",
+        "en": "A stable patient has been in atrial fibrillation for 5 days and elective cardioversion is planned. What is needed first?"
+      },
+      "options": [
+        {
+          "ar": "لا شيء، يُجرى فوراً",
+          "en": "Nothing, it is done straight away"
+        },
+        {
+          "ar": "مضاد تخثر لمدة 3 أسابيع على الأقل",
+          "en": "Anticoagulation for at least 3 weeks"
+        },
+        {
+          "ar": "أسبرين لمدة أسبوع",
+          "en": "Aspirin for one week"
+        },
+        {
+          "ar": "صورة صدر",
+          "en": "A chest X-ray"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "بعد 48 ساعة قد تتكوّن خثرة في الأذين الأيسر، وتقويم النظم قد يطلقها إلى الدماغ. لذلك يُعطى مضاد التخثر 3 أسابيع على الأقل قبله.",
+        "en": "After 48 hours a clot may have formed in the left atrium, and cardioversion can send it to the brain. Anticoagulation is therefore given for at least 3 weeks beforehand."
+      },
+      "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+    }
+  ],
+  "sources": [
+    "NICE NG196: Atrial fibrillation: diagnosis and management",
+    "Resuscitation Council UK: Adult tachycardia algorithm (2021)",
+    "ESC 2024 Guidelines for the management of atrial fibrillation",
+    "Geeky Medics: Cardiovascular examination (OSCE guide)"
+  ]
+}

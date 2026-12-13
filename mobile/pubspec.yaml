@@ -64,6 +64,9 @@ flutter:
   assets:
   - assets/heart.png
   - assets/heart_coronal_nolabels.svg
+  # OSCE Prep: الفهرس وملفات الدروس (JSON)
+  - assets/osce_prep/
+  - assets/osce_prep/lessons/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

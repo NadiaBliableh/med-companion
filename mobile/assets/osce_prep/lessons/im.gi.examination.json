@@ -1,0 +1,539 @@
+{
+  "id": "im.gi.examination",
+  "version": 2,
+  "title": {
+    "ar": "فحص البطن الكامل",
+    "en": "Full abdominal examination"
+  },
+  "summary": {
+    "ar": "فحص الجهاز الهضمي من اليدين إلى البطن بترتيب ثابت: المعاينة، الجسّ الخفيف ثم العميق، جسّ الأعضاء، القرع، والتسمّع، مع ربط العلامات بالتشخيص.",
+    "en": "The gastrointestinal examination from the hands to the abdomen in a fixed order: inspection, light then deep palpation, palpation of the organs, percussion and auscultation, linking the signs to a diagnosis."
+  },
+  "minutes": 12,
+  "pre_question": {
+    "id": "pre",
+    "question": {
+      "ar": "كتلة في الجهة اليسرى العلوية من البطن. أي صفة تدل على أنها طحال وليست كلية؟",
+      "en": "There is a mass in the left upper abdomen. Which feature shows it is the spleen and not a kidney?"
+    },
+    "options": [
+      {
+        "ar": "يمكن الوصول إلى حافتها العلوية",
+        "en": "Its upper border can be reached"
+      },
+      {
+        "ar": "تُحسّ بين اليدين (ballotable)",
+        "en": "It is ballotable between two hands"
+      },
+      {
+        "ar": "لها ثلمة ولا يمكن الوصول إلى ما فوقها",
+        "en": "It has a notch and its upper border cannot be reached"
+      },
+      {
+        "ar": "القرع فوقها رنّان",
+        "en": "It is resonant to percussion"
+      }
+    ],
+    "answer": 2,
+    "explanation": {
+      "ar": "الطحال يتضخم من تحت الأضلاع باتجاه الحفرة الحرقفية اليمنى، فلا تُحسّ حافته العلوية، وله ثلمة، والقرع فوقه أصمّ. الكلية تُحسّ بين اليدين ويمكن الوصول إلى ما فوقها والقرع فوقها رنّان.",
+      "en": "The spleen enlarges from under the ribs towards the right iliac fossa, so its upper border cannot be felt; it has a notch and is dull to percussion. A kidney is ballotable, its upper border can be reached, and it is resonant."
+    },
+    "source": "Geeky Medics: Abdominal examination"
+  },
+  "objectives": [
+    {
+      "ar": "إجراء فحص بطن كامل بترتيب ثابت خلال وقت المحطة.",
+      "en": "Perform a full abdominal examination in a fixed order within the station time."
+    },
+    {
+      "ar": "تمييز العلامات المحيطية لمرض الكبد المزمن في اليدين والوجه والصدر.",
+      "en": "Recognise the peripheral signs of chronic liver disease in the hands, face and chest."
+    },
+    {
+      "ar": "جسّ الكبد والطحال والكليتين بالطريقة الصحيحة وتمييز الطحال عن الكلية.",
+      "en": "Palpate the liver, spleen and kidneys correctly and tell a spleen from a kidney."
+    },
+    {
+      "ar": "فحص الاستسقاء بالصمم المتنقّل.",
+      "en": "Test for ascites with shifting dullness."
+    },
+    {
+      "ar": "عرض النتائج بإيجاز وذكر ما يكمّل الفحص.",
+      "en": "Present the findings briefly and state what completes the examination."
+    }
+  ],
+  "history": [
+    {
+      "id": "symptoms",
+      "title": {
+        "ar": "الأعراض الهضمية",
+        "en": "Gastrointestinal symptoms"
+      },
+      "items": [
+        {
+          "ar": "ألم البطن: الموقع والطبيعة والانتشار وما يزيده أو يخففه.",
+          "en": "Abdominal pain: site, character, radiation, and what worsens or eases it."
+        },
+        {
+          "ar": "غثيان وتقيؤ، وتقيؤ دم.",
+          "en": "Nausea and vomiting, and vomiting blood."
+        },
+        {
+          "ar": "صعوبة البلع وحرقة المعدة.",
+          "en": "Difficulty swallowing and heartburn."
+        },
+        {
+          "ar": "تغيّر عادة التبرز: إسهال، إمساك، دم أو مخاط، براز أسود.",
+          "en": "Change in bowel habit: diarrhoea, constipation, blood or mucus, black stool."
+        },
+        {
+          "ar": "يرقان، بول غامق، براز فاتح، حكة.",
+          "en": "Jaundice, dark urine, pale stool and itching."
+        },
+        {
+          "ar": "انتفاخ البطن، نقص وزن، فقدان شهية.",
+          "en": "Abdominal swelling, weight loss and loss of appetite."
+        }
+      ]
+    },
+    {
+      "id": "risk",
+      "title": {
+        "ar": "عوامل الخطورة",
+        "en": "Risk factors"
+      },
+      "items": [
+        {
+          "ar": "الكحول: الكمية والمدة.",
+          "en": "Alcohol: amount and duration."
+        },
+        {
+          "ar": "عوامل خطر التهاب الكبد الفيروسي: نقل دم، حقن، وشم، مخالطة مريض.",
+          "en": "Risk factors for viral hepatitis: transfusion, injections, tattoos, contact with a case."
+        },
+        {
+          "ar": "تاريخ عائلي لأمراض الكبد أو الأمعاء أو سرطان القولون.",
+          "en": "Family history of liver or bowel disease or colorectal cancer."
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "title": {
+        "ar": "الخلفية والأدوية",
+        "en": "Background and medication"
+      },
+      "items": [
+        {
+          "ar": "عمليات سابقة في البطن.",
+          "en": "Previous abdominal surgery."
+        },
+        {
+          "ar": "الأدوية الحالية، خصوصاً مضادات الالتهاب غير الستيرويدية، والحساسية الدوائية.",
+          "en": "Current medication, especially non-steroidal anti-inflammatory drugs, and drug allergies."
+        }
+      ]
+    }
+  ],
+  "examination": [
+    {
+      "id": "prepare",
+      "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+      },
+      "detail": {
+        "ar": "تعقيم اليدين، التعريف بالنفس، التأكد من اسم المريض، شرح الفحص وأخذ الموافقة. المريض مستلقٍ على ظهره بوسادة واحدة والذراعان بجانبه، ويُكشف البطن. السؤال عن وجود ألم قبل اللمس.",
+        "en": "Hand hygiene, introduction, confirming the patient's name, explaining and gaining consent. The patient lies flat with one pillow and the arms by the sides, with the abdomen exposed. Ask about pain before touching."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "general",
+      "title": {
+        "ar": "المعاينة العامة",
+        "en": "General inspection"
+      },
+      "detail": {
+        "ar": "من نهاية السرير: ألم، يرقان، شحوب، نحول، انتفاخ البطن، تشوّش. حول السرير: أكياس فغر، أنابيب تصريف، أدوية.",
+        "en": "From the end of the bed: pain, jaundice, pallor, cachexia, abdominal distension, confusion. Around the bed: stoma bags, drains, medication."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "hands",
+      "title": {
+        "ar": "اليدان",
+        "en": "Hands"
+      },
+      "detail": {
+        "ar": "احمرار الراحتين، تقفّع Dupuytren، تعجّر الأصابع، تقعّر الأظافر أو بياضها، ورجفة خافقة مع مدّ الرسغين (اعتلال دماغي كبدي).",
+        "en": "Palmar erythema, Dupuytren's contracture, clubbing, spoon-shaped or white nails, and a flapping tremor with the wrists extended (hepatic encephalopathy)."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "face_neck",
+      "title": {
+        "ar": "الوجه والرقبة",
+        "en": "Face and neck"
+      },
+      "detail": {
+        "ar": "يرقان الصلبة، شحوب الملتحمة، التهاب زوايا الفم، تقرّحات الفم، وجسّ العقدة فوق الترقوة اليسرى (عقدة Virchow).",
+        "en": "Scleral jaundice, conjunctival pallor, angular stomatitis, mouth ulcers, and palpation of the left supraclavicular node (Virchow's node)."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "chest",
+      "title": {
+        "ar": "الصدر",
+        "en": "Chest"
+      },
+      "detail": {
+        "ar": "عنكبوتيات وعائية (أكثر من 5 تُعدّ مرضية)، تثدّي عند الذكور، وتساقط شعر الصدر.",
+        "en": "Spider naevi (more than 5 is taken as abnormal), gynaecomastia and loss of chest hair."
+      },
+      "source": "Geeky Medics: Abdominal examination",
+      "needs_review": true,
+      "review_note": "The cut-off of more than 5 spider naevi: confirm against the Geeky Medics guide."
+    },
+    {
+      "id": "abdo_inspection",
+      "title": {
+        "ar": "معاينة البطن",
+        "en": "Inspection of the abdomen"
+      },
+      "detail": {
+        "ar": "ندب، انتفاخ، أوردة متوسّعة حول السرّة، خطوط جلدية، فتوق (يُطلب من المريض السعال)، وفتحات فغر.",
+        "en": "Scars, distension, dilated veins around the umbilicus, striae, hernias (the patient is asked to cough), and stomas."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "palpation",
+      "title": {
+        "ar": "الجسّ الخفيف ثم العميق",
+        "en": "Light then deep palpation"
+      },
+      "detail": {
+        "ar": "المناطق التسع بالترتيب مع مراقبة وجه المريض، والبدء من أبعد نقطة عن الألم. يُبحث عن ألم، تقبّض عضلي، ألم ارتدادي، وكتل.",
+        "en": "The nine regions in order while watching the patient's face, starting furthest from any pain. Look for tenderness, guarding, rebound tenderness and masses."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "liver",
+      "title": {
+        "ar": "الكبد والمرارة",
+        "en": "Liver and gallbladder"
+      },
+      "detail": {
+        "ar": "يبدأ الجسّ من الحفرة الحرقفية اليمنى صعوداً مع كل شهيق حتى الحافة الضلعية. تُوصف حافة الكبد: ملساء أم عقدية، مؤلمة أم لا. علامة Murphy: توقف الشهيق من الألم عند الجسّ تحت الحافة الضلعية اليمنى.",
+        "en": "Palpation starts in the right iliac fossa and moves up with each breath in to the costal margin. Describe the liver edge: smooth or nodular, tender or not. Murphy's sign: inspiration stops with pain on palpation under the right costal margin."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "spleen",
+      "title": {
+        "ar": "الطحال",
+        "en": "Spleen"
+      },
+      "detail": {
+        "ar": "يبدأ الجسّ من الحفرة الحرقفية اليمنى باتجاه الحافة الضلعية اليسرى مع كل شهيق.",
+        "en": "Palpation starts in the right iliac fossa and moves towards the left costal margin with each breath in."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "kidneys_aorta",
+      "title": {
+        "ar": "الكليتان والأبهر",
+        "en": "Kidneys and aorta"
+      },
+      "detail": {
+        "ar": "جسّ الكليتين بين اليدين في كل جهة. جسّ الأبهر فوق السرّة: هل النبض يدفع الأصابع إلى الجانبين (متمدّد)؟",
+        "en": "Ballot each kidney between two hands. Palpate the aorta above the umbilicus: does the pulse push the fingers apart (expansile)?"
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "percussion",
+      "title": {
+        "ar": "القرع والصمم المتنقّل",
+        "en": "Percussion and shifting dullness"
+      },
+      "detail": {
+        "ar": "قرع حدود الكبد والطحال والمثانة. الصمم المتنقّل: القرع من السرّة إلى الخاصرة حتى يصبح الصوت أصمّ، ثم يستدير المريض على جنبه مع بقاء الإصبع في مكانه ويُنتظر 30 ثانية. تحوّل الصوت إلى رنّان يدل على استسقاء.",
+        "en": "Percuss the borders of the liver, spleen and bladder. Shifting dullness: percuss from the umbilicus to the flank until the note is dull, then the patient rolls onto the side with the finger kept in place, waiting 30 seconds. A change to resonant indicates ascites."
+      },
+      "source": "Geeky Medics: Abdominal examination",
+      "needs_review": true,
+      "review_note": "The 30-second wait in shifting dullness: confirm against the Geeky Medics guide."
+    },
+    {
+      "id": "auscultation",
+      "title": {
+        "ar": "التسمّع",
+        "en": "Auscultation"
+      },
+      "detail": {
+        "ar": "أصوات الأمعاء: طبيعية، رنّانة عالية (انسداد)، أو غائبة (شلل أمعاء أو التهاب صفاق). لغط فوق الأبهر والشرايين الكلوية.",
+        "en": "Bowel sounds: normal, tinkling (obstruction) or absent (ileus or peritonitis). Bruits over the aorta and renal arteries."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "complete",
+      "title": {
+        "ar": "إتمام الفحص",
+        "en": "Completing the examination"
+      },
+      "detail": {
+        "ar": "وذمة الساقين، ثم شكر المريض وتغطيته وتعقيم اليدين. يُذكر فحص فتحات الفتوق والأعضاء التناسلية الخارجية والفحص الشرجي.",
+        "en": "Leg oedema, then thanking and covering the patient and hand hygiene. State that the hernial orifices, external genitalia and a rectal examination would complete it."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    }
+  ],
+  "investigations": [
+    {
+      "id": "vitals",
+      "title": {
+        "ar": "العلامات الحيوية",
+        "en": "Vital signs"
+      },
+      "detail": {
+        "ar": "النبض، ضغط الدم، الحرارة، ومعدل التنفس.",
+        "en": "Heart rate, blood pressure, temperature and respiratory rate."
+      }
+    },
+    {
+      "id": "urine",
+      "title": {
+        "ar": "فحص البول",
+        "en": "Urinalysis"
+      },
+      "detail": {
+        "ar": "مع فحص الحمل عند النساء في سن الإنجاب.",
+        "en": "With a pregnancy test in women of childbearing age."
+      }
+    },
+    {
+      "id": "bloods",
+      "title": {
+        "ar": "تحاليل الدم",
+        "en": "Blood tests"
+      },
+      "detail": {
+        "ar": "تعداد الدم، وظائف الكلى والأملاح، وظائف الكبد، التخثر، مؤشرات الالتهاب، والأميلاز أو الليباز عند ألم البطن الحاد.",
+        "en": "Full blood count, urea and electrolytes, liver function, clotting, inflammatory markers, and amylase or lipase in acute abdominal pain."
+      }
+    },
+    {
+      "id": "ultrasound",
+      "title": {
+        "ar": "تصوير البطن بالأمواج فوق الصوتية",
+        "en": "Abdominal ultrasound"
+      },
+      "detail": {
+        "ar": "الفحص التصويري الأول للكبد والمرارة والطحال والكليتين والاستسقاء.",
+        "en": "The first imaging test for the liver, gallbladder, spleen, kidneys and ascites."
+      }
+    },
+    {
+      "id": "xray_ct",
+      "title": {
+        "ar": "التصوير الشعاعي والمقطعي",
+        "en": "X-ray and CT"
+      },
+      "detail": {
+        "ar": "صورة صدر قائمة عند الشك بانثقاب (هواء تحت الحجاب الحاجز)، وتصوير مقطعي حسب الشك السريري.",
+        "en": "An erect chest X-ray for suspected perforation (air under the diaphragm), and CT according to the clinical suspicion."
+      }
+    }
+  ],
+  "pitfalls": [
+    {
+      "ar": "البدء بجسّ البطن مباشرة وتجاوز اليدين والوجه والصدر.",
+      "en": "Going straight to the abdomen and skipping the hands, face and chest."
+    },
+    {
+      "ar": "عدم السؤال عن الألم قبل الجسّ، وعدم مراقبة وجه المريض أثناءه.",
+      "en": "Not asking about pain before palpating, and not watching the patient's face during it."
+    },
+    {
+      "ar": "بدء جسّ الكبد والطحال من تحت الحافة الضلعية، فيفوت العضو المتضخم.",
+      "en": "Starting to feel for the liver and spleen just under the costal margin, so an enlarged organ is missed."
+    },
+    {
+      "ar": "الجسّ دون تنسيق مع تنفس المريض.",
+      "en": "Palpating without timing it to the patient's breathing."
+    },
+    {
+      "ar": "نسيان الصمم المتنقّل عند وجود انتفاخ في البطن.",
+      "en": "Forgetting shifting dullness when the abdomen is distended."
+    },
+    {
+      "ar": "نسيان ذكر فتحات الفتوق والفحص الشرجي لإتمام الفحص.",
+      "en": "Forgetting to mention the hernial orifices and a rectal examination to complete it."
+    },
+    {
+      "ar": "نسيان تعقيم اليدين وتغطية المريض بعد الفحص.",
+      "en": "Forgetting hand hygiene and covering the patient afterwards."
+    }
+  ],
+  "key_points": [
+    {
+      "ar": "الترتيب: اليدان، الوجه، الرقبة، الصدر، ثم البطن: معاينة، جسّ، قرع، تسمّع.",
+      "en": "The order: hands, face, neck, chest, then the abdomen: inspection, palpation, percussion, auscultation."
+    },
+    {
+      "ar": "السؤال عن الألم أولاً، والبدء بالجسّ من أبعد نقطة عنه مع مراقبة الوجه.",
+      "en": "Ask about pain first, and start palpating furthest from it while watching the face."
+    },
+    {
+      "ar": "جسّ الكبد والطحال يبدأ من الحفرة الحرقفية اليمنى ويصعد مع الشهيق.",
+      "en": "Palpation for the liver and spleen starts in the right iliac fossa and moves up with inspiration."
+    },
+    {
+      "ar": "الطحال: لا تُحسّ حافته العلوية، له ثلمة، والقرع فوقه أصمّ. الكلية تُحسّ بين اليدين.",
+      "en": "The spleen: its upper border cannot be felt, it has a notch and it is dull. A kidney is ballotable."
+    },
+    {
+      "ar": "الصمم المتنقّل يكشف الاستسقاء.",
+      "en": "Shifting dullness detects ascites."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": {
+        "ar": "من أين يبدأ جسّ الطحال؟",
+        "en": "Where does palpation for the spleen start?"
+      },
+      "options": [
+        {
+          "ar": "تحت الحافة الضلعية اليسرى مباشرة",
+          "en": "Just under the left costal margin"
+        },
+        {
+          "ar": "الحفرة الحرقفية اليمنى",
+          "en": "The right iliac fossa"
+        },
+        {
+          "ar": "الحفرة الحرقفية اليسرى",
+          "en": "The left iliac fossa"
+        },
+        {
+          "ar": "فوق السرّة",
+          "en": "Above the umbilicus"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الطحال يتضخم قطرياً باتجاه الحفرة الحرقفية اليمنى. البدء من هناك يضمن عدم تفويت طحال متضخم جداً.",
+        "en": "The spleen enlarges diagonally towards the right iliac fossa. Starting there means a very large spleen is not missed."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "q2",
+      "question": {
+        "ar": "أي مجموعة علامات تدل على مرض كبدي مزمن؟",
+        "en": "Which group of signs points to chronic liver disease?"
+      },
+      "options": [
+        {
+          "ar": "احمرار الراحتين، عنكبوتيات وعائية، تثدّي",
+          "en": "Palmar erythema, spider naevi and gynaecomastia"
+        },
+        {
+          "ar": "تعجّر الأصابع، زرقة، صفير",
+          "en": "Clubbing, cyanosis and wheeze"
+        },
+        {
+          "ar": "رجفة دقيقة، جحوظ، تعرّق",
+          "en": "Fine tremor, prominent eyes and sweating"
+        },
+        {
+          "ar": "نبض بطيء الصعود وضغط نبضي ضيّق",
+          "en": "A slow-rising pulse and narrow pulse pressure"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الكبد المتشمّع لا يستقلب الإستروجين جيداً، فيظهر احمرار الراحتين والعنكبوتيات الوعائية والتثدّي.",
+        "en": "A cirrhotic liver clears oestrogen poorly, which produces palmar erythema, spider naevi and gynaecomastia."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "q3",
+      "question": {
+        "ar": "بطن منتفخ، والقرع أصمّ في الخاصرتين ويصبح رنّاناً عندما يستدير المريض على جنبه. ما التفسير؟",
+        "en": "The abdomen is distended, with dullness in the flanks that becomes resonant when the patient rolls onto the side. What is the explanation?"
+      },
+      "options": [
+        {
+          "ar": "انسداد أمعاء",
+          "en": "Bowel obstruction"
+        },
+        {
+          "ar": "استسقاء",
+          "en": "Ascites"
+        },
+        {
+          "ar": "مثانة ممتلئة",
+          "en": "A full bladder"
+        },
+        {
+          "ar": "سمنة",
+          "en": "Obesity"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "السائل الحر ينتقل مع الجاذبية إلى الجهة السفلية، فيتغيّر صوت القرع مع تغيّر الوضعية. هذا هو الصمم المتنقّل.",
+        "en": "Free fluid moves with gravity to the lowest point, so the percussion note changes with position. This is shifting dullness."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "q4",
+      "question": {
+        "ar": "ما معنى علامة Murphy الإيجابية؟",
+        "en": "What does a positive Murphy's sign mean?"
+      },
+      "options": [
+        {
+          "ar": "التهاب الزائدة",
+          "en": "Appendicitis"
+        },
+        {
+          "ar": "التهاب المرارة الحاد",
+          "en": "Acute cholecystitis"
+        },
+        {
+          "ar": "التهاب البنكرياس",
+          "en": "Pancreatitis"
+        },
+        {
+          "ar": "تضخّم الطحال",
+          "en": "An enlarged spleen"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "عند الشهيق تنزل المرارة الملتهبة وتلامس اليد الفاحصة تحت الحافة الضلعية اليمنى، فيتوقف المريض عن الشهيق من الألم.",
+        "en": "On inspiration the inflamed gallbladder descends onto the examining hand under the right costal margin, and the patient stops breathing in because of pain."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    }
+  ],
+  "sources": [
+    "Geeky Medics: Abdominal examination (OSCE guide)"
+  ]
+}

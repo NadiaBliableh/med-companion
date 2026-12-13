@@ -1,0 +1,563 @@
+{
+  "id": "im.cvs.chest-pain",
+  "version": 2,
+  "title": {
+    "ar": "تقييم ألم الصدر",
+    "en": "Chest pain assessment"
+  },
+  "summary": {
+    "ar": "طريقة منظمة لمحطة ألم الصدر الحاد: تاريخ مركّز، فحص موجّه، وفحوصات تميّز الأسباب الخطيرة خلال الدقائق الأولى.",
+    "en": "A structured approach to the acute chest pain station: a focused history, a targeted examination and the tests that separate the dangerous causes in the first minutes."
+  },
+  "minutes": 12,
+  "pre_question": {
+    "id": "pre",
+    "question": {
+      "ar": "مريض بألم صدر ضاغط مستمر. أي تشخيص يُؤكَّد من تخطيط القلب مباشرة ويبدأ علاجه دون انتظار أي فحص دم؟",
+      "en": "A patient has ongoing pressing chest pain. Which diagnosis is confirmed on the ECG alone and treated without waiting for any blood test?"
+    },
+    "options": [
+      {
+        "ar": "الانصمام الرئوي",
+        "en": "Pulmonary embolism"
+      },
+      {
+        "ar": "احتشاء عضلة القلب مع ارتفاع ST (STEMI)",
+        "en": "ST-elevation myocardial infarction (STEMI)"
+      },
+      {
+        "ar": "تسلّخ الأبهر",
+        "en": "Aortic dissection"
+      },
+      {
+        "ar": "الارتجاع المريئي",
+        "en": "Gastro-oesophageal reflux"
+      }
+    ],
+    "answer": 1,
+    "explanation": {
+      "ar": "STEMI يُشخَّص من الأعراض وارتفاع ST في التخطيط، وعلاجه إعادة التروية فوراً. التروبونين لا يُنتظر.",
+      "en": "STEMI is diagnosed from the symptoms and ST elevation on the ECG, and the treatment is immediate reperfusion. Troponin is not waited for."
+    }
+  },
+  "objectives": [
+    {
+      "ar": "أخذ تاريخ مركّز لألم الصدر بطريقة SOCRATES خلال وقت المحطة.",
+      "en": "Take a focused chest pain history with SOCRATES within the station time."
+    },
+    {
+      "ar": "تمييز الأسباب المهدِّدة للحياة: المتلازمة التاجية الحادة، تسلّخ الأبهر، الانصمام الرئوي، استرواح الصدر الضاغط.",
+      "en": "Recognise the life-threatening causes: acute coronary syndrome, aortic dissection, pulmonary embolism and tension pneumothorax."
+    },
+    {
+      "ar": "إجراء فحص قلبي تنفسي موجّه بترتيب ثابت.",
+      "en": "Perform a targeted cardiorespiratory examination in a fixed order."
+    },
+    {
+      "ar": "طلب الفحوصات الأولى بالترتيب الصحيح وتفسير نتيجتها الأساسية.",
+      "en": "Request the first-line investigations in the right order and interpret the key result."
+    },
+    {
+      "ar": "بدء العلاج الأولي الآمن وطلب المساعدة في الوقت المناسب.",
+      "en": "Start safe initial treatment and escalate at the right time."
+    }
+  ],
+  "history": [
+    {
+      "id": "socrates",
+      "title": {
+        "ar": "الألم (SOCRATES)",
+        "en": "The pain (SOCRATES)"
+      },
+      "items": [
+        {
+          "ar": "الموقع: وسط الصدر، الجهة اليسرى، أو أعلى البطن.",
+          "en": "Site: central, left-sided or epigastric."
+        },
+        {
+          "ar": "البداية: مفاجئة أو تدريجية، وماذا كان يحدث وقتها.",
+          "en": "Onset: sudden or gradual, and what was happening at the time."
+        },
+        {
+          "ar": "الطبيعة: ضاغط أو عاصر، طاعن، حارق، أو تمزّقي.",
+          "en": "Character: pressing or tight, sharp, burning or tearing."
+        },
+        {
+          "ar": "الانتشار: الذراع اليسرى أو الذراعين، الفك، الرقبة، أو الظهر.",
+          "en": "Radiation: left arm or both arms, jaw, neck or back."
+        },
+        {
+          "ar": "الأعراض المرافقة: تعرّق، غثيان أو تقيؤ، ضيق نفس، خفقان، دوخة أو إغماء.",
+          "en": "Associated symptoms: sweating, nausea or vomiting, breathlessness, palpitations, dizziness or collapse."
+        },
+        {
+          "ar": "الزمن: المدة، مستمر أو متقطع، ونوبات مشابهة سابقة.",
+          "en": "Timing: duration, constant or intermittent, and similar previous episodes."
+        },
+        {
+          "ar": "ما يزيده أو يخففه: الجهد، التنفس العميق، تغيير الوضعية، الأكل، الراحة، النترات.",
+          "en": "Exacerbating and relieving factors: exertion, deep breathing, position, food, rest, nitrates."
+        },
+        {
+          "ar": "الشدة من 10.",
+          "en": "Severity out of 10."
+        }
+      ]
+    },
+    {
+      "id": "red_flags",
+      "title": {
+        "ar": "أسئلة تستبعد الأسباب الخطيرة",
+        "en": "Questions that screen for the dangerous causes"
+      },
+      "items": [
+        {
+          "ar": "تسلّخ الأبهر: ألم تمزّقي مفاجئ بأقصى شدته من البداية وينتشر إلى الظهر.",
+          "en": "Aortic dissection: sudden tearing pain, maximal at onset, radiating to the back."
+        },
+        {
+          "ar": "الانصمام الرئوي: ألم يزيد مع التنفس، ضيق نفس مفاجئ، نفث دم، تورّم أو ألم في الساق، سفر طويل أو عملية أو قلة حركة حديثة.",
+          "en": "Pulmonary embolism: pleuritic pain, sudden breathlessness, haemoptysis, calf swelling or pain, recent long travel, surgery or immobility."
+        },
+        {
+          "ar": "استرواح الصدر: ألم طاعن مفاجئ في جهة واحدة مع ضيق نفس.",
+          "en": "Pneumothorax: sudden sharp one-sided pain with breathlessness."
+        },
+        {
+          "ar": "التهاب التامور: ألم يخف بالجلوس والانحناء للأمام، بعد عدوى فيروسية حديثة.",
+          "en": "Pericarditis: pain eased by sitting forward, after a recent viral illness."
+        },
+        {
+          "ar": "عدوى صدرية: حمى وسعال مع بلغم.",
+          "en": "Chest infection: fever and productive cough."
+        }
+      ]
+    },
+    {
+      "id": "risk_factors",
+      "title": {
+        "ar": "عوامل الخطورة القلبية",
+        "en": "Cardiovascular risk factors"
+      },
+      "items": [
+        {
+          "ar": "ارتفاع ضغط الدم، السكري، ارتفاع الكوليسترول.",
+          "en": "Hypertension, diabetes, high cholesterol."
+        },
+        {
+          "ar": "التدخين: الكمية والمدة.",
+          "en": "Smoking: amount and duration."
+        },
+        {
+          "ar": "تاريخ عائلي لمرض قلبي مبكر (قريب درجة أولى قبل 55 للذكور أو 65 للإناث).",
+          "en": "Family history of premature heart disease (first-degree relative before 55 in men or 65 in women).",
+          "source": "ESC 2021 Guidelines on cardiovascular disease prevention",
+          "needs_review": true,
+          "review_note": "Age cut-offs for premature family history (55 men / 65 women): confirm against the cited guideline."
+        },
+        {
+          "ar": "مرض قلبي سابق: ذبحة، احتشاء، قسطرة أو دعامة.",
+          "en": "Previous heart disease: angina, infarction, angiography or stent."
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "title": {
+        "ar": "الخلفية والأدوية",
+        "en": "Background and medication"
+      },
+      "items": [
+        {
+          "ar": "الأمراض المزمنة والعمليات السابقة.",
+          "en": "Long-term conditions and previous operations."
+        },
+        {
+          "ar": "الأدوية الحالية، خصوصاً مميّعات الدم.",
+          "en": "Current medication, especially anticoagulants."
+        },
+        {
+          "ar": "الحساسية الدوائية، وتُسأل قبل إعطاء الأسبرين.",
+          "en": "Drug allergies, asked before aspirin is given."
+        },
+        {
+          "ar": "نزيف حديث أو قرحة معدة.",
+          "en": "Recent bleeding or peptic ulcer."
+        },
+        {
+          "ar": "الكحول والمواد المنبّهة مثل الكوكايين.",
+          "en": "Alcohol and stimulants such as cocaine."
+        }
+      ]
+    }
+  ],
+  "examination": [
+    {
+      "id": "prepare",
+      "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+      },
+      "detail": {
+        "ar": "تعقيم اليدين، التعريف بالنفس، التأكد من اسم المريض، شرح الفحص وأخذ الموافقة.",
+        "en": "Hand hygiene, introduction, confirming the patient's name, explaining the examination and gaining consent."
+      }
+    },
+    {
+      "id": "general",
+      "title": {
+        "ar": "المظهر العام",
+        "en": "General inspection"
+      },
+      "detail": {
+        "ar": "هل المريض متألم، شاحب، متعرّق، أو يتنفس بصعوبة؟",
+        "en": "Is the patient in pain, pale, sweaty or breathless?"
+      }
+    },
+    {
+      "id": "vitals",
+      "title": {
+        "ar": "العلامات الحيوية",
+        "en": "Vital signs"
+      },
+      "detail": {
+        "ar": "النبض، ضغط الدم، معدل التنفس، تشبّع الأكسجين، الحرارة.",
+        "en": "Heart rate, blood pressure, respiratory rate, oxygen saturation and temperature."
+      }
+    },
+    {
+      "id": "bp_both_arms",
+      "title": {
+        "ar": "ضغط الدم في الذراعين",
+        "en": "Blood pressure in both arms"
+      },
+      "detail": {
+        "ar": "فرق يزيد على 20 ملم زئبق يثير الشك بتسلّخ الأبهر.",
+        "en": "A difference of more than 20 mmHg raises suspicion of aortic dissection."
+      },
+      "source": "ESC 2014 Guidelines on aortic diseases",
+      "needs_review": true,
+      "review_note": "The 20 mmHg inter-arm difference and its source are outside the agreed source list; confirm or replace."
+    },
+    {
+      "id": "jvp",
+      "title": {
+        "ar": "الوريد الوداجي",
+        "en": "Jugular venous pressure"
+      },
+      "detail": {
+        "ar": "ارتفاعه يدل على قصور القلب الأيمن أو انصمام رئوي كبير.",
+        "en": "A raised JVP suggests right heart strain or failure, or a large pulmonary embolism."
+      }
+    },
+    {
+      "id": "heart",
+      "title": {
+        "ar": "تسمّع القلب",
+        "en": "Heart auscultation"
+      },
+      "detail": {
+        "ar": "المناطق الأربع: الأبهرية، الرئوية، ثلاثي الشرفات، التاجية. البحث عن أصوات إضافية، نفخات، أو احتكاك تاموري.",
+        "en": "The four areas: aortic, pulmonary, tricuspid and mitral. Listen for added sounds, murmurs or a pericardial rub."
+      }
+    },
+    {
+      "id": "lungs",
+      "title": {
+        "ar": "تسمّع الرئتين",
+        "en": "Lung auscultation"
+      },
+      "detail": {
+        "ar": "من الأمام والخلف مع مقارنة الجهتين: خراخر قاعدية، صفير، أو غياب أصوات التنفس في جهة.",
+        "en": "Front and back, comparing both sides: basal crackles, wheeze or absent breath sounds on one side."
+      }
+    },
+    {
+      "id": "legs",
+      "title": {
+        "ar": "الساقان",
+        "en": "Legs"
+      },
+      "detail": {
+        "ar": "تورّم أو ألم في ربلة الساق (جلطة وريدية)، ووذمة الكاحلين.",
+        "en": "Calf swelling or tenderness (deep vein thrombosis) and ankle oedema."
+      }
+    }
+  ],
+  "investigations": [
+    {
+      "id": "ecg",
+      "title": {
+        "ar": "تخطيط القلب 12 قطباً",
+        "en": "12-lead ECG"
+      },
+      "detail": {
+        "ar": "خلال 10 دقائق من الوصول، ويُكرَّر إذا استمر الألم. ارتفاع ST في قطبين متجاورين مع ألم مستمر يعني احتشاء STEMI.",
+        "en": "Within 10 minutes of arrival, repeated if pain continues. ST elevation in two contiguous leads with ongoing pain means STEMI."
+      },
+      "source": "ESC 2023 ACS guidelines"
+    },
+    {
+      "id": "troponin",
+      "title": {
+        "ar": "التروبونين عالي الحساسية",
+        "en": "High-sensitivity troponin"
+      },
+      "detail": {
+        "ar": "عند الوصول ثم يُكرَّر حسب بروتوكول المستشفى. لا يُنتظر قبل علاج STEMI.",
+        "en": "On arrival and repeated according to the local pathway. Never waited for before treating a STEMI."
+      }
+    },
+    {
+      "id": "bloods",
+      "title": {
+        "ar": "تحاليل الدم الأساسية",
+        "en": "Baseline bloods"
+      },
+      "detail": {
+        "ar": "تعداد الدم، وظائف الكلى والأملاح، السكر، والدهون.",
+        "en": "Full blood count, urea and electrolytes, glucose and lipids."
+      }
+    },
+    {
+      "id": "cxr",
+      "title": {
+        "ar": "صورة الصدر",
+        "en": "Chest X-ray"
+      },
+      "detail": {
+        "ar": "استرواح الصدر، التهاب رئوي، وذمة رئوية، أو اتساع المنصف.",
+        "en": "Pneumothorax, pneumonia, pulmonary oedema or a widened mediastinum."
+      }
+    },
+    {
+      "id": "targeted",
+      "title": {
+        "ar": "فحوصات حسب الشك السريري",
+        "en": "Tests guided by suspicion"
+      },
+      "detail": {
+        "ar": "D-dimer أو تصوير الشرايين الرئوية المقطعي عند الشك بانصمام رئوي، وتصوير الأبهر المقطعي عند الشك بتسلّخ الأبهر.",
+        "en": "D-dimer or CT pulmonary angiography for suspected pulmonary embolism, and CT aortography for suspected dissection."
+      }
+    }
+  ],
+  "pitfalls": [
+    {
+      "ar": "انتظار نتيجة التروبونين قبل التصرف مع تخطيط يُظهر STEMI.",
+      "en": "Waiting for troponin before acting on an ECG that shows STEMI."
+    },
+    {
+      "ar": "إعطاء الأسبرين دون السؤال عن الحساسية الدوائية.",
+      "en": "Giving aspirin without asking about drug allergy."
+    },
+    {
+      "ar": "عدم السؤال عن انتشار الألم إلى الظهر، فيفوت تسلّخ الأبهر.",
+      "en": "Not asking about radiation to the back, so aortic dissection is missed."
+    },
+    {
+      "ar": "إعطاء الأكسجين لمريض تشبّعه طبيعي. يُعطى فقط إذا كان التشبّع أقل من 94%.",
+      "en": "Giving oxygen to a patient with normal saturation. It is given only when saturation is below 94%.",
+      "source": "NICE CG95"
+    },
+    {
+      "ar": "تأخير تخطيط القلب إلى ما بعد التاريخ المرضي الكامل.",
+      "en": "Delaying the ECG until after a full history."
+    },
+    {
+      "ar": "نسيان تعقيم اليدين والتعريف بالنفس قبل الفحص.",
+      "en": "Forgetting hand hygiene and the introduction before examining."
+    },
+    {
+      "ar": "عدم طلب مساعدة الطبيب المسؤول أو فريق القلب مبكراً.",
+      "en": "Not calling a senior or the cardiology team early."
+    }
+  ],
+  "key_points": [
+    {
+      "ar": "تخطيط القلب خلال 10 دقائق من الوصول، قبل إكمال التاريخ المرضي.",
+      "en": "ECG within 10 minutes of arrival, before the full history is finished.",
+      "source": "ESC 2023 ACS guidelines"
+    },
+    {
+      "ar": "أربعة أسباب مهدِّدة للحياة تُستبعد دائماً: المتلازمة التاجية الحادة، تسلّخ الأبهر، الانصمام الرئوي، استرواح الصدر الضاغط.",
+      "en": "Four life-threatening causes are always excluded: acute coronary syndrome, aortic dissection, pulmonary embolism and tension pneumothorax."
+    },
+    {
+      "ar": "STEMI يُعالَج من التخطيط والأعراض ولا يُنتظر التروبونين.",
+      "en": "STEMI is treated on the ECG and symptoms; troponin is not waited for."
+    },
+    {
+      "ar": "السؤال عن الحساسية الدوائية والنزيف قبل الأسبرين.",
+      "en": "Ask about drug allergy and bleeding before aspirin."
+    },
+    {
+      "ar": "الأكسجين فقط إذا كان التشبّع أقل من 94%.",
+      "en": "Oxygen only when saturation is below 94%.",
+      "source": "NICE CG95"
+    }
+  ],
+  "practice": {
+    "case_title": "Chest pain – Anterior STEMI",
+    "station_title": {
+      "ar": "محطة تدريب: ألم الصدر",
+      "en": "Practice station: chest pain"
+    }
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "question": {
+        "ar": "مريض بألم صدر حاد. ما أول فحص يُطلب خلال 10 دقائق من الوصول؟",
+        "en": "A patient has acute chest pain. Which test comes first, within 10 minutes of arrival?"
+      },
+      "options": [
+        {
+          "ar": "التروبونين عالي الحساسية",
+          "en": "High-sensitivity troponin"
+        },
+        {
+          "ar": "تخطيط القلب 12 قطباً",
+          "en": "12-lead ECG"
+        },
+        {
+          "ar": "صورة الصدر",
+          "en": "Chest X-ray"
+        },
+        {
+          "ar": "تصوير القلب بالأمواج فوق الصوتية",
+          "en": "Echocardiogram"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "تخطيط القلب سريع ويكشف STEMI الذي يحتاج علاجاً فورياً. التروبونين يحتاج وقتاً وقد يكون طبيعياً في البداية.",
+        "en": "The ECG is quick and identifies a STEMI, which needs immediate treatment. Troponin takes time and can be normal early on."
+      }
+    },
+    {
+      "id": "q2",
+      "question": {
+        "ar": "أي وصف للألم يثير الشك بتسلّخ الأبهر أكثر من غيره؟",
+        "en": "Which description of the pain most strongly suggests aortic dissection?"
+      },
+      "options": [
+        {
+          "ar": "ألم ضاغط يزيد مع الجهد ويخف بالراحة",
+          "en": "Pressing pain that comes on with exertion and settles with rest"
+        },
+        {
+          "ar": "ألم حارق بعد الأكل",
+          "en": "Burning pain after meals"
+        },
+        {
+          "ar": "ألم تمزّقي مفاجئ ينتشر إلى الظهر",
+          "en": "Sudden tearing pain radiating to the back"
+        },
+        {
+          "ar": "ألم طاعن يزيد مع التنفس العميق",
+          "en": "Sharp pain that is worse on deep breathing"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "ألم تسلّخ الأبهر مفاجئ وتمزّقي وبأقصى شدته من البداية، وكثيراً ما ينتشر إلى الظهر. فرق ضغط الدم بين الذراعين يدعم الشك.",
+        "en": "Dissection pain is sudden, tearing and maximal at onset, and often radiates to the back. A blood pressure difference between the arms supports the suspicion."
+      }
+    },
+    {
+      "id": "q3",
+      "question": {
+        "ar": "ما السؤال الذي يجب طرحه قبل إعطاء الأسبرين؟",
+        "en": "What must be asked before aspirin is given?"
+      },
+      "options": [
+        {
+          "ar": "هل توجد حساسية دوائية؟",
+          "en": "Is there any drug allergy?"
+        },
+        {
+          "ar": "متى كانت آخر وجبة؟",
+          "en": "When was the last meal?"
+        },
+        {
+          "ar": "هل يوجد تاريخ عائلي لمرض القلب؟",
+          "en": "Is there a family history of heart disease?"
+        },
+        {
+          "ar": "كم ساعة نوم الليلة الماضية؟",
+          "en": "How many hours of sleep last night?"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "حساسية الأسبرين قد تسبب تفاعلاً خطيراً. السؤال عن الحساسية قبل أي دواء بند أمان أساسي في المحطة.",
+        "en": "Aspirin allergy can cause a serious reaction. Asking about allergy before any drug is a core safety item in the station."
+      }
+    },
+    {
+      "id": "q4",
+      "question": {
+        "ar": "تخطيط القلب يُظهر ارتفاع ST في V1 إلى V4 والألم مستمر. ما التصرف الصحيح؟",
+        "en": "The ECG shows ST elevation in V1 to V4 and the pain is ongoing. What is the right action?"
+      },
+      "options": [
+        {
+          "ar": "انتظار نتيجة التروبونين ثم اتخاذ القرار",
+          "en": "Wait for the troponin result, then decide"
+        },
+        {
+          "ar": "إعادة التخطيط بعد ساعة",
+          "en": "Repeat the ECG in an hour"
+        },
+        {
+          "ar": "طلب صورة صدر أولاً",
+          "en": "Request a chest X-ray first"
+        },
+        {
+          "ar": "طلب القسطرة القلبية الإسعافية فوراً",
+          "en": "Call for primary PCI immediately"
+        }
+      ],
+      "answer": 3,
+      "explanation": {
+        "ar": "STEMI يُشخَّص من التخطيط والأعراض. كل دقيقة تأخير تعني خسارة أكبر في عضلة القلب، فلا يُنتظر التروبونين.",
+        "en": "STEMI is diagnosed from the ECG and the symptoms. Every minute of delay costs heart muscle, so troponin is not waited for."
+      }
+    },
+    {
+      "id": "q5",
+      "question": {
+        "ar": "ألم صدر يزيد مع التنفس، ضيق نفس مفاجئ، وتورّم في ساق واحدة بعد رحلة طيران طويلة. ما التشخيص الأرجح؟",
+        "en": "Pleuritic chest pain, sudden breathlessness and one swollen calf after a long flight. What is the most likely diagnosis?"
+      },
+      "options": [
+        {
+          "ar": "انصمام رئوي",
+          "en": "Pulmonary embolism"
+        },
+        {
+          "ar": "احتشاء عضلة القلب",
+          "en": "Myocardial infarction"
+        },
+        {
+          "ar": "ارتجاع مريئي",
+          "en": "Gastro-oesophageal reflux"
+        },
+        {
+          "ar": "ألم عضلي هيكلي",
+          "en": "Musculoskeletal pain"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "قلة الحركة في السفر الطويل تزيد خطر الجلطة الوريدية في الساق، وانتقالها إلى الرئة يسبب ألماً يزيد مع التنفس وضيق نفس مفاجئاً.",
+        "en": "Immobility on a long journey raises the risk of a deep vein thrombosis, and its spread to the lung causes pleuritic pain and sudden breathlessness."
+      }
+    }
+  ],
+  "sources": [
+    "NICE CG95: Recent-onset chest pain of suspected cardiac origin",
+    "ESC 2023 Guidelines for the management of acute coronary syndromes"
+  ]
+}

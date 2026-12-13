@@ -1,0 +1,625 @@
+{
+  "id": "im.gi.cirrhosis-ascites",
+  "version": 2,
+  "title": {
+    "ar": "تشمّع الكبد والاستسقاء (SAAG وSBP)",
+    "en": "Cirrhosis and ascites (SAAG and SBP)"
+  },
+  "summary": {
+    "ar": "مريض ببطن منتفخ وعلامات مرض كبدي مزمن: البحث عن سبب التشمّع وسبب تدهوره، فحص علامات المرض ومضاعفاته، وتفسير سائل الاستسقاء بـSAAG وعدد العدلات.",
+    "en": "A patient with a distended abdomen and signs of chronic liver disease: looking for the cause of the cirrhosis and of its decompensation, examining for the disease and its complications, and interpreting ascitic fluid with the SAAG and the neutrophil count."
+  },
+  "minutes": 14,
+  "pre_question": {
+    "id": "pre",
+    "question": {
+      "ar": "مريض تشمّع كبد لديه استسقاء وحمى خفيفة وألم بطن منتشر. ما الفحص الذي يجب ألا يتأخر؟",
+      "en": "A patient with cirrhosis has ascites, a low fever and diffuse abdominal pain. Which test must not be delayed?"
+    },
+    "options": [
+      {
+        "ar": "تصوير البطن المقطعي",
+        "en": "CT of the abdomen"
+      },
+      {
+        "ar": "بزل تشخيصي لسائل الاستسقاء مع عدّ العدلات",
+        "en": "A diagnostic ascitic tap with a neutrophil count"
+      },
+      {
+        "ar": "تنظير المعدة",
+        "en": "Upper GI endoscopy"
+      },
+      {
+        "ar": "خزعة الكبد",
+        "en": "Liver biopsy"
+      }
+    ],
+    "answer": 1,
+    "explanation": {
+      "ar": "التهاب الصفاق الجرثومي العفوي (SBP) شائع وخطير عند مرضى الاستسقاء وأعراضه قد تكون خفيفة. تشخيصه بعدّ العدلات في السائل، وعلاجه بالمضادات الحيوية يبدأ فوراً.",
+      "en": "Spontaneous bacterial peritonitis (SBP) is common and dangerous in patients with ascites, and the symptoms can be mild. It is diagnosed from the neutrophil count in the fluid, and antibiotics are started at once."
+    },
+    "source": "Geeky Medics: Ascitic fluid interpretation"
+  },
+  "objectives": [
+    {
+      "ar": "أخذ تاريخ مركّز يبحث عن سبب التشمّع وعن محرّض التدهور.",
+      "en": "Take a focused history looking for the cause of the cirrhosis and the trigger for decompensation."
+    },
+    {
+      "ar": "تمييز علامات مرض الكبد المزمن وعلامات ارتفاع ضغط الوريد البابي.",
+      "en": "Recognise the signs of chronic liver disease and of portal hypertension."
+    },
+    {
+      "ar": "فحص الاستسقاء والاعتلال الدماغي الكبدي.",
+      "en": "Examine for ascites and hepatic encephalopathy."
+    },
+    {
+      "ar": "تفسير سائل الاستسقاء: SAAG لتحديد السبب وعدد العدلات لتشخيص SBP.",
+      "en": "Interpret ascitic fluid: the SAAG for the cause and the neutrophil count for SBP."
+    },
+    {
+      "ar": "وضع خطة أولية لعلاج الاستسقاء والوقاية من المضاعفات.",
+      "en": "Outline the initial management of ascites and the prevention of complications."
+    }
+  ],
+  "history": [
+    {
+      "id": "presenting",
+      "title": {
+        "ar": "الشكوى الحالية",
+        "en": "The presenting problem"
+      },
+      "items": [
+        {
+          "ar": "انتفاخ البطن: منذ متى، وسرعة تزايده، وزيادة الوزن.",
+          "en": "Abdominal swelling: how long, how fast it has grown, and weight gain."
+        },
+        {
+          "ar": "تورّم الساقين وضيق النفس.",
+          "en": "Leg swelling and breathlessness."
+        },
+        {
+          "ar": "يرقان، بول غامق، حكة.",
+          "en": "Jaundice, dark urine and itching."
+        },
+        {
+          "ar": "حمى أو ألم بطن (SBP).",
+          "en": "Fever or abdominal pain (SBP)."
+        },
+        {
+          "ar": "تقيؤ دم أو براز أسود (نزيف دوالي).",
+          "en": "Vomiting blood or black stool (variceal bleeding)."
+        },
+        {
+          "ar": "تشوّش، نعاس، أو انقلاب نمط النوم (اعتلال دماغي).",
+          "en": "Confusion, drowsiness or a reversed sleep pattern (encephalopathy)."
+        },
+        {
+          "ar": "سهولة التكدّم والنزف.",
+          "en": "Easy bruising and bleeding."
+        }
+      ]
+    },
+    {
+      "id": "cause",
+      "title": {
+        "ar": "سبب التشمّع",
+        "en": "The cause of the cirrhosis"
+      },
+      "items": [
+        {
+          "ar": "الكحول: الكمية والمدة.",
+          "en": "Alcohol: amount and duration."
+        },
+        {
+          "ar": "التهاب الكبد الفيروسي B أو C: نقل دم، حقن، وشم، مخالطة مريض.",
+          "en": "Hepatitis B or C: transfusion, injections, tattoos, contact with a case."
+        },
+        {
+          "ar": "السمنة والسكري وارتفاع الدهون (الكبد الدهني).",
+          "en": "Obesity, diabetes and raised lipids (fatty liver disease)."
+        },
+        {
+          "ar": "أمراض المناعة الذاتية، وتاريخ عائلي لمرض كبدي (داء ترسّب الأصبغة الدموية، داء Wilson).",
+          "en": "Autoimmune disease, and a family history of liver disease (haemochromatosis, Wilson's disease)."
+        },
+        {
+          "ar": "الأدوية والأعشاب.",
+          "en": "Medication and herbal remedies."
+        }
+      ]
+    },
+    {
+      "id": "trigger",
+      "title": {
+        "ar": "محرّض التدهور",
+        "en": "The trigger for decompensation"
+      },
+      "items": [
+        {
+          "ar": "عدوى حديثة.",
+          "en": "A recent infection."
+        },
+        {
+          "ar": "نزيف هضمي.",
+          "en": "Gastrointestinal bleeding."
+        },
+        {
+          "ar": "عودة إلى الكحول.",
+          "en": "A return to alcohol."
+        },
+        {
+          "ar": "إمساك أو تجفاف.",
+          "en": "Constipation or dehydration."
+        },
+        {
+          "ar": "أدوية جديدة: مهدّئات، مدرّات بول، مضادات الالتهاب غير الستيرويدية.",
+          "en": "New drugs: sedatives, diuretics, non-steroidal anti-inflammatory drugs."
+        },
+        {
+          "ar": "عدم الالتزام بالأدوية أو بتحديد الملح.",
+          "en": "Not taking medication or not restricting salt."
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "title": {
+        "ar": "الخلفية والأدوية",
+        "en": "Background and medication"
+      },
+      "items": [
+        {
+          "ar": "بزل سابق للاستسقاء، تنظير سابق، دوالي معروفة.",
+          "en": "Previous ascitic drains, previous endoscopy, known varices."
+        },
+        {
+          "ar": "الأدوية الحالية والحساسية الدوائية.",
+          "en": "Current medication and drug allergies."
+        }
+      ]
+    }
+  ],
+  "examination": [
+    {
+      "id": "prepare",
+      "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+      },
+      "detail": {
+        "ar": "تعقيم اليدين، التعريف بالنفس، التأكد من اسم المريض، شرح الفحص وأخذ الموافقة، والسؤال عن الألم.",
+        "en": "Hand hygiene, introduction, confirming the patient's name, explaining and gaining consent, and asking about pain."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "general",
+      "title": {
+        "ar": "المظهر العام",
+        "en": "General inspection"
+      },
+      "detail": {
+        "ar": "يرقان، نحول العضلات مع بطن منتفخ، كدمات، تشوّش أو نعاس.",
+        "en": "Jaundice, muscle wasting with a distended abdomen, bruising, confusion or drowsiness."
+      }
+    },
+    {
+      "id": "hands",
+      "title": {
+        "ar": "اليدان",
+        "en": "Hands"
+      },
+      "detail": {
+        "ar": "احمرار الراحتين، بياض الأظافر، تعجّر الأصابع، تقفّع Dupuytren، ورجفة خافقة مع مدّ الرسغين (اعتلال دماغي كبدي).",
+        "en": "Palmar erythema, white nails, clubbing, Dupuytren's contracture, and a flapping tremor with the wrists extended (hepatic encephalopathy)."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "face_chest",
+      "title": {
+        "ar": "الوجه والصدر",
+        "en": "Face and chest"
+      },
+      "detail": {
+        "ar": "يرقان الصلبة، رائحة النفس الكبدية، عنكبوتيات وعائية، تثدّي عند الذكور، وتساقط شعر الجسم.",
+        "en": "Scleral jaundice, hepatic fetor, spider naevi, gynaecomastia and loss of body hair."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "portal",
+      "title": {
+        "ar": "علامات ارتفاع ضغط الوريد البابي",
+        "en": "Signs of portal hypertension"
+      },
+      "detail": {
+        "ar": "استسقاء، تضخّم الطحال، وأوردة متوسّعة حول السرّة.",
+        "en": "Ascites, an enlarged spleen and dilated veins around the umbilicus."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "liver",
+      "title": {
+        "ar": "الكبد",
+        "en": "Liver"
+      },
+      "detail": {
+        "ar": "في التشمّع المتقدم الكبد صغير وغير مجسوس غالباً. كبد متضخم عقدي يثير الشك بسرطان الكبد.",
+        "en": "In advanced cirrhosis the liver is usually small and not palpable. An enlarged nodular liver raises suspicion of liver cancer."
+      }
+    },
+    {
+      "id": "ascites",
+      "title": {
+        "ar": "فحص الاستسقاء",
+        "en": "Testing for ascites"
+      },
+      "detail": {
+        "ar": "انتفاخ الخاصرتين وبروز السرّة، ثم الصمم المتنقّل. ألم عند الجسّ مع استسقاء يثير الشك بـSBP.",
+        "en": "Fullness of the flanks and an everted umbilicus, then shifting dullness. Tenderness with ascites raises suspicion of SBP."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "encephalopathy",
+      "title": {
+        "ar": "الاعتلال الدماغي الكبدي",
+        "en": "Hepatic encephalopathy"
+      },
+      "detail": {
+        "ar": "تقييم الوعي والتوجّه للزمان والمكان، والرجفة الخافقة.",
+        "en": "Level of consciousness, orientation in time and place, and the flapping tremor."
+      }
+    },
+    {
+      "id": "legs",
+      "title": {
+        "ar": "الساقان",
+        "en": "Legs"
+      },
+      "detail": {
+        "ar": "وذمة انطباعية في الكاحلين والعجز.",
+        "en": "Pitting oedema at the ankles and sacrum."
+      }
+    }
+  ],
+  "investigations": [
+    {
+      "id": "bloods",
+      "title": {
+        "ar": "تحاليل الدم",
+        "en": "Blood tests"
+      },
+      "detail": {
+        "ar": "وظائف الكبد والألبومين وزمن التخثر (وظيفة الكبد التصنيعية)، تعداد الدم (نقص الصفيحات مع ارتفاع ضغط الوريد البابي)، وظائف الكلى والصوديوم، ومؤشرات الالتهاب.",
+        "en": "Liver function, albumin and clotting (synthetic function), full blood count (low platelets with portal hypertension), renal function and sodium, and inflammatory markers."
+      }
+    },
+    {
+      "id": "cause_screen",
+      "title": {
+        "ar": "تحاليل السبب",
+        "en": "Tests for the cause"
+      },
+      "detail": {
+        "ar": "فيروسات التهاب الكبد B وC، الأجسام المضادة الذاتية والغلوبولينات المناعية، الفيريتين وتشبّع الترانسفيرين، السيرولوبلازمين، وألفا-1 أنتي تريبسين.",
+        "en": "Hepatitis B and C serology, autoantibodies and immunoglobulins, ferritin and transferrin saturation, caeruloplasmin and alpha-1 antitrypsin."
+      }
+    },
+    {
+      "id": "ultrasound",
+      "title": {
+        "ar": "تصوير البطن بالأمواج فوق الصوتية",
+        "en": "Abdominal ultrasound"
+      },
+      "detail": {
+        "ar": "حجم الكبد وسطحه، الاستسقاء، حجم الطحال، الوريد البابي، وكتل الكبد.",
+        "en": "Liver size and surface, ascites, spleen size, the portal vein and liver masses."
+      }
+    },
+    {
+      "id": "tap",
+      "title": {
+        "ar": "البزل التشخيصي",
+        "en": "Diagnostic ascitic tap"
+      },
+      "detail": {
+        "ar": "لكل استسقاء جديد ولكل مريض استسقاء يدخل المستشفى أو تسوء حالته. يُرسل السائل لعدّ الخلايا، الألبومين والبروتين، الزراعة، والفحص الخلوي.",
+        "en": "For every new ascites and every patient with ascites who is admitted or deteriorates. The fluid is sent for a cell count, albumin and protein, culture and cytology."
+      },
+      "source": "Geeky Medics: Ascitic fluid interpretation"
+    },
+    {
+      "id": "saag",
+      "title": {
+        "ar": "SAAG",
+        "en": "SAAG"
+      },
+      "detail": {
+        "ar": "ألبومين المصل ناقص ألبومين سائل الاستسقاء. 11 غ/ل أو أكثر: ارتفاع ضغط الوريد البابي (تشمّع، قصور قلب، خثار الأوردة الكبدية). أقل من 11 غ/ل: أسباب أخرى مثل الأورام والسل والتهاب البنكرياس والمتلازمة الكلائية.",
+        "en": "Serum albumin minus ascitic fluid albumin. 11 g/L or more: portal hypertension (cirrhosis, heart failure, hepatic vein thrombosis). Below 11 g/L: other causes such as malignancy, tuberculosis, pancreatitis and nephrotic syndrome."
+      },
+      "source": "Geeky Medics: Ascitic fluid interpretation",
+      "needs_review": true,
+      "review_note": "Threshold is the widely taught value, but its primary source (BSG/EASL ascites guidance) is outside the agreed source list. Confirm the value and that the Geeky Medics article states it."
+    },
+    {
+      "id": "sbp",
+      "title": {
+        "ar": "تشخيص SBP",
+        "en": "Diagnosing SBP"
+      },
+      "detail": {
+        "ar": "عدد العدلات في السائل أكثر من 250 خلية/ملم³. يبدأ العلاج بمضاد حيوي وريدي حسب بروتوكول المستشفى دون انتظار نتيجة الزراعة.",
+        "en": "An ascitic neutrophil count above 250 cells/mm³. Treatment with an intravenous antibiotic, chosen by local policy, starts without waiting for culture."
+      },
+      "source": "Geeky Medics: Ascitic fluid interpretation",
+      "needs_review": true,
+      "review_note": "Threshold is the widely taught value, but its primary source (BSG/EASL ascites guidance) is outside the agreed source list. Confirm the value and that the Geeky Medics article states it."
+    },
+    {
+      "id": "sbp_prophylaxis",
+      "title": {
+        "ar": "الوقاية من SBP",
+        "en": "Preventing SBP"
+      },
+      "detail": {
+        "ar": "مضاد حيوي فموي وقائي لمريض التشمّع والاستسقاء إذا كان بروتين السائل 15 غ/ل أو أقل، إلى أن يزول الاستسقاء.",
+        "en": "A prophylactic oral antibiotic for a patient with cirrhosis and ascites when the ascitic protein is 15 g/L or less, until the ascites has resolved."
+      },
+      "source": "NICE NG50: Cirrhosis in over 16s: assessment and management"
+    },
+    {
+      "id": "management",
+      "title": {
+        "ar": "علاج الاستسقاء",
+        "en": "Managing ascites"
+      },
+      "detail": {
+        "ar": "تحديد الملح، سبيرونولاكتون مع إضافة فوروسيميد عند الحاجة ومراقبة الوزن ووظائف الكلى والأملاح، وبزل علاجي للاستسقاء المتوتر مع تعويض الألبومين. تُتجنَّب مضادات الالتهاب غير الستيرويدية، ويُوقف الكحول.",
+        "en": "Salt restriction, spironolactone with furosemide added when needed while monitoring weight, renal function and electrolytes, and therapeutic drainage for tense ascites with albumin replacement. Non-steroidal anti-inflammatory drugs are avoided, and alcohol is stopped."
+      },
+      "needs_review": true,
+      "review_note": "Ascites treatment steps come from BSG/EASL guidance, outside the agreed source list. No doses are given; confirm the wording or cite an agreed source."
+    },
+    {
+      "id": "surveillance",
+      "title": {
+        "ar": "المتابعة",
+        "en": "Surveillance"
+      },
+      "detail": {
+        "ar": "تصوير بالأمواج فوق الصوتية كل 6 أشهر لكشف سرطان الكبد، وتنظير علوي عند تشخيص التشمّع للبحث عن الدوالي.",
+        "en": "Ultrasound every 6 months to detect liver cancer, and upper GI endoscopy when cirrhosis is diagnosed to look for varices."
+      },
+      "source": "NICE NG50: Cirrhosis in over 16s: assessment and management"
+    }
+  ],
+  "pitfalls": [
+    {
+      "ar": "عدم إجراء بزل تشخيصي لمريض استسقاء لديه حمى أو ألم بطن أو تشوّش.",
+      "en": "Not doing a diagnostic tap in a patient with ascites and fever, abdominal pain or confusion."
+    },
+    {
+      "ar": "انتظار نتيجة الزراعة قبل علاج SBP.",
+      "en": "Waiting for culture before treating SBP."
+    },
+    {
+      "ar": "السؤال عن الكحول فقط ونسيان الأسباب الأخرى للتشمّع.",
+      "en": "Asking only about alcohol and forgetting the other causes of cirrhosis."
+    },
+    {
+      "ar": "عدم البحث عن محرّض التدهور.",
+      "en": "Not looking for the trigger for decompensation."
+    },
+    {
+      "ar": "نسيان تقييم الوعي والرجفة الخافقة.",
+      "en": "Forgetting to assess consciousness and the flapping tremor."
+    },
+    {
+      "ar": "وصف مضادات الالتهاب غير الستيرويدية أو المهدّئات لمريض تشمّع.",
+      "en": "Prescribing non-steroidal anti-inflammatory drugs or sedatives to a patient with cirrhosis."
+    },
+    {
+      "ar": "السؤال عن الكحول بطريقة فيها حكم على المريض.",
+      "en": "Asking about alcohol in a judgemental way."
+    }
+  ],
+  "key_points": [
+    {
+      "ar": "البحث عن سبب التشمّع وعن محرّض التدهور: عدوى، نزيف، كحول، أدوية، إمساك.",
+      "en": "Look for the cause of the cirrhosis and the trigger for decompensation: infection, bleeding, alcohol, drugs, constipation."
+    },
+    {
+      "ar": "علامات ارتفاع ضغط الوريد البابي: استسقاء، تضخّم الطحال، أوردة متوسّعة حول السرّة.",
+      "en": "Signs of portal hypertension: ascites, an enlarged spleen and dilated veins around the umbilicus."
+    },
+    {
+      "ar": "بزل تشخيصي لكل استسقاء جديد ولكل مريض استسقاء تسوء حالته.",
+      "en": "A diagnostic tap for every new ascites and every patient with ascites who deteriorates."
+    },
+    {
+      "ar": "SAAG 11 غ/ل أو أكثر يعني ارتفاع ضغط الوريد البابي.",
+      "en": "A SAAG of 11 g/L or more means portal hypertension.",
+      "source": "Geeky Medics: Ascitic fluid interpretation",
+      "needs_review": true,
+      "review_note": "Threshold is the widely taught value, but its primary source (BSG/EASL ascites guidance) is outside the agreed source list. Confirm the value and that the Geeky Medics article states it."
+    },
+    {
+      "ar": "عدلات أكثر من 250 خلية/ملم³ في السائل تعني SBP ومضاداً حيوياً فورياً.",
+      "en": "More than 250 neutrophils/mm³ in the fluid means SBP and immediate antibiotics.",
+      "source": "Geeky Medics: Ascitic fluid interpretation",
+      "needs_review": true,
+      "review_note": "Threshold is the widely taught value, but its primary source (BSG/EASL ascites guidance) is outside the agreed source list. Confirm the value and that the Geeky Medics article states it."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": {
+        "ar": "ألبومين المصل 28 غ/ل وألبومين سائل الاستسقاء 10 غ/ل. ما السبب الأرجح للاستسقاء؟",
+        "en": "Serum albumin is 28 g/L and ascitic fluid albumin is 10 g/L. What is the most likely cause of the ascites?"
+      },
+      "options": [
+        {
+          "ar": "سرطان الصفاق",
+          "en": "Peritoneal malignancy"
+        },
+        {
+          "ar": "السل",
+          "en": "Tuberculosis"
+        },
+        {
+          "ar": "ارتفاع ضغط الوريد البابي بسبب التشمّع",
+          "en": "Portal hypertension from cirrhosis"
+        },
+        {
+          "ar": "التهاب البنكرياس",
+          "en": "Pancreatitis"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "SAAG يساوي 28 ناقص 10 أي 18 غ/ل. قيمة 11 غ/ل أو أكثر تعني ارتفاع ضغط الوريد البابي، والأسباب الأخرى تعطي قيمة أقل من 11.",
+        "en": "The SAAG is 28 minus 10, which is 18 g/L. A value of 11 g/L or more means portal hypertension, and the other causes give a value below 11."
+      },
+      "source": "Geeky Medics: Ascitic fluid interpretation",
+      "needs_review": true,
+      "review_note": "Threshold is the widely taught value, but its primary source (BSG/EASL ascites guidance) is outside the agreed source list. Confirm the value and that the Geeky Medics article states it."
+    },
+    {
+      "id": "q2",
+      "question": {
+        "ar": "سائل الاستسقاء عند مريض تشمّع لديه حمى يُظهر 480 عدلة/ملم³. ما التصرف الصحيح؟",
+        "en": "Ascitic fluid from a febrile patient with cirrhosis shows 480 neutrophils/mm³. What is the right action?"
+      },
+      "options": [
+        {
+          "ar": "انتظار نتيجة الزراعة",
+          "en": "Wait for the culture result"
+        },
+        {
+          "ar": "بدء مضاد حيوي وريدي فوراً",
+          "en": "Start an intravenous antibiotic at once"
+        },
+        {
+          "ar": "زيادة مدرّات البول",
+          "en": "Increase the diuretics"
+        },
+        {
+          "ar": "إعادة البزل بعد أسبوع",
+          "en": "Repeat the tap in a week"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "عدد العدلات فوق 250 خلية/ملم³ يشخّص SBP. الزراعة تتأخر وقد تكون سلبية، والتأخير يرفع خطر الوفاة والفشل الكلوي.",
+        "en": "A neutrophil count above 250 cells/mm³ diagnoses SBP. Culture is slow and can be negative, and delay raises the risk of death and renal failure."
+      },
+      "source": "Geeky Medics: Ascitic fluid interpretation",
+      "needs_review": true,
+      "review_note": "Threshold is the widely taught value, but its primary source (BSG/EASL ascites guidance) is outside the agreed source list. Confirm the value and that the Geeky Medics article states it."
+    },
+    {
+      "id": "q3",
+      "question": {
+        "ar": "أي من هذه علامة على ارتفاع ضغط الوريد البابي؟",
+        "en": "Which of these is a sign of portal hypertension?"
+      },
+      "options": [
+        {
+          "ar": "احمرار الراحتين",
+          "en": "Palmar erythema"
+        },
+        {
+          "ar": "تضخّم الطحال",
+          "en": "An enlarged spleen"
+        },
+        {
+          "ar": "تثدّي",
+          "en": "Gynaecomastia"
+        },
+        {
+          "ar": "بياض الأظافر",
+          "en": "White nails"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "ارتفاع الضغط في الوريد البابي يحتقن معه الطحال فيتضخم. احمرار الراحتين والتثدّي وبياض الأظافر علامات مرض كبدي مزمن وليست علامات ضغط بابي.",
+        "en": "Raised pressure in the portal vein congests and enlarges the spleen. Palmar erythema, gynaecomastia and white nails are signs of chronic liver disease, not of portal pressure."
+      },
+      "source": "Geeky Medics: Abdominal examination"
+    },
+    {
+      "id": "q4",
+      "question": {
+        "ar": "مريض تشمّع مستقر أصبح متشوّشاً ونعسان مع رجفة خافقة. أي من هذه محرّض شائع يجب البحث عنه؟",
+        "en": "A stable patient with cirrhosis becomes confused and drowsy with a flapping tremor. Which of these is a common trigger to look for?"
+      },
+      "options": [
+        {
+          "ar": "عدوى أو نزيف هضمي أو إمساك",
+          "en": "Infection, gastrointestinal bleeding or constipation"
+        },
+        {
+          "ar": "الإفراط في شرب الماء",
+          "en": "Drinking too much water"
+        },
+        {
+          "ar": "المشي اليومي",
+          "en": "Daily walking"
+        },
+        {
+          "ar": "تحديد الملح",
+          "en": "Salt restriction"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الاعتلال الدماغي الكبدي له محرّض غالباً: عدوى (منها SBP)، نزيف هضمي، إمساك، تجفاف، أو مهدّئات. علاج المحرّض جزء أساسي من العلاج.",
+        "en": "Hepatic encephalopathy usually has a trigger: infection (including SBP), gastrointestinal bleeding, constipation, dehydration or sedatives. Treating the trigger is a core part of treatment."
+      }
+    },
+    {
+      "id": "q5",
+      "question": {
+        "ar": "ما المتابعة الدورية لكشف سرطان الكبد عند مريض التشمّع؟",
+        "en": "What regular surveillance detects liver cancer in a patient with cirrhosis?"
+      },
+      "options": [
+        {
+          "ar": "تصوير مقطعي كل شهر",
+          "en": "CT every month"
+        },
+        {
+          "ar": "تصوير بالأمواج فوق الصوتية كل 6 أشهر",
+          "en": "Ultrasound every 6 months"
+        },
+        {
+          "ar": "خزعة كبد كل سنة",
+          "en": "Liver biopsy every year"
+        },
+        {
+          "ar": "لا حاجة لمتابعة",
+          "en": "No surveillance is needed"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "التشمّع يرفع خطر سرطان الخلايا الكبدية، والتصوير بالأمواج فوق الصوتية كل 6 أشهر يكشفه في مرحلة قابلة للعلاج.",
+        "en": "Cirrhosis raises the risk of hepatocellular carcinoma, and ultrasound every 6 months finds it at a treatable stage."
+      },
+      "source": "NICE NG50: Cirrhosis in over 16s: assessment and management"
+    }
+  ],
+  "sources": [
+    "NICE NG50: Cirrhosis in over 16s: assessment and management",
+    "Geeky Medics: Abdominal examination (OSCE guide)",
+    "Geeky Medics: Ascitic fluid interpretation"
+  ]
+}

@@ -1,0 +1,538 @@
+{
+  "id": "im.minor.osa",
+  "version": 2,
+  "title": {
+    "ar": "انقطاع النفس الانسدادي النومي (OSA)",
+    "en": "Obstructive sleep apnoea (OSA)"
+  },
+  "summary": {
+    "ar": "مريض بشخير عالٍ ونعاس في النهار: تاريخ مركّز من المريض ومن شريك النوم، تقييم النعاس، فحص موجّه لمجرى الهواء العلوي، ثم دراسة النوم وخطة العلاج.",
+    "en": "A patient with loud snoring and daytime sleepiness: a focused history from the patient and the bed partner, an assessment of sleepiness, a targeted examination of the upper airway, then a sleep study and a treatment plan."
+  },
+  "minutes": 10,
+  "pre_question": {
+    "id": "pre",
+    "question": {
+      "ar": "رجل بدين يشخر بصوت عالٍ، وتلاحظ زوجته أنه يتوقف عن التنفس أثناء النوم، وينام أثناء النهار في العمل. ما الفحص الذي يؤكّد التشخيص؟",
+      "en": "An obese man snores loudly, his wife notices that he stops breathing in his sleep, and he falls asleep at work. Which test confirms the diagnosis?"
+    },
+    "options": [
+      {
+        "ar": "صورة الصدر",
+        "en": "Chest X-ray"
+      },
+      {
+        "ar": "دراسة النوم (تخطيط التنفس أثناء النوم)",
+        "en": "A sleep study (respiratory polygraphy)"
+      },
+      {
+        "ar": "قياس التنفس",
+        "en": "Spirometry"
+      },
+      {
+        "ar": "تخطيط الدماغ",
+        "en": "EEG"
+      }
+    ],
+    "answer": 1,
+    "explanation": {
+      "ar": "الصورة السريرية تدل على انقطاع النفس الانسدادي النومي، وتأكيده بدراسة نوم تسجّل توقفات التنفس وهبوط الأكسجين خلال الليل.",
+      "en": "The picture suggests obstructive sleep apnoea, and it is confirmed by a sleep study that records the pauses in breathing and the falls in oxygen overnight."
+    },
+    "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+  },
+  "objectives": [
+    {
+      "ar": "أخذ تاريخ مركّز عن أعراض الليل والنهار، مع رواية شريك النوم.",
+      "en": "Take a focused history of night and daytime symptoms, including the bed partner's account."
+    },
+    {
+      "ar": "تقييم النعاس النهاري بمقياس Epworth والسؤال عن القيادة والعمل.",
+      "en": "Assess daytime sleepiness with the Epworth scale and ask about driving and work."
+    },
+    {
+      "ar": "تحديد عوامل الخطورة والأمراض المرافقة.",
+      "en": "Identify the risk factors and associated conditions."
+    },
+    {
+      "ar": "إجراء فحص موجّه: مؤشر كتلة الجسم، محيط الرقبة، مجرى الهواء العلوي، وضغط الدم.",
+      "en": "Perform a targeted examination: body mass index, neck circumference, the upper airway and blood pressure."
+    },
+    {
+      "ar": "طلب دراسة النوم وتفسير مؤشر AHI وذكر خيارات العلاج.",
+      "en": "Request a sleep study, interpret the AHI and name the treatment options."
+    }
+  ],
+  "history": [
+    {
+      "id": "night",
+      "title": {
+        "ar": "أعراض الليل",
+        "en": "Night symptoms"
+      },
+      "items": [
+        {
+          "ar": "شخير عالٍ.",
+          "en": "Loud snoring."
+        },
+        {
+          "ar": "توقفات في التنفس يلاحظها شريك النوم.",
+          "en": "Pauses in breathing seen by the bed partner."
+        },
+        {
+          "ar": "استيقاظ مع إحساس بالاختناق أو اللهاث.",
+          "en": "Waking with a choking or gasping sensation."
+        },
+        {
+          "ar": "نوم متقطع وغير مريح، وتبوّل ليلي.",
+          "en": "Broken, unrefreshing sleep and passing urine at night."
+        }
+      ]
+    },
+    {
+      "id": "day",
+      "title": {
+        "ar": "أعراض النهار",
+        "en": "Daytime symptoms"
+      },
+      "items": [
+        {
+          "ar": "نعاس زائد: النوم أثناء القراءة، مشاهدة التلفاز، أو الجلوس في مكان عام.",
+          "en": "Excessive sleepiness: falling asleep reading, watching television or sitting in a public place."
+        },
+        {
+          "ar": "صداع صباحي.",
+          "en": "Morning headache."
+        },
+        {
+          "ar": "ضعف التركيز والذاكرة، وتغيّر المزاج.",
+          "en": "Poor concentration and memory, and a change in mood."
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "title": {
+        "ar": "القيادة والعمل",
+        "en": "Driving and work"
+      },
+      "items": [
+        {
+          "ar": "هل يقود المريض؟ هل شعر بالنعاس أو نام أثناء القيادة؟",
+          "en": "Does the patient drive? Any sleepiness or falling asleep at the wheel?"
+        },
+        {
+          "ar": "المهنة: سائق، تشغيل آلات، أو عمل يتطلب اليقظة.",
+          "en": "Occupation: driving, operating machinery or work that needs vigilance."
+        }
+      ]
+    },
+    {
+      "id": "risk",
+      "title": {
+        "ar": "عوامل الخطورة والأمراض المرافقة",
+        "en": "Risk factors and associated conditions"
+      },
+      "items": [
+        {
+          "ar": "زيادة الوزن وتغيّره مؤخراً.",
+          "en": "Excess weight and recent weight change."
+        },
+        {
+          "ar": "الكحول والمهدّئات مساءً، والتدخين.",
+          "en": "Evening alcohol and sedatives, and smoking."
+        },
+        {
+          "ar": "ارتفاع ضغط الدم (خصوصاً المقاوم للعلاج)، السكري من النوع الثاني، رجفان أذيني، سكتة دماغية.",
+          "en": "Hypertension (especially treatment-resistant), type 2 diabetes, atrial fibrillation and stroke."
+        },
+        {
+          "ar": "قصور الدرقية، ضخامة الأطراف، وانسداد الأنف.",
+          "en": "An underactive thyroid, acromegaly and nasal obstruction."
+        },
+        {
+          "ar": "الأدوية الحالية والحساسية الدوائية.",
+          "en": "Current medication and drug allergies."
+        }
+      ]
+    }
+  ],
+  "examination": [
+    {
+      "id": "prepare",
+      "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+      },
+      "detail": {
+        "ar": "تعقيم اليدين، التعريف بالنفس، التأكد من اسم المريض، شرح الفحص وأخذ الموافقة.",
+        "en": "Hand hygiene, introduction, confirming the patient's name, explaining and gaining consent."
+      }
+    },
+    {
+      "id": "bmi",
+      "title": {
+        "ar": "الوزن ومؤشر كتلة الجسم",
+        "en": "Weight and body mass index"
+      },
+      "detail": {
+        "ar": "قياس الوزن والطول وحساب مؤشر كتلة الجسم. السمنة أهم عامل خطورة.",
+        "en": "Weight and height with the body mass index calculated. Obesity is the main risk factor."
+      },
+      "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+    },
+    {
+      "id": "neck",
+      "title": {
+        "ar": "محيط الرقبة",
+        "en": "Neck circumference"
+      },
+      "detail": {
+        "ar": "يُقاس عند مستوى الغضروف الحلقي الدرقي. محيط أكبر من 43 سم (17 إنشاً) يرفع الاحتمال.",
+        "en": "Measured at the level of the cricothyroid membrane. A circumference above 43 cm (17 inches) raises the likelihood."
+      },
+      "source": "Geeky Medics: Obstructive sleep apnoea",
+      "needs_review": true,
+      "review_note": "Value recalled from Geeky Medics teaching material, not from NICE NG202. Confirm the number and that the article states it."
+    },
+    {
+      "id": "face_jaw",
+      "title": {
+        "ar": "الوجه والفك",
+        "en": "Face and jaw"
+      },
+      "detail": {
+        "ar": "فك سفلي صغير أو متراجع، وملامح قصور الدرقية أو ضخامة الأطراف.",
+        "en": "A small or receding lower jaw, and features of an underactive thyroid or acromegaly."
+      }
+    },
+    {
+      "id": "nose",
+      "title": {
+        "ar": "الأنف",
+        "en": "Nose"
+      },
+      "detail": {
+        "ar": "انسداد الأنف، انحراف الحاجز، أو لحميات.",
+        "en": "Nasal obstruction, a deviated septum or polyps."
+      }
+    },
+    {
+      "id": "oropharynx",
+      "title": {
+        "ar": "الفم والبلعوم",
+        "en": "Mouth and oropharynx"
+      },
+      "detail": {
+        "ar": "حجم اللوزتين واللسان واللهاة، ومدى ظهور البلعوم عند فتح الفم (تصنيف Mallampati).",
+        "en": "Size of the tonsils, tongue and uvula, and how much of the pharynx is visible with the mouth open (Mallampati class)."
+      }
+    },
+    {
+      "id": "vitals",
+      "title": {
+        "ar": "العلامات الحيوية",
+        "en": "Vital signs"
+      },
+      "detail": {
+        "ar": "ضغط الدم، النبض وانتظامه، وتشبّع الأكسجين.",
+        "en": "Blood pressure, pulse rate and rhythm, and oxygen saturation."
+      }
+    },
+    {
+      "id": "cardioresp",
+      "title": {
+        "ar": "فحص قلبي تنفسي",
+        "en": "Cardiorespiratory examination"
+      },
+      "detail": {
+        "ar": "علامات قصور القلب الأيمن: ارتفاع الوريد الوداجي ووذمة الكاحلين.",
+        "en": "Signs of right heart failure: a raised JVP and ankle oedema."
+      }
+    }
+  ],
+  "investigations": [
+    {
+      "id": "epworth",
+      "title": {
+        "ar": "مقياس Epworth للنعاس",
+        "en": "Epworth Sleepiness Scale"
+      },
+      "detail": {
+        "ar": "8 أسئلة ومجموع من 0 إلى 24. مجموع أعلى من 10 يدل على نعاس زائد. لا يُعتمد عليه وحده في قرار الإحالة.",
+        "en": "8 questions with a total from 0 to 24. A total above 10 indicates excessive sleepiness. It is not used alone to decide on referral."
+      },
+      "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s",
+      "needs_review": true,
+      "review_note": "NICE NG202 recommends the Epworth scale and says not to use it alone; the cut-off of more than 10 is the standard interpretation but confirm where it is stated."
+    },
+    {
+      "id": "stopbang",
+      "title": {
+        "ar": "استبيان STOP-Bang",
+        "en": "STOP-Bang questionnaire"
+      },
+      "detail": {
+        "ar": "8 بنود: الشخير، التعب، توقف التنفس المشاهَد، ضغط الدم، مؤشر كتلة الجسم، العمر، محيط الرقبة، والجنس. يساعد في تقدير الاحتمال قبل دراسة النوم.",
+        "en": "8 items: snoring, tiredness, observed apnoea, blood pressure, body mass index, age, neck circumference and sex. It helps to estimate the likelihood before a sleep study."
+      },
+      "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+    },
+    {
+      "id": "sleep_study",
+      "title": {
+        "ar": "دراسة النوم",
+        "en": "Sleep study"
+      },
+      "detail": {
+        "ar": "تخطيط التنفس المنزلي أثناء النوم هو الفحص الأول، أو قياس التشبّع الليلي إذا لم يتوفر. تخطيط النوم الكامل في المستشفى عند بقاء الشك.",
+        "en": "Home respiratory polygraphy is the first test, or overnight oximetry when it is not available. Full in-hospital polysomnography when doubt remains."
+      },
+      "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+    },
+    {
+      "id": "ahi",
+      "title": {
+        "ar": "مؤشر AHI",
+        "en": "The AHI"
+      },
+      "detail": {
+        "ar": "عدد توقفات التنفس ونقصه في الساعة. خفيف: 5 إلى أقل من 15. متوسط: 15 إلى أقل من 30. شديد: 30 أو أكثر.",
+        "en": "The number of apnoeas and hypopnoeas per hour. Mild: 5 to less than 15. Moderate: 15 to less than 30. Severe: 30 or more."
+      },
+      "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+    },
+    {
+      "id": "bloods",
+      "title": {
+        "ar": "تحاليل الدم",
+        "en": "Blood tests"
+      },
+      "detail": {
+        "ar": "وظائف الدرقية، السكر أو HbA1c، والدهون.",
+        "en": "Thyroid function, glucose or HbA1c, and lipids."
+      }
+    },
+    {
+      "id": "lifestyle",
+      "title": {
+        "ar": "تعديل نمط الحياة",
+        "en": "Lifestyle changes"
+      },
+      "detail": {
+        "ar": "إنقاص الوزن، تجنّب الكحول والمهدّئات مساءً، الإقلاع عن التدخين، وتنظيم النوم.",
+        "en": "Weight loss, avoiding evening alcohol and sedatives, stopping smoking, and sleep hygiene."
+      },
+      "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+    },
+    {
+      "id": "cpap",
+      "title": {
+        "ar": "جهاز CPAP",
+        "en": "CPAP"
+      },
+      "detail": {
+        "ar": "العلاج الأول للحالات المتوسطة والشديدة، وللحالات الخفيفة مع أعراض تؤثر في الحياة اليومية. جبيرة تقديم الفك بديل لمن لا يتحمّل CPAP.",
+        "en": "First-line treatment for moderate and severe disease, and for mild disease with symptoms that affect daily life. A mandibular advancement splint is an alternative for those who cannot tolerate CPAP."
+      },
+      "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+    },
+    {
+      "id": "driving",
+      "title": {
+        "ar": "نصيحة القيادة",
+        "en": "Driving advice"
+      },
+      "detail": {
+        "ar": "عدم القيادة عند الشعور بالنعاس، وإبلاغ الجهة المسؤولة عن رخص القيادة حسب الأنظمة المحلية.",
+        "en": "No driving when sleepy, and informing the licensing authority according to local rules."
+      },
+      "needs_review": true,
+      "review_note": "Driving rules in the cited guideline are UK-specific (DVLA). Replace with the rule that applies locally."
+    }
+  ],
+  "pitfalls": [
+    {
+      "ar": "عدم سؤال شريك النوم عن الشخير وتوقفات التنفس.",
+      "en": "Not asking the bed partner about snoring and pauses in breathing."
+    },
+    {
+      "ar": "عدم السؤال عن القيادة والمهنة.",
+      "en": "Not asking about driving and occupation."
+    },
+    {
+      "ar": "الخلط بين النعاس والتعب العام دون استعمال مقياس.",
+      "en": "Confusing sleepiness with general tiredness, without using a scale."
+    },
+    {
+      "ar": "نسيان قياس محيط الرقبة وفحص البلعوم.",
+      "en": "Forgetting neck circumference and the oropharynx."
+    },
+    {
+      "ar": "عدم قياس ضغط الدم والبحث عن الأمراض المرافقة.",
+      "en": "Not measuring blood pressure and looking for associated conditions."
+    },
+    {
+      "ar": "اقتراح العلاج قبل تأكيد التشخيص بدراسة النوم.",
+      "en": "Suggesting treatment before the diagnosis is confirmed by a sleep study."
+    },
+    {
+      "ar": "الحديث عن الوزن بطريقة فيها حكم على المريض.",
+      "en": "Discussing weight in a judgemental way."
+    }
+  ],
+  "key_points": [
+    {
+      "ar": "الثلاثية: شخير عالٍ، توقفات تنفس مشاهَدة، ونعاس نهاري زائد.",
+      "en": "The triad: loud snoring, observed pauses in breathing, and excessive daytime sleepiness."
+    },
+    {
+      "ar": "رواية شريك النوم جزء أساسي من التاريخ المرضي.",
+      "en": "The bed partner's account is a core part of the history."
+    },
+    {
+      "ar": "السؤال عن القيادة والمهنة بند أمان لا يُنسى.",
+      "en": "Asking about driving and occupation is a safety item that is never skipped."
+    },
+    {
+      "ar": "التشخيص بدراسة النوم: AHI من 5 إلى أقل من 15 خفيف، من 15 إلى أقل من 30 متوسط، و30 أو أكثر شديد.",
+      "en": "Diagnosis by sleep study: an AHI of 5 to less than 15 is mild, 15 to less than 30 moderate, and 30 or more severe.",
+      "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+    },
+    {
+      "ar": "العلاج: إنقاص الوزن وتعديل نمط الحياة، وCPAP للحالات المتوسطة والشديدة.",
+      "en": "Treatment: weight loss and lifestyle changes, and CPAP for moderate and severe disease.",
+      "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": {
+        "ar": "ما أهم عامل خطورة لانقطاع النفس الانسدادي النومي؟",
+        "en": "What is the main risk factor for obstructive sleep apnoea?"
+      },
+      "options": [
+        {
+          "ar": "النحافة",
+          "en": "Being underweight"
+        },
+        {
+          "ar": "السمنة",
+          "en": "Obesity"
+        },
+        {
+          "ar": "فرط نشاط الدرقية",
+          "en": "An overactive thyroid"
+        },
+        {
+          "ar": "الربو",
+          "en": "Asthma"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الدهون حول الرقبة والبلعوم تضيّق مجرى الهواء العلوي فينغلق عند ارتخاء العضلات أثناء النوم.",
+        "en": "Fat around the neck and pharynx narrows the upper airway, which then closes as the muscles relax in sleep."
+      },
+      "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+    },
+    {
+      "id": "q2",
+      "question": {
+        "ar": "دراسة النوم تُظهر AHI يساوي 22 في الساعة. ما درجة الشدة؟",
+        "en": "A sleep study shows an AHI of 22 per hour. How severe is it?"
+      },
+      "options": [
+        {
+          "ar": "طبيعي",
+          "en": "Normal"
+        },
+        {
+          "ar": "خفيف",
+          "en": "Mild"
+        },
+        {
+          "ar": "متوسط",
+          "en": "Moderate"
+        },
+        {
+          "ar": "شديد",
+          "en": "Severe"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "AHI من 15 إلى أقل من 30 يعني درجة متوسطة.",
+        "en": "An AHI of 15 to less than 30 means moderate disease."
+      },
+      "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+    },
+    {
+      "id": "q3",
+      "question": {
+        "ar": "ما العلاج الأول لانقطاع النفس الانسدادي النومي المتوسط مع أعراض؟",
+        "en": "What is first-line treatment for symptomatic moderate obstructive sleep apnoea?"
+      },
+      "options": [
+        {
+          "ar": "حبوب منوّمة",
+          "en": "Sleeping tablets"
+        },
+        {
+          "ar": "جهاز CPAP مع تعديل نمط الحياة",
+          "en": "CPAP with lifestyle changes"
+        },
+        {
+          "ar": "أكسجين منزلي ليلاً",
+          "en": "Home oxygen at night"
+        },
+        {
+          "ar": "مضاد حيوي",
+          "en": "An antibiotic"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "CPAP يُبقي مجرى الهواء مفتوحاً بضغط هواء مستمر. الحبوب المنوّمة ترخي عضلات البلعوم وتزيد الحالة سوءاً.",
+        "en": "CPAP holds the airway open with continuous air pressure. Sleeping tablets relax the pharyngeal muscles and make the condition worse."
+      },
+      "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+    },
+    {
+      "id": "q4",
+      "question": {
+        "ar": "مريض يُشتبه بإصابته بانقطاع النفس الانسدادي النومي يعمل سائق حافلة. ما السؤال الذي يجب ألا يُنسى؟",
+        "en": "A patient with suspected obstructive sleep apnoea works as a bus driver. Which question must not be forgotten?"
+      },
+      "options": [
+        {
+          "ar": "هل شعرت بالنعاس أو نمت أثناء القيادة؟",
+          "en": "Have you felt sleepy or fallen asleep while driving?"
+        },
+        {
+          "ar": "ما نوع الحافلة؟",
+          "en": "What kind of bus is it?"
+        },
+        {
+          "ar": "كم عدد الركاب؟",
+          "en": "How many passengers are there?"
+        },
+        {
+          "ar": "هل تحب عملك؟",
+          "en": "Do you enjoy your job?"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "النعاس أثناء القيادة خطر على المريض وعلى الآخرين. السؤال عنه بند أمان، ويترتب عليه نصيحة بعدم القيادة عند النعاس وتسريع التقييم.",
+        "en": "Sleepiness at the wheel endangers the patient and others. Asking about it is a safety item, and it leads to advice not to drive when sleepy and to faster assessment."
+      },
+      "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+    }
+  ],
+  "sources": [
+    "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s",
+    "Geeky Medics: Obstructive sleep apnoea"
+  ]
+}

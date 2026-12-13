@@ -1,0 +1,546 @@
+{
+  "id": "im.resp.examination",
+  "version": 2,
+  "title": {
+    "ar": "فحص الصدر الكامل",
+    "en": "Full chest examination"
+  },
+  "summary": {
+    "ar": "فحص الجهاز التنفسي من الأطراف إلى الصدر بترتيب ثابت: المعاينة، الجسّ، القرع، التسمّع، من الأمام ثم من الخلف، مع ربط العلامات بالتشخيص.",
+    "en": "The respiratory examination from the periphery to the chest in a fixed order: inspection, palpation, percussion and auscultation, front then back, linking the signs to a diagnosis."
+  },
+  "minutes": 12,
+  "pre_question": {
+    "id": "pre",
+    "question": {
+      "ar": "عند فحص قاعدة الرئة اليمنى: قرع أصمّ جداً، أصوات تنفس غائبة، ورنين صوتي منخفض. ما التشخيص الأرجح؟",
+      "en": "At the right lung base there is stony dull percussion, absent breath sounds and reduced vocal resonance. What is the most likely diagnosis?"
+    },
+    "options": [
+      {
+        "ar": "التهاب رئوي (تصلّد)",
+        "en": "Pneumonia (consolidation)"
+      },
+      {
+        "ar": "انصباب جنبي",
+        "en": "Pleural effusion"
+      },
+      {
+        "ar": "استرواح الصدر",
+        "en": "Pneumothorax"
+      },
+      {
+        "ar": "ربو",
+        "en": "Asthma"
+      }
+    ],
+    "answer": 1,
+    "explanation": {
+      "ar": "السائل بين الرئة وجدار الصدر يعطي قرعاً أصمّ جداً ويحجب الصوت فينخفض الرنين الصوتي. في التصلّد الرنين الصوتي يزيد، وفي استرواح الصدر القرع مفرط الرنين.",
+      "en": "Fluid between the lung and the chest wall gives stony dullness and blocks sound, so vocal resonance falls. In consolidation vocal resonance increases, and in pneumothorax percussion is hyper-resonant."
+    },
+    "source": "Geeky Medics: Respiratory examination"
+  },
+  "objectives": [
+    {
+      "ar": "إجراء فحص تنفسي كامل بترتيب ثابت خلال وقت المحطة.",
+      "en": "Perform a full respiratory examination in a fixed order within the station time."
+    },
+    {
+      "ar": "تمييز العلامات المحيطية لأمراض الرئة في اليدين والوجه والرقبة.",
+      "en": "Recognise the peripheral signs of lung disease in the hands, face and neck."
+    },
+    {
+      "ar": "القرع والتسمّع بمقارنة الجهتين في كل مستوى، من الأمام والخلف.",
+      "en": "Percuss and auscultate comparing both sides at each level, front and back."
+    },
+    {
+      "ar": "ربط نتائج القرع والتسمّع والرنين الصوتي بالتشخيص: تصلّد، انصباب، استرواح، انخماص.",
+      "en": "Link percussion, auscultation and vocal resonance to a diagnosis: consolidation, effusion, pneumothorax or collapse."
+    },
+    {
+      "ar": "عرض النتائج بإيجاز واقتراح الفحوصات التالية.",
+      "en": "Present the findings briefly and suggest the next investigations."
+    }
+  ],
+  "history": [
+    {
+      "id": "symptoms",
+      "title": {
+        "ar": "الأعراض التنفسية",
+        "en": "Respiratory symptoms"
+      },
+      "items": [
+        {
+          "ar": "ضيق النفس: البداية، مع الجهد أم عند الراحة، وتحمّل الجهد.",
+          "en": "Breathlessness: onset, on exertion or at rest, and exercise tolerance."
+        },
+        {
+          "ar": "السعال: المدة، جاف أم مع بلغم، لون البلغم وكميته.",
+          "en": "Cough: duration, dry or productive, sputum colour and amount."
+        },
+        {
+          "ar": "نفث الدم.",
+          "en": "Haemoptysis."
+        },
+        {
+          "ar": "ألم صدر يزيد مع التنفس.",
+          "en": "Pleuritic chest pain."
+        },
+        {
+          "ar": "صفير.",
+          "en": "Wheeze."
+        },
+        {
+          "ar": "حمى، تعرّق ليلي، نقص وزن.",
+          "en": "Fever, night sweats and weight loss."
+        }
+      ]
+    },
+    {
+      "id": "exposure",
+      "title": {
+        "ar": "التعرّض وعوامل الخطورة",
+        "en": "Exposures and risk factors"
+      },
+      "items": [
+        {
+          "ar": "التدخين: الكمية والمدة (علبة-سنة).",
+          "en": "Smoking: amount and duration (pack-years)."
+        },
+        {
+          "ar": "المهنة والتعرّض للغبار أو الأسبستوس أو الطيور.",
+          "en": "Occupation and exposure to dust, asbestos or birds."
+        },
+        {
+          "ar": "سفر حديث أو مخالطة مريض سل.",
+          "en": "Recent travel or contact with tuberculosis."
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "title": {
+        "ar": "الخلفية والأدوية",
+        "en": "Background and medication"
+      },
+      "items": [
+        {
+          "ar": "أمراض الرئة المعروفة: ربو، COPD، سل سابق.",
+          "en": "Known lung disease: asthma, COPD or previous tuberculosis."
+        },
+        {
+          "ar": "البخاخات والأكسجين المنزلي، والحساسية الدوائية.",
+          "en": "Inhalers and home oxygen, and drug allergies."
+        }
+      ]
+    }
+  ],
+  "examination": [
+    {
+      "id": "prepare",
+      "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+      },
+      "detail": {
+        "ar": "تعقيم اليدين، التعريف بالنفس، التأكد من اسم المريض، شرح الفحص وأخذ الموافقة، وضعية 45 درجة مع كشف الصدر، والسؤال عن وجود ألم.",
+        "en": "Hand hygiene, introduction, confirming the patient's name, explaining and gaining consent, positioning at 45 degrees with the chest exposed, and asking about pain."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "general",
+      "title": {
+        "ar": "المعاينة العامة",
+        "en": "General inspection"
+      },
+      "detail": {
+        "ar": "من نهاية السرير: ضيق نفس، استعمال العضلات المساعدة، زرقة، سعال أو صفير مسموع، نحول. حول السرير: أكسجين، بخاخات، وعاء بلغم.",
+        "en": "From the end of the bed: breathlessness, use of accessory muscles, cyanosis, audible cough or wheeze, cachexia. Around the bed: oxygen, inhalers, a sputum pot."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "hands",
+      "title": {
+        "ar": "اليدان",
+        "en": "Hands"
+      },
+      "detail": {
+        "ar": "تعجّر الأصابع، اصفرار الأصابع من التبغ، زرقة محيطية، رجفة دقيقة (موسّعات القصبات)، ورجفة خافقة مع مدّ الرسغين (احتباس ثاني أكسيد الكربون).",
+        "en": "Finger clubbing, tar staining, peripheral cyanosis, fine tremor (bronchodilators), and a flapping tremor with the wrists extended (carbon dioxide retention)."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "pulse_rr",
+      "title": {
+        "ar": "النبض ومعدل التنفس",
+        "en": "Pulse and respiratory rate"
+      },
+      "detail": {
+        "ar": "معدل النبض وانتظامه، ومعدل التنفس. المعدل الطبيعي عند البالغ 12 إلى 20 نفساً في الدقيقة.",
+        "en": "Pulse rate and rhythm, and the respiratory rate. The normal adult rate is 12 to 20 breaths per minute."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "face_neck",
+      "title": {
+        "ar": "الوجه والرقبة",
+        "en": "Face and neck"
+      },
+      "detail": {
+        "ar": "شحوب الملتحمة، زرقة مركزية تحت اللسان، ارتفاع الوريد الوداجي، وجسّ العقد اللمفاوية في الرقبة وفوق الترقوة.",
+        "en": "Conjunctival pallor, central cyanosis under the tongue, a raised JVP, and palpation of the cervical and supraclavicular lymph nodes."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "trachea",
+      "title": {
+        "ar": "الرغامى وضربة القمة",
+        "en": "Trachea and apex beat"
+      },
+      "detail": {
+        "ar": "موقع الرغامى في الثلمة فوق القص: تنزاح بعيداً عن انصباب كبير أو استرواح ضاغط، وتنزاح نحو الانخماص. ثم جسّ ضربة القمة.",
+        "en": "Position of the trachea in the suprasternal notch: pushed away from a large effusion or tension pneumothorax, pulled towards collapse. Then the apex beat."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "chest_inspection",
+      "title": {
+        "ar": "معاينة الصدر",
+        "en": "Inspection of the chest"
+      },
+      "detail": {
+        "ar": "الندب، التشوّهات (صدر برميلي، صدر مقعّر أو بارز)، وتناظر الحركة مع التنفس.",
+        "en": "Scars, deformities (barrel chest, pectus excavatum or carinatum), and symmetry of movement with breathing."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "expansion",
+      "title": {
+        "ar": "تمدّد الصدر",
+        "en": "Chest expansion"
+      },
+      "detail": {
+        "ar": "اليدان على جانبي الصدر والإبهامان متقابلان عند الخط الناصف. نقص التمدّد في جهة واحدة يدل على مرض في تلك الجهة.",
+        "en": "Hands on the sides of the chest with the thumbs meeting in the midline. Reduced expansion on one side points to disease on that side."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "percussion",
+      "title": {
+        "ar": "القرع",
+        "en": "Percussion"
+      },
+      "detail": {
+        "ar": "من فوق الترقوة إلى الأسفل مع مقارنة الجهتين في كل مستوى، ويشمل الإبطين. أصمّ: تصلّد أو انخماص. أصمّ جداً: انصباب. مفرط الرنين: استرواح أو انتفاخ رئوي.",
+        "en": "From above the clavicle downwards, comparing both sides at each level, including the axillae. Dull: consolidation or collapse. Stony dull: effusion. Hyper-resonant: pneumothorax or emphysema."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "auscultation",
+      "title": {
+        "ar": "التسمّع",
+        "en": "Auscultation"
+      },
+      "detail": {
+        "ar": "في مواضع القرع نفسها والمريض يتنفس بعمق من الفم. تُوصف أصوات التنفس (حويصلية أم قصبية، وشدتها) والأصوات المضافة: صفير، خراخر ناعمة أو خشنة، احتكاك جنبي.",
+        "en": "At the same sites as percussion, with the patient breathing deeply through the mouth. Describe the breath sounds (vesicular or bronchial, and their volume) and added sounds: wheeze, fine or coarse crackles, a pleural rub."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "vocal_resonance",
+      "title": {
+        "ar": "الرنين الصوتي",
+        "en": "Vocal resonance"
+      },
+      "detail": {
+        "ar": "يقول المريض «تسعة وتسعون» أثناء التسمّع. يزيد فوق التصلّد وينخفض فوق الانصباب واسترواح الصدر.",
+        "en": "The patient says \"ninety-nine\" during auscultation. Increased over consolidation, reduced over effusion and pneumothorax."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "posterior",
+      "title": {
+        "ar": "الصدر من الخلف",
+        "en": "Posterior chest"
+      },
+      "detail": {
+        "ar": "المريض جالس ومنحنٍ للأمام مع تصالب الذراعين: تُعاد المعاينة والتمدّد والقرع والتسمّع والرنين الصوتي.",
+        "en": "With the patient sitting forward and the arms crossed: inspection, expansion, percussion, auscultation and vocal resonance are repeated."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "complete",
+      "title": {
+        "ar": "إتمام الفحص",
+        "en": "Completing the examination"
+      },
+      "detail": {
+        "ar": "وذمة الكاحلين وتورّم الساقين، ثم شكر المريض وتغطيته وتعقيم اليدين. يُذكر طلب العلامات الحيوية وتشبّع الأكسجين وقياس ذروة الجريان وفحص البلغم.",
+        "en": "Ankle oedema and calf swelling, then thanking and covering the patient and hand hygiene. State that vital signs, oxygen saturation, peak flow and sputum would be checked."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    }
+  ],
+  "investigations": [
+    {
+      "id": "sats",
+      "title": {
+        "ar": "تشبّع الأكسجين والعلامات الحيوية",
+        "en": "Oxygen saturation and vital signs"
+      },
+      "detail": {
+        "ar": "تُقاس لكل مريض لديه أعراض تنفسية.",
+        "en": "Measured in every patient with respiratory symptoms."
+      }
+    },
+    {
+      "id": "peak_flow",
+      "title": {
+        "ar": "ذروة الجريان الزفيري",
+        "en": "Peak expiratory flow"
+      },
+      "detail": {
+        "ar": "تُقارن بأفضل قيمة للمريض أو بالقيمة المتوقعة.",
+        "en": "Compared with the patient's best or the predicted value."
+      }
+    },
+    {
+      "id": "cxr",
+      "title": {
+        "ar": "صورة الصدر",
+        "en": "Chest X-ray"
+      },
+      "detail": {
+        "ar": "تصلّد، انصباب، استرواح، انخماص، كتلة، أو فرط انتفاخ.",
+        "en": "Consolidation, effusion, pneumothorax, collapse, a mass or hyperinflation."
+      }
+    },
+    {
+      "id": "abg",
+      "title": {
+        "ar": "غازات الدم الشرياني",
+        "en": "Arterial blood gas"
+      },
+      "detail": {
+        "ar": "عند نقص التشبّع أو الشك باحتباس ثاني أكسيد الكربون.",
+        "en": "When saturation is low or carbon dioxide retention is suspected."
+      }
+    },
+    {
+      "id": "bloods_sputum",
+      "title": {
+        "ar": "تحاليل الدم والبلغم",
+        "en": "Bloods and sputum"
+      },
+      "detail": {
+        "ar": "تعداد الدم، مؤشرات الالتهاب، وزراعة البلغم عند الشك بعدوى.",
+        "en": "Full blood count, inflammatory markers, and sputum culture when infection is suspected."
+      }
+    },
+    {
+      "id": "spirometry",
+      "title": {
+        "ar": "قياس التنفس",
+        "en": "Spirometry"
+      },
+      "detail": {
+        "ar": "يميّز النمط الانسدادي عن التقييدي في الأمراض المزمنة.",
+        "en": "Separates an obstructive from a restrictive pattern in chronic disease."
+      }
+    }
+  ],
+  "pitfalls": [
+    {
+      "ar": "البدء بالتسمّع مباشرة وتجاوز المعاينة واليدين والرغامى.",
+      "en": "Going straight to auscultation and skipping inspection, the hands and the trachea."
+    },
+    {
+      "ar": "عدم مقارنة الجهتين في كل مستوى أثناء القرع والتسمّع.",
+      "en": "Not comparing both sides at each level during percussion and auscultation."
+    },
+    {
+      "ar": "نسيان فحص الصدر من الخلف، مع أن معظم العلامات فيه.",
+      "en": "Forgetting the back of the chest, where most signs are found."
+    },
+    {
+      "ar": "نسيان الإبطين وقمتي الرئتين فوق الترقوة.",
+      "en": "Forgetting the axillae and the lung apices above the clavicles."
+    },
+    {
+      "ar": "التسمّع فوق الملابس.",
+      "en": "Listening through clothing."
+    },
+    {
+      "ar": "وصف العلامات دون ربطها بتشخيص عند العرض.",
+      "en": "Listing the signs without linking them to a diagnosis when presenting."
+    },
+    {
+      "ar": "نسيان تعقيم اليدين والسؤال عن الألم وتغطية المريض بعد الفحص.",
+      "en": "Forgetting hand hygiene, asking about pain, and covering the patient afterwards."
+    }
+  ],
+  "key_points": [
+    {
+      "ar": "الترتيب ثابت: معاينة، جسّ، قرع، تسمّع، من الأمام ثم من الخلف.",
+      "en": "The order is fixed: inspection, palpation, percussion, auscultation, front then back."
+    },
+    {
+      "ar": "مقارنة الجهتين في كل مستوى هي أساس القرع والتسمّع.",
+      "en": "Comparing both sides at each level is the basis of percussion and auscultation."
+    },
+    {
+      "ar": "التصلّد: قرع أصمّ، تنفس قصبي، ورنين صوتي زائد.",
+      "en": "Consolidation: dull percussion, bronchial breathing and increased vocal resonance."
+    },
+    {
+      "ar": "الانصباب: قرع أصمّ جداً، أصوات تنفس غائبة، ورنين صوتي منخفض.",
+      "en": "Effusion: stony dull percussion, absent breath sounds and reduced vocal resonance."
+    },
+    {
+      "ar": "الرغامى تنزاح بعيداً عن الانصباب الكبير والاسترواح الضاغط، ونحو الانخماص.",
+      "en": "The trachea moves away from a large effusion and tension pneumothorax, and towards collapse."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": {
+        "ar": "ما الترتيب الصحيح لفحص الصدر؟",
+        "en": "What is the correct order for examining the chest?"
+      },
+      "options": [
+        {
+          "ar": "تسمّع، قرع، جسّ، معاينة",
+          "en": "Auscultation, percussion, palpation, inspection"
+        },
+        {
+          "ar": "معاينة، جسّ، قرع، تسمّع",
+          "en": "Inspection, palpation, percussion, auscultation"
+        },
+        {
+          "ar": "قرع، معاينة، تسمّع، جسّ",
+          "en": "Percussion, inspection, auscultation, palpation"
+        },
+        {
+          "ar": "جسّ، تسمّع، معاينة، قرع",
+          "en": "Palpation, auscultation, inspection, percussion"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "المعاينة أولاً لأنها لا تحتاج لمس المريض، ثم الجسّ فالقرع فالتسمّع. الترتيب الثابت يمنع نسيان أي خطوة.",
+        "en": "Inspection comes first because it needs no contact, then palpation, percussion and auscultation. A fixed order stops steps being forgotten."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "q2",
+      "question": {
+        "ar": "قرع أصمّ مع تنفس قصبي ورنين صوتي زائد في الفص السفلي الأيسر. ما التشخيص؟",
+        "en": "Dull percussion with bronchial breathing and increased vocal resonance over the left lower lobe. What is the diagnosis?"
+      },
+      "options": [
+        {
+          "ar": "انصباب جنبي",
+          "en": "Pleural effusion"
+        },
+        {
+          "ar": "استرواح الصدر",
+          "en": "Pneumothorax"
+        },
+        {
+          "ar": "تصلّد (التهاب رئوي)",
+          "en": "Consolidation (pneumonia)"
+        },
+        {
+          "ar": "انتفاخ رئوي",
+          "en": "Emphysema"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "الرئة المتصلّدة تنقل الصوت أفضل من الرئة المليئة بالهواء، فيُسمع التنفس القصبي ويزيد الرنين الصوتي.",
+        "en": "Consolidated lung conducts sound better than air-filled lung, so bronchial breathing is heard and vocal resonance increases."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "q3",
+      "question": {
+        "ar": "مريض بضيق نفس مفاجئ، قرع مفرط الرنين وأصوات تنفس غائبة في الجهة اليمنى، والرغامى منزاحة إلى اليسار. ما التشخيص؟",
+        "en": "A patient has sudden breathlessness, hyper-resonant percussion and absent breath sounds on the right, and the trachea is pushed to the left. What is the diagnosis?"
+      },
+      "options": [
+        {
+          "ar": "استرواح الصدر الضاغط في الجهة اليمنى",
+          "en": "Right-sided tension pneumothorax"
+        },
+        {
+          "ar": "انخماص الرئة اليمنى",
+          "en": "Collapse of the right lung"
+        },
+        {
+          "ar": "انصباب جنبي أيسر",
+          "en": "Left pleural effusion"
+        },
+        {
+          "ar": "التهاب رئوي أيمن",
+          "en": "Right-sided pneumonia"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الهواء المحبوس تحت الضغط يعطي قرعاً مفرط الرنين ويدفع الرغامى إلى الجهة المقابلة. الانخماص يسحب الرغامى نحو الجهة المصابة.",
+        "en": "Air trapped under pressure gives hyper-resonance and pushes the trachea to the opposite side. Collapse pulls the trachea towards the affected side."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    },
+    {
+      "id": "q4",
+      "question": {
+        "ar": "رجفة خافقة في اليدين مع مدّ الرسغين عند مريض COPD. على ماذا تدل؟",
+        "en": "A flapping tremor of the hands with the wrists extended in a patient with COPD. What does it suggest?"
+      },
+      "options": [
+        {
+          "ar": "أثر جانبي للسالبوتامول",
+          "en": "A side effect of salbutamol"
+        },
+        {
+          "ar": "احتباس ثاني أكسيد الكربون",
+          "en": "Carbon dioxide retention"
+        },
+        {
+          "ar": "نقص سكر الدم",
+          "en": "Hypoglycaemia"
+        },
+        {
+          "ar": "فرط نشاط الدرقية",
+          "en": "An overactive thyroid"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الرجفة الخافقة تدل على احتباس ثاني أكسيد الكربون وتستدعي غازات الدم الشرياني. السالبوتامول يسبب رجفة دقيقة سريعة وليست خافقة.",
+        "en": "A flapping tremor points to carbon dioxide retention and calls for an arterial blood gas. Salbutamol causes a fine, fast tremor, not a flap."
+      },
+      "source": "Geeky Medics: Respiratory examination"
+    }
+  ],
+  "sources": [
+    "Geeky Medics: Respiratory examination (OSCE guide)"
+  ]
+}
