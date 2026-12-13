@@ -205,6 +205,7 @@ All are read by `backend/app/config.py`. See `.env.example` for the layout.
 | `TERMS_VERSION` | `2026-12` | Version of the terms stored with each new account. Change it when the terms change. |
 | `SMS_PROVIDER` | `none` | Only `none` exists for now. |
 | `CORS_ORIGINS` | local dev origins | Other browser origins allowed to call the API. Not needed for the station page (same origin). |
+| `CORS_ORIGIN_REGEX` | `http://(localhost\|127\.0\.0\.1)(:\d+)?` | Origins allowed by pattern (whole origin must match): local development on any port, e.g. `flutter run -d chrome`. Empty = off. |
 
 After changing `.env` on the server: `docker compose up -d` (a plain restart
 does not re-read the file).
