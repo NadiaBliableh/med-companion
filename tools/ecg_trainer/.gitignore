@@ -1,0 +1,4 @@
+# downloaded PTB-XL files and everything the pipeline generates
+data/
+output/
+.venv/
