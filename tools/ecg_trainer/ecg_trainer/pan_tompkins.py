@@ -130,17 +130,24 @@ def detect(x: np.ndarray, fs: float, refractory_s: float = 0.200) -> QRS:
         return empty
 
     p = np.array(sorted(set(peaks)), int)
-    # Move each detection onto the R peak of the band-passed signal, within +-80 ms.
-    # The polarity is decided once for the record (sign of the band-passed signal at the
-    # detections, majority vote): snapping to |bp| would land on the R wave for one beat
-    # and on a deep S wave for the next, and that alternation alone makes the RR
-    # intervals look irregular.
+    # Move each detection onto the R peak, within +-80 ms. The polarity is decided once for
+    # the record: snapping to |bp| would land on the R wave for one beat and on a deep S
+    # wave for the next, and that alternation alone makes the RR intervals look irregular.
+    # Team decision: the polarity comes from the QRS shape, not from the sign of bp at the
+    # detection index. The integrated hump peaks between the R up-slope and the S
+    # down-slope, so on an upright QRS with any S wave bp[detection] is often already
+    # negative, and a majority vote on that sign put every marker on the S trough (records
+    # 3, 108, 263, 626, 698). Instead, per beat, the tallest positive excursion of bp in
+    # the window is compared with the deepest negative one, and the median over beats wins.
     half = int(0.08 * fs)
-    polarity = 1.0 if np.sum(np.sign(bp[p])) >= 0 else -1.0
-    refined = []
-    for i in p:
-        lo, hi = max(0, i - half), min(bp.size, i + half + 1)
-        refined.append(lo + int(np.argmax(polarity * bp[lo:hi])))
+    windows = [(max(0, i - half), min(bp.size, i + half + 1)) for i in p]
+    ups = float(np.median([np.max(bp[lo:hi]) for lo, hi in windows]))
+    downs = float(np.median([-np.min(bp[lo:hi]) for lo, hi in windows]))
+    polarity = 1.0 if ups >= downs else -1.0
+    # (Finishing the snap on the raw signal was tried and dropped: the apex moves by at
+    # most a sample, but on record 626 that made the median RR exactly 600 ms = 100.0 bpm,
+    # and the strict "> 100" rule then called a sinus tachycardia normal.)
+    refined = [lo + int(np.argmax(polarity * bp[lo:hi])) for lo, hi in windows]
     # two detections pulled onto the same wave, or closer than the refractory period, are one beat
     merged: list[int] = []
     for i in sorted(set(refined)):
