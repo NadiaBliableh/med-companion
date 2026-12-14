@@ -19,3 +19,12 @@
 ## No longer used
 - `heart.png` — decorative app image (still used elsewhere).
 - `heart_chambers.jpg` / `heart_chambers_labeled.jpg` — the earlier OpenStax College (CC BY 3.0) Visual Lab image, replaced by the label-free SVG above. These files may remain in the repo but are not bundled or shown.
+
+## ECG Trainer strips (`ecg_trainer/ptbxl-*/`)
+
+- **Data:** PTB-XL, a large publicly available electrocardiography dataset, v1.0.3. Wagner P, Strodthoff N,
+  Bousseljot R-D, et al. *Scientific Data* 7, 154 (2020). https://physionet.org/content/ptb-xl/1.0.3/
+- **License:** Creative Commons Attribution 4.0 International (**CC BY 4.0**): https://creativecommons.org/licenses/by/4.0/
+- **What we changed:** lead II of 12 records drawn as ECG paper (25 mm/s, 10 mm/mV) and the stage images of our
+  digitizer, made by `tools/ecg_trainer` (`python -m ecg_trainer.export_exercises`). The signals are not altered.
+- **Attribution shown in-app:** under every exercise: "Source: PTB-XL v1.0.3 lead II · record N (CC BY 4.0)".

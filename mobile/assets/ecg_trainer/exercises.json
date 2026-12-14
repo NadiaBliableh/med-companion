@@ -1,0 +1,710 @@
+[
+ {
+  "id": "ptbxl-00003",
+  "ecg_id": 3,
+  "rhythm": "NORM",
+  "hr_true": 63.8,
+  "hr_image": 63.8,
+  "rr_cv": 0.02,
+  "reason_en": "The RR intervals are regular (RR CV 0.02 ≤ 0.15) and the rate is 64 bpm, between 60 and 100: normal sinus rhythm.",
+  "reason_ar": "فترات RR منتظمة (معامل الاختلاف 0.02 ≤ 0.15) والمعدل 64 نبضة/دقيقة، بين 60 و100: نظم جيبي طبيعي.",
+  "source": "PTB-XL v1.0.3 lead II",
+  "strip": "strip.webp",
+  "stages": [
+   "grid_removed.webp",
+   "binary.webp",
+   "cleaned_diff.webp",
+   "overlay.webp",
+   "peaks.webp"
+  ],
+  "stage_captions": {
+   "cleaned_diff.webp": {
+    "ar": "Opening بنواة 2×2 أزاح الخط بكسل واحد تقريبًا: حذف 3004 بكسل من حافته (أحمر) وأضاف 2873 بجانبها (أزرق)، من 6916 بكسل حبر. نقاط التشويش المعزولة التي حذفها: 0. Closing ملأ 411 بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.",
+    "en": "The 2×2 opening moved the trace by about one pixel: it removed 3004 px from its edge (red) and added 2873 next to it (blue), of 6916 ink pixels. Isolated noise specks it removed: 0. Closing filled 411 px (green) in corners and small gaps. Zoom in to see the colours."
+   }
+  },
+  "image_sizes": {
+   "binary.webp": [
+    2080,
+    320
+   ],
+   "cleaned_diff.webp": [
+    2080,
+    320
+   ],
+   "grid_removed.webp": [
+    2080,
+    320
+   ],
+   "overlay.webp": [
+    1301,
+    391
+   ],
+   "peaks.webp": [
+    1301,
+    372
+   ],
+   "strip.webp": [
+    2080,
+    320
+   ]
+  },
+  "morphology": {
+   "ink_px": 6916,
+   "removed_px": 3004,
+   "shifted_px": 2873,
+   "filled_px": 411,
+   "speck_px": 0
+  },
+  "needs_review": true
+ },
+ {
+  "id": "ptbxl-00103",
+  "ecg_id": 103,
+  "rhythm": "STACH",
+  "hr_true": 104.3,
+  "hr_image": 105.3,
+  "rr_cv": 0.01,
+  "reason_en": "The RR intervals are regular (RR CV 0.01 ≤ 0.15) and the rate is 104 bpm, above 100: sinus tachycardia.",
+  "reason_ar": "فترات RR منتظمة (معامل الاختلاف 0.01 ≤ 0.15) والمعدل 104 نبضة/دقيقة، أعلى من 100: تسارع جيبي.",
+  "source": "PTB-XL v1.0.3 lead II",
+  "strip": "strip.webp",
+  "stages": [
+   "grid_removed.webp",
+   "binary.webp",
+   "cleaned_diff.webp",
+   "overlay.webp",
+   "peaks.webp"
+  ],
+  "stage_captions": {
+   "cleaned_diff.webp": {
+    "ar": "Opening بنواة 2×2 أزاح الخط بكسل واحد تقريبًا: حذف 3020 بكسل من حافته (أحمر) وأضاف 2871 بجانبها (أزرق)، من 6561 بكسل حبر. نقاط التشويش المعزولة التي حذفها: 0. Closing ملأ 324 بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.",
+    "en": "The 2×2 opening moved the trace by about one pixel: it removed 3020 px from its edge (red) and added 2871 next to it (blue), of 6561 ink pixels. Isolated noise specks it removed: 0. Closing filled 324 px (green) in corners and small gaps. Zoom in to see the colours."
+   }
+  },
+  "image_sizes": {
+   "binary.webp": [
+    2080,
+    320
+   ],
+   "cleaned_diff.webp": [
+    2080,
+    320
+   ],
+   "grid_removed.webp": [
+    2080,
+    320
+   ],
+   "overlay.webp": [
+    1301,
+    391
+   ],
+   "peaks.webp": [
+    1301,
+    372
+   ],
+   "strip.webp": [
+    2080,
+    320
+   ]
+  },
+  "morphology": {
+   "ink_px": 6561,
+   "removed_px": 3020,
+   "shifted_px": 2871,
+   "filled_px": 324,
+   "speck_px": 0
+  },
+  "needs_review": true
+ },
+ {
+  "id": "ptbxl-00021",
+  "ecg_id": 21,
+  "rhythm": "NORM",
+  "hr_true": 72.3,
+  "hr_image": 73.2,
+  "rr_cv": 0.07,
+  "reason_en": "The RR intervals are regular (RR CV 0.07 ≤ 0.15) and the rate is 72 bpm, between 60 and 100: normal sinus rhythm.",
+  "reason_ar": "فترات RR منتظمة (معامل الاختلاف 0.07 ≤ 0.15) والمعدل 72 نبضة/دقيقة، بين 60 و100: نظم جيبي طبيعي.",
+  "source": "PTB-XL v1.0.3 lead II",
+  "strip": "strip.webp",
+  "stages": [
+   "grid_removed.webp",
+   "binary.webp",
+   "cleaned_diff.webp",
+   "overlay.webp",
+   "peaks.webp"
+  ],
+  "stage_captions": {
+   "cleaned_diff.webp": {
+    "ar": "Opening بنواة 2×2 أزاح الخط بكسل واحد تقريبًا: حذف 4018 بكسل من حافته (أحمر) وأضاف 3941 بجانبها (أزرق)، من 8976 بكسل حبر. نقاط التشويش المعزولة التي حذفها: 0. Closing ملأ 522 بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.",
+    "en": "The 2×2 opening moved the trace by about one pixel: it removed 4018 px from its edge (red) and added 3941 next to it (blue), of 8976 ink pixels. Isolated noise specks it removed: 0. Closing filled 522 px (green) in corners and small gaps. Zoom in to see the colours."
+   }
+  },
+  "image_sizes": {
+   "binary.webp": [
+    2080,
+    320
+   ],
+   "cleaned_diff.webp": [
+    2080,
+    320
+   ],
+   "grid_removed.webp": [
+    2080,
+    320
+   ],
+   "overlay.webp": [
+    1284,
+    391
+   ],
+   "peaks.webp": [
+    1297,
+    372
+   ],
+   "strip.webp": [
+    2080,
+    320
+   ]
+  },
+  "morphology": {
+   "ink_px": 8976,
+   "removed_px": 4018,
+   "shifted_px": 3941,
+   "filled_px": 522,
+   "speck_px": 0
+  },
+  "needs_review": true
+ },
+ {
+  "id": "ptbxl-00002",
+  "ecg_id": 2,
+  "rhythm": "SBRAD",
+  "hr_true": 45.8,
+  "hr_image": 46.2,
+  "rr_cv": 0.06,
+  "reason_en": "The RR intervals are regular (RR CV 0.06 ≤ 0.15) and the rate is 46 bpm, below 60: sinus bradycardia.",
+  "reason_ar": "فترات RR منتظمة (معامل الاختلاف 0.06 ≤ 0.15) والمعدل 46 نبضة/دقيقة، أقل من 60: بطء جيبي.",
+  "source": "PTB-XL v1.0.3 lead II",
+  "strip": "strip.webp",
+  "stages": [
+   "grid_removed.webp",
+   "binary.webp",
+   "cleaned_diff.webp",
+   "overlay.webp",
+   "peaks.webp"
+  ],
+  "stage_captions": {
+   "cleaned_diff.webp": {
+    "ar": "Opening بنواة 2×2 أزاح الخط بكسل واحد تقريبًا: حذف 3741 بكسل من حافته (أحمر) وأضاف 3594 بجانبها (أزرق)، من 8559 بكسل حبر. نقاط التشويش المعزولة التي حذفها: 0. Closing ملأ 593 بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.",
+    "en": "The 2×2 opening moved the trace by about one pixel: it removed 3741 px from its edge (red) and added 3594 next to it (blue), of 8559 ink pixels. Isolated noise specks it removed: 0. Closing filled 593 px (green) in corners and small gaps. Zoom in to see the colours."
+   }
+  },
+  "image_sizes": {
+   "binary.webp": [
+    2080,
+    320
+   ],
+   "cleaned_diff.webp": [
+    2080,
+    320
+   ],
+   "grid_removed.webp": [
+    2080,
+    320
+   ],
+   "overlay.webp": [
+    1301,
+    391
+   ],
+   "peaks.webp": [
+    1301,
+    372
+   ],
+   "strip.webp": [
+    2080,
+    320
+   ]
+  },
+  "morphology": {
+   "ink_px": 8559,
+   "removed_px": 3741,
+   "shifted_px": 3594,
+   "filled_px": 593,
+   "speck_px": 0
+  },
+  "needs_review": true
+ },
+ {
+  "id": "ptbxl-00330",
+  "ecg_id": 330,
+  "rhythm": "AFIB",
+  "hr_true": 65.9,
+  "hr_image": 65.9,
+  "rr_cv": 0.19,
+  "reason_en": "The RR intervals are irregularly irregular (RR CV 0.19 > 0.15): atrial fibrillation. The rate (66 bpm) does not change the label.",
+  "reason_ar": "فترات RR غير منتظمة بلا نمط (معامل الاختلاف 0.19 أكبر من 0.15): رجفان أذيني. المعدل (66 نبضة/دقيقة) لا يغيّر التسمية.",
+  "source": "PTB-XL v1.0.3 lead II",
+  "strip": "strip.webp",
+  "stages": [
+   "grid_removed.webp",
+   "binary.webp",
+   "cleaned_diff.webp",
+   "overlay.webp",
+   "peaks.webp"
+  ],
+  "stage_captions": {
+   "cleaned_diff.webp": {
+    "ar": "Opening بنواة 2×2 أزاح الخط بكسل واحد تقريبًا: حذف 3551 بكسل من حافته (أحمر) وأضاف 3448 بجانبها (أزرق)، من 8017 بكسل حبر. نقاط التشويش المعزولة التي حذفها: 0. Closing ملأ 427 بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.",
+    "en": "The 2×2 opening moved the trace by about one pixel: it removed 3551 px from its edge (red) and added 3448 next to it (blue), of 8017 ink pixels. Isolated noise specks it removed: 0. Closing filled 427 px (green) in corners and small gaps. Zoom in to see the colours."
+   }
+  },
+  "image_sizes": {
+   "binary.webp": [
+    2080,
+    320
+   ],
+   "cleaned_diff.webp": [
+    2080,
+    320
+   ],
+   "grid_removed.webp": [
+    2080,
+    320
+   ],
+   "overlay.webp": [
+    1297,
+    391
+   ],
+   "peaks.webp": [
+    1297,
+    372
+   ],
+   "strip.webp": [
+    2080,
+    320
+   ]
+  },
+  "morphology": {
+   "ink_px": 8017,
+   "removed_px": 3551,
+   "shifted_px": 3448,
+   "filled_px": 427,
+   "speck_px": 0
+  },
+  "needs_review": true
+ },
+ {
+  "id": "ptbxl-00012",
+  "ecg_id": 12,
+  "rhythm": "SBRAD",
+  "hr_true": 48.8,
+  "hr_image": 49.0,
+  "rr_cv": 0.06,
+  "reason_en": "The RR intervals are regular (RR CV 0.06 ≤ 0.15) and the rate is 49 bpm, below 60: sinus bradycardia.",
+  "reason_ar": "فترات RR منتظمة (معامل الاختلاف 0.06 ≤ 0.15) والمعدل 49 نبضة/دقيقة، أقل من 60: بطء جيبي.",
+  "source": "PTB-XL v1.0.3 lead II",
+  "strip": "strip.webp",
+  "stages": [
+   "grid_removed.webp",
+   "binary.webp",
+   "cleaned_diff.webp",
+   "overlay.webp",
+   "peaks.webp"
+  ],
+  "stage_captions": {
+   "cleaned_diff.webp": {
+    "ar": "Opening بنواة 2×2 أزاح الخط بكسل واحد تقريبًا: حذف 2908 بكسل من حافته (أحمر) وأضاف 2863 بجانبها (أزرق)، من 6344 بكسل حبر. نقاط التشويش المعزولة التي حذفها: 0. Closing ملأ 227 بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.",
+    "en": "The 2×2 opening moved the trace by about one pixel: it removed 2908 px from its edge (red) and added 2863 next to it (blue), of 6344 ink pixels. Isolated noise specks it removed: 0. Closing filled 227 px (green) in corners and small gaps. Zoom in to see the colours."
+   }
+  },
+  "image_sizes": {
+   "binary.webp": [
+    2080,
+    320
+   ],
+   "cleaned_diff.webp": [
+    2080,
+    320
+   ],
+   "grid_removed.webp": [
+    2080,
+    320
+   ],
+   "overlay.webp": [
+    1284,
+    391
+   ],
+   "peaks.webp": [
+    1297,
+    372
+   ],
+   "strip.webp": [
+    2080,
+    320
+   ]
+  },
+  "morphology": {
+   "ink_px": 6344,
+   "removed_px": 2908,
+   "shifted_px": 2863,
+   "filled_px": 227,
+   "speck_px": 0
+  },
+  "needs_review": true
+ },
+ {
+  "id": "ptbxl-00108",
+  "ecg_id": 108,
+  "rhythm": "STACH",
+  "hr_true": 120.0,
+  "hr_image": 122.4,
+  "rr_cv": 0.02,
+  "reason_en": "The RR intervals are regular (RR CV 0.02 ≤ 0.15) and the rate is 120 bpm, above 100: sinus tachycardia.",
+  "reason_ar": "فترات RR منتظمة (معامل الاختلاف 0.02 ≤ 0.15) والمعدل 120 نبضة/دقيقة، أعلى من 100: تسارع جيبي.",
+  "source": "PTB-XL v1.0.3 lead II",
+  "strip": "strip.webp",
+  "stages": [
+   "grid_removed.webp",
+   "binary.webp",
+   "cleaned_diff.webp",
+   "overlay.webp",
+   "peaks.webp"
+  ],
+  "stage_captions": {
+   "cleaned_diff.webp": {
+    "ar": "Opening بنواة 2×2 أزاح الخط بكسل واحد تقريبًا: حذف 5926 بكسل من حافته (أحمر) وأضاف 5749 بجانبها (أزرق)، من 13792 بكسل حبر. نقاط التشويش المعزولة التي حذفها: 0. Closing ملأ 1302 بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.",
+    "en": "The 2×2 opening moved the trace by about one pixel: it removed 5926 px from its edge (red) and added 5749 next to it (blue), of 13792 ink pixels. Isolated noise specks it removed: 0. Closing filled 1302 px (green) in corners and small gaps. Zoom in to see the colours."
+   }
+  },
+  "image_sizes": {
+   "binary.webp": [
+    2080,
+    320
+   ],
+   "cleaned_diff.webp": [
+    2080,
+    320
+   ],
+   "grid_removed.webp": [
+    2080,
+    320
+   ],
+   "overlay.webp": [
+    1284,
+    391
+   ],
+   "peaks.webp": [
+    1297,
+    372
+   ],
+   "strip.webp": [
+    2080,
+    320
+   ]
+  },
+  "morphology": {
+   "ink_px": 13792,
+   "removed_px": 5926,
+   "shifted_px": 5749,
+   "filled_px": 1302,
+   "speck_px": 0
+  },
+  "needs_review": true
+ },
+ {
+  "id": "ptbxl-00337",
+  "ecg_id": 337,
+  "rhythm": "AFIB",
+  "hr_true": 90.2,
+  "hr_image": 90.9,
+  "rr_cv": 0.23,
+  "reason_en": "The RR intervals are irregularly irregular (RR CV 0.23 > 0.15): atrial fibrillation. The rate (90 bpm) does not change the label.",
+  "reason_ar": "فترات RR غير منتظمة بلا نمط (معامل الاختلاف 0.23 أكبر من 0.15): رجفان أذيني. المعدل (90 نبضة/دقيقة) لا يغيّر التسمية.",
+  "source": "PTB-XL v1.0.3 lead II",
+  "strip": "strip.webp",
+  "stages": [
+   "grid_removed.webp",
+   "binary.webp",
+   "cleaned_diff.webp",
+   "overlay.webp",
+   "peaks.webp"
+  ],
+  "stage_captions": {
+   "cleaned_diff.webp": {
+    "ar": "Opening بنواة 2×2 أزاح الخط بكسل واحد تقريبًا: حذف 3624 بكسل من حافته (أحمر) وأضاف 3540 بجانبها (أزرق)، من 8125 بكسل حبر. نقاط التشويش المعزولة التي حذفها: 0. Closing ملأ 459 بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.",
+    "en": "The 2×2 opening moved the trace by about one pixel: it removed 3624 px from its edge (red) and added 3540 next to it (blue), of 8125 ink pixels. Isolated noise specks it removed: 0. Closing filled 459 px (green) in corners and small gaps. Zoom in to see the colours."
+   }
+  },
+  "image_sizes": {
+   "binary.webp": [
+    2080,
+    320
+   ],
+   "cleaned_diff.webp": [
+    2080,
+    320
+   ],
+   "grid_removed.webp": [
+    2080,
+    320
+   ],
+   "overlay.webp": [
+    1284,
+    391
+   ],
+   "peaks.webp": [
+    1284,
+    372
+   ],
+   "strip.webp": [
+    2080,
+    320
+   ]
+  },
+  "morphology": {
+   "ink_px": 8125,
+   "removed_px": 3624,
+   "shifted_px": 3540,
+   "filled_px": 459,
+   "speck_px": 0
+  },
+  "needs_review": true
+ },
+ {
+  "id": "ptbxl-00282",
+  "ecg_id": 282,
+  "rhythm": "AFIB",
+  "hr_true": 77.9,
+  "hr_image": 77.9,
+  "rr_cv": 0.22,
+  "reason_en": "The RR intervals are irregularly irregular (RR CV 0.22 > 0.15): atrial fibrillation. The rate (78 bpm) does not change the label.",
+  "reason_ar": "فترات RR غير منتظمة بلا نمط (معامل الاختلاف 0.22 أكبر من 0.15): رجفان أذيني. المعدل (78 نبضة/دقيقة) لا يغيّر التسمية.",
+  "source": "PTB-XL v1.0.3 lead II",
+  "strip": "strip.webp",
+  "stages": [
+   "grid_removed.webp",
+   "binary.webp",
+   "cleaned_diff.webp",
+   "overlay.webp",
+   "peaks.webp"
+  ],
+  "stage_captions": {
+   "cleaned_diff.webp": {
+    "ar": "Opening بنواة 2×2 أزاح الخط بكسل واحد تقريبًا: حذف 2884 بكسل من حافته (أحمر) وأضاف 2760 بجانبها (أزرق)، من 6495 بكسل حبر. نقاط التشويش المعزولة التي حذفها: 0. Closing ملأ 356 بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.",
+    "en": "The 2×2 opening moved the trace by about one pixel: it removed 2884 px from its edge (red) and added 2760 next to it (blue), of 6495 ink pixels. Isolated noise specks it removed: 0. Closing filled 356 px (green) in corners and small gaps. Zoom in to see the colours."
+   }
+  },
+  "image_sizes": {
+   "binary.webp": [
+    2080,
+    320
+   ],
+   "cleaned_diff.webp": [
+    2080,
+    320
+   ],
+   "grid_removed.webp": [
+    2080,
+    320
+   ],
+   "overlay.webp": [
+    1301,
+    391
+   ],
+   "peaks.webp": [
+    1301,
+    372
+   ],
+   "strip.webp": [
+    2080,
+    320
+   ]
+  },
+  "morphology": {
+   "ink_px": 6495,
+   "removed_px": 2884,
+   "shifted_px": 2760,
+   "filled_px": 356,
+   "speck_px": 0
+  },
+  "needs_review": true
+ },
+ {
+  "id": "ptbxl-00263",
+  "ecg_id": 263,
+  "rhythm": "STACH",
+  "hr_true": 107.1,
+  "hr_image": 107.1,
+  "rr_cv": 0.01,
+  "reason_en": "The RR intervals are regular (RR CV 0.01 ≤ 0.15) and the rate is 107 bpm, above 100: sinus tachycardia.",
+  "reason_ar": "فترات RR منتظمة (معامل الاختلاف 0.01 ≤ 0.15) والمعدل 107 نبضة/دقيقة، أعلى من 100: تسارع جيبي.",
+  "source": "PTB-XL v1.0.3 lead II",
+  "strip": "strip.webp",
+  "stages": [
+   "grid_removed.webp",
+   "binary.webp",
+   "cleaned_diff.webp",
+   "overlay.webp",
+   "peaks.webp"
+  ],
+  "stage_captions": {
+   "cleaned_diff.webp": {
+    "ar": "Opening بنواة 2×2 أزاح الخط بكسل واحد تقريبًا: حذف 3468 بكسل من حافته (أحمر) وأضاف 3385 بجانبها (أزرق)، من 7529 بكسل حبر. نقاط التشويش المعزولة التي حذفها: 0. Closing ملأ 377 بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.",
+    "en": "The 2×2 opening moved the trace by about one pixel: it removed 3468 px from its edge (red) and added 3385 next to it (blue), of 7529 ink pixels. Isolated noise specks it removed: 0. Closing filled 377 px (green) in corners and small gaps. Zoom in to see the colours."
+   }
+  },
+  "image_sizes": {
+   "binary.webp": [
+    2080,
+    320
+   ],
+   "cleaned_diff.webp": [
+    2080,
+    320
+   ],
+   "grid_removed.webp": [
+    2080,
+    320
+   ],
+   "overlay.webp": [
+    1301,
+    391
+   ],
+   "peaks.webp": [
+    1301,
+    372
+   ],
+   "strip.webp": [
+    2080,
+    320
+   ]
+  },
+  "morphology": {
+   "ink_px": 7529,
+   "removed_px": 3468,
+   "shifted_px": 3385,
+   "filled_px": 377,
+   "speck_px": 0
+  },
+  "needs_review": true
+ },
+ {
+  "id": "ptbxl-00078",
+  "ecg_id": 78,
+  "rhythm": "SBRAD",
+  "hr_true": 44.8,
+  "hr_image": 45.1,
+  "rr_cv": 0.09,
+  "reason_en": "The RR intervals are regular (RR CV 0.09 ≤ 0.15) and the rate is 45 bpm, below 60: sinus bradycardia.",
+  "reason_ar": "فترات RR منتظمة (معامل الاختلاف 0.09 ≤ 0.15) والمعدل 45 نبضة/دقيقة، أقل من 60: بطء جيبي.",
+  "source": "PTB-XL v1.0.3 lead II",
+  "strip": "strip.webp",
+  "stages": [
+   "grid_removed.webp",
+   "binary.webp",
+   "cleaned_diff.webp",
+   "overlay.webp",
+   "peaks.webp"
+  ],
+  "stage_captions": {
+   "cleaned_diff.webp": {
+    "ar": "Opening بنواة 2×2 أزاح الخط بكسل واحد تقريبًا: حذف 2812 بكسل من حافته (أحمر) وأضاف 2759 بجانبها (أزرق)، من 6182 بكسل حبر. نقاط التشويش المعزولة التي حذفها: 0. Closing ملأ 316 بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.",
+    "en": "The 2×2 opening moved the trace by about one pixel: it removed 2812 px from its edge (red) and added 2759 next to it (blue), of 6182 ink pixels. Isolated noise specks it removed: 0. Closing filled 316 px (green) in corners and small gaps. Zoom in to see the colours."
+   }
+  },
+  "image_sizes": {
+   "binary.webp": [
+    2080,
+    320
+   ],
+   "cleaned_diff.webp": [
+    2080,
+    320
+   ],
+   "grid_removed.webp": [
+    2080,
+    320
+   ],
+   "overlay.webp": [
+    1284,
+    391
+   ],
+   "peaks.webp": [
+    1284,
+    372
+   ],
+   "strip.webp": [
+    2080,
+    320
+   ]
+  },
+  "morphology": {
+   "ink_px": 6182,
+   "removed_px": 2812,
+   "shifted_px": 2759,
+   "filled_px": 316,
+   "speck_px": 0
+  },
+  "needs_review": true
+ },
+ {
+  "id": "ptbxl-00014",
+  "ecg_id": 14,
+  "rhythm": "NORM",
+  "hr_true": 75.9,
+  "hr_image": 76.9,
+  "rr_cv": 0.08,
+  "reason_en": "The RR intervals are regular (RR CV 0.08 ≤ 0.15) and the rate is 76 bpm, between 60 and 100: normal sinus rhythm.",
+  "reason_ar": "فترات RR منتظمة (معامل الاختلاف 0.08 ≤ 0.15) والمعدل 76 نبضة/دقيقة، بين 60 و100: نظم جيبي طبيعي.",
+  "source": "PTB-XL v1.0.3 lead II",
+  "strip": "strip.webp",
+  "stages": [
+   "grid_removed.webp",
+   "binary.webp",
+   "cleaned_diff.webp",
+   "overlay.webp",
+   "peaks.webp"
+  ],
+  "stage_captions": {
+   "cleaned_diff.webp": {
+    "ar": "Opening بنواة 2×2 أزاح الخط بكسل واحد تقريبًا: حذف 3574 بكسل من حافته (أحمر) وأضاف 3474 بجانبها (أزرق)، من 7973 بكسل حبر. نقاط التشويش المعزولة التي حذفها: 0. Closing ملأ 495 بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.",
+    "en": "The 2×2 opening moved the trace by about one pixel: it removed 3574 px from its edge (red) and added 3474 next to it (blue), of 7973 ink pixels. Isolated noise specks it removed: 0. Closing filled 495 px (green) in corners and small gaps. Zoom in to see the colours."
+   }
+  },
+  "image_sizes": {
+   "binary.webp": [
+    2080,
+    320
+   ],
+   "cleaned_diff.webp": [
+    2080,
+    320
+   ],
+   "grid_removed.webp": [
+    2080,
+    320
+   ],
+   "overlay.webp": [
+    1314,
+    391
+   ],
+   "peaks.webp": [
+    1301,
+    372
+   ],
+   "strip.webp": [
+    2080,
+    320
+   ]
+  },
+  "morphology": {
+   "ink_px": 7973,
+   "removed_px": 3574,
+   "shifted_px": 3474,
+   "filled_px": 495,
+   "speck_px": 0
+  },
+  "needs_review": true
+ }
+]

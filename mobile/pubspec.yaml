@@ -67,6 +67,20 @@ flutter:
   # OSCE Prep: الفهرس وملفات الدروس (JSON)
   - assets/osce_prep/
   - assets/osce_prep/lessons/
+  # ECG Trainer: التمارين (JSON) وصور كل تمرين، يكتبها tools/ecg_trainer export_exercises
+  - assets/ecg_trainer/
+  - assets/ecg_trainer/ptbxl-00002/
+  - assets/ecg_trainer/ptbxl-00003/
+  - assets/ecg_trainer/ptbxl-00012/
+  - assets/ecg_trainer/ptbxl-00014/
+  - assets/ecg_trainer/ptbxl-00021/
+  - assets/ecg_trainer/ptbxl-00078/
+  - assets/ecg_trainer/ptbxl-00103/
+  - assets/ecg_trainer/ptbxl-00108/
+  - assets/ecg_trainer/ptbxl-00263/
+  - assets/ecg_trainer/ptbxl-00282/
+  - assets/ecg_trainer/ptbxl-00330/
+  - assets/ecg_trainer/ptbxl-00337/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

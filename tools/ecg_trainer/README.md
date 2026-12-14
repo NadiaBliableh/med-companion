@@ -21,3 +21,14 @@ Outputs (all git-ignored):
 
 Modules, in pipeline order: `dataset` → `render` → `digitize` → `metrics` (SNR) →
 `pan_tompkins` → `rhythm` → `report`; `pipeline` runs them all.
+
+Phase 2 (exercises for the Flutter app):
+
+```
+.venv\Scripts\python -m ecg_trainer.export_exercises   # writes mobile/assets/ecg_trainer/
+```
+
+Picks 3 unambiguous records per rhythm from the 40 above and writes `exercises.json` plus, per exercise,
+`strip.webp` and five stage images. `guide.json` in the same folder (hint, captions, sources) is hand-written
+and never overwritten. If the chosen records change, update the folder list in `mobile/pubspec.yaml`
+(a Dart test checks it).

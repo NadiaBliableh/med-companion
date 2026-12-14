@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ecg_trainer/ecg_screens.dart';
 import '../l10n/app_language.dart';
 import '../osce/osce_service.dart';
 import '../osce_prep/prep_screens.dart';
@@ -149,6 +150,17 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
             onTap: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => PrepSpecialtiesScreen(
                   loadCases: OsceService(widget.api).getCases),
+            )),
+          ),
+          const SizedBox(height: 12),
+          // مدخل «تفسير الفحوصات»: تمارين ECG من assets (ABG لاحقًا).
+          PrepCard(
+            key: const ValueKey('interpretation-entry'),
+            icon: Icons.monitor_heart_outlined,
+            title: tr('تفسير الفحوصات', 'Test interpretation'),
+            subtitle: tr('ECG الآن، وABG قريبًا', 'ECG now, ABG coming soon'),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => const InterpretationHubScreen(),
             )),
           ),
           const SizedBox(height: 28),
