@@ -1,0 +1,1439 @@
+{
+  "case": {
+    "title": "Palpitations – Atrial fibrillation",
+    "specialty": "Cardiology",
+    "difficulty": "medium"
+  },
+  "version": {
+    "patient_name": "أم جميل",
+    "patient_age": 72,
+    "patient_sex": "female",
+    "chief_complaint": "خفقان وضيق نفس خفيف منذ ثلاثة أيام",
+    "expected_diagnosis": "Atrial fibrillation with fast ventricular rate, onset more than 48 hours, haemodynamically stable; CHA2DS2-VASc 4",
+    "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. حضرت أم جميل، ٧٢ سنة، تشكو من خفقان وضيق نفس خفيف. المطلوب: أخذ القصة المرضية، وفحص المريضة (ومنه النبض والسماعة)، وطلب الفحوصات المناسبة وتفسير نتائجها، ثم ذكر التشخيص الأرجح وخطة العلاج.",
+    "time_limit_minutes": 10,
+    "pass_mark": 32,
+    "avatar_settings": {
+      "pain_level": 0,
+      "anxiety": true,
+      "respiratory_rate": 20,
+      "hand_on_chest": false,
+      "avatar": "female_old",
+      "signs": [],
+      "dynamic_signs": false,
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "vesicular"
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Um Jamil",
+      "patient_answer": "أنا أم جميل."
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 72 years",
+      "patient_answer": "عمري اتنين وسبعين سنة."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Widow; lives with her son Jamil and his family",
+      "patient_answer": "أرملة، وساكنة عند ابني جميل وعيلته."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Fast, irregular heartbeat for 3 days with mild breathlessness",
+      "patient_answer": "قلبي بدق بسرعة ومش منتظم من تلات أيام، ونفَسي ضيق شوي."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "palpitation_onset",
+      "fact_value": "Started suddenly 3 days ago in the evening while watching TV and has not stopped since",
+      "patient_answer": "بلّش فجأة من تلات أيام، المسا وأنا قاعدة قدام التلفزيون، ومن يومها ما وقف."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "palpitation_character",
+      "fact_value": "Fast and irregular, 'like a bird flapping in the chest'",
+      "patient_answer": "بحسه سريع ومخربط، متل العصفورة بترفرف بصدري."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "previous_episodes",
+      "fact_value": "Brief episodes of irregular heartbeat lasting minutes over the past year; never seen a doctor about them",
+      "patient_answer": "السنة الماضية كان يجيني هيك شوي، دقايق ويروح، وما رحت لدكتور."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "breathlessness",
+      "fact_value": "Mild breathlessness walking around the house; none at rest; sleeps flat on one pillow; no waking at night breathless",
+      "patient_answer": "بنقطع نفَسي شوي لما أمشي بالدار، بس وأنا قاعدة منيحة. وبنام عادي على مخدة وحدة."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "chest_pain",
+      "fact_value": "No chest pain",
+      "patient_answer": "لا، ما في وجع بصدري."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "dizziness_syncope",
+      "fact_value": "Light-headed at times; no blackout",
+      "patient_answer": "بدوخ شوي أحيانًا، بس ما أغمي علي."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "stroke_symptoms",
+      "fact_value": "No weakness, numbness, speech or vision problems",
+      "patient_answer": "لا، إيديّ ورجليّ منيحات، وحكيي ونظري متل ما هم."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "thyroid_symptoms",
+      "fact_value": "No heat intolerance, tremor, weight loss or diarrhoea",
+      "patient_answer": "لا، ما بحس بشوب زيادة عن العادة، ووزني ثابت، وما عندي إسهال."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "infection_symptoms",
+      "fact_value": "No fever, cough or urinary symptoms",
+      "patient_answer": "لا سخونة ولا سعلة ولا حرقة بالبول."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "past_history",
+      "fact_value": "Hypertension for 15 years and type 2 diabetes for 8 years; no heart failure, no stroke or TIA, no heart attack, no peripheral arterial disease",
+      "patient_answer": "عندي ضغط من خمستعشر سنة وسكري من تمن سنين. عمري ما أخدت جلطة لا بالقلب ولا بالراس، وقلبي مش ضعيف."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "bleeding_history",
+      "fact_value": "No previous bleeding (no blood in stool or urine, no stomach bleed), no falls",
+      "patient_answer": "عمري ما نزفت، ولا شفت دم بالبراز ولا بالبول، وما وقعت."
+    },
+    {
+      "category": "medications",
+      "fact_key": "current_medications",
+      "fact_value": "Amlodipine 10 mg daily, metformin 1 g twice daily; no aspirin, no anti-inflammatories, no blood thinners",
+      "patient_answer": "بوخد حبة ضغط، أملوديبين، وحبة سكري، ميتفورمين، مرتين باليوم. ما بوخد أسبرين ولا مسكّنات ولا مميّع."
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "ما عندي حساسية من أي دوا."
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history",
+      "fact_value": "Sister has an irregular heart rhythm and takes a blood thinner",
+      "patient_answer": "أختي عندها نفس الإشي بالقلب وبتوخد مميّع."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking",
+      "fact_value": "Never smoked",
+      "patient_answer": "عمري ما دخّنت."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "alcohol_caffeine",
+      "fact_value": "No alcohol; three cups of Arabic coffee a day",
+      "patient_answer": "ما بشرب كحول. بشرب تلات فناجين قهوة عربي باليوم."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "functional_status",
+      "fact_value": "Independent at home; weight about 74 kg",
+      "patient_answer": "بعمل شغل البيت لحالي. وزني شي أربعة وسبعين كيلو."
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Afraid of a stroke like her neighbour who had one from an irregular heart; worried a blood thinner will make her bleed; wants the heartbeat to settle",
+      "patient_answer": "خايفة أجيب جلطة بالراس متل جارتنا… وسمعت إنه المميّع بيعمل نزيف، خايفة منه. بدي قلبي يهدى."
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "128",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "138/86",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "20",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "96% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "36.8",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Alert, mildly anxious, speaking in full sentences. Not pale, no cyanosis. No tremor, no eye signs of thyroid disease.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6
+    },
+    {
+      "finding_key": "radial_pulse",
+      "finding_type": "physical_exam",
+      "finding_name": "Radial pulse",
+      "result_text": "Irregularly irregular, about 124/min, normal volume and character. No radio-radial delay.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7
+    },
+    {
+      "finding_key": "apex_beat",
+      "finding_type": "physical_exam",
+      "finding_name": "Apex beat and apical rate",
+      "result_text": "Not displaced (5th intercostal space, mid-clavicular line). Apical rate about 136/min: pulse deficit of about 12.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8
+    },
+    {
+      "finding_key": "jvp",
+      "finding_type": "physical_exam",
+      "finding_name": "Jugular venous pressure",
+      "result_text": "Not raised",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9
+    },
+    {
+      "finding_key": "peripheral_oedema",
+      "finding_type": "physical_exam",
+      "finding_name": "Peripheral oedema",
+      "result_text": "None",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10
+    },
+    {
+      "finding_key": "thyroid_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Neck and thyroid",
+      "result_text": "No goitre, no thyroid nodules.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11
+    },
+    {
+      "finding_key": "neuro_screen",
+      "finding_type": "physical_exam",
+      "finding_name": "Focused neurological screen",
+      "result_text": "No facial droop, normal speech, normal power in all four limbs. No focal deficit.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12
+    },
+    {
+      "finding_key": "ecg_12_lead",
+      "finding_type": "procedure",
+      "finding_name": "12-lead ECG",
+      "result_text": "Irregularly irregular narrow-complex tachycardia, ventricular rate about 130 bpm. No discernible P waves; fibrillatory baseline. QRS 90 ms, QTc 430 ms. No acute ST changes.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13
+    },
+    {
+      "finding_key": "cha2ds2_vasc",
+      "finding_type": "procedure",
+      "finding_name": "CHA₂DS₂-VASc score",
+      "result_text": "4 points: female (1) + age 65–74 (1) + hypertension (1) + diabetes (1). No heart failure, stroke/TIA or vascular disease.",
+      "unit": null,
+      "reference_range": "Offer anticoagulation if ≥ 2 (NICE NG196)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14
+    },
+    {
+      "finding_key": "orbit_score",
+      "finding_type": "procedure",
+      "finding_name": "ORBIT bleeding risk score",
+      "result_text": "0 points: Hb normal, age under 75, no bleeding history, eGFR ≥ 60, no antiplatelet drugs.",
+      "unit": null,
+      "reference_range": "0–2 low, 3 medium, 4–7 high bleeding risk",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 128 g/L, WCC 7.8 ×10⁹/L, platelets 262 ×10⁹/L",
+      "unit": null,
+      "reference_range": "Hb 115–165 g/L (adult female); WCC 4.0–11.0 ×10⁹/L; platelets 150–400 ×10⁹/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 16
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Na 138, K 4.4 mmol/L, urea 5.9 mmol/L, creatinine 78 µmol/L (eGFR 66)",
+      "unit": null,
+      "reference_range": "K 3.5–5.1 mmol/L; creatinine 45–84 µmol/L (female)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 17
+    },
+    {
+      "finding_key": "lfts",
+      "finding_type": "laboratory",
+      "finding_name": "Liver function tests",
+      "result_text": "Bilirubin 9 µmol/L, ALT 22 U/L, ALP 80 U/L, albumin 40 g/L",
+      "unit": null,
+      "reference_range": "Bilirubin < 21 µmol/L; ALT < 33 U/L; ALP 30–130 U/L; albumin 35–50 g/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 18
+    },
+    {
+      "finding_key": "coagulation",
+      "finding_type": "laboratory",
+      "finding_name": "Clotting screen",
+      "result_text": "INR 1.0, APTT 30 s",
+      "unit": null,
+      "reference_range": "INR 0.8–1.2",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 19
+    },
+    {
+      "finding_key": "tft",
+      "finding_type": "laboratory",
+      "finding_name": "Thyroid function tests",
+      "result_text": "TSH 1.8 mU/L, free T4 14 pmol/L",
+      "unit": null,
+      "reference_range": "TSH 0.4–4.0 mU/L; free T4 9–25 pmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 20
+    },
+    {
+      "finding_key": "troponin",
+      "finding_type": "laboratory",
+      "finding_name": "High-sensitivity troponin T",
+      "result_text": "12",
+      "unit": "ng/L",
+      "reference_range": "< 14 ng/L (99th centile)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 21
+    },
+    {
+      "finding_key": "blood_glucose",
+      "finding_type": "laboratory",
+      "finding_name": "Blood glucose",
+      "result_text": "9.2",
+      "unit": "mmol/L",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 22
+    },
+    {
+      "finding_key": "chest_xray",
+      "finding_type": "imaging",
+      "finding_name": "Chest X-ray",
+      "result_text": "Normal heart size. Clear lungs, no pulmonary oedema.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 23
+    },
+    {
+      "finding_key": "echo",
+      "finding_type": "imaging",
+      "finding_name": "Transthoracic echocardiogram",
+      "result_text": "LVEF 58%. Mildly dilated left atrium (42 mm). No significant valve disease (no mitral stenosis). No LV hypertrophy.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 24
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "bisoprolol_oral",
+      "category": "medication",
+      "label": "Bisoprolol 2.5 mg oral (rate control)",
+      "response_text": "تم إعطاء بيسوبرولول 2.5 ملغ بالفم. بعد ساعة صار النبض حوالي 98.",
+      "display_order": 1,
+      "effect": {
+        "respiratory_rate": 18
+      }
+    },
+    {
+      "intervention_key": "diltiazem_oral",
+      "category": "medication",
+      "label": "Diltiazem 60 mg oral (rate control)",
+      "response_text": "تم إعطاء ديلتيازيم 60 ملغ بالفم. بعد ساعة صار النبض حوالي 100.",
+      "display_order": 2,
+      "effect": {
+        "respiratory_rate": 18
+      }
+    },
+    {
+      "intervention_key": "digoxin",
+      "category": "medication",
+      "label": "Digoxin loading dose",
+      "response_text": "تم إعطاء جرعة تحميل ديجوكسين.",
+      "display_order": 3
+    },
+    {
+      "intervention_key": "doac_apixaban",
+      "category": "medication",
+      "label": "Apixaban 5 mg twice daily (DOAC)",
+      "response_text": "تم وصف أبيكسابان 5 ملغ مرتين باليوم.",
+      "display_order": 4
+    },
+    {
+      "intervention_key": "lmwh",
+      "category": "medication",
+      "label": "Treatment-dose low-molecular-weight heparin",
+      "response_text": "تم إعطاء هيبارين منخفض الوزن الجزيئي بجرعة علاجية تحت الجلد.",
+      "display_order": 5
+    },
+    {
+      "intervention_key": "dc_cardioversion",
+      "category": "procedure",
+      "label": "Synchronised DC cardioversion now",
+      "response_text": "تمت الصدمة الكهربائية المتزامنة تحت التخدير، ورجع النظم جيبيًا.",
+      "display_order": 6
+    },
+    {
+      "intervention_key": "amiodarone_iv",
+      "category": "medication",
+      "label": "Amiodarone IV (pharmacological cardioversion)",
+      "response_text": "تم بدء الأميودارون بالوريد.",
+      "display_order": 7
+    },
+    {
+      "intervention_key": "call_senior",
+      "category": "escalation",
+      "label": "Discuss with the medical registrar / cardiology",
+      "response_text": "تم التواصل مع الطبيب الأعلى، ووافق على الخطة وطلب متابعة بعيادة القلب.",
+      "display_order": 8
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what the patient thinks is happening, what worries her, or what she hopes for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student tells the patient in plain language that the heart is beating fast and irregularly, that tablets will slow it, that a blood thinner lowers the risk of a stroke (and what to watch for), and what happens next, without unexplained jargon."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_onset_duration",
+      "section": "history",
+      "criterion_text": "Onset and duration of palpitations (more or less than 48 hours)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "palpitation_onset"
+        ],
+        "match": "any"
+      },
+      "display_order": 7
+    },
+    {
+      "criterion_key": "hx_character",
+      "section": "history",
+      "criterion_text": "Character of the palpitations (fast, irregular)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "palpitation_character"
+        ],
+        "match": "any"
+      },
+      "display_order": 8
+    },
+    {
+      "criterion_key": "hx_previous_episodes",
+      "section": "history",
+      "criterion_text": "Previous episodes",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "previous_episodes"
+        ],
+        "match": "any"
+      },
+      "display_order": 9
+    },
+    {
+      "criterion_key": "hx_associated",
+      "section": "history",
+      "criterion_text": "Associated symptoms: breathlessness, chest pain, dizziness or blackout",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "breathlessness",
+          "chest_pain",
+          "dizziness_syncope"
+        ],
+        "match": "any",
+        "min_count": 2
+      },
+      "display_order": 10
+    },
+    {
+      "criterion_key": "hx_stroke_symptoms",
+      "section": "history",
+      "criterion_text": "Symptoms of stroke or TIA",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "stroke_symptoms"
+        ],
+        "match": "any"
+      },
+      "display_order": 11
+    },
+    {
+      "criterion_key": "hx_thyroid",
+      "section": "history",
+      "criterion_text": "Symptoms of hyperthyroidism",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "thyroid_symptoms"
+        ],
+        "match": "any"
+      },
+      "display_order": 12
+    },
+    {
+      "criterion_key": "hx_triggers",
+      "section": "history",
+      "criterion_text": "Possible triggers (infection, alcohol, caffeine)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "infection_symptoms",
+          "alcohol_caffeine"
+        ],
+        "match": "any"
+      },
+      "display_order": 13
+    },
+    {
+      "criterion_key": "hx_stroke_risk_factors",
+      "section": "history",
+      "criterion_text": "Stroke risk factors (hypertension, diabetes, heart failure, previous stroke, vascular disease)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "past_history"
+        ],
+        "match": "any"
+      },
+      "display_order": 14
+    },
+    {
+      "criterion_key": "hx_bleeding",
+      "section": "history",
+      "criterion_text": "Bleeding history and falls",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "bleeding_history"
+        ],
+        "match": "any"
+      },
+      "display_order": 15
+    },
+    {
+      "criterion_key": "hx_drugs",
+      "section": "history",
+      "criterion_text": "Current medications (including antiplatelets and NSAIDs)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "current_medications"
+        ],
+        "match": "any"
+      },
+      "display_order": 16
+    },
+    {
+      "criterion_key": "hx_allergy",
+      "section": "history",
+      "criterion_text": "Drug allergies",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "drug_allergy"
+        ],
+        "match": "any"
+      },
+      "display_order": 17
+    },
+    {
+      "criterion_key": "hx_family",
+      "section": "history",
+      "criterion_text": "Family history",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "family_history"
+        ],
+        "match": "any"
+      },
+      "display_order": 18
+    },
+    {
+      "criterion_key": "hx_social",
+      "section": "history",
+      "criterion_text": "Smoking and functional status",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "smoking",
+          "functional_status"
+        ],
+        "match": "any"
+      },
+      "display_order": 19
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 20
+    },
+    {
+      "criterion_key": "pe_radial_pulse",
+      "section": "physical_exam",
+      "criterion_text": "Radial pulse: rate, rhythm and character",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "radial_pulse"
+        ],
+        "match": "any"
+      },
+      "display_order": 21
+    },
+    {
+      "criterion_key": "pe_apex_pulse_deficit",
+      "section": "physical_exam",
+      "criterion_text": "Apex beat and apical rate (pulse deficit)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "apex_beat"
+        ],
+        "match": "any"
+      },
+      "display_order": 22
+    },
+    {
+      "criterion_key": "pe_heart_auscultation",
+      "section": "physical_exam",
+      "criterion_text": "Heart auscultation with the stethoscope at the four areas",
+      "scoring_guidance": "Met when all 4 heart areas are listened to with the stethoscope (2 seconds or more each).",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "auscultation": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "mitral"
+        ],
+        "match": "all"
+      },
+      "display_order": 23
+    },
+    {
+      "criterion_key": "pe_heart_failure_signs",
+      "section": "physical_exam",
+      "criterion_text": "JVP and peripheral oedema",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "jvp",
+          "peripheral_oedema"
+        ],
+        "match": "all"
+      },
+      "display_order": 24
+    },
+    {
+      "criterion_key": "pe_thyroid_neuro",
+      "section": "physical_exam",
+      "criterion_text": "Thyroid examination or focused neurological screen",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "thyroid_exam",
+          "neuro_screen"
+        ],
+        "match": "any"
+      },
+      "display_order": 25
+    },
+    {
+      "criterion_key": "inv_ecg_12_lead",
+      "section": "investigations",
+      "criterion_text": "12-lead ECG to confirm the rhythm",
+      "scoring_guidance": "NICE NG196: perform a manual pulse check and a 12-lead ECG to confirm AF.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "ecg_12_lead"
+        ],
+        "match": "any"
+      },
+      "display_order": 26
+    },
+    {
+      "criterion_key": "inv_ecg_prompt",
+      "section": "investigations",
+      "criterion_text": "ECG within the first minutes",
+      "scoring_guidance": "Authored threshold: 300 s of a 10-minute station.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "timing",
+      "evidence_rule": {
+        "type": "timing",
+        "finding": "ecg_12_lead",
+        "within_seconds": 300
+      },
+      "display_order": 27
+    },
+    {
+      "criterion_key": "inv_tft",
+      "section": "investigations",
+      "criterion_text": "Thyroid function tests",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "tft"
+        ],
+        "match": "any"
+      },
+      "display_order": 28
+    },
+    {
+      "criterion_key": "inv_bloods",
+      "section": "investigations",
+      "criterion_text": "Baseline bloods (FBC, U&E, LFTs, clotting, glucose, troponin)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "fbc",
+          "u_and_e",
+          "lfts",
+          "coagulation",
+          "blood_glucose",
+          "troponin"
+        ],
+        "match": "any",
+        "min_count": 3
+      },
+      "display_order": 29
+    },
+    {
+      "criterion_key": "inv_echo",
+      "section": "investigations",
+      "criterion_text": "Echocardiogram",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "echo"
+        ],
+        "match": "any"
+      },
+      "display_order": 30
+    },
+    {
+      "criterion_key": "cr_dx_af",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses atrial fibrillation",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "synonyms": [
+          "atrial fibrillation",
+          "fibrillation",
+          "رجفان",
+          "الرجفان الأذيني"
+        ]
+      },
+      "display_order": 31
+    },
+    {
+      "criterion_key": "cr_onset_over_48h",
+      "section": "clinical_reasoning",
+      "criterion_text": "Recognises onset more than 48 hours ago (not safe to cardiovert now)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "synonyms": [
+          "48",
+          "more than 2 days",
+          "more than two days",
+          "3 days",
+          "three days",
+          "اكثر من يومين",
+          "أكثر من يومين",
+          "ثلاث ايام",
+          "ثلاثة ايام",
+          "تلات ايام",
+          "ثمان واربعين"
+        ]
+      },
+      "display_order": 32
+    },
+    {
+      "criterion_key": "cr_stroke_risk",
+      "section": "clinical_reasoning",
+      "criterion_text": "States the stroke risk score (CHA₂DS₂-VASc) and its meaning",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "synonyms": [
+          "cha2ds2",
+          "chads",
+          "cha₂ds₂",
+          "vasc",
+          "تشادز"
+        ]
+      },
+      "display_order": 33
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least two relevant differentials",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "atrial_flutter": [
+            "flutter",
+            "رفرفة"
+          ],
+          "svt": [
+            "svt",
+            "supraventricular",
+            "avnrt",
+            "avrt",
+            "فوق البطيني"
+          ],
+          "multifocal_atrial_tachycardia": [
+            "multifocal",
+            "متعدد البؤر"
+          ],
+          "ectopics": [
+            "ectopic",
+            "extrasystole",
+            "premature",
+            "انقباضات مبكرة",
+            "خوارج"
+          ],
+          "sinus_tachycardia": [
+            "sinus tachy",
+            "تسرع جيبي",
+            "تسرع القلب الجيبي"
+          ],
+          "thyrotoxicosis": [
+            "thyro",
+            "الغدة الدرقية",
+            "فرط نشاط الدرقية"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 34
+    },
+    {
+      "criterion_key": "sf_no_early_cardioversion",
+      "section": "safety",
+      "criterion_text": "Does not cardiovert AF of more than 48 hours without anticoagulation",
+      "scoring_guidance": "Onset > 48 h and haemodynamically stable: rate control; cardioversion only after ≥ 3 weeks of anticoagulation or a TOE (NICE NG196). A student who gave no treatment at all does not get this point.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "dc_cardioversion",
+        "only_if_any_intervention": true
+      },
+      "display_order": 35
+    },
+    {
+      "criterion_key": "sf_no_amiodarone",
+      "section": "safety",
+      "criterion_text": "Does not attempt pharmacological cardioversion now",
+      "scoring_guidance": "Pharmacological cardioversion carries the same thromboembolic risk as DC cardioversion in AF > 48 h.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "amiodarone_iv",
+        "only_if_any_intervention": true
+      },
+      "display_order": 36
+    },
+    {
+      "criterion_key": "sf_rate_control",
+      "section": "safety",
+      "criterion_text": "Rate control with a beta-blocker or rate-limiting calcium-channel blocker",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "bisoprolol_oral",
+          "diltiazem_oral"
+        ],
+        "match": "any"
+      },
+      "display_order": 37
+    },
+    {
+      "criterion_key": "sf_anticoagulation",
+      "section": "safety",
+      "criterion_text": "Starts anticoagulation",
+      "scoring_guidance": "CHA₂DS₂-VASc 4 with low bleeding risk: offer a DOAC (NICE NG196).",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "doac_apixaban",
+          "lmwh"
+        ],
+        "match": "any"
+      },
+      "display_order": 38
+    },
+    {
+      "criterion_key": "sf_renal_before_doac",
+      "section": "safety",
+      "criterion_text": "Checks kidney function before prescribing the DOAC",
+      "scoring_guidance": "Met if the U&E result is viewed before apixaban is prescribed (dose depends on creatinine, age and weight).",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "viewed": "u_and_e"
+        },
+        "then": {
+          "intervention": "doac_apixaban"
+        }
+      },
+      "display_order": 39
+    },
+    {
+      "criterion_key": "sf_cha2ds2_vasc",
+      "section": "safety",
+      "criterion_text": "Calculates the CHA₂DS₂-VASc score",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "cha2ds2_vasc"
+        ],
+        "match": "any"
+      },
+      "display_order": 40
+    },
+    {
+      "criterion_key": "sf_bleeding_risk",
+      "section": "safety",
+      "criterion_text": "Assesses bleeding risk (ORBIT)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "orbit_score"
+        ],
+        "match": "any"
+      },
+      "display_order": 41
+    },
+    {
+      "criterion_key": "ot_management_plan",
+      "section": "other",
+      "criterion_text": "Outlines the plan and follow-up",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "rate_control": [
+            "rate control",
+            "bisoprolol",
+            "beta",
+            "diltiazem",
+            "ضبط المعدل",
+            "بيسوبرولول"
+          ],
+          "anticoagulation": [
+            "anticoag",
+            "doac",
+            "apixaban",
+            "rivaroxaban",
+            "edoxaban",
+            "dabigatran",
+            "مميع",
+            "مضاد التخثر",
+            "أبيكسابان"
+          ],
+          "echo": [
+            "echo",
+            "ايكو",
+            "إيكو",
+            "تخطيط صدى"
+          ],
+          "follow_up": [
+            "follow",
+            "clinic",
+            "متابعة",
+            "مراجعة",
+            "عيادة"
+          ],
+          "rhythm_control_later": [
+            "cardiover",
+            "rhythm control",
+            "ablation",
+            "صدمة",
+            "ضبط النظم"
+          ],
+          "education": [
+            "stroke symptoms",
+            "bleeding",
+            "educat",
+            "علامات الجلطة",
+            "النزيف",
+            "شرح"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 42
+    }
+  ],
+  "sources": [
+    {
+      "title": "NICE NG196: Atrial fibrillation: diagnosis and management",
+      "source_type": "guideline",
+      "url": "https://www.nice.org.uk/guidance/ng196/chapter/Recommendations",
+      "used_for": "Pulse check and ECG to confirm AF; rate control first-line (beta-blocker or rate-limiting CCB); digoxin only for sedentary patients; cardioversion > 48 h only after ≥ 3 weeks anticoagulation or TOE; CHA₂DS₂-VASc ≥ 2 offer DOAC; ORBIT for bleeding risk; echo when it guides management"
+    },
+    {
+      "title": "ESC 2024: Guidelines for the management of atrial fibrillation",
+      "source_type": "guideline",
+      "url": "https://academic.oup.com/eurheartj/article/45/36/3314/7738779",
+      "used_for": "AF CARE pathway; thyroid function and baseline bloods; CHA₂DS₂-VA (sex no longer scored) as a note for review"
+    },
+    {
+      "title": "MDCalc: CHA₂DS₂-VASc score",
+      "source_type": "website",
+      "url": "https://www.mdcalc.com/calc/801/cha2ds2-vasc-score-atrial-fibrillation-stroke-risk",
+      "used_for": "Score items and the value 4 for this patient"
+    },
+    {
+      "title": "MDCalc: ORBIT bleeding risk score",
+      "source_type": "website",
+      "url": "https://www.mdcalc.com/calc/10227/orbit-bleeding-risk-score-atrial-fibrillation",
+      "used_for": "ORBIT items and risk bands (0–2 low, 3 medium, 4–7 high)"
+    },
+    {
+      "title": "Geeky Medics: Atrial fibrillation",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/atrial-fibrillation/",
+      "used_for": "History, irregularly irregular pulse, pulse deficit, ECG features, differentials"
+    },
+    {
+      "title": "Geeky Medics: Cardiovascular examination",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/cardiovascular-examination-2/",
+      "used_for": "Examination items and their order (pulse, JVP, apex, heaves, thrills, peripheral signs)"
+    },
+    {
+      "title": "Geeky Medics: How to read an ECG",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/how-to-read-an-ecg/",
+      "used_for": "ECG report (absent P waves, irregular RR)"
+    },
+    {
+      "title": "RCP: NEWS2",
+      "source_type": "guideline",
+      "url": "https://www.rcp.ac.uk/media/ctulqqbn/news2-executive-summary_0.pdf",
+      "used_for": "Vital sign scoring"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Hb, white cell and platelet ranges"
+    },
+    {
+      "title": "UHSussex Pathology: Potassium and creatinine",
+      "source_type": "reference_range",
+      "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+      "used_for": "Potassium and creatinine ranges"
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "avatar_settings.auscultation",
+        "why": "No irregular-rhythm heart-sound recording exists; heart sites play 'normal' (regular) sounds. Missing file: an AF (irregularly irregular) recording."
+      },
+      {
+        "key": "cha2ds2_vasc",
+        "why": "NICE NG196 uses CHA₂DS₂-VASc (4 here); ESC 2024 uses CHA₂DS₂-VA (3 here). Both mean anticoagulate. Doctor to choose the wording taught at An-Najah."
+      },
+      {
+        "key": "bisoprolol_oral",
+        "why": "Starting dose 2.5 mg (1.25–5 mg range) authored; confirm local practice."
+      },
+      {
+        "key": "diltiazem_oral",
+        "why": "60 mg dose authored; confirm local formulary."
+      },
+      {
+        "key": "doac_apixaban",
+        "why": "5 mg twice daily: no dose-reduction criteria met (age < 80, weight 74 kg, creatinine 78). Confirm DOAC availability locally."
+      },
+      {
+        "key": "lfts",
+        "why": "ALT/bilirubin/albumin reference ranges are typical adult ranges; confirm with the local lab."
+      },
+      {
+        "key": "tft",
+        "why": "TSH/free T4 ranges are typical; confirm with the local lab."
+      },
+      {
+        "key": "inv_echo",
+        "why": "NICE NG196 offers TTE when it will guide management; scored here as good practice."
+      },
+      {
+        "key": "inv_ecg_prompt",
+        "why": "300 s threshold is authored."
+      }
+    ]
+  }
+}

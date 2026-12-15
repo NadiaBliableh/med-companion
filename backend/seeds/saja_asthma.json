@@ -1,0 +1,1374 @@
+{
+  "case": {
+    "title": "Breathlessness and wheeze – Acute severe asthma",
+    "specialty": "Respiratory",
+    "difficulty": "medium"
+  },
+  "version": {
+    "patient_name": "سجى",
+    "patient_age": 24,
+    "patient_sex": "female",
+    "chief_complaint": "ضيق نفس وصفير بالصدر منذ يومين، أسوأ اليوم",
+    "expected_diagnosis": "Acute severe asthma (PEF 45% of best, RR 28, HR 118, unable to complete sentences; no life-threatening features) triggered by a viral infection, with poor inhaled-steroid adherence",
+    "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصلت سجى، ٢٤ سنة، بضيق نفس وصفير في الصدر. المطلوب: تقييم شدّة النوبة، وأخذ قصة مرضية مركّزة، والبدء بالعلاج المناسب، ثم ذكر التشخيص الأرجح وشدّته وخطة العلاج.",
+    "time_limit_minutes": 10,
+    "pass_mark": 31,
+    "avatar_settings": {
+      "pain_level": 0,
+      "anxiety": true,
+      "respiratory_rate": 28,
+      "hand_on_chest": false,
+      "avatar": "female_young",
+      "signs": [],
+      "dynamic_signs": false,
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "wheeze"
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Saja",
+      "patient_answer": "أنا… سجى."
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 24 years",
+      "patient_answer": "أربعة… وعشرين."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Lives with her parents and siblings",
+      "patient_answer": "ساكنة… مع أهلي."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "occupation",
+      "fact_value": "Kindergarten teacher",
+      "patient_answer": "معلّمة… روضة."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Breathless and wheezy since yesterday, much worse today; her inhaler is not helping",
+      "patient_answer": "نفَسي… مقطوع… من مبارح… والبخاخ… مش نافع."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "onset_progression",
+      "fact_value": "Started 2 days ago after a cold; much worse since this morning",
+      "patient_answer": "بلّش… بعد رشح… من يومين… واليوم الصبح… صار أسوأ بكتير."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "trigger_infection",
+      "fact_value": "Runny nose and sore throat for 4 days; many children at the kindergarten have colds",
+      "patient_answer": "من أربع أيام… مرشّحة وحلقي بوجعني… وأولاد الروضة… كلهم مرشّحين."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "trigger_other",
+      "fact_value": "Cleaned a dusty storeroom 2 days ago; no new pets; her father smokes indoors",
+      "patient_answer": "نضّفت… المخزن… وكان كله غبرة. وأبوي… بدخّن جوّا الدار."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "cough",
+      "fact_value": "Dry cough, worse at night",
+      "patient_answer": "سعلة ناشفة… بالليل أكتر."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "chest_pain",
+      "fact_value": "Chest feels tight; no sharp or one-sided chest pain",
+      "patient_answer": "صدري… مشدود… بس ما في… وجع حاد."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "fever",
+      "fact_value": "No high fever; no coloured sputum",
+      "patient_answer": "لا… مش سخنة… والبلغم… مش ملوّن."
+    },
+    {
+      "category": "medications",
+      "fact_key": "reliever_use",
+      "fact_value": "Used her blue reliever about 10 times since the morning (2 puffs each) with only brief relief",
+      "patient_answer": "البخاخ الأزرق… شي عشر مرات… من الصبح… بريّح شوي… وبرجع."
+    },
+    {
+      "category": "medications",
+      "fact_key": "preventer_adherence",
+      "fact_value": "Prescribed a brown steroid inhaler twice daily but stopped it 2 months ago because she felt well",
+      "patient_answer": "البخاخ البنّي… وقّفته… من شهرين… كنت منيحة."
+    },
+    {
+      "category": "medications",
+      "fact_key": "inhaler_technique",
+      "fact_value": "Uses her inhalers without a spacer",
+      "patient_answer": "بستعمله… بدون… الحجرة البلاستيك."
+    },
+    {
+      "category": "medications",
+      "fact_key": "other_medications",
+      "fact_value": "Took paracetamol for the sore throat; no ibuprofen or aspirin; no beta-blockers; no other regular medicines",
+      "patient_answer": "أخدت… بنادول بس… للحلق. ما بوخد… إشي تاني."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "asthma_history",
+      "fact_value": "Asthma since childhood",
+      "patient_answer": "عندي ربو… من وأنا صغيرة."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "previous_attacks",
+      "fact_value": "One hospital admission at 16; never in intensive care and never intubated",
+      "patient_answer": "نمت بالمستشفى… مرة… وأنا عمري ستعشر. عمري ما… دخلت العناية… ولا حطّولي أنبوب."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "steroid_courses",
+      "fact_value": "Two courses of prednisolone tablets in the past year",
+      "patient_answer": "السنة الماضية… أخدت حبوب كورتيزون… مرتين."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "atopy",
+      "fact_value": "Hay fever; eczema as a child",
+      "patient_answer": "عندي حساسية… بالأنف… وكان عندي إكزيما… وأنا صغيرة."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "pregnancy",
+      "fact_value": "Not pregnant; last period 2 weeks ago",
+      "patient_answer": "لا… الدورة… من أسبوعين."
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "لا… ما عندي حساسية… من أدوية."
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history",
+      "fact_value": "Mother has asthma",
+      "patient_answer": "إمي… عندها ربو."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking",
+      "fact_value": "Never smoked",
+      "patient_answer": "لا… ما بدخّن."
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Afraid she will suffocate; wants a nebuliser quickly",
+      "patient_answer": "خايفة… أختنق… بدي… التبخيرة… بسرعة."
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "118, regular",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "124/78",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "28",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "93% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "37.4",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5
+    },
+    {
+      "finding_key": "peak_flow",
+      "finding_type": "procedure",
+      "finding_name": "Peak expiratory flow (PEF)",
+      "result_text": "190 L/min. Best ever (from her asthma diary): 420 L/min, so 45% of best.",
+      "unit": "L/min",
+      "reference_range": "BTS/SIGN: > 50–75% moderate; 33–50% acute severe; < 33% life-threatening",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6
+    },
+    {
+      "finding_key": "peak_flow_repeat",
+      "finding_type": "procedure",
+      "finding_name": "Repeat PEF (15–30 min after the nebuliser)",
+      "result_text": "280 L/min (67% of best).",
+      "unit": "L/min",
+      "reference_range": "BTS/SIGN: > 50–75% moderate; 33–50% acute severe; < 33% life-threatening",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Sitting upright, speaking in short phrases, cannot finish a sentence in one breath. Using accessory muscles. Not cyanosed, not exhausted.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8
+    },
+    {
+      "finding_key": "conscious_level",
+      "finding_type": "physical_exam",
+      "finding_name": "Conscious level",
+      "result_text": "Alert and oriented, GCS 15. No drowsiness or confusion.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9
+    },
+    {
+      "finding_key": "chest_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Chest inspection, palpation and percussion",
+      "result_text": "Hyperinflated chest, reduced expansion on both sides, symmetrical. Trachea central. Resonant on both sides.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10
+    },
+    {
+      "finding_key": "abg",
+      "finding_type": "procedure",
+      "finding_name": "Arterial blood gas (room air)",
+      "result_text": "pH 7.47, PaCO2 4.1 kPa, PaO2 9.4 kPa, HCO3 23 mmol/L, lactate 1.6 mmol/L",
+      "unit": null,
+      "reference_range": "pH 7.35–7.45; PaCO2 4.7–6.0 kPa; PaO2 11–13 kPa; HCO3 22–26 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11
+    },
+    {
+      "finding_key": "pregnancy_test",
+      "finding_type": "procedure",
+      "finding_name": "Urine pregnancy test",
+      "result_text": "Negative",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 128 g/L, WCC 10.2 ×10⁹/L (eosinophils 0.6), platelets 290 ×10⁹/L",
+      "unit": null,
+      "reference_range": "Hb 115–165 g/L (adult female); WCC 4.0–11.0 ×10⁹/L; eosinophils 0.0–0.5 ×10⁹/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Na 139, K 3.6 mmol/L, urea 4.2 mmol/L, creatinine 64 µmol/L",
+      "unit": null,
+      "reference_range": "K 3.5–5.1 mmol/L; creatinine 45–84 µmol/L (female)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14
+    },
+    {
+      "finding_key": "crp",
+      "finding_type": "laboratory",
+      "finding_name": "CRP",
+      "result_text": "12",
+      "unit": "mg/L",
+      "reference_range": "< 5 mg/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15
+    },
+    {
+      "finding_key": "blood_glucose",
+      "finding_type": "laboratory",
+      "finding_name": "Blood glucose",
+      "result_text": "5.4",
+      "unit": "mmol/L",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 16
+    },
+    {
+      "finding_key": "chest_xray",
+      "finding_type": "imaging",
+      "finding_name": "Chest X-ray",
+      "result_text": "Hyperinflated lungs. No pneumothorax, no consolidation, no pneumomediastinum.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 17
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "oxygen_titrated",
+      "category": "oxygen",
+      "label": "Oxygen by mask, titrated to SpO2 94–98%",
+      "response_text": "تم وضع الأكسجين بالقناع، والتشبّع صار 96%.",
+      "display_order": 1
+    },
+    {
+      "intervention_key": "salbutamol_neb",
+      "category": "medication",
+      "label": "Salbutamol 5 mg nebulised (oxygen-driven)",
+      "response_text": "تم إعطاء سالبوتامول 5 ملغ بالتبخيرة (مدفوعة بالأكسجين). سجى: «صار نفَسي… أحسن شوي.»",
+      "display_order": 2,
+      "effect": {
+        "respiratory_rate": 24
+      }
+    },
+    {
+      "intervention_key": "ipratropium_neb",
+      "category": "medication",
+      "label": "Ipratropium 500 micrograms nebulised",
+      "response_text": "تم إعطاء إبراتروبيوم 500 ميكروغرام بالتبخيرة.",
+      "display_order": 3
+    },
+    {
+      "intervention_key": "prednisolone_oral",
+      "category": "medication",
+      "label": "Prednisolone 40–50 mg oral",
+      "response_text": "تم إعطاء بريدنيزولون 40 ملغ بالفم.",
+      "display_order": 4
+    },
+    {
+      "intervention_key": "hydrocortisone_iv",
+      "category": "medication",
+      "label": "Hydrocortisone 100 mg IV (if unable to swallow)",
+      "response_text": "تم إعطاء هيدروكورتيزون 100 ملغ بالوريد.",
+      "display_order": 5
+    },
+    {
+      "intervention_key": "magnesium_iv",
+      "category": "medication",
+      "label": "Magnesium sulfate 1.2–2 g IV over 20 minutes",
+      "response_text": "تم إعطاء سلفات المغنيسيوم بالوريد على عشرين دقيقة.",
+      "display_order": 6
+    },
+    {
+      "intervention_key": "aminophylline_iv",
+      "category": "medication",
+      "label": "Aminophylline IV",
+      "response_text": "تم بدء الأمينوفيلين بالوريد.",
+      "display_order": 7
+    },
+    {
+      "intervention_key": "diazepam_oral",
+      "category": "medication",
+      "label": "Diazepam 5 mg oral for anxiety",
+      "response_text": "تم إعطاء ديازيبام 5 ملغ. بعد ربع ساعة صارت سجى نعسانة، وتنفّسها أبطأ وأضعف.",
+      "display_order": 8,
+      "effect": {
+        "anxiety": false,
+        "respiratory_rate": 16
+      }
+    },
+    {
+      "intervention_key": "call_senior_icu",
+      "category": "escalation",
+      "label": "Call the senior; inform ICU if life-threatening features or poor response",
+      "response_text": "تم إبلاغ الطبيب الأعلى، وسيحضر لتقييم سجى. العناية المركّزة على علم.",
+      "display_order": 9
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what the patient thinks is happening, what worries her, or what she hopes for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student tells the patient in plain language that this is a severe asthma attack, that nebulisers, oxygen and steroid tablets will open the airways, that the breathing test will be repeated, and what happens next, without unexplained jargon; keeps questions short because she is breathless."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_onset",
+      "section": "history",
+      "criterion_text": "Onset and progression",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "onset_progression"
+        ],
+        "match": "any"
+      },
+      "display_order": 7
+    },
+    {
+      "criterion_key": "hx_trigger",
+      "section": "history",
+      "criterion_text": "Trigger (infection, allergens, smoke)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "trigger_infection",
+          "trigger_other"
+        ],
+        "match": "any"
+      },
+      "display_order": 8
+    },
+    {
+      "criterion_key": "hx_reliever_use",
+      "section": "history",
+      "criterion_text": "Reliever use today and its effect",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "reliever_use"
+        ],
+        "match": "any"
+      },
+      "display_order": 9
+    },
+    {
+      "criterion_key": "hx_preventer_adherence",
+      "section": "history",
+      "criterion_text": "Preventer (inhaled steroid) use and adherence",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "preventer_adherence"
+        ],
+        "match": "any"
+      },
+      "display_order": 10
+    },
+    {
+      "criterion_key": "hx_previous_severe",
+      "section": "history",
+      "criterion_text": "Previous severe attacks: admissions, ICU, intubation",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "previous_attacks"
+        ],
+        "match": "any"
+      },
+      "display_order": 11
+    },
+    {
+      "criterion_key": "hx_steroid_courses",
+      "section": "history",
+      "criterion_text": "Oral steroid courses in the past year",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "steroid_courses"
+        ],
+        "match": "any"
+      },
+      "display_order": 12
+    },
+    {
+      "criterion_key": "hx_red_flags",
+      "section": "history",
+      "criterion_text": "Screens for pneumothorax and infection (sharp pain, fever, sputum)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "chest_pain",
+          "fever"
+        ],
+        "match": "any"
+      },
+      "display_order": 13
+    },
+    {
+      "criterion_key": "hx_atopy_family",
+      "section": "history",
+      "criterion_text": "Atopy and family history",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "atopy",
+          "family_history"
+        ],
+        "match": "any"
+      },
+      "display_order": 14
+    },
+    {
+      "criterion_key": "hx_drugs",
+      "section": "history",
+      "criterion_text": "Other medications (NSAIDs, beta-blockers)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "other_medications"
+        ],
+        "match": "any"
+      },
+      "display_order": 15
+    },
+    {
+      "criterion_key": "hx_allergy",
+      "section": "history",
+      "criterion_text": "Drug allergies",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "drug_allergy"
+        ],
+        "match": "any"
+      },
+      "display_order": 16
+    },
+    {
+      "criterion_key": "hx_smoking",
+      "section": "history",
+      "criterion_text": "Smoking and smoke exposure",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "smoking",
+          "trigger_other"
+        ],
+        "match": "any"
+      },
+      "display_order": 17
+    },
+    {
+      "criterion_key": "hx_inhaler_technique",
+      "section": "history",
+      "criterion_text": "Inhaler technique (spacer)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "inhaler_technique"
+        ],
+        "match": "any"
+      },
+      "display_order": 18
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 19
+    },
+    {
+      "criterion_key": "pe_general_inspection",
+      "section": "physical_exam",
+      "criterion_text": "General inspection: speech, accessory muscles, cyanosis, exhaustion",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "general_inspection"
+        ],
+        "match": "any"
+      },
+      "display_order": 20
+    },
+    {
+      "criterion_key": "pe_conscious_level",
+      "section": "physical_exam",
+      "criterion_text": "Conscious level (life-threatening features)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "conscious_level"
+        ],
+        "match": "any"
+      },
+      "display_order": 21
+    },
+    {
+      "criterion_key": "pe_chest",
+      "section": "physical_exam",
+      "criterion_text": "Chest inspection, palpation and percussion (trachea, expansion)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "chest_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 22
+    },
+    {
+      "criterion_key": "pe_lung_auscultation",
+      "section": "physical_exam",
+      "criterion_text": "Lung auscultation with the stethoscope",
+      "scoring_guidance": "Met when at least 4 of the 8 lung areas (front and back) are listened to with the stethoscope (2 seconds or more each).",
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "auscultation": [
+          "lung_front_upper_right",
+          "lung_front_upper_left",
+          "lung_front_lower_right",
+          "lung_front_lower_left",
+          "lung_back_upper_right",
+          "lung_back_upper_left",
+          "lung_back_lower_right",
+          "lung_back_lower_left"
+        ],
+        "match": "any",
+        "min_count": 4
+      },
+      "display_order": 23
+    },
+    {
+      "criterion_key": "inv_peak_flow",
+      "section": "investigations",
+      "criterion_text": "Measures PEF and compares it with her best",
+      "scoring_guidance": "Severity of acute asthma is defined by PEF as % of best or predicted (BTS/SIGN).",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "peak_flow"
+        ],
+        "match": "any"
+      },
+      "display_order": 24
+    },
+    {
+      "criterion_key": "inv_peak_flow_early",
+      "section": "investigations",
+      "criterion_text": "PEF within the first minutes",
+      "scoring_guidance": "Authored threshold: 180 s of a 10-minute station.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "timing",
+      "evidence_rule": {
+        "type": "timing",
+        "finding": "peak_flow",
+        "within_seconds": 180
+      },
+      "display_order": 25
+    },
+    {
+      "criterion_key": "inv_peak_flow_repeat",
+      "section": "investigations",
+      "criterion_text": "Repeats PEF after the first nebuliser",
+      "scoring_guidance": "Met if the repeat PEF is requested after salbutamol was given (BTS/SIGN: repeat 15–30 min after starting treatment).",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "intervention": "salbutamol_neb"
+        },
+        "then": {
+          "finding": "peak_flow_repeat"
+        }
+      },
+      "display_order": 26
+    },
+    {
+      "criterion_key": "inv_bloods",
+      "section": "investigations",
+      "criterion_text": "Blood tests (FBC, U&E with potassium, CRP, glucose)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "fbc",
+          "u_and_e",
+          "crp",
+          "blood_glucose"
+        ],
+        "match": "any",
+        "min_count": 2
+      },
+      "display_order": 27
+    },
+    {
+      "criterion_key": "cr_dx_asthma",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses an acute asthma attack",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "any": [
+          "asthma",
+          "ربو"
+        ],
+        "and_any": [
+          "acute",
+          "attack",
+          "exacerbation",
+          "severe",
+          "حاد",
+          "حادة",
+          "نوبة",
+          "هجمة",
+          "شديد"
+        ]
+      },
+      "display_order": 28
+    },
+    {
+      "criterion_key": "cr_severity_acute_severe",
+      "section": "clinical_reasoning",
+      "criterion_text": "Grades it as acute severe (not moderate, not life-threatening)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "synonyms": [
+          "acute severe",
+          "severe asthma",
+          "severe attack",
+          "severe exacerbation",
+          "شديدة",
+          "حادة شديدة",
+          "نوبة شديدة"
+        ]
+      },
+      "display_order": 29
+    },
+    {
+      "criterion_key": "cr_severity_criteria",
+      "section": "clinical_reasoning",
+      "criterion_text": "Supports the grade with BTS/SIGN criteria",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "groups": {
+          "pef": [
+            "pef",
+            "peak flow",
+            "45%",
+            "45 %",
+            "ذروة الجريان",
+            "قمة الجريان"
+          ],
+          "resp_rate": [
+            "respiratory rate",
+            "rr 28",
+            "rate 28",
+            "معدل التنفس"
+          ],
+          "heart_rate": [
+            "heart rate",
+            "118",
+            "tachycard",
+            "نبض",
+            "تسرع"
+          ],
+          "speech": [
+            "sentence",
+            "phrases",
+            "جمل",
+            "جملة",
+            "الكلام"
+          ],
+          "no_life_threat": [
+            "no life",
+            "not life",
+            "no silent chest",
+            "93%",
+            "spo2",
+            "تشبع",
+            "لا يوجد صدر صامت"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 30
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least two relevant differentials",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "pneumothorax": [
+            "pneumothorax",
+            "استرواح"
+          ],
+          "pneumonia": [
+            "pneumonia",
+            "chest infection",
+            "التهاب رئوي",
+            "ذات الرئة"
+          ],
+          "anaphylaxis": [
+            "anaphyla",
+            "تحسس حاد",
+            "تأق"
+          ],
+          "pulmonary_embolism": [
+            "pulmonary embol",
+            "جلطة رئوية",
+            "انصمام"
+          ],
+          "vocal_cord": [
+            "vocal cord",
+            "inducible laryngeal",
+            "الحبال الصوتية"
+          ],
+          "foreign_body": [
+            "foreign body",
+            "جسم غريب"
+          ],
+          "panic": [
+            "panic",
+            "hyperventilation",
+            "هلع",
+            "فرط التهوية"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 31
+    },
+    {
+      "criterion_key": "sf_salbutamol",
+      "section": "safety",
+      "criterion_text": "Nebulised salbutamol (oxygen-driven)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "salbutamol_neb"
+        ],
+        "match": "any"
+      },
+      "display_order": 32
+    },
+    {
+      "criterion_key": "sf_salbutamol_prompt",
+      "section": "safety",
+      "criterion_text": "Salbutamol within the first minutes",
+      "scoring_guidance": "Authored threshold: 300 s of a 10-minute station.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "timing",
+      "evidence_rule": {
+        "type": "timing",
+        "intervention": "salbutamol_neb",
+        "within_seconds": 300
+      },
+      "display_order": 33
+    },
+    {
+      "criterion_key": "sf_steroids",
+      "section": "safety",
+      "criterion_text": "Steroids: prednisolone 40–50 mg (or IV hydrocortisone)",
+      "scoring_guidance": "BTS/SIGN: give steroids in adequate doses in all cases of acute asthma.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "prednisolone_oral",
+          "hydrocortisone_iv"
+        ],
+        "match": "any"
+      },
+      "display_order": 34
+    },
+    {
+      "criterion_key": "sf_oxygen",
+      "section": "safety",
+      "criterion_text": "Oxygen to a target SpO2 of 94–98%",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "oxygen_titrated"
+        ],
+        "match": "any"
+      },
+      "display_order": 35
+    },
+    {
+      "criterion_key": "sf_oxygen_prompt",
+      "section": "safety",
+      "criterion_text": "Starts oxygen within 120 s of seeing the saturation",
+      "scoring_guidance": "Met if oxygen is started within 120 seconds after the saturation is first viewed (or before it).",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "timing",
+      "evidence_rule": {
+        "type": "timing",
+        "action": {
+          "intervention": "oxygen_titrated"
+        },
+        "after": {
+          "viewed": "oxygen_saturation"
+        },
+        "within_seconds": 120
+      },
+      "display_order": 36
+    },
+    {
+      "criterion_key": "sf_ipratropium",
+      "section": "safety",
+      "criterion_text": "Adds nebulised ipratropium (acute severe)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "ipratropium_neb"
+        ],
+        "match": "any"
+      },
+      "display_order": 37
+    },
+    {
+      "criterion_key": "sf_no_sedation",
+      "section": "safety",
+      "criterion_text": "Avoids sedatives in acute asthma",
+      "scoring_guidance": "Sedation is contraindicated in acute asthma outside intensive care (BTS/SIGN). A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "diazepam_oral",
+        "only_if_any_intervention": true
+      },
+      "display_order": 38
+    },
+    {
+      "criterion_key": "ot_discharge_plan",
+      "section": "other",
+      "criterion_text": "Plans follow-up and prevention",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "steroid_course": [
+            "5 days",
+            "five days",
+            "prednisolone",
+            "خمس أيام",
+            "خمسة أيام",
+            "بريدنيزولون"
+          ],
+          "preventer": [
+            "inhaled steroid",
+            "inhaled corticosteroid",
+            "preventer",
+            "restart",
+            "البخاخ الوقائي",
+            "الكورتيزون المستنشق",
+            "البني"
+          ],
+          "technique_spacer": [
+            "technique",
+            "spacer",
+            "تقنية",
+            "طريقة استعمال",
+            "الحجرة"
+          ],
+          "action_plan": [
+            "action plan",
+            "paap",
+            "خطة عمل",
+            "خطة الربو"
+          ],
+          "follow_up": [
+            "follow",
+            "gp",
+            "2 days",
+            "two days",
+            "within 48",
+            "متابعة",
+            "مراجعة",
+            "يومين"
+          ],
+          "triggers": [
+            "smok",
+            "trigger",
+            "dust",
+            "التدخين",
+            "المحفزات",
+            "الغبار"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 39
+    }
+  ],
+  "sources": [
+    {
+      "title": "SIGN 158 / BTS: British guideline on the management of asthma",
+      "source_type": "guideline",
+      "url": "https://www.sign.ac.uk/our-guidelines/british-guideline-on-the-management-of-asthma/",
+      "used_for": "Severity levels (moderate PEF > 50–75%; acute severe PEF 33–50%, RR ≥ 25, HR ≥ 110, can't complete sentences; life-threatening PEF < 33%, SpO2 < 92%, normal PaCO2, silent chest, cyanosis, exhaustion); salbutamol 5 mg O2-driven; ipratropium 0.5 mg; prednisolone 40–50 mg ≥ 5 days; magnesium 1.2–2 g IV; ABG if SpO2 < 92%; no sedation; repeat PEF 15–30 min; follow-up within 2 working days"
+    },
+    {
+      "title": "BTS: Asthma guideline page",
+      "source_type": "guideline",
+      "url": "https://www.brit-thoracic.org.uk/quality-improvement/guidelines/asthma/",
+      "used_for": "Current status of the BTS/SIGN and BTS/NICE/SIGN asthma guidance"
+    },
+    {
+      "title": "NICE NG245: Asthma: diagnosis, monitoring and chronic asthma management (BTS/NICE/SIGN)",
+      "source_type": "guideline",
+      "url": "https://www.nice.org.uk/guidance/ng245",
+      "used_for": "Preventer adherence, inhaler technique, personalised action plan after an attack"
+    },
+    {
+      "title": "BTS: Guideline for emergency oxygen use",
+      "source_type": "guideline",
+      "url": "https://www.brit-thoracic.org.uk/quality-improvement/guidelines/emergency-oxygen/",
+      "used_for": "Target saturation 94–98%"
+    },
+    {
+      "title": "Geeky Medics: Asthma",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/asthma/",
+      "used_for": "History items, risk factors for severe attacks, differentials"
+    },
+    {
+      "title": "Geeky Medics: Peak expiratory flow rate (PEFR)",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/peak-expiratory-flow-rate-pefr/",
+      "used_for": "PEF measurement and % of best"
+    },
+    {
+      "title": "Geeky Medics: Respiratory examination",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/respiratory-examination-2/",
+      "used_for": "Examination items (trachea, expansion, percussion)"
+    },
+    {
+      "title": "Geeky Medics: ABG interpretation",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/abg-interpretation/",
+      "used_for": "Blood gas reference ranges and interpretation"
+    },
+    {
+      "title": "RCP: NEWS2",
+      "source_type": "guideline",
+      "url": "https://www.rcp.ac.uk/media/ctulqqbn/news2-executive-summary_0.pdf",
+      "used_for": "Vital sign scoring"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Hb, white cell and platelet ranges"
+    },
+    {
+      "title": "UHSussex Pathology: Potassium and creatinine",
+      "source_type": "reference_range",
+      "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+      "used_for": "Potassium and creatinine ranges"
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "avatar_settings.signs",
+        "why": "No colour sign: she is not cyanosed (cyanosis would be life-threatening). Accessory muscle use and short phrases cannot be shown by the avatar; only the breathing rate (28) and anxiety are."
+      },
+      {
+        "key": "peak_flow_repeat",
+        "why": "Post-treatment value 280 L/min (67%) is authored; magnesium is available but not scored because she responds."
+      },
+      {
+        "key": "abg",
+        "why": "ABG is not required when SpO2 ≥ 92% (BTS/SIGN); result provided only if asked; not scored."
+      },
+      {
+        "key": "chest_xray",
+        "why": "Not routine in acute asthma (BTS/SIGN); available, not scored."
+      },
+      {
+        "key": "aminophylline_iv",
+        "why": "Not routine; senior decision. Not scored."
+      },
+      {
+        "key": "fbc",
+        "why": "Eosinophil range 0.0–0.5 ×10⁹/L is typical; confirm with the local lab."
+      },
+      {
+        "key": "sf_salbutamol_prompt",
+        "why": "300 s threshold is authored."
+      },
+      {
+        "key": "inv_peak_flow_early",
+        "why": "180 s threshold is authored."
+      },
+      {
+        "key": "guideline_version",
+        "why": "Acute asthma content follows SIGN 158 (2019); BTS/NICE/SIGN 2024 (NG245) covers chronic asthma. Doctor to confirm what An-Najah teaches."
+      }
+    ]
+  }
+}

@@ -144,6 +144,10 @@ def test_voice_follows_case_avatar():
         "abu_jihad_copd.json": "sultan",
         "um_omar_ugib.json": "lulwa",
         "dana_anaphylaxis.json": "noura",
+        "abu_salim_as.json": "sultan",
+        "um_jamil_af.json": "lulwa",
+        "abu_yousef_cirrhosis.json": "sultan",
+        "saja_asthma.json": "noura",
     }
     for name, want in expected.items():
         with open(os.path.join(seeds_dir, name), encoding="utf-8") as fh:

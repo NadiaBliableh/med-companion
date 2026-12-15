@@ -9,6 +9,10 @@
 | `abu_jihad_copd.json` | أبو جهاد، 58 | نوبة COPD التهابية | Respiratory | `male_mid` | زرقة خفيفة | أكسجين مضبوط بهدف 88–92% |
 | `um_omar_ugib.json` | أم عمر، 70 | نزيف هضمي علوي (NSAIDs) | Gastroenterology | `female_old` | شحوب شديد + تعرّق | خطّان وريديان، سوائل، Glasgow-Blatchford |
 | `dana_anaphylaxis.json` | دانا، 20 | تحسس حاد بعد الأكل | Emergency | `female_young` | احمرار متوسط | أدرينالين بالعضل، فورًا، وقبل أي فحوصات |
+| `abu_salim_as.json` | أبو سليم، 72 | تضيّق الصمام الأبهري الشديد مع أعراض | Cardiology | `male_old` | بلا علامات لون | تحويل عاجل لفريق القلب، وبلا فحص جهد |
+| `um_jamil_af.json` | أم جميل، 72 | رجفان أذيني (> 48 ساعة) | Cardiology | `female_old` | بلا علامات لون | تخطيط قلب، بلا صدمة كهربائية الآن، مميّع |
+| `abu_yousef_cirrhosis.json` | أبو يوسف، 55 | تشمّع كبد (التهاب كبد B) مع استسقاء وSBP | Gastroenterology | `male_mid` | اصفرار متوسط | بزل تشخيصي، مضاد حيوي بالوريد |
+| `saja_asthma.json` | سجى، 24 | نوبة ربو حادة شديدة | Respiratory | `female_young` | بلا علامات لون | قياس PEF، سالبوتامول، كورتيزون |
 
 ## شكل الملف
 
@@ -35,6 +39,8 @@ sources[]     title, source_type, url, used_for
   `escalation` ← Escalate.
 - `avatar_settings`: الأفاتار والعلامات الظاهرة، مشروحة في `docs/AVATAR_SIGNS.md`.
 - `pass_mark` في الحالات الجديدة = 60% من مجموع الدرجات (مثل أبو أحمد).
+- `review` (اختياري، لا يُزرع): `needs_review` وقائمة البنود التي تحتاج مراجعة الطبيب
+  مع السبب. موجود في الحالات الأربع الأخيرة.
 
 ## أنواع القواعد السبعة (`evidence_type`)
 
@@ -150,6 +156,7 @@ cd backend
 # قاعدة الاختبار
 $env:DB_NAME="med_companion_test"
 .\.venv\Scripts\python.exe seeds\seed_case.py seeds\abu_jihad_copd.json seeds\um_omar_ugib.json seeds\dana_anaphylaxis.json
+.\.venv\Scripts\python.exe seeds\seed_case.py seeds\abu_salim_as.json seeds\um_jamil_af.json seeds\abu_yousef_cirrhosis.json seeds\saja_asthma.json
 ```
 
 على الخادم: `bash scripts/seed.sh` يزرع كل ملفات `backend/seeds/*.json` (بعد إعادة

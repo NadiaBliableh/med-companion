@@ -40,7 +40,9 @@ from seeds.validate_case import (EVIDENCE_TYPES, SECTIONS,  # noqa: E402
 TEST_DB = os.environ.get("MED_TEST_DB", "med_companion_test")
 SEEDS_DIR = os.path.dirname(seed_mod.DEFAULT_SEED)
 ABU_AHMAD = seed_mod.DEFAULT_SEED
-NEW_FILES = ["abu_jihad_copd.json", "um_omar_ugib.json", "dana_anaphylaxis.json"]
+NEW_FILES = ["abu_jihad_copd.json", "um_omar_ugib.json", "dana_anaphylaxis.json",
+             "abu_salim_as.json", "um_jamil_af.json", "abu_yousef_cirrhosis.json",
+             "saja_asthma.json"]
 ALL_FILES = ["abu_ahmad_stemi.json"] + NEW_FILES
 _results = []
 
@@ -65,6 +67,27 @@ EXPECTED = {
         "signs": [("erythema", "moderate")],
         "critical": {"sf_adrenaline_im", "sf_adrenaline_immediate",
                      "sf_adrenaline_before_investigations"},
+    },
+    "abu_salim_as.json": {
+        "avatar": "male_old",
+        "signs": [],
+        "critical": {"sf_heart_team_referral", "sf_no_exercise_test"},
+    },
+    "um_jamil_af.json": {
+        "avatar": "female_old",
+        "signs": [],
+        "critical": {"inv_ecg_12_lead", "sf_no_early_cardioversion",
+                     "sf_anticoagulation"},
+    },
+    "abu_yousef_cirrhosis.json": {
+        "avatar": "male_mid",
+        "signs": [("jaundice", "moderate")],
+        "critical": {"inv_ascitic_tap", "sf_sbp_antibiotics"},
+    },
+    "saja_asthma.json": {
+        "avatar": "female_young",
+        "signs": [],
+        "critical": {"inv_peak_flow", "sf_salbutamol", "sf_steroids"},
     },
 }
 
@@ -130,6 +153,12 @@ def run_pure():
         "abu_jihad_copd.json": table("normal", "wheeze"),
         "um_omar_ugib.json": table("normal", "vesicular"),
         "dana_anaphylaxis.json": table("normal", "wheeze"),
+        # تضيّق الأبهر: نفخة as-early في مواقع القلب الأربعة (لا يوجد ملف لنفخة
+        # متأخرة الذروة ولا موقع للسباتي)؛ الرجفان: لا يوجد ملف نظم غير منتظم.
+        "abu_salim_as.json": table("as-early", "vesicular"),
+        "um_jamil_af.json": table("normal", "vesicular"),
+        "abu_yousef_cirrhosis.json": table("normal", "vesicular"),
+        "saja_asthma.json": table("normal", "wheeze"),
     }
     check("every case file has an intended stethoscope table",
           set(want_sounds) == {os.path.basename(p) for p in ALL_FILES},
@@ -357,6 +386,9 @@ def run_db():
         before = _snapshot(conn, ahmad_ver)
         n_cases = conn.execute(
             "SELECT count(*) AS n FROM public.clinical_cases;").fetchone()["n"]
+        have = {r["title"] for r in conn.execute(
+            "SELECT title FROM public.clinical_cases;").fetchall()}
+        n_new = len({_load(n)["case"]["title"] for n in NEW_FILES} - have)
 
         ids = {}
         for name in NEW_FILES:
@@ -365,7 +397,8 @@ def run_db():
         check("Abu Ahmad rows unchanged after seeding the new cases",
               _snapshot(conn, ahmad_ver) == before)
         check("new cases got their own case ids",
-              len({c for c, _ in ids.values()} | {ahmad_case}) == 4, ids)
+              len({c for c, _ in ids.values()} | {ahmad_case})
+              == len(NEW_FILES) + 1, ids)
 
         listed = {c["title"]: c for c in osce.list_active_cases()}
         uid = _mk_student(conn, "cases")
@@ -566,9 +599,9 @@ def run_db():
             check(f"{name}: re-seed keeps the same ids", again == ids[name], again)
         check("re-seed does not duplicate rows",
               {n: _counts(conn, v) for n, (_, v) in ids.items()} == counts_1)
-        check("exactly three cases were added",
+        check("each new case file added exactly one case",
               conn.execute("SELECT count(*) AS n FROM public.clinical_cases;")
-              .fetchone()["n"] == n_cases + 3)
+              .fetchone()["n"] == n_cases + n_new, n_new)
         check("Abu Ahmad rows still unchanged",
               _snapshot(conn, ahmad_ver) == before)
 
