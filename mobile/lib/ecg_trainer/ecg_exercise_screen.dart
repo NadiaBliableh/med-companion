@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_language.dart';
 import '../profile/profile_theme.dart';
+import 'ecg_caliper_strip.dart';
 import 'ecg_models.dart';
 import 'ecg_scoring.dart';
 import 'ecg_screens.dart';
@@ -199,32 +200,37 @@ class _EcgExerciseScreenState extends State<EcgExerciseScreen> {
             key: const ValueKey('ecg-exercise-list'),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
-              EcgZoomImage(
+              // الشريط مع المسطرة (اختيارية، لا تغيّر التصحيح). المفتاح بالتمرين: حالة المسطرة
+              // تبدأ من جديد مع كل تمرين.
+              EcgCaliperStrip(
                 key: ValueKey('ecg-strip-${_e.id}'),
-                asset: _e.stripAsset,
-                aspectRatio: _e.aspect(_e.strip),
-              ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  const Icon(Icons.pinch_outlined, color: pMuted, size: 18),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      tr('للتكبير: إصبعان على الصورة', 'Pinch the strip to zoom'),
-                      style: const TextStyle(color: pMuted, fontSize: 12.5),
-                    ),
+                exercise: _e,
+                guide: _s.guide,
+                compareEnabled: _result != null,
+                below: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.pinch_outlined, color: pMuted, size: 18),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          tr('للتكبير: إصبعان على الصورة', 'Pinch the strip to zoom'),
+                          style: const TextStyle(color: pMuted, fontSize: 12.5),
+                        ),
+                      ),
+                      TextButton.icon(
+                        key: const ValueKey('ecg-fullscreen'),
+                        onPressed: () => Navigator.of(
+                          context,
+                        ).push(MaterialPageRoute(builder: (_) => _FullScreenImage(asset: _e.stripAsset))),
+                        style: TextButton.styleFrom(foregroundColor: pTeal),
+                        icon: const Icon(Icons.fullscreen, size: 20),
+                        label: Text(tr('ملء الشاشة', 'Full screen')),
+                      ),
+                    ],
                   ),
-                  TextButton.icon(
-                    key: const ValueKey('ecg-fullscreen'),
-                    onPressed: () => Navigator.of(
-                      context,
-                    ).push(MaterialPageRoute(builder: (_) => _FullScreenImage(asset: _e.stripAsset))),
-                    style: TextButton.styleFrom(foregroundColor: pTeal),
-                    icon: const Icon(Icons.fullscreen, size: 20),
-                    label: Text(tr('ملء الشاشة', 'Full screen')),
-                  ),
-                ],
+                ),
               ),
               const SizedBox(height: 8),
               if (wide)

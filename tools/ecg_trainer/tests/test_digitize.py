@@ -53,6 +53,28 @@ def test_clean_mask_removes_specks_and_closes_gaps():
     assert out[21, 10] == 255  # trace untouched
 
 
+def test_morphology_does_not_move_the_trace():
+    """Regression: cv2.MORPH_OPEN with the even 2x2 kernel used to shift the trace by 1 px."""
+    m = np.zeros((40, 100), np.uint8)
+    m[20:22, 10:90] = 255  # a clean 2 px line: an opening must keep it exactly
+    assert np.array_equal(D.morph_open(m, 2), m)
+    assert np.array_equal(D.clean_mask(m), m)
+    for k in (2, 3, 4):  # every pixel kept by the opening was ink before
+        noisy = m.copy()
+        noisy[5, 30] = noisy[30, 60:62] = 255
+        assert not (D.morph_open(noisy, k) & ~noisy).any(), k
+
+
+def test_odd_close_matches_opencv_and_even_close_is_centred():
+    rng = np.random.default_rng(0)
+    m = (rng.random((50, 80)) > 0.7).astype(np.uint8) * 255
+    k3 = np.ones((3, 3), np.uint8)
+    assert np.array_equal(D.morph_close(m, 3), cv2.morphologyEx(m, cv2.MORPH_CLOSE, k3))
+    assert np.array_equal(D.morph_open(m, 3), cv2.morphologyEx(m, cv2.MORPH_OPEN, k3))
+    closed = D.morph_close(m, 2)
+    assert not (m & ~closed).any()  # a closing only adds
+
+
 # ----------------------------------------------------------------------------- 4. trace
 def test_extract_trace_median_gap_fill_and_apex():
     m = np.zeros((60, 30), np.uint8)

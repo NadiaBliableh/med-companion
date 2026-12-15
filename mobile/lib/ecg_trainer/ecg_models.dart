@@ -1,4 +1,5 @@
 import '../l10n/app_language.dart';
+import 'ecg_calipers.dart';
 
 /// نص بلغتين من ملفات المحتوى: {"ar": "...", "en": "..."}.
 class EcgText {
@@ -52,6 +53,8 @@ class EcgExercise {
     required this.stages,
     this.stageCaptions = const {},
     this.imageAspects = const {},
+    this.rPeaksS = const [],
+    this.paper = const EcgPaper(),
   });
 
   final String id;
@@ -70,6 +73,12 @@ class EcgExercise {
 
   /// عرض ÷ ارتفاع كل صورة، حتى تأخذ الصورة مكانها الصحيح قبل أن تُفك.
   final Map<String, double> imageAspects;
+
+  /// قمم R كما وجدها النظام (ثوانٍ من paper.t0Px)، لزر «قارن مع النظام».
+  final List<double> rPeaksS;
+
+  /// هندسة الشريط: بكسل/mm و25 mm/s و10 mm/mV وموضع t = 0.
+  final EcgPaper paper;
 
   static const String root = 'assets/ecg_trainer';
   static const double fallbackAspect = 4.0;
@@ -100,6 +109,8 @@ class EcgExercise {
         for (final e in ((j['stage_captions'] as Map?) ?? const {}).entries)
           e.key as String: EcgText.fromJson(e.value),
       },
+      rPeaksS: [for (final p in (j['r_peaks_s'] as List?) ?? const []) (p as num).toDouble()],
+      paper: EcgPaper.fromJson(j['strip_geometry']),
       imageAspects: {
         for (final e in ((j['image_sizes'] as Map?) ?? const {}).entries)
           if (e.value is List &&
@@ -135,6 +146,27 @@ class EcgStage {
       );
 }
 
+/// نصوص المسطرة في guide.json (needs_review).
+class EcgCaliperGuide {
+  const EcgCaliperGuide({
+    this.help = const EcgText('', ''),
+    this.together = const EcgText('', ''),
+    this.compare = const EcgText('', ''),
+  });
+  final EcgText help; // ما هي وكيف تُستعمل
+  final EcgText together; // التحريك معًا: فحص الانتظام
+  final EcgText compare; // ما هي علامات النظام
+
+  factory EcgCaliperGuide.fromJson(Object? j) {
+    final m = (j as Map?) ?? const {};
+    return EcgCaliperGuide(
+      help: EcgText.fromJson(m['help']),
+      together: EcgText.fromJson(m['together']),
+      compare: EcgText.fromJson(m['compare']),
+    );
+  }
+}
+
 /// assets/ecg_trainer/guide.json: التلميح وشرح المراحل والمصادر.
 class EcgGuide {
   EcgGuide({
@@ -143,12 +175,14 @@ class EcgGuide {
     required this.hrToleranceBpm,
     required this.stages,
     required this.sources,
+    this.calipers = const EcgCaliperGuide(),
   });
   final EcgText stripInfo;
   final EcgText hrHint;
   final double hrToleranceBpm;
   final List<EcgStage> stages;
   final List<String> sources;
+  final EcgCaliperGuide calipers;
 
   EcgStage? stage(String file) {
     for (final s in stages) {
@@ -166,5 +200,6 @@ class EcgGuide {
             EcgStage.fromJson((s as Map).cast<String, dynamic>())
         ],
         sources: ((j['sources'] as List?) ?? const []).cast<String>(),
+        calipers: EcgCaliperGuide.fromJson(j['calipers']),
       );
 }

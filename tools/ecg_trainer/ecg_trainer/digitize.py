@@ -74,16 +74,40 @@ def binarize(grey: np.ndarray, max_ink_fraction: float = 0.08) -> tuple[np.ndarr
 
 
 # ----------------------------------------------------------------------------- 3. morphology
+def morph_open(binary: np.ndarray, k: int) -> np.ndarray:
+    """A true opening by a k x k square: the union of every k x k square that fits in the ink.
+
+    OpenCV puts the anchor of an even kernel off-centre ((1, 1) for 2x2) and uses the same
+    anchor for the erosion and the dilation, so cv2.MORPH_OPEN with an even kernel moves the
+    whole image by one pixel. For an even k the dilation here uses the reflected anchor of
+    the erosion ((0, 0) then (k-1, k-1)), which cancels the shift. An odd k has a real
+    centre and goes through OpenCV unchanged (identical result, borders included).
+    """
+    kern = np.ones((k, k), np.uint8)
+    if k % 2:
+        return cv2.morphologyEx(binary, cv2.MORPH_OPEN, kern)
+    return cv2.dilate(cv2.erode(binary, kern, anchor=(0, 0)), kern, anchor=(k - 1, k - 1))
+
+
+def morph_close(binary: np.ndarray, k: int) -> np.ndarray:
+    """A true closing by a k x k square (dilation then erosion; anchors as in morph_open)."""
+    kern = np.ones((k, k), np.uint8)
+    if k % 2:
+        return cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kern)
+    return cv2.erode(cv2.dilate(binary, kern, anchor=(0, 0)), kern, anchor=(k - 1, k - 1))
+
+
 def clean_mask(binary: np.ndarray, open_px: int = 2, close_px: int = 3) -> np.ndarray:
     """Opening (2x2) deletes isolated specks left by JPEG noise and grid crossings;
     closing (3x3) reconnects a trace that the blur broke at steep slopes.
 
     Team decision: both kernels are smaller than a 1 mm square at 8 px/mm, so they cannot
-    merge the trace with a neighbouring grid line or erase a thin but real QRS spike.
+    merge the trace with a neighbouring grid line or erase a thin but real QRS spike. The
+    opening stays 2x2 although it is even: the trace is about 2 px wide, and a 3x3 opening
+    erased 95 % of the columns of record 3. Both steps are centred (see morph_open); until
+    14 Dec 2026 cv2.MORPH_OPEN moved the trace by one pixel.
     """
-    out = cv2.morphologyEx(binary, cv2.MORPH_OPEN, np.ones((open_px, open_px), np.uint8))
-    out = cv2.morphologyEx(out, cv2.MORPH_CLOSE, np.ones((close_px, close_px), np.uint8))
-    return out
+    return morph_close(morph_open(binary, open_px), close_px)
 
 
 # ----------------------------------------------------------------------------- 4. trace

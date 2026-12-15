@@ -41,8 +41,8 @@
     "en": "3. Cleaning: what changed"
    },
    "caption": {
-    "ar": "Morphology: الأحمر حذفه الـopening، والأزرق أضافه الـopening، والأخضر ملأه الـclosing. الرمادي بقي كما هو. الأعداد لكل تمرين تحت الصورة.",
-    "en": "Morphology: red was removed by the opening, blue added by the opening, green filled by the closing; grey stayed. The counts for each exercise are under the image."
+    "ar": "Morphology: الـopening يحذف نقاط التشويش المعزولة (أحمر)، والـclosing يملأ الفجوات الصغيرة (أخضر)، والرمادي بقي كما هو. الأعداد لكل تمرين تحت الصورة.",
+    "en": "Morphology: the opening removes isolated noise specks (red), the closing fills small gaps (green); grey stayed. The counts for each exercise are under the image."
    }
   },
   {
@@ -84,6 +84,22 @@
   "Geeky Medics, How to read an ECG (rate: 300 rule and 6-second method): https://geekymedics.com/how-to-read-an-ecg/",
   "Rate limits 60/100 bpm: AHA/ACC definitions of sinus bradycardia and tachycardia",
   "Pan J, Tompkins WJ. A real-time QRS detection algorithm. IEEE Trans Biomed Eng 32(3):230-236 (1985)",
-  "Method and thresholds: docs/ECG_TRAINER.md"
- ]
+  "Method and thresholds: docs/ECG_TRAINER.md",
+  "Calipers (march-out for regularity): standard ECG caliper technique; needs review by the supervising doctor"
+ ],
+ "calipers": {
+  "help": {
+   "ar": "المسطرة (calipers) اختيارية ولا تغيّر التصحيح. وضع الخطّين على قمّتَي R متتاليتين يعطي المسافة بالمربعات الكبيرة والصغيرة وبالثواني، والمعدل = 60 ÷ RR بالثواني (وهو نفسه 300 ÷ عدد المربعات الكبيرة). سحب الخطّين يعمل مع التكبير بإصبعين أيضًا.",
+   "en": "The calipers are optional and do not change the score. With the two lines on two consecutive R peaks, the distance shows in large and small squares and in seconds; rate = 60 ÷ RR in seconds (the same as 300 ÷ large squares). The lines can be dragged while zoomed in too."
+  },
+  "together": {
+   "ar": "التحريك معًا: الخطّان يتحركان والمسافة بينهما ثابتة. نقل المسطرة من ضربة إلى التالية (march-out) يفحص الانتظام: إذا بقيت القمم تحت الخطّين فالنظم منتظم، وإذا ابتعدت عنهما بلا نمط فالنظم غير منتظم كما في الرجفان الأذيني.",
+   "en": "Move together: both lines move and keep their distance. Marching the calipers from one beat to the next checks regularity: if the peaks stay under the lines the rhythm is regular; if they drift away with no pattern it is irregular, as in atrial fibrillation."
+  },
+  "compare": {
+   "ar": "العلامات الحمراء الصغيرة هي قمم R كما وجدها النظام (Pan-Tompkins). حين يتجه QRS في القناة II للأسفل غالبًا تقع العلامة على أعمق نقطة لا على قمة R، والمسافة بين العلامات (RR) لا تتغيّر بذلك.",
+   "en": "The small red markers are the R peaks the system found (Pan-Tompkins). Where the QRS points mostly down in lead II the marker sits on the deepest point rather than on an R apex; the distance between markers (RR) is the same either way."
+  },
+  "needs_review": true
+ }
 }

@@ -28,7 +28,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from . import dataset, render  # noqa: E402
-from .digitize import Digitized, clean_mask, digitize  # noqa: E402
+from .digitize import Digitized, clean_mask, digitize, morph_close, morph_open  # noqa: E402
 from .metrics import snr_db  # noqa: E402
 from .pan_tompkins import QRS, detect  # noqa: E402
 from .rhythm import AF_RR_CV, BRADY_BPM, TACHY_BPM, Rhythm, classify  # noqa: E402
@@ -143,95 +143,114 @@ class MorphDiff:
     removed_px: int  # removed by the opening (red)
     filled_px: int  # added by the closing (green)
     speck_px: int  # removed pixels that were isolated blobs, not part of the trace
-    image: np.ndarray  # RGB: grey = kept, red = removed, blue = moved in, green = filled
-    shifted_px: int = 0  # added by the opening itself (blue): see morph_diff
+    speck_blobs: int  # how many isolated blobs the opening erased
+    image: np.ndarray  # RGB: grey = kept, red = removed by the opening, green = filled
+
+    @property
+    def edge_px(self) -> int:
+        """Removed pixels that belonged to the trace: one-pixel bumps on its edge."""
+        return self.removed_px - self.speck_px
 
     @property
     def nearly_empty(self) -> bool:
-        changed = self.removed_px + self.shifted_px + self.filled_px
-        return changed < NEARLY_EMPTY_FRACTION * max(self.ink_px, 1)
+        return self.removed_px + self.filled_px < NEARLY_EMPTY_FRACTION * max(self.ink_px, 1)
 
-    @property
-    def shifted(self) -> bool:
-        return self.shifted_px > 0.5 * max(self.removed_px, 1)
+    def counts(self) -> dict[str, int]:
+        return {"ink_px": self.ink_px, "removed_px": self.removed_px, "speck_px": self.speck_px,
+                "speck_blobs": self.speck_blobs, "edge_px": self.edge_px, "filled_px": self.filled_px}
 
 
 def morph_diff(binary: np.ndarray, mask: np.ndarray) -> MorphDiff:
-    """Re-run the two steps of clean_mask (same kernels, read from its signature) and
-    colour what each one changed. Raises if the result is not the mask the pipeline used.
-
-    Known issue, shown rather than hidden: OpenCV anchors an even (2x2) kernel off-centre,
-    so its opening also moves the trace by about one pixel. The pixels it moves the trace
-    into are not ink in the Otsu image; they are coloured blue and counted in shifted_px.
-    """
+    """Re-run the two steps of clean_mask (its own functions and default kernels) and colour
+    what each one changed. Raises if the result is not the mask the pipeline used, or if the
+    opening added a pixel (a true opening only removes: the old cv2 even-kernel bug moved
+    the trace by one pixel)."""
     p = inspect.signature(clean_mask).parameters
-    k_open, k_close = p["open_px"].default, p["close_px"].default
-    opened = cv2.morphologyEx(binary, cv2.MORPH_OPEN, np.ones((k_open, k_open), np.uint8))
-    closed = cv2.morphologyEx(opened, cv2.MORPH_CLOSE, np.ones((k_close, k_close), np.uint8))
+    opened = morph_open(binary, p["open_px"].default)
+    closed = morph_close(opened, p["close_px"].default)
     if not np.array_equal(closed, mask):
         raise ValueError("the diff does not reproduce digitize.clean_mask")
     ink = binary > 0
+    if ((opened > 0) & ~ink).any():
+        raise ValueError("the opening added pixels: it is not centred")
     removed = ink & (opened == 0)
     filled = (closed > 0) & (opened == 0)  # a pixel opened away and closed back counts here too
     n, lab = cv2.connectedComponents(binary, connectivity=8)
     survives = np.zeros(n, bool)
+    survives[0] = True  # background
     survives[np.unique(lab[opened > 0])] = True
     specks = removed & ~survives[lab]  # whole blobs the opening erased
-    moved_in = (opened > 0) & ~ink
     img = np.full(binary.shape + (3,), 255, np.uint8)
-    img[(opened > 0) & ink] = (60, 60, 60)
+    img[opened > 0] = (60, 60, 60)
     img[removed] = (220, 38, 38)
-    img[moved_in] = (37, 99, 235)
     img[filled] = (22, 163, 74)  # a pixel opened away and closed back shows as filled
-    return MorphDiff(int(ink.sum()), int(removed.sum()), int(filled.sum()), int(specks.sum()), img,
-                     int(moved_in.sum()))
+    return MorphDiff(int(ink.sum()), int(removed.sum()), int(filled.sum()), int(specks.sum()),
+                     int((~survives[1:]).sum()), img)
 
 
-def diff_captions(d: MorphDiff, photo: MorphDiff | None = None) -> dict[str, dict[str, str]]:
-    """Per-exercise captions with the real counts. Honest about what the opening removed."""
+def _n_specks_ar(n: int) -> str:
+    """Arabic number agreement: 1 and 2 have their own forms, 3-10 plural, 11+ singular."""
+    if n == 0:
+        return "ولا نقطة معزولة"
+    if n == 1:
+        return "نقطة معزولة واحدة"
+    if n == 2:
+        return "نقطتان معزولتان"
+    return f"{n} نقاط معزولة" if n <= 10 else f"{n} نقطة معزولة"
+
+
+def _n_specks_en(n: int) -> str:
+    return "1 isolated speck" if n == 1 else f"{n} isolated specks"
+
+
+def _specks_ar(d: MorphDiff) -> str:
+    if d.speck_blobs == 0:
+        return "لم يجد أي نقطة معزولة"
+    return f"وجد {_n_specks_ar(d.speck_blobs)} فقط ({d.speck_px} بكسل)"
+
+
+def _specks_en(d: MorphDiff) -> str:
+    if d.speck_blobs == 0:
+        return "it found no isolated specks"
+    return f"it found only {_n_specks_en(d.speck_blobs)} ({d.speck_px} px)"
+
+
+def diff_captions(d: MorphDiff, phone: MorphDiff | None = None,
+                  phone_page: bool = False) -> dict[str, dict[str, str]]:
+    """Per-exercise captions with the real counts. phone = the same record's phone-like
+    image, quoted for comparison; phone_page = it also has its own page (cleaned_diff_photo)."""
     out: dict[str, dict[str, str]] = {}
     if d.nearly_empty:
-        out[DIFF] = {
-            "ar": f"على هذه الصورة النظيفة التنظيف لم يغيّر شيئًا تقريبًا: opening حذف {d.removed_px} "
-                  f"بكسل (أحمر) وclosing ملأ {d.filled_px} (أخضر) من {d.ink_px} بكسل حبر. "
-                  f"الصفحة التالية: نفس الخطوة على صورة شبيهة بصورة الهاتف.",
-            "en": f"On this clean image the cleaning changed almost nothing: opening removed "
-                  f"{d.removed_px} px (red) and closing filled {d.filled_px} (green) of {d.ink_px} ink "
-                  f"pixels. Next page: the same step on a phone-like image."}
-    elif d.shifted:
-        out[DIFF] = {
-            "ar": f"Opening بنواة 2×2 أزاح الخط بكسل واحد تقريبًا: حذف {d.removed_px} بكسل من حافته "
-                  f"(أحمر) وأضاف {d.shifted_px} بجانبها (أزرق)، من {d.ink_px} بكسل حبر. نقاط التشويش "
-                  f"المعزولة التي حذفها: {d.speck_px}. Closing ملأ {d.filled_px} بكسل (أخضر) في الزوايا "
-                  f"والفجوات الصغيرة. الألوان أوضح مع التكبير.",
-            "en": f"The 2×2 opening moved the trace by about one pixel: it removed {d.removed_px} px from "
-                  f"its edge (red) and added {d.shifted_px} next to it (blue), of {d.ink_px} ink pixels. "
-                  f"Isolated noise specks it removed: {d.speck_px}. Closing filled {d.filled_px} px "
-                  f"(green) in corners and small gaps. Zoom in to see the colours."}
-    elif d.speck_px <= 0.05 * d.removed_px:
-        out[DIFF] = {
-            "ar": f"Opening حذف {d.removed_px} بكسل (أحمر) من {d.ink_px} بكسل حبر، وكلها تقريبًا من حافة "
-                  f"الخط نفسه لا من تشويش: النقاط المعزولة {d.speck_px} بكسل فقط. Closing ملأ "
-                  f"{d.filled_px} بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.",
-            "en": f"Opening removed {d.removed_px} px (red) of {d.ink_px} ink pixels, almost all from the "
-                  f"edge of the trace itself, not from noise: only {d.speck_px} px were isolated specks. "
-                  f"Closing filled {d.filled_px} px (green) in corners and small gaps. Zoom in to see "
-                  f"the colours."}
+        ar = (f"Opening يحذف نقاط التشويش المعزولة، وclosing يملأ الفجوات الصغيرة. على هذه الصورة "
+              f"النظيفة التنظيف لم يغيّر شيئًا تقريبًا: opening حذف {d.removed_px} بكسل (أحمر) وclosing "
+              f"ملأ {d.filled_px} (أخضر) من {d.ink_px} بكسل حبر.")
+        en = (f"Opening removes isolated noise specks and closing fills small gaps. On this clean image "
+              f"the cleaning changed almost nothing: opening removed {d.removed_px} px (red) and "
+              f"closing filled {d.filled_px} (green) of {d.ink_px} ink pixels.")
     else:
-        out[DIFF] = {
-            "ar": f"Opening حذف {d.removed_px} بكسل (أحمر) من {d.ink_px} بكسل حبر: {d.speck_px} منها نقاط "
-                  f"تشويش معزولة و{d.removed_px - d.speck_px} من حافة الخط. Closing ملأ {d.filled_px} "
-                  f"بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.",
-            "en": f"Opening removed {d.removed_px} px (red) of {d.ink_px} ink pixels: {d.speck_px} isolated "
-                  f"specks and {d.removed_px - d.speck_px} from the edge of the trace. Closing filled "
-                  f"{d.filled_px} px (green) in corners and small gaps. Zoom in to see the colours."}
-    if photo is not None:
+        ar = (f"Opening يحذف نقاط التشويش المعزولة. على هذه الصورة النظيفة {_specks_ar(d)}، وحذف "
+              f"{d.edge_px} بكسل من نتوءات بعرض بكسل واحد على حافة الخط (أحمر). Closing ملأ "
+              f"{d.filled_px} بكسل (أخضر) في الزوايا والفجوات الصغيرة. الألوان أوضح مع التكبير.")
+        en = (f"Opening removes isolated noise specks. On this clean image {_specks_en(d)}; it removed "
+              f"{d.edge_px} px of one-pixel bumps on the edge of the trace (red). Closing filled "
+              f"{d.filled_px} px (green) in corners and small gaps. Zoom in to see the colours.")
+    if phone is not None and phone_page:
+        ar += " الصفحة التالية: نفس الخطوة على صورة شبيهة بصورة الهاتف."
+        en += " Next page: the same step on a phone-like image."
+    elif phone is not None:
+        ar += (f" للمقارنة، على صورة الهاتف لنفس التسجيل (ضبابية + JPEG): "
+               f"{_n_specks_ar(phone.speck_blobs)} و{phone.edge_px} بكسل من الحافة.")
+        en += (f" For comparison, on the phone-like image of the same record (blur + JPEG): "
+               f"{_n_specks_en(phone.speck_blobs)} and {phone.edge_px} px from the edge.")
+    out[DIFF] = {"ar": ar, "en": en}
+    if phone is not None and phone_page:
         out[PHOTO_DIFF] = {
-            "ar": f"نفس التنظيف على صورة شبيهة بصورة الهاتف (ضبابية + JPEG): opening حذف {photo.removed_px} "
-                  f"بكسل ({photo.speck_px} منها نقاط معزولة)، وclosing ملأ {photo.filled_px} بكسل.",
+            "ar": f"نفس التنظيف على صورة شبيهة بصورة الهاتف (ضبابية + JPEG): opening حذف "
+                  f"{_n_specks_ar(phone.speck_blobs)} ({phone.speck_px} بكسل) و{phone.edge_px} بكسل من "
+                  f"حافة الخط، وclosing ملأ {phone.filled_px} بكسل.",
             "en": f"The same cleaning on a phone-like image (blur + JPEG): opening removed "
-                  f"{photo.removed_px} px ({photo.speck_px} isolated specks), closing filled "
-                  f"{photo.filled_px} px."}
+                  f"{_n_specks_en(phone.speck_blobs)} ({phone.speck_px} px) and {phone.edge_px} px from "
+                  f"the edge of the trace; closing filled {phone.filled_px} px."}
     return out
 
 
@@ -242,9 +261,25 @@ def stage_files(with_photo_diff: bool = False) -> list[str]:
     return files
 
 
-def entry(c: Candidate, diff: MorphDiff, photo_diff: MorphDiff | None = None,
-          sizes: dict[str, list[int]] | None = None) -> dict:
-    """sizes: [width, height] of every image file, so the app can lay it out before decoding."""
+def strip_geometry(t0_px: float, layout: render.Layout = render.DEFAULT_LAYOUT) -> dict:
+    """How the app maps strip pixels to time: x_px = t0_px + t_s * mm_per_s * px_per_mm.
+
+    t0_px is where the digitizer's time axis starts (the first ink column it found), so the
+    system's R peaks (r_peaks_s) land where the system saw them. px_per_mm is the paper's
+    known resolution, the one a student's caliper uses too."""
+    w, h = layout.size_px
+    return {"px_per_mm": layout.px_per_mm, "mm_per_s": render.MM_PER_SEC,
+            "mm_per_mv": render.MM_PER_MV, "t0_px": round(float(t0_px), 1),
+            "width_px": int(w), "height_px": int(h)}
+
+
+def entry(c: Candidate, diff: MorphDiff, phone: MorphDiff | None = None,
+          sizes: dict[str, list[int]] | None = None, r_peaks_s: list[float] | None = None,
+          geometry: dict | None = None) -> dict:
+    """phone: the same diff on the phone-like image; it gets its own page only when the
+    clean diff is almost empty. sizes: [width, height] of every image file, so the app can
+    lay it out before decoding."""
+    phone_page = phone is not None and diff.nearly_empty
     en, ar = reasons(c.label, c.on_original.heart_rate, c.on_original.rr_cv)
     return {
         "id": exercise_id(c.ecg_id),
@@ -257,12 +292,14 @@ def entry(c: Candidate, diff: MorphDiff, photo_diff: MorphDiff | None = None,
         "reason_ar": ar,
         "source": SOURCE,
         "strip": STRIP,
-        "stages": stage_files(photo_diff is not None),
-        "stage_captions": diff_captions(diff, photo_diff),
+        "stages": stage_files(phone_page),
+        "stage_captions": diff_captions(diff, phone, phone_page),
         "image_sizes": sizes or {},
-        "morphology": {"ink_px": diff.ink_px, "removed_px": diff.removed_px,
-                       "shifted_px": diff.shifted_px, "filled_px": diff.filled_px,
-                       "speck_px": diff.speck_px},
+        # the system's R peaks on the digitized signal, s from strip_geometry.t0_px
+        "r_peaks_s": r_peaks_s or [],
+        "strip_geometry": geometry or strip_geometry(render.DEFAULT_LAYOUT.margin_mm
+                                                     * render.DEFAULT_LAYOUT.px_per_mm),
+        "morphology": {"clean": diff.counts(), **({"phone": phone.counts()} if phone else {})},
         # medical content rule: a doctor reviews every exercise before it counts as final
         "needs_review": True,
     }
@@ -271,7 +308,7 @@ def entry(c: Candidate, diff: MorphDiff, photo_diff: MorphDiff | None = None,
 SCHEMA = {"id": str, "ecg_id": int, "rhythm": str, "hr_true": float, "hr_image": float,
           "rr_cv": float, "reason_en": str, "reason_ar": str, "source": str,
           "strip": str, "stages": list, "stage_captions": dict, "image_sizes": dict,
-          "needs_review": bool}
+          "r_peaks_s": list, "strip_geometry": dict, "needs_review": bool}
 
 
 def validate(exercises: list[dict]) -> None:
@@ -297,6 +334,14 @@ def validate(exercises: list[dict]) -> None:
             raise ValueError(f"{e['id']}: heart rate out of range")
         if not e["reason_en"].strip() or not e["reason_ar"].strip():
             raise ValueError(f"{e['id']}: empty reason")
+        peaks = e["r_peaks_s"]
+        if len(peaks) < 2 or any(not isinstance(p, (int, float)) for p in peaks) \
+                or any(b <= a for a, b in zip(peaks, peaks[1:])) or peaks[0] < 0 or peaks[-1] > 11:
+            raise ValueError(f"{e['id']}: r_peaks_s must be >= 2 increasing times in the strip")
+        g = e["strip_geometry"]
+        if any(not isinstance(g.get(k), (int, float)) or g.get(k) <= 0
+               for k in ("px_per_mm", "mm_per_s", "mm_per_mv", "t0_px", "width_px", "height_px")):
+            raise ValueError(f"{e['id']}: strip_geometry {g}")
         if e["stages"] not in (stage_files(False), stage_files(True)):
             raise ValueError(f"{e['id']}: stages {e['stages']}")
         for f in [DIFF] + ([PHOTO_DIFF] if PHOTO_DIFF in e["stages"] else []):
@@ -403,15 +448,17 @@ def export(data_dir: pathlib.Path = DATA, images: pathlib.Path = IMAGES,
         bgr, dig, truth, q_img = work[c.ecg_id]
         folder = out / exercise_id(c.ecg_id)
         _, diff = write_assets(folder, bgr, dig, truth, fs, q_img, c.on_image)
-        photo_diff = None
-        if diff.nearly_empty:  # show the same step where it does something
-            photo = digitize(cv2.imread(str(images / f"{c.ecg_id:05d}_photo.jpg")), fs)
-            photo_diff = morph_diff(photo.stages["binary"], photo.stages["mask"])
-            _webp(Image.fromarray(photo_diff.image), folder / PHOTO_DIFF, lossless=True)
+        # the same step on the phone-like image of the record: quoted in the caption, and
+        # shown as its own page when the clean image gives almost nothing to see
+        photo = digitize(cv2.imread(str(images / f"{c.ecg_id:05d}_photo.jpg")), fs)
+        phone = morph_diff(photo.stages["binary"], photo.stages["mask"])
+        if diff.nearly_empty:
+            _webp(Image.fromarray(phone.image), folder / PHOTO_DIFF, lossless=True)
         sizes = {p.name: list(Image.open(p).size) for p in sorted(folder.glob("*.webp"))}
-        exercises.append(entry(c, diff, photo_diff, sizes))
-        print(f"{c.ecg_id:05d} morphology: ink {diff.ink_px}, opening removed {diff.removed_px} "
-              f"({diff.speck_px} specks) and moved in {diff.shifted_px}, closing filled {diff.filled_px}")
+        exercises.append(entry(c, diff, phone, sizes,
+                               r_peaks_s=[round(float(i) / fs, 3) for i in q_img.peaks],
+                               geometry=strip_geometry(dig.t0_px)))
+        print(f"{c.ecg_id:05d} morphology clean: {diff.counts()}  phone: {phone.counts()}")
     random.Random(ORDER_SEED).shuffle(exercises)
     validate(exercises)
     (out / "exercises.json").write_text(

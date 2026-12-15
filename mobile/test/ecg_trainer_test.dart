@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/ecg_trainer/ecg_caliper_strip.dart';
+import 'package:mobile/ecg_trainer/ecg_calipers.dart';
 import 'package:mobile/ecg_trainer/ecg_exercise_screen.dart';
 import 'package:mobile/ecg_trainer/ecg_models.dart';
 import 'package:mobile/ecg_trainer/ecg_repository.dart';
@@ -32,6 +34,11 @@ EcgExercise _ex(String id, EcgRhythm r, double hr) => EcgExercise.fromJson({
       'stages': ['grid_removed.webp', 'binary.webp', 'cleaned_diff.webp', 'overlay.webp', 'peaks.webp'],
       'stage_captions': {
         'cleaned_diff.webp': {'ar': 'حذف 3004 بكسل', 'en': 'Opening removed 3004 px'},
+      },
+      'r_peaks_s': [0.5, 1.45, 2.4, 3.35, 4.3],
+      'strip_geometry': {
+        'px_per_mm': 8.0, 'mm_per_s': 25.0, 'mm_per_mv': 10.0, 't0_px': 41.0,
+        'width_px': 2080, 'height_px': 320,
       },
       'image_sizes': {
         'strip.webp': [2080, 320], 'grid_removed.webp': [2080, 320], 'binary.webp': [2080, 320],
@@ -68,6 +75,13 @@ void main() {
           expect(e.imageAspects[f], greaterThan(1), reason: '${e.id} $f: no size');
         }
         expect(e.stages, contains('cleaned_diff.webp'));
+        expect(e.rPeaksS.length, greaterThanOrEqualTo(2), reason: e.id);
+        final rr = [for (var i = 1; i < e.rPeaksS.length; i++) e.rPeaksS[i] - e.rPeaksS[i - 1]];
+        final sys = SystemRr.near(e.rPeaksS, 0, 0)!;
+        expect(rr.every((x) => x > 0), isTrue);
+        expect(sys.medianBpm!, closeTo(e.hrImage, 0.11), reason: '${e.id}: peaks give hr_image');
+        expect(e.paper.pxPerMm, 8);
+        expect(e.paper.widthPx, 2080);
         expect(e.stageCaptions['cleaned_diff.webp']!.en, contains('px'));
         expect(e.reason.ar.trim(), isNotEmpty);
         expect(e.reason.en.trim(), isNotEmpty);
@@ -91,6 +105,12 @@ void main() {
         expect(s.caption.en.trim(), isNotEmpty);
       }
       expect(guide.sources, isNotEmpty);
+      for (final t in [guide.calipers.help, guide.calipers.together, guide.calipers.compare]) {
+        expect(t.ar.trim(), isNotEmpty);
+        expect(t.en.trim(), isNotEmpty);
+      }
+      final raw = jsonDecode(File(EcgRepository.guideAsset).readAsStringSync()) as Map;
+      expect((raw['calipers'] as Map)['needs_review'], isTrue);
     });
 
     test('raw JSON keeps the fields the exporter promises', () {
@@ -215,6 +235,62 @@ void main() {
     });
   });
 
+  group('calipers (pure Dart)', () {
+    const paper = EcgPaper(t0Px: 41);
+
+    test('px → mm → s → bpm on standard paper', () {
+      expect(paper.mm(200), 25);
+      expect(paper.seconds(200), 1.0);
+      expect(bpmFromRr(paper.seconds(200)), 60);
+      final r = CaliperReading.between(400, 240, paper); // order does not matter
+      expect([r.imagePx, r.mm, r.smallBoxes, r.bigBoxes, r.seconds], [160, 20, 20, 4, 0.8]);
+      expect(r.bpm, closeTo(75, 1e-9)); // = 300 ÷ 4 large squares
+      final one = CaliperReading.between(0, 40, paper);
+      expect([one.bigBoxes, one.smallBoxes, one.seconds], [1, 5, 0.2]);
+      expect(one.bpm, closeTo(300, 1e-9));
+      expect(paper.millivolts(80), 1.0);
+    });
+
+    test('screen ↔ image pixels and time ↔ column', () {
+      expect(paper.imagePx(71, 568), closeTo(260, 1e-9));
+      expect(paper.shownX(260, 568), closeTo(71, 1e-9));
+      expect(paper.xForTime(1.0), 241);
+      expect(paper.timeForX(241), 1.0);
+      expect(paper.clampX(-5), 0);
+      expect(paper.clampX(3000), 2080);
+    });
+
+    test('heart rate only in the plausible range', () {
+      expect(bpmFromRr(0), isNull);
+      expect(bpmFromRr(-1), isNull);
+      expect(bpmFromRr(0.1), isNull); // 600 bpm
+      expect(bpmFromRr(4), isNull); // 15 bpm
+      expect(bpmFromRr(0.8), 75);
+    });
+
+    test('system RR: nearest two peaks, and the median', () {
+      final peaks = [0.5, 1.3, 2.1, 3.0];
+      final s = SystemRr.near(peaks, 0.55, 1.25)!;
+      expect([s.peakA, s.peakB], [0.5, 1.3]);
+      expect(s.rr, closeTo(0.8, 1e-9));
+      expect(s.medianRr, closeTo(0.8, 1e-9));
+      final same = SystemRr.near(peaks, 1.28, 1.36)!; // both lines on one peak: take a neighbour
+      expect(same.peakB - same.peakA, greaterThan(0));
+      final last = SystemRr.near(peaks, 2.9, 3.2)!;
+      expect([last.peakA, last.peakB], [2.1, 3.0]);
+      expect(SystemRr.near([1.0], 0, 2), isNull);
+    });
+
+    test('geometry from JSON, defaults when missing', () {
+      final p = EcgPaper.fromJson({'px_per_mm': 8, 't0_px': 39.0});
+      expect([p.pxPerMm, p.mmPerS, p.t0Px, p.widthPx], [8, 25, 39, 2080]);
+      expect(EcgPaper.fromJson(null).t0Px, 40);
+      final e = _ex('ptbxl-00003', EcgRhythm.norm, 63.8);
+      expect(e.rPeaksS, [0.5, 1.45, 2.4, 3.35, 4.3]);
+      expect(e.paper.t0Px, 41);
+    });
+  });
+
   group('screens', () {
     Future<void> pump(WidgetTester tester, Widget home, {Size size = const Size(600, 3000)}) async {
       tester.view.physicalSize = size;
@@ -294,6 +370,79 @@ void main() {
       final step2 = tester.getTopLeft(find.text('الخطوة 2: النظم'));
       expect(step1.dy, step2.dy); // جنبًا إلى جنب
       expect(step1.dx, greaterThan(step2.dx)); // RTL: الخطوة الأولى على اليمين
+    });
+
+    testWidgets('calipers: drag, drag while zoomed, move together, compare after checking',
+        (tester) async {
+      final s = session(MemoryEcgProgressStore());
+      await pump(tester, EcgExerciseScreen(session: s, index: 0)); // 600 wide: strip 568
+      EcgCaliperStripState strip() => tester.state<EcgCaliperStripState>(find.byType(EcgCaliperStrip));
+      String tile(String k) => tester
+          .widgetList<Text>(find.descendant(of: find.byKey(ValueKey(k)), matching: find.byType(Text)))
+          .first
+          .data!;
+      final paper = s.exercises.first.paper;
+      final shownWidth = tester.getSize(find.byType(InteractiveViewer)).width;
+      expect(shownWidth, 568);
+
+      expect(find.byKey(const ValueKey('ecg-caliper-a')), findsNothing); // optional: off at first
+      await tester.tap(find.byKey(const ValueKey('ecg-calipers-toggle')));
+      await tester.pumpAndSettle();
+      expect(strip().positions, (241.0, 401.0)); // t0 + 1 s, then 0.8 s wide
+      expect([tile('ecg-readout-big'), tile('ecg-readout-small'), tile('ecg-readout-s'), tile('ecg-readout-bpm')],
+          ['4.0', '20.0', '0.80', '75']);
+
+      // drag the second line 71 px on screen = 260 image px = 32.5 mm = 1.3 s
+      await tester.drag(find.byKey(const ValueKey('ecg-caliper-b')), const Offset(71, 0));
+      await tester.pumpAndSettle();
+      expect(strip().positions.$2, closeTo(661, 0.01));
+      expect(tile('ecg-readout-s'), '2.10');
+      expect(tile('ecg-readout-bpm'), '29');
+
+      // zoomed in 2x: the same finger movement is half as many image pixels
+      final viewer = tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
+      viewer.transformationController!.value = Matrix4.diagonal3Values(2, 2, 1);
+      await tester.pumpAndSettle();
+      // the strip is twice as tall now, so touch the visible top part of the handle
+      final grab = Offset(tester.getCenter(find.byKey(const ValueKey('ecg-caliper-a'))).dx,
+          tester.getTopLeft(find.byType(InteractiveViewer)).dy + 10);
+      expect(grab.dx, closeTo(tester.getTopLeft(find.byType(InteractiveViewer)).dx + 2 * 241 * 568 / 2080, 0.01));
+      await tester.dragFrom(grab, const Offset(71, 0));
+      await tester.pumpAndSettle();
+      expect(strip().positions.$1, closeTo(241 + 130, 0.01));
+      viewer.transformationController!.value = Matrix4.identity();
+      await tester.pumpAndSettle();
+
+      // move together: the width stays, both lines move
+      await tester.tap(find.byKey(const ValueKey('ecg-calipers-together')));
+      await tester.pumpAndSettle();
+      final before = strip().positions;
+      await tester.drag(find.byKey(const ValueKey('ecg-caliper-b')), const Offset(-71, 0));
+      await tester.pumpAndSettle();
+      final after = strip().positions;
+      expect(after.$1, closeTo(before.$1 - 260, 0.01));
+      expect(after.$2 - after.$1, closeTo(before.$2 - before.$1, 0.01));
+
+      // compare is closed before the answer is checked (it would give the rate away)
+      await tester.tap(find.byKey(const ValueKey('ecg-calipers-compare')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('ecg-system-peak-0')), findsNothing);
+      await tester.enterText(find.byKey(const ValueKey('ecg-hr-input')), '64');
+      await tester.tap(find.byKey(const ValueKey('ecg-rhythm-NORM')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('ecg-check')));
+      await tester.pumpAndSettle();
+      expect(find.text('Result: 2 of 2'), findsOneWidget); // scoring unchanged by the calipers
+      await tester.tap(find.byKey(const ValueKey('ecg-calipers-compare')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('ecg-system-rr')), findsOneWidget);
+      expect(find.textContaining('System median RR: 0.95 s → 63 bpm'), findsOneWidget);
+      for (var i = 0; i < 5; i++) {
+        final mark = tester.getCenter(find.byKey(ValueKey('ecg-system-peak-$i')));
+        final left = tester.getTopLeft(find.byType(InteractiveViewer)).dx;
+        final want = left + paper.shownX(paper.xForTime(s.exercises.first.rPeaksS[i]), shownWidth);
+        expect(mark.dx, closeTo(want, 0.01), reason: 'peak $i drawn at its time');
+      }
     });
 
     for (final size in const [Size(915, 412), Size(412, 915), Size(1600, 900)]) {
