@@ -348,11 +348,31 @@
       "finding_name": "Full blood count",
       "result_text": "Hb 128 g/L, WCC 7.8 ×10⁹/L, platelets 262 ×10⁹/L",
       "unit": null,
-      "reference_range": "Hb 115–165 g/L (adult female); WCC 4.0–11.0 ×10⁹/L; platelets 150–400 ×10⁹/L",
+      "reference_range": "Hb 115–165 g/L (adult female); WCC 3.6–11.0 ×10⁹/L; platelets 140–400 ×10⁹/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 16
+      "display_order": 16,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Adult female | 115 - 165 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Platelet count | Adult | 140 - 400 | x10^9/L"
+        }
+      ]
     },
     {
       "finding_key": "u_and_e",
@@ -364,7 +384,21 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 17
+      "display_order": 17,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "female: 45 - 84 µmol/L"
+        }
+      ]
     },
     {
       "finding_key": "lfts",
@@ -372,11 +406,37 @@
       "finding_name": "Liver function tests",
       "result_text": "Bilirubin 9 µmol/L, ALT 22 U/L, ALP 80 U/L, albumin 40 g/L",
       "unit": null,
-      "reference_range": "Bilirubin < 21 µmol/L; ALT < 33 U/L; ALP 30–130 U/L; albumin 35–50 g/L",
+      "reference_range": "Bilirubin ≤ 21 µmol/L; ALT ≤ 33 U/L; ALP 35–104 U/L; albumin 35–52 g/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 18
+      "display_order": 18,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/205-bilirubin-total",
+          "title": "UHSussex Pathology user guide: Bilirubin (total)",
+          "section": "Reference range",
+          "quote": "up to 21 µmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/106-alt",
+          "title": "UHSussex Pathology user guide: ALT",
+          "section": "Reference range",
+          "quote": "female: up to 33 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/110-alp",
+          "title": "UHSussex Pathology user guide: ALP",
+          "section": "Reference range",
+          "quote": "female: 35 - 104 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/107-albumin-serum",
+          "title": "UHSussex Pathology user guide: Albumin (serum)",
+          "section": "Reference range",
+          "quote": "35 - 52 g/L (adult)"
+        }
+      ]
     },
     {
       "finding_key": "coagulation",
@@ -388,7 +448,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 19
+      "display_order": 19,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/haematology-transfusion/coagulation-tests/144-coagulation-screen",
+        "title": "UHSussex Pathology user guide: Coagulation screen",
+        "section": "Reference range",
+        "quote": "INR 0.8 - 1.2"
+      }
     },
     {
       "finding_key": "tft",
@@ -396,11 +462,17 @@
       "finding_name": "Thyroid function tests",
       "result_text": "TSH 1.8 mU/L, free T4 14 pmol/L",
       "unit": null,
-      "reference_range": "TSH 0.4–4.0 mU/L; free T4 9–25 pmol/L",
+      "reference_range": "TSH 0.27–4.20 mU/L; free T4 11.1–22 pmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 20
+      "display_order": 20,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/458-tft",
+        "title": "UHSussex Pathology user guide: Thyroid function tests",
+        "section": "Reference range",
+        "quote": "TSH 0.27 - 4.20 mU/L; Free T4 11.1 - 22 pmol/L"
+      }
     },
     {
       "finding_key": "troponin",
@@ -420,11 +492,17 @@
       "finding_name": "Blood glucose",
       "result_text": "9.2",
       "unit": "mmol/L",
-      "reference_range": null,
+      "reference_range": "Random plasma glucose < 6.0 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 22
+      "display_order": 22,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/359-glucose-plasma",
+        "title": "UHSussex Pathology user guide: Glucose (plasma)",
+        "section": "Reference range",
+        "quote": "Random plasma glucose < 6.0 mmol/L."
+      }
     },
     {
       "finding_key": "chest_xray",
@@ -484,7 +562,21 @@
       "category": "medication",
       "label": "Apixaban 5 mg twice daily (DOAC)",
       "response_text": "تم وصف أبيكسابان 5 ملغ مرتين باليوم.",
-      "display_order": 4
+      "display_order": 4,
+      "source": [
+        {
+          "url": "https://www.medicines.org.uk/emc/product/2878/smpc",
+          "title": "Eliquis 5 mg film-coated tablets: SmPC (emc)",
+          "section": "4.2 Posology: NVAF",
+          "quote": "The recommended dose of apixaban is 5 mg taken orally twice daily."
+        },
+        {
+          "url": "https://www.medicines.org.uk/emc/product/2878/smpc",
+          "title": "Eliquis 5 mg film-coated tablets: SmPC (emc)",
+          "section": "4.2 Posology: dose reduction",
+          "quote": "age ≥ 80 years, body weight ≤ 60 kg, or serum creatinine ≥ 1.5 mg/dL"
+        }
+      ]
     },
     {
       "intervention_key": "lmwh",
@@ -1232,7 +1324,13 @@
           "intervention": "doac_apixaban"
         }
       },
-      "display_order": 39
+      "display_order": 39,
+      "source": {
+        "url": "https://www.medicines.org.uk/emc/product/2878/smpc",
+        "title": "Eliquis 5 mg film-coated tablets: SmPC (emc)",
+        "section": "4.2 Posology: dose reduction",
+        "quote": "age ≥ 80 years, body weight ≤ 60 kg, or serum creatinine ≥ 1.5 mg/dL"
+      }
     },
     {
       "criterion_key": "sf_cha2ds2_vasc",
@@ -1408,23 +1506,15 @@
       },
       {
         "key": "bisoprolol_oral",
-        "why": "Starting dose 2.5 mg (1.25–5 mg range) authored; confirm local practice."
+        "why": "2.5 mg not verified: BNF and NICE NG196 refused automated access (403). The UK bisoprolol 2.5 mg SmPC opened lists heart failure only (start 1.25 mg); AF rate control is not a licensed indication there."
       },
       {
         "key": "diltiazem_oral",
-        "why": "60 mg dose authored; confirm local formulary."
+        "why": "60 mg not verified for AF: the diltiazem 60 mg SmPC opened (Tildiem MR) is licensed for angina, 60 mg three times daily; AF not listed. BNF/NICE 403."
       },
       {
         "key": "doac_apixaban",
-        "why": "5 mg twice daily: no dose-reduction criteria met (age < 80, weight 74 kg, creatinine 78). Confirm DOAC availability locally."
-      },
-      {
-        "key": "lfts",
-        "why": "ALT/bilirubin/albumin reference ranges are typical adult ranges; confirm with the local lab."
-      },
-      {
-        "key": "tft",
-        "why": "TSH/free T4 ranges are typical; confirm with the local lab."
+        "why": "Dose and reduction criteria verified in the SmPC (none met: age 72, 74 kg, creatinine 78). Confirm DOAC availability locally."
       },
       {
         "key": "inv_echo",
@@ -1432,7 +1522,35 @@
       },
       {
         "key": "inv_ecg_prompt",
-        "why": "300 s threshold is authored."
+        "why": "300 s threshold is authored; NICE NG196 refused automated access (403)."
+      },
+      {
+        "key": "troponin",
+        "why": "Reference < 14 ng/L is assay-specific; not verified (NICE DG40 403)."
+      },
+      {
+        "key": "current_medications",
+        "why": "No reliable source opened for this item (amlodipine 10 mg, metformin 1 g bd doses); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "thyroid_exam",
+        "why": "No reliable source opened for this item (normal thyroid exam); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "neuro_screen",
+        "why": "No reliable source opened for this item (normal neuro screen); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "chest_xray",
+        "why": "No reliable source opened for this item (CXR normal); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "lmwh",
+        "why": "No reliable source opened for this item (treatment-dose LMWH); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "call_senior",
+        "why": "No reliable source opened for this item (escalation); kept as authored. Doctor to confirm."
       }
     ]
   }

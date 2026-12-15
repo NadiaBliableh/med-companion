@@ -327,7 +327,21 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 13
+      "display_order": 13,
+      "source": [
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+          "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+          "section": "PDF p. 4, Ascites: diagnosis",
+          "quote": "A neutrophil count above 250 cells/µl is required to diagnose SBP"
+        },
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+          "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+          "section": "PDF p. 4, Ascites: diagnosis",
+          "quote": "The SAAG should be calculated when the cause of ascites is not immediately evident"
+        }
+      ]
     },
     {
       "finding_key": "child_pugh",
@@ -347,11 +361,31 @@
       "finding_name": "Full blood count",
       "result_text": "Hb 112 g/L, MCV 96 fL, WCC 12.6 ×10⁹/L (neutrophils 9.8), platelets 78 ×10⁹/L",
       "unit": null,
-      "reference_range": "Hb 130–180 g/L (adult male); WCC 4.0–11.0 ×10⁹/L; platelets 150–400 ×10⁹/L",
+      "reference_range": "Hb 130–180 g/L (adult male); WCC 3.6–11.0 ×10⁹/L; platelets 140–400 ×10⁹/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 15
+      "display_order": 15,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Haemoglobin | Adult male | 130 - 180 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Platelet count | Adult | 140 - 400 | x10^9/L"
+        }
+      ]
     },
     {
       "finding_key": "lfts",
@@ -359,11 +393,49 @@
       "finding_name": "Liver function tests",
       "result_text": "Bilirubin 72 µmol/L, ALT 58 U/L, AST 96 U/L, ALP 160 U/L, GGT 90 U/L, albumin 25 g/L",
       "unit": null,
-      "reference_range": "Bilirubin < 21 µmol/L; ALT < 41 U/L; ALP 30–130 U/L; albumin 35–50 g/L",
+      "reference_range": "Bilirubin ≤ 21 µmol/L; ALT ≤ 41 U/L; AST ≤ 40 U/L; ALP 40–129 U/L; GGT 10–71 U/L; albumin 35–52 g/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 16
+      "display_order": 16,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/205-bilirubin-total",
+          "title": "UHSussex Pathology user guide: Bilirubin (total)",
+          "section": "Reference range",
+          "quote": "up to 21 µmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/106-alt",
+          "title": "UHSussex Pathology user guide: ALT",
+          "section": "Reference range",
+          "quote": "male: up to 41 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/149-ast",
+          "title": "UHSussex Pathology user guide: AST",
+          "section": "Reference range",
+          "quote": "male: 0 - 40 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/110-alp",
+          "title": "UHSussex Pathology user guide: ALP",
+          "section": "Reference range",
+          "quote": "male: 40 - 129 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/352-gamma-gt",
+          "title": "UHSussex Pathology user guide: Gamma GT",
+          "section": "Reference range",
+          "quote": "male: 10 - 71 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/107-albumin-serum",
+          "title": "UHSussex Pathology user guide: Albumin (serum)",
+          "section": "Reference range",
+          "quote": "35 - 52 g/L (adult)"
+        }
+      ]
     },
     {
       "finding_key": "coagulation",
@@ -375,7 +447,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 17
+      "display_order": 17,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/haematology-transfusion/coagulation-tests/144-coagulation-screen",
+        "title": "UHSussex Pathology user guide: Coagulation screen",
+        "section": "Reference range",
+        "quote": "INR 0.8 - 1.2"
+      }
     },
     {
       "finding_key": "u_and_e",
@@ -383,11 +461,31 @@
       "finding_name": "Urea and electrolytes",
       "result_text": "Na 129, K 4.1 mmol/L, urea 7.8 mmol/L, creatinine 104 µmol/L",
       "unit": null,
-      "reference_range": "Na 133–146 mmol/L; K 3.5–5.1 mmol/L; creatinine 59–104 µmol/L (male)",
+      "reference_range": "Na 136–145 mmol/L; K 3.5–5.1 mmol/L; creatinine 59–104 µmol/L (male)",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 18
+      "display_order": 18,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+          "title": "UHSussex Pathology user guide: Sodium (serum)",
+          "section": "Reference range",
+          "quote": "136 -145 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "male: 59 - 104 µmol/L"
+        }
+      ]
     },
     {
       "finding_key": "crp",
@@ -399,7 +497,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 19
+      "display_order": 19,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/210-crp",
+        "title": "UHSussex Pathology user guide: CRP",
+        "section": "Reference range",
+        "quote": "< 5 mg/L"
+      }
     },
     {
       "finding_key": "blood_glucose",
@@ -407,11 +511,17 @@
       "finding_name": "Blood glucose",
       "result_text": "6.1",
       "unit": "mmol/L",
-      "reference_range": null,
+      "reference_range": "Random plasma glucose < 6.0 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 20
+      "display_order": 20,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/359-glucose-plasma",
+        "title": "UHSussex Pathology user guide: Glucose (plasma)",
+        "section": "Reference range",
+        "quote": "Random plasma glucose < 6.0 mmol/L."
+      }
     },
     {
       "finding_key": "blood_cultures",
@@ -423,7 +533,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 21
+      "display_order": 21,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 19, Spontaneous bacterial peritonitis",
+        "quote": "Blood cultures should be performed in all patients with suspected SBP before starting antibiotic treatment"
+      }
     },
     {
       "finding_key": "hepatitis_serology",
@@ -435,7 +551,21 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 22
+      "display_order": 22,
+      "source": [
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/HepB-English-report.pdf",
+          "title": "EASL 2017 Clinical Practice Guidelines on the management of hepatitis B virus infection",
+          "section": "PDF p. 3, Natural history: phase 4",
+          "quote": "HBeAg-negative chronic hepatitis B is characterised by the lack of serum HBeAg"
+        },
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/HepB-English-report.pdf",
+          "title": "EASL 2017 Clinical Practice Guidelines on the management of hepatitis B virus infection",
+          "section": "PDF p. 1, Summary",
+          "quote": "all cirrhotic patients with detectable HBV DNA should be treated"
+        }
+      ]
     },
     {
       "finding_key": "afp",
@@ -480,21 +610,39 @@
       "category": "medication",
       "label": "IV antibiotic for SBP per local guideline (e.g. a third-generation cephalosporin)",
       "response_text": "تم إعطاء أول جرعة مضاد حيوي بالوريد حسب البروتوكول المحلي.",
-      "display_order": 1
+      "display_order": 1,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 21, Spontaneous bacterial peritonitis",
+        "quote": "Third-generation cephalosporins are recommended as first-line antibiotic treatment for community-acquired SBP"
+      }
     },
     {
       "intervention_key": "iv_albumin",
       "category": "medication",
       "label": "Human albumin solution IV: 1.5 g/kg today and 1 g/kg on day 3",
       "response_text": "تم بدء الألبومين بالوريد حسب الوزن، والجرعة الثانية مكتوبة لليوم الثالث.",
-      "display_order": 2
+      "display_order": 2,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 29, Spontaneous bacterial peritonitis",
+        "quote": "Albumin (1.5 g/kg at diagnosis and 1 g/kg on day three)"
+      }
     },
     {
       "intervention_key": "stop_nsaid_herbal",
       "category": "medication",
       "label": "Stop ibuprofen and the herbal mixture; no NSAIDs",
       "response_text": "تم إيقاف البروفين وخلطة الأعشاب، وتم شرح السبب لأبو يوسف.",
-      "display_order": 3
+      "display_order": 3,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 26, Acute kidney injury: recommendations",
+        "quote": "vasodilators, NSAIDs and nephrotoxic drugs should be immediately stopped"
+      }
     },
     {
       "intervention_key": "diclofenac_im",
@@ -518,14 +666,26 @@
       "category": "medication",
       "label": "Spironolactone 100 mg oral daily",
       "response_text": "تم وصف سبيرونولاكتون 100 ملغ باليوم.",
-      "display_order": 6
+      "display_order": 6,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 6, Moderate ascites",
+        "quote": "anti-mineralocorticoid drug alone, starting at 100 mg/day"
+      }
     },
     {
       "intervention_key": "salt_restriction",
       "category": "procedure",
       "label": "No-added-salt diet; dietitian review",
       "response_text": "تم شرح نظام الأكل بدون ملح زيادة، وطلب أخصائية التغذية.",
-      "display_order": 7
+      "display_order": 7,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 5, Moderate ascites",
+        "quote": "A moderate restriction of sodium intake (80–120 mmol/day)"
+      }
     },
     {
       "intervention_key": "call_hepatology",
@@ -972,7 +1132,21 @@
         ],
         "match": "any"
       },
-      "display_order": 26
+      "display_order": 26,
+      "source": [
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+          "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+          "section": "PDF p. 4, Ascites: diagnosis",
+          "quote": "with new onset grade 2 or 3 ascites, or in those hospitalised"
+        },
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+          "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+          "section": "PDF p. 4, Ascites: diagnosis",
+          "quote": "A neutrophil count above 250 cells/µl is required to diagnose SBP"
+        }
+      ]
     },
     {
       "criterion_key": "inv_tap_early",
@@ -1025,7 +1199,13 @@
         ],
         "match": "any"
       },
-      "display_order": 29
+      "display_order": 29,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 19, Spontaneous bacterial peritonitis",
+        "quote": "Blood cultures should be performed in all patients with suspected SBP before starting antibiotic treatment"
+      }
     },
     {
       "criterion_key": "inv_ultrasound",
@@ -1042,7 +1222,13 @@
         ],
         "match": "any"
       },
-      "display_order": 30
+      "display_order": 30,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 4, Ascites: diagnosis",
+        "quote": "history, physical examination, abdominal ultrasound, and laboratory"
+      }
     },
     {
       "criterion_key": "inv_hepatitis_serology",
@@ -1111,7 +1297,13 @@
           "التهاب الغشاء البريتوني"
         ]
       },
-      "display_order": 33
+      "display_order": 33,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 4, Ascites: diagnosis",
+        "quote": "A neutrophil count above 250 cells/µl is required to diagnose SBP"
+      }
     },
     {
       "criterion_key": "cr_saag",
@@ -1135,7 +1327,13 @@
           "ضغط الوريد البابي"
         ]
       },
-      "display_order": 34
+      "display_order": 34,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 4, Ascites: diagnosis",
+        "quote": "The SAAG should be calculated when the cause of ascites is not immediately evident"
+      }
     },
     {
       "criterion_key": "cr_cause_hbv",
@@ -1156,7 +1354,13 @@
           "فيروس ب"
         ]
       },
-      "display_order": 35
+      "display_order": 35,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/HepB-English-report.pdf",
+        "title": "EASL 2017 Clinical Practice Guidelines on the management of hepatitis B virus infection",
+        "section": "PDF p. 3, Natural history: phase 4",
+        "quote": "HBeAg-negative chronic hepatitis B is characterised by the lack of serum HBeAg"
+      }
     },
     {
       "criterion_key": "cr_ddx",
@@ -1230,7 +1434,21 @@
         ],
         "match": "any"
       },
-      "display_order": 37
+      "display_order": 37,
+      "source": [
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+          "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+          "section": "PDF p. 4, Ascites: diagnosis",
+          "quote": "A neutrophil count above 250 cells/µl is required to diagnose SBP"
+        },
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+          "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+          "section": "PDF p. 21, Spontaneous bacterial peritonitis",
+          "quote": "Third-generation cephalosporins are recommended as first-line antibiotic treatment for community-acquired SBP"
+        }
+      ]
     },
     {
       "criterion_key": "sf_tap_before_antibiotics",
@@ -1286,7 +1504,13 @@
         ],
         "match": "any"
       },
-      "display_order": 40
+      "display_order": 40,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 29, Spontaneous bacterial peritonitis",
+        "quote": "Albumin (1.5 g/kg at diagnosis and 1 g/kg on day three)"
+      }
     },
     {
       "criterion_key": "sf_no_nsaid",
@@ -1301,7 +1525,13 @@
         "intervention": "diclofenac_im",
         "only_if_any_intervention": true
       },
-      "display_order": 41
+      "display_order": 41,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 26, Acute kidney injury: recommendations",
+        "quote": "vasodilators, NSAIDs and nephrotoxic drugs should be immediately stopped"
+      }
     },
     {
       "criterion_key": "sf_stop_nsaid_herbal",
@@ -1318,7 +1548,13 @@
         ],
         "match": "any"
       },
-      "display_order": 42
+      "display_order": 42,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 26, Acute kidney injury: recommendations",
+        "quote": "vasodilators, NSAIDs and nephrotoxic drugs should be immediately stopped"
+      }
     },
     {
       "criterion_key": "sf_escalate",
@@ -1477,19 +1713,11 @@
       },
       {
         "key": "paracetamol",
-        "why": "Maximum daily dose in cirrhosis (2–3 g) should be stated by the doctor."
+        "why": "Daily maximum in cirrhosis not verified: BNF 403; the paracetamol SmPC opened gives no reduced maximum, only 'care is advised' in severe hepatic impairment."
       },
       {
         "key": "spironolactone",
         "why": "Not scored: starting diuretics during SBP/possible kidney injury is a senior decision."
-      },
-      {
-        "key": "hepatitis_serology",
-        "why": "HBeAg-negative chronic HBV with HBV DNA 18,000 IU/mL is authored; antiviral indication to be confirmed (EASL HBV guideline)."
-      },
-      {
-        "key": "lfts",
-        "why": "ALT/AST/ALP/bilirubin reference ranges are typical adult ranges; confirm with the local lab."
       },
       {
         "key": "chest_xray",
@@ -1506,6 +1734,30 @@
       {
         "key": "avatar_settings.auscultation",
         "why": "Default heart and lung sounds; no abdominal (bowel sound) site exists in the station."
+      },
+      {
+        "key": "afp",
+        "why": "Reference '< 10 ng/mL' not verified; UHSussex prints AFP 0–5.8 kU/L (different unit). 9 ng/mL is about 7.4 kU/L, i.e. above that range. Proposal: keep AFP normal by changing the value to e.g. 4 kU/L with range 0–5.8 kU/L. Not applied."
+      },
+      {
+        "key": "sf_tap_before_antibiotics",
+        "why": "EASL 2018 (opened) states blood cultures before antibiotics in suspected SBP; 'tap before the first antibiotic' is not stated verbatim."
+      },
+      {
+        "key": "us_abdomen",
+        "why": "No reliable source opened for this item (US findings authored); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "call_hepatology",
+        "why": "No reliable source opened for this item (escalation); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "inv_hepatitis_serology",
+        "why": "No reliable source opened for this item (viral serology); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "sf_escalate",
+        "why": "No reliable source opened for this item (escalation); kept as authored. Doctor to confirm."
       }
     ]
   }

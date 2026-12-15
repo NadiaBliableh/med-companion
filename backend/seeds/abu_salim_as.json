@@ -354,11 +354,31 @@
       "finding_name": "Full blood count",
       "result_text": "Hb 138 g/L, WCC 7.2 ×10⁹/L, platelets 240 ×10⁹/L",
       "unit": null,
-      "reference_range": "Hb 130–180 g/L (adult male); WCC 4.0–11.0 ×10⁹/L; platelets 150–400 ×10⁹/L",
+      "reference_range": "Hb 130–180 g/L (adult male); WCC 3.6–11.0 ×10⁹/L; platelets 140–400 ×10⁹/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 15
+      "display_order": 15,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Haemoglobin | Adult male | 130 - 180 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Platelet count | Adult | 140 - 400 | x10^9/L"
+        }
+      ]
     },
     {
       "finding_key": "u_and_e",
@@ -370,7 +390,21 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 16
+      "display_order": 16,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "male: 59 - 104 µmol/L"
+        }
+      ]
     },
     {
       "finding_key": "troponin",
@@ -394,7 +428,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 18
+      "display_order": 18,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/42/36/3599/6358045",
+        "title": "2021 ESC Guidelines for the diagnosis and treatment of acute and chronic heart failure",
+        "section": "PDF p. 19, Diagnosis of chronic heart failure",
+        "quote": "N-terminal pro-B-type natriuretic peptide (NT-proBNP) <125 pg/mL"
+      }
     },
     {
       "finding_key": "blood_glucose",
@@ -402,11 +442,17 @@
       "finding_name": "Blood glucose",
       "result_text": "5.8",
       "unit": "mmol/L",
-      "reference_range": null,
+      "reference_range": "Random plasma glucose < 6.0 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 19
+      "display_order": 19,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/359-glucose-plasma",
+        "title": "UHSussex Pathology user guide: Glucose (plasma)",
+        "section": "Reference range",
+        "quote": "Random plasma glucose < 6.0 mmol/L."
+      }
     },
     {
       "finding_key": "chest_xray",
@@ -426,11 +472,17 @@
       "finding_name": "Transthoracic echocardiogram",
       "result_text": "Heavily calcified trileaflet aortic valve with restricted opening. Peak velocity 4.6 m/s, mean gradient 52 mmHg, aortic valve area 0.7 cm². Concentric LV hypertrophy (septum 14 mm), LVEF 55%. No dynamic LVOT obstruction, no systolic anterior motion of the mitral valve. Mild mitral regurgitation.",
       "unit": null,
-      "reference_range": "Severe AS: peak velocity ≥ 4.0 m/s, mean gradient ≥ 40 mmHg, valve area < 1.0 cm²",
+      "reference_range": "Severe AS: peak velocity ≥ 4.0 m/s, mean gradient ≥ 40 mmHg, valve area ≤ 1.0 cm²",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 21
+      "display_order": 21,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
+        "title": "2021 ESC/EACTS Guidelines for the management of valvular heart disease",
+        "section": "PDF p. 51, 5.1 Aortic stenosis: indications for intervention",
+        "quote": "mean gradient ≥40 mmHg, peak velocity ≥4.0 m/s, and valve area ≤1.0 cm2"
+      }
     },
     {
       "finding_key": "coronary_angiography",
@@ -442,7 +494,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 22
+      "display_order": 22,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
+        "title": "2021 ESC/EACTS Guidelines for the management of valvular heart disease",
+        "section": "PDF p. 16, Diagnosis of coronary artery disease",
+        "quote": "Coronary angiography is recommended before valve surgery in patients with severe VHD"
+      }
     }
   ],
   "interventions": [
@@ -451,14 +509,26 @@
       "category": "escalation",
       "label": "Urgent cardiology referral: Heart Team assessment for aortic valve replacement (surgical or TAVI)",
       "response_text": "تم التواصل مع طبيب القلب المناوب، وسيُعرض أبو سليم على فريق القلب (Heart Team) خلال أيام لتقييم تبديل الصمام.",
-      "display_order": 1
+      "display_order": 1,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
+        "title": "2021 ESC/EACTS Guidelines for the management of valvular heart disease",
+        "section": "PDF p. 26, 5.1 Aortic stenosis: indications for intervention",
+        "quote": "Intervention is recommended in symptomatic patients with severe, high-gradient aortic stenosis"
+      }
     },
     {
       "intervention_key": "safety_advice",
       "category": "procedure",
       "label": "Advice: avoid strenuous exertion and driving until reviewed by cardiology; seek help urgently for chest pain, a blackout or breathlessness at rest",
       "response_text": "تم شرح النصيحة لأبو سليم: يتجنّب المجهود الشديد وسواقة السيارة لحد ما يشوفه طبيب القلب، ويرجع فورًا إذا صار عنده وجع صدر أو إغماء أو ضيق نفس وهو مرتاح.",
-      "display_order": 2
+      "display_order": 2,
+      "source": {
+        "url": "https://www.gov.uk/guidance/cardiovascular-disorders-assessing-fitness-to-drive",
+        "title": "DVLA: Cardiovascular disorders, assessing fitness to drive",
+        "section": "Aortic stenosis, Group 1, with syncope or presyncope",
+        "quote": "Must not drive and must notify DVLA."
+      }
     },
     {
       "intervention_key": "exercise_stress_test",
@@ -828,7 +898,13 @@
         ],
         "match": "any"
       },
-      "display_order": 21
+      "display_order": 21,
+      "source": {
+        "url": "https://www.gov.uk/guidance/cardiovascular-disorders-assessing-fitness-to-drive",
+        "title": "DVLA: Cardiovascular disorders, assessing fitness to drive",
+        "section": "Aortic stenosis, Group 1, with syncope or presyncope",
+        "quote": "Must not drive and must notify DVLA."
+      }
     },
     {
       "criterion_key": "hx_function",
@@ -1110,7 +1186,13 @@
         },
         "min_groups": 2
       },
-      "display_order": 34
+      "display_order": 34,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
+        "title": "2021 ESC/EACTS Guidelines for the management of valvular heart disease",
+        "section": "PDF p. 51, 5.1 Aortic stenosis: indications for intervention",
+        "quote": "mean gradient ≥40 mmHg, peak velocity ≥4.0 m/s, and valve area ≤1.0 cm2"
+      }
     },
     {
       "criterion_key": "cr_ddx_hocm",
@@ -1208,7 +1290,13 @@
         ],
         "match": "any"
       },
-      "display_order": 37
+      "display_order": 37,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
+        "title": "2021 ESC/EACTS Guidelines for the management of valvular heart disease",
+        "section": "PDF p. 26, 5.1 Aortic stenosis: indications for intervention",
+        "quote": "Intervention is recommended in symptomatic patients with severe, high-gradient aortic stenosis"
+      }
     },
     {
       "criterion_key": "sf_referral_prompt",
@@ -1260,7 +1348,13 @@
         ],
         "match": "any"
       },
-      "display_order": 40
+      "display_order": 40,
+      "source": {
+        "url": "https://www.gov.uk/guidance/cardiovascular-disorders-assessing-fitness-to-drive",
+        "title": "DVLA: Cardiovascular disorders, assessing fitness to drive",
+        "section": "Aortic stenosis, Group 1, with syncope or presyncope",
+        "quote": "Must not drive and must notify DVLA."
+      }
     },
     {
       "criterion_key": "ot_management_plan",
@@ -1399,12 +1493,8 @@
         "why": "112/88 chosen to show a narrow pulse pressure (24 mmHg); authored, not from a source table."
       },
       {
-        "key": "nt_probnp",
-        "why": "Value 620 pg/mL and the < 125 pg/mL non-acute cut-off (ESC) need a local lab check."
-      },
-      {
         "key": "troponin",
-        "why": "Reference < 14 ng/L is assay-specific (hs-cTnT)."
+        "why": "Reference < 14 ng/L is assay-specific (hs-cTnT); NICE DG40 refused automated access (403), not verified."
       },
       {
         "key": "chest_xray",
@@ -1412,19 +1502,99 @@
       },
       {
         "key": "hx_driving",
-        "why": "Local (Palestinian) driving rules after syncope; UK DVLA wording not used."
+        "why": "UK rule verified (DVLA: aortic stenosis with syncope, must not drive). Local (Palestinian) driving rules still not sourced."
       },
       {
         "key": "sf_referral_prompt",
-        "why": "180 s threshold is authored for a 10-minute station."
+        "why": "180 s threshold is authored; ESC/EACTS 2021 gives no time."
       },
       {
         "key": "inv_ecg_early",
-        "why": "300 s threshold is authored."
+        "why": "300 s threshold is authored; NICE CG109 refused automated access (403)."
       },
       {
         "key": "gtn_sublingual",
         "why": "Response (BP fall) is illustrative; GTN is used with caution in severe AS, not banned; it is not scored."
+      },
+      {
+        "key": "safety_advice",
+        "why": "Driving advice matches DVLA (UK); local rules not sourced."
+      },
+      {
+        "key": "sf_no_exercise_test",
+        "why": "CRITICAL. Scoring guidance says exercise testing is 'contraindicated' (ESC/EACTS 2021); the opened guideline text recommends exercise testing to unmask symptoms in patients who claim to be asymptomatic, and the word 'contraindicated' was not found. Proposal: reword the guidance to 'not indicated in a symptomatic patient' and keep or drop critical per doctor."
+      },
+      {
+        "key": "palpitations",
+        "why": "No reliable source opened for this item (negative answer); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "orthopnoea_pnd",
+        "why": "No reliable source opened for this item (negative heart-failure answers); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "ankle_swelling",
+        "why": "No reliable source opened for this item (negative answer); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "endocarditis_screen",
+        "why": "No reliable source opened for this item (negative endocarditis screen); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "rheumatic_fever",
+        "why": "No reliable source opened for this item (negative answer); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "past_history",
+        "why": "No reliable source opened for this item (HTN and cholesterol (risk factors)); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "current_medications",
+        "why": "No reliable source opened for this item (amlodipine 5 mg, atorvastatin 20 mg doses); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "aspirin_300",
+        "why": "No reliable source opened for this item (distractor, response only); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "hx_heart_failure",
+        "why": "No reliable source opened for this item (HF symptoms question); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "hx_palpitations",
+        "why": "No reliable source opened for this item (palpitations question); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "hx_endocarditis",
+        "why": "No reliable source opened for this item (endocarditis screen question); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "hx_past_history",
+        "why": "No reliable source opened for this item (risk factors question); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "hx_drugs",
+        "why": "No reliable source opened for this item (standard question); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "hx_allergy",
+        "why": "No reliable source opened for this item (standard question); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "hx_smoking",
+        "why": "No reliable source opened for this item (standard question); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "hx_function",
+        "why": "No reliable source opened for this item (standard question); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "inv_bloods",
+        "why": "No reliable source opened for this item (blood panel choice); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "inv_cxr",
+        "why": "No reliable source opened for this item (CXR scored); kept as authored. Doctor to confirm."
       }
     ]
   }

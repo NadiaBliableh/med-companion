@@ -389,7 +389,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 18
+      "display_order": 18,
+      "source": {
+        "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+        "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+        "section": "Full blood count",
+        "quote": "Haemoglobin | Adult male | 130 - 180 | g/L"
+      }
     },
     {
       "finding_key": "u_and_e",
@@ -401,7 +407,21 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 19
+      "display_order": 19,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "male: 59 - 104 µmol/L"
+        }
+      ]
     },
     {
       "finding_key": "blood_glucose",
@@ -409,11 +429,17 @@
       "finding_name": "Blood glucose",
       "result_text": "7.8",
       "unit": "mmol/L",
-      "reference_range": null,
+      "reference_range": "Random plasma glucose < 6.0 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 20
+      "display_order": 20,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/359-glucose-plasma",
+        "title": "UHSussex Pathology user guide: Glucose (plasma)",
+        "section": "Reference range",
+        "quote": "Random plasma glucose < 6.0 mmol/L."
+      }
     },
     {
       "finding_key": "lipid_profile",
@@ -1446,5 +1472,122 @@
       "url": "https://hospitalhandbook.ucsf.edu/node/111",
       "used_for": "Why ask about cocaine"
     }
-  ]
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "hs_troponin_0h",
+        "why": "hs-troponin result is qualitative ('raised'); NICE DG40 refused automated access (403), not verified. Doctor to confirm; consider a number with the assay's 99th centile."
+      },
+      {
+        "key": "hs_troponin_repeat",
+        "why": "Qualitative 'further rise'; no source opened (NICE 403)."
+      },
+      {
+        "key": "inv_ecg_12_lead_early",
+        "why": "CRITICAL with an authored 180 s threshold. No opened source gives seconds (ESC 2023 '10 min of first medical contact' seen only in a summary). Proposal: keep 'ECG before any treatment' as the critical rule and make the 180 s timing non-critical, or set it to the station's 10-minute window."
+      },
+      {
+        "key": "sf_no_wait_troponin",
+        "why": "CRITICAL with an authored 120 s threshold. Proposal: replace the timing with an order rule 'primary PCI call made before the repeat troponin is viewed' (principle: do not wait for troponin), critical; keep a non-critical timing point if wanted. Guideline wording not verified (NICE 403)."
+      },
+      {
+        "key": "sf_allergy_before_aspirin",
+        "why": "CRITICAL item without an opened source: NICE NG185/CG95 aspirin wording ('unless allergic') refused automated access (403). Doctor to confirm it stays critical."
+      },
+      {
+        "key": "sf_oxygen_only_if_low",
+        "why": "Threshold 'SpO2 < 90%' (ESC) differs from BTS 2017 recommendation F13: in ACS aim at 94–98%. Scoring unchanged (SpO2 96%). Doctor to choose the wording taught at An-Najah."
+      },
+      {
+        "key": "presenting_complaint",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "pain_site",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "pain_onset",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "pain_character",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "pain_radiation",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "pain_time_course",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "pain_exacerbating_relieving",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "pain_severity",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "previous_episodes",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "nausea_vomiting_breathlessness",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "sweating",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "back_pain_tearing",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "pleuritic_pain_cough_fever",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "leg_swelling_travel",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "past_medical_history",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "current_medications",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "drug_allergy",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "smoking",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "cardiac_monitoring",
+        "why": "No reliable source opened for this item (Monitor report (sinus tachycardia, no arrhythmia)); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "coagulation",
+        "why": "No reliable source opened for this item ('Normal' without a range); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "lft_crp",
+        "why": "No reliable source opened for this item ('Normal' without a range); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "chest_xray",
+        "why": "No reliable source opened for this item (CXR (no oedema, mediastinum not widened)); kept as authored. Doctor to confirm."
+      }
+    ]
+  }
 }

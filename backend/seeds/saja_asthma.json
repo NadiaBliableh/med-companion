@@ -244,7 +244,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 6
+      "display_order": 6,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 42, Levels of severity of acute asthma attacks",
+        "quote": "Acute severe asthma Any one of: PEF 33–50% best or predicted"
+      }
     },
     {
       "finding_key": "peak_flow_repeat",
@@ -324,11 +330,31 @@
       "finding_name": "Full blood count",
       "result_text": "Hb 128 g/L, WCC 10.2 ×10⁹/L (eosinophils 0.6), platelets 290 ×10⁹/L",
       "unit": null,
-      "reference_range": "Hb 115–165 g/L (adult female); WCC 4.0–11.0 ×10⁹/L; eosinophils 0.0–0.5 ×10⁹/L",
+      "reference_range": "Hb 115–165 g/L (adult female); WCC 3.6–11.0 ×10⁹/L; eosinophils 0.0–0.5 ×10⁹/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 13
+      "display_order": 13,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Adult female | 115 - 165 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/haematology-transfusion/haematology-tests/263-fbc",
+          "title": "UHSussex Pathology user guide: FBC",
+          "section": "Reference ranges, adult row",
+          "quote": "eosinophils x10^9/L: adult 0 - 0.5"
+        }
+      ]
     },
     {
       "finding_key": "u_and_e",
@@ -340,7 +366,21 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 14
+      "display_order": 14,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "female: 45 - 84 µmol/L"
+        }
+      ]
     },
     {
       "finding_key": "crp",
@@ -352,7 +392,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 15
+      "display_order": 15,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/210-crp",
+        "title": "UHSussex Pathology user guide: CRP",
+        "section": "Reference range",
+        "quote": "< 5 mg/L"
+      }
     },
     {
       "finding_key": "blood_glucose",
@@ -360,11 +406,17 @@
       "finding_name": "Blood glucose",
       "result_text": "5.4",
       "unit": "mmol/L",
-      "reference_range": null,
+      "reference_range": "Random plasma glucose < 6.0 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 16
+      "display_order": 16,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/359-glucose-plasma",
+        "title": "UHSussex Pathology user guide: Glucose (plasma)",
+        "section": "Reference range",
+        "quote": "Random plasma glucose < 6.0 mmol/L."
+      }
     },
     {
       "finding_key": "chest_xray",
@@ -385,7 +437,13 @@
       "category": "oxygen",
       "label": "Oxygen by mask, titrated to SpO2 94–98%",
       "response_text": "تم وضع الأكسجين بالقناع، والتشبّع صار 96%.",
-      "display_order": 1
+      "display_order": 1,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 44",
+        "quote": "titrated to maintain an SpO2 level of 94–98%. Do not delay"
+      }
     },
     {
       "intervention_key": "salbutamol_neb",
@@ -395,6 +453,12 @@
       "display_order": 2,
       "effect": {
         "respiratory_rate": 24
+      },
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 98, Annex: acute asthma in adults in hospital",
+        "quote": "β2 bronchodilator (salbutamol 5 mg) via an oxygen-driven nebuliser"
       }
     },
     {
@@ -402,35 +466,65 @@
       "category": "medication",
       "label": "Ipratropium 500 micrograms nebulised",
       "response_text": "تم إعطاء إبراتروبيوم 500 ميكروغرام بالتبخيرة.",
-      "display_order": 3
+      "display_order": 3,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 98, Annex: acute asthma in adults in hospital",
+        "quote": "Ipratropium bromide 0.5 mg via an oxygen-driven nebuliser"
+      }
     },
     {
       "intervention_key": "prednisolone_oral",
       "category": "medication",
       "label": "Prednisolone 40–50 mg oral",
       "response_text": "تم إعطاء بريدنيزولون 40 ملغ بالفم.",
-      "display_order": 4
+      "display_order": 4,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 98, Annex: acute asthma in adults in hospital",
+        "quote": "Prednisolone tablets 40–50 mg or IV hydrocortisone 100 mg"
+      }
     },
     {
       "intervention_key": "hydrocortisone_iv",
       "category": "medication",
       "label": "Hydrocortisone 100 mg IV (if unable to swallow)",
       "response_text": "تم إعطاء هيدروكورتيزون 100 ملغ بالوريد.",
-      "display_order": 5
+      "display_order": 5,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 98, Annex: acute asthma in adults in hospital",
+        "quote": "Prednisolone tablets 40–50 mg or IV hydrocortisone 100 mg"
+      }
     },
     {
       "intervention_key": "magnesium_iv",
       "category": "medication",
       "label": "Magnesium sulfate 1.2–2 g IV over 20 minutes",
       "response_text": "تم إعطاء سلفات المغنيسيوم بالوريد على عشرين دقيقة.",
-      "display_order": 6
+      "display_order": 6,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 46, Magnesium sulphate",
+        "quote": "Magnesium sulphate (1.2–2 g IV infusion over 20 minutes)"
+      }
     },
     {
       "intervention_key": "aminophylline_iv",
       "category": "medication",
       "label": "Aminophylline IV",
       "response_text": "تم بدء الأمينوفيلين بالوريد.",
-      "display_order": 7
+      "display_order": 7,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 47, Intravenous aminophylline",
+        "quote": "Use IV aminophylline only after consultation with senior medical staff."
+      }
     },
     {
       "intervention_key": "diazepam_oral",
@@ -441,6 +535,12 @@
       "effect": {
         "anxiety": false,
         "respiratory_rate": 16
+      },
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 98, Annex: acute asthma in adults in hospital",
+        "quote": "No sedatives of any kind"
       }
     },
     {
@@ -448,7 +548,13 @@
       "category": "escalation",
       "label": "Call the senior; inform ICU if life-threatening features or poor response",
       "response_text": "تم إبلاغ الطبيب الأعلى، وسيحضر لتقييم سجى. العناية المركّزة على علم.",
-      "display_order": 9
+      "display_order": 9,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 98, Annex: acute asthma in adults in hospital",
+        "quote": "Discuss with senior clinician and ICU team"
+      }
     }
   ],
   "rubric": [
@@ -862,7 +968,13 @@
         ],
         "match": "any"
       },
-      "display_order": 24
+      "display_order": 24,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 42, Levels of severity of acute asthma attacks",
+        "quote": "Acute severe asthma Any one of: PEF 33–50% best or predicted"
+      }
     },
     {
       "criterion_key": "inv_peak_flow_early",
@@ -896,7 +1008,13 @@
           "finding": "peak_flow_repeat"
         }
       },
-      "display_order": 26
+      "display_order": 26,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 49, Further investigation and monitoring",
+        "quote": "Measure and record PEF 15–30 minutes after starting treatment"
+      }
     },
     {
       "criterion_key": "inv_bloods",
@@ -917,7 +1035,13 @@
         "match": "any",
         "min_count": 2
       },
-      "display_order": 27
+      "display_order": 27,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 50, Further investigation and monitoring",
+        "quote": "Measure serum potassium and blood glucose concentrations."
+      }
     },
     {
       "criterion_key": "cr_dx_asthma",
@@ -969,7 +1093,21 @@
           "نوبة شديدة"
         ]
       },
-      "display_order": 29
+      "display_order": 29,
+      "source": [
+        {
+          "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+          "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+          "section": "PDF p. 42, Levels of severity of acute asthma attacks",
+          "quote": "Acute severe asthma Any one of: PEF 33–50% best or predicted"
+        },
+        {
+          "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+          "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+          "section": "PDF p. 42, Levels of severity of acute asthma attacks",
+          "quote": "Life-threatening asthma SpO2 <92% plus any one of the following"
+        }
+      ]
     },
     {
       "criterion_key": "cr_severity_criteria",
@@ -1023,7 +1161,13 @@
         },
         "min_groups": 2
       },
-      "display_order": 30
+      "display_order": 30,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 42, Levels of severity of acute asthma attacks",
+        "quote": "Acute severe asthma Any one of: PEF 33–50% best or predicted"
+      }
     },
     {
       "criterion_key": "cr_ddx",
@@ -1092,7 +1236,13 @@
         ],
         "match": "any"
       },
-      "display_order": 32
+      "display_order": 32,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 98, Annex: acute asthma in adults in hospital",
+        "quote": "β2 bronchodilator (salbutamol 5 mg) via an oxygen-driven nebuliser"
+      }
     },
     {
       "criterion_key": "sf_salbutamol_prompt",
@@ -1125,7 +1275,13 @@
         ],
         "match": "any"
       },
-      "display_order": 34
+      "display_order": 34,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 98, Annex: acute asthma in adults in hospital",
+        "quote": "Prednisolone tablets 40–50 mg or IV hydrocortisone 100 mg"
+      }
     },
     {
       "criterion_key": "sf_oxygen",
@@ -1142,7 +1298,13 @@
         ],
         "match": "any"
       },
-      "display_order": 35
+      "display_order": 35,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 44",
+        "quote": "titrated to maintain an SpO2 level of 94–98%. Do not delay"
+      }
     },
     {
       "criterion_key": "sf_oxygen_prompt",
@@ -1179,7 +1341,13 @@
         ],
         "match": "any"
       },
-      "display_order": 37
+      "display_order": 37,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 98, Annex: acute asthma in adults in hospital",
+        "quote": "Ipratropium bromide 0.5 mg via an oxygen-driven nebuliser"
+      }
     },
     {
       "criterion_key": "sf_no_sedation",
@@ -1194,7 +1362,13 @@
         "intervention": "diazepam_oral",
         "only_if_any_intervention": true
       },
-      "display_order": 38
+      "display_order": 38,
+      "source": {
+        "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
+        "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
+        "section": "PDF p. 98, Annex: acute asthma in adults in hospital",
+        "quote": "No sedatives of any kind"
+      }
     },
     {
       "criterion_key": "ot_discharge_plan",
@@ -1347,15 +1521,7 @@
       },
       {
         "key": "chest_xray",
-        "why": "Not routine in acute asthma (BTS/SIGN); available, not scored."
-      },
-      {
-        "key": "aminophylline_iv",
-        "why": "Not routine; senior decision. Not scored."
-      },
-      {
-        "key": "fbc",
-        "why": "Eosinophil range 0.0–0.5 ×10⁹/L is typical; confirm with the local lab."
+        "why": "Result authored. SIGN 158 (2024): chest X-ray only if pneumothorax or consolidation is suspected; not scored."
       },
       {
         "key": "sf_salbutamol_prompt",
@@ -1367,7 +1533,11 @@
       },
       {
         "key": "guideline_version",
-        "why": "Acute asthma content follows SIGN 158 (2019); BTS/NICE/SIGN 2024 (NG245) covers chronic asthma. Doctor to confirm what An-Najah teaches."
+        "why": "SIGN 158 2024 edition (corrections May 2025) opened: acute severe criteria unchanged; life-threatening now 'SpO2 <92% plus any one' further feature. Sources entry S1 'used_for' still lists the older life-threatening list; proposal: update that text. Diagnosis (acute severe, SpO2 93%) unchanged."
+      },
+      {
+        "key": "sf_oxygen_prompt",
+        "why": "Authored 120 s threshold. SIGN 158 (2024): 'Do not delay oxygen administration'; no seconds given. Not critical."
       }
     ]
   }

@@ -328,7 +328,7 @@
       "finding_name": "Arterial blood gas (room air)",
       "result_text": "pH 7.37, PaCO2 4.3 kPa, PaO2 8.2 kPa, lactate 2.9 mmol/L",
       "unit": null,
-      "reference_range": "pH 7.35–7.45; PaCO2 4.7–6.0 kPa; PaO2 11–13 kPa; lactate < 2 mmol/L",
+      "reference_range": "pH 7.35–7.45; PaCO2 4.7–6.0 kPa; PaO2 11–13 kPa; lactate 0.5–2.2 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
@@ -344,7 +344,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 15
+      "display_order": 15,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 41, 7.2 Sample timing",
+        "quote": "A second sample 1 – 2 h (but no later than 4 h) after onset"
+      }
     },
     {
       "finding_key": "fbc",
@@ -356,7 +362,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 16
+      "display_order": 16,
+      "source": {
+        "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+        "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+        "section": "Full blood count",
+        "quote": "Adult female | 115 - 165 | g/L"
+      }
     },
     {
       "finding_key": "u_and_e",
@@ -376,11 +388,17 @@
       "finding_name": "Blood glucose",
       "result_text": "5.6",
       "unit": "mmol/L",
-      "reference_range": null,
+      "reference_range": "Random plasma glucose < 6.0 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 18
+      "display_order": 18,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/359-glucose-plasma",
+        "title": "UHSussex Pathology user guide: Glucose (plasma)",
+        "section": "Reference range",
+        "quote": "Random plasma glucose < 6.0 mmol/L."
+      }
     },
     {
       "finding_key": "chest_xray",
@@ -410,6 +428,12 @@
           }
         ],
         "respiratory_rate": 22
+      },
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 29, Adrenaline IM dose",
+        "quote": "Adult and child* > 12 years: 500 micrograms IM (0.5 mL of 1 mg/ml adrenaline)"
       }
     },
     {
@@ -417,28 +441,52 @@
       "category": "medication",
       "label": "Adrenaline IV bolus",
       "response_text": "تم إعطاء أدرينالين وريدي دفعة واحدة. المريضة عندها خفقان شديد، وعلى الشاشة ظهر اضطراب بالنظم.",
-      "display_order": 2
+      "display_order": 2,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 30, 5.1.2 IV adrenaline (for specialist use only)",
+        "quote": "IV adrenaline should only be given by experienced specialists"
+      }
     },
     {
       "intervention_key": "oxygen_high_flow",
       "category": "oxygen",
       "label": "High-flow oxygen 15 L/min via non-rebreathe mask",
       "response_text": "تم وضع الأكسجين. التشبّع صار 97%.",
-      "display_order": 3
+      "display_order": 3,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 31",
+        "quote": "Initially, give the highest concentration of oxygen possible"
+      }
     },
     {
       "intervention_key": "position_flat_legs_raised",
       "category": "procedure",
       "label": "Lie flat with legs raised (semi-recumbent if breathing is difficult)",
       "response_text": "تم تمديد المريضة مع رفع الرجلين. الدوخة خفّت.",
-      "display_order": 4
+      "display_order": 4,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 19",
+        "quote": "Keeping a patient with cardiovascular instability flat, with or without the legs raised"
+      }
     },
     {
       "intervention_key": "iv_access_fluids",
       "category": "medication",
       "label": "IV access and rapid crystalloid bolus",
       "response_text": "تم تركيب خط وريدي وإعطاء محلول سريع. الضغط صار 104/64.",
-      "display_order": 5
+      "display_order": 5,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 9",
+        "quote": "IV fluids ... must be given early if hypotension or shock is present."
+      }
     },
     {
       "intervention_key": "salbutamol_neb",
@@ -452,14 +500,26 @@
       "category": "medication",
       "label": "Non-sedating oral antihistamine (after stabilisation, for skin symptoms)",
       "response_text": "تم إعطاء مضاد هيستامين بالفم.",
-      "display_order": 7
+      "display_order": 7,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 9",
+        "quote": "Non-sedating oral antihistamines, in preference to chlorphenamine, may be given following initial stabilisation"
+      }
     },
     {
       "intervention_key": "call_for_help",
       "category": "escalation",
       "label": "Call for help: resuscitation team / senior and anaesthetist for the airway",
       "response_text": "فريق الإنعاش وطبيب التخدير بالطريق.",
-      "display_order": 8
+      "display_order": 8,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 13",
+        "quote": "Call for help early."
+      }
     }
   ],
   "rubric": [
@@ -906,7 +966,13 @@
         ],
         "match": "any"
       },
-      "display_order": 26
+      "display_order": 26,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 41, 7.2 Sample timing",
+        "quote": "A second sample 1 – 2 h (but no later than 4 h) after onset"
+      }
     },
     {
       "criterion_key": "inv_monitoring",
@@ -1135,7 +1201,21 @@
         ],
         "match": "any"
       },
-      "display_order": 34
+      "display_order": 34,
+      "source": [
+        {
+          "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+          "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+          "section": "PDF p. 7",
+          "quote": "Adrenaline is the first-line treatment for anaphylaxis."
+        },
+        {
+          "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+          "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+          "section": "PDF p. 7",
+          "quote": "Give intramuscular (IM) adrenaline early (in the anterolateral thigh)"
+        }
+      ]
     },
     {
       "criterion_key": "sf_adrenaline_immediate",
@@ -1178,7 +1258,13 @@
         },
         "then_optional": true
       },
-      "display_order": 36
+      "display_order": 36,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 7",
+        "quote": "Adrenaline is the first-line treatment for anaphylaxis."
+      }
     },
     {
       "criterion_key": "sf_call_for_help",
@@ -1195,7 +1281,13 @@
         ],
         "match": "any"
       },
-      "display_order": 37
+      "display_order": 37,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 13",
+        "quote": "Call for help early."
+      }
     },
     {
       "criterion_key": "sf_no_iv_adrenaline_bolus",
@@ -1210,7 +1302,13 @@
         "intervention": "adrenaline_iv_bolus",
         "only_if_any_intervention": true
       },
-      "display_order": 38
+      "display_order": 38,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 30, 5.1.2 IV adrenaline (for specialist use only)",
+        "quote": "IV adrenaline should only be given by experienced specialists"
+      }
     },
     {
       "criterion_key": "sf_oxygen",
@@ -1227,7 +1325,13 @@
         ],
         "match": "any"
       },
-      "display_order": 39
+      "display_order": 39,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 31",
+        "quote": "Initially, give the highest concentration of oxygen possible"
+      }
     },
     {
       "criterion_key": "sf_position",
@@ -1244,7 +1348,13 @@
         ],
         "match": "any"
       },
-      "display_order": 40
+      "display_order": 40,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 19",
+        "quote": "Keeping a patient with cardiovascular instability flat, with or without the legs raised"
+      }
     },
     {
       "criterion_key": "sf_iv_fluids",
@@ -1261,7 +1371,13 @@
         ],
         "match": "any"
       },
-      "display_order": 41
+      "display_order": 41,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 9",
+        "quote": "IV fluids ... must be given early if hypotension or shock is present."
+      }
     },
     {
       "criterion_key": "sf_antihistamine_not_first",
@@ -1281,7 +1397,13 @@
         },
         "then_optional": true
       },
-      "display_order": 42
+      "display_order": 42,
+      "source": {
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+        "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
+        "section": "PDF p. 9",
+        "quote": "Antihistamines are considered a third-line intervention"
+      }
     },
     {
       "criterion_key": "ot_after_care",
@@ -1390,5 +1512,94 @@
       "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
       "used_for": "Hb and white cell ranges"
     }
-  ]
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "sf_adrenaline_immediate",
+        "why": "CRITICAL with an authored 180 s threshold. RCUK 2021 says 'give IM adrenaline early' (no time). Proposal: make this timing item non-critical and keep the critical order rule sf_adrenaline_before_investigations (adrenaline before any investigation), which RCUK supports."
+      },
+      {
+        "key": "abg",
+        "why": "Lactate range corrected to UHSussex 0.5–2.2 mmol/L. pH / PaCO2 / PaO2 ranges not verified (Geeky Medics 403)."
+      },
+      {
+        "key": "presenting_complaint",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "onset_timing",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "breathing_throat",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "skin_symptoms",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "lip_tongue_swelling",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "gi_symptoms",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "dizziness",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "food_allergy",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "drug_allergy",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "previous_reactions",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "past_medical_history",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "current_medications",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "other_triggers",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "family_history_atopy",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "smoking_alcohol",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "pregnancy",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "ecg_12_lead",
+        "why": "No reliable source opened for this item (ECG sinus tachycardia); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "u_and_e",
+        "why": "No reliable source opened for this item ('Normal' without a range); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "chest_xray",
+        "why": "No reliable source opened for this item (CXR clear); kept as authored. Doctor to confirm."
+      }
+    ]
+  }
 }

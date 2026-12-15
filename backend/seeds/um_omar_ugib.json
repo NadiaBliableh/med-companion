@@ -332,11 +332,17 @@
       "finding_name": "Venous blood gas",
       "result_text": "pH 7.36, lactate 3.4 mmol/L, Hb 84 g/L",
       "unit": null,
-      "reference_range": "Lactate < 2 mmol/L",
+      "reference_range": "Lactate 0.5–2.2 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 13
+      "display_order": 13,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/384-lactate-plasma",
+        "title": "UHSussex Pathology user guide: Lactate (plasma)",
+        "section": "Reference range",
+        "quote": "0.5 - 2.2 mmol/L"
+      }
     },
     {
       "finding_key": "ecg_12_lead",
@@ -360,7 +366,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 15
+      "display_order": 15,
+      "source": {
+        "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+        "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+        "section": "Full blood count",
+        "quote": "Adult female | 115 - 165 | g/L"
+      }
     },
     {
       "finding_key": "u_and_e",
@@ -368,11 +380,25 @@
       "finding_name": "Urea and electrolytes",
       "result_text": "Urea 14.2 mmol/L, creatinine 78 µmol/L, Na and K normal",
       "unit": null,
-      "reference_range": "Urea 2.5–7.8 mmol/L; creatinine 45–84 µmol/L (female)",
+      "reference_range": "Urea 2.76–8.07 mmol/L; creatinine 45–84 µmol/L (female)",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 16
+      "display_order": 16,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/468-urea-serum",
+          "title": "UHSussex Pathology user guide: Urea (serum)",
+          "section": "Reference range",
+          "quote": "2.76 - 8.07 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "female: 45 - 84 µmol/L"
+        }
+      ]
     },
     {
       "finding_key": "coagulation",
@@ -380,11 +406,17 @@
       "finding_name": "Coagulation screen",
       "result_text": "INR 1.0, APTT normal",
       "unit": null,
-      "reference_range": null,
+      "reference_range": "INR 0.8–1.2",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 17
+      "display_order": 17,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/haematology-transfusion/coagulation-tests/144-coagulation-screen",
+        "title": "UHSussex Pathology user guide: Coagulation screen",
+        "section": "Reference range",
+        "quote": "INR 0.8 - 1.2"
+      }
     },
     {
       "finding_key": "lft",
@@ -416,11 +448,17 @@
       "finding_name": "Blood glucose",
       "result_text": "6.9",
       "unit": "mmol/L",
-      "reference_range": null,
+      "reference_range": "Random plasma glucose < 6.0 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 20
+      "display_order": 20,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/359-glucose-plasma",
+        "title": "UHSussex Pathology user guide: Glucose (plasma)",
+        "section": "Reference range",
+        "quote": "Random plasma glucose < 6.0 mmol/L."
+      }
     },
     {
       "finding_key": "chest_xray_erect",
@@ -1409,5 +1447,98 @@
       "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
       "used_for": "Hb and white cell ranges"
     }
-  ]
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "sf_iv_access_prompt",
+        "why": "Authored 120 s threshold; NICE CG141 refused automated access (403). Not critical."
+      },
+      {
+        "key": "presenting_complaint",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "vomit_onset_frequency",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "vomit_appearance_amount",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "melaena",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "fresh_rectal_bleeding",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "abdominal_pain",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "dizziness_syncope",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "retching_before",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "weight_loss_dysphagia",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "liver_disease",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "previous_bleed_ulcer",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "past_medical_history",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "anticoagulants_antiplatelets",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "current_medications",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "drug_allergy",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "family_history_gi",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "alcohol",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "smoking",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "ecg_12_lead",
+        "why": "No reliable source opened for this item (ECG sinus tachycardia); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "lft",
+        "why": "No reliable source opened for this item ('normal' without ranges); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "chest_xray_erect",
+        "why": "No reliable source opened for this item (erect CXR (no free air)); kept as authored. Doctor to confirm."
+      }
+    ]
+  }
 }
