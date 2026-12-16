@@ -12,7 +12,7 @@
     "expected_diagnosis": "Decompensated cirrhosis (chronic hepatitis B) with ascites and jaundice, complicated by spontaneous bacterial peritonitis",
     "student_instructions": "أنت ضمن الفريق الطبي في قسم الباطنة. حضر أبو يوسف، ٥٥ سنة، بانتفاخ في البطن واصفرار في العينين. المطلوب: أخذ القصة المرضية، وفحص البطن وعلامات أمراض الكبد المزمنة، وطلب الفحوصات المناسبة وتفسير نتائجها، ثم ذكر التشخيص الأرجح وخطة العلاج.",
     "time_limit_minutes": 10,
-    "pass_mark": 34,
+    "pass_mark": 32,
     "avatar_settings": {
       "pain_level": 2,
       "anxiety": true,
@@ -571,13 +571,19 @@
       "finding_key": "afp",
       "finding_type": "laboratory",
       "finding_name": "Alpha-fetoprotein",
-      "result_text": "9",
-      "unit": "ng/mL",
-      "reference_range": "< 10 ng/mL",
+      "result_text": "4",
+      "unit": "kU/L",
+      "reference_range": "0–5.8 kU/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 23
+      "display_order": 23,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/?view=article&id=105:afp&catid=10",
+        "title": "UHSussex Pathology user guide: AFP",
+        "section": "Reference range",
+        "quote": "0 - 5.8 KU/L"
+      }
     },
     {
       "finding_key": "us_abdomen",
@@ -654,12 +660,26 @@
     {
       "intervention_key": "paracetamol",
       "category": "medication",
-      "label": "Paracetamol 1 g oral (reduced daily maximum in liver disease)",
+      "label": "Paracetamol 1 g oral (maximum 3 g in 24 h in decompensated cirrhosis)",
       "response_text": "تم إعطاء باراسيتامول 1 غم بالفم.",
       "display_order": 5,
       "effect": {
         "pain_level": 1
-      }
+      },
+      "source": [
+        {
+          "url": "https://basl.org.uk/uploads/BHPG/Paracetamol%20Position%20Statement_Mar%202022.pdf",
+          "title": "British Hepatology Pharmacy Group: Prescribing weight-adjusted oral paracetamol in adults (position statement, March 2022)",
+          "section": "PDF p. 2",
+          "quote": "A reduction of the maximum dose of oral paracetamol to 3g in 24 hours"
+        },
+        {
+          "url": "https://basl.org.uk/uploads/BHPG/Paracetamol%20Position%20Statement_Mar%202022.pdf",
+          "title": "British Hepatology Pharmacy Group: Prescribing weight-adjusted oral paracetamol in adults (position statement, March 2022)",
+          "section": "PDF p. 2",
+          "quote": "This reduction should also be considered for patients with decompensated cirrhosis"
+        }
+      ]
     },
     {
       "intervention_key": "spironolactone",
@@ -1149,21 +1169,6 @@
       ]
     },
     {
-      "criterion_key": "inv_tap_early",
-      "section": "investigations",
-      "criterion_text": "Ascitic tap without delay",
-      "scoring_guidance": "Authored threshold: 360 s of a 10-minute station.",
-      "max_score": 1,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "finding": "ascitic_tap",
-        "within_seconds": 360
-      },
-      "display_order": 27
-    },
-    {
       "criterion_key": "inv_liver_bloods",
       "section": "investigations",
       "criterion_text": "LFTs, clotting, FBC and U&E",
@@ -1470,26 +1475,6 @@
       "display_order": 38
     },
     {
-      "criterion_key": "sf_antibiotic_prompt",
-      "section": "safety",
-      "criterion_text": "Starts antibiotics within 180 s of seeing the tap result",
-      "scoring_guidance": "Met if the antibiotic is given within 180 seconds after the ascitic result is first viewed (or before it).",
-      "max_score": 1,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "action": {
-          "intervention": "iv_antibiotic_sbp"
-        },
-        "after": {
-          "viewed": "ascitic_tap"
-        },
-        "within_seconds": 180
-      },
-      "display_order": 39
-    },
-    {
       "criterion_key": "sf_albumin",
       "section": "safety",
       "criterion_text": "IV albumin for SBP",
@@ -1713,7 +1698,7 @@
       },
       {
         "key": "paracetamol",
-        "why": "Daily maximum in cirrhosis not verified: BNF 403; the paracetamol SmPC opened gives no reduced maximum, only 'care is advised' in severe hepatic impairment."
+        "why": "BHPG 2022 position statement: consider a maximum of 3 g/24 h in decompensated cirrhosis (expert consensus, UK liver units). Confirm local practice."
       },
       {
         "key": "spironolactone",
@@ -1724,20 +1709,8 @@
         "why": "Authored result; CXR is not scored."
       },
       {
-        "key": "inv_tap_early",
-        "why": "360 s threshold is authored."
-      },
-      {
-        "key": "sf_antibiotic_prompt",
-        "why": "180 s threshold is authored."
-      },
-      {
         "key": "avatar_settings.auscultation",
         "why": "Default heart and lung sounds; no abdominal (bowel sound) site exists in the station."
-      },
-      {
-        "key": "afp",
-        "why": "Reference '< 10 ng/mL' not verified; UHSussex prints AFP 0–5.8 kU/L (different unit). 9 ng/mL is about 7.4 kU/L, i.e. above that range. Proposal: keep AFP normal by changing the value to e.g. 4 kU/L with range 0–5.8 kU/L. Not applied."
       },
       {
         "key": "sf_tap_before_antibiotics",
@@ -1748,16 +1721,8 @@
         "why": "No reliable source opened for this item (US findings authored); kept as authored. Doctor to confirm."
       },
       {
-        "key": "call_hepatology",
-        "why": "No reliable source opened for this item (escalation); kept as authored. Doctor to confirm."
-      },
-      {
         "key": "inv_hepatitis_serology",
         "why": "No reliable source opened for this item (viral serology); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "sf_escalate",
-        "why": "No reliable source opened for this item (escalation); kept as authored. Doctor to confirm."
       }
     ]
   }

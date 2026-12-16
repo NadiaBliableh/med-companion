@@ -12,7 +12,7 @@
     "expected_diagnosis": "Severe symptomatic calcific aortic stenosis (exertional syncope, angina and breathlessness)",
     "student_instructions": "أنت ضمن الفريق الطبي في عيادة القلب. حضر أبو سليم، ٧٢ سنة، يشكو من ضيق نفس مع الجهد وإغماءة قبل أسبوعين. المطلوب: أخذ القصة المرضية، وفحص القلب والأوعية الدموية (ومنه السماعة)، وطلب الفحوصات المناسبة وتفسير نتائجها، ثم ذكر التشخيص الأرجح والتشخيص التفريقي وخطة العلاج.",
     "time_limit_minutes": 10,
-    "pass_mark": 32,
+    "pass_mark": 30,
     "avatar_settings": {
       "pain_level": 0,
       "anxiety": false,
@@ -412,11 +412,17 @@
       "finding_name": "High-sensitivity troponin T",
       "result_text": "9 (no chest pain in the last 24 hours)",
       "unit": "ng/L",
-      "reference_range": "< 14 ng/L (99th centile)",
+      "reference_range": "≤ 14 ng/L (hs-TnT)",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 17
+      "display_order": 17,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/?view=article&id=465:troponin-t&catid=10",
+        "title": "UHSussex Pathology user guide: Troponin-T (high sensitivity)",
+        "section": "Reference range",
+        "quote": "Less than or equal to 14 ng/L"
+      }
     },
     {
       "finding_key": "nt_probnp",
@@ -1037,21 +1043,6 @@
       "display_order": 28
     },
     {
-      "criterion_key": "inv_ecg_early",
-      "section": "investigations",
-      "criterion_text": "12-lead ECG within the first minutes (blackout)",
-      "scoring_guidance": "Authored threshold: 300 s of a 10-minute station. NICE CG109: 12-lead ECG for everyone with a blackout.",
-      "max_score": 2,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "finding": "ecg_12_lead",
-        "within_seconds": 300
-      },
-      "display_order": 29
-    },
-    {
       "criterion_key": "inv_echo",
       "section": "investigations",
       "criterion_text": "Echocardiogram",
@@ -1299,30 +1290,10 @@
       }
     },
     {
-      "criterion_key": "sf_referral_prompt",
-      "section": "safety",
-      "criterion_text": "Refers within 180 s of seeing the echo result",
-      "scoring_guidance": "Met if the referral is made within 180 seconds after the echo is first viewed (or before it).",
-      "max_score": 1,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "action": {
-          "intervention": "refer_heart_team"
-        },
-        "after": {
-          "viewed": "echo"
-        },
-        "within_seconds": 180
-      },
-      "display_order": 38
-    },
-    {
       "criterion_key": "sf_no_exercise_test",
       "section": "safety",
-      "criterion_text": "Avoids exercise testing in symptomatic aortic stenosis",
-      "scoring_guidance": "Exercise testing is contraindicated in symptomatic severe AS (ESC/EACTS 2021). A student who gave no treatment at all does not get this point.",
+      "criterion_text": "No exercise testing in symptomatic severe aortic stenosis",
+      "scoring_guidance": "Critical: in SYMPTOMATIC severe AS exercise testing should not be performed because of the risk of severe haemodynamic compromise (ACC/AHA 2020, Class 3: Harm). A student who gave no treatment at all does not get this point.",
       "max_score": 2,
       "is_critical": true,
       "evidence_type": "absence",
@@ -1331,7 +1302,21 @@
         "intervention": "exercise_stress_test",
         "only_if_any_intervention": true
       },
-      "display_order": 39
+      "display_order": 39,
+      "source": [
+        {
+          "url": "https://sts.org/sites/default/files/Endorsed%20Guidelines/2020%20Guideline%20Valvular%20Heart%20Disease.pdf",
+          "title": "2020 ACC/AHA Guideline for the Management of Patients With Valvular Heart Disease (Circulation 2021;143:e72-e227)",
+          "section": "PDF p. 22 (e93), 3.2.1.5 Exercise testing, recommendation 2 (Class 3: Harm)",
+          "quote": "exercise testing should not be performed because of the risk of severe hemodynamic compromise"
+        },
+        {
+          "url": "https://sts.org/sites/default/files/Endorsed%20Guidelines/2020%20Guideline%20Valvular%20Heart%20Disease.pdf",
+          "title": "2020 ACC/AHA Guideline for the Management of Patients With Valvular Heart Disease (Circulation 2021;143:e72-e227)",
+          "section": "PDF p. 22 (e93), 3.2.1.5 Synopsis",
+          "quote": "it should not be performed in symptomatic patients with severe AS"
+        }
+      ]
     },
     {
       "criterion_key": "sf_safety_advice",
@@ -1418,7 +1403,7 @@
       "title": "ESC/EACTS 2021: Guidelines for the management of valvular heart disease",
       "source_type": "guideline",
       "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
-      "used_for": "Severe AS thresholds (Vmax ≥ 4.0 m/s, mean gradient ≥ 40 mmHg, AVA < 1.0 cm²); intervention for symptomatic severe AS; SAVR vs TAVI by age/risk; exercise testing contraindicated when symptomatic"
+      "used_for": "Severe AS thresholds (Vmax ≥ 4.0 m/s, mean gradient ≥ 40 mmHg, AVA < 1.0 cm²); intervention for symptomatic severe AS; SAVR vs TAVI by age/risk; exercise testing to unmask symptoms in asymptomatic patients only (symptomatic: ACC/AHA 2020 cited on the item)"
     },
     {
       "title": "NICE NG208: Heart valve disease presenting in adults",
@@ -1493,24 +1478,12 @@
         "why": "112/88 chosen to show a narrow pulse pressure (24 mmHg); authored, not from a source table."
       },
       {
-        "key": "troponin",
-        "why": "Reference < 14 ng/L is assay-specific (hs-cTnT); NICE DG40 refused automated access (403), not verified."
-      },
-      {
         "key": "chest_xray",
         "why": "Calcified valve and dilated ascending aorta on CXR are typical but authored."
       },
       {
         "key": "hx_driving",
         "why": "UK rule verified (DVLA: aortic stenosis with syncope, must not drive). Local (Palestinian) driving rules still not sourced."
-      },
-      {
-        "key": "sf_referral_prompt",
-        "why": "180 s threshold is authored; ESC/EACTS 2021 gives no time."
-      },
-      {
-        "key": "inv_ecg_early",
-        "why": "300 s threshold is authored; NICE CG109 refused automated access (403)."
       },
       {
         "key": "gtn_sublingual",
@@ -1522,39 +1495,7 @@
       },
       {
         "key": "sf_no_exercise_test",
-        "why": "CRITICAL. Scoring guidance says exercise testing is 'contraindicated' (ESC/EACTS 2021); the opened guideline text recommends exercise testing to unmask symptoms in patients who claim to be asymptomatic, and the word 'contraindicated' was not found. Proposal: reword the guidance to 'not indicated in a symptomatic patient' and keep or drop critical per doctor."
-      },
-      {
-        "key": "palpitations",
-        "why": "No reliable source opened for this item (negative answer); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "orthopnoea_pnd",
-        "why": "No reliable source opened for this item (negative heart-failure answers); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "ankle_swelling",
-        "why": "No reliable source opened for this item (negative answer); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "endocarditis_screen",
-        "why": "No reliable source opened for this item (negative endocarditis screen); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "rheumatic_fever",
-        "why": "No reliable source opened for this item (negative answer); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "past_history",
-        "why": "No reliable source opened for this item (HTN and cholesterol (risk factors)); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "current_medications",
-        "why": "No reliable source opened for this item (amlodipine 5 mg, atorvastatin 20 mg doses); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "aspirin_300",
-        "why": "No reliable source opened for this item (distractor, response only); kept as authored. Doctor to confirm."
+        "why": "Reworded to SYMPTOMATIC severe AS (decision 2026-12-16) and sourced to ACC/AHA 2020 Class 3: Harm. The ESC/EACTS 2021 text opened does not use 'contraindicated' (it recommends exercise testing only in asymptomatic patients). Doctor to confirm it stays critical."
       },
       {
         "key": "hx_heart_failure",
@@ -1571,22 +1512,6 @@
       {
         "key": "hx_past_history",
         "why": "No reliable source opened for this item (risk factors question); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "hx_drugs",
-        "why": "No reliable source opened for this item (standard question); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "hx_allergy",
-        "why": "No reliable source opened for this item (standard question); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "hx_smoking",
-        "why": "No reliable source opened for this item (standard question); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "hx_function",
-        "why": "No reliable source opened for this item (standard question); kept as authored. Doctor to confirm."
       },
       {
         "key": "inv_bloods",

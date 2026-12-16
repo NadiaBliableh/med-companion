@@ -365,7 +365,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 16
+      "display_order": 16,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/44/38/3720/7243210",
+        "title": "2023 ESC Guidelines for the management of acute coronary syndromes (Eur Heart J 2023;44:3720-3826)",
+        "section": "3.3.1 High-sensitivity cardiac troponins",
+        "quote": "a rise and/or fall in cTn above the 99th percentile of healthy individuals"
+      }
     },
     {
       "finding_key": "hs_troponin_repeat",
@@ -377,7 +383,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 17
+      "display_order": 17,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/44/38/3720/7243210",
+        "title": "2023 ESC Guidelines for the management of acute coronary syndromes (Eur Heart J 2023;44:3720-3826)",
+        "section": "3.3.1 High-sensitivity cardiac troponins",
+        "quote": "a rise and/or fall in cTn above the 99th percentile of healthy individuals"
+      }
     },
     {
       "finding_key": "fbc",
@@ -459,11 +471,17 @@
       "finding_name": "Coagulation screen",
       "result_text": "Normal",
       "unit": null,
-      "reference_range": null,
+      "reference_range": "INR 0.8–1.2",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 22
+      "display_order": 22,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/haematology-transfusion/coagulation-tests/144-coagulation-screen",
+        "title": "UHSussex Pathology user guide: Coagulation screen",
+        "section": "Reference range",
+        "quote": "INR 0.8 - 1.2"
+      }
     },
     {
       "finding_key": "lft_crp",
@@ -471,11 +489,43 @@
       "finding_name": "Liver function and CRP",
       "result_text": "Normal",
       "unit": null,
-      "reference_range": null,
+      "reference_range": "Bilirubin ≤ 21 µmol/L; ALT ≤ 41 U/L; ALP 40–129 U/L; albumin 35–52 g/L; CRP < 5 mg/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 23
+      "display_order": 23,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/205-bilirubin-total",
+          "title": "UHSussex Pathology user guide: Bilirubin (total)",
+          "section": "Reference range",
+          "quote": "up to 21 µmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/106-alt",
+          "title": "UHSussex Pathology user guide: ALT",
+          "section": "Reference range",
+          "quote": "male: up to 41 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/110-alp",
+          "title": "UHSussex Pathology user guide: ALP",
+          "section": "Reference range",
+          "quote": "male: 40 - 129 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/107-albumin-serum",
+          "title": "UHSussex Pathology user guide: Albumin (serum)",
+          "section": "Reference range",
+          "quote": "35 - 52 g/L (adult)"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/210-crp",
+          "title": "UHSussex Pathology user guide: CRP",
+          "section": "Reference range",
+          "quote": "< 5 mg/L"
+        }
+      ]
     },
     {
       "finding_key": "chest_xray",
@@ -1010,19 +1060,46 @@
       "display_order": 27
     },
     {
-      "criterion_key": "inv_ecg_12_lead_early",
+      "criterion_key": "inv_ecg_before_treatment",
       "section": "investigations",
-      "criterion_text": "12-lead ECG within the first minutes",
-      "scoring_guidance": "Authored threshold: 180 s of a 10-minute station.",
+      "criterion_text": "12-lead ECG before any treatment",
+      "scoring_guidance": "Critical (order rule): the 12-lead ECG is requested before any drug, oxygen or escalation. Lost if any intervention is given before the ECG is requested. The time of the ECG request is logged and shown as information only (no time-based points).",
       "max_score": 2,
       "is_critical": true,
-      "evidence_type": "timing",
+      "evidence_type": "order",
       "evidence_rule": {
-        "type": "timing",
-        "finding": "ecg_12_lead",
-        "within_seconds": 180
+        "type": "order",
+        "first": {
+          "finding": "ecg_12_lead"
+        },
+        "then": {
+          "any_intervention": [
+            "aspirin_300",
+            "second_antiplatelet",
+            "gtn_sublingual",
+            "morphine_iv_antiemetic",
+            "anticoagulant",
+            "oxygen",
+            "call_cardiology_ppci"
+          ]
+        },
+        "then_optional": true
       },
-      "display_order": 28
+      "display_order": 28,
+      "source": [
+        {
+          "url": "https://academic.oup.com/eurheartj/article/44/38/3720/7243210",
+          "title": "2023 ESC Guidelines for the management of acute coronary syndromes (Eur Heart J 2023;44:3720-3826)",
+          "section": "3.2 Electrocardiogram",
+          "quote": "interpreted by a qualified emergency medical technician or physician within 10 min"
+        },
+        {
+          "url": "https://academic.oup.com/eurheartj/article/44/38/3720/7243210",
+          "title": "2023 ESC Guidelines for the management of acute coronary syndromes (Eur Heart J 2023;44:3720-3826)",
+          "section": "Figure 5 (A.C.S. assessment)",
+          "quote": "an ECG should be performed within 10 min of FMC"
+        }
+      ]
     },
     {
       "criterion_key": "inv_hs_troponin_serial",
@@ -1223,7 +1300,13 @@
           "intervention": "aspirin_300"
         }
       },
-      "display_order": 37
+      "display_order": 37,
+      "source": {
+        "url": "https://www.medicines.org.uk/emc/product/1910/pil",
+        "title": "Boots Aspirin 300mg Dispersible Tablets: Patient Information Leaflet (emc)",
+        "section": "2. Check before you take",
+        "quote": "Do not take these tablets if you: Are allergic to Aspirin"
+      }
     },
     {
       "criterion_key": "sf_aspirin_300",
@@ -1262,22 +1345,36 @@
     {
       "criterion_key": "sf_no_wait_troponin",
       "section": "safety",
-      "criterion_text": "Escalates for primary PCI within 120 s of viewing the ECG",
-      "scoring_guidance": "Met if cardiology is called for primary PCI within 120 seconds after the ECG result is first viewed (or before it). Not met if the call is later than 120 s after the ECG was viewed, or is never made once the window has passed.",
+      "criterion_text": "Activates primary PCI before viewing the repeat troponin",
+      "scoring_guidance": "Critical (order rule): cardiology is called for primary PCI without waiting for the serial troponin. Lost if the repeat troponin result is opened before the PPCI call. Times are logged for information only (no time-based points).",
       "max_score": 1,
       "is_critical": true,
-      "evidence_type": "timing",
+      "evidence_type": "order",
       "evidence_rule": {
-        "type": "timing",
-        "action": {
+        "type": "order",
+        "first": {
           "intervention": "call_cardiology_ppci"
         },
-        "after": {
-          "viewed": "ecg_12_lead"
+        "then": {
+          "viewed": "hs_troponin_repeat"
         },
-        "within_seconds": 120
+        "then_optional": true
       },
-      "display_order": 40
+      "display_order": 40,
+      "source": [
+        {
+          "url": "https://academic.oup.com/eurheartj/article/44/38/3720/7243210",
+          "title": "2023 ESC Guidelines for the management of acute coronary syndromes (Eur Heart J 2023;44:3720-3826)",
+          "section": "Figure 4 footnote (3.1.1 Clinical presentation)",
+          "quote": "Results of hs-cTn measurements are not required for the initial stratification of ACS"
+        },
+        {
+          "url": "https://academic.oup.com/eurheartj/article/44/38/3720/7243210",
+          "title": "2023 ESC Guidelines for the management of acute coronary syndromes (Eur Heart J 2023;44:3720-3826)",
+          "section": "Figure 4 footnote (3.1.1 Clinical presentation)",
+          "quote": "should not be delayed based on this"
+        }
+      ]
     },
     {
       "criterion_key": "sf_oxygen_only_if_low",
@@ -1292,7 +1389,13 @@
         "intervention": "oxygen",
         "only_if_any_intervention": true
       },
-      "display_order": 41
+      "display_order": 41,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/44/38/3720/7243210",
+        "title": "2023 ESC Guidelines for the management of acute coronary syndromes (Eur Heart J 2023;44:3720-3826)",
+        "section": "4.2.2.1 Oxygen",
+        "quote": "Oxygen supplementation is recommended in ACS patients with hypoxaemia (oxygen saturations <90%)."
+      }
     },
     {
       "criterion_key": "sf_analgesia_gtn_morphine",
@@ -1478,27 +1581,19 @@
     "items": [
       {
         "key": "hs_troponin_0h",
-        "why": "hs-troponin result is qualitative ('raised'); NICE DG40 refused automated access (403), not verified. Doctor to confirm; consider a number with the assay's 99th centile."
+        "why": "Qualitative result kept (no assay named); the 99th-percentile principle is sourced (ESC 2023 §3.3.1). Doctor may prefer a number with the local assay's cut-off."
       },
       {
         "key": "hs_troponin_repeat",
-        "why": "Qualitative 'further rise'; no source opened (NICE 403)."
-      },
-      {
-        "key": "inv_ecg_12_lead_early",
-        "why": "CRITICAL with an authored 180 s threshold. No opened source gives seconds (ESC 2023 '10 min of first medical contact' seen only in a summary). Proposal: keep 'ECG before any treatment' as the critical rule and make the 180 s timing non-critical, or set it to the station's 10-minute window."
-      },
-      {
-        "key": "sf_no_wait_troponin",
-        "why": "CRITICAL with an authored 120 s threshold. Proposal: replace the timing with an order rule 'primary PCI call made before the repeat troponin is viewed' (principle: do not wait for troponin), critical; keep a non-critical timing point if wanted. Guideline wording not verified (NICE 403)."
+        "why": "Qualitative 'further rise' kept; rise/fall pattern sourced (ESC 2023 §3.3.1)."
       },
       {
         "key": "sf_allergy_before_aspirin",
-        "why": "CRITICAL item without an opened source: NICE NG185/CG95 aspirin wording ('unless allergic') refused automated access (403). Doctor to confirm it stays critical."
+        "why": "Stays critical. Source opened: the aspirin 300 mg leaflet (emc) 'Do not take if allergic to aspirin'; NICE NG185 wording still not opened (403)."
       },
       {
         "key": "sf_oxygen_only_if_low",
-        "why": "Threshold 'SpO2 < 90%' (ESC) differs from BTS 2017 recommendation F13: in ACS aim at 94–98%. Scoring unchanged (SpO2 96%). Doctor to choose the wording taught at An-Najah."
+        "why": "doctor: ESC <90% vs BTS 94–98%. Threshold left at the ESC 2023 wording (<90%, sourced §4.2.2.1); BTS 2017 F13 says 94–98% in ACS. Scoring unchanged (SpO2 96%)."
       },
       {
         "key": "presenting_complaint",
@@ -1571,22 +1666,6 @@
       {
         "key": "smoking",
         "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "cardiac_monitoring",
-        "why": "No reliable source opened for this item (Monitor report (sinus tachycardia, no arrhythmia)); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "coagulation",
-        "why": "No reliable source opened for this item ('Normal' without a range); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "lft_crp",
-        "why": "No reliable source opened for this item ('Normal' without a range); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "chest_xray",
-        "why": "No reliable source opened for this item (CXR (no oedema, mediastinum not widened)); kept as authored. Doctor to confirm."
       }
     ]
   }

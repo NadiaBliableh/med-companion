@@ -218,13 +218,40 @@ def _upsert_rubric(conn, vid, rubric):
                 is_critical=EXCLUDED.is_critical,
                 display_order=EXCLUDED.display_order,
                 evidence_type=EXCLUDED.evidence_type,
-                evidence_rule=EXCLUDED.evidence_rule;
+                evidence_rule=EXCLUDED.evidence_rule,
+                retired_at=NULL;
             """,
             (vid, r["criterion_key"], r["section"], r["criterion_text"],
              r["scoring_guidance"], r.get("max_score", 1),
              r.get("is_critical", False), r.get("display_order", 0),
              r.get("evidence_type"), Json(r.get("evidence_rule", {}))),
         )
+
+
+def _retire_rubric(conn, vid, rubric):
+    """بنود تقييم موجودة بالقاعدة لهذه النسخة وليست بالملف: تُحذف إن لم يُشر إليها
+    أي تقييم قديم، وإلا يوضع retired_at (migration 013) فيتجاهلها التقييم وتبقى
+    تقارير الجلسات القديمة سليمة."""
+    keep = [r["criterion_key"] for r in rubric]
+    rows = conn.execute(
+        "SELECT id, criterion_key FROM public.rubric_items "
+        "WHERE case_version_id=%s AND retired_at IS NULL "
+        "AND NOT (criterion_key = ANY(%s));",
+        (vid, keep)).fetchall()
+    for row in rows:
+        used = conn.execute(
+            "SELECT 1 FROM public.evaluation_items WHERE rubric_item_id=%s LIMIT 1;",
+            (row["id"],)).fetchone()
+        if used:
+            conn.execute(
+                "UPDATE public.rubric_items SET retired_at=now() WHERE id=%s;",
+                (row["id"],))
+            print(f"  retired rubric item '{row['criterion_key']}' (kept for old "
+                  f"evaluations, no longer scored)")
+        else:
+            conn.execute(
+                "DELETE FROM public.rubric_items WHERE id=%s;", (row["id"],))
+            print(f"  removed rubric item '{row['criterion_key']}'")
 
 
 def _map_source_type(raw):
@@ -295,6 +322,7 @@ def seed_case(path=DEFAULT_SEED):
         _retire_findings(conn, version_id, data.get("findings", []))
         _upsert_interventions(conn, version_id, data.get("interventions", []))
         _upsert_rubric(conn, version_id, data.get("rubric", []))
+        _retire_rubric(conn, version_id, data.get("rubric", []))
         _upsert_sources(conn, version_id, data.get("sources", []))
         print(f"seeded case_id={case_id} version_id={version_id} "
               f"from {os.path.basename(path)}")

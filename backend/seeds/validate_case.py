@@ -63,7 +63,7 @@ AUSCULTATION_SOUNDS = {
     "rub2", "splits21", "vesicular", "b_breath", "wheeze", "crackles",
     "pleuralr"}
 REF_KINDS = ("fact", "intervention", "viewed", "finding", "any_finding",
-             "protocol", "first_exam")
+             "any_intervention", "protocol", "first_exam")
 # أفعال البروتوكول: نفس القائمة في app/osce/protocol.py.
 PROTOCOL_ACTIONS = {"hand_hygiene"}
 
@@ -154,6 +154,13 @@ def _check_ref(ref, where, facts, findings, interventions, errors):
             for k in value:
                 if k not in findings:
                     errors.append(f"{where}: finding '{k}' is not in the file")
+    elif kind == "any_intervention":
+        if not isinstance(value, list) or not value:
+            errors.append(f"{where}: any_intervention needs a non-empty list")
+        else:
+            for k in value:
+                if k not in interventions:
+                    errors.append(f"{where}: intervention '{k}' is not in the file")
     elif value not in findings:  # viewed / finding
         errors.append(f"{where}: finding '{value}' is not in the file")
 

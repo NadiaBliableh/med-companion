@@ -12,7 +12,7 @@
     "expected_diagnosis": "Acute severe asthma (PEF 45% of best, RR 28, HR 118, unable to complete sentences; no life-threatening features) triggered by a viral infection, with poor inhaled-steroid adherence",
     "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصلت سجى، ٢٤ سنة، بضيق نفس وصفير في الصدر. المطلوب: تقييم شدّة النوبة، وأخذ قصة مرضية مركّزة، والبدء بالعلاج المناسب، ثم ذكر التشخيص الأرجح وشدّته وخطة العلاج.",
     "time_limit_minutes": 10,
-    "pass_mark": 31,
+    "pass_mark": 29,
     "avatar_settings": {
       "pain_level": 0,
       "anxiety": true,
@@ -977,21 +977,6 @@
       }
     },
     {
-      "criterion_key": "inv_peak_flow_early",
-      "section": "investigations",
-      "criterion_text": "PEF within the first minutes",
-      "scoring_guidance": "Authored threshold: 180 s of a 10-minute station.",
-      "max_score": 1,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "finding": "peak_flow",
-        "within_seconds": 180
-      },
-      "display_order": 25
-    },
-    {
       "criterion_key": "inv_peak_flow_repeat",
       "section": "investigations",
       "criterion_text": "Repeats PEF after the first nebuliser",
@@ -1104,8 +1089,8 @@
         {
           "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
           "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
-          "section": "PDF p. 42, Levels of severity of acute asthma attacks",
-          "quote": "Life-threatening asthma SpO2 <92% plus any one of the following"
+          "section": "PDF p. 42, Table 15 Levels of severity of acute asthma attacks",
+          "quote": "SpO2 <92% plus any one of the following in a patient with severe asthma"
         }
       ]
     },
@@ -1245,21 +1230,6 @@
       }
     },
     {
-      "criterion_key": "sf_salbutamol_prompt",
-      "section": "safety",
-      "criterion_text": "Salbutamol within the first minutes",
-      "scoring_guidance": "Authored threshold: 300 s of a 10-minute station.",
-      "max_score": 1,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "intervention": "salbutamol_neb",
-        "within_seconds": 300
-      },
-      "display_order": 33
-    },
-    {
       "criterion_key": "sf_steroids",
       "section": "safety",
       "criterion_text": "Steroids: prednisolone 40–50 mg (or IV hydrocortisone)",
@@ -1305,26 +1275,6 @@
         "section": "PDF p. 44",
         "quote": "titrated to maintain an SpO2 level of 94–98%. Do not delay"
       }
-    },
-    {
-      "criterion_key": "sf_oxygen_prompt",
-      "section": "safety",
-      "criterion_text": "Starts oxygen within 120 s of seeing the saturation",
-      "scoring_guidance": "Met if oxygen is started within 120 seconds after the saturation is first viewed (or before it).",
-      "max_score": 1,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "action": {
-          "intervention": "oxygen_titrated"
-        },
-        "after": {
-          "viewed": "oxygen_saturation"
-        },
-        "within_seconds": 120
-      },
-      "display_order": 36
     },
     {
       "criterion_key": "sf_ipratropium",
@@ -1441,7 +1391,7 @@
       "title": "SIGN 158 / BTS: British guideline on the management of asthma",
       "source_type": "guideline",
       "url": "https://www.sign.ac.uk/our-guidelines/british-guideline-on-the-management-of-asthma/",
-      "used_for": "Severity levels (moderate PEF > 50–75%; acute severe PEF 33–50%, RR ≥ 25, HR ≥ 110, can't complete sentences; life-threatening PEF < 33%, SpO2 < 92%, normal PaCO2, silent chest, cyanosis, exhaustion); salbutamol 5 mg O2-driven; ipratropium 0.5 mg; prednisolone 40–50 mg ≥ 5 days; magnesium 1.2–2 g IV; ABG if SpO2 < 92%; no sedation; repeat PEF 15–30 min; follow-up within 2 working days"
+      "used_for": "Severity levels (moderate PEF > 50–75%; acute severe PEF 33–50%, RR ≥ 25, HR ≥ 110, can't complete sentences; life-threatening (2024 Table 15): SpO2 < 92% plus any one of altered conscious level, exhaustion, arrhythmia, hypotension, cyanosis, silent chest, poor respiratory effort, PEF < 33%, PaO2 < 8 kPa, 'normal' PaCO2 4.6–6.0 kPa); salbutamol 5 mg O2-driven; ipratropium 0.5 mg; prednisolone 40–50 mg ≥ 5 days; magnesium 1.2–2 g IV; ABG if SpO2 < 92%; no sedation; repeat PEF 15–30 min; follow-up within 2 working days"
     },
     {
       "title": "BTS: Asthma guideline page",
@@ -1522,22 +1472,6 @@
       {
         "key": "chest_xray",
         "why": "Result authored. SIGN 158 (2024): chest X-ray only if pneumothorax or consolidation is suspected; not scored."
-      },
-      {
-        "key": "sf_salbutamol_prompt",
-        "why": "300 s threshold is authored."
-      },
-      {
-        "key": "inv_peak_flow_early",
-        "why": "180 s threshold is authored."
-      },
-      {
-        "key": "guideline_version",
-        "why": "SIGN 158 2024 edition (corrections May 2025) opened: acute severe criteria unchanged; life-threatening now 'SpO2 <92% plus any one' further feature. Sources entry S1 'used_for' still lists the older life-threatening list; proposal: update that text. Diagnosis (acute severe, SpO2 93%) unchanged."
-      },
-      {
-        "key": "sf_oxygen_prompt",
-        "why": "Authored 120 s threshold. SIGN 158 (2024): 'Do not delay oxygen administration'; no seconds given. Not critical."
       }
     ]
   }

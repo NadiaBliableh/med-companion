@@ -1909,40 +1909,6 @@
       }
     },
     {
-      "criterion_key": "sf_fluids_prompt",
-      "section": "safety",
-      "criterion_text": "IV fluids soon after ketones confirm DKA",
-      "scoring_guidance": "Authored threshold: within 300 s of opening the ketone result (or before it). JBDS: start without delay; T = 0 is when fluids start.",
-      "max_score": 1,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "action": {
-          "intervention": "iv_fluids_nacl"
-        },
-        "after": {
-          "viewed": "blood_ketones"
-        },
-        "within_seconds": 300
-      },
-      "display_order": 33,
-      "source": [
-        {
-          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
-          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
-          "section": "PDF p. 23, Assessment of severity",
-          "quote": "resuscitation and treatment should be started without delay"
-        },
-        {
-          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
-          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
-          "section": "PDF p. 24, 0 to 60 minutes",
-          "quote": "T = 0 at time intravenous fluids are commenced."
-        }
-      ]
-    },
-    {
       "criterion_key": "sf_potassium",
       "section": "safety",
       "criterion_text": "Potassium 40 mmol/L in the fluids (K 5.2)",
@@ -2211,10 +2177,6 @@
       {
         "key": "sf_k_before_insulin",
         "why": "HIGH: critical order rule on REQUESTING the VBG or U&E before insulin (engine cannot check that the result was read). Same 'pending' behaviour if insulin is never started."
-      },
-      {
-        "key": "sf_fluids_prompt",
-        "why": "Authored 300 s window after the ketone result; not critical. JBDS gives no minute target in the station sense (T = 0 is when fluids start)."
       },
       {
         "key": "kcl_in_fluids",

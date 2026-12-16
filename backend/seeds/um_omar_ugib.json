@@ -424,11 +424,31 @@
       "finding_name": "Liver function tests",
       "result_text": "Bilirubin, ALT and albumin normal",
       "unit": null,
-      "reference_range": null,
+      "reference_range": "Bilirubin ≤ 21 µmol/L; ALT ≤ 33 U/L; albumin 35–52 g/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 18
+      "display_order": 18,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/205-bilirubin-total",
+          "title": "UHSussex Pathology user guide: Bilirubin (total)",
+          "section": "Reference range",
+          "quote": "up to 21 µmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/106-alt",
+          "title": "UHSussex Pathology user guide: ALT",
+          "section": "Reference range",
+          "quote": "female: up to 33 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/107-albumin-serum",
+          "title": "UHSussex Pathology user guide: Albumin (serum)",
+          "section": "Reference range",
+          "quote": "35 - 52 g/L (adult)"
+        }
+      ]
     },
     {
       "finding_key": "group_crossmatch",
@@ -1241,26 +1261,6 @@
       "display_order": 38
     },
     {
-      "criterion_key": "sf_iv_access_prompt",
-      "section": "safety",
-      "criterion_text": "Gains IV access within 120 s of seeing the blood pressure",
-      "scoring_guidance": "Met if the two IV lines are placed within 120 seconds after the blood pressure is first viewed (or before it).",
-      "max_score": 1,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "action": {
-          "intervention": "iv_access_two_large_bore"
-        },
-        "after": {
-          "viewed": "blood_pressure"
-        },
-        "within_seconds": 120
-      },
-      "display_order": 39
-    },
-    {
       "criterion_key": "sf_identify_stop_nsaid",
       "section": "safety",
       "criterion_text": "Identifies the NSAID in the history, then stops it",
@@ -1452,10 +1452,6 @@
     "needs_review": true,
     "items": [
       {
-        "key": "sf_iv_access_prompt",
-        "why": "Authored 120 s threshold; NICE CG141 refused automated access (403). Not critical."
-      },
-      {
         "key": "presenting_complaint",
         "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
       },
@@ -1526,18 +1522,6 @@
       {
         "key": "smoking",
         "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "ecg_12_lead",
-        "why": "No reliable source opened for this item (ECG sinus tachycardia); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "lft",
-        "why": "No reliable source opened for this item ('normal' without ranges); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "chest_xray_erect",
-        "why": "No reliable source opened for this item (erect CXR (no free air)); kept as authored. Doctor to confirm."
       }
     ]
   }

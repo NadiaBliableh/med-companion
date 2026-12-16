@@ -49,8 +49,8 @@ sources[]     title, source_type, url, used_for
 | `llm` | `definition` | يُقيَّم بعد التسليم من نص المحادثة |
 | `question` | `facts[]`, `match` any/all, `min_count` | الطالب سأل عن المعلومة |
 | `action` | `findings[]` أو `interventions[]` أو `auscultation[]`, `match`, `min_count` | طُلب الفحص، أُعطي العلاج، أو وُضعت السماعة على الموقع |
-| `timing` | `finding` أو `intervention` + `within_seconds` | الفعل خلال المدة من بداية المحطة |
-| `timing` | `action{…}`, `after{…}`, `within_seconds` | الفعل خلال المدة بعد حدث مرجعي |
+| `timing` | `finding` أو `intervention` + `within_seconds` | الفعل خلال المدة من بداية المحطة (غير مستخدم، انظر الملاحظة) |
+| `timing` | `action{…}`, `after{…}`, `within_seconds` | الفعل خلال المدة بعد حدث مرجعي (غير مستخدم، انظر الملاحظة) |
 | `order` | `first{…}`, `then{…}`, `then_optional` | الأول حصل قبل الثاني |
 | `absence` | `intervention`, `only_if_any_intervention` | العلاج الممنوع لم يُعطَ |
 | `submission` | `field` + (`synonyms` أو `any`/`and_any` أو `groups`/`min_groups`) | كلمات في إجابة التسليم |
@@ -58,20 +58,31 @@ sources[]     title, source_type, url, used_for
 مرجع الحدث `{…}` واحد من: `{"fact": key}`، `{"intervention": key}`،
 `{"finding": key}` (طلب الفحص)، `{"viewed": key}` (فتح النتيجة)،
 `{"any_finding": [keys]}` (أول طلب لأي فحص من القائمة)،
+`{"any_intervention": [keys]}` (أول تدخّل من القائمة؛ مثل «ECG قبل أي علاج»)،
 `{"protocol": "hand_hygiene"}` (فعل بروتوكول: تعقيم اليدين من عبوة المعقّم)،
 `{"first_exam": true}` (أول فحص للمريض: أي طلب من تبويب Vitals أو Exam، أو أي استخدام
 للسماعة).
 
-شكلان أضيفا مع الحالات الجديدة، لبند دانا «أدرينالين فورًا قبل أي فحوصات»:
+**ملاحظة (قرار 2026-12-16): لا درجات على الوقت.** أُزيلت كل بنود `timing` من الحالات
+الاثنتي عشرة؛ المحرّك ما زال يدعم النوع، لكن أوقات الأفعال تُسجَّل في الجلسة وتُعرض كمعلومة
+فقط. ما كان توقيتًا حرجًا صار قاعدة ترتيب (`order`)، مثل:
 
 ```json
-{ "type": "timing", "intervention": "adrenaline_im", "within_seconds": 180 }
-
 { "type": "order",
   "first": { "intervention": "adrenaline_im" },
   "then":  { "any_finding": ["ecg_12_lead", "abg", "fbc"] },
   "then_optional": true }
+
+{ "type": "order",
+  "first": { "finding": "ecg_12_lead" },
+  "then":  { "any_intervention": ["aspirin_300", "oxygen", "call_cardiology_ppci"] },
+  "then_optional": true }
 ```
+
+(دانا: أدرينالين قبل أي فحوصات؛ أبو أحمد: ECG قبل أي علاج، والاتصال بالـPPCI قبل فتح
+التروبونين المكرّر.) `then_optional: true` يعني أن البند يُكسب بمجرد وقوع الأول ما دام
+الثاني لم يسبقه. عند إعادة الزرع، البند الذي اختفى من الملف يُحذف من القاعدة إن لم
+يُقيَّم به أحد، وإلا يوضع له `retired_at` (migration 013) فلا يُحسب بعدها.
 
 ## السماعة (`avatar_settings.auscultation`)
 

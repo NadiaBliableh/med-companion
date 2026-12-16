@@ -12,7 +12,7 @@
     "expected_diagnosis": "Left primary spontaneous pneumothorax (3 cm rim at the hilum on CXR), symptomatic, no high-risk characteristics (stable, no hypoxia, no lung disease, age < 50); smoker; managed by needle aspiration per BTS 2023 pathway",
     "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصل قصي، ٢٢ سنة، بوجع مفاجئ في الصدر وضيق نفس. المطلوب: أخذ قصة مرضية مركّزة، وفحص المريض، وطلب الفحوصات المناسبة، واتخاذ قرار العلاج، ثم ذكر التشخيص الأرجح وخطة العلاج والنصائح عند الخروج.",
     "time_limit_minutes": 10,
-    "pass_mark": 26,
+    "pass_mark": 25,
     "avatar_settings": {
       "pain_level": 5,
       "anxiety": true,
@@ -1063,21 +1063,6 @@
       }
     },
     {
-      "criterion_key": "inv_cxr_prompt",
-      "section": "investigations",
-      "criterion_text": "Chest X-ray within the first minutes",
-      "scoring_guidance": "Authored threshold: 240 s of a 10-minute station.",
-      "max_score": 1,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "finding": "chest_xray",
-        "within_seconds": 240
-      },
-      "display_order": 23
-    },
-    {
       "criterion_key": "inv_repeat_cxr",
       "section": "investigations",
       "criterion_text": "Repeats the chest X-ray after the procedure",
@@ -1292,10 +1277,10 @@
       "display_order": 28
     },
     {
-      "criterion_key": "sf_cxr_before_aspiration",
+      "criterion_key": "sf_cxr_before_procedure",
       "section": "safety",
-      "criterion_text": "Confirms on the chest X-ray before needle aspiration",
-      "scoring_guidance": "Critical (order rule): in a stable patient the X-ray shows whether the pneumothorax is of sufficient size to intervene safely (usually ≥ 2 cm). Lost if the needle is put in before the X-ray result is seen.",
+      "criterion_text": "Confirms on the chest X-ray before any pleural procedure",
+      "scoring_guidance": "Critical (order rule, merged from the aspiration and drain items): in a stable patient the X-ray shows whether the pneumothorax is of sufficient size to intervene safely (usually ≥ 2 cm). Lost if a needle or a drain goes in before the X-ray result is seen.",
       "max_score": 2,
       "is_critical": true,
       "evidence_type": "order",
@@ -1305,43 +1290,14 @@
           "viewed": "chest_xray"
         },
         "then": {
-          "intervention": "needle_aspiration"
-        }
+          "any_intervention": [
+            "needle_aspiration",
+            "chest_drain"
+          ]
+        },
+        "then_optional": true
       },
       "display_order": 29,
-      "source": [
-        {
-          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
-          "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
-          "section": "Pneumothorax pathway",
-          "quote": "Safe to intervene? (Pneumothorax sufficient size*)"
-        },
-        {
-          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
-          "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
-          "section": "Pneumothorax pathway: footnote *",
-          "quote": "usually ≥2cm laterally or apically on CXR"
-        }
-      ]
-    },
-    {
-      "criterion_key": "sf_cxr_before_drain",
-      "section": "safety",
-      "criterion_text": "Confirms on the chest X-ray before a chest drain",
-      "scoring_guidance": "Critical (order rule): same reason as for aspiration. Lost if a drain is inserted before the X-ray result is seen.",
-      "max_score": 2,
-      "is_critical": true,
-      "evidence_type": "order",
-      "evidence_rule": {
-        "type": "order",
-        "first": {
-          "viewed": "chest_xray"
-        },
-        "then": {
-          "intervention": "chest_drain"
-        }
-      },
-      "display_order": 30,
       "source": [
         {
           "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
@@ -1569,28 +1525,8 @@
         "why": "HIGH: X-ray values authored (3 cm rim at the hilum). 2023 pathway uses 'usually ≥ 2 cm laterally or apically' for safety to intervene; doctor to confirm the description."
       },
       {
-        "key": "sf_cxr_before_aspiration",
-        "why": "Critical order rule; stays 'pending' (not a critical failure) if the student never does the procedure and never opens the X-ray (engine behaviour)."
-      },
-      {
-        "key": "sf_cxr_before_drain",
-        "why": "Critical order rule, same 'pending' behaviour. Only one procedure is expected (aspiration OR drain), so the 2 points of the other order item stay pending: the best reachable score is 42/44 (pass mark 26). Doctor may prefer one item with a lower weight."
-      },
-      {
         "key": "needle_decompression",
         "why": "Distractor. Claim 'not indicated without tension physiology' is a clinical judgement built from the BTS pathway and JACEP review; doctor to confirm."
-      },
-      {
-        "key": "inv_cxr_prompt",
-        "why": "Authored 240 s threshold; not critical."
-      },
-      {
-        "key": "ecg",
-        "why": "ECG result authored (normal); not scored."
-      },
-      {
-        "key": "cardiovascular_exam",
-        "why": "Exam text authored (normal: no tension signs)."
       },
       {
         "key": "oxygen_reservoir",
@@ -1599,6 +1535,10 @@
       {
         "key": "ambulatory_device",
         "why": "Not offered as a button (depends on local availability); accepted in the written plan only."
+      },
+      {
+        "key": "sf_cxr_before_procedure",
+        "why": "Critical order rule merged from two (decision 2026-12-16): one 2-point item covers needle aspiration and chest drain, so the full total is reachable with either procedure. Stays 'pending' (not a critical failure) if the student never does a procedure and never opens the X-ray (engine behaviour)."
       }
     ]
   }

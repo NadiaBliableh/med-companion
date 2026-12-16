@@ -33,6 +33,7 @@ from seeds import seed_case as seed_mod  # noqa: E402
 from fastapi import HTTPException  # noqa: E402
 
 from app.osce import auscultation  # noqa: E402
+from app.osce.scoring import evaluate  # noqa: E402
 from seeds import validate_case as vc  # noqa: E402
 from seeds.validate_case import (EVIDENCE_TYPES, SECTIONS,  # noqa: E402
                                  validate_case)
@@ -66,8 +67,7 @@ EXPECTED = {
     "dana_anaphylaxis.json": {
         "avatar": "female_young",
         "signs": [("erythema", "moderate")],
-        "critical": {"sf_adrenaline_im", "sf_adrenaline_immediate",
-                     "sf_adrenaline_before_investigations"},
+        "critical": {"sf_adrenaline_im", "sf_adrenaline_before_investigations"},
     },
     "abu_salim_as.json": {
         "avatar": "male_old",
@@ -93,12 +93,12 @@ EXPECTED = {
     "um_yazan_pe.json": {
         "avatar": "female_mid",
         "signs": [],
-        "critical": {"sf_bleeding_before_anticoag", "sf_anticoag_before_ctpa"},
+        "critical": {"sf_bleeding_before_anticoag"},
     },
     "qusai_pneumothorax.json": {
         "avatar": "male_young",
         "signs": [],
-        "critical": {"sf_cxr_before_aspiration", "sf_cxr_before_drain"},
+        "critical": {"sf_cxr_before_procedure"},
     },
     "abu_mahmoud_cap.json": {
         "avatar": "male_old",
@@ -127,6 +127,106 @@ def _rule(data, key):
     return next(r for r in data["rubric"] if r["criterion_key"] == key)
 
 
+def _ideal_session(data):
+    """session_data لطالب مثالي: كل الأسئلة، كل الفحوصات (طلبًا وفتحًا)، كل التدخّلات
+    التي يطلبها التقييم ما عدا الممنوعة، تعقيم اليدين والسماعة، وإجابة تسليم مبنية من
+    القواعد. الترتيب الزمني ترتيب طوبولوجي لقيود قواعد order (يُرجِع None إن وُجدت دورة)."""
+    rub = data["rubric"]
+    findings = {f["finding_key"]: f for f in data["findings"]}
+    forbidden = {r["evidence_rule"]["intervention"] for r in rub
+                 if r["evidence_type"] == "absence"}
+    wanted = set()
+    for r in rub:
+        er = r["evidence_rule"]
+        if r["evidence_type"] == "action":
+            wanted |= set(er.get("interventions", []))
+        elif r["evidence_type"] == "order":
+            for ref in (er["first"], er["then"]):
+                wanted |= set([ref["intervention"]] if "intervention" in ref
+                              else ref.get("any_intervention", []))
+    ivs = sorted(wanted - forbidden)
+    exam_types = ("vital_sign", "physical_exam")
+    exam_nodes = [f"finding:{k}" for k, f in findings.items()
+                  if f["finding_type"] in exam_types] + ["ausc:all"]
+    nodes = (["protocol:hand_hygiene"] + [f"fact:{f['fact_key']}" for f in data["facts"]]
+             + [f"finding:{k}" for k in findings] + [f"viewed:{k}" for k in findings]
+             + [f"iv:{k}" for k in ivs] + ["ausc:all"])
+    edges = {(f"finding:{k}", f"viewed:{k}") for k in findings}
+
+    def expand(ref):
+        if "fact" in ref:
+            return [f"fact:{ref['fact']}"]
+        if "intervention" in ref:
+            return [f"iv:{ref['intervention']}"] if ref["intervention"] in ivs else []
+        if "any_intervention" in ref:
+            return [f"iv:{k}" for k in ref["any_intervention"] if k in ivs]
+        if "viewed" in ref:
+            return [f"viewed:{ref['viewed']}"]
+        if "finding" in ref:
+            return [f"finding:{ref['finding']}"]
+        if "any_finding" in ref:
+            return [f"finding:{k}" for k in ref["any_finding"]]
+        if "protocol" in ref:
+            return [f"protocol:{ref['protocol']}"]
+        if "first_exam" in ref:
+            return exam_nodes
+        return []
+
+    for r in rub:
+        if r["evidence_type"] == "order":
+            for a in expand(r["evidence_rule"]["first"]):
+                for b in expand(r["evidence_rule"]["then"]):
+                    edges.add((a, b))
+    indeg = {n: 0 for n in nodes}
+    for _, b in edges:
+        indeg[b] += 1
+    ready, order = [n for n in nodes if indeg[n] == 0], []
+    while ready:
+        n = ready.pop(0)
+        order.append(n)
+        for a, b in sorted(edges):
+            if a == n:
+                indeg[b] -= 1
+                if indeg[b] == 0:
+                    ready.append(b)
+    if len(order) != len(nodes):
+        return None  # دورة في القيود
+    t0 = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
+    sd = {"started_at": t0, "now": t0 + timedelta(seconds=10 * (len(order) + 2)),
+          "asked_facts": {}, "findings_requested": {}, "findings_viewed": {},
+          "interventions": {}, "auscultated": {}, "protocol": {}, "first_exam": None,
+          "submission": {}}
+    for i, n in enumerate(order, 1):
+        kind, _, key = n.partition(":")
+        ev = {"action_id": i, "ts": t0 + timedelta(seconds=10 * i)}
+        if kind == "fact":
+            sd["asked_facts"][key] = {"message_id": i, "ts": ev["ts"]}
+        elif kind == "finding":
+            sd["findings_requested"][key] = ev
+        elif kind == "viewed":
+            sd["findings_viewed"][key] = ev
+        elif kind == "iv":
+            sd["interventions"][key] = ev
+        elif kind == "protocol":
+            sd["protocol"][key] = ev
+        elif kind == "ausc":
+            sd["auscultated"] = {site: ev for site in vc.AUSCULTATION_SITES}
+        if sd["first_exam"] is None and n in exam_nodes:
+            sd["first_exam"] = ev
+    for r in rub:
+        if r["evidence_type"] != "submission":
+            continue
+        er, words = r["evidence_rule"], []
+        if "synonyms" in er:
+            words.append(er["synonyms"][0])
+        if "any" in er:
+            words += [er["any"][0]] + er.get("and_any", [])[:1]
+        if "groups" in er:
+            words += [g[0] for g in er["groups"].values()]
+        sd["submission"][er["field"]] = sd["submission"].get(er["field"], "") + " " + " ".join(words)
+    return sd
+
+
 # --------------------------- الجزء النقيّ ---------------------------
 def run_pure():
     files = sorted(os.path.basename(p)
@@ -139,8 +239,24 @@ def run_pure():
         errors = validate_case(data)
         check(f"{name}: valid", not errors, errors[:5])
         types = {r["evidence_type"] for r in data["rubric"]}
-        check(f"{name}: all seven rule types", types == EVIDENCE_TYPES,
-              EVIDENCE_TYPES - types)
+        # قرار 2026-12-16: لا درجات على الوقت (timing)؛ الأوقات تُسجَّل للعرض فقط.
+        check(f"{name}: all rule types except timing (no time-based scoring)",
+              types == EVIDENCE_TYPES - {"timing"},
+              types ^ (EVIDENCE_TYPES - {"timing"}))
+        check(f"{name}: pass mark is 60% of the total",
+              data["version"]["pass_mark"]
+              == round(0.6 * sum(r["max_score"] for r in data["rubric"])),
+              (data["version"]["pass_mark"], sum(r["max_score"] for r in data["rubric"])))
+        sd = _ideal_session(data)
+        check(f"{name}: ideal order of actions exists (no cycle in the order rules)",
+              sd is not None)
+        if sd is not None:
+            res = evaluate(sd, data["rubric"])
+            not_earned = [(r["key"], r["status"]) for r in res
+                          if r["status"] != "earned"
+                          and not (r["status"] == "deferred" and _rule(data, r["key"])["evidence_type"] == "llm")]
+            check(f"{name}: an ideal student earns 100% of the non-LLM points",
+                  not not_earned, not_earned)
         sections = {r["section"] for r in data["rubric"]}
         check(f"{name}: all seven sections", sections == SECTIONS,
               SECTIONS - sections)
@@ -247,8 +363,15 @@ def run_pure():
                interventions=["nope"]),
            "intervention 'nope'")
     broken("timing rule -> missing intervention",
-           lambda d: _rule(d, "sf_adrenaline_immediate")["evidence_rule"].update(
-               intervention="nope"),
+           lambda d: d["rubric"].append(
+               {"criterion_key": "t_test", "section": "safety", "criterion_text": "t",
+                "max_score": 1, "is_critical": False, "evidence_type": "timing",
+                "evidence_rule": {"type": "timing", "intervention": "nope",
+                                  "within_seconds": 60}}),
+           "intervention 'nope'")
+    broken("order rule -> missing intervention in any_intervention",
+           lambda d: _rule(d, "sf_antihistamine_not_first")["evidence_rule"].update(
+               then={"any_intervention": ["antihistamine", "nope"]}),
            "intervention 'nope'")
     broken("order rule -> missing finding in any_finding",
            lambda d: _rule(d, "sf_adrenaline_before_investigations")
@@ -398,8 +521,10 @@ def _snapshot(conn, version_id):
 
 
 def _counts(conn, version_id):
+    # بنود التقييم المتقاعدة (retired_at، migration 013) لا تُحسب
     return {t: conn.execute(
-        f"SELECT count(*) AS n FROM public.{t} WHERE case_version_id=%s;",
+        f"SELECT count(*) AS n FROM public.{t} WHERE case_version_id=%s"
+        + (" AND retired_at IS NULL" if t == "rubric_items" else "") + ";",
         (version_id,)).fetchone()["n"] for t in _TABLES}
 
 

@@ -480,11 +480,17 @@
       "finding_name": "High-sensitivity troponin T",
       "result_text": "12",
       "unit": "ng/L",
-      "reference_range": "< 14 ng/L (99th centile)",
+      "reference_range": "≤ 14 ng/L (hs-TnT)",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 21
+      "display_order": 21,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/?view=article&id=465:troponin-t&catid=10",
+        "title": "UHSussex Pathology user guide: Troponin-T (high sensitivity)",
+        "section": "Reference range",
+        "quote": "Less than or equal to 14 ng/L"
+      }
     },
     {
       "finding_key": "blood_glucose",
@@ -538,7 +544,21 @@
       "display_order": 1,
       "effect": {
         "respiratory_rate": 18
-      }
+      },
+      "source": [
+        {
+          "url": "https://academic.oup.com/eurheartj/article/45/36/3314/7738779",
+          "title": "2024 ESC Guidelines for the management of atrial fibrillation (Eur Heart J 2024;45:3314-3414)",
+          "section": "Table 12 Drugs for rate control in AF (p. 3352)",
+          "quote": "Bisoprolol N/A 1.25–20 mg once daily"
+        },
+        {
+          "url": "https://academic.oup.com/eurheartj/article/45/36/3314/7738779",
+          "title": "2024 ESC Guidelines for the management of atrial fibrillation (Eur Heart J 2024;45:3314-3414)",
+          "section": "Recommendation Table 14 (p. 3351)",
+          "quote": "Beta-blockers, diltiazem, verapamil, or digoxin are recommended as first-choice drugs"
+        }
+      ]
     },
     {
       "intervention_key": "diltiazem_oral",
@@ -548,14 +568,34 @@
       "display_order": 2,
       "effect": {
         "respiratory_rate": 18
-      }
+      },
+      "source": [
+        {
+          "url": "https://academic.oup.com/eurheartj/article/45/36/3314/7738779",
+          "title": "2024 ESC Guidelines for the management of atrial fibrillation (Eur Heart J 2024;45:3314-3414)",
+          "section": "Table 12 Drugs for rate control in AF (p. 3352)",
+          "quote": "60 mg three times daily to 360 mg (extended release) once daily"
+        },
+        {
+          "url": "https://academic.oup.com/eurheartj/article/45/36/3314/7738779",
+          "title": "2024 ESC Guidelines for the management of atrial fibrillation (Eur Heart J 2024;45:3314-3414)",
+          "section": "Recommendation Table 14 (p. 3351)",
+          "quote": "Beta-blockers, diltiazem, verapamil, or digoxin are recommended as first-choice drugs"
+        }
+      ]
     },
     {
       "intervention_key": "digoxin",
       "category": "medication",
       "label": "Digoxin loading dose",
       "response_text": "تم إعطاء جرعة تحميل ديجوكسين.",
-      "display_order": 3
+      "display_order": 3,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/45/36/3314/7738779",
+        "title": "2024 ESC Guidelines for the management of atrial fibrillation (Eur Heart J 2024;45:3314-3414)",
+        "section": "Table 12 Drugs for rate control in AF (p. 3352)",
+        "quote": "Digoxin 0.5 mg i.v. bolus (0.75–1.5 mg over 24 h in divided doses)"
+      }
     },
     {
       "intervention_key": "doac_apixaban",
@@ -1053,21 +1093,6 @@
       "display_order": 26
     },
     {
-      "criterion_key": "inv_ecg_prompt",
-      "section": "investigations",
-      "criterion_text": "ECG within the first minutes",
-      "scoring_guidance": "Authored threshold: 300 s of a 10-minute station.",
-      "max_score": 1,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "finding": "ecg_12_lead",
-        "within_seconds": 300
-      },
-      "display_order": 27
-    },
-    {
       "criterion_key": "inv_tft",
       "section": "investigations",
       "criterion_text": "Thyroid function tests",
@@ -1287,7 +1312,13 @@
         ],
         "match": "any"
       },
-      "display_order": 37
+      "display_order": 37,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/45/36/3314/7738779",
+        "title": "2024 ESC Guidelines for the management of atrial fibrillation (Eur Heart J 2024;45:3314-3414)",
+        "section": "Recommendation Table 14 (p. 3351)",
+        "quote": "Beta-blockers, diltiazem, verapamil, or digoxin are recommended as first-choice drugs"
+      }
     },
     {
       "criterion_key": "sf_anticoagulation",
@@ -1505,52 +1536,12 @@
         "why": "NICE NG196 uses CHA₂DS₂-VASc (4 here); ESC 2024 uses CHA₂DS₂-VA (3 here). Both mean anticoagulate. Doctor to choose the wording taught at An-Najah."
       },
       {
-        "key": "bisoprolol_oral",
-        "why": "2.5 mg not verified: BNF and NICE NG196 refused automated access (403). The UK bisoprolol 2.5 mg SmPC opened lists heart failure only (start 1.25 mg); AF rate control is not a licensed indication there."
-      },
-      {
-        "key": "diltiazem_oral",
-        "why": "60 mg not verified for AF: the diltiazem 60 mg SmPC opened (Tildiem MR) is licensed for angina, 60 mg three times daily; AF not listed. BNF/NICE 403."
-      },
-      {
         "key": "doac_apixaban",
         "why": "Dose and reduction criteria verified in the SmPC (none met: age 72, 74 kg, creatinine 78). Confirm DOAC availability locally."
       },
       {
         "key": "inv_echo",
         "why": "NICE NG196 offers TTE when it will guide management; scored here as good practice."
-      },
-      {
-        "key": "inv_ecg_prompt",
-        "why": "300 s threshold is authored; NICE NG196 refused automated access (403)."
-      },
-      {
-        "key": "troponin",
-        "why": "Reference < 14 ng/L is assay-specific; not verified (NICE DG40 403)."
-      },
-      {
-        "key": "current_medications",
-        "why": "No reliable source opened for this item (amlodipine 10 mg, metformin 1 g bd doses); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "thyroid_exam",
-        "why": "No reliable source opened for this item (normal thyroid exam); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "neuro_screen",
-        "why": "No reliable source opened for this item (normal neuro screen); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "chest_xray",
-        "why": "No reliable source opened for this item (CXR normal); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "lmwh",
-        "why": "No reliable source opened for this item (treatment-dose LMWH); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "call_senior",
-        "why": "No reliable source opened for this item (escalation); kept as authored. Doctor to confirm."
       }
     ]
   }

@@ -189,7 +189,21 @@
       "fact_key": "medications",
       "fact_value": "Metformin 1 g twice daily and amlodipine 5 mg daily; no antibiotics before coming",
       "patient_answer": "بوخد… حبة السكري… جلوكوفاج… مرتين باليوم… وحبة الضغط. وما أخدت… أي مضاد حيوي.",
-      "authored": true
+      "authored": true,
+      "source": [
+        {
+          "url": "https://www.medicines.org.uk/emc/product/10759/smpc",
+          "title": "Metformin 500 mg film coated tablets: SmPC (emc)",
+          "section": "4.2 Posology, renal impairment",
+          "quote": "A GFR should be assessed before initiation of treatment"
+        },
+        {
+          "url": "https://www.medicines.org.uk/emc/product/10759/smpc",
+          "title": "Metformin 500 mg film coated tablets: SmPC (emc)",
+          "section": "4.3 Contraindications",
+          "quote": "Severe renal failure (GFR <30 mL/min)"
+        }
+      ]
     },
     {
       "category": "allergies",
@@ -1593,32 +1607,6 @@
       ]
     },
     {
-      "criterion_key": "sf_abx_prompt",
-      "section": "safety",
-      "criterion_text": "Antibiotics soon after the X-ray confirms pneumonia",
-      "scoring_guidance": "Authored threshold: within 240 s of opening the X-ray (or before it). BTS gives 4 hours from arrival in real life.",
-      "max_score": 1,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "action": {
-          "intervention": "coamoxiclav_iv"
-        },
-        "after": {
-          "viewed": "chest_xray"
-        },
-        "within_seconds": 240
-      },
-      "display_order": 31,
-      "source": {
-        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
-        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
-        "section": "Rec 87",
-        "quote": "initiate antibiotic therapy for the majority of patients with CAP within 4 h"
-      }
-    },
-    {
       "criterion_key": "sf_oxygen",
       "section": "safety",
       "criterion_text": "Oxygen to a target SpO2 of 94–98%",
@@ -1834,10 +1822,6 @@
       {
         "key": "sf_allergy_before_abx",
         "why": "Critical order rule; stays 'pending' (not a critical failure) if co-amoxiclav is never given (engine behaviour). Missing antibiotics then shows as lost points only."
-      },
-      {
-        "key": "sf_abx_prompt",
-        "why": "Authored 240 s window; not critical. BTS target is 4 hours from arrival."
       },
       {
         "key": "chest_xray",

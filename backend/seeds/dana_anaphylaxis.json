@@ -12,7 +12,7 @@
     "expected_diagnosis": "Anaphylaxis (food-triggered, tree nut)",
     "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصلت دانا، ٢٠ سنة، بضيق نفس وطفح جلدي بدأ بعد الأكل. المطلوب: تقييم الحالة وأخذ قصة مرضية مركّزة، والبدء بالعلاج المناسب، ثم ذكر التشخيص الأرجح وخطة العلاج.",
     "time_limit_minutes": 10,
-    "pass_mark": 34,
+    "pass_mark": 33,
     "avatar_settings": {
       "pain_level": 0,
       "anxiety": true,
@@ -328,11 +328,25 @@
       "finding_name": "Arterial blood gas (room air)",
       "result_text": "pH 7.37, PaCO2 4.3 kPa, PaO2 8.2 kPa, lactate 2.9 mmol/L",
       "unit": null,
-      "reference_range": "pH 7.35–7.45; PaCO2 4.7–6.0 kPa; PaO2 11–13 kPa; lactate 0.5–2.2 mmol/L",
+      "reference_range": "pH 7.35–7.45; PaCO2 4.6–6.4 kPa; PaO2 11.0–14.4 kPa; lactate 0.5–2.2 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 14
+      "display_order": 14,
+      "source": [
+        {
+          "url": "https://www.nbt.nhs.uk/severn-pathology/requesting/test-information/blood-gases",
+          "title": "Severn Pathology (North Bristol NHS Trust): Blood gases",
+          "section": "Reference range (arterial, Radiometer ABL90)",
+          "quote": "pH: 7.35 – 7.45, pCO2: 4.6 – 6.4 kPa, pO2: 11.0 – 14.4 kPa"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/384-lactate-plasma",
+          "title": "UHSussex Pathology user guide: Lactate (plasma)",
+          "section": "Reference range",
+          "quote": "0.5 - 2.2 mmol/L"
+        }
+      ]
     },
     {
       "finding_key": "mast_cell_tryptase",
@@ -376,11 +390,37 @@
       "finding_name": "Urea and electrolytes",
       "result_text": "Normal",
       "unit": null,
-      "reference_range": null,
+      "reference_range": "Na 136–145; K 3.5–5.1 mmol/L; urea 2.76–8.07 mmol/L; creatinine 45–84 µmol/L (female)",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 17
+      "display_order": 17,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+          "title": "UHSussex Pathology user guide: Sodium (serum)",
+          "section": "Reference range",
+          "quote": "136 -145 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/468-urea-serum",
+          "title": "UHSussex Pathology user guide: Urea (serum)",
+          "section": "Reference range",
+          "quote": "2.76 - 8.07 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "female: 45 - 84 µmol/L"
+        }
+      ]
     },
     {
       "finding_key": "blood_glucose",
@@ -1218,25 +1258,10 @@
       ]
     },
     {
-      "criterion_key": "sf_adrenaline_immediate",
-      "section": "safety",
-      "criterion_text": "Gives IM adrenaline immediately",
-      "scoring_guidance": "Authored threshold: 180 s of a 10-minute station.",
-      "max_score": 2,
-      "is_critical": true,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "intervention": "adrenaline_im",
-        "within_seconds": 180
-      },
-      "display_order": 35
-    },
-    {
       "criterion_key": "sf_adrenaline_before_investigations",
       "section": "safety",
       "criterion_text": "Gives IM adrenaline before requesting any investigation",
-      "scoring_guidance": "Not met if an ECG, blood gas, blood test or X-ray is requested before adrenaline is given. Vital signs, examination and monitoring do not count as investigations here.",
+      "scoring_guidance": "Critical (order rule, decision 2026-12-16: the critical item for adrenaline timing). Not met if an ECG, blood gas, blood test or X-ray is requested before adrenaline is given. Vital signs, examination and monitoring do not count as investigations here. The time of the adrenaline dose is logged for information only.",
       "max_score": 2,
       "is_critical": true,
       "evidence_type": "order",
@@ -1517,14 +1542,6 @@
     "needs_review": true,
     "items": [
       {
-        "key": "sf_adrenaline_immediate",
-        "why": "CRITICAL with an authored 180 s threshold. RCUK 2021 says 'give IM adrenaline early' (no time). Proposal: make this timing item non-critical and keep the critical order rule sf_adrenaline_before_investigations (adrenaline before any investigation), which RCUK supports."
-      },
-      {
-        "key": "abg",
-        "why": "Lactate range corrected to UHSussex 0.5–2.2 mmol/L. pH / PaCO2 / PaO2 ranges not verified (Geeky Medics 403)."
-      },
-      {
         "key": "presenting_complaint",
         "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
       },
@@ -1587,18 +1604,6 @@
       {
         "key": "pregnancy",
         "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "ecg_12_lead",
-        "why": "No reliable source opened for this item (ECG sinus tachycardia); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "u_and_e",
-        "why": "No reliable source opened for this item ('Normal' without a range); kept as authored. Doctor to confirm."
-      },
-      {
-        "key": "chest_xray",
-        "why": "No reliable source opened for this item (CXR clear); kept as authored. Doctor to confirm."
       }
     ]
   }

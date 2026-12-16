@@ -1620,9 +1620,9 @@
       "criterion_key": "sf_anticoag_before_ctpa",
       "section": "safety",
       "criterion_text": "Starts anticoagulation before the CTPA result (PE likely)",
-      "scoring_guidance": "Critical (order rule): with a high or intermediate clinical probability, anticoagulation starts while the diagnostic work-up is in progress. Lost if the CTPA result is opened before any anticoagulant is given.",
+      "scoring_guidance": "Order rule (not critical, decision 2026-12-16): with a high or intermediate clinical probability, anticoagulation starts while the diagnostic work-up is in progress. Lost if the CTPA result is opened before any anticoagulant is given.",
       "max_score": 2,
-      "is_critical": true,
+      "is_critical": false,
       "evidence_type": "order",
       "evidence_rule": {
         "type": "order",
@@ -1679,21 +1679,6 @@
           "quote": "a NOAC is recommended in preference to a VKA"
         }
       ]
-    },
-    {
-      "criterion_key": "sf_anticoag_prompt",
-      "section": "safety",
-      "criterion_text": "Anticoagulation within the first minutes",
-      "scoring_guidance": "Authored threshold: 360 s of a 10-minute station (ESC: 'without delay', no time given).",
-      "max_score": 1,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "intervention": "apixaban",
-        "within_seconds": 360
-      },
-      "display_order": 35
     },
     {
       "criterion_key": "sf_no_thrombolysis",
@@ -1847,15 +1832,11 @@
       },
       {
         "key": "sf_anticoag_before_ctpa",
-        "why": "HIGH: critical order rule. If the student never gives apixaban and never opens the CTPA, the item stays 'pending' and is not counted as a critical failure (engine behaviour). Results are instant in the station, so a student who opens the CTPA first and then anticoagulates loses this item (critical fail; seen in the simulation). Doctor to confirm the rule is fair for a 10-minute station."
+        "why": "Made non-critical (decision 2026-12-16): results are instant in the station, so opening the CTPA before the first anticoagulant dose is an ordering detail rather than unsafe practice; ESC 2019 'without delay' stays sourced. Doctor to confirm."
       },
       {
         "key": "sf_bleeding_before_anticoag",
         "why": "Critical order rule, same 'pending' behaviour as above."
-      },
-      {
-        "key": "sf_anticoag_prompt",
-        "why": "Authored 360 s threshold counted from the START of the session; not critical. In the simulation a student who takes the full history and every test before treating misses it."
       },
       {
         "key": "inv_pregnancy_before_ctpa",
