@@ -304,6 +304,11 @@ def validate_case(data, avatars_dir=AVATARS_DIR):
         errors.append("version.time_limit_minutes must be a positive whole number")
         limit = None
     time_limit_s = limit * 60 if limit else None
+    # مدة وضع الاختبار (اختيارية؛ بلا قيمة = 8 دقائق في الـAPI).
+    exam = v.get("exam_minutes")
+    if exam is not None and not (isinstance(exam, int) and not isinstance(exam, bool)
+                                 and 1 <= exam <= 120):
+        errors.append("version.exam_minutes must be a whole number 1-120")
 
     # ---- avatar and visible signs ----
     settings = v.get("avatar_settings", {})

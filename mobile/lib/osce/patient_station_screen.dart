@@ -15,10 +15,18 @@ import 'station_webview.dart';
 /// الويب: iframe كما كان (+ زر فتح في تبويب جديد). غير ذلك (ديسكتوب، أو WebView
 /// غير متوفّر): زر فتح المحطة في المتصفّح.
 class PatientStationScreen extends StatelessWidget {
-  const PatientStationScreen({super.key, required this.caseId, this.caseTitle});
+  const PatientStationScreen({
+    super.key,
+    required this.caseId,
+    this.caseTitle,
+    this.mode = StationMode.practice,
+  });
 
   final int caseId;
   final String? caseTitle;
+
+  /// يُختار من [showStationModeSheet] قبل فتح المحطة؛ يُمرَّر للصفحة في `?mode=`.
+  final StationMode mode;
 
   static bool get _inAppWebView =>
       !kIsWeb &&
@@ -32,6 +40,7 @@ class PatientStationScreen extends StatelessWidget {
     final uri = buildStationUri(
       base: stationBaseUri(),
       caseId: caseId,
+      mode: mode,
       apiBase: AuthService.baseUrl,
       token: kIsWeb ? AuthService.accessToken : null,
     );
@@ -42,7 +51,7 @@ class PatientStationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (_inAppWebView) return StationWebViewScreen(caseId: caseId);
+    if (_inAppWebView) return StationWebViewScreen(caseId: caseId, mode: mode);
     final rtl = appTextDirection == TextDirection.rtl;
     return Directionality(
       textDirection: appTextDirection,
@@ -92,6 +101,7 @@ class PatientStationScreen extends StatelessWidget {
                               token: AuthService.accessToken,
                               apiBase: AuthService.baseUrl,
                               caseId: caseId,
+                              mode: mode.param,
                             )
                           : _BrowserFallback(onOpen: _openInBrowser),
                     ),

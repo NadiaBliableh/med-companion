@@ -11,6 +11,16 @@ const String configuredStationUrl = String.fromEnvironment('STATION_URL');
 /// اسم قناة JavaScript التي تكلّم بها المحطة التطبيق (window.MedCompanionApp.postMessage).
 const String stationChannelName = 'MedCompanionApp';
 
+/// وضع المحطة: تدريب (إرشاد ظاهر، بلا حدّ زمني) أو اختبار (بلا إرشاد، عدّاد تنازلي).
+/// يُمرَّر للمحطة في `?mode=` فلا تسأل الصفحة عنه مرة ثانية.
+enum StationMode {
+  practice,
+  exam;
+
+  /// القيمة في العنوان (`?mode=practice|exam`).
+  String get param => name;
+}
+
 /// رسائل المحطة للتطبيق.
 const String stationMsgSessionEnded = 'session_ended';
 const String stationMsgClose = 'close';
@@ -38,17 +48,20 @@ Uri stationBaseUri({String configured = configuredStationUrl, String? apiBase}) 
 
 String _trimSlash(String s) => s.endsWith('/') ? s.substring(0, s.length - 1) : s;
 
-/// عنوان فتح حالة: `?case=ID`، و`?api=ORIGIN` فقط إذا كان الـAPI على أصل غير أصل المحطة.
+/// عنوان فتح حالة: `?case=ID`، و`?mode=practice|exam`، و`?api=ORIGIN` فقط إذا كان
+/// الـAPI على أصل غير أصل المحطة.
 /// التوكن في الـfragment فقط (#token=...): لا يُرسَل للخادم ولا يظهر في سجلاته،
 /// والمحطة تمسحه من العنوان فور قراءته. لا يوضع أبدًا في الـquery.
 Uri buildStationUri({
   required Uri base,
   int? caseId,
+  StationMode? mode,
   String? apiBase,
   String? token,
 }) {
   final q = <String>[];
   if (caseId != null) q.add('case=$caseId');
+  if (mode != null) q.add('mode=${mode.param}');
   if (apiBase != null && apiBase.isNotEmpty) {
     final api = Uri.tryParse(apiBase);
     if (api != null && api.hasScheme && !sameOrigin(api, base)) {

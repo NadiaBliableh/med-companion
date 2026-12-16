@@ -85,8 +85,8 @@ def _upsert_version(conn, case_id, v):
             (case_id, version_number, language, student_instructions,
              time_limit_minutes, patient_name, patient_age, patient_sex,
              chief_complaint, expected_diagnosis, avatar_model_path,
-             avatar_settings, status, pass_mark)
-        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+             avatar_settings, status, pass_mark, exam_minutes)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
         ON CONFLICT (case_id, version_number) DO UPDATE SET
             language=EXCLUDED.language,
             student_instructions=EXCLUDED.student_instructions,
@@ -99,7 +99,8 @@ def _upsert_version(conn, case_id, v):
             avatar_model_path=EXCLUDED.avatar_model_path,
             avatar_settings=EXCLUDED.avatar_settings,
             status=EXCLUDED.status,
-            pass_mark=EXCLUDED.pass_mark
+            pass_mark=EXCLUDED.pass_mark,
+            exam_minutes=EXCLUDED.exam_minutes
         RETURNING id;
         """,
         (case_id, v.get("version_number", 1), v.get("language", "ar"),
@@ -107,7 +108,7 @@ def _upsert_version(conn, case_id, v):
          v["patient_name"], v["patient_age"], v["patient_sex"],
          v["chief_complaint"], v["expected_diagnosis"],
          v.get("avatar_model_path"), Json(v.get("avatar_settings", {})),
-         v.get("status", "draft"), v.get("pass_mark")),
+         v.get("status", "draft"), v.get("pass_mark"), v.get("exam_minutes")),
     ).fetchone()["id"]
 
 

@@ -51,9 +51,11 @@ enum _Phase { loading, ready, failed }
 
 /// محطة المريض داخل التطبيق (أندرويد/iOS): WebView بملء الشاشة، أفقيًا، بلا أشرطة النظام.
 class StationWebViewScreen extends StatefulWidget {
-  const StationWebViewScreen({super.key, required this.caseId});
+  const StationWebViewScreen(
+      {super.key, required this.caseId, this.mode = StationMode.practice});
 
   final int caseId;
+  final StationMode mode;
 
   @override
   State<StationWebViewScreen> createState() => _StationWebViewScreenState();
@@ -87,6 +89,7 @@ class _StationWebViewScreenState extends State<StationWebViewScreen> {
   Uri _stationUri() => buildStationUri(
         base: _base,
         caseId: widget.caseId,
+        mode: widget.mode,
         apiBase: AuthService.baseUrl,
         token: AuthService.accessToken,
       );
@@ -268,7 +271,8 @@ class _StationWebViewScreenState extends State<StationWebViewScreen> {
   /// احتياط عند فشل التحميل: فتح المحطة في المتصفّح الخارجي. بلا توكن: لا نسلّم
   /// توكن الحساب لتطبيق آخر؛ الدخول هناك بالإيميل أو "الدخول عبر التطبيق".
   Future<void> _openInBrowser() async {
-    final uri = buildStationUri(base: _base, caseId: widget.caseId, apiBase: AuthService.baseUrl);
+    final uri = buildStationUri(
+        base: _base, caseId: widget.caseId, mode: widget.mode, apiBase: AuthService.baseUrl);
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 

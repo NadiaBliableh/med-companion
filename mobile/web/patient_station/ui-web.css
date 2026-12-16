@@ -236,6 +236,28 @@ body.vrmode #screen2d { display:none !important; }
 .repItem.contrib { direction: rtl; gap: 12px; }
 .repItem.contrib .cname { font-weight: 700; }
 .repItem.contrib .cstats { color: var(--muted); font-size: .85em; }
+
+/* ===== وضع المحطة: تدريب / اختبار ===== */
+.modeClock { display: inline-flex; align-items: baseline; gap: 6px; margin-bottom: 8px;
+             padding: 5px 12px; border: 1px solid var(--rule); border-radius: 8px;
+             background: var(--surface); font-size: 14px; color: var(--muted); }
+.modeClock[hidden] { display: none; }
+.modeClock .mcMode { font-weight: 700; color: var(--accent); }
+.modeClock .mcTime { font-family: var(--f-mono, ui-monospace, Consolas, monospace); font-size: 17px;
+                     font-weight: 700; color: var(--text); direction: ltr; unicode-bidi: isolate; }
+.modeClock.exam .mcMode { color: var(--accent2); }
+.modeClock.warn { border-color: #b45309; }
+.modeClock.warn .mcTime { color: #e0b15a; }
+#vrLaunch .modeClock { margin: 4px auto 8px; }
+.banner.info { background: rgba(79,134,247,.14); color: var(--text); border: 1px solid var(--accent2); }
+.modeOpt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%;
+           text-align: start; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--rule);
+           background: var(--surface); color: var(--text); cursor: pointer; font: inherit; }
+.modeOpt b { font-size: 16px; }
+.modeOpt span { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.modeOpt:hover, .modeOpt:focus-visible { border-color: var(--accent); outline: none; }
+.repMeta { font-size: 13px; color: var(--muted); }
+.repItem.tline { direction: rtl; justify-content: space-between; }
 .callBtn { padding: 4px 10px; font-size: 12.5px; }
 .callBtn.on { border-color: var(--crit); color: #ff8a80; }
 /* ============ الجوال أفقيًا (داخل تطبيق Flutter أو متصفّح الجوال) ============
@@ -272,6 +294,7 @@ body.vrmode #screen2d { display:none !important; }
   body:not(.vrmode) #chatArea .row button { padding: 4px; font-size: 14px; line-height: 1.15; min-width: 0;
                                             white-space: normal; overflow-wrap: anywhere; }
   body:not(.vrmode) #status { font-size: 13px; min-height: 18px; }
+  body:not(.vrmode) #chatArea .modeClock { margin-bottom: 0; padding: 3px 10px; font-size: 13px; }
 
   /* أهداف اللمس ≥ 44px */
   #panel button, #panel select, #panel input,

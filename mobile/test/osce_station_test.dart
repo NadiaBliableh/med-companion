@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/l10n/app_language.dart';
+import 'package:mobile/osce/osce_models.dart';
+import 'package:mobile/osce/osce_specialty_screen.dart';
 import 'package:mobile/osce/patient_station_screen.dart';
 import 'package:mobile/osce/station_system_ui.dart';
 import 'package:mobile/osce/station_url.dart';
@@ -79,6 +81,17 @@ void main() {
       expect(uri.fragment, 'token=${Uri.encodeComponent(_jwt)}');
       // المحطة تقرأه بـ URLSearchParams: نفس القيمة بعد فكّ الترميز
       expect(Uri.splitQueryString(uri.fragment)['token'], _jwt);
+    });
+
+    test('mode travels in the query (practice | exam); the token stays in the fragment', () {
+      final exam = buildStationUri(
+          base: _station, caseId: 12, mode: StationMode.exam, token: _jwt);
+      expect(exam.queryParameters, {'case': '12', 'mode': 'exam'});
+      expect(exam.query, isNot(contains('eyJ')));
+      expect(buildStationUri(base: _station, caseId: 12, mode: StationMode.practice)
+          .queryParameters['mode'], 'practice');
+      expect(buildStationUri(base: _station, caseId: 12).queryParameters.containsKey('mode'),
+          isFalse);
     });
 
     test('no token means no fragment at all', () {
@@ -242,6 +255,56 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500)); // مؤشّر التحميل يدور: لا pumpAndSettle
     }
 
+    Future<void> openCaseList(WidgetTester tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: OsceSpecialtyScreen(specialtyKey: 'cardiology', cases: [
+          OsceCase(id: 21, title: 'Chest pain', specialty: 'Cardiology', difficulty: 'medium',
+              patientAge: 57, patientSex: 'male'),
+        ]),
+      ));
+      await tester.tap(find.text('Chest pain'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('case list → mode sheet → Exam opens the station with ?mode=exam',
+        (tester) async {
+      await openCaseList(tester);
+      expect(find.byKey(const ValueKey('station-mode-sheet')), findsOneWidget);
+      expect(find.text('Practice'), findsOneWidget);
+      expect(find.text('Exam'), findsOneWidget);
+      expect(find.byType(StationWebViewScreen), findsNothing); // لا محطة قبل الاختيار
+      await tester.tap(find.byKey(const ValueKey('station-mode-exam')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(StationWebViewScreen), findsOneWidget);
+      expect(tester.widget<StationWebViewScreen>(find.byType(StationWebViewScreen)).mode,
+          StationMode.exam);
+      final loaded = platform.controller!.loaded.single;
+      expect(loaded.queryParameters, {'case': '21', 'mode': 'exam'});
+      expect(Uri.splitQueryString(loaded.fragment)['token'], _jwt);
+    });
+
+    testWidgets('case list → mode sheet → Practice passes ?mode=practice', (tester) async {
+      await openCaseList(tester);
+      await tester.tap(find.byKey(const ValueKey('station-mode-practice')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(platform.controller!.loaded.single.queryParameters['mode'], 'practice');
+    });
+
+    testWidgets('Arabic sheet; closing it without a choice opens nothing', (tester) async {
+      appLanguage.value = 'ar';
+      await openCaseList(tester);
+      expect(find.text('اختيار وضع المحطة'), findsOneWidget);
+      expect(find.text('تدريب'), findsOneWidget);
+      expect(find.text('اختبار'), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10)); // خارج النافذة
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('station-mode-sheet')), findsNothing);
+      expect(find.byType(StationWebViewScreen), findsNothing);
+      expect(platform.controller, isNull);
+    });
+
     /// الصفحة حمّلت ⇒ يختفي مؤشّر التحميل.
     Future<void> finishLoading(WidgetTester tester) async {
       platform.controller!.delegate!.onPageFinished!('${_station}index.html');
@@ -254,7 +317,8 @@ void main() {
       expect(find.byType(StationWebViewScreen), findsOneWidget);
       final c = platform.controller!;
       final loaded = c.loaded.single;
-      expect(loaded.queryParameters, {'case': '12'});
+      // بلا اختيار صريح (مثل زرّ "تدرّب على محطة" في التحضير): تدريب
+      expect(loaded.queryParameters, {'case': '12', 'mode': 'practice'});
       expect(Uri.splitQueryString(loaded.fragment)['token'], _jwt);
       expect(c.javaScriptMode, JavaScriptMode.unrestricted);
       expect(c.channels, contains(stationChannelName));

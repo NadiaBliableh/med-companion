@@ -19,9 +19,15 @@ class CaseListResponse(BaseModel):
     cases: list[CaseListItem]
 
 
+# وضع المحطة: تدريب (إرشاد ظاهر، بلا حدّ زمني) أو اختبار (بلا إرشاد، عدّاد تنازلي).
+StationMode = Literal["practice", "exam"]
+
+
 class CreateSessionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     case_id: int
+    # يختاره صاحب الجلسة ويسري على كل المشاركين. بلا قيمة = تدريب.
+    mode: StationMode = "practice"
 
 
 class CreateSessionResponse(BaseModel):
@@ -34,6 +40,9 @@ class CreateSessionResponse(BaseModel):
     time_limit_minutes: int | None
     opening_line: str
     presentation: dict = {}
+    mode: StationMode = "practice"
+    # مدة وضع الاختبار (دقائق) لهذه الحالة؛ تُعرض كعدّاد تنازلي في الاختبار فقط.
+    exam_minutes: int
 
 
 # ----------------------------- الجلسة المشتركة -----------------------------
@@ -75,6 +84,8 @@ class SessionStateResponse(BaseModel):
     time_limit_minutes: int | None
     elapsed_seconds: int
     presentation: dict = {}
+    mode: StationMode = "practice"
+    exam_minutes: int
     messages: list[SessionMessageItem]
     participants: list[SessionParticipant]
 
@@ -229,6 +240,15 @@ class Contribution(BaseModel):
     points_from_evidence: float
 
 
+class TimelineItem(BaseModel):
+    """فعل مهم وتوقيته من بداية الجلسة (للمعلومة فقط — لا يدخل في الدرجة)."""
+    t_seconds: int
+    kind: Literal["finding", "intervention", "escalation", "protocol", "auscultation"]
+    key: str
+    label: str
+    by: int | None = None
+
+
 class FinalReportResponse(BaseModel):
     current_score: float
     max_possible: float
@@ -239,6 +259,10 @@ class FinalReportResponse(BaseModel):
     sections: list[ScoreSection]
     evaluation_id: int
     contributions: list[Contribution] = []
+    # معلومات فقط (لا تغيّر الدرجة): الوضع، مدة الجلسة، وتوقيت الأفعال المهمة.
+    mode: StationMode = "practice"
+    duration_seconds: int | None = None
+    timeline: list[TimelineItem] = []
 
 
 class IceServer(BaseModel):

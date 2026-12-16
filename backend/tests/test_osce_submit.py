@@ -219,12 +219,13 @@ def test_submission_synonyms_hamza_diacritics():
 
 
 def test_timeout_autocloses_empty():
-    # الآن = البداية + 11 دقيقة (الحدّ 10) => إغلاق تلقائي عند أول طلب
+    # الآن = البداية + 11 دقيقة (الحدّ 10) => إغلاق تلقائي عند أول طلب.
+    # الإغلاق التلقائي لوضع الاختبار فقط (التدريب بلا حدّ زمني: test_osce_modes).
     with ctx(now=T0 + timedelta(minutes=11)) as conn:
         uid = _mk_student(conn, "timeout")
         # أنشئ الجلسة بزمن بداية قديم
         osce._now = lambda: T0
-        sess = osce.create_session(uid, _case_id(conn))
+        sess = osce.create_session(uid, _case_id(conn), "exam")
         sid = sess["session_id"]
         conn.execute("UPDATE public.osce_sessions SET started_at=%s WHERE id=%s;",
                      (T0, sid))
