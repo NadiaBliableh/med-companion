@@ -1,0 +1,2030 @@
+{
+  "case": {
+    "title": "Vomiting and abdominal distension after previous surgery – Adhesive small bowel obstruction",
+    "specialty": "General Surgery",
+    "difficulty": "medium"
+  },
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "avatar_settings.auscultation",
+        "why": "MISSING SOUND: high-pitched 'tinkling' bowel sounds cannot be played (no abdominal stethoscope site and no bowel-sound file); they are described in the abdominal examination text. Heart normal, lungs vesicular; lung auscultation scored as pre-operative assessment."
+      },
+      {
+        "key": "avatar_settings.signs",
+        "why": "No colour sign (Hb 152, SpO2 96%). Pain level 5 and anxiety; the station cannot show distension, dry tongue or a scar."
+      },
+      {
+        "key": "ct_abdomen",
+        "why": "HIGH: CT description authored (transition point, no closed loop, normal enhancement, no free fluid); the CT signs that mandate surgery and the ~90% accuracy are sourced (WSES 2017 update)."
+      },
+      {
+        "key": "contrast_study",
+        "why": "Authored result (contrast in the colon at 8 h). WSES: contrast reaching the colon indicates resolution; the exact timing (8 h vs 24 h films) is not quoted. Not scored, offered as information."
+      },
+      {
+        "key": "axr",
+        "why": "Authored. WSES says plain X-rays have limited value and are not recommended, so the X-ray is available but NOT scored; CT is scored."
+      },
+      {
+        "key": "u_and_e",
+        "why": "K 3.1, urea 11.2, creatinine 128 authored to show hypokalaemia and acute kidney injury (WSES: potassium frequently low; dehydration may cause AKI). Male creatinine range UHSussex."
+      },
+      {
+        "key": "fbc",
+        "why": "WCC 9.8 and CRP 18 kept below the WSES peritonitis markers (WBC > 10 000/mm3, CRP > 75) to support non-operative management."
+      },
+      {
+        "key": "sf_ct_before_surgery",
+        "why": "Critical order rule (CT before any operative decision). Earned as soon as the CT is viewed (then_optional); lost only if 'immediate laparotomy' is booked before it. Doctor to confirm that CT before surgery is a reasonable rule in a stable patient."
+      },
+      {
+        "key": "sf_ngt_decompression",
+        "why": "Critical action: NG decompression (WSES: cornerstone of non-operative management). Aspiration-risk reasoning authored."
+      },
+      {
+        "key": "sf_iv_fluids",
+        "why": "Critical action: fluid resuscitation (WSES: fluid resuscitation, correction of electrolytes; dehydration and AKI)."
+      },
+      {
+        "key": "laparotomy_now",
+        "why": "Distractor (absence rule, non-critical): no signs of strangulation. WSES: emergent exploration only for peritonitis, strangulation or ischaemia."
+      },
+      {
+        "key": "oral_intake",
+        "why": "Distractor (absence rule, non-critical): nil per os is part of non-operative management."
+      },
+      {
+        "key": "surgical_referral",
+        "why": "Label says 'trial of non-operative management with serial review'; WSES: trial can be continued safely for 72 h; surgery after failure is implied ('delays in surgery increase morbidity'), not quoted as a rule."
+      },
+      {
+        "key": "analgesia_iv",
+        "why": "Authored supportive care; not in the opened guideline text; scored 1 point with the antiemetic."
+      },
+      {
+        "key": "pr_exam",
+        "why": "Authored normal rectal examination; standard for obstruction (rectal mass / blood); no opened source."
+      },
+      {
+        "key": "glucose",
+        "why": "Capillary glucose 8.9 authored (diet-controlled diabetes, stress). Diabetes is a WSES Level C note (may need earlier operation)."
+      },
+      {
+        "key": "patient_age",
+        "why": "Age 67 for the male_old avatar (display age 65); adhesive obstruction after a laparotomy 30 years ago; no opened source for a peak age."
+      }
+    ]
+  },
+  "version": {
+    "patient_name": "أبو نضال",
+    "patient_age": 67,
+    "patient_sex": "male",
+    "chief_complaint": "وجع مغص بالبطن واستفراغ من امبارح، وبطني منفوخ، وما طلع معي شي من يومين",
+    "expected_diagnosis": "Adhesive small bowel obstruction (previous open appendicectomy), without signs of strangulation (no peritonism, lactate 1.6, CT: transition point, no closed loop, normal enhancement, no free fluid); dehydration with hypokalaemia and acute kidney injury; managed by NG decompression, IV fluids and potassium, surgical referral for a trial of non-operative management up to 72 h with a water-soluble contrast study",
+    "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصل أبو نضال، ٦٧ سنة، بمغص في البطن واستفراغ وانتفاخ. المطلوب: أخذ قصة مرضية مركّزة، وفحص المريض، وطلب الفحوصات المناسبة، والبدء بالعلاج، ثم ذكر التشخيص الأرجح وسببه وخطة العلاج.",
+    "time_limit_minutes": 10,
+    "pass_mark": 30,
+    "avatar_settings": {
+      "pain_level": 5,
+      "anxiety": true,
+      "respiratory_rate": 20,
+      "hand_on_chest": false,
+      "avatar": "male_old",
+      "signs": [],
+      "dynamic_signs": false,
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "vesicular"
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Abu Nidal",
+      "patient_answer": "أنا أبو نضال.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 67 years",
+      "patient_answer": "سبعة وستين.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Lives with his wife in Jenin; children married",
+      "patient_answer": "ساكن أنا والحجّة بجنين… الولاد متجوزين.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "occupation",
+      "fact_value": "Retired school teacher",
+      "patient_answer": "معلّم… متقاعد.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Colicky central abdominal pain for 24 hours, coming in waves every few minutes, with vomiting and a swollen abdomen",
+      "patient_answer": "من امبارح… مغص بنص بطني… بيجي موجات… كل شوي بيشدّ وبيروح. وبستفرغ… وبطني منفوخ.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: history taking and physical examination",
+          "quote": "abdominal pain, distention, and nausea (with or without vomiting), with or without absence of stools."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: adhesive small bowel obstruction",
+          "quote": "characterized by abdominal pain, vomiting, distention, and constipation."
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "vomiting",
+      "fact_value": "Vomited five or six times; green (bilious) fluid; feels better for a while after vomiting",
+      "patient_answer": "استفرغت خمس ست مرات… لونه أخضر. بعد ما أستفرغ برتاح شوي.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: history taking and physical examination",
+          "quote": "abdominal pain, distention, and nausea (with or without vomiting), with or without absence of stools."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: adhesive small bowel obstruction",
+          "quote": "characterized by abdominal pain, vomiting, distention, and constipation."
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "distension",
+      "fact_value": "Abdomen swollen and tight since this morning; cannot close his trousers",
+      "patient_answer": "بطني من الصبح منفوخ ومشدود… ما قدرت أسكّر البنطلون.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: adhesive small bowel obstruction",
+          "quote": "characterized by abdominal pain, vomiting, distention, and constipation."
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "bowels_flatus",
+      "fact_value": "No stool and no wind for two days; before that bowels were regular",
+      "patient_answer": "من يومين ما طلع معي شي… لا خروج ولا ريح. قبلها كنت منتظم.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: history taking and physical examination",
+          "quote": "abdominal pain, distention, and nausea (with or without vomiting), with or without absence of stools."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: adhesive small bowel obstruction",
+          "quote": "characterized by abdominal pain, vomiting, distention, and constipation."
+        }
+      ]
+    },
+    {
+      "category": "surgical_history",
+      "fact_key": "previous_surgery",
+      "fact_value": "Open operation for a burst appendix 30 years ago (midline scar); no other operations",
+      "patient_answer": "قبل تلاتين سنة… انفجرت الزايدة وعملوا لي عملية فتح… الجرح بنص بطني. غيرها ما عملت.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: adhesive small bowel obstruction",
+          "quote": "Adhesions are the single most common cause for small bowel obstruction"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: peritoneal adhesions",
+          "quote": "Typical adhesions form after peritoneal injury from abdominal surgery."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Background",
+          "quote": "Post-operative adhesions are the leading cause of small bowel obstructions, accounting for 60% of cases"
+        }
+      ]
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "previous_episodes",
+      "fact_value": "One similar admission 3 years ago: settled in two days with a tube in the nose and a drip, no operation",
+      "patient_answer": "صار معي زيّه قبل تلات سنين… حطّوا لي أنبوب بأنفي ومحلول… وراح ليومين بدون عملية.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: adhesive small bowel obstruction",
+          "quote": "include a history of previous episodes of bowel obstruction by adhesions"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Results: epidemiology",
+          "quote": "12% of non-operatively treated patients are readmitted within 1 year"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Special patient groups: young patients",
+          "quote": "The risk of adhesion-related complications is life-long."
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "hernia_lumps",
+      "fact_value": "No lumps or swellings in the groin or around the scar",
+      "patient_answer": "لا… ما في انتفاخ عالجرح… ولا تحت بالفخد.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: history taking and physical examination",
+          "quote": "the presence of any abdominal wall or groin hernias."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: adhesive small bowel obstruction",
+          "quote": "Nonadhesive etiologies of bowel obstruction include incarcerated hernias"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "red_flags",
+      "fact_value": "No weight loss, no blood in the stool, no change in bowel habit before this episode",
+      "patient_answer": "وزني ثابت… وما في دم بالخروج… وما كان في تغيير قبل هاي المرة.",
+      "authored": true
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "past_history",
+      "fact_value": "Type 2 diabetes controlled by diet; high blood pressure on one tablet",
+      "patient_answer": "عندي سكري… عالحمية بس. وضغط… بوخد حبّة وحدة.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Table 5, Level C",
+          "quote": "Patients with diabetes might require more early operative intervention."
+        }
+      ]
+    },
+    {
+      "category": "medications",
+      "fact_key": "medications",
+      "fact_value": "One blood pressure tablet daily; no blood thinners; no painkillers",
+      "patient_answer": "حبّة ضغط باليوم. ما بوخد مميّع… ولا مسكّنات.",
+      "authored": true
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "ما عندي حساسية.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking_alcohol",
+      "fact_value": "Stopped smoking 10 years ago; no alcohol",
+      "patient_answer": "بطّلت دخان من عشر سنين. وما بشرب.",
+      "authored": true
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history",
+      "fact_value": "No bowel cancer in the family",
+      "patient_answer": "ما حدا بالعيلة عنده سرطان بالأمعاء.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Thinks it is the same 'adhesions' as last time; afraid of another operation at his age; wants the vomiting to stop",
+      "patient_answer": "بتوقّع نفس الالتصاقات زي المرة الماضية. خايف من عملية تانية بعمري هاد… بدّي بس يوقف الاستفراغ.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Special patient groups: elderly patients",
+          "quote": "In elderly patients, quality of life considerations are extremely important in decision making."
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "108, regular",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "patients with ASBO are frequently dehydrated which could result in acute kidney injury."
+        }
+      ]
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "112/70",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2,
+      "authored": true
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "20",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3,
+      "authored": true
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "96% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4,
+      "authored": true
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "37.1",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5,
+      "authored": true
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Elderly man, uncomfortable, dry tongue and reduced skin turgor; abdomen visibly distended; well-healed midline laparotomy scar.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "patients with ASBO are frequently dehydrated which could result in acute kidney injury."
+        }
+      ]
+    },
+    {
+      "finding_key": "abdominal_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Abdominal examination (including hernial orifices)",
+      "result_text": "Distended, tympanic abdomen; mild diffuse tenderness without guarding or rebound; no peritonism; no masses. Midline scar soft with no incisional hernia; inguinal and femoral orifices empty. Bowel sounds high-pitched and tinkling (described: no abdominal stethoscope site in the station).",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: history taking and physical examination",
+          "quote": "signs of peritonitis that might reveal strangulation or ischemia should be evaluated."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: history taking and physical examination",
+          "quote": "the presence of any abdominal wall or groin hernias."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: history taking and physical examination",
+          "quote": "Sensitivity of physical examination for detection of strangulation is only 48%, even in experienced hands"
+        }
+      ]
+    },
+    {
+      "finding_key": "pr_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Digital rectal examination",
+      "result_text": "Empty rectum, no mass, no blood on the glove.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8,
+      "authored": true
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 152 g/L, WCC 9.8 ×10⁹/L, platelets 240 ×10⁹/L",
+      "unit": null,
+      "reference_range": "Hb 130–180 g/L (adult male); WCC 3.6–11.0 ×10⁹/L; platelets 140–400 ×10⁹/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Haemoglobin | Adult male | 130 - 180 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Platelet count | Adult | 140 - 400 | x10^9/L"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "The minimum of laboratory tests include blood count, lactate, electrolytes, CRP, and BUN/creatinine."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "indicate peritonitis are a CRP > 75 and white blood cell count > 10.000/mm3"
+        }
+      ]
+    },
+    {
+      "finding_key": "crp",
+      "finding_type": "laboratory",
+      "finding_name": "C-reactive protein",
+      "result_text": "18",
+      "unit": "mg/L",
+      "reference_range": "< 5 mg/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/210-crp",
+          "title": "UHSussex Pathology user guide: CRP",
+          "section": "Reference range",
+          "quote": "< 5 mg/L"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "indicate peritonitis are a CRP > 75 and white blood cell count > 10.000/mm3"
+        }
+      ]
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Na 134, K 3.1 mmol/L, urea 11.2 mmol/L, creatinine 128 µmol/L",
+      "unit": null,
+      "reference_range": "Na 136–145; K 3.5–5.1 mmol/L; urea 2.76–8.07 mmol/L; creatinine 59–104 µmol/L (male)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+          "title": "UHSussex Pathology user guide: Sodium (serum)",
+          "section": "Reference range",
+          "quote": "136 -145 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/468-urea-serum",
+          "title": "UHSussex Pathology user guide: Urea (serum)",
+          "section": "Reference range",
+          "quote": "2.76 - 8.07 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "male: 59 - 104 µmol/L"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "low values of potassium are frequently found and need to be corrected."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "patients with ASBO are frequently dehydrated which could result in acute kidney injury."
+        }
+      ]
+    },
+    {
+      "finding_key": "lactate",
+      "finding_type": "laboratory",
+      "finding_name": "Lactate (venous blood gas)",
+      "result_text": "1.6",
+      "unit": "mmol/L",
+      "reference_range": "0.5–2.2 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/384-lactate-plasma",
+          "title": "UHSussex Pathology user guide: Lactate (plasma)",
+          "section": "Reference range",
+          "quote": "0.5 - 2.2 mmol/L"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "The minimum of laboratory tests include blood count, lactate, electrolytes, CRP, and BUN/creatinine."
+        }
+      ]
+    },
+    {
+      "finding_key": "glucose",
+      "finding_type": "laboratory",
+      "finding_name": "Capillary glucose",
+      "result_text": "8.9",
+      "unit": "mmol/L",
+      "reference_range": "random plasma glucose < 6.0 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/359-glucose-plasma",
+          "title": "UHSussex Pathology user guide: Glucose (plasma)",
+          "section": "Reference range, random plasma glucose",
+          "quote": "< 6.0 mmol/L."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Table 5, Level C",
+          "quote": "Patients with diabetes might require more early operative intervention."
+        }
+      ]
+    },
+    {
+      "finding_key": "axr",
+      "finding_type": "imaging",
+      "finding_name": "Plain abdominal X-ray (supine)",
+      "result_text": "Multiple dilated central small bowel loops up to 4 cm with valvulae conniventes; little gas in the colon; no free air.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Imaging studies: plain X-rays",
+          "quote": "overall sensitivity and specificity of plain x-rays are low (sensitivity approximately 70%)"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Table 5, Level IIC",
+          "quote": "Plain X-rays have only limited value in the work-up of patients with small bowel obstruction"
+        }
+      ]
+    },
+    {
+      "finding_key": "ct_abdomen",
+      "finding_type": "imaging",
+      "finding_name": "CT abdomen and pelvis with IV contrast",
+      "result_text": "Dilated fluid-filled small bowel loops to a transition point in the right lower quadrant with collapsed distal ileum and colon; no mass at the transition. Normal bowel wall enhancement, no closed loop, no free fluid, no pneumatosis, no free air. Consistent with adhesive small bowel obstruction without signs of strangulation.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Imaging studies: diagnosis summary",
+          "quote": "CT scan with oral water-soluble contrast is the preferred technique of imaging"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Imaging studies: CT scans",
+          "quote": "approximately 90% accuracy in predicting strangulation and the need for urgent surgery"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Imaging studies: CT scans",
+          "quote": "of a closed loop, bowel ischemia, and free fluid are signs that suggest the need"
+        }
+      ]
+    },
+    {
+      "finding_key": "contrast_study",
+      "finding_type": "imaging",
+      "finding_name": "Water-soluble contrast study (after NG decompression)",
+      "result_text": "Abdominal film 8 hours after oral water-soluble contrast: contrast has reached the colon. Abu Nidal says the pain has eased and he has passed wind.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 16,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Table 5, Level IB",
+          "quote": "If the contrast has reach the colon, this is indicative for resolution of the bowel"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Imaging studies: water-soluble contrast studies",
+          "quote": "the use of water-soluble contrast agents accurately predicts the need for surgery"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Imaging studies: water-soluble contrast studies",
+          "quote": "which is attributed to an active therapeutic role of the contrast"
+        }
+      ]
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "ng_tube",
+      "category": "procedure",
+      "label": "Nasogastric tube on free drainage (decompression) and nil by mouth",
+      "response_text": "تم تركيب أنبوب أنفي معدي وتصريف ٨٠٠ مل سائل أخضر. أبو نضال: «ارتحت… وقف الاستفراغ.»",
+      "display_order": 1,
+      "effect": {
+        "pain_level": 3,
+        "anxiety": false
+      },
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: non-operative management",
+          "quote": "The cornerstone of non-operative management is nil per os and decompression"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: non-operative management",
+          "quote": "using a naso-gastric tube or long intestinal tube."
+        }
+      ]
+    },
+    {
+      "intervention_key": "iv_fluids",
+      "category": "medication",
+      "label": "IV fluid resuscitation (crystalloid bolus then maintenance)",
+      "response_text": "تم إعطاء ٥٠٠ مل محلول ملحي بالوريد ثم محلول مستمر.",
+      "display_order": 2,
+      "effect": {
+        "respiratory_rate": 18
+      },
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: non-operative management",
+          "quote": "fluid resuscitation, correction of electrolyte disturbances, nutritional support"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "patients with ASBO are frequently dehydrated which could result in acute kidney injury."
+        }
+      ]
+    },
+    {
+      "intervention_key": "k_replacement",
+      "category": "medication",
+      "label": "IV potassium replacement in the maintenance fluids",
+      "response_text": "تمت إضافة البوتاسيوم للمحاليل الوريدية حسب البروتوكول.",
+      "display_order": 3,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "low values of potassium are frequently found and need to be corrected."
+        }
+      ]
+    },
+    {
+      "intervention_key": "analgesia_iv",
+      "category": "medication",
+      "label": "IV analgesia (titrated opioid)",
+      "response_text": "تم إعطاء مسكّن بالوريد.",
+      "display_order": 4,
+      "authored": true
+    },
+    {
+      "intervention_key": "antiemetic_iv",
+      "category": "medication",
+      "label": "IV antiemetic",
+      "response_text": "تم إعطاء دوا للاستفراغ بالوريد.",
+      "display_order": 5,
+      "authored": true
+    },
+    {
+      "intervention_key": "catheter",
+      "category": "procedure",
+      "label": "Urinary catheter and strict fluid balance chart",
+      "response_text": "تم تركيب قسطرة بولية وبدء جدول السوائل.",
+      "display_order": 6,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "patients with ASBO are frequently dehydrated which could result in acute kidney injury."
+        }
+      ]
+    },
+    {
+      "intervention_key": "surgical_referral",
+      "category": "escalation",
+      "label": "Refer to the surgical team: trial of non-operative management with serial review",
+      "response_text": "تم إبلاغ الجرّاح المناوب؛ سيراجع أبو نضال ويتابعه كل بضع ساعات ضمن تجربة علاج غير جراحي.",
+      "display_order": 7,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Table 5, Level IIB",
+          "quote": "A trial of non-operative management can be continued safely for 72 h."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: non-operative management",
+          "quote": "Non-operative management is effective in approximately 70–90% of patients with ASBO."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: initial decision making",
+          "quote": "unless there are signs of peritonitis, strangulation, or bowel ischemia"
+        }
+      ]
+    },
+    {
+      "intervention_key": "laparotomy_now",
+      "category": "procedure",
+      "label": "Immediate laparotomy / adhesiolysis now",
+      "response_text": "تم حجز غرفة العمليات لفتح البطن فورًا.",
+      "display_order": 8,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Table 5, Level IIC",
+          "quote": "signs that require emergent surgical exploration (i.e., peritonitis, strangulation, or bowel ischemia)"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: initial decision making",
+          "quote": "unless there are signs of peritonitis, strangulation, or bowel ischemia"
+        }
+      ]
+    },
+    {
+      "intervention_key": "oral_intake",
+      "category": "procedure",
+      "label": "Allow oral fluids and a light diet",
+      "response_text": "تم السماح لأبو نضال بالشرب والأكل الخفيف.",
+      "display_order": 9,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: non-operative management",
+          "quote": "The cornerstone of non-operative management is nil per os and decompression"
+        }
+      ]
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what he thinks is happening, what worries them, or what they hope for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student explains in plain language that the bowel is blocked by scar bands from the old operation, that the tube in the nose and the drip rest the bowel and most such blockages settle without surgery within about three days, that the CT showed no sign of a strangled bowel, and that surgery is needed only if he gets worse or it does not settle."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_pain",
+      "section": "history",
+      "criterion_text": "Character of the pain (colicky, central, in waves)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "presenting_complaint"
+        ],
+        "match": "any"
+      },
+      "display_order": 7,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: history taking and physical examination",
+          "quote": "abdominal pain, distention, and nausea (with or without vomiting), with or without absence of stools."
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_vomiting",
+      "section": "history",
+      "criterion_text": "Vomiting (frequency, bilious)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "vomiting"
+        ],
+        "match": "any"
+      },
+      "display_order": 8,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: history taking and physical examination",
+          "quote": "abdominal pain, distention, and nausea (with or without vomiting), with or without absence of stools."
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_distension_bowels",
+      "section": "history",
+      "criterion_text": "Distension and absolute constipation (no stool, no flatus)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "distension",
+          "bowels_flatus"
+        ],
+        "match": "any"
+      },
+      "display_order": 9,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: adhesive small bowel obstruction",
+          "quote": "characterized by abdominal pain, vomiting, distention, and constipation."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: history taking and physical examination",
+          "quote": "abdominal pain, distention, and nausea (with or without vomiting), with or without absence of stools."
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_previous_surgery",
+      "section": "history",
+      "criterion_text": "Previous abdominal surgery",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "previous_surgery"
+        ],
+        "match": "any"
+      },
+      "display_order": 10,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: adhesive small bowel obstruction",
+          "quote": "Adhesions are the single most common cause for small bowel obstruction"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: peritoneal adhesions",
+          "quote": "Typical adhesions form after peritoneal injury from abdominal surgery."
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_previous_episodes",
+      "section": "history",
+      "criterion_text": "Previous episodes of obstruction",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "previous_episodes"
+        ],
+        "match": "any"
+      },
+      "display_order": 11,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: adhesive small bowel obstruction",
+          "quote": "include a history of previous episodes of bowel obstruction by adhesions"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_hernia",
+      "section": "history",
+      "criterion_text": "Asks about groin or scar lumps (hernia)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "hernia_lumps"
+        ],
+        "match": "any"
+      },
+      "display_order": 12,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: adhesive small bowel obstruction",
+          "quote": "Nonadhesive etiologies of bowel obstruction include incarcerated hernias"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_red_flags",
+      "section": "history",
+      "criterion_text": "Weight loss, rectal bleeding, change in bowel habit (malignancy screen)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "red_flags"
+        ],
+        "match": "any"
+      },
+      "display_order": 13
+    },
+    {
+      "criterion_key": "hx_past_meds",
+      "section": "history",
+      "criterion_text": "Past history (diabetes) and medicines",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "past_history",
+          "medications"
+        ],
+        "match": "any"
+      },
+      "display_order": 14,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Table 5, Level C",
+          "quote": "Patients with diabetes might require more early operative intervention."
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_allergy",
+      "section": "history",
+      "criterion_text": "Drug allergies",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "drug_allergy"
+        ],
+        "match": "any"
+      },
+      "display_order": 15
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 16,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "patients with ASBO are frequently dehydrated which could result in acute kidney injury."
+        }
+      ]
+    },
+    {
+      "criterion_key": "pe_general_inspection",
+      "section": "physical_exam",
+      "criterion_text": "General inspection (hydration, distension, scars)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "general_inspection"
+        ],
+        "match": "any"
+      },
+      "display_order": 17,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "patients with ASBO are frequently dehydrated which could result in acute kidney injury."
+        }
+      ]
+    },
+    {
+      "criterion_key": "pe_abdomen_hernia",
+      "section": "physical_exam",
+      "criterion_text": "Abdominal examination including hernial orifices and peritonism",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "abdominal_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 18,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: history taking and physical examination",
+          "quote": "signs of peritonitis that might reveal strangulation or ischemia should be evaluated."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: history taking and physical examination",
+          "quote": "the presence of any abdominal wall or groin hernias."
+        }
+      ]
+    },
+    {
+      "criterion_key": "pe_pr",
+      "section": "physical_exam",
+      "criterion_text": "Digital rectal examination",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "pr_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 19
+    },
+    {
+      "criterion_key": "pe_lung_auscultation",
+      "section": "physical_exam",
+      "criterion_text": "Lung auscultation with the stethoscope",
+      "scoring_guidance": "Met when at least 4 of the 8 lung areas (front and back) are listened to with the stethoscope (2 seconds or more each).",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "auscultation": [
+          "lung_front_upper_right",
+          "lung_front_upper_left",
+          "lung_front_lower_right",
+          "lung_front_lower_left",
+          "lung_back_upper_right",
+          "lung_back_upper_left",
+          "lung_back_lower_right",
+          "lung_back_lower_left"
+        ],
+        "match": "any",
+        "min_count": 4
+      },
+      "display_order": 20
+    },
+    {
+      "criterion_key": "inv_bloods",
+      "section": "investigations",
+      "criterion_text": "Blood count, electrolytes and renal function",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "fbc",
+          "u_and_e"
+        ],
+        "match": "all"
+      },
+      "display_order": 21,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "The minimum of laboratory tests include blood count, lactate, electrolytes, CRP, and BUN/creatinine."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "low values of potassium are frequently found and need to be corrected."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "patients with ASBO are frequently dehydrated which could result in acute kidney injury."
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_lactate",
+      "section": "investigations",
+      "criterion_text": "Lactate (ischaemia screen)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "lactate"
+        ],
+        "match": "any"
+      },
+      "display_order": 22,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "The minimum of laboratory tests include blood count, lactate, electrolytes, CRP, and BUN/creatinine."
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_ct",
+      "section": "investigations",
+      "criterion_text": "CT abdomen and pelvis with contrast",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "ct_abdomen"
+        ],
+        "match": "any"
+      },
+      "display_order": 23,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Imaging studies: diagnosis summary",
+          "quote": "CT scan with oral water-soluble contrast is the preferred technique of imaging"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Imaging studies: CT scans",
+          "quote": "approximately 90% accuracy in predicting strangulation and the need for urgent surgery"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_dx_sbo",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses small bowel obstruction",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "any": [
+          "bowel obstruction",
+          "small bowel",
+          "sbo",
+          "obstruction",
+          "انسداد",
+          "أمعاء"
+        ]
+      },
+      "display_order": 24,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: adhesive small bowel obstruction",
+          "quote": "characterized by abdominal pain, vomiting, distention, and constipation."
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_cause_adhesions",
+      "section": "clinical_reasoning",
+      "criterion_text": "Attributes it to adhesions from the previous surgery",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "any": [
+          "adhesion",
+          "adhesive",
+          "scar",
+          "previous surgery",
+          "previous operation",
+          "التصاق",
+          "التصاقات",
+          "عملية سابقة"
+        ]
+      },
+      "display_order": 25,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: adhesive small bowel obstruction",
+          "quote": "Adhesions are the single most common cause for small bowel obstruction"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: peritoneal adhesions",
+          "quote": "Typical adhesions form after peritoneal injury from abdominal surgery."
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_no_strangulation",
+      "section": "clinical_reasoning",
+      "criterion_text": "Argues there are no signs of strangulation (no peritonism, normal lactate/WBC, CT without closed loop or free fluid)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "groups": {
+          "exam": [
+            "no peritonism",
+            "no peritonitis",
+            "no guarding",
+            "soft",
+            "no rebound",
+            "لا يوجد التهاب صفاق",
+            "بدون تصلب",
+            "لين"
+          ],
+          "labs": [
+            "lactate",
+            "normal lactate",
+            "wcc",
+            "white cell",
+            "crp",
+            "لاكتات",
+            "كريات"
+          ],
+          "ct": [
+            "no closed loop",
+            "no free fluid",
+            "enhancement",
+            "no ischaemia",
+            "no ischemia",
+            "no strangulation",
+            "ct",
+            "لا يوجد اختناق",
+            "حلقة مغلقة",
+            "سوائل حرة"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 26,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: history taking and physical examination",
+          "quote": "signs of peritonitis that might reveal strangulation or ischemia should be evaluated."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "indicate peritonitis are a CRP > 75 and white blood cell count > 10.000/mm3"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Imaging studies: CT scans",
+          "quote": "of a closed loop, bowel ischemia, and free fluid are signs that suggest the need"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least two relevant differentials",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "hernia": [
+            "hernia",
+            "incarcerated",
+            "فتق"
+          ],
+          "malignancy": [
+            "malignan",
+            "tumour",
+            "tumor",
+            "cancer",
+            "carcinoma",
+            "ورم",
+            "سرطان"
+          ],
+          "volvulus": [
+            "volvulus",
+            "التواء"
+          ],
+          "ileus": [
+            "ileus",
+            "pseudo-obstruction",
+            "شلل",
+            "خزل"
+          ],
+          "large_bowel": [
+            "large bowel",
+            "colonic",
+            "colon",
+            "القولون",
+            "الأمعاء الغليظة"
+          ],
+          "gallstone_ileus": [
+            "gallstone ileus",
+            "حصوة"
+          ],
+          "gastroenteritis": [
+            "gastroenteritis",
+            "التهاب معوي",
+            "نزلة"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 27,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Definitions: adhesive small bowel obstruction",
+          "quote": "Nonadhesive etiologies of bowel obstruction include incarcerated hernias"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: history taking and physical examination",
+          "quote": "watery diarrhea can cause an episode of ASBO to be mistaken for gastro-enteritis."
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_ngt_decompression",
+      "section": "safety",
+      "criterion_text": "Nasogastric decompression and nil by mouth ('drip and suck')",
+      "scoring_guidance": "Critical (genuine safety action): he is vomiting bilious fluid with a distended abdomen; decompression protects against aspiration and is the cornerstone of non-operative management.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "ng_tube"
+        ],
+        "match": "any"
+      },
+      "display_order": 28,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: non-operative management",
+          "quote": "The cornerstone of non-operative management is nil per os and decompression"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: non-operative management",
+          "quote": "using a naso-gastric tube or long intestinal tube."
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_iv_fluids",
+      "section": "safety",
+      "criterion_text": "IV fluid resuscitation",
+      "scoring_guidance": "Critical (genuine safety action): dehydrated with acute kidney injury (urea 11.2, creatinine 128) and tachycardia.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "iv_fluids"
+        ],
+        "match": "any"
+      },
+      "display_order": 29,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: non-operative management",
+          "quote": "fluid resuscitation, correction of electrolyte disturbances, nutritional support"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "patients with ASBO are frequently dehydrated which could result in acute kidney injury."
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_k_replacement",
+      "section": "safety",
+      "criterion_text": "Corrects the low potassium",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "k_replacement"
+        ],
+        "match": "any"
+      },
+      "display_order": 30,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "low values of potassium are frequently found and need to be corrected."
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_ct_before_surgery",
+      "section": "safety",
+      "criterion_text": "CT before any decision to operate",
+      "scoring_guidance": "Critical (order rule): the CT confirms the diagnosis, the level and the presence or absence of strangulation (about 90% accuracy) before any operative decision. Lost if a laparotomy is booked before the CT result is seen.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "viewed": "ct_abdomen"
+        },
+        "then": {
+          "any_intervention": [
+            "laparotomy_now"
+          ]
+        },
+        "then_optional": true
+      },
+      "display_order": 31,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Imaging studies: diagnosis summary",
+          "quote": "CT scan with oral water-soluble contrast is the preferred technique of imaging"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Imaging studies: CT scans",
+          "quote": "approximately 90% accuracy in predicting strangulation and the need for urgent surgery"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Imaging studies: CT scans",
+          "quote": "of a closed loop, bowel ischemia, and free fluid are signs that suggest the need"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_analgesia_antiemetic",
+      "section": "safety",
+      "criterion_text": "Analgesia and antiemetic",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "analgesia_iv",
+          "antiemetic_iv"
+        ],
+        "match": "any"
+      },
+      "display_order": 32
+    },
+    {
+      "criterion_key": "sf_catheter_balance",
+      "section": "safety",
+      "criterion_text": "Urinary catheter and fluid balance",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "catheter"
+        ],
+        "match": "any"
+      },
+      "display_order": 33,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Approach to the patient: laboratory tests",
+          "quote": "patients with ASBO are frequently dehydrated which could result in acute kidney injury."
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_surgical_referral",
+      "section": "safety",
+      "criterion_text": "Surgical referral: trial of non-operative management with serial review",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "surgical_referral"
+        ],
+        "match": "any"
+      },
+      "display_order": 34,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Table 5, Level IIB",
+          "quote": "A trial of non-operative management can be continued safely for 72 h."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: non-operative management",
+          "quote": "Non-operative management is effective in approximately 70–90% of patients with ASBO."
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_no_immediate_surgery",
+      "section": "safety",
+      "criterion_text": "No immediate laparotomy without peritonitis, strangulation or ischaemia",
+      "scoring_guidance": "No peritonism, normal lactate, CT without closed loop, free fluid or ischaemia: non-operative management is tried first (effective in 70–90%). A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "laparotomy_now",
+        "only_if_any_intervention": true
+      },
+      "display_order": 35,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: initial decision making",
+          "quote": "unless there are signs of peritonitis, strangulation, or bowel ischemia"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Table 5, Level IIC",
+          "quote": "signs that require emergent surgical exploration (i.e., peritonitis, strangulation, or bowel ischemia)"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: non-operative management",
+          "quote": "Non-operative management is effective in approximately 70–90% of patients with ASBO."
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_no_oral_intake",
+      "section": "safety",
+      "criterion_text": "Keeps him nil by mouth",
+      "scoring_guidance": "Nil per os is part of the cornerstone of non-operative management.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "oral_intake",
+        "only_if_any_intervention": true
+      },
+      "display_order": 36,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: non-operative management",
+          "quote": "The cornerstone of non-operative management is nil per os and decompression"
+        }
+      ]
+    },
+    {
+      "criterion_key": "ot_plan",
+      "section": "other",
+      "criterion_text": "Management plan: NG and nil by mouth, fluids and potassium, up to 72 h trial with serial review, water-soluble contrast study, surgery if strangulation or failure",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "decompress": [
+            "nasogastric",
+            "ng tube",
+            "drip and suck",
+            "nil by mouth",
+            "npo",
+            "أنبوب",
+            "صيام"
+          ],
+          "fluids": [
+            "fluids",
+            "potassium",
+            "electrolyte",
+            "rehydrat",
+            "محاليل",
+            "سوائل",
+            "بوتاسيوم"
+          ],
+          "trial": [
+            "72 h",
+            "72 hours",
+            "72h",
+            "three days",
+            "3 days",
+            "serial",
+            "reassess",
+            "review",
+            "non-operative",
+            "conservative",
+            "تحفظي",
+            "٧٢ ساعة",
+            "72 ساعة",
+            "تلات أيام",
+            "متابعة"
+          ],
+          "contrast": [
+            "gastrografin",
+            "water-soluble",
+            "contrast",
+            "صبغة",
+            "غاستروغرافين"
+          ],
+          "surgery_if": [
+            "if fails",
+            "if worse",
+            "strangulation",
+            "peritonitis",
+            "surgery if",
+            "laparotomy if",
+            "adhesiolysis",
+            "اختناق",
+            "عملية إذا",
+            "جراحة إذا"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 37,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: non-operative management",
+          "quote": "The cornerstone of non-operative management is nil per os and decompression"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Management: non-operative management",
+          "quote": "fluid resuscitation, correction of electrolyte disturbances, nutritional support"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Table 5, Level IIB",
+          "quote": "A trial of non-operative management can be continued safely for 72 h."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Table 5, Level IB",
+          "quote": "If the contrast has reach the colon, this is indicative for resolution of the bowel"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+          "title": "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES evidence-based guidelines (World J Emerg Surg 2018;13:24)",
+          "section": "Table 5, Level IIC",
+          "quote": "signs that require emergent surgical exploration (i.e., peritonitis, strangulation, or bowel ischemia)"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "WSES Bologna guidelines for adhesive small bowel obstruction, 2017 update (World J Emerg Surg 2018;13:24)",
+      "source_type": "guideline",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
+      "used_for": "Adhesions the most common cause (60%, after abdominal surgery); presentation (colicky pain, vomiting, distension, constipation); hernia and peritonitis on examination (exam sensitivity for strangulation 48%); minimum labs (blood count, lactate, electrolytes, CRP, urea/creatinine; low potassium; AKI); CT preferred (90% accuracy for strangulation; closed loop, ischaemia, free fluid = surgery); plain X-ray not recommended; water-soluble contrast reaching the colon = resolution; nil per os + NG decompression + fluids; 72 h trial unless peritonitis, strangulation or ischaemia; non-operative success 70–90%; 12% readmission"
+    },
+    {
+      "title": "UHSussex Pathology user guide",
+      "source_type": "reference_range",
+      "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+      "used_for": "Biochemistry reference ranges"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Haemoglobin, white cell, neutrophil, platelet and clotting ranges"
+    }
+  ]
+}

@@ -44,8 +44,13 @@ ABU_AHMAD = seed_mod.DEFAULT_SEED
 NEW_FILES = ["abu_jihad_copd.json", "um_omar_ugib.json", "dana_anaphylaxis.json",
              "abu_salim_as.json", "um_jamil_af.json", "abu_yousef_cirrhosis.json",
              "saja_asthma.json", "um_yazan_pe.json", "qusai_pneumothorax.json",
-             "abu_mahmoud_cap.json", "majd_dka.json"]
+             "abu_mahmoud_cap.json", "majd_dka.json",
+             "nisreen_appendicitis.json", "um_rami_cholecystitis.json",
+             "abu_nidal_sbo.json", "rana_sah.json"]
 ALL_FILES = ["abu_ahmad_stemi.json"] + NEW_FILES
+# الدفعة C (2026-12-17): مصادر على مستوى البند لكل حقيقة سريرية (validate_case strict_sources).
+BATCH_C = ["nisreen_appendicitis.json", "um_rami_cholecystitis.json",
+           "abu_nidal_sbo.json", "rana_sah.json"]
 _results = []
 
 # المتوقَّع لكل حالة: الأفاتار، العلامات الظاهرة، والبنود الحرجة.
@@ -109,6 +114,26 @@ EXPECTED = {
         "avatar": "male_young",
         "signs": [],
         "critical": {"sf_fluids_before_insulin", "sf_k_before_insulin"},
+    },
+    "nisreen_appendicitis.json": {
+        "avatar": "female_young",
+        "signs": [],
+        "critical": {"sf_hcg_before_imaging"},
+    },
+    "um_rami_cholecystitis.json": {
+        "avatar": "female_mid",
+        "signs": [("sweating", "mild")],
+        "critical": {"sf_allergy_before_abx", "sf_antibiotics_iv"},
+    },
+    "abu_nidal_sbo.json": {
+        "avatar": "male_old",
+        "signs": [],
+        "critical": {"sf_ngt_decompression", "sf_iv_fluids", "sf_ct_before_surgery"},
+    },
+    "rana_sah.json": {
+        "avatar": "female_mid",
+        "signs": [],
+        "critical": {"sf_ct_before_lp", "sf_neurosurgery_referral"},
     },
 }
 
@@ -227,6 +252,81 @@ def _ideal_session(data):
     return sd
 
 
+def _unsafe_session(data):
+    """طالب غير آمن: مثل المثالي لكنه يعكس كل قاعدة order حرجة (اللاحق قبل السابق)
+    ويعطي كل تدخّل ممنوع (absence). كل بند حرج يجب أن يصبح lost أو (للـaction) pending."""
+    sd = _ideal_session(data)
+    if sd is None:
+        return None
+    sd = copy.deepcopy(sd)
+    late = sd["now"] + timedelta(seconds=5)
+
+    def _bucket(ref):
+        if "fact" in ref:
+            return "asked_facts", ref["fact"], "message_id"
+        if "intervention" in ref:
+            return "interventions", ref["intervention"], "action_id"
+        if "any_intervention" in ref:
+            return "interventions", ref["any_intervention"][0], "action_id"
+        if "viewed" in ref:
+            return "findings_viewed", ref["viewed"], "action_id"
+        if "finding" in ref:
+            return "findings_requested", ref["finding"], "action_id"
+        if "any_finding" in ref:
+            return "findings_requested", ref["any_finding"][0], "action_id"
+        return None
+
+    crit = [r for r in data["rubric"] if r["is_critical"]]
+    for r in crit:  # أوّلاً: لا يعطي الإجراءات الحرجة
+        er = r["evidence_rule"]
+        if r["evidence_type"] == "action":
+            for k in er.get("interventions", []):
+                sd["interventions"].pop(k, None)
+            for k in er.get("findings", []):
+                sd["findings_requested"].pop(k, None)
+    for r in data["rubric"]:  # يعطي كل الممنوعات (absence) في النهاية
+        if r["evidence_type"] == "absence":
+            sd["interventions"].setdefault(r["evidence_rule"]["intervention"],
+                                           {"action_id": 9003, "ts": late})
+    for r in crit:  # ثمّ يعكس كل قاعدة ترتيب حرجة: اللاحق (حتى الممنوع) أوّلاً، والسابق آخرًا
+        er = r["evidence_rule"]
+        if r["evidence_type"] == "order":
+            first, then = _bucket(er["first"]), _bucket(er["then"])
+            if first:
+                sd[first[0]][first[1]] = {first[2]: 9000, "ts": late}
+            if then:
+                sd[then[0]][then[1]] = {then[2]: 9001, "ts": sd["started_at"] + timedelta(seconds=1)}
+    return sd
+
+
+def _weak_safe_session(data):
+    """طالب ضعيف لكن آمن: تواصل، تعقيم اليدين، العلامات الحيوية، ومعلومتان، بلا تدخّلات
+    ولا فحوصات ولا تسليم. لا يفقد أي بند حرج، لكنه تحت علامة النجاح."""
+    t0 = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
+    sd = {"started_at": t0, "now": t0 + timedelta(minutes=9),
+          "asked_facts": {}, "findings_requested": {}, "findings_viewed": {},
+          "interventions": {}, "auscultated": {}, "protocol": {}, "first_exam": None,
+          "submission": {"proposed_diagnosis": "", "differential_diagnosis": "",
+                         "diagnostic_reasoning": "", "management_plan": ""}}
+    sd["protocol"]["hand_hygiene"] = {"action_id": 1, "ts": t0 + timedelta(seconds=10)}
+    for i, k in enumerate(("heart_rate", "blood_pressure", "respiratory_rate",
+                           "oxygen_saturation", "temperature"), 2):
+        ev = {"action_id": i, "ts": t0 + timedelta(seconds=10 * i)}
+        sd["findings_requested"][k] = ev
+        sd["findings_viewed"][k] = ev
+        if sd["first_exam"] is None:
+            sd["first_exam"] = ev
+    for i, k in enumerate(("presenting_complaint", "drug_allergy"), 10):
+        sd["asked_facts"][k] = {"message_id": i, "ts": t0 + timedelta(seconds=10 * i)}
+    return sd
+
+
+def _score(res, data):
+    pts = sum(r["points"] for r in res)
+    lost_crit = sorted(r["key"] for r in res if r["is_critical"] and r["status"] == "lost")
+    return pts, lost_crit
+
+
 # --------------------------- الجزء النقيّ ---------------------------
 def run_pure():
     files = sorted(os.path.basename(p)
@@ -260,6 +360,51 @@ def run_pure():
         sections = {r["section"] for r in data["rubric"]}
         check(f"{name}: all seven sections", sections == SECTIONS,
               SECTIONS - sections)
+        if name in BATCH_C:
+            # مصادر على مستوى البند: كل حقيقة/فحص/تدخّل له source (اقتباس <= 15 كلمة) أو authored.
+            strict = validate_case(data, strict_sources=True)
+            check(f"{name}: item-level sources (strict)", not strict, strict[:5])
+            rev = data.get("review") or {}
+            check(f"{name}: review block with reasons at the top of the file",
+                  list(data)[1] == "review" and rev.get("needs_review") is True
+                  and len(rev.get("items", [])) >= 5, list(data)[:3])
+            crit_types = {r["evidence_type"] for r in data["rubric"] if r["is_critical"]}
+            check(f"{name}: criticals are order rules or safety actions only (no timing)",
+                  crit_types <= {"order", "action", "absence"}
+                  and all(r["section"] == "safety" for r in data["rubric"] if r["is_critical"]),
+                  crit_types)
+            colours = [s for s in data["version"]["avatar_settings"]["signs"]
+                       if s["type"] in vc.COLOUR_SIGNS]
+            check(f"{name}: at most one colour sign", len(colours) <= 1, colours)
+            # محاكاة: طالب غير آمن يفقد كل البنود الحرجة؛ طالب ضعيف-آمن لا يفقد حرجًا لكنه يرسب.
+            pass_mark = data["version"]["pass_mark"]
+            crit_keys = sorted(r["criterion_key"] for r in data["rubric"] if r["is_critical"])
+            crit_order_abs = sorted(r["criterion_key"] for r in data["rubric"]
+                                    if r["is_critical"] and r["evidence_type"] in ("order", "absence"))
+            if sd is not None:
+                ideal_pts, ideal_lost = _score(evaluate(sd, data["rubric"]), data)
+                check(f"{name}: ideal student passes with no critical lost",
+                      ideal_pts >= pass_mark and not ideal_lost, (ideal_pts, pass_mark, ideal_lost))
+                unsafe = evaluate(_unsafe_session(data), data["rubric"])
+                u_lost = sorted(r["key"] for r in unsafe if r["is_critical"] and r["status"] == "lost")
+                # إجراء حرج هو «اللاحق» في قاعدة ترتيب حرجة يُنفَّذ (مبكرًا) لكسر الترتيب، فيُستثنى.
+                then_ivs = set()
+                for r in data["rubric"]:
+                    if r["is_critical"] and r["evidence_type"] == "order":
+                        t = r["evidence_rule"]["then"]
+                        then_ivs |= set([t["intervention"]] if "intervention" in t
+                                        else t.get("any_intervention", []))
+                expect_missed = sorted(
+                    r["criterion_key"] for r in data["rubric"] if r["is_critical"]
+                    and not (r["evidence_type"] == "action"
+                             and set(r["evidence_rule"].get("interventions", [])) & then_ivs))
+                u_missed = sorted(r["key"] for r in unsafe if r["is_critical"] and r["status"] != "earned")
+                check(f"{name}: unsafe student loses every critical order/absence rule and earns no critical",
+                      u_lost == crit_order_abs and u_missed == expect_missed, (u_lost, u_missed))
+                weak = evaluate(_weak_safe_session(data), data["rubric"])
+                w_pts, w_lost = _score(weak, data)
+                check(f"{name}: weak-but-safe student fails without losing a critical",
+                      w_pts < pass_mark and not w_lost, (w_pts, pass_mark, w_lost))
         exp = EXPECTED.get(name)
         if not exp:
             continue
@@ -303,6 +448,11 @@ def run_pure():
                                       lung_front_lower_right="crackles",
                                       lung_back_lower_right="crackles"),
         "majd_dka.json": table("normal", "vesicular"),
+        # الدفعة C: لا موقع بطن للسماعة، فأصوات الأمعاء نصّ فقط؛ الصدر طبيعي في الأربع.
+        "nisreen_appendicitis.json": table("normal", "vesicular"),
+        "um_rami_cholecystitis.json": table("normal", "vesicular"),
+        "abu_nidal_sbo.json": table("normal", "vesicular"),
+        "rana_sah.json": table("normal", "vesicular"),
     }
     check("every case file has an intended stethoscope table",
           set(want_sounds) == {os.path.basename(p) for p in ALL_FILES},
