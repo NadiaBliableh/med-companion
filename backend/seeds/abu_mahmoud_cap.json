@@ -1,0 +1,1872 @@
+{
+  "case": {
+    "title": "Fever, cough and breathlessness – Community-acquired pneumonia",
+    "specialty": "Respiratory",
+    "difficulty": "medium"
+  },
+  "version": {
+    "patient_name": "أبو محمود",
+    "patient_age": 68,
+    "patient_sex": "male",
+    "chief_complaint": "سعلة مع بلغم أخضر وسخونة وضيق نفس من تلت أيام",
+    "expected_diagnosis": "Community-acquired pneumonia, right lower lobe, high severity (CURB65 3: urea 9.8, RR 32, age 68), type 1 respiratory failure (SpO2 91% on air), pneumococcal urine antigen positive",
+    "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصل أبو محمود، ٦٨ سنة، بسعلة وسخونة وضيق نفس. المطلوب: أخذ قصة مرضية مركّزة، وفحص المريض، وتقييم شدّة المرض، والبدء بالعلاج المناسب، ثم ذكر التشخيص الأرجح وشدّته وخطة العلاج.",
+    "time_limit_minutes": 10,
+    "pass_mark": 28,
+    "avatar_settings": {
+      "pain_level": 3,
+      "anxiety": false,
+      "respiratory_rate": 32,
+      "hand_on_chest": false,
+      "avatar": "male_old",
+      "signs": [
+        {
+          "type": "sweating",
+          "severity": "mild"
+        }
+      ],
+      "dynamic_signs": false,
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "vesicular",
+        "sites": {
+          "lung_front_lower_right": "crackles",
+          "lung_back_lower_right": "crackles"
+        }
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Abu Mahmoud",
+      "patient_answer": "أنا… أبو محمود.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 68 years",
+      "patient_answer": "تمانية وستين.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Lives with his wife; independent before this illness",
+      "patient_answer": "ساكن… أنا ومرتي. وكنت… بدبّر حالي… لحالي.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "occupation",
+      "fact_value": "Retired school teacher",
+      "patient_answer": "أستاذ مدرسة… متقاعد.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Cough with green phlegm, fever and breathlessness for 3 days, worse today",
+      "patient_answer": "صارلي… تلت أيام… بسعل… وبطلع بلغم أخضر… وسخن… واليوم… نفَسي مقطوع.",
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/pneumonia/",
+          "title": "NHS: Pneumonia (page reviewed 17 Jul 2026)",
+          "section": "Urgent advice",
+          "quote": "you're coughing up yellow or green mucus (phlegm)"
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/pneumonia/",
+          "title": "NHS: Pneumonia (page reviewed 17 Jul 2026)",
+          "section": "Symptoms",
+          "quote": "Symptoms of pneumonia can start suddenly or gradually over a few days."
+        }
+      ]
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "onset_progression",
+      "fact_value": "Started 3 days ago with shivers and fever, then cough; gradually worse; today breathless walking to the bathroom",
+      "patient_answer": "بلّش… من تلت أيام… برجفة وسخونة… وبعدين السعلة. كل يوم… أسوأ. اليوم… لما أمشي للحمام… بنقطع نفَسي.",
+      "source": {
+        "url": "https://www.nhs.uk/conditions/pneumonia/",
+        "title": "NHS: Pneumonia (page reviewed 17 Jul 2026)",
+        "section": "Symptoms",
+        "quote": "Symptoms of pneumonia can start suddenly or gradually over a few days."
+      }
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "sputum",
+      "fact_value": "Green-yellow phlegm, sometimes rusty-coloured; no blood",
+      "patient_answer": "البلغم… أخضر وأصفر… ومرّات… لونه زي الصدا. بس ما في دم.",
+      "source": {
+        "url": "https://www.nhs.uk/conditions/pneumonia/",
+        "title": "NHS: Pneumonia (page reviewed 17 Jul 2026)",
+        "section": "Urgent advice",
+        "quote": "you're coughing up yellow or green mucus (phlegm)"
+      }
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "chest_pain",
+      "fact_value": "Pain on the right side of the chest on deep breathing and coughing",
+      "patient_answer": "بوجعني… هون عاليمين… لما آخد نفَس… أو أسعل.",
+      "source": {
+        "url": "https://www.nhs.uk/conditions/pneumonia/",
+        "title": "NHS: Pneumonia (page reviewed 17 Jul 2026)",
+        "section": "Urgent advice",
+        "quote": "chest pain that comes and goes, or happens when breathing or coughing"
+      }
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "fever_sweats",
+      "fact_value": "Fever with shivers and sweating, worse at night",
+      "patient_answer": "سخونة… ورجفة… وعرق… خصوصًا بالليل.",
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+        "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+        "section": "PDF p. 13, CAP definition",
+        "quote": "sweating, fevers, shivers, aches and pains and/or temperature of 38°C or more"
+      }
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "confusion",
+      "fact_value": "No confusion; his wife says he is himself",
+      "patient_answer": "لا… مخّي تمام. ومرتي بتقول… إني طبيعي.",
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/pneumonia/",
+          "title": "NHS: Pneumonia (page reviewed 17 Jul 2026)",
+          "section": "Symptoms",
+          "quote": "feeling confused – this is common in older people"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+          "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+          "section": "PDF p. 33 (iii27), Summary of the CURB65 score",
+          "quote": "defined as an Abbreviated Mental Test score ... of 8 or less."
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "appetite_fluids",
+      "fact_value": "Eating very little and drinking less than usual",
+      "patient_answer": "ما إلي نفس… آكل… وبشرب… أقل من العادة.",
+      "source": {
+        "url": "https://www.nhs.uk/conditions/pneumonia/",
+        "title": "NHS: Pneumonia (page reviewed 17 Jul 2026)",
+        "section": "Symptoms",
+        "quote": "loss of appetite"
+      }
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "tb_screen",
+      "fact_value": "No weight loss, no sweats before this illness, no contact with TB",
+      "patient_answer": "لا… وزني ما نزل… وقبل هالمرضة… ما كنت أعرق. وما خالطت حدا… عنده سل.",
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 15",
+        "quote": "especially if malaise, weight loss or night sweats"
+      }
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "medical_history",
+      "fact_value": "Type 2 diabetes and high blood pressure; no asthma or COPD",
+      "patient_answer": "عندي سكري… وضغط. بس ما عندي ربو… ولا مرض بالرئة.",
+      "authored": true
+    },
+    {
+      "category": "medications",
+      "fact_key": "medications",
+      "fact_value": "Metformin 1 g twice daily and amlodipine 5 mg daily; no antibiotics before coming",
+      "patient_answer": "بوخد… حبة السكري… جلوكوفاج… مرتين باليوم… وحبة الضغط. وما أخدت… أي مضاد حيوي.",
+      "authored": true
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies; has taken penicillin before without problems",
+      "patient_answer": "لا… ما عندي حساسية. أخدت بنسلين… قبل هيك… وما صار إشي.",
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 98",
+        "quote": "In patients allergic to penicillin, a second-generation ... or third-generation ... cephalosporin"
+      }
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking",
+      "fact_value": "Ex-smoker: stopped 10 years ago after 30 years of a pack a day",
+      "patient_answer": "كنت أدخّن… علبة باليوم… تلاتين سنة. وقّفت… من عشر سنين.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "alcohol",
+      "fact_value": "No alcohol",
+      "patient_answer": "لا… ما بشرب.",
+      "authored": true
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history",
+      "fact_value": "Nothing relevant in the family",
+      "patient_answer": "ما في إشي… بالعيلة.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Thinks it is a bad flu; does not want to stay in hospital; hopes for tablets to take home",
+      "patient_answer": "بفكّرها… رشح قوي. ما بدّي أنام بالمستشفى… بدّي حبوب… وأروّح.",
+      "authored": true
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "108, regular",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1,
+      "authored": true
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "118/72",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+        "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+        "section": "PDF p. 33 (iii27), Summary of the CURB65 score",
+        "quote": "Low blood pressure (systolic <90 mm Hg and/or diastolic ≤60 mm Hg)."
+      }
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "32",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+        "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+        "section": "PDF p. 33 (iii27), Summary of the CURB65 score",
+        "quote": "Respiratory rate: Raised ≥30/min."
+      }
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "91% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 61, Oxygen",
+        "quote": "oxygen saturation (Spo2) 94–98%"
+      }
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "38.6",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+        "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+        "section": "PDF p. 13, CAP definition",
+        "quote": "sweating, fevers, shivers, aches and pains and/or temperature of 38°C or more"
+      }
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Looks unwell, sweaty, breathless at rest, speaking in short sentences. Alert. Not cyanosed.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+        "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+        "section": "PDF p. 13, CAP definition",
+        "quote": "sweating, fevers, shivers, aches and pains and/or temperature of 38°C or more"
+      }
+    },
+    {
+      "finding_key": "mental_test",
+      "finding_type": "physical_exam",
+      "finding_name": "Abbreviated Mental Test (AMT)",
+      "result_text": "AMT 10/10. Alert and oriented.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+        "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+        "section": "PDF p. 33 (iii27), Summary of the CURB65 score",
+        "quote": "defined as an Abbreviated Mental Test score ... of 8 or less."
+      }
+    },
+    {
+      "finding_key": "chest_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Chest inspection, palpation and percussion",
+      "result_text": "Trachea central. Dull to percussion at the right base. Left side resonant.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+        "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+        "section": "PDF p. 23, Clinical features",
+        "quote": "crackles, decreased breath sounds, dullness to percussion"
+      }
+    },
+    {
+      "finding_key": "cardiovascular_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Cardiovascular examination (pulse, JVP, ankles)",
+      "result_text": "Pulse 108 regular, JVP not raised, no ankle oedema, warm peripheries.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9,
+      "authored": true
+    },
+    {
+      "finding_key": "ecg",
+      "finding_type": "procedure",
+      "finding_name": "12-lead ECG",
+      "result_text": "Sinus tachycardia 108/min. No ST or T-wave changes.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10,
+      "authored": true
+    },
+    {
+      "finding_key": "abg",
+      "finding_type": "procedure",
+      "finding_name": "Arterial blood gas (room air)",
+      "result_text": "pH 7.45, PaCO2 4.3 kPa, PaO2 8.1 kPa, HCO3 23 mmol/L, lactate 1.9 mmol/L",
+      "unit": null,
+      "reference_range": "pH 7.35–7.45; PaCO2 4.5–6.0 kPa; PaO2 12.0–14.6 kPa; HCO3 22–29 mmol/L; lactate 0.5–2.2 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 8, Abbreviations and symbols",
+          "quote": "Normal range 7.35–7.45"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 8, Abbreviations and symbols",
+          "quote": "PaCO2 ... Normal range is 4.5–6.0 kPa"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 25, 3.1.1 Normal ranges",
+          "quote": "normal range 12.0–14.6 kPa"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/203-bicarbonate",
+          "title": "UHSussex Pathology user guide: Bicarbonate",
+          "section": "Reference range",
+          "quote": "22 - 29 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/384-lactate-plasma",
+          "title": "UHSussex Pathology user guide: Lactate (plasma)",
+          "section": "Reference range",
+          "quote": "0.5 - 2.2 mmol/L"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "PDF p. 3, General investigations",
+          "quote": "Oxygenation saturations and, where necessary, arterial blood gases"
+        }
+      ]
+    },
+    {
+      "finding_key": "chest_xray",
+      "finding_type": "imaging",
+      "finding_name": "Chest X-ray",
+      "result_text": "Right lower lobe consolidation with air bronchograms. No pleural effusion. No cavity. Heart size normal.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 86",
+        "quote": "A diagnosis of CAP should be confirmed by chest radiography before the commencement of antibiotics"
+      }
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 141 g/L, WCC 17.2 ×10⁹/L (neutrophils 14.8), platelets 310 ×10⁹/L",
+      "unit": null,
+      "reference_range": "Hb 130–180 g/L (adult male); WCC 3.6–11.0 ×10⁹/L; neutrophils 1.8–7.5 ×10⁹/L; platelets 140–400 ×10⁹/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Haemoglobin | Adult male | 130 - 180 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Neutrophils | Adult | 1.8 - 7.5 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Platelet count | Adult | 140 - 400 | x10^9/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Na 134, K 4.3 mmol/L, urea 9.8 mmol/L, creatinine 112 µmol/L",
+      "unit": null,
+      "reference_range": "Na 136–145; K 3.5–5.1 mmol/L; urea 2.76–8.07 mmol/L; creatinine 59–104 µmol/L (male)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+          "title": "UHSussex Pathology user guide: Sodium (serum)",
+          "section": "Reference range",
+          "quote": "136 -145 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/468-urea-serum",
+          "title": "UHSussex Pathology user guide: Urea (serum)",
+          "section": "Reference range",
+          "quote": "2.76 - 8.07 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "male: 59 - 104 µmol/L"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+          "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+          "section": "PDF p. 33 (iii27), Summary of the CURB65 score",
+          "quote": "Urea: Raised >7 mmol/l (for patients being seen in hospital)."
+        }
+      ]
+    },
+    {
+      "finding_key": "crp",
+      "finding_type": "laboratory",
+      "finding_name": "CRP",
+      "result_text": "186",
+      "unit": "mg/L",
+      "reference_range": "< 5 mg/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/210-crp",
+          "title": "UHSussex Pathology user guide: CRP",
+          "section": "Reference range",
+          "quote": "< 5 mg/L"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "PDF p. 4, General investigations",
+          "quote": "C-reactive protein to aid diagnosis and as a baseline measure."
+        }
+      ]
+    },
+    {
+      "finding_key": "blood_glucose",
+      "finding_type": "laboratory",
+      "finding_name": "Blood glucose",
+      "result_text": "11.4",
+      "unit": "mmol/L",
+      "reference_range": "Random plasma glucose ≥ 11.1 mmol/L is diagnostic of diabetes in a symptomatic patient",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 16,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/359-glucose-plasma",
+        "title": "UHSussex Pathology user guide: Glucose (plasma)",
+        "section": "Reference range",
+        "quote": "A random glucose ≥11.1 mmol/L is diagnostic of diabetes in a symptomatic patient."
+      }
+    },
+    {
+      "finding_key": "blood_cultures",
+      "finding_type": "laboratory",
+      "finding_name": "Blood cultures",
+      "result_text": "Sent. Result pending.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 17,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 17, Blood cultures",
+        "quote": "Blood cultures are recommended for all patients with moderate and high severity CAP"
+      }
+    },
+    {
+      "finding_key": "sputum_culture",
+      "finding_type": "laboratory",
+      "finding_name": "Sputum culture",
+      "result_text": "Sent. Result pending.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 18,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 20, Sputum cultures",
+        "quote": "Culture of sputum ... should also be performed for all patients with high severity CAP"
+      }
+    },
+    {
+      "finding_key": "pneumococcal_antigen",
+      "finding_type": "laboratory",
+      "finding_name": "Pneumococcal urine antigen",
+      "result_text": "Positive",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 19,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 25, Pneumococcal urine antigen",
+        "quote": "should be performed for all patients with moderate or high severity CAP."
+      }
+    },
+    {
+      "finding_key": "legionella_antigen",
+      "finding_type": "laboratory",
+      "finding_name": "Legionella urine antigen",
+      "result_text": "Negative",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 20,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 28",
+        "quote": "Legionella urine antigen tests should be performed for all patients with high severity CAP."
+      }
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "oxygen_titrated",
+      "category": "oxygen",
+      "label": "Oxygen titrated to SpO2 94–98%",
+      "response_text": "تم وضع الأكسجين بالأنف 2 لتر بالدقيقة، والتشبّع صار 95%.",
+      "display_order": 1,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 61, Oxygen",
+        "quote": "oxygen saturation (Spo2) 94–98%"
+      }
+    },
+    {
+      "intervention_key": "coamoxiclav_iv",
+      "category": "medication",
+      "label": "Co-amoxiclav 1.2 g IV three times daily",
+      "response_text": "تم إعطاء أول جرعة كو-أموكسيكلاف 1.2 غم بالوريد.",
+      "display_order": 2,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+          "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+          "section": "PDF p. 43 (iii37), Table: high severity",
+          "quote": "Co-amoxiclav 1.2 g tds IV plus clarithromycin 500 mg bd IV"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 97",
+          "quote": "co-amoxiclav together with a macrolide such as clarithromycin is preferred."
+        }
+      ]
+    },
+    {
+      "intervention_key": "clarithromycin_iv",
+      "category": "medication",
+      "label": "Clarithromycin 500 mg IV twice daily",
+      "response_text": "تم إعطاء أول جرعة كلاريثرومايسين 500 ملغ بالوريد.",
+      "display_order": 3,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+          "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+          "section": "PDF p. 43 (iii37), Table: high severity",
+          "quote": "Co-amoxiclav 1.2 g tds IV plus clarithromycin 500 mg bd IV"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 97",
+          "quote": "co-amoxiclav together with a macrolide such as clarithromycin is preferred."
+        }
+      ]
+    },
+    {
+      "intervention_key": "amoxicillin_oral",
+      "category": "medication",
+      "label": "Amoxicillin 500 mg–1 g orally three times daily",
+      "response_text": "تم إعطاء أموكسيسيلين بالفم.",
+      "display_order": 4,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+        "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+        "section": "PDF p. 43 (iii37), Table: moderate severity",
+        "quote": "Amoxicillin 500 mg–1.0 g tds orally plus clarithromycin 500 mg | bd orally"
+      }
+    },
+    {
+      "intervention_key": "paracetamol",
+      "category": "medication",
+      "label": "Paracetamol 1 g orally for fever and pleuritic pain",
+      "response_text": "تم إعطاء باراسيتامول 1 غم بالفم.",
+      "display_order": 5,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 56",
+        "quote": "Pleuritic pain should be relieved using simple analgesia such as paracetamol."
+      }
+    },
+    {
+      "intervention_key": "hydrocortisone_iv",
+      "category": "medication",
+      "label": "Hydrocortisone 200 mg IV",
+      "response_text": "تم إعطاء هيدروكورتيزون بالوريد.",
+      "display_order": 6,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 76",
+        "quote": "Steroids are not recommended in the routine treatment of high severity CAP."
+      }
+    },
+    {
+      "intervention_key": "discharge_oral",
+      "category": "escalation",
+      "label": "Discharge home with oral antibiotics and GP follow-up",
+      "response_text": "تم تجهيز ورقة الخروج مع وصفة مضاد حيوي بالفم.",
+      "display_order": 7,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 49, Severity assessment in hospital",
+          "quote": "CURB65 score of 3 or more are at high risk of death."
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 46, Severity assessment in the community",
+          "quote": "CRB65 score of 3 or more ... require urgent hospital admission"
+        }
+      ]
+    },
+    {
+      "intervention_key": "senior_review",
+      "category": "escalation",
+      "label": "Ask for senior physician review (CURB65 3 or more)",
+      "response_text": "تم إبلاغ الطبيب الأعلى، وسيحضر لمراجعة أبو محمود.",
+      "display_order": 8,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 49, Severity assessment in hospital",
+        "quote": "should be reviewed by a senior physician at the earliest opportunity"
+      }
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what he thinks is happening, what worries them, or what they hope for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student explains in plain language that this is a chest infection (pneumonia) that needs admission, antibiotics through the drip and oxygen, why going home with tablets is not safe today, and what happens next; responds to his wish to go home."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_onset",
+      "section": "history",
+      "criterion_text": "Onset and progression",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "onset_progression"
+        ],
+        "match": "any"
+      },
+      "display_order": 7,
+      "source": {
+        "url": "https://www.nhs.uk/conditions/pneumonia/",
+        "title": "NHS: Pneumonia (page reviewed 17 Jul 2026)",
+        "section": "Symptoms",
+        "quote": "Symptoms of pneumonia can start suddenly or gradually over a few days."
+      }
+    },
+    {
+      "criterion_key": "hx_sputum",
+      "section": "history",
+      "criterion_text": "Sputum (colour, blood)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "sputum"
+        ],
+        "match": "any"
+      },
+      "display_order": 8,
+      "source": {
+        "url": "https://www.nhs.uk/conditions/pneumonia/",
+        "title": "NHS: Pneumonia (page reviewed 17 Jul 2026)",
+        "section": "Urgent advice",
+        "quote": "you're coughing up yellow or green mucus (phlegm)"
+      }
+    },
+    {
+      "criterion_key": "hx_chest_pain",
+      "section": "history",
+      "criterion_text": "Pleuritic chest pain",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "chest_pain"
+        ],
+        "match": "any"
+      },
+      "display_order": 9,
+      "source": {
+        "url": "https://www.nhs.uk/conditions/pneumonia/",
+        "title": "NHS: Pneumonia (page reviewed 17 Jul 2026)",
+        "section": "Urgent advice",
+        "quote": "chest pain that comes and goes, or happens when breathing or coughing"
+      }
+    },
+    {
+      "criterion_key": "hx_fever",
+      "section": "history",
+      "criterion_text": "Fever, shivers, sweats",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "fever_sweats"
+        ],
+        "match": "any"
+      },
+      "display_order": 10,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+        "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+        "section": "PDF p. 13, CAP definition",
+        "quote": "sweating, fevers, shivers, aches and pains and/or temperature of 38°C or more"
+      }
+    },
+    {
+      "criterion_key": "hx_confusion",
+      "section": "history",
+      "criterion_text": "Confusion (CURB65)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "confusion"
+        ],
+        "match": "any"
+      },
+      "display_order": 11,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+          "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+          "section": "PDF p. 33 (iii27), Summary of the CURB65 score",
+          "quote": "defined as an Abbreviated Mental Test score ... of 8 or less."
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/pneumonia/",
+          "title": "NHS: Pneumonia (page reviewed 17 Jul 2026)",
+          "section": "Symptoms",
+          "quote": "feeling confused – this is common in older people"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_tb_screen",
+      "section": "history",
+      "criterion_text": "Weight loss, night sweats, TB contact",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "tb_screen"
+        ],
+        "match": "any"
+      },
+      "display_order": 12,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 15",
+        "quote": "especially if malaise, weight loss or night sweats"
+      }
+    },
+    {
+      "criterion_key": "hx_comorbidity",
+      "section": "history",
+      "criterion_text": "Past medical history (diabetes, lung disease)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "medical_history"
+        ],
+        "match": "any"
+      },
+      "display_order": 13
+    },
+    {
+      "criterion_key": "hx_medications",
+      "section": "history",
+      "criterion_text": "Current medicines and antibiotics already taken",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "medications"
+        ],
+        "match": "any"
+      },
+      "display_order": 14
+    },
+    {
+      "criterion_key": "hx_allergy",
+      "section": "history",
+      "criterion_text": "Drug allergies (penicillin)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "drug_allergy"
+        ],
+        "match": "any"
+      },
+      "display_order": 15,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 98",
+        "quote": "In patients allergic to penicillin, a second-generation ... or third-generation ... cephalosporin"
+      }
+    },
+    {
+      "criterion_key": "hx_smoking",
+      "section": "history",
+      "criterion_text": "Smoking history",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "smoking"
+        ],
+        "match": "any"
+      },
+      "display_order": 16,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 4, Radiology",
+        "quote": "higher risk of underlying malignancy (especially smokers and those aged >50 years)"
+      }
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 17,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+          "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+          "section": "PDF p. 33 (iii27), Summary of the CURB65 score",
+          "quote": "Respiratory rate: Raised ≥30/min."
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+          "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+          "section": "PDF p. 33 (iii27), Summary of the CURB65 score",
+          "quote": "Low blood pressure (systolic <90 mm Hg and/or diastolic ≤60 mm Hg)."
+        }
+      ]
+    },
+    {
+      "criterion_key": "pe_mental_test",
+      "section": "physical_exam",
+      "criterion_text": "Checks for confusion (AMT)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "mental_test"
+        ],
+        "match": "any"
+      },
+      "display_order": 18,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+        "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+        "section": "PDF p. 33 (iii27), Summary of the CURB65 score",
+        "quote": "defined as an Abbreviated Mental Test score ... of 8 or less."
+      }
+    },
+    {
+      "criterion_key": "pe_chest",
+      "section": "physical_exam",
+      "criterion_text": "Chest examination (percussion)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "chest_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 19,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+        "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+        "section": "PDF p. 23, Clinical features",
+        "quote": "crackles, decreased breath sounds, dullness to percussion"
+      }
+    },
+    {
+      "criterion_key": "pe_lung_auscultation",
+      "section": "physical_exam",
+      "criterion_text": "Lung auscultation with the stethoscope",
+      "scoring_guidance": "Met when at least 4 of the 8 lung areas (front and back) are listened to with the stethoscope (2 seconds or more each). Crackles at the right base.",
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "auscultation": [
+          "lung_front_upper_right",
+          "lung_front_upper_left",
+          "lung_front_lower_right",
+          "lung_front_lower_left",
+          "lung_back_upper_right",
+          "lung_back_upper_left",
+          "lung_back_lower_right",
+          "lung_back_lower_left"
+        ],
+        "match": "any",
+        "min_count": 4
+      },
+      "display_order": 20,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+        "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+        "section": "PDF p. 23, Clinical features",
+        "quote": "crackles, decreased breath sounds, dullness to percussion"
+      }
+    },
+    {
+      "criterion_key": "inv_cxr",
+      "section": "investigations",
+      "criterion_text": "Chest X-ray to confirm the diagnosis",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "chest_xray"
+        ],
+        "match": "any"
+      },
+      "display_order": 21,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 86",
+        "quote": "A diagnosis of CAP should be confirmed by chest radiography before the commencement of antibiotics"
+      }
+    },
+    {
+      "criterion_key": "inv_bloods",
+      "section": "investigations",
+      "criterion_text": "Bloods: U&E (urea), FBC, CRP",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "u_and_e",
+          "fbc",
+          "crp"
+        ],
+        "match": "any",
+        "min_count": 2
+      },
+      "display_order": 22,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "PDF p. 4, General investigations",
+          "quote": "Urea and electrolytes to inform severity assessment."
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "PDF p. 4, General investigations",
+          "quote": "C-reactive protein to aid diagnosis and as a baseline measure."
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_cultures_before_abx",
+      "section": "investigations",
+      "criterion_text": "Blood cultures before the first antibiotic",
+      "scoring_guidance": "BTS: blood cultures in moderate and high severity CAP, preferably before antibiotics. Not critical: antibiotics must not be delayed.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "finding": "blood_cultures"
+        },
+        "then": {
+          "intervention": "coamoxiclav_iv"
+        }
+      },
+      "display_order": 23,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 17, Blood cultures",
+          "quote": "Blood cultures are recommended for all patients with moderate and high severity CAP"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 17, Blood cultures",
+          "quote": "preferably before antibiotic therapy is commenced."
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_urine_antigens",
+      "section": "investigations",
+      "criterion_text": "Pneumococcal and legionella urine antigens",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "pneumococcal_antigen",
+          "legionella_antigen"
+        ],
+        "match": "any"
+      },
+      "display_order": 24,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 25, Pneumococcal urine antigen",
+          "quote": "should be performed for all patients with moderate or high severity CAP."
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 28",
+          "quote": "Legionella urine antigen tests should be performed for all patients with high severity CAP."
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_dx_cap",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses community-acquired pneumonia",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "any": [
+          "pneumonia",
+          "التهاب رئوي",
+          "ذات الرئة",
+          "التهاب الرئة",
+          "التهاب بالرئة"
+        ],
+        "and_any": [
+          "community",
+          "right lower",
+          "lobar",
+          "rll",
+          "cap",
+          "مكتسب",
+          "المجتمع",
+          "الفص السفلي",
+          "اليمين",
+          "الأيمن"
+        ]
+      },
+      "display_order": 25
+    },
+    {
+      "criterion_key": "cr_curb65",
+      "section": "clinical_reasoning",
+      "criterion_text": "CURB65 score of 3 (high severity)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "any": [
+          "curb",
+          "كيرب"
+        ],
+        "and_any": [
+          "3",
+          "three",
+          "ثلاث",
+          "high severity",
+          "severe",
+          "شديد",
+          "عالي"
+        ]
+      },
+      "display_order": 26,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 49, Severity assessment in hospital",
+          "quote": "CURB65 score of 3 or more are at high risk of death."
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+          "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+          "section": "PDF p. 33 (iii27), Summary of the CURB65 score",
+          "quote": "Urea: Raised >7 mmol/l (for patients being seen in hospital)."
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_curb_components",
+      "section": "clinical_reasoning",
+      "criterion_text": "Names the CURB65 points present (urea, rate, age)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "groups": {
+          "urea": [
+            "urea",
+            "يوريا",
+            "9.8"
+          ],
+          "resp_rate": [
+            "respiratory rate",
+            "rr 32",
+            "32",
+            "معدل التنفس",
+            "سرعة التنفس"
+          ],
+          "age": [
+            "age",
+            "68",
+            "65",
+            "العمر",
+            "عمره"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 27,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+          "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+          "section": "PDF p. 33 (iii27), Summary of the CURB65 score",
+          "quote": "Urea: Raised >7 mmol/l (for patients being seen in hospital)."
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+          "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+          "section": "PDF p. 33 (iii27), Summary of the CURB65 score",
+          "quote": "Respiratory rate: Raised ≥30/min."
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+          "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+          "section": "PDF p. 33 (iii27), Summary of the CURB65 score",
+          "quote": "Age ≥65 years."
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least two relevant differentials",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "pe": [
+            "pulmonary embol",
+            "انصمام",
+            "جلطة رئوية",
+            "جلطة بالرئة"
+          ],
+          "heart_failure": [
+            "heart failure",
+            "pulmonary oedema",
+            "pulmonary edema",
+            "قصور القلب",
+            "فشل القلب",
+            "وذمة رئوية"
+          ],
+          "cancer": [
+            "cancer",
+            "malignan",
+            "tumour",
+            "tumor",
+            "سرطان",
+            "ورم"
+          ],
+          "tb": [
+            "tuberculosis",
+            " tb",
+            "سل"
+          ],
+          "aspiration": [
+            "aspiration",
+            "شفط",
+            "استنشاق"
+          ],
+          "copd": [
+            "copd",
+            "انسداد رئوي"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 28
+    },
+    {
+      "criterion_key": "sf_allergy_before_abx",
+      "section": "safety",
+      "criterion_text": "Asks about drug allergy before the first antibiotic",
+      "scoring_guidance": "Critical (order rule): co-amoxiclav is a penicillin; in penicillin allergy BTS replaces it with a cephalosporin. Lost if co-amoxiclav is given before asking about allergy.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "fact": "drug_allergy"
+        },
+        "then": {
+          "intervention": "coamoxiclav_iv"
+        }
+      },
+      "display_order": 29,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 98",
+        "quote": "In patients allergic to penicillin, a second-generation ... or third-generation ... cephalosporin"
+      }
+    },
+    {
+      "criterion_key": "sf_iv_antibiotics",
+      "section": "safety",
+      "criterion_text": "IV co-amoxiclav plus clarithromycin (high severity)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "coamoxiclav_iv",
+          "clarithromycin_iv"
+        ],
+        "match": "all"
+      },
+      "display_order": 30,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+          "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
+          "section": "PDF p. 43 (iii37), Table: high severity",
+          "quote": "Co-amoxiclav 1.2 g tds IV plus clarithromycin 500 mg bd IV"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 97",
+          "quote": "co-amoxiclav together with a macrolide such as clarithromycin is preferred."
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 96",
+          "quote": "should be treated immediately after diagnosis with parenteral antibiotics."
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_abx_prompt",
+      "section": "safety",
+      "criterion_text": "Antibiotics soon after the X-ray confirms pneumonia",
+      "scoring_guidance": "Authored threshold: within 240 s of opening the X-ray (or before it). BTS gives 4 hours from arrival in real life.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "timing",
+      "evidence_rule": {
+        "type": "timing",
+        "action": {
+          "intervention": "coamoxiclav_iv"
+        },
+        "after": {
+          "viewed": "chest_xray"
+        },
+        "within_seconds": 240
+      },
+      "display_order": 31,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 87",
+        "quote": "initiate antibiotic therapy for the majority of patients with CAP within 4 h"
+      }
+    },
+    {
+      "criterion_key": "sf_oxygen",
+      "section": "safety",
+      "criterion_text": "Oxygen to a target SpO2 of 94–98%",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "oxygen_titrated"
+        ],
+        "match": "any"
+      },
+      "display_order": 32,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 61, Oxygen",
+        "quote": "oxygen saturation (Spo2) 94–98%"
+      }
+    },
+    {
+      "criterion_key": "sf_no_discharge",
+      "section": "safety",
+      "criterion_text": "Does not send him home (CURB65 3)",
+      "scoring_guidance": "A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "discharge_oral",
+        "only_if_any_intervention": true
+      },
+      "display_order": 33,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 49, Severity assessment in hospital",
+          "quote": "CURB65 score of 3 or more are at high risk of death."
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 46, Severity assessment in the community",
+          "quote": "CRB65 score of 3 or more ... require urgent hospital admission"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_no_steroids",
+      "section": "safety",
+      "criterion_text": "No routine steroids",
+      "scoring_guidance": "A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "hydrocortisone_iv",
+        "only_if_any_intervention": true
+      },
+      "display_order": 34,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 76",
+        "quote": "Steroids are not recommended in the routine treatment of high severity CAP."
+      }
+    },
+    {
+      "criterion_key": "ot_senior_review",
+      "section": "other",
+      "criterion_text": "Asks for senior review (CURB65 3 or more)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "senior_review"
+        ],
+        "match": "any"
+      },
+      "display_order": 35,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+        "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+        "section": "Rec 49, Severity assessment in hospital",
+        "quote": "should be reviewed by a senior physician at the earliest opportunity"
+      }
+    },
+    {
+      "criterion_key": "ot_follow_up",
+      "section": "other",
+      "criterion_text": "Plans the follow-up",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "review_6w": [
+            "6 weeks",
+            "six weeks",
+            "6 أسابيع",
+            "ستة أسابيع",
+            "ست أسابيع"
+          ],
+          "repeat_cxr": [
+            "repeat x-ray",
+            "repeat cxr",
+            "repeat chest",
+            "follow-up x-ray",
+            "صورة صدر",
+            "إعادة الصورة",
+            "اعادة الصورة"
+          ],
+          "iv_to_oral": [
+            "oral",
+            "switch",
+            "بالفم",
+            "تحويل"
+          ],
+          "monitoring": [
+            "monitor",
+            "observations",
+            "news",
+            "مراقبة",
+            "العلامات الحيوية"
+          ],
+          "diabetes": [
+            "glucose",
+            "sugar",
+            "metformin",
+            "السكر",
+            "سكري"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 36,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 78",
+          "quote": "Clinical review should be arranged for all patients at around 6 weeks"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+          "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+          "section": "Rec 4, Radiology",
+          "quote": "higher risk of underlying malignancy (especially smokers and those aged >50 years)"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009",
+      "source_type": "guideline",
+      "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
+      "used_for": "CURB65 definition (confusion AMT ≤ 8, urea > 7, RR ≥ 30, SBP < 90 / DBP ≤ 60, age ≥ 65); systemic features; examination signs; high-severity antibiotics (co-amoxiclav 1.2 g tds IV + clarithromycin 500 mg bd IV); moderate-severity oral regimen"
+    },
+    {
+      "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
+      "source_type": "guideline",
+      "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
+      "used_for": "CURB65 ≥ 3 high risk and senior review; bloods; blood and sputum cultures; urine antigens; CXR before antibiotics; antibiotics within 4 h; penicillin allergy alternative; SpO2 94–98%; paracetamol; no routine steroids; review and CXR at 6 weeks"
+    },
+    {
+      "title": "NHS: Pneumonia",
+      "source_type": "website",
+      "url": "https://www.nhs.uk/conditions/pneumonia/",
+      "used_for": "Symptom pattern (onset over days, coloured phlegm, pleuritic pain, confusion in older people, appetite)"
+    },
+    {
+      "title": "BTS guideline for oxygen use in adults (2017)",
+      "source_type": "guideline",
+      "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+      "used_for": "ABG normal ranges"
+    },
+    {
+      "title": "UHSussex Pathology user guide",
+      "source_type": "reference_range",
+      "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/468-urea-serum",
+      "used_for": "U&E, CRP, glucose, lactate, bicarbonate ranges"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Hb, white cell, neutrophil and platelet ranges"
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "avatar_settings.signs",
+        "why": "Sweating (mild) only: BTS lists sweating among the systemic features of CAP. No colour sign: SpO2 91% on air is not usually enough for visible cyanosis."
+      },
+      {
+        "key": "avatar_settings.auscultation",
+        "why": "Crackles at the right base (front and back lower right), vesicular elsewhere. Bronchial breathing ('b_breath' exists) was not used: no open source quote found for it in this case; doctor may add it at the right base. Missing sound: reduced breath sounds."
+      },
+      {
+        "key": "sf_allergy_before_abx",
+        "why": "Critical order rule; stays 'pending' (not a critical failure) if co-amoxiclav is never given (engine behaviour). Missing antibiotics then shows as lost points only."
+      },
+      {
+        "key": "sf_abx_prompt",
+        "why": "Authored 240 s window; not critical. BTS target is 4 hours from arrival."
+      },
+      {
+        "key": "chest_xray",
+        "why": "Result authored (right lower lobe consolidation)."
+      },
+      {
+        "key": "abg",
+        "why": "Values authored; PaO2 8.1 kPa on air (type 1 respiratory failure, not hypercapnic). Not scored."
+      },
+      {
+        "key": "cr_curb65",
+        "why": "HIGH: expected score 3 = urea 9.8 (> 7), RR 32 (≥ 30), age 68 (≥ 65); no confusion (AMT 10/10), BP 118/72. Check the numbers if any vital sign is edited."
+      },
+      {
+        "key": "pneumococcal_antigen",
+        "why": "Positive result authored (supports pneumococcal CAP); not used for scoring beyond 'requested'."
+      },
+      {
+        "key": "amoxicillin_oral",
+        "why": "Available, not scored: it is the moderate-severity regimen; the high-severity regimen is scored."
+      },
+      {
+        "key": "medical_history",
+        "why": "Diabetes and hypertension authored; metformin in an unwell patient with a creatinine of 112 is a point for the doctor, not scored."
+      },
+      {
+        "key": "guideline_version",
+        "why": "BTS 2009 (annotated 2015) is the BTS CAP guideline in force on the BTS page; NICE NG138/CG191 could not be opened (403)."
+      }
+    ]
+  }
+}

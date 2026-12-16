@@ -42,7 +42,8 @@ SEEDS_DIR = os.path.dirname(seed_mod.DEFAULT_SEED)
 ABU_AHMAD = seed_mod.DEFAULT_SEED
 NEW_FILES = ["abu_jihad_copd.json", "um_omar_ugib.json", "dana_anaphylaxis.json",
              "abu_salim_as.json", "um_jamil_af.json", "abu_yousef_cirrhosis.json",
-             "saja_asthma.json"]
+             "saja_asthma.json", "um_yazan_pe.json", "qusai_pneumothorax.json",
+             "abu_mahmoud_cap.json", "majd_dka.json"]
 ALL_FILES = ["abu_ahmad_stemi.json"] + NEW_FILES
 _results = []
 
@@ -88,6 +89,26 @@ EXPECTED = {
         "avatar": "female_young",
         "signs": [],
         "critical": {"inv_peak_flow", "sf_salbutamol", "sf_steroids"},
+    },
+    "um_yazan_pe.json": {
+        "avatar": "female_mid",
+        "signs": [],
+        "critical": {"sf_bleeding_before_anticoag", "sf_anticoag_before_ctpa"},
+    },
+    "qusai_pneumothorax.json": {
+        "avatar": "male_young",
+        "signs": [],
+        "critical": {"sf_cxr_before_aspiration", "sf_cxr_before_drain"},
+    },
+    "abu_mahmoud_cap.json": {
+        "avatar": "male_old",
+        "signs": [("sweating", "mild")],
+        "critical": {"sf_allergy_before_abx"},
+    },
+    "majd_dka.json": {
+        "avatar": "male_young",
+        "signs": [],
+        "critical": {"sf_fluids_before_insulin", "sf_k_before_insulin"},
     },
 }
 
@@ -159,6 +180,13 @@ def run_pure():
         "um_jamil_af.json": table("normal", "vesicular"),
         "abu_yousef_cirrhosis.json": table("normal", "vesicular"),
         "saja_asthma.json": table("normal", "wheeze"),
+        "um_yazan_pe.json": table("normal", "vesicular"),
+        # استرواح الصدر: لا يوجد ملف لنقص/غياب صوت التنفّس، فبقي vesicular.
+        "qusai_pneumothorax.json": table("normal", "vesicular"),
+        "abu_mahmoud_cap.json": table("normal", "vesicular",
+                                      lung_front_lower_right="crackles",
+                                      lung_back_lower_right="crackles"),
+        "majd_dka.json": table("normal", "vesicular"),
     }
     check("every case file has an intended stethoscope table",
           set(want_sounds) == {os.path.basename(p) for p in ALL_FILES},
