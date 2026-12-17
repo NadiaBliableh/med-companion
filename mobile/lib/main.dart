@@ -365,28 +365,31 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                       const SizedBox(height: 12),
 
                       // Forgot password
-                      Row(
-                        children: [
-                          const Spacer(),
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => ForgotPasswordScreen(
-                                    initialEmail: _emailController.text,
-                                  ),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton(
+                          style: TextButton.styleFrom(
+                            minimumSize: Size.zero,
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => ForgotPasswordScreen(
+                                  initialEmail: _emailController.text,
                                 ),
-                              );
-                            },
-                            child: const Text(
-                              'Forgot password?',
-                              style: TextStyle(
-                                color: neonCyan,
-                                fontSize: 13,
                               ),
+                            );
+                          },
+                          child: const Text(
+                            'Forgot password?',
+                            style: TextStyle(
+                              color: neonCyan,
+                              fontSize: 13,
                             ),
                           ),
-                        ],
+                        ),
                       ),
 
                       const SizedBox(height: 18),
@@ -486,7 +489,6 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 30),
 
                       // Navigate to Create Account

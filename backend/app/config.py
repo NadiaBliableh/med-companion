@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     # تفريغ كلام الطالب عبر Groq Whisper. يُقرأ من .env (GROQ_STT_MODEL).
     groq_stt_model: str = "whisper-large-v3"
 
+    # Optional curriculum tutor provider; configured only through OPENAI_API_KEY.
+    openai_api_key: SecretStr | None = None
+    openai_model: str = "gpt-4o-mini"
+
     # TURN لمكالمة الجلسة المشتركة (Cloudflare Realtime). اختياريان: إن غابا تعمل
     # المكالمة بـSTUN فقط (نفس الشبكة/شبكات منزلية). من .env فقط:
     # CLOUDFLARE_TURN_KEY_ID و CLOUDFLARE_TURN_API_TOKEN. لا يصلان للمتصفح أبدًا.
