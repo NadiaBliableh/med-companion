@@ -4,7 +4,12 @@ import '../l10n/app_language.dart';
 import '../profile/profile_theme.dart';
 
 /// بديل غير-ويب: المستكشف يعمل داخل iframe على الويب فقط حاليًا.
-Widget heartExplorerView({String? view}) => Container(
+Widget heartExplorerView({
+  String? view,
+  int? lessonId,
+  Map<String, Object?>? simulationState,
+  ValueChanged<String>? onStructureSelected,
+}) => Container(
       alignment: Alignment.center,
       padding: const EdgeInsets.all(20),
       child: Text(
