@@ -102,8 +102,39 @@ def _check_signs(signs, where, errors):
                       f"(pallor, cyanosis, jaundice or erythema)")
 
 
+def _check_site_setting(site, v, where, errors):
+    """قيمة موقع في sites: اسم صوت، أو {"sound"?, "gain"? 0..1} أو {"absent": true}."""
+    if isinstance(v, str):
+        if v not in AUSCULTATION_SOUNDS:
+            errors.append(f"{where}.sites: unknown sound '{v}'")
+        return
+    if not isinstance(v, dict) or not v:
+        errors.append(f"{where}.sites.{site}: must be a sound name or an "
+                      f"object with sound, gain or absent")
+        return
+    for k in v:
+        if k not in ("sound", "gain", "absent"):
+            errors.append(f"{where}.sites.{site}: unknown field '{k}'")
+    if "sound" in v and v["sound"] not in AUSCULTATION_SOUNDS:
+        errors.append(f"{where}.sites: unknown sound '{v['sound']}'")
+    if "gain" in v:
+        g = v["gain"]
+        if isinstance(g, bool) or not isinstance(g, (int, float)) \
+                or not 0 <= g <= 1:
+            errors.append(f"{where}.sites.{site}: gain must be a number "
+                          f"from 0 to 1")
+    if "absent" in v:
+        if v["absent"] is not True:
+            errors.append(f"{where}.sites.{site}: absent must be true "
+                          f"(leave it out for a normal site)")
+        elif "sound" in v or "gain" in v:
+            errors.append(f"{where}.sites.{site}: an absent site takes no "
+                          f"sound or gain")
+
+
 def _check_auscultation(cfg, errors):
-    """avatar_settings.auscultation = {heart, lungs, sites{site: sound}}."""
+    """avatar_settings.auscultation = {heart, lungs, sites{site: sound | {...}}}.
+    heart_rate لا يُكتب هنا: الخادم يأخذه من نتيجة heart_rate في الحالة."""
     where = "avatar_settings.auscultation"
     if not isinstance(cfg, dict):
         errors.append(f"{where} must be an object")
@@ -118,11 +149,10 @@ def _check_auscultation(cfg, errors):
     if not isinstance(sites, dict):
         errors.append(f"{where}.sites must be an object")
         return
-    for site, sound in sites.items():
+    for site, value in sites.items():
         if site not in AUSCULTATION_SITES:
             errors.append(f"{where}.sites: unknown site '{site}'")
-        if sound not in AUSCULTATION_SOUNDS:
-            errors.append(f"{where}.sites: unknown sound '{sound}'")
+        _check_site_setting(site, value, where, errors)
 
 
 def _check_ref(ref, where, facts, findings, interventions, errors):

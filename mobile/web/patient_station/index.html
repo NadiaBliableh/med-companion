@@ -21,6 +21,7 @@
     import { Auscultation, createStethoscope, SITES as AUSC_SITES } from "./lib/auscultation.mjs";
     import { parseMode, guidesAllowed, createModeClock, MODE_LABELS, TIME_UP_MSG,
              timelineParts, fmtClock } from "./lib/station-modes.mjs";
+    import { createPending, createLatest } from "./lib/request-guards.mjs";
 
     // سياق WebGL متوافق مع XR من لحظة إنشائه.
     // بدون هذا، three.js ينادي gl.makeXRCompatible() عند دخول VR، فيعيد Chrome
@@ -693,6 +694,7 @@
       };
       setStatus("يجري التقييم...");
       try {
+        await auscFlushBeforeSubmit();                  // آخر استماع يُسجَّل قبل إغلاق الجلسة
         const r = await apiFetch(API_BASE + `/osce/sessions/${sessionId}/submit`, {
           method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
           body: JSON.stringify(body) });
@@ -1574,13 +1576,14 @@
     }
 
     function endSessionLocally() {
+      // السماعة أولًا: إيقافها يبلّغ الاستماع الجاري، وتبليغه يحتاج رقم الجلسة.
+      try { auscStop(); } catch (e) {}
       sessionId = null;
       stopModeTicker();
       closeRealtime();
       floorHolder = null; _remotePatient = 0;
       callCloseAll();
       presenceStop();
-      try { auscStop(); } catch (e) {}
       try { close2d(); } catch (e) {}
       renderShare(); updateTalkUi();
     }
@@ -2213,12 +2216,19 @@
       for (const k in timers) { clearInterval(timers[k]); delete timers[k]; }
     }
 
+    // عدّة loadPanel قد تتداخل (طلبك + حدث زميل + انتهاء عدّاد): آخر طلب يفوز،
+    // فردّ أقدم يصل متأخرًا لا يرجّع فحصًا مطلوبًا إلى «غير مطلوب».
+    const _panelLatest = createLatest();
     async function loadPanel() {
+      const seq = _panelLatest.next();
       try {
         const r = await apiFetch(API_BASE + `/osce/sessions/${sessionId}/panel`,
                               { headers: authHeader() });
+        if (!_panelLatest.isLatest(seq)) return;
         if (!r.ok) { setStatus("تعذّر تحميل اللوحة (" + r.status + ").", true); return; }
-        panelTabs = (await r.json()).tabs || [];
+        const tabs = (await r.json()).tabs || [];
+        if (!_panelLatest.isLatest(seq)) return;
+        panelTabs = tabs;
         if (!activeTab && panelTabs.length) activeTab = panelTabs[0].key;
         renderPanel();
       } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
@@ -3003,14 +3013,24 @@
     // وضع الاختبار يطفئه دائمًا. ?guides=0 يطفئه للتجربة.
     const guidesEnabled = () => guidesAllowed({ mode: sessionMode, presentation, guidesParam: _params.get('guides') });
 
-    async function logAuscultation(site, seconds) {
-      const sid = sessionId;
+    // تسجيلات الاستماع الجارية: التسليم ينتظرها (auscFlushBeforeSubmit) فلا تصل بعد إغلاق الجلسة.
+    const _auscPending = createPending();
+    function logAuscultation(site, seconds) {
+      const sid = sessionId;                              // الجلسة لحظة انتهاء الاستماع، لا لحظة وصول الردّ
       if (!sid || !authToken) return;
-      try {
-        await apiFetch(API_BASE + `/osce/sessions/${sid}/auscultation`, {
-          method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ site, seconds }) });
-      } catch (e) { console.warn('[auscultation] log failed:', e); }
+      _auscPending.track((async () => {
+        try {
+          const r = await apiFetch(API_BASE + `/osce/sessions/${sid}/auscultation`, {
+            method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+            body: JSON.stringify({ site, seconds }) });
+          if (!r.ok) console.warn('[auscultation] log not saved:', r.status);
+        } catch (e) { console.warn('[auscultation] log failed:', e); }
+      })());
+    }
+    /** قبل التسليم: يبلّغ الاستماع الجاري (السماعة ما زالت على موقع) وينتظر كل التسجيلات. */
+    async function auscFlushBeforeSubmit() {
+      try { if (ausc) ausc.flush(); } catch (e) {}
+      await _auscPending.settle();
     }
 
     /** عند دخول الجلسة: تجهيز السماعة لهذا المريض وهذه الحالة. */
@@ -3074,7 +3094,8 @@
       if (site === _stethSite) return;                    // لا نكرّر الرسالة كل إطار
       _stethSite = site;
       if (!guidesEnabled()) { setStatus("السماعة على جسم المريض."); return; }   // بلا اسم الموقع
-      setStatus(site ? "السماعة على: " + AUSC_SITES[site].ar + "."
+      const note = site && ausc ? ausc.noteFor(site) : '';   // تدريب فقط: "أصوات التنفس غائبة/منخفضة"
+      setStatus(site ? "السماعة على: " + AUSC_SITES[site].ar + (note ? " — " + note : "") + "."
                      : "السماعة خارج مواقع الفحص. يمكن تجربة موضع آخر على الصدر أو الظهر.");
     }
 

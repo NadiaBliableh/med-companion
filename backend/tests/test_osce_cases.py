@@ -170,6 +170,106 @@ def run_pure():
           auscultation.site_sounds({})["tricuspid"] == "normal"
           and auscultation.site_sounds(None)["lung_back_lower_left"] == "vesicular")
 
+    # ---- السماعة بلا ملفات صوت جديدة: absent (صمت) و gain (شدّة أقل) ----
+    # حالات وهمية (fixtures) بنفس شكل الحقل؛ ملفات الحالات الحقيقية لا تُلمس هنا.
+    left = ("lung_front_upper_left", "lung_front_lower_left",
+            "lung_back_upper_left", "lung_back_lower_left")
+    fixtures = {
+        "pneumothorax": {"auscultation": {
+            "heart": "normal", "lungs": "vesicular",
+            "sites": {s: {"absent": True} for s in left}}},
+        "cap": {"auscultation": {
+            "heart": "normal", "lungs": "vesicular",
+            "sites": {"lung_front_lower_right": {"sound": "crackles", "gain": 0.4},
+                      "lung_back_lower_right": {"sound": "crackles", "gain": 0.4}}}},
+        "gain_only": {"auscultation": {
+            "lungs": "wheeze", "sites": {"lung_back_upper_right": {"gain": 0.5},
+                                         "mitral": "s41"}}},
+    }
+    ptx = auscultation.site_settings(fixtures["pneumothorax"])
+    check("pneumothorax fixture: 4 left lung sites silent",
+          all(ptx[s] == {"sound": None, "gain": 0.0} for s in left), ptx)
+    check("pneumothorax fixture: right lung and heart unchanged",
+          all(ptx[s] == {"sound": "vesicular", "gain": 1.0}
+              for s in auscultation.LUNG_SITES if s not in left)
+          and all(ptx[s] == {"sound": "normal", "gain": 1.0}
+                  for s in auscultation.HEART_SITES), ptx)
+    cap = auscultation.site_settings(fixtures["cap"])
+    check("CAP fixture: right base crackles at gain 0.4",
+          cap["lung_back_lower_right"] == {"sound": "crackles", "gain": 0.4}
+          and cap["lung_back_lower_left"] == {"sound": "vesicular", "gain": 1.0},
+          cap)
+    gonly = auscultation.site_settings(fixtures["gain_only"])
+    check("gain without sound keeps the lungs sound; string override still works",
+          gonly["lung_back_upper_right"] == {"sound": "wheeze", "gain": 0.5}
+          and gonly["mitral"] == {"sound": "s41", "gain": 1.0}, gonly)
+    check("site_sounds: absent site -> None",
+          auscultation.site_sounds(fixtures["pneumothorax"])["lung_back_upper_left"]
+          is None)
+    for name, settings in fixtures.items():
+        errs = []
+        vc._check_auscultation(settings["auscultation"], errs)
+        check(f"validator accepts the {name} fixture", not errs, errs)
+    if node:
+        js = ("import {siteSettings} from 'file:///" + os.path.join(
+                  station, "lib", "auscultation.mjs").replace(os.sep, "/") + "';"
+              "const f=JSON.parse(process.argv[1]);const o={};"
+              "for(const k in f)o[k]=siteSettings(f[k].auscultation);"
+              "console.log(JSON.stringify(o));")
+        r = subprocess.run([node, "--input-type=module", "-e", js,
+                            json.dumps(fixtures)],
+                           capture_output=True, text=True, timeout=60)
+        got = json.loads(r.stdout) if r.returncode == 0 else {}
+        for name, settings in fixtures.items():
+            want = auscultation.site_settings(settings)
+            check(f"{name} fixture: station sound+gain per site = server",
+                  got.get(name) == want, got.get(name) or r.stderr[-300:])
+
+    def ausc_errors(sites):
+        errs = []
+        vc._check_auscultation({"sites": sites}, errs)
+        return errs
+
+    for label, sites, needle in (
+        ("gain above 1", {"mitral": {"gain": 1.5}}, "gain must be a number"),
+        ("gain not a number", {"mitral": {"gain": "low"}}, "gain must be a number"),
+        ("gain true", {"mitral": {"gain": True}}, "gain must be a number"),
+        ("absent false", {"mitral": {"absent": False}}, "absent must be true"),
+        ("absent with a sound",
+         {"lung_back_lower_left": {"absent": True, "sound": "crackles"}},
+         "absent site takes no sound or gain"),
+        ("unknown site field", {"mitral": {"volume": 0.5}}, "unknown field 'volume'"),
+        ("empty site object", {"mitral": {}}, "must be a sound name or an object"),
+        ("unknown sound in object", {"mitral": {"sound": "beep"}},
+         "unknown sound 'beep'"),
+    ):
+        errs = ausc_errors(sites)
+        check(f"detects: auscultation site {label}",
+              any(needle in e for e in errs), errs)
+    errs = []
+    vc._check_auscultation({"heart": "normal", "heart_rate": 110}, errs)
+    check("detects: heart_rate written in the case (it comes from the finding)",
+          any("unknown field 'heart_rate'" in e for e in errs), errs)
+
+    # ---- نبض الحالة لصوت القلب: من نتيجة heart_rate ----
+    for text, want in (("105, regular", 105), ("118, regular, weak", 118),
+                       ("  96 regular", 96), ("irregularly irregular", None),
+                       ("1050", None), ("", None), (None, None)):
+        check(f"heart rate from {text!r} -> {want}",
+              auscultation.heart_rate_from_text(text) == want,
+              auscultation.heart_rate_from_text(text))
+    base = {"pain_level": 3, "auscultation": {"heart": "normal"}}
+    p = auscultation.with_heart_rate(base, "112, regular")
+    check("with_heart_rate adds auscultation.heart_rate, keeps the rest",
+          p == {"pain_level": 3,
+                "auscultation": {"heart": "normal", "heart_rate": 112}}
+          and base == {"pain_level": 3, "auscultation": {"heart": "normal"}}, p)
+    check("with_heart_rate: no field yet -> creates it",
+          auscultation.with_heart_rate({}, "96, regular")
+          == {"auscultation": {"heart_rate": 96}})
+    check("with_heart_rate: no usable heart rate -> presentation unchanged",
+          auscultation.with_heart_rate(base, "irregular") is base)
+
     # ---- الأخطاء المقصودة تُكتشف ----
     base = _load("dana_anaphylaxis.json")
 
@@ -446,9 +546,15 @@ def run_db():
 
         sess = osce.create_session(uid, dana_case)
         sid = sess["session_id"]
-        check("Dana: session presentation carries the auscultation field",
+        check("Dana: session presentation carries the auscultation field "
+              "(+ heart rate from her heart_rate finding)",
               sess["presentation"].get("auscultation")
-              == {"heart": "normal", "lungs": "wheeze"}, sess["presentation"])
+              == {"heart": "normal", "lungs": "wheeze", "heart_rate": 128},
+              sess["presentation"])
+        st = osce.get_session_state(sess["session_id"], uid)
+        check("Dana: /state presentation has the same heart rate",
+              st["presentation"]["auscultation"].get("heart_rate") == 128,
+              st["presentation"].get("auscultation"))
         out = osce.post_auscultation(sid, uid, "lung_front_upper_right", 3.24)
         check("stethoscope use is logged (site + seconds)",
               out == {"status": "logged", "site": "lung_front_upper_right",

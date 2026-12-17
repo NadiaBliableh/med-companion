@@ -62,14 +62,60 @@ const LABEL_H = 0.032;        // ارتفاع بطاقة الاسم (متر)
 const LABEL_GAP = 0.040;      // أقل مسافة عمودية بين بطاقتين
 const COL_HEART = 0xff5a4f, COL_LUNG = 0x3aa0ff, COL_LIT = 0xfff3a0;
 
-/** صوت كل موقع من حقل الحالة {heart, lungs, sites:{site: sound}} (كلها اختيارية). */
-export function siteSounds(cfg) {
+/**
+ * صوت كل موقع وشدّته من حقل الحالة {heart, lungs, sites} (كلها اختيارية).
+ * قيمة الموقع في sites: اسم صوت، أو {absent: true} (صمت)، أو {sound?, gain: 0..1}.
+ * يرجّع {site: {sound: name|null, gain}}؛ null = صمت. نفس المنطق في الخادم
+ * (site_settings في backend/app/osce/auscultation.py).
+ */
+export function siteSettings(cfg) {
   cfg = cfg || {};
   const out = {};
-  HEART_SITES.forEach(s => { out[s] = cfg.heart || DEFAULT_HEART; });
-  LUNG_SITES.forEach(s => { out[s] = cfg.lungs || DEFAULT_LUNGS; });
-  Object.entries(cfg.sites || {}).forEach(([s, name]) => { if (s in out && name) out[s] = name; });
+  HEART_SITES.forEach(s => { out[s] = { sound: cfg.heart || DEFAULT_HEART, gain: 1 }; });
+  LUNG_SITES.forEach(s => { out[s] = { sound: cfg.lungs || DEFAULT_LUNGS, gain: 1 }; });
+  for (const [s, v] of Object.entries(cfg.sites || {})) {
+    if (!(s in out) || !v) continue;
+    if (typeof v === 'string') { out[s] = { sound: v, gain: 1 }; continue; }
+    if (typeof v !== 'object') continue;
+    let gain = (typeof v.gain === 'number' && Number.isFinite(v.gain)) ? v.gain : 1;
+    gain = Math.min(1, Math.max(0, gain));
+    out[s] = (v.absent === true || gain <= 0) ? { sound: null, gain: 0 }
+                                               : { sound: v.sound || out[s].sound, gain };
+  }
   return out;
+}
+
+/** صوت كل موقع فقط: {site: name|null}. */
+export function siteSounds(cfg) {
+  const out = {};
+  for (const [s, v] of Object.entries(siteSettings(cfg))) out[s] = v.sound;
+  return out;
+}
+
+/** ملاحظة وضع التدريب لموقع: "أصوات التنفس غائبة" / "... منخفضة"، أو '' للطبيعي. */
+export function siteNote(site, setting) {
+  if (!setting) return '';
+  const what = HEART_SITES.includes(site) ? 'أصوات القلب' : 'أصوات التنفس';
+  if (setting.sound === null) return what + ' غائبة';
+  if (setting.gain < 1) return what + ' منخفضة';
+  return '';
+}
+
+// نبض كل تسجيل قلب (نبضة/دقيقة)، قيس 2026-12-16: كل ملف مقطوع على عدد صحيح من
+// النبضات، فالنبض = عدد النبضات ÷ طول الملف (والارتباط الذاتي لغلاف الصوت يوافقه).
+export const HEART_BASE_BPM = {
+  normal: 59, s31: 68, s41: 75, 'as-early': 74, ms: 61, mr: 50,
+  ar: 54, ps: 64, asd: 77, vsd: 76, rub2: 68, splits21: 75,
+};
+// سرعة التشغيل تغيّر طبقة الصوت أيضًا، فتُحصر بمدى يبقى فيه الصوت طبيعيًا.
+export const RATE_MIN = 0.75;
+export const RATE_MAX = 1.8;
+
+/** سرعة تشغيل صوت القلب لنبض الحالة: HR ÷ نبض التسجيل، محصورة. 1 لغير القلب أو بلا نبض. */
+export function playbackRate(sound, heartRate) {
+  const base = HEART_BASE_BPM[sound], hr = Number(heartRate);
+  if (!base || !(hr > 0)) return 1;
+  return Math.round(Math.min(RATE_MAX, Math.max(RATE_MIN, hr / base)) * 1000) / 1000;
 }
 
 /** شدة الصوت ووضوحه حسب المسافة عن مركز الموقع. */
@@ -96,7 +142,9 @@ export class Auscultation {
     this.getAudioContext = getAudioContext;
     this.soundsBase = soundsBase;
     this.onUse = onUse;
+    this.settings = siteSettings(null);
     this.sounds = siteSounds(null);
+    this.heartRate = null;           // نبض الحالة (presentation.auscultation.heart_rate)
     this.anchor = null;              // عظمة الصدر التي تُنسب لها المواقع
     this.local = {};                 // site -> Vector3 في فضاء العظمة
     this.meshes = [];
@@ -209,8 +257,22 @@ export class Auscultation {
   }
 
   // ------------------------------ الحالة ------------------------------
-  /** حقل auscultation من ملف الحالة. */
-  setCase(cfg) { this.stop(); this.sounds = siteSounds(cfg); this.preload(); }
+  /** حقل auscultation من ملف الحالة (والخادم يضيف له heart_rate). */
+  setCase(cfg) {
+    this.stop();
+    this.settings = siteSettings(cfg);
+    this.sounds = siteSounds(cfg);
+    const hr = Number(cfg && cfg.heart_rate);
+    this.heartRate = hr > 0 ? hr : null;
+    if (this._guides) {                                // ملاحظات البطاقات تتبع الحالة الجديدة
+      this._disposeGuides();
+      if (this._guideOn) this.showGuides(true);
+    }
+    this.preload();
+  }
+
+  /** ملاحظة وضع التدريب لهذا الموقع ('' للطبيعي). */
+  noteFor(site) { return siteNote(site, this.settings[site]); }
 
   // ------------------------------ الاستماع ------------------------------
   /**
@@ -223,17 +285,36 @@ export class Auscultation {
     const site = (n && lv.gain > 0) ? n.site : null;
     this._track(site);
     if (!site) { this._dbgSite = null; this._silence(); return null; }
-    const sound = this.sounds[site];
+    const st = this.settings[site] || { sound: this.sounds[site], gain: 1 };
+    const sound = st.sound;
     if (this.debug && site !== this._dbgSite) {
       this._dbgSite = site;
-      console.log('[auscultation] playing ' + sound + '.mp3 @ ' + (SITES[site].en || site)
+      console.log('[auscultation] ' + (sound === null ? 'absent (silent)'
+        : 'playing ' + sound + '.mp3' + (st.gain < 1 ? ' x' + st.gain : '')
+          + (HEART_BASE_BPM[sound] && this.heartRate ? ' rate ' + playbackRate(sound, this.heartRate) : ''))
+        + ' @ ' + (SITES[site].en || site)
         + (this._missing.has(sound) ? ' (file missing: silent)' : ''));
     }
-    this._play(sound, lv);
-    return { site, dist: n.dist, gain: lv.gain, sound };
+    // موقع غائب: صمت، لكن الاستماع يُحسب (الطالب فحص الموقع فعلًا).
+    if (sound === null) this._silence();
+    else this._play(sound, { gain: lv.gain * st.gain, cutoff: lv.cutoff });
+    return { site, dist: n.dist, gain: lv.gain * st.gain, sound };
   }
 
   stop() { this._track(null); this._silence(); }
+
+  /**
+   * يبلّغ مدة الاستماع الجاري الآن (قبل التسليم مثلًا) ويكمل العدّ من جديد،
+   * بلا إيقاف الصوت. أقصر من MIN_REPORT: لا تبليغ، ويستمر العدّ.
+   */
+  flush() {
+    const c = this._cur;
+    if (!c) return;
+    const now = performance.now(), secs = (now - c.t0) / 1000;
+    if (secs < MIN_REPORT) return;
+    if (this.onUse) { try { this.onUse(c.site, Math.round(secs * 10) / 10); } catch (e) {} }
+    c.t0 = now;
+  }
 
   // حساب مدة الاستماع لكل موقع وتبليغها.
   _track(site) {
@@ -268,7 +349,8 @@ export class Auscultation {
 
   /** تحميل كل أصوات الحالة مسبقًا (عند فتح المحطة)، فلا يتأخر أول استماع. */
   preload() {
-    return Promise.all([...new Set(Object.values(this.sounds))].map(n => this._load(n)));
+    const names = [...new Set(Object.values(this.sounds))].filter(n => n);   // null = موقع صامت
+    return Promise.all(names.map(n => this._load(n)));
   }
 
   // فكّ الملف لا يحتاج سياق الصوت الحيّ (الذي ينتظر أول تفاعل من المستخدم).
@@ -323,6 +405,7 @@ export class Auscultation {
     this._killVoices(XFADE);                         // احتياط: لا مصدر ثانٍ أبدًا
     const ctx = this._ctx, t = ctx.currentTime;
     const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    src.playbackRate.value = playbackRate(name, this.heartRate);   // صوت القلب بنبض الحالة
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + fade);
     src.connect(g); g.connect(this._filter);
@@ -409,41 +492,50 @@ export class Auscultation {
       hit.userData.site = key;
       node.add(dot, ring, hit);
 
-      const label = this._labelSprite(SITES[key].label || SITES[key].ar, false);
-      const lp = this._labelLocal[key] || p;
-      label.position.copy(lp); label.scale.multiply(inv);
       // طرف البطاقة القريب من الجسم هو نقطة تثبيتها (البطاقة تمتد للخارج).
       const outer = (SITES[key].u >= 0 ? 1 : -1) * (SITES[key].side === 'front' ? 1 : -1);   // +1 = يمين الناظر
+      const label = this._labelSprite(SITES[key].label || SITES[key].ar, this.noteFor(key), outer > 0);
+      const lp = this._labelLocal[key] || p;
+      label.position.copy(lp); label.scale.multiply(inv);
       label.center.set(outer > 0 ? 0 : 1, 0.5);
       const line = new T.Line(new T.BufferGeometry().setFromPoints([p, lp]),
         new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, toneMapped: false }));
       g.add(node, line, label);
-      this._guideItems[key] = { node, dot, ring, hit, label, line, base: new T.Color(base), lit: -1, shown: true };
+      this._guideItems[key] = { node, dot, ring, hit, label, line, base: new T.Color(base), lit: -1, card: 0, shown: true };
     }
     this.anchor.add(g);
     this._guides = g;
   }
 
-  _labelSprite(text) {
+  /**
+   * بطاقة اسم الموقع. note (وضع التدريب، مثل "أصوات التنفس غائبة") تظهر بجانب الاسم
+   * فقط والسماعة على الموقع (draw(true, true)). القماش بعرض النص الأطول، والبطاقة
+   * الأقصر ملتصقة بطرف التثبيت (anchorLeft = طرفها القريب من الجسم يسار القماش).
+   */
+  _labelSprite(text, note = '', anchorLeft = true) {
     const T = this.THREE, H = 96, pad = 26, font = 'bold 50px "Segoe UI", Tahoma, Arial, sans-serif';
+    const full = note ? text + ' — ' + note : text;
     const cv = document.createElement('canvas');
     let ctx = cv.getContext('2d'); ctx.font = font;
-    const W = Math.ceil(ctx.measureText(text).width) + pad * 2;
+    const width = (s) => Math.ceil(ctx.measureText(s).width) + pad * 2;
+    const W = width(full), Wtext = width(text);
     cv.width = W; cv.height = H;
     const tex = new T.CanvasTexture(cv);
     if (T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
     const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }));
     sp.scale.set(LABEL_H * W / H, LABEL_H, 1);
-    sp.userData.draw = (lit) => {
+    sp.userData.draw = (lit, withNote = false) => {
+      const s = (withNote && note) ? full : text;
+      const w = (withNote && note) ? W : Wtext, x0 = anchorLeft ? 0 : W - w;
       ctx = cv.getContext('2d'); ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = lit ? 'rgba(13,138,128,0.96)' : 'rgba(27,29,34,0.86)';
       ctx.strokeStyle = lit ? '#fff3a0' : 'rgba(255,255,255,0.55)'; ctx.lineWidth = 4;
-      const r = 22; ctx.beginPath();
-      ctx.moveTo(r + 2, 2); ctx.arcTo(W - 2, 2, W - 2, H - 2, r); ctx.arcTo(W - 2, H - 2, 2, H - 2, r);
-      ctx.arcTo(2, H - 2, 2, 2, r); ctx.arcTo(2, 2, W - 2, 2, r); ctx.closePath(); ctx.fill(); ctx.stroke();
+      const r = 22, L = x0 + 2, R = x0 + w - 2; ctx.beginPath();
+      ctx.moveTo(L + r, 2); ctx.arcTo(R, 2, R, H - 2, r); ctx.arcTo(R, H - 2, L, H - 2, r);
+      ctx.arcTo(L, H - 2, L, 2, r); ctx.arcTo(L, 2, R, 2, r); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.font = font; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       try { ctx.direction = 'rtl'; } catch (e) {}
-      ctx.fillText(text, W / 2, H / 2 + 3);
+      ctx.fillText(s, x0 + w / 2, H / 2 + 3);
       tex.needsUpdate = true;
     };
     sp.userData.draw(false);
@@ -465,17 +557,20 @@ export class Auscultation {
       if (!shown) continue;
       let k = 0;
       if (probe) k = Math.max(0, 1 - pose.point.distanceTo(probe) / GUIDE_NEAR);
+      const onSite = k >= 0.6;                                     // السماعة نفسها على الموقع
       if (hover === key) k = Math.max(k, 0.85);
       k = Math.round(k * 10) / 10;
+      // الملاحظة (غائبة/منخفضة) تظهر فقط والسماعة على الموقع، لا بمرور المؤشّر.
+      const card = k >= 0.6 ? (onSite ? 2 : 1) : 0;
+      if (card !== it.card) { it.card = card; it.label.userData.draw(card > 0, card === 2); }
       if (k === it.lit) continue;
-      const was = it.lit; it.lit = k;
+      it.lit = k;
       const pulse = 1 + 0.9 * k;
       it.dot.scale.set(pulse, pulse, 0.45 * pulse);
       it.ring.scale.setScalar(1 + 0.6 * k);
       it.ring.material.opacity = 0.55 + 0.45 * k;
       it.dot.material.color.copy(it.base).lerp(new this.THREE.Color(COL_LIT), k);
       it.ring.material.color.set(k > 0.3 ? COL_LIT : 0xffffff);
-      if ((k >= 0.6) !== (was >= 0.6)) it.label.userData.draw(k >= 0.6);
     }
   }
 
