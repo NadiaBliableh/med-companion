@@ -44,6 +44,7 @@ class CardiacPhaseState {
   final double durationFraction;
 }
 
+// needs_review: cardiac_phase_volume_fraction, cardiac_phase_duration_fraction (see simulations/number_review.dart)
 const cardiacCycle = <CardiacPhaseState>[
   CardiacPhaseState(
     phase: CardiacPhase.ventricularFilling,

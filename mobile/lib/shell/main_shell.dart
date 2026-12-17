@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ai_tutor/ai_tutor.dart';
 import '../l10n/app_language.dart';
 import '../learn/learn_home_screen.dart';
 import '../osce/osce_library_screen.dart';
@@ -72,6 +73,8 @@ class _MainShellState extends State<MainShell> {
       textDirection: appTextDirection,
       child: Scaffold(
         body: _page(),
+        // المدرّس الذكي على تاب Learn فقط (لا فوق OSCE ولا Profile).
+        floatingActionButton: _index == 0 ? AiTutorLauncher(api: _api) : null,
         bottomNavigationBar: NavigationBar(
           backgroundColor: pCard,
           indicatorColor: pTeal.withValues(alpha: 0.18),

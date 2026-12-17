@@ -7,6 +7,7 @@ class ConductionEvent {
   final String ecgRegion;
 }
 
+// needs_review: conduction_timing_ms (see simulations/number_review.dart)
 const conductionEvents = <ConductionEvent>[
   ConductionEvent('sa_node', 'SA node', 'العقدة الجيبية الأذينية', 0, 'P'),
   ConductionEvent('atria', 'Atrial activation', 'تنشيط الأذينين', 35, 'P'),
@@ -79,6 +80,7 @@ class ConductionController {
   }
 }
 
+// needs_review: schematic_ecg_shape (see simulations/number_review.dart)
 const schematicEcg = <(double, double)>[
   (0, 0),
   (.12, 0),

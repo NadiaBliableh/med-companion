@@ -82,6 +82,7 @@ def get_subject_outline(subject_id, student_id):
                 t.display_order AS topic_order,
                 l.id AS lesson_id,
                 l.title_en AS lesson_title,
+                l.lesson_key,
                 l.summary,
                 l.display_order AS lesson_order,
                 lp.status AS progress_status,
@@ -137,6 +138,7 @@ def get_subject_outline(subject_id, student_id):
             {
                 "id": row["lesson_id"],
                 "title": row["lesson_title"],
+                "lesson_key": row["lesson_key"],
                 "description": row["summary"],
                 "display_order": row["lesson_order"],
                 "status": status,
@@ -178,6 +180,7 @@ def get_lesson_detail(lesson_id, student_id):
             SELECT
                 l.id,
                 l.title_en,
+                l.lesson_key,
                 l.summary,
                 l.status,
                 l.is_content_ready,
@@ -275,6 +278,7 @@ def get_lesson_detail(lesson_id, student_id):
     return {
         "id": lesson["id"],
         "title": lesson["title_en"],
+        "lesson_key": lesson["lesson_key"],
         "description": lesson["summary"],
         "can_open": True,  # نجَح الفتح ⇒ منشور وله محتوى.
         "is_available": lesson["is_content_ready"],

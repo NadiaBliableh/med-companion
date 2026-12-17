@@ -150,10 +150,12 @@ class ProfileApi {
 
   /// طلب خام مع التوكن (GET أو DELETE، أو POST بجسم JSON اختياري). يرمي عند 401 وانقطاع
   /// الاتصال فقط؛ باقي الردود يفسّرها المستدعي (يحتاج رمز الخطأ و Retry-After).
+  /// timeout: 20 ثانية افتراضيًا؛ المدرّس الذكي يمرّر مهلة أطول.
   Future<http.Response> send(
     String method,
     String path, {
     Map<String, dynamic>? body,
+    Duration timeout = const Duration(seconds: 20),
   }) async {
     final headers = await _headers(json: body != null);
     final uri = Uri.parse('$baseUrl$path');
@@ -166,7 +168,7 @@ class ProfileApi {
                   : _client.post(uri,
                       headers: headers,
                       body: body == null ? null : jsonEncode(body)))
-          .timeout(const Duration(seconds: 20));
+          .timeout(timeout);
     } catch (_) {
       throw ApiException(tr('تعذّر الاتصال بالخادم. يرجى التأكد من الاتصال والمحاولة مجددًا.',
           'Could not reach the server. Check your connection and try again.'));

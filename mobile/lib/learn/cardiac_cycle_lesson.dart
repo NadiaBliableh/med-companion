@@ -776,6 +776,7 @@ class _WiggersPainter extends CustomPainter {
   bool shouldRepaint(_WiggersPainter oldDelegate) => true;
 }
 
+// needs_review: cardiac_cycle_presets (see simulations/number_review.dart)
 const _presets = {
   'Rest': restingCycle,
   'Exercise': CardiacParameters(heartRate: 135, edv: 130, esv: 48),

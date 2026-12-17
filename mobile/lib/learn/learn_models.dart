@@ -38,10 +38,13 @@ class Lesson {
     required this.displayOrder,
     required this.status,
     required this.isAvailable,
+    this.lessonKey,
   });
 
   final int id;
   final String title;
+  /// مفتاح ثابت للدرس من الخادم (مثل cv_cardiac_cycle)، أو null.
+  final String? lessonKey;
   final String? description; // قد تكون null
   final int displayOrder;
   final String status; // not_started | in_progress | completed (تقدّم الطالب فقط)
@@ -54,6 +57,7 @@ class Lesson {
         displayOrder: _int(j['display_order']),
         status: (j['status'] ?? 'not_started') as String,
         isAvailable: (j['is_available'] ?? false) as bool,
+        lessonKey: j['lesson_key'] as String?,
       );
 }
 

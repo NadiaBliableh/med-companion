@@ -2,12 +2,14 @@ import 'dart:math' as math;
 
 import 'cardiac_cycle_model.dart';
 
+// needs_review: resting_cycle_defaults (see simulations/number_review.dart)
 const restingCycle = CardiacParameters(heartRate: 75, edv: 120, esv: 50);
 
 /// Illustrative timing at 75 bpm. Increasing rate reduces the fraction
 /// reserved for passive filling, redistributing it across the other phases.
 class CardiacTimeline {
   CardiacTimeline(this.parameters) : assert(parameters.isValid) {
+    // needs_review: cardiac_phase_duration_fraction (see simulations/number_review.dart)
     final filling = (.45 - (parameters.heartRate - 75) * .002).clamp(.19, .60);
     final other = (1 - filling) / .55;
     starts = List.unmodifiable([
@@ -58,6 +60,7 @@ class CardiacTimeline {
       elapsed: seconds * position,
       phaseProgress: local,
       volume: parameters.esv + (parameters.edv - parameters.esv) * fill,
+      // needs_review: wiggers_pressures_mmhg (see simulations/number_review.dart)
       atrialPressure: interpolate([7, 5, 10, 7, 9, 7]),
       ventricularPressure:
           interpolate([7, 4, 10, 80, 95, 7]) + 32 * ejectionPulse,

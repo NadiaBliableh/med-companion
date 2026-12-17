@@ -1,6 +1,9 @@
 """Idempotently publish interactive cardiovascular lessons 02–05.
 
-Run only against a local development database after migrations 003 and 004.
+Run only against a local development database after migrations 003, 004 and 014
+(take a pg_dump backup first), or against med_companion_test.
+Each lesson gets its stable lesson_key (migration 014), used by the app and the
+AI tutor instead of DB ids or English titles.
 Existing lesson IDs and all learner data are preserved. The operation only
 inserts/updates the named curriculum lessons, their keyed content blocks, and
 their readiness flag.
@@ -20,6 +23,7 @@ TOPIC = "Heart Structure & Blood Flow"
 LESSONS = [
     {
         "title": "Heart Valves & Great Vessels",
+        "key": "cv_valves_great_vessels",
         "order": 2,
         "ar": "صمامات القلب والأوعية الكبرى",
         "summary": "Relate valve locations and pressure-driven one-way flow to the great vessels connected to the heart.",
@@ -35,6 +39,7 @@ LESSONS = [
     },
     {
         "title": "Blood Flow Through the Heart",
+        "key": "cv_blood_flow",
         "order": 3,
         "ar": "تدفق الدم عبر القلب",
         "summary": "Trace blood through pulmonary and systemic circulations in the correct anatomical sequence.",
@@ -47,6 +52,7 @@ LESSONS = [
     },
     {
         "title": "Cardiac Cycle",
+        "key": "cv_cardiac_cycle",
         "order": 4,
         "ar": "الدورة القلبية",
         "summary": "Explain cardiac filling and ejection through chamber activity, pressure changes, and valve states.",
@@ -63,6 +69,7 @@ LESSONS = [
     },
     {
         "title": "Cardiac Conduction System",
+        "key": "cv_conduction_system",
         "order": 5,
         "ar": "جهاز التوصيل القلبي",
         "summary": "Describe the normal electrical activation pathway and its relationship to coordinated contraction and the ECG.",
@@ -110,13 +117,13 @@ def update_curriculum():
             if row:
                 lesson_id = row["id"]
                 conn.execute(
-                    "UPDATE public.lessons SET title_ar=%s, summary=%s, display_order=%s, status='published' WHERE id=%s",
-                    (lesson["ar"], lesson["summary"], order, lesson_id),
+                    "UPDATE public.lessons SET title_ar=%s, summary=%s, display_order=%s, status='published', lesson_key=%s WHERE id=%s",
+                    (lesson["ar"], lesson["summary"], order, lesson["key"], lesson_id),
                 )
             else:
                 lesson_id = conn.execute(
-                    "INSERT INTO public.lessons (topic_id,title_ar,title_en,summary,display_order,status) VALUES (%s,%s,%s,%s,%s,'published') RETURNING id",
-                    (topic["id"], lesson["ar"], lesson["title"], lesson["summary"], order),
+                    "INSERT INTO public.lessons (topic_id,title_ar,title_en,summary,display_order,status,lesson_key) VALUES (%s,%s,%s,%s,%s,'published',%s) RETURNING id",
+                    (topic["id"], lesson["ar"], lesson["title"], lesson["summary"], order, lesson["key"]),
                 ).fetchone()["id"]
             ids.append(lesson_id)
             for block_order, (section, kind, title, body, data) in enumerate(lesson["blocks"], 1):

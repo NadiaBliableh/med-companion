@@ -29,6 +29,7 @@ class LessonDetailScreen extends StatefulWidget {
     required this.lessonId,
     required this.lessonTitle,
     required this.onSignedOut,
+    this.lessonKey,
     this.interactiveLessonNumber,
   });
 
@@ -36,11 +37,23 @@ class LessonDetailScreen extends StatefulWidget {
   final int lessonId;
   final String lessonTitle; // يظهر أثناء التحميل
   final VoidCallback onSignedOut;
+
+  /// مفتاح الدرس الثابت (lesson_key) من الخادم؛ يُرسَل للمدرّس الذكي.
+  final String? lessonKey;
   final int? interactiveLessonNumber;
 
   @override
   State<LessonDetailScreen> createState() => _LessonDetailScreenState();
 }
+
+/// دروس القلب التفاعلية 02–05 (شغل Nadia) حسب مفتاح الدرس الثابت (lesson_key،
+/// migration 014)، لا حسب العنوان الإنجليزي ولا رقم الـid في القاعدة.
+const Map<String, int> interactiveLessonNumbers = {
+  'cv_valves_great_vessels': 2,
+  'cv_blood_flow': 3,
+  'cv_cardiac_cycle': 4,
+  'cv_conduction_system': 5,
+};
 
 // (key, labelEn, labelAr) — الترتيب الثابت للمراحل الخمس.
 const List<List<String>> _kTabs = [
@@ -94,8 +107,9 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
 
   void _updateTutorContext(String tab) {
     aiTutorContext.value = <String, dynamic>{
+      // lesson_id محلي فقط (لمعرفة الشاشة عند الإغلاق)؛ الخادم يعتمد lesson_key.
       'lesson_id': widget.lessonId,
-      'lesson_title': widget.lessonTitle,
+      if (widget.lessonKey != null) 'lesson_key': widget.lessonKey,
       'tab': tab,
       'activity': tab == 'review' ? 'lesson review' : 'lesson study',
     };
