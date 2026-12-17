@@ -1,13 +1,20 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_language.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
 
-/// Updated by lesson and simulation screens as the learner navigates.
+/// سياق الشاشة الحالية للمدرّس الذكي. شاشات الدرس والمحاكاة تحدّثه أثناء التنقّل.
+/// الخادم يعتمد 'lesson_key' (مفتاح الدرس الثابت) فقط لاختيار الدرس.
 final ValueNotifier<Map<String, dynamic>> aiTutorContext =
     ValueNotifier<Map<String, dynamic>>(<String, dynamic>{});
+
+/// مهلة سؤال المدرّس (أطول من باقي الطلبات لأن الإجابة تُولَّد).
+const Duration kTutorTimeout = Duration(seconds: 60);
 
 class AiTutorLauncher extends StatelessWidget {
   const AiTutorLauncher({super.key, required this.api});
@@ -16,19 +23,19 @@ class AiTutorLauncher extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FloatingActionButton.small(
     heroTag: 'med-companion-ai-tutor',
-    tooltip: tr('افتح المدرّس الذكي', 'Ask Med Companion AI Tutor'),
+    tooltip: tr('المدرّس الذكي', 'AI Tutor'),
     backgroundColor: pTeal,
     foregroundColor: const Color(0xFF06202A),
     onPressed: () {
       if (MediaQuery.sizeOf(context).width >= 760) {
         showGeneralDialog<void>(
           context: context,
-          barrierLabel: 'AI Tutor',
+          barrierLabel: tr('المدرّس الذكي', 'AI Tutor'),
           barrierDismissible: true,
           barrierColor: Colors.black54,
           transitionDuration: const Duration(milliseconds: 180),
           pageBuilder: (_, _, _) => Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: Material(
               color: pCard,
               child: SizedBox(
@@ -40,7 +47,7 @@ class AiTutorLauncher extends StatelessWidget {
           ),
           transitionBuilder: (_, animation, _, child) => SlideTransition(
             position: Tween(
-              begin: const Offset(1, 0),
+              begin: Offset(appTextDirection == TextDirection.rtl ? -1 : 1, 0),
               end: Offset.zero,
             ).animate(animation),
             child: child,
@@ -68,9 +75,20 @@ class _TutorSheet extends StatefulWidget {
 }
 
 class _TutorTurn {
-  const _TutorTurn(this.role, this.content);
+  const _TutorTurn(
+    this.role,
+    this.content, {
+    this.lessonTitle,
+    this.sources = const [],
+    this.refused = false,
+  });
   final String role;
   final String content;
+
+  /// عنوان الدرس الذي استُخدمت أقسامه في الإجابة (من الخادم).
+  final String? lessonTitle;
+  final List<({String title, String url})> sources;
+  final bool refused;
 }
 
 class _TutorSheetState extends State<_TutorSheet> {
@@ -82,13 +100,29 @@ class _TutorSheetState extends State<_TutorSheet> {
   String? _retryQuestion;
   int? _conversationId;
   String _mode = 'ask';
-  List<Map<String, String>> _sources = [];
 
   @override
   void dispose() {
     _input.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  String _detail(List<int> bodyBytes) {
+    try {
+      final body = jsonDecode(utf8.decode(bodyBytes));
+      final detail = body is Map ? body['detail'] : null;
+      if (detail is String && detail.isNotEmpty) return detail;
+    } catch (_) {}
+    return '';
+  }
+
+  String _minutes(int m) {
+    if (appLanguage.value != 'ar') return m == 1 ? '1 minute' : '$m minutes';
+    if (m == 1) return 'دقيقة واحدة';
+    if (m == 2) return 'دقيقتين';
+    if (m <= 10) return '$m دقائق';
+    return '$m دقيقة';
   }
 
   Future<void> _send([String? prompt]) async {
@@ -107,32 +141,68 @@ class _TutorSheetState extends State<_TutorSheet> {
       _input.clear();
     });
     try {
-      final result =
-          await widget.api.postJson(
-                '/ai-tutor/chat',
-                body: {
-                  'message': question,
-                  'mode': _mode,
-                  'context': aiTutorContext.value,
-                  if (_conversationId != null)
-                    'conversation_id': _conversationId,
-                },
-              )
-              as Map<String, dynamic>;
+      // lesson_id/lesson_title محليان؛ الخادم يختار الدرس بـlesson_key فقط.
+      final screen = Map<String, dynamic>.of(aiTutorContext.value)
+        ..remove('lesson_id')
+        ..remove('lesson_title');
+      final res = await widget.api.send(
+        'POST',
+        '/ai-tutor/chat',
+        body: {
+          'message': question,
+          'mode': _mode,
+          'context': screen,
+          if (_conversationId != null) 'conversation_id': _conversationId,
+        },
+        timeout: kTutorTimeout,
+      );
       if (!mounted) return;
+      if (res.statusCode == 429) {
+        final seconds = int.tryParse(res.headers['retry-after'] ?? '') ?? 0;
+        final wait = seconds > 0
+            ? ' ${tr('المحاولة ممكنة بعد', 'Try again in')} ${_minutes((seconds / 60).ceil())}.'
+            : '';
+        setState(() {
+          _error = '${_detail(res.bodyBytes)}$wait'.trim();
+          _retryQuestion = question;
+        });
+        return;
+      }
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        final detail = _detail(res.bodyBytes);
+        setState(() {
+          _error = detail.isNotEmpty
+              ? detail
+              : tr(
+                  'تعذّر الحصول على إجابة. يُرجى المحاولة مجددًا.',
+                  'Could not get an answer. Please try again.',
+                );
+          _retryQuestion = question;
+        });
+        return;
+      }
+      final result =
+          jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+      final lesson = result['lesson'];
+      final lessonTitle = lesson is Map
+          ? tr('${lesson['title_ar'] ?? ''}', '${lesson['title'] ?? ''}').trim()
+          : '';
       setState(() {
         _conversationId = result['conversation_id'] as int?;
-        _turns.add(_TutorTurn('assistant', result['answer'] as String));
+        _turns.add(
+          _TutorTurn(
+            'assistant',
+            result['answer'] as String,
+            lessonTitle: lessonTitle.isEmpty ? null : lessonTitle,
+            refused: result['refused'] == true,
+            sources: (result['sources'] as List? ?? const [])
+                .whereType<Map>()
+                .map((s) => (title: '${s['title'] ?? ''}', url: '${s['url'] ?? ''}'))
+                .where((s) => s.title.isNotEmpty)
+                .toList(),
+          ),
+        );
         _retryQuestion = null;
-        _sources = (result['sources'] as List? ?? const [])
-            .whereType<Map>()
-            .map(
-              (s) => {
-                'title': '${s['title'] ?? ''}',
-                'url': '${s['url'] ?? ''}',
-              },
-            )
-            .toList();
       });
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_scroll.hasClients) {
@@ -154,8 +224,8 @@ class _TutorSheetState extends State<_TutorSheet> {
       if (mounted) {
         setState(() {
           _error = tr(
-            'تعذّر الاتصال بالمدرّس الذكي. حاولي مجدداً.',
-            'Could not connect to the AI tutor. Check the connection and retry.',
+            'تعذّر الاتصال بالمدرّس الذكي. يُرجى التأكد من الاتصال والمحاولة مجددًا.',
+            'Could not connect to the AI tutor. Check the connection and try again.',
           );
           _retryQuestion = question;
         });
@@ -167,7 +237,6 @@ class _TutorSheetState extends State<_TutorSheet> {
 
   void _newConversation() => setState(() {
     _turns.clear();
-    _sources.clear();
     _error = null;
     _retryQuestion = null;
     _conversationId = null;
@@ -176,13 +245,15 @@ class _TutorSheetState extends State<_TutorSheet> {
   Future<void> _loadConversation(int id) async {
     try {
       final data =
-          await widget.api.getJson('/ai-tutor/conversations/$id')
+          await widget.api.getJson(
+                '/ai-tutor/conversations/$id',
+                notFoundMessage: tr('المحادثة غير موجودة.', 'Conversation not found.'),
+              )
               as Map<String, dynamic>;
       if (!mounted) return;
       setState(() {
         _conversationId = id;
         _error = null;
-        _sources.clear();
         _turns
           ..clear()
           ..addAll(
@@ -193,9 +264,7 @@ class _TutorSheetState extends State<_TutorSheet> {
       });
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('$e')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
       }
     }
   }
@@ -207,47 +276,113 @@ class _TutorSheetState extends State<_TutorSheet> {
       await showModalBottomSheet<void>(
         context: context,
         backgroundColor: pCard,
-        builder: (context) => SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              ListTile(
-                title: Text(
-                  tr('المحادثات السابقة', 'Conversations'),
-                  style: const TextStyle(color: Colors.white),
-                ),
-              ),
-              if (list.isEmpty)
+        builder: (context) => Directionality(
+          textDirection: appTextDirection,
+          child: SafeArea(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
                 ListTile(
                   title: Text(
-                    tr('لا توجد محادثات بعد', 'No conversations yet'),
-                    style: const TextStyle(color: pMuted),
-                  ),
-                ),
-              for (final row in list.whereType<Map>())
-                ListTile(
-                  title: Text(
-                    '${row['title'] ?? ''}',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    tr('المحادثات السابقة', 'Conversations'),
                     style: const TextStyle(color: Colors.white),
                   ),
-                  onTap: () {
-                    Navigator.pop(context);
-                    _loadConversation(row['id'] as int);
-                  },
                 ),
-            ],
+                if (list.isEmpty)
+                  ListTile(
+                    title: Text(
+                      tr('لا توجد محادثات بعد', 'No conversations yet'),
+                      style: const TextStyle(color: pMuted),
+                    ),
+                  ),
+                for (final row in list.whereType<Map>())
+                  ListTile(
+                    title: Text(
+                      '${row['title'] ?? ''}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                    onTap: () {
+                      Navigator.pop(context);
+                      _loadConversation(row['id'] as int);
+                    },
+                  ),
+              ],
+            ),
           ),
         ),
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('$e')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
       }
     }
+  }
+
+  Future<void> _openSource(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !(uri.scheme == 'https' || uri.scheme == 'http')) return;
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  Widget _assistantFooter(_TutorTurn turn) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (turn.lessonTitle != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(
+              children: [
+                const Icon(Icons.menu_book_outlined, size: 14, color: pMuted),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '${tr('من درس:', 'From lesson:')} ${turn.lessonTitle}',
+                    style: const TextStyle(color: pMuted, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (turn.sources.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  tr('المصادر:', 'Sources:'),
+                  style: const TextStyle(color: pMuted, fontSize: 12),
+                ),
+                for (final source in turn.sources)
+                  ActionChip(
+                    visualDensity: VisualDensity.compact,
+                    label: Text(source.title, style: const TextStyle(fontSize: 11)),
+                    onPressed: source.url.isEmpty ? null : () => _openSource(source.url),
+                  ),
+              ],
+            ),
+          ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: tr('نسخ الإجابة', 'Copy answer'),
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: turn.content));
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(tr('تم النسخ', 'Copied'))));
+            },
+            icon: const Icon(Icons.copy, size: 16, color: pMuted),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -263,11 +398,11 @@ class _TutorSheetState extends State<_TutorSheet> {
             'How is electrical activity different from contraction?',
           ];
     final modes = [
-      ('explain', tr('اشرح', 'Explain')),
-      ('ask', tr('اسألني', 'Ask Me')),
-      ('quiz', tr('اختبرني', 'Quiz Me')),
-      ('study_guide', tr('دليل الدراسة', 'Study Guide')),
-      ('compare', tr('قارن', 'Compare')),
+      ('explain', tr('شرح', 'Explain')),
+      ('ask', tr('سؤال', 'Ask')),
+      ('quiz', tr('أسئلة تدريب', 'Practice questions')),
+      ('study_guide', tr('دليل دراسة', 'Study guide')),
+      ('compare', tr('مقارنة', 'Compare')),
     ];
     return Directionality(
       textDirection: appTextDirection,
@@ -276,14 +411,14 @@ class _TutorSheetState extends State<_TutorSheet> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 8),
               child: Row(
                 children: [
                   const Icon(Icons.auto_awesome, color: pTeal),
                   const SizedBox(width: 9),
                   Expanded(
                     child: Text(
-                      tr('مدرّس Med Companion الذكي', 'Med Companion AI Tutor'),
+                      tr('المدرّس الذكي', 'AI Tutor'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
@@ -336,7 +471,7 @@ class _TutorSheetState extends State<_TutorSheet> {
                   if (_turns.isEmpty) ...[
                     Text(
                       tr(
-                        'اسألي عن الدرس الحالي أو اختاري نمطاً للبدء.',
+                        'يمكن السؤال عن الدرس الحالي، أو البدء بأحد الاقتراحات.',
                         'Ask about the current lesson or choose a prompt to begin.',
                       ),
                       style: const TextStyle(color: Colors.white, fontSize: 16),
@@ -366,6 +501,8 @@ class _TutorSheetState extends State<_TutorSheet> {
                         decoration: BoxDecoration(
                           color: turn.role == 'user'
                               ? pTeal.withValues(alpha: .16)
+                              : turn.refused
+                              ? const Color(0xFF3A3220)
                               : const Color(0xFF10232E),
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -374,34 +511,9 @@ class _TutorSheetState extends State<_TutorSheet> {
                           children: [
                             SelectableText(
                               turn.content,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                height: 1.45,
-                              ),
+                              style: const TextStyle(color: Colors.white, height: 1.45),
                             ),
-                            if (turn.role == 'assistant')
-                              Align(
-                                alignment: AlignmentDirectional.centerEnd,
-                                child: IconButton(
-                                  visualDensity: VisualDensity.compact,
-                                  tooltip: tr('نسخ الإجابة', 'Copy answer'),
-                                  onPressed: () {
-                                    Clipboard.setData(
-                                      ClipboardData(text: turn.content),
-                                    );
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(tr('تم النسخ', 'Copied')),
-                                      ),
-                                    );
-                                  },
-                                  icon: const Icon(
-                                    Icons.copy,
-                                    size: 16,
-                                    color: pMuted,
-                                  ),
-                                ),
-                              ),
+                            if (turn.role == 'assistant') _assistantFooter(turn),
                           ],
                         ),
                       ),
@@ -414,10 +526,7 @@ class _TutorSheetState extends State<_TutorSheet> {
                         child: SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: pTeal,
-                          ),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: pTeal),
                         ),
                       ),
                     ),
@@ -438,7 +547,7 @@ class _TutorSheetState extends State<_TutorSheet> {
                             ),
                           ),
                           TextButton(
-                            onPressed: _retryQuestion == null
+                            onPressed: _retryQuestion == null || _sending
                                 ? null
                                 : () => _send(_retryQuestion),
                             child: Text(tr('إعادة المحاولة', 'Retry')),
@@ -446,32 +555,12 @@ class _TutorSheetState extends State<_TutorSheet> {
                         ],
                       ),
                     ),
-                  if (_sources.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Wrap(
-                        spacing: 8,
-                        children: [
-                          Text(
-                            tr('المصادر:', 'Sources:'),
-                            style: const TextStyle(color: pMuted),
-                          ),
-                          for (final source in _sources)
-                            Chip(
-                              label: Text(
-                                source['title']!,
-                                style: const TextStyle(fontSize: 11),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
                   Padding(
                     padding: const EdgeInsets.only(top: 14),
                     child: Text(
                       tr(
-                        'للاستخدام التعليمي فقط، وليس للتشخيص أو العلاج.',
-                        'Educational use only. Not for diagnosis or treatment.',
+                        'للاستخدام التعليمي فقط، وليس للتشخيص أو العلاج. تُرسَل الأسئلة إلى خدمة ذكاء اصطناعي خارجية، فلا تُكتب فيها معلومات شخصية.',
+                        'Educational use only, not for diagnosis or treatment. Questions are sent to an external AI service, so do not include personal information.',
                       ),
                       style: const TextStyle(color: pMuted, fontSize: 11),
                     ),
@@ -495,12 +584,14 @@ class _TutorSheetState extends State<_TutorSheet> {
                         controller: _input,
                         minLines: 1,
                         maxLines: 4,
-                        textDirection: arabic
-                            ? TextDirection.rtl
-                            : TextDirection.ltr,
+                        maxLength: 2000,
+                        buildCounter:
+                            (_, {required currentLength, required isFocused, maxLength}) =>
+                                null,
+                        textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
                         onSubmitted: (_) => _send(),
                         decoration: InputDecoration(
-                          hintText: tr('اكتبي سؤالك…', 'Ask a question…'),
+                          hintText: tr('السؤال هنا…', 'Ask a question…'),
                           filled: true,
                           fillColor: const Color(0xFF081922),
                           border: OutlineInputBorder(
@@ -512,6 +603,7 @@ class _TutorSheetState extends State<_TutorSheet> {
                     ),
                     const SizedBox(width: 8),
                     IconButton.filled(
+                      tooltip: tr('إرسال', 'Send'),
                       onPressed: _sending ? null : _send,
                       style: IconButton.styleFrom(
                         backgroundColor: pTeal,

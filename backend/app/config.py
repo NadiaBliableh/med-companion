@@ -36,6 +36,20 @@ class Settings(BaseSettings):
     cloudflare_turn_key_id: SecretStr | None = None
     cloudflare_turn_api_token: SecretStr | None = None
 
+    # ---------------- المدرّس الذكي (AI tutor) ----------------
+    # المزوّد (TUTOR_PROVIDER): openai (الافتراضي) أو groq. المفتاح من .env فقط:
+    # OPENAI_API_KEY لـopenai، و GROQ_API_KEY (نفس مفتاح المريض) لـgroq.
+    # لا يصل أي مفتاح للتطبيق أو المتصفح. غياب المفتاح ⇒ /ai-tutor/chat يُرجع 503.
+    tutor_provider: Literal["openai", "groq"] = "openai"
+    openai_api_key: SecretStr | None = None
+    # موديل كل مزوّد (TUTOR_OPENAI_MODEL / TUTOR_GROQ_MODEL).
+    tutor_openai_model: str = "gpt-4o-mini"
+    tutor_groq_model: str = "openai/gpt-oss-20b"
+    # أقصى عدد أسئلة للطالب الواحد في الساعة (TUTOR_MAX_PER_HOUR). 0 = بلا حدّ.
+    tutor_max_per_hour: int = Field(default=30, ge=0)
+    # مهلة طلب المزوّد بالثواني (TUTOR_TIMEOUT_SECONDS).
+    tutor_timeout_seconds: int = Field(default=45, ge=5, le=120)
+
     # ---------------- الحسابات (التسجيل والدخول) ----------------
     # نطاقات الإيميل المسموحة للتسجيل، مفصولة بفواصل (ALLOWED_EMAIL_DOMAINS).
     # فارغ = أي إيميل مسموح.
