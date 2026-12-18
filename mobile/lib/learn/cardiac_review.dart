@@ -177,6 +177,7 @@ const cycleQuestions = <HeartQuestion>[
     ['Semilunar valve closure', 'AV valve closure', 'AV valve opening'],
     'Semilunar valve closure marks the transition from ejection to relaxation.',
   ),
+  // needs_review: cardiac_review_exercises (see simulations/number_review.dart)
   (
     'sv',
     'EDV is 120 mL and ESV is 50 mL. What is stroke volume?',

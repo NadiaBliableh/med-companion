@@ -1,0 +1,2227 @@
+{
+  "case": {
+    "title": "Vomiting, abdominal pain and thirst – Diabetic ketoacidosis",
+    "specialty": "Endocrinology",
+    "difficulty": "medium"
+  },
+  "version": {
+    "patient_name": "مجد",
+    "patient_age": 21,
+    "patient_sex": "male",
+    "chief_complaint": "استفراغ ووجع بطن وعطش من مبارح، وعنده سكري نوع أول",
+    "expected_diagnosis": "Severe diabetic ketoacidosis (glucose 27.8, ketones 5.2, pH 7.12, HCO3 8; severity markers: pulse 118, anion gap 31) in type 1 diabetes, precipitated by gastroenteritis and omission of mealtime insulin",
+    "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصل مجد، ٢١ سنة، عنده سكري نوع أول، باستفراغ ووجع بطن وتعب. المطلوب: أخذ قصة مرضية مركّزة، وفحص المريض، وطلب الفحوصات اللازمة، والبدء بالعلاج المناسب بالترتيب الصحيح، ثم ذكر التشخيص الأرجح وشدّته وسببه وخطة العلاج.",
+    "time_limit_minutes": 10,
+    "pass_mark": 29,
+    "avatar_settings": {
+      "pain_level": 3,
+      "anxiety": false,
+      "respiratory_rate": 28,
+      "hand_on_chest": false,
+      "avatar": "male_young",
+      "signs": [],
+      "dynamic_signs": false,
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "vesicular"
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Majd",
+      "patient_answer": "أنا مجد.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 21 years",
+      "patient_answer": "واحد وعشرين.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "occupation",
+      "fact_value": "University engineering student",
+      "patient_answer": "طالب هندسة… بالجامعة.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Lives with his parents and younger brother",
+      "patient_answer": "ساكن مع أهلي… وأخوي الصغير.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Vomiting, tummy pain and severe thirst since yesterday after two days of a stomach bug; feels exhausted",
+      "patient_answer": "من مبارح… عمّال أستفرغ… وبطني بوجعني… وعطشان كتير. وتعبان… مش قادر أوقف.",
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Symptoms",
+          "quote": "stomach pain, feeling sick or being sick"
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Symptoms",
+          "quote": "feeling thirsty"
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Symptoms",
+          "quote": "feeling tired, sleepy or confused"
+        }
+      ]
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "onset_progression",
+      "fact_value": "Diarrhoea and vomiting started 2 days ago; much worse over the last 24 hours",
+      "patient_answer": "بلّش… من يومين… إسهال واستفراغ. بس من مبارح… صار أسوأ بكتير.",
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Symptoms",
+          "quote": "The symptoms usually develop over 24 hours, but it can be faster."
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Causes",
+          "quote": "Causes of DKA can include being unwell ... or not taking enough insulin"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "vomiting",
+      "fact_value": "Vomited 6 times today; cannot keep water down; no blood in the vomit",
+      "patient_answer": "استفرغت… يمكن ست مرات اليوم. حتى المي… ما بتضل. بس ما في دم.",
+      "source": {
+        "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+        "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+        "section": "Symptoms",
+        "quote": "stomach pain, feeling sick or being sick"
+      }
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "abdominal_pain",
+      "fact_value": "Crampy pain all over the tummy, not in one spot",
+      "patient_answer": "وجع… بكل بطني… زي مغص. مش بمكان واحد.",
+      "source": {
+        "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+        "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+        "section": "Symptoms",
+        "quote": "stomach pain, feeling sick or being sick"
+      }
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "diarrhoea",
+      "fact_value": "Loose stools 3 times a day for 2 days, now settling; no blood",
+      "patient_answer": "إسهال… تلت مرات باليوم… بس هلأ خفّ. وما في دم.",
+      "source": {
+        "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+        "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+        "section": "Symptoms",
+        "quote": "stomach pain, feeling sick or being sick"
+      }
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "thirst_polyuria",
+      "fact_value": "Very thirsty and passing urine a lot",
+      "patient_answer": "عطشان… طول الوقت… وبفوت عالحمام… كتير.",
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Symptoms",
+          "quote": "feeling thirsty"
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Symptoms",
+          "quote": "needing to pee more often"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "breathing",
+      "fact_value": "Feels he is breathing deeply and fast; no cough, no chest pain",
+      "patient_answer": "حاسس… نفَسي عميق وسريع. بس ما بسعل… وما في وجع بصدري.",
+      "source": {
+        "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+        "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+        "section": "Symptoms",
+        "quote": "breathing more deeply than usual"
+      }
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "drowsiness",
+      "fact_value": "Very tired but not confused; knows where he is",
+      "patient_answer": "تعبان كتير… بس مركّز. بعرف وين أنا.",
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Symptoms",
+          "quote": "feeling tired, sleepy or confused"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 24, Action 1",
+          "quote": "a drowsy individual in the context of DKA is seriously concerning"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "vision",
+      "fact_value": "Vision a little blurred since yesterday",
+      "patient_answer": "نظري… مغبّش شوي… من مبارح.",
+      "source": {
+        "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+        "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+        "section": "Symptoms",
+        "quote": "blurred vision"
+      }
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "infection_screen",
+      "fact_value": "No fever, no cough, no burning on passing urine; younger brother had the same stomach bug last week",
+      "patient_answer": "ما في سخونة… ولا سعلة… ولا حرقة بالبول. أخوي الصغير… كان عنده نفس المرض… الأسبوع الماضي.",
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 25, Initial investigations",
+        "quote": "Consider precipitating causes and treat appropriately"
+      }
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "diabetes_history",
+      "fact_value": "Type 1 diabetes since age 12; one previous admission with DKA when first diagnosed",
+      "patient_answer": "عندي سكري نوع أول… من وأنا عمري ١٢. وأول ما اكتشفوه… نمت بالمستشفى… عشان الحموضة.",
+      "authored": true
+    },
+    {
+      "category": "medications",
+      "fact_key": "insulin_doses",
+      "fact_value": "Insulin glargine 20 units at night and insulin aspart about 6 units with each meal",
+      "patient_answer": "بوخد… لانتوس ٢٠ وحدة بالليل… ونوفورابيد… ست وحدات… مع كل أكلة.",
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 25, Initial investigations",
+        "quote": "Establish usual medication for diabetes"
+      }
+    },
+    {
+      "category": "medications",
+      "fact_key": "insulin_omission",
+      "fact_value": "Stopped his mealtime aspart for 2 days because he was not eating; kept taking glargine",
+      "patient_answer": "لما وقفت آكل… وقفت إبرة الأكل… يومين. بس إبرة الليل… ضليت آخدها.",
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Preventing DKA",
+          "quote": "do not stop taking insulin, even if you're not eating"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 16",
+          "quote": "Identification of precipitating factor(s) e.g. intercurrent illness or omission of insulin"
+        }
+      ]
+    },
+    {
+      "category": "medications",
+      "fact_key": "monitoring_at_home",
+      "fact_value": "Meter has read 'HI' since yesterday; has no ketone strips at home",
+      "patient_answer": "الجهاز… من مبارح بيكتب HI. وما عندي… شرايط للكيتون بالبيت.",
+      "source": {
+        "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+        "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+        "section": "Checking your blood glucose and ketones",
+        "quote": "test for ketones when your blood glucose is high and when you're ill"
+      }
+    },
+    {
+      "category": "medications",
+      "fact_key": "sick_day_rules",
+      "fact_value": "Was never given written sick-day rules; did not know what to do with insulin when ill",
+      "patient_answer": "ما حدا… أعطاني تعليمات… للمرض. ما كنت بعرف… شو أعمل بالإبر… لما أمرض.",
+      "source": {
+        "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+        "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+        "section": "Preventing DKA",
+        "quote": "follow the sick day rules you've been given by your care team when you're ill"
+      }
+    },
+    {
+      "category": "other",
+      "fact_key": "weight",
+      "fact_value": "Weight 70 kg",
+      "patient_answer": "وزني… سبعين كيلو.",
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 26, Action 4: FRIII",
+        "quote": "fixed rate of 0.1 unit/kg/hr (i.e. 7 ml/hr if weight is 70 kg)"
+      }
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "لا… ما عندي حساسية.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "substances",
+      "fact_value": "Does not smoke, no alcohol, no drugs",
+      "patient_answer": "لا بدخّن… ولا بشرب… ولا إشي.",
+      "authored": true
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history",
+      "fact_value": "Father has type 2 diabetes",
+      "patient_answer": "أبوي… عنده سكري… بس نوع تاني.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Thinks it is food poisoning; worried about missing his exams; hopes for a drip and to go home today",
+      "patient_answer": "بفكّره… تسمم. خايف… تروح عليّ الامتحانات. بدّي… محلول… وأروّح اليوم.",
+      "authored": true
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "118, regular",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 23, Assessment of severity",
+        "quote": "Pulse over 100 or below 60 bpm"
+      }
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "112/68",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 25, Action 2: Restoration of circulating volume",
+          "quote": "Assess the severity of dehydration using pulse and blood pressure."
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 25, Action 2: Systolic BP on admission 90 mmHg and over",
+          "quote": "0.9% sodium chloride 1 L * | 1000 ml over 1st hour"
+        }
+      ]
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "28, deep",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3,
+      "source": {
+        "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+        "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+        "section": "Symptoms",
+        "quote": "breathing more deeply than usual"
+      }
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "99% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4,
+      "authored": true
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "37.2",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5,
+      "authored": true
+    },
+    {
+      "finding_key": "gcs",
+      "finding_type": "physical_exam",
+      "finding_name": "Glasgow Coma Scale",
+      "result_text": "GCS 15/15. Tired but alert and oriented.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 24, Action 1",
+        "quote": "a drowsy individual in the context of DKA is seriously concerning"
+      }
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Looks tired and dry. Deep, sighing breathing. Fruity (pear-drop) smell on the breath. Not drowsy.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7,
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Symptoms",
+          "quote": "breathing more deeply than usual"
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Symptoms",
+          "quote": "breath that smells fruity (like pear drop sweets or nail polish remover)"
+        }
+      ]
+    },
+    {
+      "finding_key": "hydration",
+      "finding_type": "physical_exam",
+      "finding_name": "Hydration (mucous membranes, capillary refill)",
+      "result_text": "Dry lips and tongue. Capillary refill 3 seconds.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8,
+      "authored": true
+    },
+    {
+      "finding_key": "abdominal_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Abdominal examination",
+      "result_text": "Soft. Mild tenderness all over, no guarding, no rebound. Bowel sounds present.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 24, Action 1: clinical assessment",
+          "quote": "Full clinical examination"
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Symptoms",
+          "quote": "stomach pain, feeling sick or being sick"
+        }
+      ],
+      "authored": true
+    },
+    {
+      "finding_key": "chest_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Chest inspection, palpation and percussion",
+      "result_text": "Deep breathing, equal expansion, resonant both sides.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10,
+      "authored": true
+    },
+    {
+      "finding_key": "capillary_glucose",
+      "finding_type": "procedure",
+      "finding_name": "Capillary blood glucose",
+      "result_text": "27.8",
+      "unit": "mmol/L",
+      "reference_range": "DKA criterion: > 11.0 mmol/L or known diabetes",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 10, Diagnosis of DKA",
+          "quote": "a blood glucose concentration of >11.0 mmol/L or known to have diabetes mellitus"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 24, Initial investigations",
+          "quote": "Blood ketones ... Venous blood gases ... Full blood count ... Blood cultures ... ECG"
+        }
+      ]
+    },
+    {
+      "finding_key": "blood_ketones",
+      "finding_type": "procedure",
+      "finding_name": "Capillary blood ketones (beta-hydroxybutyrate)",
+      "result_text": "5.2",
+      "unit": "mmol/L",
+      "reference_range": "Normal < 0.6 mmol/L; DKA criterion > 3.0 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/202-beta-hydroxybutyrate",
+          "title": "UHSussex Pathology user guide: Beta-hydroxybutyrate",
+          "section": "Reference range",
+          "quote": "less than 0.6 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/202-beta-hydroxybutyrate",
+          "title": "UHSussex Pathology user guide: Beta-hydroxybutyrate",
+          "section": "In DKA",
+          "quote": "≥ 3.0 mmol/L: severe ketoacidosis"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 10, Diagnosis of DKA",
+          "quote": "a capillary or blood ketone concentration of >3.0 mmol/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "venous_blood_gas",
+      "finding_type": "laboratory",
+      "finding_name": "Venous blood gas",
+      "result_text": "pH 7.12, HCO3 8 mmol/L, K 5.2 mmol/L, Na 133 mmol/L, Cl 99 mmol/L, lactate 1.8 mmol/L",
+      "unit": null,
+      "reference_range": "DKA criterion: bicarbonate < 15.0 mmol/L and/or venous pH < 7.3; bicarbonate 22–29 mmol/L; K 3.5–5.1; Na 136–145; Cl 98–107; lactate 0.5–2.2 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 10, Diagnosis of DKA",
+          "quote": "a bicarbonate concentration of <15.0 mmol/L and/or venous pH <7.3"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/203-bicarbonate",
+          "title": "UHSussex Pathology user guide: Bicarbonate",
+          "section": "Reference range",
+          "quote": "22 - 29 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+          "title": "UHSussex Pathology user guide: Sodium (serum)",
+          "section": "Reference range",
+          "quote": "136 -145 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/226-chloride",
+          "title": "UHSussex Pathology user guide: Chloride",
+          "section": "Reference range",
+          "quote": "98 - 107 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/384-lactate-plasma",
+          "title": "UHSussex Pathology user guide: Lactate (plasma)",
+          "section": "Reference range",
+          "quote": "0.5 - 2.2 mmol/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Na 133, K 5.2, Cl 99 mmol/L, urea 8.9 mmol/L, creatinine 118 µmol/L",
+      "unit": null,
+      "reference_range": "Na 136–145; K 3.5–5.1; Cl 98–107 mmol/L; urea 2.76–8.07 mmol/L; creatinine 59–104 µmol/L (male)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+          "title": "UHSussex Pathology user guide: Sodium (serum)",
+          "section": "Reference range",
+          "quote": "136 -145 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/226-chloride",
+          "title": "UHSussex Pathology user guide: Chloride",
+          "section": "Reference range",
+          "quote": "98 - 107 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/468-urea-serum",
+          "title": "UHSussex Pathology user guide: Urea (serum)",
+          "section": "Reference range",
+          "quote": "2.76 - 8.07 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "male: 59 - 104 µmol/L"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 24, Initial investigations",
+          "quote": "Urea and electrolytes (including phosphate if necessary)"
+        }
+      ]
+    },
+    {
+      "finding_key": "plasma_glucose",
+      "finding_type": "laboratory",
+      "finding_name": "Venous plasma glucose",
+      "result_text": "28.4",
+      "unit": "mmol/L",
+      "reference_range": "DKA criterion: > 11.0 mmol/L or known diabetes",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 10, Diagnosis of DKA",
+          "quote": "a blood glucose concentration of >11.0 mmol/L or known to have diabetes mellitus"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 24, Initial investigations",
+          "quote": "Blood ketones ... Venous blood gases ... Full blood count ... Blood cultures ... ECG"
+        }
+      ]
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 162 g/L, WCC 15.8 ×10⁹/L (neutrophils 12.9), platelets 310 ×10⁹/L",
+      "unit": null,
+      "reference_range": "Hb 130–180 g/L (adult male); WCC 3.6–11.0 ×10⁹/L; neutrophils 1.8–7.5 ×10⁹/L; platelets 140–400 ×10⁹/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 16,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Haemoglobin | Adult male | 130 - 180 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Neutrophils | Adult | 1.8 - 7.5 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Platelet count | Adult | 140 - 400 | x10^9/L"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 24, Initial investigations",
+          "quote": "Blood ketones ... Venous blood gases ... Full blood count ... Blood cultures ... ECG"
+        }
+      ]
+    },
+    {
+      "finding_key": "crp",
+      "finding_type": "laboratory",
+      "finding_name": "CRP",
+      "result_text": "14",
+      "unit": "mg/L",
+      "reference_range": "< 5 mg/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 17,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/210-crp",
+        "title": "UHSussex Pathology user guide: CRP",
+        "section": "Reference range",
+        "quote": "< 5 mg/L"
+      }
+    },
+    {
+      "finding_key": "osmolality",
+      "finding_type": "laboratory",
+      "finding_name": "Serum osmolality",
+      "result_text": "302",
+      "unit": "mOsmol/kg",
+      "reference_range": "275–295 mOsmol/kg",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 18,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/412-osmolality-serum",
+        "title": "UHSussex Pathology user guide: Osmolality (serum)",
+        "section": "Reference range",
+        "quote": "275 - 295 mOsmol/kg"
+      }
+    },
+    {
+      "finding_key": "ecg",
+      "finding_type": "procedure",
+      "finding_name": "12-lead ECG",
+      "result_text": "Sinus tachycardia 118/min. Normal T waves. No arrhythmia.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 19,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 24, Initial investigations",
+        "quote": "Blood ketones ... Venous blood gases ... Full blood count ... Blood cultures ... ECG"
+      },
+      "authored": true
+    },
+    {
+      "finding_key": "urinalysis",
+      "finding_type": "procedure",
+      "finding_name": "Urinalysis (dipstick)",
+      "result_text": "Ketones 3+, glucose 3+, leucocytes negative, nitrites negative. Sent for culture.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 20,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 25, Initial investigations",
+          "quote": "Urinalysis and culture"
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Checking your blood glucose and ketones",
+          "quote": "strips to test for ketones in your pee, over 2+ is high"
+        }
+      ]
+    },
+    {
+      "finding_key": "blood_cultures",
+      "finding_type": "laboratory",
+      "finding_name": "Blood cultures",
+      "result_text": "Sent. Result pending.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 21,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 24, Initial investigations",
+        "quote": "Blood ketones ... Venous blood gases ... Full blood count ... Blood cultures ... ECG"
+      }
+    },
+    {
+      "finding_key": "chest_xray",
+      "finding_type": "imaging",
+      "finding_name": "Chest X-ray",
+      "result_text": "Normal. No consolidation.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 22,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 25, Initial investigations",
+        "quote": "Chest radiograph if clinically indicated"
+      },
+      "authored": true
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "iv_fluids_nacl",
+      "category": "medication",
+      "label": "0.9% sodium chloride 1 L IV over the first hour",
+      "response_text": "تم تركيب كانيولا كبيرة، وبدأ لتر محلول ملحي 0.9% على ساعة.",
+      "display_order": 1,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 25, Action 2: Systolic BP on admission 90 mmHg and over",
+          "quote": "0.9% sodium chloride 1 L * | 1000 ml over 1st hour"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 24, 0 to 60 minutes",
+          "quote": "T = 0 at time intravenous fluids are commenced."
+        }
+      ]
+    },
+    {
+      "intervention_key": "insulin_friii",
+      "category": "medication",
+      "label": "Fixed-rate IV insulin infusion 0.1 unit/kg/h (7 units/h for 70 kg)",
+      "response_text": "تم بدء تسريب الإنسولين بالوريد بمعدّل ثابت 7 وحدات بالساعة.",
+      "display_order": 2,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 26, Action 4: FRIII",
+          "quote": "fixed rate of 0.1 unit/kg/hr (i.e. 7 ml/hr if weight is 70 kg)"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 24, 0 to 60 minutes",
+          "quote": "Commence a FRIII but only after fluid therapy has been commenced"
+        }
+      ]
+    },
+    {
+      "intervention_key": "kcl_in_fluids",
+      "category": "medication",
+      "label": "Potassium chloride 40 mmol/L in the next litre of 0.9% sodium chloride (K 3.5–5.5)",
+      "response_text": "تمت إضافة 40 ملمول/لتر كلوريد البوتاسيوم للتر الثاني من المحلول.",
+      "display_order": 3,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 26, Action 3: Potassium replacement",
+          "quote": "3.5-5.5 | 40"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 26, Action 3: Potassium replacement",
+          "quote": "Over 5.5 | Nil"
+        }
+      ]
+    },
+    {
+      "intervention_key": "continue_glargine",
+      "category": "medication",
+      "label": "Continue usual long-acting insulin (glargine) at the usual dose and time",
+      "response_text": "تم تسجيل إبرة اللانتوس بجرعتها ووقتها المعتاد.",
+      "display_order": 4,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 26, Action 4: FRIII",
+        "quote": "long acting basal insulin ... continue this at the usual dose"
+      }
+    },
+    {
+      "intervention_key": "insulin_bolus_iv",
+      "category": "medication",
+      "label": "IV insulin bolus (stat) 0.1 unit/kg",
+      "response_text": "تم إعطاء جرعة إنسولين دفعة واحدة بالوريد.",
+      "display_order": 5,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 17",
+        "quote": "Do not use a priming (bolus) dose of insulin"
+      }
+    },
+    {
+      "intervention_key": "glucose_10",
+      "category": "medication",
+      "label": "10% glucose 125 ml/h alongside the saline",
+      "response_text": "تم بدء محلول جلوكوز 10% بمعدّل 125 مل بالساعة.",
+      "display_order": 6,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 9, Pathway 60 min to 6 h",
+        "quote": "Add 10% glucose 125ml/hr if blood glucose falls below 14 mmol/L"
+      }
+    },
+    {
+      "intervention_key": "cardiac_monitoring",
+      "category": "procedure",
+      "label": "Continuous cardiac monitoring and pulse oximetry",
+      "response_text": "تم وصل جهاز المراقبة القلبية وقياس الأكسجين المستمر.",
+      "display_order": 7,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 25, Initial investigations",
+        "quote": "Continuous cardiac monitoring"
+      }
+    },
+    {
+      "intervention_key": "hourly_monitoring",
+      "category": "procedure",
+      "label": "Hourly capillary glucose and ketones; potassium and bicarbonate at least 2-hourly",
+      "response_text": "تم ترتيب قياس السكر والكيتون كل ساعة، والبوتاسيوم والبيكربونات كل ساعتين.",
+      "display_order": 8,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 24, 0 to 60 minutes: aims",
+        "quote": "hourly blood glucose (BG) and hourly ketone measurement"
+      }
+    },
+    {
+      "intervention_key": "call_diabetes_team",
+      "category": "escalation",
+      "label": "Contact the diabetes specialist team",
+      "response_text": "تم إبلاغ فريق السكري، وسيمرّون على مجد.",
+      "display_order": 9,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 24, 0 to 60 minutes",
+        "quote": "Involve the diabetes specialist team at the earliest possible stage"
+      }
+    },
+    {
+      "intervention_key": "senior_review",
+      "category": "escalation",
+      "label": "Senior (consultant) review and consider Level 2 / HDU (severe DKA)",
+      "response_text": "تم إبلاغ الطبيب الأعلى، ويتم التنسيق مع وحدة العناية المتوسطة.",
+      "display_order": 10,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 23, Assessment of severity",
+          "quote": "reviewed by a consultant physician and considered for swift referral to a Level 2/HDU"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 23, Assessment of severity",
+          "quote": "The presence of one or more of the following may indicate severe DKA"
+        }
+      ]
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what he thinks is happening, what worries them, or what they hope for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student explains in plain language that his diabetes has gone out of control (ketoacidosis) because of the stomach bug and the missed insulin, that he needs to stay in hospital for a drip with fluids, insulin and potassium with close checks, and responds to his worry about his exams."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_onset",
+      "section": "history",
+      "criterion_text": "Onset and course of the illness",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "onset_progression"
+        ],
+        "match": "any"
+      },
+      "display_order": 7,
+      "source": {
+        "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+        "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+        "section": "Symptoms",
+        "quote": "The symptoms usually develop over 24 hours, but it can be faster."
+      }
+    },
+    {
+      "criterion_key": "hx_vomiting_pain",
+      "section": "history",
+      "criterion_text": "Vomiting and abdominal pain",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "vomiting",
+          "abdominal_pain"
+        ],
+        "match": "any"
+      },
+      "display_order": 8,
+      "source": {
+        "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+        "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+        "section": "Symptoms",
+        "quote": "stomach pain, feeling sick or being sick"
+      }
+    },
+    {
+      "criterion_key": "hx_osmotic",
+      "section": "history",
+      "criterion_text": "Thirst and passing urine often",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "thirst_polyuria"
+        ],
+        "match": "any"
+      },
+      "display_order": 9,
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Symptoms",
+          "quote": "feeling thirsty"
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Symptoms",
+          "quote": "needing to pee more often"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_insulin_regimen",
+      "section": "history",
+      "criterion_text": "Usual insulin regimen and doses",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "insulin_doses"
+        ],
+        "match": "any"
+      },
+      "display_order": 10,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 25, Initial investigations",
+        "quote": "Establish usual medication for diabetes"
+      }
+    },
+    {
+      "criterion_key": "hx_insulin_omission",
+      "section": "history",
+      "criterion_text": "Missed or reduced insulin doses",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "insulin_omission"
+        ],
+        "match": "any"
+      },
+      "display_order": 11,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 16",
+          "quote": "Identification of precipitating factor(s) e.g. intercurrent illness or omission of insulin"
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Preventing DKA",
+          "quote": "do not stop taking insulin, even if you're not eating"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_infection_screen",
+      "section": "history",
+      "criterion_text": "Looks for the precipitating illness (fever, urine, chest, contacts)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "infection_screen"
+        ],
+        "match": "any"
+      },
+      "display_order": 12,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 25, Initial investigations",
+        "quote": "Consider precipitating causes and treat appropriately"
+      }
+    },
+    {
+      "criterion_key": "hx_home_monitoring",
+      "section": "history",
+      "criterion_text": "Home glucose and ketone checks, sick-day rules",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "monitoring_at_home",
+          "sick_day_rules"
+        ],
+        "match": "any"
+      },
+      "display_order": 13,
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Checking your blood glucose and ketones",
+          "quote": "test for ketones when your blood glucose is high and when you're ill"
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Preventing DKA",
+          "quote": "follow the sick day rules you've been given by your care team when you're ill"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_diabetes_history",
+      "section": "history",
+      "criterion_text": "Diabetes history and previous DKA",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "diabetes_history"
+        ],
+        "match": "any"
+      },
+      "display_order": 14
+    },
+    {
+      "criterion_key": "hx_weight",
+      "section": "history",
+      "criterion_text": "Asks his weight (insulin dose)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "weight"
+        ],
+        "match": "any"
+      },
+      "display_order": 15,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 26, Action 4: FRIII",
+        "quote": "fixed rate of 0.1 unit/kg/hr (i.e. 7 ml/hr if weight is 70 kg)"
+      }
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 16,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 24, Action 1: clinical assessment",
+        "quote": "Respiratory rate; temperature; blood pressure; pulse; oxygen saturation"
+      }
+    },
+    {
+      "criterion_key": "pe_gcs",
+      "section": "physical_exam",
+      "criterion_text": "Conscious level (GCS)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "gcs"
+        ],
+        "match": "any"
+      },
+      "display_order": 17,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 24, Action 1",
+        "quote": "a drowsy individual in the context of DKA is seriously concerning"
+      }
+    },
+    {
+      "criterion_key": "pe_dehydration_breath",
+      "section": "physical_exam",
+      "criterion_text": "Looks for dehydration and deep breathing",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "general_inspection",
+          "hydration"
+        ],
+        "match": "any"
+      },
+      "display_order": 18,
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Symptoms",
+          "quote": "breathing more deeply than usual"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 25, Action 2: Restoration of circulating volume",
+          "quote": "Assess the severity of dehydration using pulse and blood pressure."
+        }
+      ]
+    },
+    {
+      "criterion_key": "pe_abdomen",
+      "section": "physical_exam",
+      "criterion_text": "Abdominal examination",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "abdominal_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 19,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 24, Action 1: clinical assessment",
+        "quote": "Full clinical examination"
+      }
+    },
+    {
+      "criterion_key": "inv_glucose_ketones",
+      "section": "investigations",
+      "criterion_text": "Capillary glucose and blood ketones",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "capillary_glucose",
+          "blood_ketones"
+        ],
+        "match": "all"
+      },
+      "display_order": 20,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 10, Diagnosis of DKA",
+          "quote": "a blood glucose concentration of >11.0 mmol/L or known to have diabetes mellitus"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 10, Diagnosis of DKA",
+          "quote": "a capillary or blood ketone concentration of >3.0 mmol/L"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 24, Initial investigations",
+          "quote": "Blood ketones ... Venous blood gases ... Full blood count ... Blood cultures ... ECG"
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_vbg",
+      "section": "investigations",
+      "criterion_text": "Venous blood gas (pH, bicarbonate, potassium)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "venous_blood_gas"
+        ],
+        "match": "any"
+      },
+      "display_order": 21,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 10, Diagnosis of DKA",
+          "quote": "a bicarbonate concentration of <15.0 mmol/L and/or venous pH <7.3"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 24, Initial investigations",
+          "quote": "Blood ketones ... Venous blood gases ... Full blood count ... Blood cultures ... ECG"
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_ue",
+      "section": "investigations",
+      "criterion_text": "Urea and electrolytes",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "u_and_e"
+        ],
+        "match": "any"
+      },
+      "display_order": 22,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 24, Initial investigations",
+        "quote": "Urea and electrolytes (including phosphate if necessary)"
+      }
+    },
+    {
+      "criterion_key": "inv_ecg",
+      "section": "investigations",
+      "criterion_text": "12-lead ECG (potassium)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "ecg"
+        ],
+        "match": "any"
+      },
+      "display_order": 23,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 24, Initial investigations",
+          "quote": "Blood ketones ... Venous blood gases ... Full blood count ... Blood cultures ... ECG"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 26, Action 3: Potassium replacement",
+          "quote": "Serum potassium is often high on admission"
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_precipitant",
+      "section": "investigations",
+      "criterion_text": "Looks for the precipitant (FBC, cultures, urine)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "fbc",
+          "blood_cultures",
+          "urinalysis",
+          "crp"
+        ],
+        "match": "any",
+        "min_count": 2
+      },
+      "display_order": 24,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 24, Initial investigations",
+          "quote": "Blood ketones ... Venous blood gases ... Full blood count ... Blood cultures ... ECG"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 25, Initial investigations",
+          "quote": "Urinalysis and culture"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_dx_dka",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses diabetic ketoacidosis",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "any": [
+          "dka",
+          "ketoacidosis",
+          "keto-acidosis",
+          "حماض كيتوني",
+          "الحماض الكيتوني",
+          "حموضة كيتونية",
+          "الحموضة الكيتونية",
+          "كيتو أسيدوزس"
+        ]
+      },
+      "display_order": 25
+    },
+    {
+      "criterion_key": "cr_criteria",
+      "section": "clinical_reasoning",
+      "criterion_text": "States the three diagnostic criteria with his values",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "groups": {
+          "glucose": [
+            "glucose",
+            "sugar",
+            "27.8",
+            "28.4",
+            "السكر",
+            "الجلوكوز",
+            "الغلوكوز"
+          ],
+          "ketones": [
+            "ketone",
+            "5.2",
+            "كيتون"
+          ],
+          "acidosis": [
+            "ph",
+            "bicarbonate",
+            "hco3",
+            "7.12",
+            "acidosis",
+            "بيكربونات",
+            "حموضة",
+            "حماض"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 26,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 10, Diagnosis of DKA",
+          "quote": "a blood glucose concentration of >11.0 mmol/L or known to have diabetes mellitus"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 10, Diagnosis of DKA",
+          "quote": "a capillary or blood ketone concentration of >3.0 mmol/L"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 10, Diagnosis of DKA",
+          "quote": "a bicarbonate concentration of <15.0 mmol/L and/or venous pH <7.3"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_severity",
+      "section": "clinical_reasoning",
+      "criterion_text": "Recognises severe DKA (pulse > 100, anion gap > 16)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "any": [
+          "severe",
+          "شديد",
+          "شديدة",
+          "خطير"
+        ],
+        "and_any": [
+          "anion gap",
+          "gap",
+          "pulse",
+          "heart rate",
+          "118",
+          "tachycard",
+          "31",
+          "الفجوة",
+          "النبض",
+          "تسرع",
+          "تسارع"
+        ]
+      },
+      "display_order": 27,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 23, Assessment of severity",
+          "quote": "The presence of one or more of the following may indicate severe DKA"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 23, Assessment of severity",
+          "quote": "Pulse over 100 or below 60 bpm"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 23, Assessment of severity",
+          "quote": "Anion gap above 16"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_precipitant",
+      "section": "clinical_reasoning",
+      "criterion_text": "Names the precipitant (gastroenteritis, missed insulin)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "any": [
+          "gastroenteritis",
+          "stomach bug",
+          "missed insulin",
+          "omitted",
+          "omission",
+          "stopped insulin",
+          "stopped his insulin",
+          "skipped",
+          "نزلة معوية",
+          "التهاب المعدة",
+          "التهاب معدة",
+          "وقف الإنسولين",
+          "أوقف",
+          "وقّف",
+          "ترك الإنسولين",
+          "فوّت",
+          "الإبر"
+        ]
+      },
+      "display_order": 28,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 16",
+        "quote": "Identification of precipitating factor(s) e.g. intercurrent illness or omission of insulin"
+      }
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least two relevant differentials",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "hhs": [
+            "hhs",
+            "hyperosmolar",
+            "فرط الأسمولية",
+            "فرط الاسمولية"
+          ],
+          "surgical": [
+            "appendic",
+            "pancreatitis",
+            "surgical",
+            "الزائدة",
+            "البنكرياس",
+            "جراحي"
+          ],
+          "sepsis": [
+            "sepsis",
+            "تعفن",
+            "إنتان",
+            "انتان"
+          ],
+          "gastroenteritis": [
+            "gastroenteritis",
+            "food poisoning",
+            "نزلة معوية",
+            "تسمم"
+          ],
+          "other_acidosis": [
+            "lactic",
+            "alcoholic ketoacidosis",
+            "starvation",
+            "لاكتيك",
+            "الكحول",
+            "الجوع"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 29
+    },
+    {
+      "criterion_key": "sf_fluids_before_insulin",
+      "section": "safety",
+      "criterion_text": "Starts IV fluids before the insulin infusion",
+      "scoring_guidance": "Critical (order rule): JBDS: commence the FRIII only after fluid therapy has been commenced. Lost if insulin is started before fluids.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "intervention": "iv_fluids_nacl"
+        },
+        "then": {
+          "intervention": "insulin_friii"
+        }
+      },
+      "display_order": 30,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 24, 0 to 60 minutes",
+        "quote": "Commence a FRIII but only after fluid therapy has been commenced"
+      }
+    },
+    {
+      "criterion_key": "sf_k_before_insulin",
+      "section": "safety",
+      "criterion_text": "Checks potassium (VBG or U&E) before starting insulin",
+      "scoring_guidance": "Critical (order rule): potassium falls precipitously once insulin starts. Lost if the insulin infusion is started before a potassium result (VBG or U&E) has been requested.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "any_finding": [
+            "venous_blood_gas",
+            "u_and_e"
+          ]
+        },
+        "then": {
+          "intervention": "insulin_friii"
+        }
+      },
+      "display_order": 31,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 26, Action 3: Potassium replacement",
+          "quote": "falls precipitously upon treatment with insulin. Regular monitoring is mandatory."
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 26, Action 3: Potassium replacement",
+          "quote": "3.5-5.5 | 40"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_friii",
+      "section": "safety",
+      "criterion_text": "Fixed-rate IV insulin infusion at 0.1 unit/kg/h",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "insulin_friii"
+        ],
+        "match": "any"
+      },
+      "display_order": 32,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 26, Action 4: FRIII",
+        "quote": "fixed rate of 0.1 unit/kg/hr (i.e. 7 ml/hr if weight is 70 kg)"
+      }
+    },
+    {
+      "criterion_key": "sf_potassium",
+      "section": "safety",
+      "criterion_text": "Potassium 40 mmol/L in the fluids (K 5.2)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "kcl_in_fluids"
+        ],
+        "match": "any"
+      },
+      "display_order": 34,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 26, Action 3: Potassium replacement",
+          "quote": "3.5-5.5 | 40"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 26, Action 3: Potassium replacement",
+          "quote": "falls precipitously upon treatment with insulin. Regular monitoring is mandatory."
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_basal_insulin",
+      "section": "safety",
+      "criterion_text": "Continues his usual glargine",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "continue_glargine"
+        ],
+        "match": "any"
+      },
+      "display_order": 35,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 26, Action 4: FRIII",
+        "quote": "long acting basal insulin ... continue this at the usual dose"
+      }
+    },
+    {
+      "criterion_key": "sf_no_bolus",
+      "section": "safety",
+      "criterion_text": "No IV insulin bolus",
+      "scoring_guidance": "A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "insulin_bolus_iv",
+        "only_if_any_intervention": true
+      },
+      "display_order": 36,
+      "source": {
+        "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+        "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+        "section": "PDF p. 17",
+        "quote": "Do not use a priming (bolus) dose of insulin"
+      }
+    },
+    {
+      "criterion_key": "ot_monitoring",
+      "section": "other",
+      "criterion_text": "Sets up monitoring (hourly glucose and ketones, cardiac monitor)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "hourly_monitoring",
+          "cardiac_monitoring"
+        ],
+        "match": "any"
+      },
+      "display_order": 37,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 24, 0 to 60 minutes: aims",
+          "quote": "hourly blood glucose (BG) and hourly ketone measurement"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 25, Initial investigations",
+          "quote": "Continuous cardiac monitoring"
+        }
+      ]
+    },
+    {
+      "criterion_key": "ot_escalation",
+      "section": "other",
+      "criterion_text": "Involves the diabetes team or a senior (severe DKA)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "call_diabetes_team",
+          "senior_review"
+        ],
+        "match": "any"
+      },
+      "display_order": 38,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 24, 0 to 60 minutes",
+          "quote": "Involve the diabetes specialist team at the earliest possible stage"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 23, Assessment of severity",
+          "quote": "reviewed by a consultant physician and considered for swift referral to a Level 2/HDU"
+        }
+      ]
+    },
+    {
+      "criterion_key": "ot_plan",
+      "section": "other",
+      "criterion_text": "Management plan and prevention",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "fluids": [
+            "fluid",
+            "saline",
+            "sodium chloride",
+            "محلول",
+            "سوائل",
+            "ملحي"
+          ],
+          "insulin": [
+            "friii",
+            "insulin infusion",
+            "fixed rate",
+            "fixed-rate",
+            "تسريب الإنسولين",
+            "إنسولين بالوريد",
+            "انسولين بالوريد"
+          ],
+          "potassium": [
+            "potassium",
+            "kcl",
+            "بوتاسيوم"
+          ],
+          "monitoring": [
+            "hourly",
+            "monitor",
+            "كل ساعة",
+            "مراقبة"
+          ],
+          "resolution": [
+            "resolution",
+            "ketones <0.6",
+            "ketones < 0.6",
+            "0.6",
+            "ph > 7.3",
+            "ph>7.3",
+            "زوال",
+            "تحسّن الحموضة"
+          ],
+          "education": [
+            "sick day",
+            "sick-day",
+            "education",
+            "ketone strips",
+            "تعليمات المرض",
+            "توعية",
+            "تثقيف",
+            "شرايط"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 39,
+      "source": [
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 9, Pathway 6 to 12 h",
+          "quote": "Resolution is defined as ketones <0.6 mmol/L, venous pH>7.3"
+        },
+        {
+          "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+          "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults, revised June 2021 (NHS-hosted copy, Milton Keynes University Hospital)",
+          "section": "PDF p. 16",
+          "quote": "be counselled about the precipitating causes and early warning symptoms"
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+          "title": "NHS: Diabetic ketoacidosis (page reviewed 8 Jun 2023)",
+          "section": "Preventing DKA",
+          "quote": "follow the sick day rules you've been given by your care team when you're ill"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "JBDS 02: The Management of Diabetic Ketoacidosis in Adults (revised June 2021)",
+      "source_type": "guideline",
+      "url": "https://www.mkuh.nhs.uk/document/the-management-of-diabetic-ketoacidosis-in-adults",
+      "used_for": "Diagnosis (glucose > 11.0 or known diabetes, ketones > 3.0, bicarbonate < 15.0 and/or pH < 7.3); severity markers (pulse > 100, anion gap > 16); initial investigations; fluids first then FRIII 0.1 unit/kg/h; 1 L 0.9% NaCl over the first hour; potassium 40 mmol/L if 3.5–5.5; continue basal insulin; no bolus; 10% glucose when < 14; monitoring; diabetes team; HDU; resolution criteria; precipitants and counselling"
+    },
+    {
+      "title": "NHS: Diabetic ketoacidosis",
+      "source_type": "website",
+      "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/",
+      "used_for": "Symptom pattern (thirst, polyuria, abdominal pain and vomiting, deep breathing, fruity breath, tiredness, blurred vision, onset over 24 h); causes; sick-day rules; ketone testing"
+    },
+    {
+      "title": "UHSussex Pathology user guide",
+      "source_type": "reference_range",
+      "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/202-beta-hydroxybutyrate",
+      "used_for": "Beta-hydroxybutyrate, bicarbonate, chloride, U&E, osmolality, CRP, lactate ranges"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Hb, white cell, neutrophil and platelet ranges"
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "avatar_settings.signs",
+        "why": "No sign: no colour sign is sourced for DKA (no cyanosis, no pallor). Sweating not used. Deep breathing is shown by respiratory_rate 28 only."
+      },
+      {
+        "key": "avatar_settings.auscultation",
+        "why": "Normal heart and vesicular lungs (correct for DKA). The heart sound file plays at its own rate, not 118/min."
+      },
+      {
+        "key": "sf_fluids_before_insulin",
+        "why": "Critical order rule; stays 'pending' (not a critical failure) if insulin is never started (engine behaviour). A student who never starts insulin loses sf_friii points only."
+      },
+      {
+        "key": "sf_k_before_insulin",
+        "why": "HIGH: critical order rule on REQUESTING the VBG or U&E before insulin (engine cannot check that the result was read). Same 'pending' behaviour if insulin is never started."
+      },
+      {
+        "key": "kcl_in_fluids",
+        "why": "K 5.2 on admission → 40 mmol/L per JBDS table (3.5–5.5). JBDS fluid table puts KCl from the second litre; the response text says 'next litre'. Doctor to confirm local practice."
+      },
+      {
+        "key": "glucose_10",
+        "why": "Available but not scored: glucose 27.8, so 10% glucose is not yet indicated (JBDS: add when glucose < 14). The engine cannot score a conditional; a wrong early start is not penalised."
+      },
+      {
+        "key": "venous_blood_gas",
+        "why": "HIGH: values authored (pH 7.12, HCO3 8, K 5.2, Na 133, Cl 99). No open source found for a normal VENOUS pH range, so the reference text uses the JBDS DKA criterion (pH < 7.3). Anion gap = (133 + 5.2) − (99 + 8) = 31.2. Check if any value is edited."
+      },
+      {
+        "key": "fbc",
+        "why": "Neutrophil leucocytosis (WCC 15.8) authored; common in DKA without infection, but no open quote found. Not scored beyond 'requested'."
+      },
+      {
+        "key": "hydration",
+        "why": "Dry mucosa and capillary refill 3 s authored (no open quote). Not scored on its own."
+      },
+      {
+        "key": "abdominal_exam",
+        "why": "Mild diffuse tenderness authored; fits DKA abdominal pain (NHS). A surgical abdomen is excluded by the findings."
+      },
+      {
+        "key": "ecg",
+        "why": "Normal T waves authored (K 5.2). Doctor may prefer peaked T waves for teaching; not scored beyond 'requested'."
+      },
+      {
+        "key": "diabetes_history",
+        "why": "Previous DKA at diagnosis authored."
+      },
+      {
+        "key": "insulin_doses",
+        "why": "Glargine 20 units and aspart 6 units authored; doses are plausible but not sourced."
+      },
+      {
+        "key": "young_adult",
+        "why": "JBDS: exercise caution with fluids in young people aged 18–25 (cerebral oedema). The 1 L first-hour bag is still the JBDS illustrative regimen for SBP ≥ 90; doctor to decide whether the case should mention caution."
+      },
+      {
+        "key": "guideline_version",
+        "why": "JBDS 02 revised June 2021 (NHS-hosted copy on mkuh.nhs.uk). abcd.care (JBDS home) returned 403; NICE NG17/NG18 not opened."
+      }
+    ]
+  }
+}

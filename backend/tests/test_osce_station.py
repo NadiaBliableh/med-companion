@@ -75,8 +75,10 @@ def check(label, cond, extra=""):
 
 def _counts(conn, vid):
     def n(tbl, col="case_version_id"):
+        # بنود التقييم المتقاعدة (retired_at، migration 014) لا تُحسب
+        extra = " AND retired_at IS NULL" if tbl == "rubric_items" else ""
         return conn.execute(
-            f"SELECT count(*) AS c FROM public.{tbl} WHERE {col}=%s;", (vid,)
+            f"SELECT count(*) AS c FROM public.{tbl} WHERE {col}=%s{extra};", (vid,)
         ).fetchone()["c"]
     return {
         "facts": n("case_facts"),
@@ -116,7 +118,8 @@ def test_seed_twice_no_duplicates():
         agg = conn.execute(
             "SELECT COALESCE(SUM(max_score),0) AS s, "
             "COUNT(*) FILTER (WHERE is_critical) AS crit "
-            "FROM public.rubric_items WHERE case_version_id=%s;",
+            "FROM public.rubric_items WHERE case_version_id=%s "
+            "AND retired_at IS NULL;",
             (vid1,)).fetchone()
 
         check("same case/version ids on re-run",
@@ -187,6 +190,71 @@ def test_removed_findings_are_retired():
               gone == 0, gone)
 
 
+def test_removed_rubric_items_are_retired():
+    """بند تقييم حُذف من الملف: يُحذف إن لم يُقيَّم به أحد، ويتقاعد (retired_at) إن
+    أشار إليه تقييم قديم؛ وفي الحالتين لا يظهر في التقييم المباشر (migration 014)."""
+    with seeded_tx() as conn:
+        _, vid = seed_mod.seed_case(SEED_FILE)
+
+        def add(key):
+            return conn.execute(
+                "INSERT INTO public.rubric_items (case_version_id, criterion_key, "
+                "section, criterion_text, scoring_guidance, max_score, is_critical, "
+                "evidence_type, evidence_rule) VALUES (%s,%s,'safety',%s,'x',1,false,"
+                "'timing','{\"type\":\"timing\",\"finding\":\"ecg_12_lead\","
+                "\"within_seconds\":60}') RETURNING id;", (vid, key, key)).fetchone()["id"]
+
+        def row(rid):
+            return conn.execute(
+                "SELECT retired_at FROM public.rubric_items WHERE id=%s;",
+                (rid,)).fetchone()
+
+        unused = add("zz_old_timing_unused")
+        used = add("zz_old_timing_used")
+        uid = conn.execute(
+            "SELECT user_id AS id FROM public.student_profiles "
+            "ORDER BY user_id LIMIT 1;").fetchone()
+        sid = None
+        if uid:
+            sid = conn.execute(
+                "INSERT INTO public.osce_sessions (student_id, case_version_id) "
+                "VALUES (%s,%s) RETURNING id;", (uid["id"], vid)).fetchone()["id"]
+            ev = conn.execute(
+                "INSERT INTO public.session_evaluations (session_id, case_version_id, "
+                "evaluation_method, evaluator_version, overall_feedback) "
+                "VALUES (%s,%s,'rules','test','x') RETURNING id;",
+                (sid, vid)).fetchone()["id"]
+            conn.execute(
+                "INSERT INTO public.evaluation_items (evaluation_id, session_id, "
+                "case_version_id, rubric_item_id, max_score, awarded_score, rationale) "
+                "VALUES (%s,%s,%s,%s,1,0,'lost');", (ev, sid, vid, used))
+        seed_mod.seed_case(SEED_FILE)
+        check("unused rubric item missing from the file is deleted",
+              row(unused) is None, row(unused))
+        if sid:
+            r = row(used)
+            check("rubric item with old evaluations is retired, not deleted",
+                  r is not None and r["retired_at"] is not None, r)
+            from app.osce import service as osce  # noqa: PLC0415
+
+            @contextmanager
+            def _same_conn():  # التقييم المباشر على نفس معاملة الاختبار (test DB)
+                yield conn
+            orig = osce.get_connection
+            osce.get_connection = _same_conn
+            try:
+                live = {i["key"] for s in osce.get_live_score(sid, uid["id"])["sections"]
+                        for i in s["items"]}
+            finally:
+                osce.get_connection = orig
+            check("retired item is not in the live score",
+                  "zz_old_timing_used" not in live and "sf_aspirin_300" in live, live)
+        active = conn.execute(
+            "SELECT count(*) AS c FROM public.rubric_items WHERE case_version_id=%s "
+            "AND retired_at IS NULL;", (vid,)).fetchone()["c"]
+        check("active rubric items = the file (45)", active == 45, active)
+
+
 def test_new_columns_seeded():
     """(2) الأعمدة الجديدة (005 + 006) تُزرع بالقيم الصحيحة."""
     with seeded_tx() as conn:
@@ -205,7 +273,8 @@ def test_new_columns_seeded():
             "WHERE case_version_id=%s AND finding_key='hs_troponin_0h';",
             (vid,)).fetchone()
         # تأخير النتائج أُزيل قصدًا من الحالة (كل النتائج فورية)، وحلّت محلّه
-        # قاعدة التوقيت sf_no_wait_troponin (طلب PPCI خلال 120 ث من فتح الـECG).
+        # قاعدة الترتيب sf_no_wait_troponin (طلب PPCI قبل فتح التروبونين المكرّر؛
+        # قرار 2026-12-16: لا درجات على الوقت).
         check("case_findings.result_delay_seconds seeded (0, immediate)",
               f["result_delay_seconds"] == 0, f["result_delay_seconds"])
         delayed = conn.execute(
@@ -218,13 +287,13 @@ def test_new_columns_seeded():
             "FROM public.rubric_items WHERE case_version_id=%s "
             "AND criterion_key='sf_no_wait_troponin';", (vid,)).fetchone()
         rule = (t or {}).get("evidence_rule") or {}
-        check("sf_no_wait_troponin is a critical timing rule",
-              t is not None and t["evidence_type"] == "timing"
+        check("sf_no_wait_troponin is a critical order rule",
+              t is not None and t["evidence_type"] == "order"
               and t["is_critical"], t)
-        check("sf_no_wait_troponin: PPCI call within 120 s of viewing the ECG",
-              rule.get("action") == {"intervention": "call_cardiology_ppci"}
-              and rule.get("after") == {"viewed": "ecg_12_lead"}
-              and rule.get("within_seconds") == 120, rule)
+        check("sf_no_wait_troponin: PPCI call before the repeat troponin is viewed",
+              rule.get("first") == {"intervention": "call_cardiology_ppci"}
+              and rule.get("then") == {"viewed": "hs_troponin_repeat"}
+              and rule.get("then_optional") is True, rule)
 
         # 006: pass_mark و scoring_guidance الاختيارية
         v = conn.execute(
@@ -410,6 +479,7 @@ def run():
 
     test_seed_twice_no_duplicates()
     test_removed_findings_are_retired()
+    test_removed_rubric_items_are_retired()
     test_new_columns_seeded()
     test_evidence_type_nullable()
     test_submission_fields_match_columns()

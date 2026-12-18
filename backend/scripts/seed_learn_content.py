@@ -44,6 +44,7 @@ TOPIC = {
 LESSONS = [
     {
         "title_en": "Heart Chambers",
+        "lesson_key": "cv_heart_chambers",
         "title_ar": "حُجُرات القلب",
         "summary": (
             "Identify the four chambers and understand their basic roles."
@@ -52,6 +53,7 @@ LESSONS = [
     },
     {
         "title_en": "Heart Valves & Great Vessels",
+        "lesson_key": "cv_valves_great_vessels",
         "title_ar": "صمّامات القلب والأوعية الكبرى",
         "summary": (
             "Explore heart valves and the major vessels connected to the "
@@ -61,6 +63,7 @@ LESSONS = [
     },
     {
         "title_en": "Blood Flow Through the Heart",
+        "lesson_key": "cv_blood_flow",
         "title_ar": "تدفّق الدم عبر القلب",
         "summary": "Trace the path of blood through the heart.",
         "display_order": 3,
@@ -112,17 +115,22 @@ def _get_or_create_topic(connection, subject_id):
 
 def _get_or_create_lesson(connection, topic_id, lesson):
     row = connection.execute(
-        "SELECT id FROM public.lessons "
+        "SELECT id, lesson_key FROM public.lessons "
         "WHERE topic_id = %s AND title_en = %s;",
         (topic_id, lesson["title_en"]),
     ).fetchone()
     if row is not None:
+        if row["lesson_key"] is None:
+            connection.execute(
+                "UPDATE public.lessons SET lesson_key = %s WHERE id = %s AND lesson_key IS NULL",
+                (lesson["lesson_key"], row["id"]),
+            )
         return row["id"], False
     row = connection.execute(
         """
         INSERT INTO public.lessons
-            (topic_id, title_ar, title_en, summary, display_order, status)
-        VALUES (%s, %s, %s, %s, %s, 'published') RETURNING id;
+            (topic_id, title_ar, title_en, summary, display_order, status, lesson_key)
+        VALUES (%s, %s, %s, %s, %s, 'published', %s) RETURNING id;
         """,
         (
             topic_id,
@@ -130,6 +138,7 @@ def _get_or_create_lesson(connection, topic_id, lesson):
             lesson["title_en"],
             lesson["summary"],
             lesson["display_order"],
+            lesson["lesson_key"],
         ),
     ).fetchone()
     return row["id"], True

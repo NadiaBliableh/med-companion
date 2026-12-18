@@ -469,6 +469,8 @@ def create_session(student_id, case_id, mode="practice"):
             "sequence_number) VALUES (%s, 'patient', %s, 'text', 1);",
             (session_id, opening["patient_answer"]),
         )
+        presentation = _with_heart_rate(
+            conn, version["id"], version["avatar_settings"] or {})
 
     return {
         "session_id": session_id,
@@ -478,7 +480,7 @@ def create_session(student_id, case_id, mode="practice"):
         "patient_age": version["patient_age"],
         "time_limit_minutes": version["time_limit_minutes"],
         "opening_line": opening["patient_answer"],
-        "presentation": version["avatar_settings"] or {},
+        "presentation": presentation,
         "mode": mode,
         "exam_minutes": _exam_minutes(version["exam_minutes"]),
     }
@@ -603,7 +605,17 @@ def _effective_presentation(conn, session_id, cvid):
         if not dynamic_signs:
             effect.pop("signs", None)
         base.update(effect)
-    return base
+    return _with_heart_rate(conn, cvid, base)
+
+
+def _with_heart_rate(conn, cvid, presentation):
+    row = conn.execute(
+        "SELECT result_text FROM public.case_findings "
+        "WHERE case_version_id = %s AND finding_key = 'heart_rate';",
+        (cvid,),
+    ).fetchone()
+    return auscultation.with_heart_rate(
+        presentation, row["result_text"] if row else None)
 
 
 def _load_session_context(conn, session_id, student_id):
@@ -1221,7 +1233,7 @@ def _load_rubric(conn, cvid):
     return conn.execute(
         "SELECT id, criterion_key, section, is_critical, max_score, "
         "evidence_type, evidence_rule FROM public.rubric_items "
-        "WHERE case_version_id = %s ORDER BY display_order, id;",
+        "WHERE case_version_id = %s AND retired_at IS NULL ORDER BY display_order, id;",
         (cvid,),
     ).fetchall()
 

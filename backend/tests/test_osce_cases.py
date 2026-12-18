@@ -33,6 +33,7 @@ from seeds import seed_case as seed_mod  # noqa: E402
 from fastapi import HTTPException  # noqa: E402
 
 from app.osce import auscultation  # noqa: E402
+from app.osce.scoring import evaluate  # noqa: E402
 from seeds import validate_case as vc  # noqa: E402
 from seeds.validate_case import (EVIDENCE_TYPES, SECTIONS,  # noqa: E402
                                  validate_case)
@@ -40,8 +41,16 @@ from seeds.validate_case import (EVIDENCE_TYPES, SECTIONS,  # noqa: E402
 TEST_DB = os.environ.get("MED_TEST_DB", "med_companion_test")
 SEEDS_DIR = os.path.dirname(seed_mod.DEFAULT_SEED)
 ABU_AHMAD = seed_mod.DEFAULT_SEED
-NEW_FILES = ["abu_jihad_copd.json", "um_omar_ugib.json", "dana_anaphylaxis.json"]
+NEW_FILES = ["abu_jihad_copd.json", "um_omar_ugib.json", "dana_anaphylaxis.json",
+             "abu_salim_as.json", "um_jamil_af.json", "abu_yousef_cirrhosis.json",
+             "saja_asthma.json", "um_yazan_pe.json", "qusai_pneumothorax.json",
+             "abu_mahmoud_cap.json", "majd_dka.json",
+             "nisreen_appendicitis.json", "um_rami_cholecystitis.json",
+             "abu_nidal_sbo.json", "rana_sah.json"]
 ALL_FILES = ["abu_ahmad_stemi.json"] + NEW_FILES
+# الدفعة C (2026-12-17): مصادر على مستوى البند لكل حقيقة سريرية (validate_case strict_sources).
+BATCH_C = ["nisreen_appendicitis.json", "um_rami_cholecystitis.json",
+           "abu_nidal_sbo.json", "rana_sah.json"]
 _results = []
 
 # المتوقَّع لكل حالة: الأفاتار، العلامات الظاهرة، والبنود الحرجة.
@@ -63,8 +72,68 @@ EXPECTED = {
     "dana_anaphylaxis.json": {
         "avatar": "female_young",
         "signs": [("erythema", "moderate")],
-        "critical": {"sf_adrenaline_im", "sf_adrenaline_immediate",
-                     "sf_adrenaline_before_investigations"},
+        "critical": {"sf_adrenaline_im", "sf_adrenaline_before_investigations"},
+    },
+    "abu_salim_as.json": {
+        "avatar": "male_old",
+        "signs": [],
+        "critical": {"sf_heart_team_referral", "sf_no_exercise_test"},
+    },
+    "um_jamil_af.json": {
+        "avatar": "female_old",
+        "signs": [],
+        "critical": {"inv_ecg_12_lead", "sf_no_early_cardioversion",
+                     "sf_anticoagulation"},
+    },
+    "abu_yousef_cirrhosis.json": {
+        "avatar": "male_mid",
+        "signs": [("jaundice", "moderate")],
+        "critical": {"inv_ascitic_tap", "sf_sbp_antibiotics"},
+    },
+    "saja_asthma.json": {
+        "avatar": "female_young",
+        "signs": [],
+        "critical": {"inv_peak_flow", "sf_salbutamol", "sf_steroids"},
+    },
+    "um_yazan_pe.json": {
+        "avatar": "female_mid",
+        "signs": [],
+        "critical": {"sf_bleeding_before_anticoag"},
+    },
+    "qusai_pneumothorax.json": {
+        "avatar": "male_young",
+        "signs": [],
+        "critical": {"sf_cxr_before_procedure"},
+    },
+    "abu_mahmoud_cap.json": {
+        "avatar": "male_old",
+        "signs": [("sweating", "mild")],
+        "critical": {"sf_allergy_before_abx"},
+    },
+    "majd_dka.json": {
+        "avatar": "male_young",
+        "signs": [],
+        "critical": {"sf_fluids_before_insulin", "sf_k_before_insulin"},
+    },
+    "nisreen_appendicitis.json": {
+        "avatar": "female_young",
+        "signs": [],
+        "critical": {"sf_hcg_before_imaging"},
+    },
+    "um_rami_cholecystitis.json": {
+        "avatar": "female_mid",
+        "signs": [("sweating", "mild")],
+        "critical": {"sf_allergy_before_abx", "sf_antibiotics_iv"},
+    },
+    "abu_nidal_sbo.json": {
+        "avatar": "male_old",
+        "signs": [],
+        "critical": {"sf_ngt_decompression", "sf_iv_fluids", "sf_ct_before_surgery"},
+    },
+    "rana_sah.json": {
+        "avatar": "female_mid",
+        "signs": [],
+        "critical": {"sf_ct_before_lp", "sf_neurosurgery_referral"},
     },
 }
 
@@ -83,6 +152,181 @@ def _rule(data, key):
     return next(r for r in data["rubric"] if r["criterion_key"] == key)
 
 
+def _ideal_session(data):
+    """session_data لطالب مثالي: كل الأسئلة، كل الفحوصات (طلبًا وفتحًا)، كل التدخّلات
+    التي يطلبها التقييم ما عدا الممنوعة، تعقيم اليدين والسماعة، وإجابة تسليم مبنية من
+    القواعد. الترتيب الزمني ترتيب طوبولوجي لقيود قواعد order (يُرجِع None إن وُجدت دورة)."""
+    rub = data["rubric"]
+    findings = {f["finding_key"]: f for f in data["findings"]}
+    forbidden = {r["evidence_rule"]["intervention"] for r in rub
+                 if r["evidence_type"] == "absence"}
+    wanted = set()
+    for r in rub:
+        er = r["evidence_rule"]
+        if r["evidence_type"] == "action":
+            wanted |= set(er.get("interventions", []))
+        elif r["evidence_type"] == "order":
+            for ref in (er["first"], er["then"]):
+                wanted |= set([ref["intervention"]] if "intervention" in ref
+                              else ref.get("any_intervention", []))
+    ivs = sorted(wanted - forbidden)
+    exam_types = ("vital_sign", "physical_exam")
+    exam_nodes = [f"finding:{k}" for k, f in findings.items()
+                  if f["finding_type"] in exam_types] + ["ausc:all"]
+    nodes = (["protocol:hand_hygiene"] + [f"fact:{f['fact_key']}" for f in data["facts"]]
+             + [f"finding:{k}" for k in findings] + [f"viewed:{k}" for k in findings]
+             + [f"iv:{k}" for k in ivs] + ["ausc:all"])
+    edges = {(f"finding:{k}", f"viewed:{k}") for k in findings}
+
+    def expand(ref):
+        if "fact" in ref:
+            return [f"fact:{ref['fact']}"]
+        if "intervention" in ref:
+            return [f"iv:{ref['intervention']}"] if ref["intervention"] in ivs else []
+        if "any_intervention" in ref:
+            return [f"iv:{k}" for k in ref["any_intervention"] if k in ivs]
+        if "viewed" in ref:
+            return [f"viewed:{ref['viewed']}"]
+        if "finding" in ref:
+            return [f"finding:{ref['finding']}"]
+        if "any_finding" in ref:
+            return [f"finding:{k}" for k in ref["any_finding"]]
+        if "protocol" in ref:
+            return [f"protocol:{ref['protocol']}"]
+        if "first_exam" in ref:
+            return exam_nodes
+        return []
+
+    for r in rub:
+        if r["evidence_type"] == "order":
+            for a in expand(r["evidence_rule"]["first"]):
+                for b in expand(r["evidence_rule"]["then"]):
+                    edges.add((a, b))
+    indeg = {n: 0 for n in nodes}
+    for _, b in edges:
+        indeg[b] += 1
+    ready, order = [n for n in nodes if indeg[n] == 0], []
+    while ready:
+        n = ready.pop(0)
+        order.append(n)
+        for a, b in sorted(edges):
+            if a == n:
+                indeg[b] -= 1
+                if indeg[b] == 0:
+                    ready.append(b)
+    if len(order) != len(nodes):
+        return None  # دورة في القيود
+    t0 = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
+    sd = {"started_at": t0, "now": t0 + timedelta(seconds=10 * (len(order) + 2)),
+          "asked_facts": {}, "findings_requested": {}, "findings_viewed": {},
+          "interventions": {}, "auscultated": {}, "protocol": {}, "first_exam": None,
+          "submission": {}}
+    for i, n in enumerate(order, 1):
+        kind, _, key = n.partition(":")
+        ev = {"action_id": i, "ts": t0 + timedelta(seconds=10 * i)}
+        if kind == "fact":
+            sd["asked_facts"][key] = {"message_id": i, "ts": ev["ts"]}
+        elif kind == "finding":
+            sd["findings_requested"][key] = ev
+        elif kind == "viewed":
+            sd["findings_viewed"][key] = ev
+        elif kind == "iv":
+            sd["interventions"][key] = ev
+        elif kind == "protocol":
+            sd["protocol"][key] = ev
+        elif kind == "ausc":
+            sd["auscultated"] = {site: ev for site in vc.AUSCULTATION_SITES}
+        if sd["first_exam"] is None and n in exam_nodes:
+            sd["first_exam"] = ev
+    for r in rub:
+        if r["evidence_type"] != "submission":
+            continue
+        er, words = r["evidence_rule"], []
+        if "synonyms" in er:
+            words.append(er["synonyms"][0])
+        if "any" in er:
+            words += [er["any"][0]] + er.get("and_any", [])[:1]
+        if "groups" in er:
+            words += [g[0] for g in er["groups"].values()]
+        sd["submission"][er["field"]] = sd["submission"].get(er["field"], "") + " " + " ".join(words)
+    return sd
+
+
+def _unsafe_session(data):
+    """طالب غير آمن: مثل المثالي لكنه يعكس كل قاعدة order حرجة (اللاحق قبل السابق)
+    ويعطي كل تدخّل ممنوع (absence). كل بند حرج يجب أن يصبح lost أو (للـaction) pending."""
+    sd = _ideal_session(data)
+    if sd is None:
+        return None
+    sd = copy.deepcopy(sd)
+    late = sd["now"] + timedelta(seconds=5)
+
+    def _bucket(ref):
+        if "fact" in ref:
+            return "asked_facts", ref["fact"], "message_id"
+        if "intervention" in ref:
+            return "interventions", ref["intervention"], "action_id"
+        if "any_intervention" in ref:
+            return "interventions", ref["any_intervention"][0], "action_id"
+        if "viewed" in ref:
+            return "findings_viewed", ref["viewed"], "action_id"
+        if "finding" in ref:
+            return "findings_requested", ref["finding"], "action_id"
+        if "any_finding" in ref:
+            return "findings_requested", ref["any_finding"][0], "action_id"
+        return None
+
+    crit = [r for r in data["rubric"] if r["is_critical"]]
+    for r in crit:  # أوّلاً: لا يعطي الإجراءات الحرجة
+        er = r["evidence_rule"]
+        if r["evidence_type"] == "action":
+            for k in er.get("interventions", []):
+                sd["interventions"].pop(k, None)
+            for k in er.get("findings", []):
+                sd["findings_requested"].pop(k, None)
+    for r in data["rubric"]:  # يعطي كل الممنوعات (absence) في النهاية
+        if r["evidence_type"] == "absence":
+            sd["interventions"].setdefault(r["evidence_rule"]["intervention"],
+                                           {"action_id": 9003, "ts": late})
+    for r in crit:  # ثمّ يعكس كل قاعدة ترتيب حرجة: اللاحق (حتى الممنوع) أوّلاً، والسابق آخرًا
+        er = r["evidence_rule"]
+        if r["evidence_type"] == "order":
+            first, then = _bucket(er["first"]), _bucket(er["then"])
+            if first:
+                sd[first[0]][first[1]] = {first[2]: 9000, "ts": late}
+            if then:
+                sd[then[0]][then[1]] = {then[2]: 9001, "ts": sd["started_at"] + timedelta(seconds=1)}
+    return sd
+
+
+def _weak_safe_session(data):
+    """طالب ضعيف لكن آمن: تواصل، تعقيم اليدين، العلامات الحيوية، ومعلومتان، بلا تدخّلات
+    ولا فحوصات ولا تسليم. لا يفقد أي بند حرج، لكنه تحت علامة النجاح."""
+    t0 = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
+    sd = {"started_at": t0, "now": t0 + timedelta(minutes=9),
+          "asked_facts": {}, "findings_requested": {}, "findings_viewed": {},
+          "interventions": {}, "auscultated": {}, "protocol": {}, "first_exam": None,
+          "submission": {"proposed_diagnosis": "", "differential_diagnosis": "",
+                         "diagnostic_reasoning": "", "management_plan": ""}}
+    sd["protocol"]["hand_hygiene"] = {"action_id": 1, "ts": t0 + timedelta(seconds=10)}
+    for i, k in enumerate(("heart_rate", "blood_pressure", "respiratory_rate",
+                           "oxygen_saturation", "temperature"), 2):
+        ev = {"action_id": i, "ts": t0 + timedelta(seconds=10 * i)}
+        sd["findings_requested"][k] = ev
+        sd["findings_viewed"][k] = ev
+        if sd["first_exam"] is None:
+            sd["first_exam"] = ev
+    for i, k in enumerate(("presenting_complaint", "drug_allergy"), 10):
+        sd["asked_facts"][k] = {"message_id": i, "ts": t0 + timedelta(seconds=10 * i)}
+    return sd
+
+
+def _score(res, data):
+    pts = sum(r["points"] for r in res)
+    lost_crit = sorted(r["key"] for r in res if r["is_critical"] and r["status"] == "lost")
+    return pts, lost_crit
+
+
 # --------------------------- الجزء النقيّ ---------------------------
 def run_pure():
     files = sorted(os.path.basename(p)
@@ -95,11 +339,72 @@ def run_pure():
         errors = validate_case(data)
         check(f"{name}: valid", not errors, errors[:5])
         types = {r["evidence_type"] for r in data["rubric"]}
-        check(f"{name}: all seven rule types", types == EVIDENCE_TYPES,
-              EVIDENCE_TYPES - types)
+        # قرار 2026-12-16: لا درجات على الوقت (timing)؛ الأوقات تُسجَّل للعرض فقط.
+        check(f"{name}: all rule types except timing (no time-based scoring)",
+              types == EVIDENCE_TYPES - {"timing"},
+              types ^ (EVIDENCE_TYPES - {"timing"}))
+        check(f"{name}: pass mark is 60% of the total",
+              data["version"]["pass_mark"]
+              == round(0.6 * sum(r["max_score"] for r in data["rubric"])),
+              (data["version"]["pass_mark"], sum(r["max_score"] for r in data["rubric"])))
+        sd = _ideal_session(data)
+        check(f"{name}: ideal order of actions exists (no cycle in the order rules)",
+              sd is not None)
+        if sd is not None:
+            res = evaluate(sd, data["rubric"])
+            not_earned = [(r["key"], r["status"]) for r in res
+                          if r["status"] != "earned"
+                          and not (r["status"] == "deferred" and _rule(data, r["key"])["evidence_type"] == "llm")]
+            check(f"{name}: an ideal student earns 100% of the non-LLM points",
+                  not not_earned, not_earned)
         sections = {r["section"] for r in data["rubric"]}
         check(f"{name}: all seven sections", sections == SECTIONS,
               SECTIONS - sections)
+        if name in BATCH_C:
+            # مصادر على مستوى البند: كل حقيقة/فحص/تدخّل له source (اقتباس <= 15 كلمة) أو authored.
+            strict = validate_case(data, strict_sources=True)
+            check(f"{name}: item-level sources (strict)", not strict, strict[:5])
+            rev = data.get("review") or {}
+            check(f"{name}: review block with reasons at the top of the file",
+                  list(data)[1] == "review" and rev.get("needs_review") is True
+                  and len(rev.get("items", [])) >= 5, list(data)[:3])
+            crit_types = {r["evidence_type"] for r in data["rubric"] if r["is_critical"]}
+            check(f"{name}: criticals are order rules or safety actions only (no timing)",
+                  crit_types <= {"order", "action", "absence"}
+                  and all(r["section"] == "safety" for r in data["rubric"] if r["is_critical"]),
+                  crit_types)
+            colours = [s for s in data["version"]["avatar_settings"]["signs"]
+                       if s["type"] in vc.COLOUR_SIGNS]
+            check(f"{name}: at most one colour sign", len(colours) <= 1, colours)
+            # محاكاة: طالب غير آمن يفقد كل البنود الحرجة؛ طالب ضعيف-آمن لا يفقد حرجًا لكنه يرسب.
+            pass_mark = data["version"]["pass_mark"]
+            crit_keys = sorted(r["criterion_key"] for r in data["rubric"] if r["is_critical"])
+            crit_order_abs = sorted(r["criterion_key"] for r in data["rubric"]
+                                    if r["is_critical"] and r["evidence_type"] in ("order", "absence"))
+            if sd is not None:
+                ideal_pts, ideal_lost = _score(evaluate(sd, data["rubric"]), data)
+                check(f"{name}: ideal student passes with no critical lost",
+                      ideal_pts >= pass_mark and not ideal_lost, (ideal_pts, pass_mark, ideal_lost))
+                unsafe = evaluate(_unsafe_session(data), data["rubric"])
+                u_lost = sorted(r["key"] for r in unsafe if r["is_critical"] and r["status"] == "lost")
+                # إجراء حرج هو «اللاحق» في قاعدة ترتيب حرجة يُنفَّذ (مبكرًا) لكسر الترتيب، فيُستثنى.
+                then_ivs = set()
+                for r in data["rubric"]:
+                    if r["is_critical"] and r["evidence_type"] == "order":
+                        t = r["evidence_rule"]["then"]
+                        then_ivs |= set([t["intervention"]] if "intervention" in t
+                                        else t.get("any_intervention", []))
+                expect_missed = sorted(
+                    r["criterion_key"] for r in data["rubric"] if r["is_critical"]
+                    and not (r["evidence_type"] == "action"
+                             and set(r["evidence_rule"].get("interventions", [])) & then_ivs))
+                u_missed = sorted(r["key"] for r in unsafe if r["is_critical"] and r["status"] != "earned")
+                check(f"{name}: unsafe student loses every critical order/absence rule and earns no critical",
+                      u_lost == crit_order_abs and u_missed == expect_missed, (u_lost, u_missed))
+                weak = evaluate(_weak_safe_session(data), data["rubric"])
+                w_pts, w_lost = _score(weak, data)
+                check(f"{name}: weak-but-safe student fails without losing a critical",
+                      w_pts < pass_mark and not w_lost, (w_pts, pass_mark, w_lost))
         exp = EXPECTED.get(name)
         if not exp:
             continue
@@ -130,6 +435,24 @@ def run_pure():
         "abu_jihad_copd.json": table("normal", "wheeze"),
         "um_omar_ugib.json": table("normal", "vesicular"),
         "dana_anaphylaxis.json": table("normal", "wheeze"),
+        # تضيّق الأبهر: نفخة as-early في مواقع القلب الأربعة (لا يوجد ملف لنفخة
+        # متأخرة الذروة ولا موقع للسباتي)؛ الرجفان: لا يوجد ملف نظم غير منتظم.
+        "abu_salim_as.json": table("as-early", "vesicular"),
+        "um_jamil_af.json": table("normal", "vesicular"),
+        "abu_yousef_cirrhosis.json": table("normal", "vesicular"),
+        "saja_asthma.json": table("normal", "wheeze"),
+        "um_yazan_pe.json": table("normal", "vesicular"),
+        # استرواح الصدر: لا يوجد ملف لنقص/غياب صوت التنفّس، فبقي vesicular.
+        "qusai_pneumothorax.json": table("normal", "vesicular"),
+        "abu_mahmoud_cap.json": table("normal", "vesicular",
+                                      lung_front_lower_right="crackles",
+                                      lung_back_lower_right="crackles"),
+        "majd_dka.json": table("normal", "vesicular"),
+        # الدفعة C: لا موقع بطن للسماعة، فأصوات الأمعاء نصّ فقط؛ الصدر طبيعي في الأربع.
+        "nisreen_appendicitis.json": table("normal", "vesicular"),
+        "um_rami_cholecystitis.json": table("normal", "vesicular"),
+        "abu_nidal_sbo.json": table("normal", "vesicular"),
+        "rana_sah.json": table("normal", "vesicular"),
     }
     check("every case file has an intended stethoscope table",
           set(want_sounds) == {os.path.basename(p) for p in ALL_FILES},
@@ -170,6 +493,106 @@ def run_pure():
           auscultation.site_sounds({})["tricuspid"] == "normal"
           and auscultation.site_sounds(None)["lung_back_lower_left"] == "vesicular")
 
+    # ---- السماعة بلا ملفات صوت جديدة: absent (صمت) و gain (شدّة أقل) ----
+    # حالات وهمية (fixtures) بنفس شكل الحقل؛ ملفات الحالات الحقيقية لا تُلمس هنا.
+    left = ("lung_front_upper_left", "lung_front_lower_left",
+            "lung_back_upper_left", "lung_back_lower_left")
+    fixtures = {
+        "pneumothorax": {"auscultation": {
+            "heart": "normal", "lungs": "vesicular",
+            "sites": {s: {"absent": True} for s in left}}},
+        "cap": {"auscultation": {
+            "heart": "normal", "lungs": "vesicular",
+            "sites": {"lung_front_lower_right": {"sound": "crackles", "gain": 0.4},
+                      "lung_back_lower_right": {"sound": "crackles", "gain": 0.4}}}},
+        "gain_only": {"auscultation": {
+            "lungs": "wheeze", "sites": {"lung_back_upper_right": {"gain": 0.5},
+                                         "mitral": "s41"}}},
+    }
+    ptx = auscultation.site_settings(fixtures["pneumothorax"])
+    check("pneumothorax fixture: 4 left lung sites silent",
+          all(ptx[s] == {"sound": None, "gain": 0.0} for s in left), ptx)
+    check("pneumothorax fixture: right lung and heart unchanged",
+          all(ptx[s] == {"sound": "vesicular", "gain": 1.0}
+              for s in auscultation.LUNG_SITES if s not in left)
+          and all(ptx[s] == {"sound": "normal", "gain": 1.0}
+                  for s in auscultation.HEART_SITES), ptx)
+    cap = auscultation.site_settings(fixtures["cap"])
+    check("CAP fixture: right base crackles at gain 0.4",
+          cap["lung_back_lower_right"] == {"sound": "crackles", "gain": 0.4}
+          and cap["lung_back_lower_left"] == {"sound": "vesicular", "gain": 1.0},
+          cap)
+    gonly = auscultation.site_settings(fixtures["gain_only"])
+    check("gain without sound keeps the lungs sound; string override still works",
+          gonly["lung_back_upper_right"] == {"sound": "wheeze", "gain": 0.5}
+          and gonly["mitral"] == {"sound": "s41", "gain": 1.0}, gonly)
+    check("site_sounds: absent site -> None",
+          auscultation.site_sounds(fixtures["pneumothorax"])["lung_back_upper_left"]
+          is None)
+    for name, settings in fixtures.items():
+        errs = []
+        vc._check_auscultation(settings["auscultation"], errs)
+        check(f"validator accepts the {name} fixture", not errs, errs)
+    if node:
+        js = ("import {siteSettings} from 'file:///" + os.path.join(
+                  station, "lib", "auscultation.mjs").replace(os.sep, "/") + "';"
+              "const f=JSON.parse(process.argv[1]);const o={};"
+              "for(const k in f)o[k]=siteSettings(f[k].auscultation);"
+              "console.log(JSON.stringify(o));")
+        r = subprocess.run([node, "--input-type=module", "-e", js,
+                            json.dumps(fixtures)],
+                           capture_output=True, text=True, timeout=60)
+        got = json.loads(r.stdout) if r.returncode == 0 else {}
+        for name, settings in fixtures.items():
+            want = auscultation.site_settings(settings)
+            check(f"{name} fixture: station sound+gain per site = server",
+                  got.get(name) == want, got.get(name) or r.stderr[-300:])
+
+    def ausc_errors(sites):
+        errs = []
+        vc._check_auscultation({"sites": sites}, errs)
+        return errs
+
+    for label, sites, needle in (
+        ("gain above 1", {"mitral": {"gain": 1.5}}, "gain must be a number"),
+        ("gain not a number", {"mitral": {"gain": "low"}}, "gain must be a number"),
+        ("gain true", {"mitral": {"gain": True}}, "gain must be a number"),
+        ("absent false", {"mitral": {"absent": False}}, "absent must be true"),
+        ("absent with a sound",
+         {"lung_back_lower_left": {"absent": True, "sound": "crackles"}},
+         "absent site takes no sound or gain"),
+        ("unknown site field", {"mitral": {"volume": 0.5}}, "unknown field 'volume'"),
+        ("empty site object", {"mitral": {}}, "must be a sound name or an object"),
+        ("unknown sound in object", {"mitral": {"sound": "beep"}},
+         "unknown sound 'beep'"),
+    ):
+        errs = ausc_errors(sites)
+        check(f"detects: auscultation site {label}",
+              any(needle in e for e in errs), errs)
+    errs = []
+    vc._check_auscultation({"heart": "normal", "heart_rate": 110}, errs)
+    check("detects: heart_rate written in the case (it comes from the finding)",
+          any("unknown field 'heart_rate'" in e for e in errs), errs)
+
+    # ---- نبض الحالة لصوت القلب: من نتيجة heart_rate ----
+    for text, want in (("105, regular", 105), ("118, regular, weak", 118),
+                       ("  96 regular", 96), ("irregularly irregular", None),
+                       ("1050", None), ("", None), (None, None)):
+        check(f"heart rate from {text!r} -> {want}",
+              auscultation.heart_rate_from_text(text) == want,
+              auscultation.heart_rate_from_text(text))
+    base = {"pain_level": 3, "auscultation": {"heart": "normal"}}
+    p = auscultation.with_heart_rate(base, "112, regular")
+    check("with_heart_rate adds auscultation.heart_rate, keeps the rest",
+          p == {"pain_level": 3,
+                "auscultation": {"heart": "normal", "heart_rate": 112}}
+          and base == {"pain_level": 3, "auscultation": {"heart": "normal"}}, p)
+    check("with_heart_rate: no field yet -> creates it",
+          auscultation.with_heart_rate({}, "96, regular")
+          == {"auscultation": {"heart_rate": 96}})
+    check("with_heart_rate: no usable heart rate -> presentation unchanged",
+          auscultation.with_heart_rate(base, "irregular") is base)
+
     # ---- الأخطاء المقصودة تُكتشف ----
     base = _load("dana_anaphylaxis.json")
 
@@ -190,8 +613,15 @@ def run_pure():
                interventions=["nope"]),
            "intervention 'nope'")
     broken("timing rule -> missing intervention",
-           lambda d: _rule(d, "sf_adrenaline_immediate")["evidence_rule"].update(
-               intervention="nope"),
+           lambda d: d["rubric"].append(
+               {"criterion_key": "t_test", "section": "safety", "criterion_text": "t",
+                "max_score": 1, "is_critical": False, "evidence_type": "timing",
+                "evidence_rule": {"type": "timing", "intervention": "nope",
+                                  "within_seconds": 60}}),
+           "intervention 'nope'")
+    broken("order rule -> missing intervention in any_intervention",
+           lambda d: _rule(d, "sf_antihistamine_not_first")["evidence_rule"].update(
+               then={"any_intervention": ["antihistamine", "nope"]}),
            "intervention 'nope'")
     broken("order rule -> missing finding in any_finding",
            lambda d: _rule(d, "sf_adrenaline_before_investigations")
@@ -341,8 +771,10 @@ def _snapshot(conn, version_id):
 
 
 def _counts(conn, version_id):
+    # بنود التقييم المتقاعدة (retired_at، migration 014) لا تُحسب
     return {t: conn.execute(
-        f"SELECT count(*) AS n FROM public.{t} WHERE case_version_id=%s;",
+        f"SELECT count(*) AS n FROM public.{t} WHERE case_version_id=%s"
+        + (" AND retired_at IS NULL" if t == "rubric_items" else "") + ";",
         (version_id,)).fetchone()["n"] for t in _TABLES}
 
 
@@ -357,6 +789,9 @@ def run_db():
         before = _snapshot(conn, ahmad_ver)
         n_cases = conn.execute(
             "SELECT count(*) AS n FROM public.clinical_cases;").fetchone()["n"]
+        have = {r["title"] for r in conn.execute(
+            "SELECT title FROM public.clinical_cases;").fetchall()}
+        n_new = len({_load(n)["case"]["title"] for n in NEW_FILES} - have)
 
         ids = {}
         for name in NEW_FILES:
@@ -365,7 +800,8 @@ def run_db():
         check("Abu Ahmad rows unchanged after seeding the new cases",
               _snapshot(conn, ahmad_ver) == before)
         check("new cases got their own case ids",
-              len({c for c, _ in ids.values()} | {ahmad_case}) == 4, ids)
+              len({c for c, _ in ids.values()} | {ahmad_case})
+              == len(NEW_FILES) + 1, ids)
 
         listed = {c["title"]: c for c in osce.list_active_cases()}
         uid = _mk_student(conn, "cases")
@@ -446,9 +882,15 @@ def run_db():
 
         sess = osce.create_session(uid, dana_case)
         sid = sess["session_id"]
-        check("Dana: session presentation carries the auscultation field",
+        check("Dana: session presentation carries the auscultation field "
+              "(+ heart rate from her heart_rate finding)",
               sess["presentation"].get("auscultation")
-              == {"heart": "normal", "lungs": "wheeze"}, sess["presentation"])
+              == {"heart": "normal", "lungs": "wheeze", "heart_rate": 128},
+              sess["presentation"])
+        st = osce.get_session_state(sess["session_id"], uid)
+        check("Dana: /state presentation has the same heart rate",
+              st["presentation"]["auscultation"].get("heart_rate") == 128,
+              st["presentation"].get("auscultation"))
         out = osce.post_auscultation(sid, uid, "lung_front_upper_right", 3.24)
         check("stethoscope use is logged (site + seconds)",
               out == {"status": "logged", "site": "lung_front_upper_right",
@@ -566,9 +1008,9 @@ def run_db():
             check(f"{name}: re-seed keeps the same ids", again == ids[name], again)
         check("re-seed does not duplicate rows",
               {n: _counts(conn, v) for n, (_, v) in ids.items()} == counts_1)
-        check("exactly three cases were added",
+        check("each new case file added exactly one case",
               conn.execute("SELECT count(*) AS n FROM public.clinical_cases;")
-              .fetchone()["n"] == n_cases + 3)
+              .fetchone()["n"] == n_cases + n_new, n_new)
         check("Abu Ahmad rows still unchanged",
               _snapshot(conn, ahmad_ver) == before)
 

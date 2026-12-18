@@ -9,6 +9,18 @@
 | `abu_jihad_copd.json` | أبو جهاد، 58 | نوبة COPD التهابية | Respiratory | `male_mid` | زرقة خفيفة | أكسجين مضبوط بهدف 88–92% |
 | `um_omar_ugib.json` | أم عمر، 70 | نزيف هضمي علوي (NSAIDs) | Gastroenterology | `female_old` | شحوب شديد + تعرّق | خطّان وريديان، سوائل، Glasgow-Blatchford |
 | `dana_anaphylaxis.json` | دانا، 20 | تحسس حاد بعد الأكل | Emergency | `female_young` | احمرار متوسط | أدرينالين بالعضل، فورًا، وقبل أي فحوصات |
+| `abu_salim_as.json` | أبو سليم، 72 | تضيّق الصمام الأبهري الشديد مع أعراض | Cardiology | `male_old` | بلا علامات لون | تحويل عاجل لفريق القلب، وبلا فحص جهد |
+| `um_jamil_af.json` | أم جميل، 72 | رجفان أذيني (> 48 ساعة) | Cardiology | `female_old` | بلا علامات لون | تخطيط قلب، بلا صدمة كهربائية الآن، مميّع |
+| `abu_yousef_cirrhosis.json` | أبو يوسف، 55 | تشمّع كبد (التهاب كبد B) مع استسقاء وSBP | Gastroenterology | `male_mid` | اصفرار متوسط | بزل تشخيصي، مضاد حيوي بالوريد |
+| `saja_asthma.json` | سجى، 24 | نوبة ربو حادة شديدة | Respiratory | `female_young` | بلا علامات لون | قياس PEF، سالبوتامول، كورتيزون |
+| `abu_mahmoud_cap.json` | Abu Mahmoud, 68 | Severe community-acquired pneumonia | Respiratory | `male_old` | Pneumonia | Antibiotics after allergy check |
+| `majd_dka.json` | Majd, 21 | Severe diabetic ketoacidosis | Endocrinology | `male_young` | ? | Fluids and potassium before insulin |
+| `qusai_pneumothorax.json` | Qusai, 22 | Primary spontaneous pneumothorax | Respiratory | `male_young` | ? | Imaging before aspiration |
+| `um_yazan_pe.json` | Um Yazan, 45 | Acute pulmonary embolism | Respiratory | `female_mid` | ? | Assess bleeding risk before anticoagulation |
+| `abu_nidal_sbo.json` | Abu Nidal, 67 | Adhesive small bowel obstruction | General Surgery | `male_old` | ? | NG decompression, fluids, surgical review |
+| `nisreen_appendicitis.json` | Nisreen, 26 | Acute appendicitis | General Surgery | `female_young` | ? | Pregnancy test and surgical referral |
+| `rana_sah.json` | Rana, 49 | Aneurysmal subarachnoid haemorrhage | Neurology | `female_mid` | ? | Nimodipine and urgent neurosurgical transfer |
+| `um_rami_cholecystitis.json` | Um Rami, 46 | Acute calculous cholecystitis | General Surgery | `female_mid` | ? | Antibiotics and early surgery |
 
 ## شكل الملف
 
@@ -16,7 +28,7 @@
 case          title, specialty, difficulty
 version       patient_name, patient_age, patient_sex, chief_complaint,
               expected_diagnosis, student_instructions, time_limit_minutes,
-              pass_mark, avatar_settings, exam_minutes (اختياري)
+              pass_mark, avatar_settings
 facts[]       category, fact_key, fact_value (إنجليزي، للمصنّف),
               patient_answer (جواب المريض باللهجة)
 findings[]    finding_key, finding_type, finding_name, result_text, unit,
@@ -35,11 +47,8 @@ sources[]     title, source_type, url, used_for
   `escalation` ← Escalate.
 - `avatar_settings`: الأفاتار والعلامات الظاهرة، مشروحة في `docs/AVATAR_SIGNS.md`.
 - `pass_mark` في الحالات الجديدة = 60% من مجموع الدرجات (مثل أبو أحمد).
-- وضع المحطة: يختاره الطالب عند فتح الحالة. **تدريب**: نقاط الإرشاد وأسماء المواقع
-  ظاهرة، بلا حدّ زمني (عدّاد تصاعدي للمعلومة). **اختبار**: بلا إرشاد، عدّاد تنازلي
-  مدته `exam_minutes` (بلا قيمة = 8 دقائق)، وعند انتهائه ينتقل لنموذج التسليم.
-  الخادم يُغلق جلسة الاختبار تلقائيًا عند `time_limit_minutes` أو بعد `exam_minutes` + دقيقتين،
-  أيّهما أبعد؛ جلسة التدريب لا تُغلق تلقائيًا. التقييم نفسه لا يتغيّر بالوضع.
+- `review` (اختياري، لا يُزرع): `needs_review` وقائمة البنود التي تحتاج مراجعة الطبيب
+  مع السبب. موجود في الحالات الأربع الأخيرة.
 
 ## أنواع القواعد السبعة (`evidence_type`)
 
@@ -48,8 +57,8 @@ sources[]     title, source_type, url, used_for
 | `llm` | `definition` | يُقيَّم بعد التسليم من نص المحادثة |
 | `question` | `facts[]`, `match` any/all, `min_count` | الطالب سأل عن المعلومة |
 | `action` | `findings[]` أو `interventions[]` أو `auscultation[]`, `match`, `min_count` | طُلب الفحص، أُعطي العلاج، أو وُضعت السماعة على الموقع |
-| `timing` | `finding` أو `intervention` + `within_seconds` | الفعل خلال المدة من بداية المحطة |
-| `timing` | `action{…}`, `after{…}`, `within_seconds` | الفعل خلال المدة بعد حدث مرجعي |
+| `timing` | `finding` أو `intervention` + `within_seconds` | الفعل خلال المدة من بداية المحطة (غير مستخدم، انظر الملاحظة) |
+| `timing` | `action{…}`, `after{…}`, `within_seconds` | الفعل خلال المدة بعد حدث مرجعي (غير مستخدم، انظر الملاحظة) |
 | `order` | `first{…}`, `then{…}`, `then_optional` | الأول حصل قبل الثاني |
 | `absence` | `intervention`, `only_if_any_intervention` | العلاج الممنوع لم يُعطَ |
 | `submission` | `field` + (`synonyms` أو `any`/`and_any` أو `groups`/`min_groups`) | كلمات في إجابة التسليم |
@@ -57,20 +66,31 @@ sources[]     title, source_type, url, used_for
 مرجع الحدث `{…}` واحد من: `{"fact": key}`، `{"intervention": key}`،
 `{"finding": key}` (طلب الفحص)، `{"viewed": key}` (فتح النتيجة)،
 `{"any_finding": [keys]}` (أول طلب لأي فحص من القائمة)،
+`{"any_intervention": [keys]}` (أول تدخّل من القائمة؛ مثل «ECG قبل أي علاج»)،
 `{"protocol": "hand_hygiene"}` (فعل بروتوكول: تعقيم اليدين من عبوة المعقّم)،
 `{"first_exam": true}` (أول فحص للمريض: أي طلب من تبويب Vitals أو Exam، أو أي استخدام
 للسماعة).
 
-شكلان أضيفا مع الحالات الجديدة، لبند دانا «أدرينالين فورًا قبل أي فحوصات»:
+**ملاحظة (قرار 2026-12-16): لا درجات على الوقت.** أُزيلت كل بنود `timing` من الحالات
+الاثنتي عشرة؛ المحرّك ما زال يدعم النوع، لكن أوقات الأفعال تُسجَّل في الجلسة وتُعرض كمعلومة
+فقط. ما كان توقيتًا حرجًا صار قاعدة ترتيب (`order`)، مثل:
 
 ```json
-{ "type": "timing", "intervention": "adrenaline_im", "within_seconds": 180 }
-
 { "type": "order",
   "first": { "intervention": "adrenaline_im" },
   "then":  { "any_finding": ["ecg_12_lead", "abg", "fbc"] },
   "then_optional": true }
+
+{ "type": "order",
+  "first": { "finding": "ecg_12_lead" },
+  "then":  { "any_intervention": ["aspirin_300", "oxygen", "call_cardiology_ppci"] },
+  "then_optional": true }
 ```
+
+(دانا: أدرينالين قبل أي فحوصات؛ أبو أحمد: ECG قبل أي علاج، والاتصال بالـPPCI قبل فتح
+التروبونين المكرّر.) `then_optional: true` يعني أن البند يُكسب بمجرد وقوع الأول ما دام
+الثاني لم يسبقه. عند إعادة الزرع، البند الذي اختفى من الملف يُحذف من القاعدة إن لم
+يُقيَّم به أحد، وإلا يوضع له `retired_at` (migration 014) فلا يُحسب بعدها.
 
 ## السماعة (`avatar_settings.auscultation`)
 
@@ -155,6 +175,7 @@ cd backend
 # قاعدة الاختبار
 $env:DB_NAME="med_companion_test"
 .\.venv\Scripts\python.exe seeds\seed_case.py seeds\abu_jihad_copd.json seeds\um_omar_ugib.json seeds\dana_anaphylaxis.json
+.\.venv\Scripts\python.exe seeds\seed_case.py seeds\abu_salim_as.json seeds\um_jamil_af.json seeds\abu_yousef_cirrhosis.json seeds\saja_asthma.json
 ```
 
 على الخادم: `bash scripts/seed.sh` يزرع كل ملفات `backend/seeds/*.json` (بعد إعادة
@@ -181,3 +202,7 @@ $env:DB_NAME="med_companion_test"
 - مطابقة `submission` بالكلمات، فقد تفوّت صياغة غير متوقعة أو تقبل كلمة في سياق آخر.
 - نتيجة Glasgow-Blatchford تظهر محسوبة عند طلبها من تبويب Bedside؛ الطالب لا يحسبها
   بنفسه داخل المحطة.
+
+## Sources and review
+
+Case items may include `source` metadata (`https` URL, title, section, and a short quote) or `authored: true` for scenario details written for the case. `validate_case.py --strict-sources <case.json>` checks required item provenance and limits source quotes to 15 words. The optional top-level `review` block records clinical items that need clinician review; it is metadata and is not seeded into scoring.

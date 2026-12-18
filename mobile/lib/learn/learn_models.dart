@@ -1,5 +1,6 @@
 /// GET /learning/subjects  و  GET /learning/subjects/{id}/outline
 /// العناوين من الباك إنجليزية دائمًا (حسب التوثيق).
+library;
 
 int _int(dynamic v) => (v as num?)?.toInt() ?? 0;
 
@@ -38,10 +39,12 @@ class Lesson {
     required this.displayOrder,
     required this.status,
     required this.isAvailable,
+    this.lessonKey,
   });
 
   final int id;
   final String title;
+  final String? lessonKey;
   final String? description; // قد تكون null
   final int displayOrder;
   final String status; // not_started | in_progress | completed (تقدّم الطالب فقط)
@@ -50,6 +53,7 @@ class Lesson {
   factory Lesson.fromJson(Map<String, dynamic> j) => Lesson(
         id: _int(j['id']),
         title: (j['title'] ?? '') as String,
+        lessonKey: j['lesson_key'] as String?,
         description: j['description'] as String?,
         displayOrder: _int(j['display_order']),
         status: (j['status'] ?? 'not_started') as String,

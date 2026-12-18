@@ -41,7 +41,10 @@ test('all valve leaflets deform and restore their original geometry in Chrome', 
       return response.result.value;
     }
 
-    for (let i = 0; i < 40 && !(await evaluate('!!document.body')); i++) await wait(200);
+    // A new DevTools tab can still have a body belonging to about:blank.
+    const ready = `location.href === ${JSON.stringify(pageUrl.href)} && document.readyState === 'complete'`;
+    for (let i = 0; i < 40 && !(await evaluate(ready)); i++) await wait(200);
+    assert.equal(await evaluate(ready), true, 'Heart Explorer page did not finish loading');
     await evaluate(`(() => {
       window.motionFrame = document.createElement('iframe');
       motionFrame.style.cssText = 'width:100%;height:100%;border:0';

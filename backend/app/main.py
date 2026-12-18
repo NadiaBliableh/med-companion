@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import BASE_DIR, settings
 from app.auth.router import router as auth_router
-from app.ai_tutor import router as ai_tutor_router
+from app.ai_tutor.router import router as ai_tutor_router
 from app.exception_handlers import register_exception_handlers
 from app.learning.router import router as learning_router
 from app.osce.realtime import router as osce_realtime_router

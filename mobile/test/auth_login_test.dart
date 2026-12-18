@@ -137,7 +137,8 @@ void main() {
       final fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'sara@example.com');
       await tester.enterText(fields.at(1), _password);
-      await _tapVisible(tester, find.text('Log in'));
+      // الواجهة بالعربي: الزر مترجم.
+      await _tapVisible(tester, find.text('تسجيل الدخول'));
       expect(find.text('محاولات دخول كثيرة. حاول مرة أخرى بعد قليل.'),
           findsOneWidget);
     }, () => MockClient((request) async {
@@ -191,7 +192,7 @@ void main() {
         textDirection: TextDirection.rtl,
         child: LoginScreen())));
     await tester.pumpAndSettle(const Duration(seconds: 5));
-    await _tapVisible(tester, find.text('Continue with Google'));
+    await _tapVisible(tester, find.text('المتابعة باستخدام Google'));
     expect(find.text('قريباً'), findsOneWidget);
 
     // نفس الزر في شاشة إنشاء الحساب

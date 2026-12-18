@@ -1,0 +1,1900 @@
+{
+  "case": {
+    "title": "Right upper abdominal pain and fever – Acute calculous cholecystitis",
+    "specialty": "General Surgery",
+    "difficulty": "medium"
+  },
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "guideline_access",
+        "why": "HIGH: the Tokyo Guidelines 2018 papers (Yokoe, Okamoto, Gomi; Wiley) and the open repository copy refused automated access (HTTP 403). The TG18 Part A/B/C items are quoted from the MDCalc reproduction (creator M. Yokoe) and the grade I–III criteria from Giles 2020 (TG13 criteria, which TG18 adopted unchanged per WSES 2020 §5). The 'suspected = A + B / definite = A + B + C' rule itself is not quoted verbatim from an opened page. Doctor to confirm against the TG18 paper."
+      },
+      {
+        "key": "avatar_settings.signs",
+        "why": "Sweating (mild) shown for the fever of 38.4 °C; no colour sign: bilirubin 14 µmol/L, not jaundiced (normal LFTs make a bile duct stone unlikely, WSES 2.1)."
+      },
+      {
+        "key": "avatar_settings.auscultation",
+        "why": "Heart normal, lungs vesicular (right lower lobe pneumonia is a differential; lung auscultation is scored). MISSING SOUND: no abdominal stethoscope site, so bowel sounds are text only."
+      },
+      {
+        "key": "us_abdomen",
+        "why": "HIGH: ultrasound description authored; the wall thickness cut-off (6 mm here) is not quoted from an opened source. Pericholecystic fluid and stones are TG18 Part C examples (MDCalc); CBD > 6 mm as a strong predictor of duct stones is WSES Table 2."
+      },
+      {
+        "key": "abdominal_exam",
+        "why": "The operational definition of Murphy's sign (inspiratory arrest) is authored; its likelihood ratio (2.8) is sourced (WSES 2020 §1)."
+      },
+      {
+        "key": "sf_allergy_before_abx",
+        "why": "Critical order rule; standard prescribing safety, no guideline quote opened for the allergy check itself (same status as in the COPD case). Stays 'pending' if no antibiotic is given."
+      },
+      {
+        "key": "sf_antibiotics_iv",
+        "why": "Critical action. WSES 2020 only states 'against routine postoperative antibiotics' and 'regimen based on presumed pathogens'; the 'antibiotics on diagnosis' wording is from the TG13 audit (Giles 2020). No drug or dose named (local policy; TG18 Gomi table not opened)."
+      },
+      {
+        "key": "cr_severity_grade",
+        "why": "Grade I: WBC 14.6 (< 18), no palpable mass, symptoms < 72 h, no organ dysfunction (lactate, creatinine, BP normal). Thresholds from Giles 2020 (TG13 wording)."
+      },
+      {
+        "key": "surgical_referral_elc",
+        "why": "Timing: WSES 2020 says within 7 days of admission / 10 days of symptoms; MDCalc advice says early LC in 3–7 days; TG13 audit says within 72 h. The plan accepts any of these words."
+      },
+      {
+        "key": "ercp_urgent",
+        "why": "Distractor (absence rule, non-critical): no evidence of a CBD stone (normal bilirubin/LFTs, CBD 4 mm)."
+      },
+      {
+        "key": "cholecystostomy",
+        "why": "Distractor (absence rule, non-critical): she is fit for surgery."
+      },
+      {
+        "key": "chest_xray",
+        "why": "Authored normal result; excludes a right lower lobe pneumonia and free air; not scored."
+      },
+      {
+        "key": "ecg",
+        "why": "Authored sinus tachycardia; pre-operative; not scored."
+      },
+      {
+        "key": "blood_cultures",
+        "why": "Authored 'pending'; not scored (no opened guideline statement on cultures in grade I disease)."
+      },
+      {
+        "key": "antiemetic_iv",
+        "why": "Authored supportive care; not sourced; not scored."
+      }
+    ]
+  },
+  "version": {
+    "patient_name": "أم رامي",
+    "patient_age": 46,
+    "patient_sex": "female",
+    "chief_complaint": "وجع قوي تحت الضلوع عاليمين من امبارح بالليل بعد العشا، مع سخونة واستفراغ",
+    "expected_diagnosis": "Acute calculous cholecystitis, TG18 grade I (mild): Murphy's sign + fever/raised WBC and CRP + ultrasound (stones, wall 6 mm, pericholecystic fluid); normal LFTs and CBD 4 mm (low risk of duct stones); IV antibiotics, analgesia, fluids and early laparoscopic cholecystectomy this admission",
+    "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصلت أم رامي، ٤٦ سنة، بوجع في أعلى البطن من جهة اليمين مع سخونة واستفراغ. المطلوب: أخذ قصة مرضية مركّزة، وفحص المريضة، وطلب الفحوصات المناسبة، والبدء بالعلاج، ثم ذكر التشخيص الأرجح ودرجة الشدة وخطة العلاج.",
+    "time_limit_minutes": 10,
+    "pass_mark": 28,
+    "avatar_settings": {
+      "pain_level": 6,
+      "anxiety": false,
+      "respiratory_rate": 18,
+      "hand_on_chest": false,
+      "avatar": "female_mid",
+      "signs": [
+        {
+          "type": "sweating",
+          "severity": "mild"
+        }
+      ],
+      "dynamic_signs": false,
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "vesicular"
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Um Rami",
+      "patient_answer": "أنا أم رامي.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 46 years",
+      "patient_answer": "ستة وأربعين.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Lives with her husband and four children in Tulkarm",
+      "patient_answer": "ساكنة مع جوزي والولاد… أربعة… بطولكرم.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "occupation",
+      "fact_value": "Housewife; runs a small sewing business from home",
+      "patient_answer": "ربّة بيت… وبخيّط بالبيت.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Severe constant pain under the right ribs since last night after a heavy evening meal, now more than 12 hours; spreads to the right shoulder blade",
+      "patient_answer": "من امبارح بالليل… بعد ما تعشّينا عشا دسم… إجاني وجع قوي هون تحت الضلوع عاليمين. ثابت… ما بروح… وبطلع لكتفي من ورا.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 1.2, comment",
+          "quote": "fever, right upper quadrant pain or tenderness, vomiting or food intolerance; Murphy's sign"
+        },
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part A: Local signs of inflammation",
+          "quote": "Right upper abdominal quadrant mass, pain, or tenderness"
+        }
+      ]
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "previous_episodes",
+      "fact_value": "Several shorter similar pains after heavy meals over the last year, settled within one to two hours (biliary colic); never this long or with fever",
+      "patient_answer": "صار معي زيّه كذا مرة بالسنة هاي… بعد أكل دسم… بس كان يروح بساعة ساعتين. أوّل مرة يطوّل هيك… ومع سخونة.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Background",
+          "quote": "The estimated overall prevalence of gallstones is 10–15% in the general population"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Section 3 (elderly)",
+          "quote": "the risk of biliary stones increases with age"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "fever_rigors",
+      "fact_value": "Fever and shivering since the night",
+      "patient_answer": "من الليل وأنا سخنة… وجسمي بيرجف.",
+      "source": [
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part B: Systemic signs of inflammation",
+          "quote": "Fever | Elevated CRP | Elevated WBC count"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 1.2, comment",
+          "quote": "fever, right upper quadrant pain or tenderness, vomiting or food intolerance; Murphy's sign"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "vomiting",
+      "fact_value": "Vomited three times; cannot keep food or drink down",
+      "patient_answer": "استفرغت تلت مرات… ولا شي بيثبت بمعدتي.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 1.2, comment",
+          "quote": "fever, right upper quadrant pain or tenderness, vomiting or food intolerance; Murphy's sign"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "jaundice_screen",
+      "fact_value": "No yellow eyes or skin; urine normal colour; stools normal colour; no itching",
+      "patient_answer": "لا… عيوني مش صفرا. والبول لونه عادي… والخروج عادي. وما في حكّة.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 2.4",
+          "quote": "performing liver function tests (LFTs), including ALT, AST, bilirubin, ALP, GGT and abdominal US"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Table 2 (strong predictors of CBDS)",
+          "quote": "Total serum bilirubin level > 1.8 mg/dl"
+        }
+      ]
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "past_history",
+      "fact_value": "Overweight; no diabetes, no high blood pressure; no previous operations",
+      "patient_answer": "وزني زايد شوي. ما عندي سكري ولا ضغط… وما عملت عمليات.",
+      "authored": true
+    },
+    {
+      "category": "medications",
+      "fact_key": "medications",
+      "fact_value": "No regular medicines; took paracetamol at home without relief",
+      "patient_answer": "ما بوخد أدوية… أخدت حبّة بنادول بالبيت وما نفعت.",
+      "authored": true
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "ما عندي حساسية من أي دوا.",
+      "authored": true
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history",
+      "fact_value": "Mother had her gallbladder removed",
+      "patient_answer": "إمي… شالوا مرارتها.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking_alcohol",
+      "fact_value": "Does not smoke; no alcohol",
+      "patient_answer": "ما بدخّن ولا بشرب.",
+      "authored": true
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "gynae_history",
+      "fact_value": "Last period two weeks ago, regular; not pregnant",
+      "patient_answer": "آخر دورة من أسبوعين… ومنتظمة. مش حامل.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Thinks it is her gallbladder like her mother; afraid of an operation; wants the pain and vomiting to stop",
+      "patient_answer": "بفكّر إنها المرارة… زي إمي. خايفة من العملية… بس بدّي يوقف الوجع والاستفراغ.",
+      "authored": true
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "104, regular",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828997",
+          "title": "Giles et al. Diagnosis and management of acute cholecystitis: a single-centre audit of guideline adherence (Can J Surg 2020;63:E241-E249)",
+          "section": "Methods: severity grading (grade III)",
+          "quote": "associated with end-organ dys-function, as denoted by clinical or laboratory criteria"
+        }
+      ]
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "128/82",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2,
+      "authored": true
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "18",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3,
+      "authored": true
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "97% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4,
+      "authored": true
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "38.4",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5,
+      "source": [
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part B: Systemic signs of inflammation",
+          "quote": "Fever | Elevated CRP | Elevated WBC count"
+        }
+      ]
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Overweight woman lying still, flushed and sweaty, in pain; not jaundiced; mucous membranes slightly dry.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 2.1, discussion",
+          "quote": "Normal LFTs have a NPV of 97%, whereas the PPV of any abnormal LFTs"
+        }
+      ]
+    },
+    {
+      "finding_key": "abdominal_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Abdominal examination",
+      "result_text": "Tenderness and guarding in the right upper quadrant. Murphy's sign positive (inspiration arrested by pain on palpation under the right costal margin). No palpable mass. No tenderness elsewhere, no peritonism. Bowel sounds present.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7,
+      "source": [
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part A: Local signs of inflammation",
+          "quote": "Murphy's sign"
+        },
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part A: Local signs of inflammation",
+          "quote": "Right upper abdominal quadrant mass, pain, or tenderness"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Section 1, comment (Trowbridge et al.)",
+          "quote": "Murphy's sign (positive likelihood ratio—LR 2.8; 95% CI 0.8–8.6)"
+        }
+      ]
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 131 g/L, WCC 14.6 ×10⁹/L, neutrophils 12.1 ×10⁹/L, platelets 300 ×10⁹/L",
+      "unit": null,
+      "reference_range": "Hb 115–165 g/L (adult female); WCC 3.6–11.0 ×10⁹/L; neutrophils 1.8–7.5 ×10⁹/L; platelets 140–400 ×10⁹/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Adult female | 115 - 165 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count (differential)",
+          "quote": "Neutrophils | Adult | 1.8 - 7.5 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Platelet count | Adult | 140 - 400 | x10^9/L"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 1.2, comment",
+          "quote": "Laboratory tests: elevated C-reactive protein, elevated white blood cell count"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828997",
+          "title": "Giles et al. Diagnosis and management of acute cholecystitis: a single-centre audit of guideline adherence (Can J Surg 2020;63:E241-E249)",
+          "section": "Methods: severity grading (grade II)",
+          "quote": "white blood count greater than 18 000 per cubic millimetre"
+        }
+      ]
+    },
+    {
+      "finding_key": "crp",
+      "finding_type": "laboratory",
+      "finding_name": "C-reactive protein",
+      "result_text": "96",
+      "unit": "mg/L",
+      "reference_range": "< 5 mg/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/210-crp",
+          "title": "UHSussex Pathology user guide: CRP",
+          "section": "Reference range",
+          "quote": "< 5 mg/L"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 1.2, comment",
+          "quote": "Laboratory tests: elevated C-reactive protein, elevated white blood cell count"
+        }
+      ]
+    },
+    {
+      "finding_key": "lft",
+      "finding_type": "laboratory",
+      "finding_name": "Liver function tests",
+      "result_text": "Bilirubin 14 µmol/L, ALT 30 IU/L, ALP 98 IU/L, GGT 38 IU/L, albumin 40 g/L",
+      "unit": null,
+      "reference_range": "Bilirubin ≤ 21 µmol/L; ALT ≤ 33 IU/L (female); ALP 35–104 IU/L (female); GGT 6–42 IU/L (female); albumin 35–52 g/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/205-bilirubin-total",
+          "title": "UHSussex Pathology user guide: Bilirubin (total)",
+          "section": "Reference range",
+          "quote": "up to 21 µmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/106-alt",
+          "title": "UHSussex Pathology user guide: ALT",
+          "section": "Reference range",
+          "quote": "female: up to 33 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/110-alp",
+          "title": "UHSussex Pathology user guide: ALP",
+          "section": "Reference range",
+          "quote": "female: 35 - 104 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/352-gamma-gt",
+          "title": "UHSussex Pathology user guide: Gamma GT",
+          "section": "Reference range",
+          "quote": "female: 6 - 42 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/107-albumin-serum",
+          "title": "UHSussex Pathology user guide: Albumin (serum)",
+          "section": "Reference range",
+          "quote": "35 - 52 g/L (adult)"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 2.4",
+          "quote": "performing liver function tests (LFTs), including ALT, AST, bilirubin, ALP, GGT and abdominal US"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 2.1, discussion",
+          "quote": "Normal LFTs have a NPV of 97%, whereas the PPV of any abnormal LFTs"
+        }
+      ]
+    },
+    {
+      "finding_key": "amylase",
+      "finding_type": "laboratory",
+      "finding_name": "Serum amylase",
+      "result_text": "62",
+      "unit": "IU/L",
+      "reference_range": "28–100 IU/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/121-amylase-serum",
+          "title": "UHSussex Pathology user guide: Amylase (serum)",
+          "section": "Reference range",
+          "quote": "28 - 100 IU/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Na 137, K 3.8 mmol/L, urea 5.6 mmol/L, creatinine 70 µmol/L",
+      "unit": null,
+      "reference_range": "Na 136–145; K 3.5–5.1 mmol/L; urea 2.76–8.07 mmol/L; creatinine 45–84 µmol/L (female)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+          "title": "UHSussex Pathology user guide: Sodium (serum)",
+          "section": "Reference range",
+          "quote": "136 -145 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/468-urea-serum",
+          "title": "UHSussex Pathology user guide: Urea (serum)",
+          "section": "Reference range",
+          "quote": "2.76 - 8.07 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "female: 45 - 84 µmol/L"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828997",
+          "title": "Giles et al. Diagnosis and management of acute cholecystitis: a single-centre audit of guideline adherence (Can J Surg 2020;63:E241-E249)",
+          "section": "Methods: severity grading (grade III)",
+          "quote": "associated with end-organ dys-function, as denoted by clinical or laboratory criteria"
+        }
+      ]
+    },
+    {
+      "finding_key": "lactate",
+      "finding_type": "laboratory",
+      "finding_name": "Lactate (venous)",
+      "result_text": "1.4",
+      "unit": "mmol/L",
+      "reference_range": "0.5–2.2 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/384-lactate-plasma",
+          "title": "UHSussex Pathology user guide: Lactate (plasma)",
+          "section": "Reference range",
+          "quote": "0.5 - 2.2 mmol/L"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828997",
+          "title": "Giles et al. Diagnosis and management of acute cholecystitis: a single-centre audit of guideline adherence (Can J Surg 2020;63:E241-E249)",
+          "section": "Methods: severity grading (grade III)",
+          "quote": "associated with end-organ dys-function, as denoted by clinical or laboratory criteria"
+        }
+      ]
+    },
+    {
+      "finding_key": "us_abdomen",
+      "finding_type": "imaging",
+      "finding_name": "Ultrasound abdomen",
+      "result_text": "Distended gallbladder containing multiple stones; wall thickened to 6 mm with pericholecystic fluid; positive sonographic Murphy's sign. Common bile duct 4 mm, no intrahepatic duct dilatation, no stone seen in the duct. Liver and pancreas normal.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 1.3",
+          "quote": "We recommend the use of abdominal ultrasound (US) as the preferred initial imaging technique"
+        },
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part C: Imaging",
+          "quote": "Imaging findings characteristic of acute cholecystitis"
+        },
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part C: Imaging",
+          "quote": "e.g. pericholecystic fluid, gallstones/debris"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Table 2 (strong predictors of CBDS)",
+          "quote": "Common bile duct diameter > 6 mm (with gallbladder in situ)"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 2.5, comment",
+          "quote": "only patients with evidence of CBDS at abdominal US should be considered at high risk"
+        }
+      ]
+    },
+    {
+      "finding_key": "chest_xray",
+      "finding_type": "imaging",
+      "finding_name": "Chest X-ray (erect)",
+      "result_text": "Normal heart size, clear lung fields, no free air under the diaphragm.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15,
+      "authored": true
+    },
+    {
+      "finding_key": "ecg",
+      "finding_type": "procedure",
+      "finding_name": "12-lead ECG",
+      "result_text": "Sinus tachycardia 104/min, no ischaemic changes.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 16,
+      "authored": true
+    },
+    {
+      "finding_key": "blood_cultures",
+      "finding_type": "laboratory",
+      "finding_name": "Blood cultures",
+      "result_text": "Two sets taken before antibiotics; result pending (48–72 h).",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 17,
+      "authored": true
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "analgesia_iv",
+      "category": "medication",
+      "label": "IV analgesia (titrated opioid)",
+      "response_text": "تم إعطاء مسكّن بالوريد. أم رامي: «الحمد لله… خفّ شوي.»",
+      "display_order": 1,
+      "effect": {
+        "pain_level": 3
+      },
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 4.2, comment",
+          "quote": "Conservative management with fluids, analgesia and antibiotics is an option for people with mildly symptomatic"
+        }
+      ]
+    },
+    {
+      "intervention_key": "antiemetic_iv",
+      "category": "medication",
+      "label": "IV antiemetic",
+      "response_text": "تم إعطاء دوا للاستفراغ بالوريد.",
+      "display_order": 2,
+      "authored": true
+    },
+    {
+      "intervention_key": "iv_fluids_nbm",
+      "category": "procedure",
+      "label": "Nil by mouth and IV fluids",
+      "response_text": "تم تعليق محلول وريدي، وأم رامي صايمة عن الأكل والشرب.",
+      "display_order": 3,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 4.2, comment",
+          "quote": "Conservative management with fluids, analgesia and antibiotics is an option for people with mildly symptomatic"
+        }
+      ]
+    },
+    {
+      "intervention_key": "antibiotics_iv",
+      "category": "medication",
+      "label": "IV antibiotics covering Gram-negative aerobes and anaerobes (per local policy)",
+      "response_text": "تم إعطاء الجرعة الأولى من المضاد الحيوي بالوريد بعد سحب زراعة الدم.",
+      "display_order": 4,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Section 7",
+          "quote": "Gram-negative aerobes, such as Escherichia coli and Klebsiella pneumonia, and anaerobes, especially Bacteroides fragilis"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 7.2",
+          "quote": "prescribing the antimicrobial regimen based on the presumed pathogens involved and the risk factors"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828997",
+          "title": "Giles et al. Diagnosis and management of acute cholecystitis: a single-centre audit of guideline adherence (Can J Surg 2020;63:E241-E249)",
+          "section": "Methods",
+          "quote": "require antibiotics upon diagnosis"
+        },
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Next steps, Advice",
+          "quote": "Antibiotics should be chosen based on severity of disease, location of infection"
+        }
+      ]
+    },
+    {
+      "intervention_key": "surgical_referral_elc",
+      "category": "escalation",
+      "label": "Refer to the surgical team for early laparoscopic cholecystectomy (this admission)",
+      "response_text": "تم إبلاغ الجرّاح المناوب؛ سيراجع أم رامي لترتيب استئصال المرارة بالمنظار خلال هذا الدخول.",
+      "display_order": 5,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 3.1",
+          "quote": "We recommend laparoscopic cholecystectomy as the first-line treatment for patients with ACC."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 4.1",
+          "quote": "ELC be performed as soon as possible, within 7 days from hospital admission"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Abstract, Results",
+          "quote": "Early laparoscopic cholecystectomy (ELC) should be the standard of care whenever possible"
+        }
+      ]
+    },
+    {
+      "intervention_key": "ercp_urgent",
+      "category": "procedure",
+      "label": "Urgent ERCP",
+      "response_text": "تم طلب ERCP عاجل من قسم المناظير.",
+      "display_order": 6,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 2.7",
+          "quote": "We recommend that patients with high-risk for CBDS undergo preoperative ERCP, IOC or LUS"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 2.5, comment",
+          "quote": "only patients with evidence of CBDS at abdominal US should be considered at high risk"
+        }
+      ]
+    },
+    {
+      "intervention_key": "cholecystostomy",
+      "category": "procedure",
+      "label": "Percutaneous cholecystostomy (gallbladder drain)",
+      "response_text": "تم طلب تركيب أنبوب تصريف للمرارة عبر الجلد من قسم الأشعة.",
+      "display_order": 7,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 6.4",
+          "quote": "We recommend performing gallbladder drainage in patients with ACC who are not suitable for surgery"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 6.3",
+          "quote": "Immediate laparoscopic cholecystectomy is superior to percutaneous transhepatic gallbladder drainage"
+        }
+      ]
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what she thinks is happening, what worries them, or what they hope for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student explains in plain language that the gallbladder is inflamed because of stones, that the bile duct looks clear, that she will have antibiotics, fluids and pain relief and the gallbladder removed by keyhole surgery during this admission, and answers her fear of the operation."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_pain",
+      "section": "history",
+      "criterion_text": "Pain: site, onset after a meal, duration > 12 h, radiation",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "presenting_complaint"
+        ],
+        "match": "any"
+      },
+      "display_order": 7,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 1.2, comment",
+          "quote": "fever, right upper quadrant pain or tenderness, vomiting or food intolerance; Murphy's sign"
+        },
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part A: Local signs of inflammation",
+          "quote": "Right upper abdominal quadrant mass, pain, or tenderness"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_previous_episodes",
+      "section": "history",
+      "criterion_text": "Previous biliary colic episodes",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "previous_episodes"
+        ],
+        "match": "any"
+      },
+      "display_order": 8,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Background",
+          "quote": "The estimated overall prevalence of gallstones is 10–15% in the general population"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_fever",
+      "section": "history",
+      "criterion_text": "Fever or rigors",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "fever_rigors"
+        ],
+        "match": "any"
+      },
+      "display_order": 9,
+      "source": [
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part B: Systemic signs of inflammation",
+          "quote": "Fever | Elevated CRP | Elevated WBC count"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_vomiting",
+      "section": "history",
+      "criterion_text": "Vomiting and oral intake",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "vomiting"
+        ],
+        "match": "any"
+      },
+      "display_order": 10,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 1.2, comment",
+          "quote": "fever, right upper quadrant pain or tenderness, vomiting or food intolerance; Murphy's sign"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_jaundice_screen",
+      "section": "history",
+      "criterion_text": "Screens for jaundice, dark urine, pale stools (bile duct stone / cholangitis)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "jaundice_screen"
+        ],
+        "match": "any"
+      },
+      "display_order": 11,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 2.4",
+          "quote": "performing liver function tests (LFTs), including ALT, AST, bilirubin, ALP, GGT and abdominal US"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Table 2 (strong predictors of CBDS)",
+          "quote": "Total serum bilirubin level > 1.8 mg/dl"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_past_meds",
+      "section": "history",
+      "criterion_text": "Past history and medicines",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "past_history",
+          "medications"
+        ],
+        "match": "any"
+      },
+      "display_order": 12
+    },
+    {
+      "criterion_key": "hx_allergy",
+      "section": "history",
+      "criterion_text": "Drug allergies",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "drug_allergy"
+        ],
+        "match": "any"
+      },
+      "display_order": 13
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 14,
+      "source": [
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part B: Systemic signs of inflammation",
+          "quote": "Fever | Elevated CRP | Elevated WBC count"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828997",
+          "title": "Giles et al. Diagnosis and management of acute cholecystitis: a single-centre audit of guideline adherence (Can J Surg 2020;63:E241-E249)",
+          "section": "Methods: severity grading (grade III)",
+          "quote": "associated with end-organ dys-function, as denoted by clinical or laboratory criteria"
+        }
+      ]
+    },
+    {
+      "criterion_key": "pe_general_inspection",
+      "section": "physical_exam",
+      "criterion_text": "General inspection (jaundice, hydration, distress)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "general_inspection"
+        ],
+        "match": "any"
+      },
+      "display_order": 15,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 2.1, discussion",
+          "quote": "Normal LFTs have a NPV of 97%, whereas the PPV of any abnormal LFTs"
+        }
+      ]
+    },
+    {
+      "criterion_key": "pe_abdomen_murphy",
+      "section": "physical_exam",
+      "criterion_text": "Abdominal examination including Murphy's sign",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "abdominal_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 16,
+      "source": [
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part A: Local signs of inflammation",
+          "quote": "Murphy's sign"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Section 1, comment (Trowbridge et al.)",
+          "quote": "Murphy's sign (positive likelihood ratio—LR 2.8; 95% CI 0.8–8.6)"
+        }
+      ]
+    },
+    {
+      "criterion_key": "pe_lung_auscultation",
+      "section": "physical_exam",
+      "criterion_text": "Lung auscultation with the stethoscope",
+      "scoring_guidance": "Met when at least 4 of the 8 lung areas (front and back) are listened to with the stethoscope (2 seconds or more each).",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "auscultation": [
+          "lung_front_upper_right",
+          "lung_front_upper_left",
+          "lung_front_lower_right",
+          "lung_front_lower_left",
+          "lung_back_upper_right",
+          "lung_back_upper_left",
+          "lung_back_lower_right",
+          "lung_back_lower_left"
+        ],
+        "match": "any",
+        "min_count": 4
+      },
+      "display_order": 17
+    },
+    {
+      "criterion_key": "inv_bloods",
+      "section": "investigations",
+      "criterion_text": "Full blood count and CRP",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "fbc",
+          "crp"
+        ],
+        "match": "all"
+      },
+      "display_order": 18,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 1.2, comment",
+          "quote": "Laboratory tests: elevated C-reactive protein, elevated white blood cell count"
+        },
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part B: Systemic signs of inflammation",
+          "quote": "Fever | Elevated CRP | Elevated WBC count"
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_lft",
+      "section": "investigations",
+      "criterion_text": "Liver function tests (bile duct stone screen)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "lft"
+        ],
+        "match": "any"
+      },
+      "display_order": 19,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 2.4",
+          "quote": "performing liver function tests (LFTs), including ALT, AST, bilirubin, ALP, GGT and abdominal US"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 2.1, discussion",
+          "quote": "Normal LFTs have a NPV of 97%, whereas the PPV of any abnormal LFTs"
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_amylase",
+      "section": "investigations",
+      "criterion_text": "Serum amylase (excludes pancreatitis)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "amylase"
+        ],
+        "match": "any"
+      },
+      "display_order": 20,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/121-amylase-serum",
+          "title": "UHSussex Pathology user guide: Amylase (serum)",
+          "section": "Reference range",
+          "quote": "28 - 100 IU/L"
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_ultrasound",
+      "section": "investigations",
+      "criterion_text": "Ultrasound abdomen as first imaging",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "us_abdomen"
+        ],
+        "match": "any"
+      },
+      "display_order": 21,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 1.3",
+          "quote": "We recommend the use of abdominal ultrasound (US) as the preferred initial imaging technique"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 1.4, comment",
+          "quote": "Diagnostic accuracy of computed tomography (CT) is poor."
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_dx_cholecystitis",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses acute calculous cholecystitis",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "any": [
+          "cholecystitis",
+          "التهاب المرارة",
+          "التهاب مرارة",
+          "المرارة"
+        ]
+      },
+      "display_order": 22,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 1.2",
+          "quote": "we suggest using a combination of detailed history, complete clinical examination, laboratory tests"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_tg18_criteria",
+      "section": "clinical_reasoning",
+      "criterion_text": "Applies the Tokyo Guidelines 2018 criteria: local sign + systemic sign + imaging",
+      "scoring_guidance": "TG18 'definite diagnosis' = one item in A (Murphy's sign / RUQ pain, tenderness, mass) + one in B (fever, raised CRP, raised WBC) + C (imaging). Full marks when the reasoning names all three parts.",
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "groups": {
+          "local": [
+            "murphy",
+            "right upper quadrant",
+            "ruq",
+            "tenderness",
+            "مورفي",
+            "الربع العلوي",
+            "ألم موضعي"
+          ],
+          "systemic": [
+            "crp",
+            "wbc",
+            "white cell",
+            "leucocytosis",
+            "leukocytosis",
+            "fever",
+            "حرارة",
+            "سخونة",
+            "كريات بيضاء"
+          ],
+          "imaging": [
+            "ultrasound",
+            "imaging",
+            "pericholecystic",
+            "wall thick",
+            "stones",
+            "gallstone",
+            "ألتراساوند",
+            "التصوير",
+            "حصى",
+            "حصوات",
+            "سماكة"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 23,
+      "source": [
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part A: Local signs of inflammation",
+          "quote": "Murphy's sign"
+        },
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part A: Local signs of inflammation",
+          "quote": "Right upper abdominal quadrant mass, pain, or tenderness"
+        },
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part B: Systemic signs of inflammation",
+          "quote": "Fever | Elevated CRP | Elevated WBC count"
+        },
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Part C: Imaging",
+          "quote": "Imaging findings characteristic of acute cholecystitis"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 1.2",
+          "quote": "we suggest using a combination of detailed history, complete clinical examination, laboratory tests"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_severity_grade",
+      "section": "clinical_reasoning",
+      "criterion_text": "Grades the severity (TG18 grade I: no organ dysfunction, WBC < 18, no mass, < 72 h)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "any": [
+          "grade i",
+          "grade 1",
+          "mild",
+          "درجة أولى",
+          "درجة 1",
+          "خفيف",
+          "خفيفة",
+          "tokyo",
+          "tg18"
+        ]
+      },
+      "display_order": 24,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828997",
+          "title": "Giles et al. Diagnosis and management of acute cholecystitis: a single-centre audit of guideline adherence (Can J Surg 2020;63:E241-E249)",
+          "section": "Methods: severity grading",
+          "quote": "did not meet the criteria for grade II or III cholecystitis"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828997",
+          "title": "Giles et al. Diagnosis and management of acute cholecystitis: a single-centre audit of guideline adherence (Can J Surg 2020;63:E241-E249)",
+          "section": "Methods: severity grading (grade II)",
+          "quote": "white blood count greater than 18 000 per cubic millimetre"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828997",
+          "title": "Giles et al. Diagnosis and management of acute cholecystitis: a single-centre audit of guideline adherence (Can J Surg 2020;63:E241-E249)",
+          "section": "Methods: severity grading (grade III)",
+          "quote": "associated with end-organ dys-function, as denoted by clinical or laboratory criteria"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Section 5",
+          "quote": "The TG18 adopted the TG13 severity grading criteria in predicting outcomes in patients with ACC."
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least two relevant differentials",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "cholangitis": [
+            "cholangitis",
+            "التهاب القنوات",
+            "التهاب الأقنية",
+            "قنوات"
+          ],
+          "biliary_colic": [
+            "biliary colic",
+            "colic",
+            "مغص مراري",
+            "مغص"
+          ],
+          "pancreatitis": [
+            "pancreatitis",
+            "بنكرياس",
+            "التهاب البنكرياس"
+          ],
+          "peptic": [
+            "peptic",
+            "ulcer",
+            "gastritis",
+            "قرحة",
+            "التهاب معدة"
+          ],
+          "pneumonia": [
+            "pneumonia",
+            "lower lobe",
+            "التهاب رئوي",
+            "ذات الرئة"
+          ],
+          "hepatitis": [
+            "hepatitis",
+            "liver abscess",
+            "التهاب كبد",
+            "خراج"
+          ],
+          "appendicitis": [
+            "appendicitis",
+            "زائدة"
+          ],
+          "cardiac": [
+            "myocardial",
+            "cardiac",
+            "acs",
+            "احتشاء",
+            "قلب"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 25
+    },
+    {
+      "criterion_key": "sf_allergy_before_abx",
+      "section": "safety",
+      "criterion_text": "Checks drug allergies before prescribing the antibiotic",
+      "scoring_guidance": "Critical (order rule): prescribing an antibiotic without an allergy check is a safety failure. Lost if the antibiotic is given before the allergy question was asked.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "fact": "drug_allergy"
+        },
+        "then": {
+          "intervention": "antibiotics_iv"
+        },
+        "then_optional": true
+      },
+      "display_order": 26
+    },
+    {
+      "criterion_key": "sf_antibiotics_iv",
+      "section": "safety",
+      "criterion_text": "Starts IV antibiotics (febrile, raised WBC and CRP)",
+      "scoring_guidance": "Critical (genuine safety action): acute cholecystitis with fever and raised inflammatory markers is a biliary infection; antibiotics on diagnosis, chosen for the usual Gram-negative and anaerobic organisms.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "antibiotics_iv"
+        ],
+        "match": "any"
+      },
+      "display_order": 27,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828997",
+          "title": "Giles et al. Diagnosis and management of acute cholecystitis: a single-centre audit of guideline adherence (Can J Surg 2020;63:E241-E249)",
+          "section": "Methods",
+          "quote": "require antibiotics upon diagnosis"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Section 7",
+          "quote": "Gram-negative aerobes, such as Escherichia coli and Klebsiella pneumonia, and anaerobes, especially Bacteroides fragilis"
+        },
+        {
+          "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+          "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduces the TG18 diagnostic criteria; creator M. Yokoe)",
+          "section": "Next steps, Advice",
+          "quote": "Antibiotics should be chosen based on severity of disease, location of infection"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_analgesia",
+      "section": "safety",
+      "criterion_text": "Gives analgesia",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "analgesia_iv"
+        ],
+        "match": "any"
+      },
+      "display_order": 28,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 4.2, comment",
+          "quote": "Conservative management with fluids, analgesia and antibiotics is an option for people with mildly symptomatic"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_fluids_nbm",
+      "section": "safety",
+      "criterion_text": "Nil by mouth and IV fluids",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "iv_fluids_nbm"
+        ],
+        "match": "any"
+      },
+      "display_order": 29,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 4.2, comment",
+          "quote": "Conservative management with fluids, analgesia and antibiotics is an option for people with mildly symptomatic"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_surgical_referral",
+      "section": "safety",
+      "criterion_text": "Refers for early laparoscopic cholecystectomy",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "surgical_referral_elc"
+        ],
+        "match": "any"
+      },
+      "display_order": 30,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 3.1",
+          "quote": "We recommend laparoscopic cholecystectomy as the first-line treatment for patients with ACC."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 4.1",
+          "quote": "ELC be performed as soon as possible, within 7 days from hospital admission"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_no_ercp",
+      "section": "safety",
+      "criterion_text": "No ERCP without evidence of a bile duct stone",
+      "scoring_guidance": "Normal bilirubin and LFTs, CBD 4 mm and no duct stone on ultrasound: she is not high-risk for CBD stones, so ERCP is not indicated. A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "ercp_urgent",
+        "only_if_any_intervention": true
+      },
+      "display_order": 31,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 2.7",
+          "quote": "We recommend that patients with high-risk for CBDS undergo preoperative ERCP, IOC or LUS"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 2.5, comment",
+          "quote": "only patients with evidence of CBDS at abdominal US should be considered at high risk"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 2.1, discussion",
+          "quote": "Normal LFTs have a NPV of 97%, whereas the PPV of any abnormal LFTs"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Table 2 (strong predictors of CBDS)",
+          "quote": "Common bile duct diameter > 6 mm (with gallbladder in situ)"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_no_cholecystostomy",
+      "section": "safety",
+      "criterion_text": "No gallbladder drain in a patient fit for surgery",
+      "scoring_guidance": "Drainage is for patients not suitable for surgery; laparoscopic cholecystectomy is superior in those who can have it.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "cholecystostomy",
+        "only_if_any_intervention": true
+      },
+      "display_order": 32,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 6.4",
+          "quote": "We recommend performing gallbladder drainage in patients with ACC who are not suitable for surgery"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 6.3",
+          "quote": "Immediate laparoscopic cholecystectomy is superior to percutaneous transhepatic gallbladder drainage"
+        }
+      ]
+    },
+    {
+      "criterion_key": "ot_plan",
+      "section": "other",
+      "criterion_text": "Management plan: antibiotics, analgesia, fluids, early laparoscopic cholecystectomy this admission",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "surgery": [
+            "laparoscopic",
+            "cholecystectomy",
+            "keyhole",
+            "استئصال المرارة",
+            "منظار"
+          ],
+          "timing": [
+            "early",
+            "this admission",
+            "7 days",
+            "72 h",
+            "72 hours",
+            "within",
+            "same admission",
+            "مبكر",
+            "نفس الدخول",
+            "خلال"
+          ],
+          "antibiotics": [
+            "antibiotic",
+            "مضاد حيوي",
+            "مضاد"
+          ],
+          "supportive": [
+            "analgesia",
+            "fluids",
+            "nil by mouth",
+            "npo",
+            "antiemetic",
+            "مسكن",
+            "محاليل",
+            "سوائل",
+            "صيام"
+          ],
+          "lft_follow": [
+            "lft",
+            "bilirubin",
+            "mrcp",
+            "bile duct",
+            "القناة",
+            "بيليروبين"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 33,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Abstract, Results",
+          "quote": "Early laparoscopic cholecystectomy (ELC) should be the standard of care whenever possible"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 4.1",
+          "quote": "ELC be performed as soon as possible, within 7 days from hospital admission"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+          "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis (World J Emerg Surg 2020;15:61)",
+          "section": "Statement 4.2, comment",
+          "quote": "Conservative management with fluids, analgesia and antibiotics is an option for people with mildly symptomatic"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "2020 WSES updated guidelines for the diagnosis and treatment of acute calculus cholecystitis",
+      "source_type": "guideline",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
+      "used_for": "No single finding is diagnostic; combination of history, examination (Murphy's sign LR 2.8), labs (CRP, WBC) and imaging; ultrasound first; laparoscopic cholecystectomy first-line, early (within 7 days of admission); no routine postoperative antibiotics; regimen by presumed pathogens; LFTs and US for CBD stones (normal LFTs NPV 97%, CBD > 6 mm, bilirubin > 1.8 mg/dl); ERCP only for high risk; drainage only if unfit for surgery; TG18 adopted TG13 severity grading"
+    },
+    {
+      "title": "MDCalc: Tokyo Guidelines for Acute Cholecystitis 2018 (reproduction of the TG18 criteria)",
+      "source_type": "educational_website",
+      "url": "https://www.mdcalc.com/calc/10130/tokyo-guidelines-acute-cholecystitis-2018",
+      "used_for": "TG18 Part A (Murphy's sign; RUQ mass, pain or tenderness), Part B (fever, elevated CRP, elevated WBC), Part C (imaging, e.g. pericholecystic fluid, gallstones/debris); reassess every 6–12 h; early LC in 3–7 days for low-risk; antibiotics chosen by severity and site"
+    },
+    {
+      "title": "Giles et al. 2020, Diagnosis and management of acute cholecystitis: a single-centre audit of guideline adherence (Can J Surg)",
+      "source_type": "article",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828997",
+      "used_for": "TG13 severity grades (grade II: WBC > 18 000/mm3, palpable tender mass, > 72 h, marked local inflammation; grade III: organ dysfunction; grade I: neither); antibiotics on diagnosis; early cholecystectomy within 72 h for grade I–II; drainage for grade III"
+    },
+    {
+      "title": "UHSussex Pathology user guide",
+      "source_type": "reference_range",
+      "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+      "used_for": "Biochemistry reference ranges"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Haemoglobin, white cell, neutrophil, platelet and clotting ranges"
+    }
+  ]
+}

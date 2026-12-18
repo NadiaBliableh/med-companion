@@ -1,0 +1,1867 @@
+{
+  "case": {
+    "title": "Sudden breathlessness after surgery – Pulmonary embolism",
+    "specialty": "Respiratory",
+    "difficulty": "medium"
+  },
+  "version": {
+    "patient_name": "أم يزن",
+    "patient_age": 45,
+    "patient_sex": "female",
+    "chief_complaint": "ضيق نفس مفاجئ ووجع بالصدر مع النفَس من الصبح",
+    "expected_diagnosis": "Acute pulmonary embolism (CTPA: right lower lobe segmental filling defects), provoked by laparoscopic cholecystectomy 3 weeks ago, with left calf DVT signs; two-level Wells 9.0 (PE likely); haemodynamically stable, sPESI 0, normal troponin and no RV dilatation (low-risk PE)",
+    "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصلت أم يزن، ٤٥ سنة، بضيق نفس مفاجئ ووجع بالصدر. المطلوب: أخذ قصة مرضية مركّزة، وفحص المريضة، وطلب الفحوصات المناسبة، والبدء بالعلاج، ثم ذكر التشخيص الأرجح ودرجة الخطورة وخطة العلاج.",
+    "time_limit_minutes": 10,
+    "pass_mark": 29,
+    "avatar_settings": {
+      "pain_level": 4,
+      "anxiety": true,
+      "respiratory_rate": 24,
+      "hand_on_chest": true,
+      "avatar": "female_mid",
+      "signs": [],
+      "dynamic_signs": false,
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "vesicular"
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Um Yazan",
+      "patient_answer": "أنا… أم يزن.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 45 years",
+      "patient_answer": "خمسة وأربعين.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Married, three children; lives with her family",
+      "patient_answer": "متجوّزة… وعندي تلت أولاد.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "occupation",
+      "fact_value": "School secretary",
+      "patient_answer": "سكرتيرة… بمدرسة.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Sudden breathlessness and right-sided chest pain since this morning",
+      "patient_answer": "من الصبح… فجأة… صار نفَسي قصير… وصدري بوجعني… من اليمين.",
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/pulmonary-embolism/",
+          "title": "NHS: Pulmonary embolism (page reviewed 15 Oct 2026)",
+          "section": "Symptoms",
+          "quote": "difficulty breathing that comes on suddenly"
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 13, 4.1 Clinical presentation",
+          "quote": "PE is suspected in a patient with dyspnoea, chest pain, pre-syncope or syncope, or haemoptysis"
+        }
+      ]
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "onset_progression",
+      "fact_value": "Came on suddenly at about 7 am when she got out of bed; has not improved since",
+      "patient_answer": "الساعة سبعة الصبح… وأنا قايمة من التخت… إجا فجأة. ومن وقتها… ما تحسّن.",
+      "source": {
+        "url": "https://www.nhs.uk/conditions/pulmonary-embolism/",
+        "title": "NHS: Pulmonary embolism (page reviewed 15 Oct 2026)",
+        "section": "Symptoms",
+        "quote": "difficulty breathing that comes on suddenly"
+      }
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "chest_pain_character",
+      "fact_value": "Sharp pain on the right side, worse on breathing in and on coughing; not crushing; does not spread to the arm or jaw",
+      "patient_answer": "وجع حاد… هون عاليمين… لما آخد نفَس أو أسعل… بزيد. مش ضاغط… وما بروح عإيدي.",
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/pulmonary-embolism/",
+          "title": "NHS: Pulmonary embolism (page reviewed 15 Oct 2026)",
+          "section": "Symptoms",
+          "quote": "chest pain that's worse when you breathe in"
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 13, 4.1 Clinical presentation",
+          "quote": "Chest pain is a frequent symptom of PE and is usually caused by pleural irritation"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "haemoptysis",
+      "fact_value": "No coughing up blood",
+      "patient_answer": "لا… ما طلع دم.",
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/pulmonary-embolism/",
+          "title": "NHS: Pulmonary embolism (page reviewed 15 Oct 2026)",
+          "section": "Symptoms",
+          "quote": "coughing up blood"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+          "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+          "section": "Table 1, Two level Wells score",
+          "quote": "Haemoptysis | 1"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "syncope",
+      "fact_value": "No fainting; felt light-headed for a moment when the pain started",
+      "patient_answer": "ما غبت عن الوعي… بس دخت شوي… أول ما إجا الوجع.",
+      "source": {
+        "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+        "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+        "section": "PDF p. 13, 4.1 Clinical presentation",
+        "quote": "PE is suspected in a patient with dyspnoea, chest pain, pre-syncope or syncope, or haemoptysis"
+      }
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "leg_symptoms",
+      "fact_value": "Left calf painful and swollen for 4 days; she thought it was from lying down after the operation",
+      "patient_answer": "سمانة رجلي الشمال… صارلها أربع أيام… بتوجعني ومنفوخة. فكّرتها… من النومة بعد العملية.",
+      "source": [
+        {
+          "url": "https://www.nhs.uk/conditions/pulmonary-embolism/",
+          "title": "NHS: Pulmonary embolism (page reviewed 15 Oct 2026)",
+          "section": "Symptoms",
+          "quote": "pain and swelling in your leg (usually the calf)"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+          "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+          "section": "Table 1, Two level Wells score",
+          "quote": "Clinical signs and symptoms of DVT ... 3"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "fever_cough",
+      "fact_value": "No fever; no cough with sputum",
+      "patient_answer": "لا سخونة… ولا بلغم.",
+      "source": {
+        "url": "https://www.nhs.uk/conditions/pneumonia/",
+        "title": "NHS: Pneumonia (page reviewed 17 Jul 2026)",
+        "section": "Urgent advice",
+        "quote": "you're coughing up yellow or green mucus (phlegm)"
+      }
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "recent_surgery",
+      "fact_value": "Laparoscopic gallbladder removal under general anaesthetic 3 weeks ago; mostly in bed or on the sofa for a week afterwards",
+      "patient_answer": "قبل تلت أسابيع… عملت عملية مرارة بالمنظار… بنج كامل. وبعدها… أسبوع… معظم الوقت نايمة.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+          "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+          "section": "Table 1, Two level Wells score",
+          "quote": "Immobilisation or surgery in the previous 4 weeks | 1.5"
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 34, Table 11 (major transient risk factors)",
+          "quote": "Surgery with general anaesthesia for >30 min"
+        }
+      ]
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "previous_vte",
+      "fact_value": "Never had a clot in the legs or lungs",
+      "patient_answer": "عمري ما… صار معي جلطة.",
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+        "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+        "section": "Table 1, Two level Wells score",
+        "quote": "Previous DVT/PE | 1.5"
+      }
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "cancer",
+      "fact_value": "No cancer; no weight loss",
+      "patient_answer": "لا… ما عندي إشي خبيث… ووزني ما نزل.",
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+        "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+        "section": "Table 1, Two level Wells score",
+        "quote": "Malignancy (on treatment, treated in the last 6 months, or palliative) | 1"
+      }
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "bleeding_risk",
+      "fact_value": "No bleeding problems, no stomach ulcer, no blood in stool or vomit, wound not bleeding, no blood thinners",
+      "patient_answer": "لا… ما عندي نزيف… ولا قرحة… ولا بوخد مميّع. والجرح… ناشف.",
+      "source": [
+        {
+          "url": "https://www.medicines.org.uk/emc/product/2878/smpc",
+          "title": "Eliquis 5 mg film-coated tablets: SmPC (emc)",
+          "section": "4.3 Contraindications",
+          "quote": "Lesion or condition if considered a significant risk factor for major bleeding."
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 35, 8.2 Anticoagulant-related bleeding risk",
+          "quote": "bleeding risk should be assessed ... at the time of initiation of anticoagulant treatment"
+        }
+      ]
+    },
+    {
+      "category": "medications",
+      "fact_key": "hormones",
+      "fact_value": "No contraceptive pill and no hormone therapy",
+      "patient_answer": "لا… ما بوخد حبوب منع حمل… ولا هرمونات.",
+      "source": {
+        "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+        "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+        "section": "PDF p. 10, Predisposing factors",
+        "quote": "Oestrogen-containing oral contraceptive agents are associated with an elevated VTE risk"
+      }
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "pregnancy",
+      "fact_value": "Not pregnant; last period 10 days ago, regular",
+      "patient_answer": "لا… الدورة… من عشر أيام… وهي منتظمة.",
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+        "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+        "section": "Pregnancy",
+        "quote": "patients should be anticoagulated with LMWH, not DOACs"
+      }
+    },
+    {
+      "category": "medications",
+      "fact_key": "medications",
+      "fact_value": "No regular medicines; finished the painkillers after the operation",
+      "patient_answer": "ما بوخد إشي… خلّصت المسكّنات… تبعت العملية.",
+      "authored": true
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "ما عندي حساسية… من أي دوا.",
+      "authored": true
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history",
+      "fact_value": "No family history of clots; father had a heart attack at 60",
+      "patient_answer": "ما حدا بالعيلة… صار معه جلطة بالرجل. أبوي… صار معه جلطة قلب… وهو ستين.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking",
+      "fact_value": "Never smoked",
+      "patient_answer": "لا… ما بدخّن.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Worried it is a heart attack like her father; wants to know if she can go home to her children",
+      "patient_answer": "خايفة… تكون جلطة قلب… زي أبوي. وبدّي أعرف… بقدر أروّح… عند أولادي؟",
+      "authored": true
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "108, regular",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+          "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+          "section": "Table 1, Two level Wells score",
+          "quote": "Heart rate >100 beats/minute | 1.5"
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 21, Table 7 (sPESI)",
+          "quote": "Pulse rate ≥110 b.p.m."
+        }
+      ]
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "128/80",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2,
+      "authored": true
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "24",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3,
+      "authored": true
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "95% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 12, Table (specific conditions)",
+          "quote": "Most patients with minor pulmonary embolism are not hypoxaemic"
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 23, 6.1 Haemodynamic and respiratory support",
+          "quote": "supplemental oxygen is indicated in patients with PE and SaO2 <90%."
+        }
+      ]
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "37.3",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5,
+      "authored": true
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Anxious, mildly breathless at rest, speaking in full sentences. Not cyanosed, not sweaty. Laparoscopic port scars clean and healing.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6,
+      "authored": true
+    },
+    {
+      "finding_key": "chest_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Chest inspection, palpation and percussion",
+      "result_text": "Equal expansion on both sides, trachea central, resonant on percussion on both sides, no chest wall tenderness.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7,
+      "authored": true
+    },
+    {
+      "finding_key": "cardiovascular_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Cardiovascular examination (pulse, JVP, perfusion)",
+      "result_text": "Pulse 108 regular, JVP not raised, warm peripheries, capillary refill under 2 seconds.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8,
+      "authored": true
+    },
+    {
+      "finding_key": "leg_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Legs (calves)",
+      "result_text": "Left calf swollen, 3 cm larger than the right 10 cm below the tibial tuberosity; tender along the deep veins; pitting oedema to mid-calf. Right leg normal.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+          "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+          "section": "Table 1, Two level Wells score",
+          "quote": "Clinical signs and symptoms of DVT ... 3"
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/pulmonary-embolism/",
+          "title": "NHS: Pulmonary embolism (page reviewed 15 Oct 2026)",
+          "section": "Symptoms",
+          "quote": "pain and swelling in your leg (usually the calf)"
+        }
+      ]
+    },
+    {
+      "finding_key": "ecg",
+      "finding_type": "procedure",
+      "finding_name": "12-lead ECG",
+      "result_text": "Sinus tachycardia 108/min. No ST changes, no right bundle branch block, no T-wave inversion in V1–V4.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10,
+      "source": {
+        "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+        "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+        "section": "PDF p. 13, 4.1 Clinical presentation",
+        "quote": "in milder cases, the only abnormality may be sinus tachycardia"
+      }
+    },
+    {
+      "finding_key": "abg",
+      "finding_type": "procedure",
+      "finding_name": "Arterial blood gas (room air)",
+      "result_text": "pH 7.47, PaCO2 4.1 kPa, PaO2 9.6 kPa, HCO3 23 mmol/L",
+      "unit": null,
+      "reference_range": "pH 7.35–7.45; PaCO2 4.5–6.0 kPa; PaO2 12.0–14.6 kPa; HCO3 22–29 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 8, Abbreviations and symbols",
+          "quote": "Normal range 7.35–7.45"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 8, Abbreviations and symbols",
+          "quote": "PaCO2 ... Normal range is 4.5–6.0 kPa"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 25, 3.1.1 Normal ranges",
+          "quote": "normal range 12.0–14.6 kPa"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/203-bicarbonate",
+          "title": "UHSussex Pathology user guide: Bicarbonate",
+          "section": "Reference range",
+          "quote": "22 - 29 mmol/L"
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 13, 4.1 Clinical presentation",
+          "quote": "Hypocapnia is also often present."
+        }
+      ]
+    },
+    {
+      "finding_key": "chest_xray",
+      "finding_type": "imaging",
+      "finding_name": "Chest X-ray",
+      "result_text": "No consolidation, no pneumothorax, no pleural effusion. Normal heart size.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12,
+      "source": {
+        "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+        "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+        "section": "PDF p. 13, 4.1 Clinical presentation",
+        "quote": "it may be useful for excluding other causes of dyspnoea or chest pain"
+      }
+    },
+    {
+      "finding_key": "d_dimer",
+      "finding_type": "laboratory",
+      "finding_name": "D-dimer",
+      "result_text": "2.8",
+      "unit": "µg/mL FEU",
+      "reference_range": "< 0.5 µg/mL FEU (age 50 or under)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/haematology-transfusion/coagulation-tests/258-d-dimers",
+          "title": "UHSussex Pathology user guide: D-dimers",
+          "section": "Reference range",
+          "quote": "< 0.5 µg/mL FEU ... up to the age of 50 years"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/haematology-transfusion/coagulation-tests/258-d-dimers",
+          "title": "UHSussex Pathology user guide: D-dimers",
+          "section": "Requesting",
+          "quote": "If >4 (PE likely), do not order D-dimer and proceed directly to imaging"
+        }
+      ]
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 128 g/L, WCC 8.9 ×10⁹/L, platelets 265 ×10⁹/L",
+      "unit": null,
+      "reference_range": "Hb 115–165 g/L (adult female); WCC 3.6–11.0 ×10⁹/L; platelets 140–400 ×10⁹/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Adult female | 115 - 165 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Platelet count | Adult | 140 - 400 | x10^9/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Na 139, K 4.2 mmol/L, urea 4.8 mmol/L, creatinine 68 µmol/L",
+      "unit": null,
+      "reference_range": "Na 136–145; K 3.5–5.1 mmol/L; urea 2.76–8.07 mmol/L; creatinine 45–84 µmol/L (female)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+          "title": "UHSussex Pathology user guide: Sodium (serum)",
+          "section": "Reference range",
+          "quote": "136 -145 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/468-urea-serum",
+          "title": "UHSussex Pathology user guide: Urea (serum)",
+          "section": "Reference range",
+          "quote": "2.76 - 8.07 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "female: 45 - 84 µmol/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "clotting",
+      "finding_type": "laboratory",
+      "finding_name": "Clotting screen",
+      "result_text": "INR 1.0, APTT 29 s",
+      "unit": null,
+      "reference_range": "INR 0.8–1.2; APTT 24.4–33.7 s",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 16,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/haematology-transfusion/coagulation-tests/144-coagulation-screen",
+        "title": "UHSussex Pathology user guide: Coagulation screen",
+        "section": "Reference range",
+        "quote": "INR | 0.8 - 1.2 | APTT | 24.4 - 33.7 s"
+      }
+    },
+    {
+      "finding_key": "troponin",
+      "finding_type": "laboratory",
+      "finding_name": "High-sensitivity troponin T",
+      "result_text": "9",
+      "unit": "ng/L",
+      "reference_range": "≤ 14 ng/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 17,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/465-troponin-t",
+          "title": "UHSussex Pathology user guide: Troponin T (hs)",
+          "section": "Reference range",
+          "quote": "Less than or equal to 14 ng/L"
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 20, 5.2 Laboratory biomarkers",
+          "quote": "≥14 pg/mL for patients aged <75 years"
+        }
+      ]
+    },
+    {
+      "finding_key": "nt_probnp",
+      "finding_type": "laboratory",
+      "finding_name": "NT-proBNP",
+      "result_text": "140",
+      "unit": "pg/mL",
+      "reference_range": "< 249 pg/mL (female, 45–54 years)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 18,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/407-nt-probnp",
+        "title": "UHSussex Pathology user guide: NT-proBNP",
+        "section": "Reference range",
+        "quote": "45 - 54 | < 121 pg/mL | < 249 pg/mL"
+      }
+    },
+    {
+      "finding_key": "pregnancy_test",
+      "finding_type": "procedure",
+      "finding_name": "Urine pregnancy test",
+      "result_text": "Negative",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 19,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+        "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+        "section": "Pregnancy",
+        "quote": "patients should be anticoagulated with LMWH, not DOACs"
+      }
+    },
+    {
+      "finding_key": "ctpa",
+      "finding_type": "imaging",
+      "finding_name": "CT pulmonary angiogram (CTPA)",
+      "result_text": "Filling defects in the right lower lobe segmental arteries and one left lower lobe subsegmental artery. RV/LV diameter ratio 0.8 (no right ventricular dilatation). No consolidation or effusion.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 20,
+      "source": [
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 18, Recommendations for diagnosis",
+          "quote": "if CTPA shows a segmental or more proximal filling defect"
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 43, table footnote",
+          "quote": "RV dysfunction is defined as RV/LV diameter ratio >1.0."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+          "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+          "section": "Diagnosis",
+          "quote": "computed tomography (CT) pulmonary angiography (PA) being the principal tool"
+        }
+      ]
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "apixaban",
+      "category": "medication",
+      "label": "Apixaban 10 mg orally twice daily for 7 days, then 5 mg twice daily",
+      "response_text": "تم إعطاء أول جرعة أبيكسابان 10 ملغ بالفم.",
+      "display_order": 1,
+      "source": [
+        {
+          "url": "https://www.medicines.org.uk/emc/product/2878/smpc",
+          "title": "Eliquis 5 mg film-coated tablets: SmPC (emc)",
+          "section": "4.2 Posology: treatment of DVT and PE",
+          "quote": "10 mg taken orally twice daily for the first 7 days followed by 5 mg"
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 28, Recommendations for acute-phase treatment",
+          "quote": "a NOAC is recommended in preference to a VKA"
+        }
+      ]
+    },
+    {
+      "intervention_key": "oxygen_titrated",
+      "category": "oxygen",
+      "label": "Oxygen titrated to SpO2 94–98%",
+      "response_text": "تم وضع الأكسجين بالأنف 2 لتر بالدقيقة، والتشبّع صار 97%.",
+      "display_order": 2,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 15, Recommendation F8",
+          "quote": "In pulmonary embolism, aim at an oxygen saturation of 94–98%"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 12, Table (specific conditions)",
+          "quote": "Most patients with minor pulmonary embolism are not hypoxaemic"
+        }
+      ]
+    },
+    {
+      "intervention_key": "alteplase_iv",
+      "category": "medication",
+      "label": "Alteplase IV (systemic thrombolysis)",
+      "response_text": "تم بدء الألتيبليز بالوريد.",
+      "display_order": 3,
+      "source": {
+        "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+        "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+        "section": "PDF p. 28, Recommendations for acute-phase treatment",
+        "quote": "primary systemic thrombolysis is not recommended in patients with intermediate- or low-risk PE"
+      }
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what she thinks is happening, what worries them, or what they hope for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student explains in plain language that a clot has travelled to the lungs (or is suspected), that a blood-thinning tablet is started now, how long it is needed, the bleeding warning signs, and what happens next; answers her worry about a heart attack."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_onset",
+      "section": "history",
+      "criterion_text": "Onset and progression",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "onset_progression"
+        ],
+        "match": "any"
+      },
+      "display_order": 7,
+      "source": {
+        "url": "https://www.nhs.uk/conditions/pulmonary-embolism/",
+        "title": "NHS: Pulmonary embolism (page reviewed 15 Oct 2026)",
+        "section": "Symptoms",
+        "quote": "difficulty breathing that comes on suddenly"
+      }
+    },
+    {
+      "criterion_key": "hx_chest_pain",
+      "section": "history",
+      "criterion_text": "Character of the chest pain (pleuritic)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "chest_pain_character"
+        ],
+        "match": "any"
+      },
+      "display_order": 8,
+      "source": {
+        "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+        "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+        "section": "PDF p. 13, 4.1 Clinical presentation",
+        "quote": "Chest pain is a frequent symptom of PE and is usually caused by pleural irritation"
+      }
+    },
+    {
+      "criterion_key": "hx_haemoptysis_syncope",
+      "section": "history",
+      "criterion_text": "Haemoptysis and syncope",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "haemoptysis",
+          "syncope"
+        ],
+        "match": "any"
+      },
+      "display_order": 9,
+      "source": {
+        "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+        "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+        "section": "PDF p. 13, 4.1 Clinical presentation",
+        "quote": "PE is suspected in a patient with dyspnoea, chest pain, pre-syncope or syncope, or haemoptysis"
+      }
+    },
+    {
+      "criterion_key": "hx_leg",
+      "section": "history",
+      "criterion_text": "Leg pain or swelling (DVT symptoms)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "leg_symptoms"
+        ],
+        "match": "any"
+      },
+      "display_order": 10,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+        "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+        "section": "Table 1, Two level Wells score",
+        "quote": "Clinical signs and symptoms of DVT ... 3"
+      }
+    },
+    {
+      "criterion_key": "hx_surgery_immobility",
+      "section": "history",
+      "criterion_text": "Recent surgery or immobilisation",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "recent_surgery"
+        ],
+        "match": "any"
+      },
+      "display_order": 11,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+        "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+        "section": "Table 1, Two level Wells score",
+        "quote": "Immobilisation or surgery in the previous 4 weeks | 1.5"
+      }
+    },
+    {
+      "criterion_key": "hx_previous_vte",
+      "section": "history",
+      "criterion_text": "Previous DVT or PE",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "previous_vte"
+        ],
+        "match": "any"
+      },
+      "display_order": 12,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+        "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+        "section": "Table 1, Two level Wells score",
+        "quote": "Previous DVT/PE | 1.5"
+      }
+    },
+    {
+      "criterion_key": "hx_cancer",
+      "section": "history",
+      "criterion_text": "Cancer (active or recent)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "cancer"
+        ],
+        "match": "any"
+      },
+      "display_order": 13,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+        "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+        "section": "Table 1, Two level Wells score",
+        "quote": "Malignancy (on treatment, treated in the last 6 months, or palliative) | 1"
+      }
+    },
+    {
+      "criterion_key": "hx_hormones_pregnancy",
+      "section": "history",
+      "criterion_text": "Hormones (pill, HRT) and pregnancy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "hormones",
+          "pregnancy"
+        ],
+        "match": "any"
+      },
+      "display_order": 14,
+      "source": [
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 10, Predisposing factors",
+          "quote": "Oestrogen-containing oral contraceptive agents are associated with an elevated VTE risk"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+          "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+          "section": "Pregnancy",
+          "quote": "patients should be anticoagulated with LMWH, not DOACs"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_bleeding_risk",
+      "section": "history",
+      "criterion_text": "Bleeding risk (ulcer, bleeding, blood thinners)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "bleeding_risk"
+        ],
+        "match": "any"
+      },
+      "display_order": 15,
+      "source": [
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 35, 8.2 Anticoagulant-related bleeding risk",
+          "quote": "bleeding risk should be assessed ... at the time of initiation of anticoagulant treatment"
+        },
+        {
+          "url": "https://www.medicines.org.uk/emc/product/2878/smpc",
+          "title": "Eliquis 5 mg film-coated tablets: SmPC (emc)",
+          "section": "4.3 Contraindications",
+          "quote": "Lesion or condition if considered a significant risk factor for major bleeding."
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_allergy",
+      "section": "history",
+      "criterion_text": "Drug allergies",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "drug_allergy"
+        ],
+        "match": "any"
+      },
+      "display_order": 16
+    },
+    {
+      "criterion_key": "hx_infection_screen",
+      "section": "history",
+      "criterion_text": "Fever and sputum (pneumonia)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "fever_cough"
+        ],
+        "match": "any"
+      },
+      "display_order": 17,
+      "source": {
+        "url": "https://www.nhs.uk/conditions/pneumonia/",
+        "title": "NHS: Pneumonia (page reviewed 17 Jul 2026)",
+        "section": "Urgent advice",
+        "quote": "you're coughing up yellow or green mucus (phlegm)"
+      }
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 18
+    },
+    {
+      "criterion_key": "pe_legs",
+      "section": "physical_exam",
+      "criterion_text": "Examines the legs for DVT",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "leg_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 19,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+        "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+        "section": "Table 1, Two level Wells score",
+        "quote": "Clinical signs and symptoms of DVT ... 3"
+      }
+    },
+    {
+      "criterion_key": "pe_chest",
+      "section": "physical_exam",
+      "criterion_text": "Chest inspection, palpation and percussion",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "chest_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 20
+    },
+    {
+      "criterion_key": "pe_cardiovascular",
+      "section": "physical_exam",
+      "criterion_text": "Cardiovascular examination (JVP, perfusion)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "cardiovascular_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 21
+    },
+    {
+      "criterion_key": "pe_lung_auscultation",
+      "section": "physical_exam",
+      "criterion_text": "Lung auscultation with the stethoscope",
+      "scoring_guidance": "Met when at least 4 of the 8 lung areas (front and back) are listened to with the stethoscope (2 seconds or more each).",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "auscultation": [
+          "lung_front_upper_right",
+          "lung_front_upper_left",
+          "lung_front_lower_right",
+          "lung_front_lower_left",
+          "lung_back_upper_right",
+          "lung_back_upper_left",
+          "lung_back_lower_right",
+          "lung_back_lower_left"
+        ],
+        "match": "any",
+        "min_count": 4
+      },
+      "display_order": 22
+    },
+    {
+      "criterion_key": "inv_ecg",
+      "section": "investigations",
+      "criterion_text": "12-lead ECG",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "ecg"
+        ],
+        "match": "any"
+      },
+      "display_order": 23,
+      "source": {
+        "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+        "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+        "section": "PDF p. 13, 4.1 Clinical presentation",
+        "quote": "in milder cases, the only abnormality may be sinus tachycardia"
+      }
+    },
+    {
+      "criterion_key": "inv_ctpa",
+      "section": "investigations",
+      "criterion_text": "CT pulmonary angiogram",
+      "scoring_guidance": "Wells > 4 (PE likely): go straight to CTPA; D-dimer is not needed.",
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "ctpa"
+        ],
+        "match": "any"
+      },
+      "display_order": 24,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/haematology-transfusion/coagulation-tests/258-d-dimers",
+          "title": "UHSussex Pathology user guide: D-dimers",
+          "section": "Requesting",
+          "quote": "If >4 (PE likely), do not order D-dimer and proceed directly to imaging"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+          "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+          "section": "Diagnosis",
+          "quote": "computed tomography (CT) pulmonary angiography (PA) being the principal tool"
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_bloods",
+      "section": "investigations",
+      "criterion_text": "Baseline bloods before anticoagulation (FBC, U&E, clotting)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "fbc",
+          "u_and_e",
+          "clotting"
+        ],
+        "match": "any",
+        "min_count": 2
+      },
+      "display_order": 25
+    },
+    {
+      "criterion_key": "inv_troponin_bnp",
+      "section": "investigations",
+      "criterion_text": "Troponin or NT-proBNP for risk assessment",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "troponin",
+          "nt_probnp"
+        ],
+        "match": "any"
+      },
+      "display_order": 26,
+      "source": {
+        "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+        "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+        "section": "PDF p. 20, 5.2 Laboratory biomarkers",
+        "quote": "≥14 pg/mL for patients aged <75 years"
+      }
+    },
+    {
+      "criterion_key": "inv_pregnancy_before_ctpa",
+      "section": "investigations",
+      "criterion_text": "Pregnancy test before the CT scan",
+      "scoring_guidance": "Authored rule: woman of 45; pregnancy changes the choice of imaging and of anticoagulant.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "finding": "pregnancy_test"
+        },
+        "then": {
+          "finding": "ctpa"
+        }
+      },
+      "display_order": 27,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+        "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+        "section": "Pregnancy",
+        "quote": "patients should be anticoagulated with LMWH, not DOACs"
+      }
+    },
+    {
+      "criterion_key": "cr_dx_pe",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses pulmonary embolism",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "synonyms": [
+          "pulmonary embol",
+          "pulmonary thromboembol",
+          "انصمام رئوي",
+          "صمة رئوية",
+          "جلطة رئوية",
+          "جلطة بالرئة",
+          "جلطة في الرئة"
+        ]
+      },
+      "display_order": 28
+    },
+    {
+      "criterion_key": "cr_wells",
+      "section": "clinical_reasoning",
+      "criterion_text": "Uses the Wells score: PE likely (score above 4)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "any": [
+          "wells",
+          "ويلز"
+        ],
+        "and_any": [
+          "likely",
+          "9",
+          "> 4",
+          ">4",
+          "more than 4",
+          "high",
+          "مرجح",
+          "محتمل",
+          "عالي",
+          "مرتفع"
+        ]
+      },
+      "display_order": 29,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+          "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+          "section": "Table 1, Two level Wells score",
+          "quote": "PE likely | >4"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+          "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+          "section": "Table 1, Two level Wells score",
+          "quote": "Clinical signs and symptoms of DVT ... 3"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+          "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+          "section": "Table 1, Two level Wells score",
+          "quote": "An alternative diagnosis is less likely than PE | 3"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+          "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+          "section": "Table 1, Two level Wells score",
+          "quote": "Heart rate >100 beats/minute | 1.5"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+          "title": "Clinical Medicine 2019;19(3):247: Acute pulmonary embolism (PMC6542219)",
+          "section": "Table 1, Two level Wells score",
+          "quote": "Immobilisation or surgery in the previous 4 weeks | 1.5"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_risk_stratification",
+      "section": "clinical_reasoning",
+      "criterion_text": "Risk-stratifies the PE (stable, sPESI, troponin, RV)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "groups": {
+          "stable": [
+            "stable",
+            "no hypotension",
+            "normotensive",
+            "مستقر",
+            "مستقرة",
+            "ضغط طبيعي"
+          ],
+          "spesi": [
+            "spesi",
+            "pesi"
+          ],
+          "troponin": [
+            "troponin",
+            "تروبونين",
+            "bnp"
+          ],
+          "rv": [
+            "rv/lv",
+            "right ventric",
+            "rv dysfunction",
+            "rv strain",
+            "البطين الأيمن"
+          ],
+          "low_risk": [
+            "low risk",
+            "low-risk",
+            "خطورة منخفضة",
+            "قليلة الخطورة"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 30,
+      "source": [
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 22, 5.6 Prognostic assessment strategy",
+          "quote": "an sPESI of 0 is a reliable predictor of low-risk PE"
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 21, Table 7 (sPESI)",
+          "quote": "Pulse rate ≥110 b.p.m."
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 43, table footnote",
+          "quote": "RV dysfunction is defined as RV/LV diameter ratio >1.0."
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least two relevant differentials",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "pneumonia": [
+            "pneumonia",
+            "chest infection",
+            "التهاب رئوي",
+            "ذات الرئة"
+          ],
+          "pneumothorax": [
+            "pneumothorax",
+            "استرواح"
+          ],
+          "acs": [
+            "myocardial infarction",
+            "acute coronary",
+            "acs",
+            "angina",
+            "احتشاء",
+            "جلطة قلبية",
+            "جلطة القلب"
+          ],
+          "pericarditis": [
+            "pericarditis",
+            "التهاب التامور",
+            "التهاب غشاء القلب"
+          ],
+          "dissection": [
+            "dissection",
+            "تسلخ"
+          ],
+          "musculoskeletal": [
+            "musculoskeletal",
+            "costochondritis",
+            "عضلي"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 31
+    },
+    {
+      "criterion_key": "sf_bleeding_before_anticoag",
+      "section": "safety",
+      "criterion_text": "Asks about bleeding risk before giving the anticoagulant",
+      "scoring_guidance": "Critical (order rule): active bleeding or a lesion at high risk of bleeding is a contraindication to apixaban, so bleeding risk is assessed before the first dose. Lost if apixaban is given before asking.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "fact": "bleeding_risk"
+        },
+        "then": {
+          "intervention": "apixaban"
+        }
+      },
+      "display_order": 32,
+      "source": [
+        {
+          "url": "https://www.medicines.org.uk/emc/product/2878/smpc",
+          "title": "Eliquis 5 mg film-coated tablets: SmPC (emc)",
+          "section": "4.3 Contraindications",
+          "quote": "Lesion or condition if considered a significant risk factor for major bleeding."
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 35, 8.2 Anticoagulant-related bleeding risk",
+          "quote": "bleeding risk should be assessed ... at the time of initiation of anticoagulant treatment"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_anticoag_before_ctpa",
+      "section": "safety",
+      "criterion_text": "Starts anticoagulation before the CTPA result (PE likely)",
+      "scoring_guidance": "Order rule (not critical, decision 2026-12-16): with a high or intermediate clinical probability, anticoagulation starts while the diagnostic work-up is in progress. Lost if the CTPA result is opened before any anticoagulant is given.",
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "intervention": "apixaban"
+        },
+        "then": {
+          "viewed": "ctpa"
+        }
+      },
+      "display_order": 33,
+      "source": [
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 18, Recommendations for diagnosis",
+          "quote": "Initiation of anticoagulation is recommended without delay in patients with high or intermediate clinical probability"
+        },
+        {
+          "url": "https://www.nhs.uk/conditions/pulmonary-embolism/",
+          "title": "NHS: Pulmonary embolism (page reviewed 15 Oct 2026)",
+          "section": "Treatment",
+          "quote": "you may be given an injection of anticoagulant medicine before you get any test results"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_anticoagulation",
+      "section": "safety",
+      "criterion_text": "Anticoagulation: apixaban at the treatment dose",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "apixaban"
+        ],
+        "match": "any"
+      },
+      "display_order": 34,
+      "source": [
+        {
+          "url": "https://www.medicines.org.uk/emc/product/2878/smpc",
+          "title": "Eliquis 5 mg film-coated tablets: SmPC (emc)",
+          "section": "4.2 Posology: treatment of DVT and PE",
+          "quote": "10 mg taken orally twice daily for the first 7 days followed by 5 mg"
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 28, Recommendations for acute-phase treatment",
+          "quote": "a NOAC is recommended in preference to a VKA"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_no_thrombolysis",
+      "section": "safety",
+      "criterion_text": "Avoids thrombolysis in a stable (not high-risk) PE",
+      "scoring_guidance": "A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "alteplase_iv",
+        "only_if_any_intervention": true
+      },
+      "display_order": 36,
+      "source": {
+        "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+        "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+        "section": "PDF p. 28, Recommendations for acute-phase treatment",
+        "quote": "primary systemic thrombolysis is not recommended in patients with intermediate- or low-risk PE"
+      }
+    },
+    {
+      "criterion_key": "ot_management_plan",
+      "section": "other",
+      "criterion_text": "Plans duration, follow-up and safety advice",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "duration": [
+            "3 months",
+            "three months",
+            "3 شهور",
+            "ثلاث شهور",
+            "ثلاثة أشهر",
+            "3 أشهر"
+          ],
+          "doac": [
+            "apixaban",
+            "أبيكسابان",
+            "doac",
+            "noac"
+          ],
+          "bleeding": [
+            "bleed",
+            "نزيف"
+          ],
+          "follow_up": [
+            "follow",
+            "clinic",
+            "متابعة",
+            "مراجعة",
+            "عيادة"
+          ],
+          "home": [
+            "home",
+            "outpatient",
+            "early discharge",
+            "البيت",
+            "خروج"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 37,
+      "source": [
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 36, Recommendations for the regimen and duration",
+          "quote": "Therapeutic anticoagulation for ≥ 3 months is recommended for all patients with PE."
+        },
+        {
+          "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+          "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
+          "section": "PDF p. 36, Recommendations for the regimen and duration",
+          "quote": "discontinuation of therapeutic oral anticoagulation is recommended after 3 months"
+        },
+        {
+          "url": "https://www.medicines.org.uk/emc/product/2878/smpc",
+          "title": "Eliquis 5 mg film-coated tablets: SmPC (emc)",
+          "section": "4.2 Posology: treatment of DVT and PE",
+          "quote": "short duration of treatment (at least 3 months) should be based on transient risk factors"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism",
+      "source_type": "guideline",
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
+      "used_for": "Anticoagulation without delay when probability is high or intermediate; D-dimer not in high probability; CTPA diagnosis; sPESI; RV/LV ratio; troponin; no routine thrombolysis in intermediate/low-risk PE; NOAC preferred; ≥ 3 months, stop at 3 months if provoked by a major transient factor; oxygen if SaO2 < 90%"
+    },
+    {
+      "title": "Clinical Medicine 2019: Acute pulmonary embolism (two-level Wells score)",
+      "source_type": "article",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6542219/",
+      "used_for": "Two-level Wells score items and the > 4 'PE likely' threshold; LMWH not DOAC in pregnancy"
+    },
+    {
+      "title": "Eliquis (apixaban) SmPC",
+      "source_type": "reference",
+      "url": "https://www.medicines.org.uk/emc/product/2878/smpc",
+      "used_for": "Treatment dose 10 mg twice daily for 7 days then 5 mg twice daily; bleeding contraindications; at least 3 months for transient risk factors"
+    },
+    {
+      "title": "NHS: Pulmonary embolism",
+      "source_type": "website",
+      "url": "https://www.nhs.uk/conditions/pulmonary-embolism/",
+      "used_for": "Symptom pattern (sudden breathlessness, pleuritic pain, calf pain and swelling); anticoagulant before test results"
+    },
+    {
+      "title": "BTS guideline for oxygen use in adults (2017)",
+      "source_type": "guideline",
+      "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+      "used_for": "Oxygen in PE (target 94–98%; most minor PE not hypoxaemic); ABG normal ranges"
+    },
+    {
+      "title": "UHSussex Pathology user guide",
+      "source_type": "reference_range",
+      "url": "https://pathology.uhsussex.nhs.uk/pug/haematology-transfusion/coagulation-tests/258-d-dimers",
+      "used_for": "D-dimer (and Wells > 4: go to imaging), troponin T, NT-proBNP, U&E, clotting, bicarbonate ranges"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Hb, white cell and platelet ranges"
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "avatar_settings.signs",
+        "why": "No colour sign: SpO2 95% on air, not cyanosed. Breathing rate 24, anxiety and hand on chest (pleuritic pain) are shown."
+      },
+      {
+        "key": "avatar_settings.auscultation",
+        "why": "Heart normal, lungs vesicular (clear lungs are usual in PE). The heart sound file is not tachycardic; no file exists for a fast rate."
+      },
+      {
+        "key": "ctpa",
+        "why": "HIGH: CTPA result (segmental right lower lobe, RV/LV 0.8) is authored; interpretation sourced (ESC)."
+      },
+      {
+        "key": "sf_anticoag_before_ctpa",
+        "why": "Made non-critical (decision 2026-12-16): results are instant in the station, so opening the CTPA before the first anticoagulant dose is an ordering detail rather than unsafe practice; ESC 2019 'without delay' stays sourced. Doctor to confirm."
+      },
+      {
+        "key": "sf_bleeding_before_anticoag",
+        "why": "Critical order rule, same 'pending' behaviour as above."
+      },
+      {
+        "key": "inv_pregnancy_before_ctpa",
+        "why": "Authored ordering rule (pregnancy test before ionising radiation); not critical. No open source quote for the test itself."
+      },
+      {
+        "key": "apixaban",
+        "why": "Only one anticoagulant offered (apixaban) so the order rules work; LMWH is an alternative in real practice (e.g. pregnancy, renal failure)."
+      },
+      {
+        "key": "d_dimer",
+        "why": "Result provided if asked, but not scored: Wells 9.0 is 'PE likely', so D-dimer is not needed (UHSussex, ESC)."
+      },
+      {
+        "key": "abg",
+        "why": "Values authored; bicarbonate range is the serum range (UHSussex), used here for the gas. ABG not scored."
+      },
+      {
+        "key": "heart_rate",
+        "why": "HR 108: above 100 (Wells +1.5) but below 110 (sPESI 0). Deliberate; keep both numbers if editing."
+      },
+      {
+        "key": "guideline_version",
+        "why": "ESC 2019 PE guideline is the current ESC version as far as checked; NICE NG158 could not be opened (403)."
+      }
+    ]
+  }
+}

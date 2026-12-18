@@ -9,7 +9,7 @@ that exists in the same file. It also checks the values the database restricts
 Command line (no database needed):
     .\\.venv\\Scripts\\python.exe seeds\\validate_case.py            # every seeds\\*.json
     .\\.venv\\Scripts\\python.exe seeds\\validate_case.py path\\to\\case.json
-Exit code 1 if any file has errors.
+Exit code 1 if any file has errors. --strict-sources checks item-level provenance.
 """
 
 import glob
@@ -62,7 +62,7 @@ AUSCULTATION_SOUNDS = {
     "normal", "s31", "s41", "as-early", "ms", "mr", "ar", "ps", "asd", "vsd",
     "rub2", "splits21", "vesicular", "b_breath", "wheeze", "crackles",
     "pleuralr"}
-REF_KINDS = ("fact", "intervention", "viewed", "finding", "any_finding",
+REF_KINDS = ("fact", "intervention", "viewed", "finding", "any_finding", "any_intervention",
              "protocol", "first_exam")
 # أفعال البروتوكول: نفس القائمة في app/osce/protocol.py.
 PROTOCOL_ACTIONS = {"hand_hygiene"}
@@ -102,8 +102,39 @@ def _check_signs(signs, where, errors):
                       f"(pallor, cyanosis, jaundice or erythema)")
 
 
+def _check_site_setting(site, v, where, errors):
+    """قيمة موقع في sites: اسم صوت، أو {"sound"?, "gain"? 0..1} أو {"absent": true}."""
+    if isinstance(v, str):
+        if v not in AUSCULTATION_SOUNDS:
+            errors.append(f"{where}.sites: unknown sound '{v}'")
+        return
+    if not isinstance(v, dict) or not v:
+        errors.append(f"{where}.sites.{site}: must be a sound name or an "
+                      f"object with sound, gain or absent")
+        return
+    for k in v:
+        if k not in ("sound", "gain", "absent"):
+            errors.append(f"{where}.sites.{site}: unknown field '{k}'")
+    if "sound" in v and v["sound"] not in AUSCULTATION_SOUNDS:
+        errors.append(f"{where}.sites: unknown sound '{v['sound']}'")
+    if "gain" in v:
+        g = v["gain"]
+        if isinstance(g, bool) or not isinstance(g, (int, float)) \
+                or not 0 <= g <= 1:
+            errors.append(f"{where}.sites.{site}: gain must be a number "
+                          f"from 0 to 1")
+    if "absent" in v:
+        if v["absent"] is not True:
+            errors.append(f"{where}.sites.{site}: absent must be true "
+                          f"(leave it out for a normal site)")
+        elif "sound" in v or "gain" in v:
+            errors.append(f"{where}.sites.{site}: an absent site takes no "
+                          f"sound or gain")
+
+
 def _check_auscultation(cfg, errors):
-    """avatar_settings.auscultation = {heart, lungs, sites{site: sound}}."""
+    """avatar_settings.auscultation = {heart, lungs, sites{site: sound | {...}}}.
+    heart_rate لا يُكتب هنا: الخادم يأخذه من نتيجة heart_rate في الحالة."""
     where = "avatar_settings.auscultation"
     if not isinstance(cfg, dict):
         errors.append(f"{where} must be an object")
@@ -118,11 +149,10 @@ def _check_auscultation(cfg, errors):
     if not isinstance(sites, dict):
         errors.append(f"{where}.sites must be an object")
         return
-    for site, sound in sites.items():
+    for site, value in sites.items():
         if site not in AUSCULTATION_SITES:
             errors.append(f"{where}.sites: unknown site '{site}'")
-        if sound not in AUSCULTATION_SOUNDS:
-            errors.append(f"{where}.sites: unknown sound '{sound}'")
+        _check_site_setting(site, value, where, errors)
 
 
 def _check_ref(ref, where, facts, findings, interventions, errors):
@@ -154,6 +184,13 @@ def _check_ref(ref, where, facts, findings, interventions, errors):
             for k in value:
                 if k not in findings:
                     errors.append(f"{where}: finding '{k}' is not in the file")
+    elif kind == "any_intervention":
+        if not isinstance(value, list) or not value:
+            errors.append(f"{where}: any_intervention needs a non-empty list")
+        else:
+            for k in value:
+                if k not in interventions:
+                    errors.append(f"{where}: intervention '{k}' is not in the file")
     elif value not in findings:  # viewed / finding
         errors.append(f"{where}: finding '{value}' is not in the file")
 
@@ -274,7 +311,49 @@ def _check_rule(item, facts, findings, interventions, time_limit_s, errors):
                                   f"{len(groups)} groups")
 
 
-def validate_case(data, avatars_dir=AVATARS_DIR):
+MAX_QUOTE_WORDS = 15
+
+
+def _check_source(item, where, errors, strict):
+    src = item.get("source")
+    if "authored" in item and not isinstance(item["authored"], bool):
+        errors.append(f"{where}: authored must be true or false")
+    if src is None:
+        if strict and not item.get("authored"):
+            errors.append(f'{where}: needs a source or "authored": true')
+        return
+    sources = src if isinstance(src, list) else [src]
+    if not sources:
+        errors.append(f"{where}: source list is empty")
+    for source in sources:
+        if not isinstance(source, dict):
+            errors.append(f"{where}: each source must be an object")
+            continue
+        for field in ("url", "title", "section", "quote"):
+            if not str(source.get(field) or "").strip():
+                errors.append(f"{where}: source {field} is empty")
+        if not str(source.get("url") or "").startswith("https://"):
+            errors.append(f"{where}: source url must start with https://")
+        if strict and len(str(source.get("quote") or "").split()) > MAX_QUOTE_WORDS:
+            errors.append(f"{where}: source quote longer than {MAX_QUOTE_WORDS} words")
+
+
+def _check_review(review, errors):
+    if not isinstance(review, dict):
+        errors.append("review must be an object")
+        return
+    if not isinstance(review.get("needs_review"), bool):
+        errors.append("review.needs_review must be true or false")
+    items = review.get("items")
+    if not isinstance(items, list):
+        errors.append("review.items must be a list")
+        return
+    for i, item in enumerate(items):
+        if not isinstance(item, dict) or not str(item.get("key") or "").strip() or not str(item.get("why") or "").strip():
+            errors.append(f"review.items[{i}]: needs a key and a why")
+
+
+def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
     """Returns the list of problems found in one case (empty = valid)."""
     errors = []
     for part in ("case", "version", "facts", "findings", "interventions",
@@ -304,6 +383,8 @@ def validate_case(data, avatars_dir=AVATARS_DIR):
         errors.append("version.time_limit_minutes must be a positive whole number")
         limit = None
     time_limit_s = limit * 60 if limit else None
+    if "review" in data:
+        _check_review(data["review"], errors)
     # مدة وضع الاختبار (اختيارية؛ بلا قيمة = 8 دقائق في الـAPI).
     exam = v.get("exam_minutes")
     if exam is not None and not (isinstance(exam, int) and not isinstance(exam, bool)
@@ -337,6 +418,7 @@ def validate_case(data, avatars_dir=AVATARS_DIR):
     facts = _keys(data["facts"], "fact_key", "facts", errors)
     for f in data["facts"]:
         k = f.get("fact_key")
+        _check_source(f, f"fact '{k}'", errors, strict_sources)
         if f.get("category") not in FACT_CATEGORIES:
             errors.append(f"fact '{k}': category '{f.get('category')}' is not allowed")
         if not str(f.get("fact_value") or "").strip():
@@ -351,6 +433,7 @@ def validate_case(data, avatars_dir=AVATARS_DIR):
     findings = _keys(data["findings"], "finding_key", "findings", errors)
     for f in data["findings"]:
         k = f.get("finding_key")
+        _check_source(f, f"finding '{k}'", errors, strict_sources)
         if f.get("finding_type") not in FINDING_TYPES:
             errors.append(f"finding '{k}': finding_type "
                           f"'{f.get('finding_type')}' is not allowed")
@@ -374,6 +457,7 @@ def validate_case(data, avatars_dir=AVATARS_DIR):
                           "interventions", errors)
     for it in data["interventions"]:
         k = it.get("intervention_key")
+        _check_source(it, f"intervention '{k}'", errors, strict_sources)
         if it.get("category") not in INTERVENTION_CATEGORIES:
             errors.append(f"intervention '{k}': category "
                           f"'{it.get('category')}' is not allowed")
@@ -391,6 +475,9 @@ def validate_case(data, avatars_dir=AVATARS_DIR):
     total = 0
     for item in data["rubric"]:
         k = item.get("criterion_key")
+        _check_source(item, f"rubric '{k}'", errors, strict=False)
+        if strict_sources and item.get("source") is not None:
+            _check_source(item, f"rubric '{k}'", errors, strict=True)
         if item.get("section") not in SECTIONS:
             errors.append(f"rubric '{k}': section '{item.get('section')}' "
                           f"is not allowed")
@@ -423,19 +510,21 @@ def validate_case(data, avatars_dir=AVATARS_DIR):
     return errors
 
 
-def validate_file(path):
+def validate_file(path, strict_sources=False):
     with open(path, "r", encoding="utf-8") as f:
-        return validate_case(json.load(f))
+        return validate_case(json.load(f), strict_sources=strict_sources)
 
 
 def main(argv):
+    strict = "--strict-sources" in argv
+    argv = [arg for arg in argv if arg != "--strict-sources"]
     paths = argv or sorted(glob.glob(os.path.join(SEEDS_DIR, "*.json")))
     if not paths:
         print("no case files found")
         return 1
     bad = 0
     for path in paths:
-        errors = validate_file(path)
+        errors = validate_file(path, strict_sources=strict)
         name = os.path.basename(path)
         if errors:
             bad += 1

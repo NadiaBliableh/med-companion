@@ -74,12 +74,16 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
           subjectTitle: s.title,
           onSignedOut: widget.onSignedOut,
           onOpenLesson: (lesson) {
+            final interactiveLessonNumber =
+                interactiveLessonNumbers[lesson.lessonKey];
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => LessonDetailScreen(
                   api: widget.api,
                   lessonId: lesson.id,
                   lessonTitle: lesson.title,
+                  lessonKey: lesson.lessonKey,
+                  interactiveLessonNumber: interactiveLessonNumber,
                   onSignedOut: widget.onSignedOut,
                 ),
               ),

@@ -190,6 +190,34 @@ def run_pure():
     check("order any_finding pending (nothing yet)",
           r["status"] == "pending", r["status"])
 
+    # ---- order مع any_intervention (الفحص قبل أي علاج من القائمة) ----
+    rule_any_iv = {"type": "order", "first": {"finding": "ecg_12_lead"},
+                   "then": {"any_intervention": ["aspirin_300", "oxygen"]},
+                   "then_optional": True}
+    sd_current = sd(findings_requested={"ecg_12_lead": {"action_id": 2, "ts": ts(20)}})
+    r = one("order", rule_any_iv)
+    check("order any_intervention earned (ECG requested, no treatment yet)",
+          r["status"] == "earned" and r["evidence_action_id"] == 2, r["status"])
+    sd_current = sd(findings_requested={"ecg_12_lead": {"action_id": 2, "ts": ts(20)}},
+                    interventions={"oxygen": {"action_id": 5, "ts": ts(60)}})
+    r = one("order", rule_any_iv)
+    check("order any_intervention earned (treatment after the ECG)",
+          r["status"] == "earned", r["status"])
+    sd_current = sd(findings_requested={"ecg_12_lead": {"action_id": 2, "ts": ts(90)}},
+                    interventions={"aspirin_300": {"action_id": 5, "ts": ts(30)},
+                                   "oxygen": {"action_id": 6, "ts": ts(100)}})
+    r = one("order", rule_any_iv)
+    check("order any_intervention lost (earliest treatment before the ECG)",
+          r["status"] == "lost", r["status"])
+    sd_current = sd(interventions={"aspirin_300": {"action_id": 5, "ts": ts(30)}})
+    r = one("order", rule_any_iv)
+    check("order any_intervention lost (treatment, no ECG)",
+          r["status"] == "lost", r["status"])
+    sd_current = sd()
+    r = one("order", rule_any_iv)
+    check("order any_intervention pending (nothing yet)",
+          r["status"] == "pending", r["status"])
+
     # ---- timing من بداية الجلسة لتدخّل (intervention) ----
     rule_ti = {"type": "timing", "intervention": "adrenaline_im",
                "within_seconds": 180}
@@ -345,8 +373,12 @@ def run_db():
     check("critical_failed has allergy-before-aspirin",
           "sf_allergy_before_aspirin" in score["critical_failed"],
           score["critical_failed"])
-    check("max_possible dropped by the lost critical point",
-          score["max_possible"] == score["total"] - 1,
+    # الأسبرين قبل طلب الـECG يُسقط أيضًا البند الحرج «ECG قبل أي علاج» (نقطتان)
+    check("critical_failed has ECG-before-treatment (aspirin given before the ECG)",
+          "inv_ecg_before_treatment" in score["critical_failed"],
+          score["critical_failed"])
+    check("max_possible dropped by the lost critical points (1 + 2)",
+          score["max_possible"] == score["total"] - 3,
           (score["max_possible"], score["total"]))
     # current = aspirin action (2) + oxygen-absence earned (1) = 3
     check("current_score = 3 (aspirin 2 + avoided-oxygen 1)",

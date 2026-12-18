@@ -50,8 +50,10 @@ class _SimulationLabViewState extends State<SimulationLabView>
   bool? _ecgCorrect;
   int _ecgResponses = 0;
   int _ecgCorrectResponses = 0;
+  // needs_review: slider_ranges (see simulations/number_review.dart)
   double _upstream = 90;
   double _downstream = 80;
+  // needs_review: resting_cycle_defaults (see simulations/number_review.dart)
   double _heartRate = 72;
   double _edv = 120;
   double _esv = 50;

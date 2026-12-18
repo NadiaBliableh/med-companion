@@ -43,4 +43,14 @@ class LearnService {
     final map = json is Map<String, dynamic> ? json : const {};
     return (map['status'] ?? 'completed') as String;
   }
+
+  Future<String> markInProgress(int lessonId) async {
+    final json = await api.postJson(
+      '/learning/lessons/$lessonId/progress',
+      body: const {'status': 'in_progress'},
+      notFoundMessage: tr('الدرس غير متاح.', 'Lesson not available.'),
+    );
+    final map = json is Map<String, dynamic> ? json : const {};
+    return (map['status'] ?? 'in_progress') as String;
+  }
 }

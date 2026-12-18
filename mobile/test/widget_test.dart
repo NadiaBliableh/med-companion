@@ -52,7 +52,7 @@ void main() {
         changeAppLanguage(language);
         await tester.pumpWidget(const MedCompanionApp());
         await tester.pumpAndSettle();
-        expect(find.text('Forgot password?'), findsOneWidget);
+        expect(find.text(language == 'ar' ? 'نسيت كلمة المرور؟' : 'Forgot password?'), findsOneWidget);
         expect(find.text('Remember me'), findsNothing);
         expect(
           Directionality.of(tester.element(find.byType(Scaffold))),

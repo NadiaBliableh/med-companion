@@ -31,7 +31,10 @@ test('circulation bridge moves the tracer and restores leaflet geometry', {
       if (response.exceptionDetails) throw Error(response.exceptionDetails.exception.description);
       return response.result.value;
     }
-    for (let i=0; i<40 && !(await evaluate('!!document.body')); i++) await wait(200);
+    // A new DevTools tab can still have a body belonging to about:blank.
+    const ready = `location.href === ${JSON.stringify(url.href)} && document.readyState === 'complete'`;
+    for (let i = 0; i < 40 && !(await evaluate(ready)); i++) await wait(200);
+    assert.equal(await evaluate(ready), true, 'Heart Explorer page did not finish loading');
     await evaluate(`window.frame = document.createElement('iframe'); document.body.replaceChildren(frame);
       frame.src='heart-natural-separated.html?embed=1&circulationLab=1&attempt=flow-test'`);
     const viewer = "frame.contentDocument?.querySelector('#heart')?.components?.['heart-explorer']";

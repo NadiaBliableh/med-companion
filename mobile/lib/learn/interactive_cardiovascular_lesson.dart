@@ -48,6 +48,7 @@ class _InteractiveCardiovascularLessonState
   int _tab = 0;
   final Set<int> _revealed = {};
   bool _sourcesOpen = false;
+  // needs_review: slider_ranges (see simulations/number_review.dart)
   double _upstreamPressure = 90;
   double _downstreamPressure = 80;
   bool get _en => isEnglish;
