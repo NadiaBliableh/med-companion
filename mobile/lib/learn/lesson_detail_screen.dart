@@ -2,14 +2,24 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../ai_tutor/ai_tutor.dart';
 
 import '../l10n/app_language.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
 import 'heart_explorer_view.dart';
+import 'interactive_cardiovascular_lesson.dart';
+import 'circulation_lesson_lab.dart';
+import 'circulation_lesson_review.dart';
+import 'cardiac_cycle_lesson.dart';
+import 'cardiac_review.dart';
+import 'valve_lesson_lab.dart';
+import 'chamber_cutaway.dart';
 import 'learn_service.dart';
 import 'learn_widgets.dart';
 import 'lesson_models.dart';
+import 'cardiovascular_learning_panels.dart';
+import 'simulations/simulation_lab_view.dart';
 
 /// GET /learning/lessons/{id} : شاشة تفاصيل الدرس (Phase 1).
 /// 5 تابات؛ Overview و Core Anatomy فقط لهما محتوى، والباقي "Coming soon".
@@ -20,6 +30,8 @@ class LessonDetailScreen extends StatefulWidget {
     required this.lessonId,
     required this.lessonTitle,
     required this.onSignedOut,
+    this.lessonKey,
+    this.interactiveLessonNumber,
   });
 
   final ProfileApi api;
@@ -27,9 +39,22 @@ class LessonDetailScreen extends StatefulWidget {
   final String lessonTitle; // يظهر أثناء التحميل
   final VoidCallback onSignedOut;
 
+  /// مفتاح الدرس الثابت (lesson_key) من الخادم؛ يُرسَل للمدرّس الذكي.
+  final String? lessonKey;
+  final int? interactiveLessonNumber;
+
   @override
   State<LessonDetailScreen> createState() => _LessonDetailScreenState();
 }
+
+/// دروس القلب التفاعلية 02–05 (شغل Nadia) حسب مفتاح الدرس الثابت (lesson_key،
+/// migration 014)، لا حسب العنوان الإنجليزي ولا رقم الـid في القاعدة.
+const Map<String, int> interactiveLessonNumbers = {
+  'cv_valves_great_vessels': 2,
+  'cv_blood_flow': 3,
+  'cv_cardiac_cycle': 4,
+  'cv_conduction_system': 5,
+};
 
 // (key, labelEn, labelAr) — الترتيب الثابت للمراحل الخمس.
 const List<List<String>> _kTabs = [
@@ -67,6 +92,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   @override
   void initState() {
     super.initState();
+    _updateTutorContext('overview');
     appLanguage.addListener(_onLanguageChanged);
     _load();
   }
@@ -74,7 +100,20 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   @override
   void dispose() {
     appLanguage.removeListener(_onLanguageChanged);
+    if (aiTutorContext.value['lesson_id'] == widget.lessonId) {
+      aiTutorContext.value = <String, dynamic>{};
+    }
     super.dispose();
+  }
+
+  void _updateTutorContext(String tab) {
+    aiTutorContext.value = <String, dynamic>{
+      // lesson_id محلي فقط (لمعرفة الشاشة عند الإغلاق)؛ الخادم يعتمد lesson_key.
+      'lesson_id': widget.lessonId,
+      if (widget.lessonKey != null) 'lesson_key': widget.lessonKey,
+      'tab': tab,
+      'activity': tab == 'review' ? 'lesson review' : 'lesson study',
+    };
   }
 
   void _onLanguageChanged() {
@@ -121,6 +160,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         _detail = LessonDetail(
           id: detail.id,
           title: detail.title,
+          lessonKey: detail.lessonKey,
           description: detail.description,
           canOpen: detail.canOpen,
           isAvailable: detail.isAvailable,
@@ -131,18 +171,92 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         );
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('تم تعليم الدرس مكتملًا.', 'Lesson marked as completed.'))),
+        SnackBar(
+          content: Text(
+            tr('تم تعليم الدرس مكتملًا.', 'Lesson marked as completed.'),
+          ),
+        ),
       );
     } on UnauthorizedException {
       await widget.api.clearToken();
       if (mounted) widget.onSignedOut();
     } on ApiException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
       }
     } finally {
       if (mounted) setState(() => _marking = false);
     }
+  }
+
+  Future<void> _openInteractiveLesson() async {
+    final lessonNumber = widget.interactiveLessonNumber;
+    final detail = _detail;
+    if (lessonNumber == null || detail == null) return;
+    aiTutorContext.value = <String, dynamic>{
+      'lesson_id': widget.lessonId,
+      if (widget.lessonKey != null) 'lesson_key': widget.lessonKey,
+      'tab': 'three_d_lab',
+      'activity': 'interactive simulation',
+    };
+    if (detail.status == 'not_started') {
+      if (!await _markInProgress(detail)) return;
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => InteractiveCardiovascularLesson(
+          lessonId: lessonNumber,
+          title: detail.title,
+        ),
+      ),
+    );
+    if (mounted) _updateTutorContext(_selectedKey);
+  }
+
+  void _selectSection(String key) {
+    setState(() => _selectedKey = key);
+    _updateTutorContext(key);
+    final detail = _detail;
+    if (key == 'three_d_lab' &&
+        widget.interactiveLessonNumber != null &&
+        detail?.status == 'not_started') {
+      _markInProgress(detail!);
+    }
+  }
+
+  Future<bool> _markInProgress(LessonDetail detail) async {
+    try {
+      final status = await _service.markInProgress(detail.id);
+      if (!mounted) return false;
+      setState(() {
+        _detail = LessonDetail(
+          id: detail.id,
+          title: detail.title,
+          lessonKey: detail.lessonKey,
+          description: detail.description,
+          canOpen: detail.canOpen,
+          isAvailable: detail.isAvailable,
+          status: status,
+          sections: detail.sections,
+          terms: detail.terms,
+          sources: detail.sources,
+        );
+      });
+    } on UnauthorizedException {
+      await widget.api.clearToken();
+      if (mounted) widget.onSignedOut();
+      return false;
+    } on ApiException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+    return mounted;
   }
 
   void _onTapTerm(GlossaryTerm term) {
@@ -161,12 +275,24 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                term.plural == null ? term.id : '${term.id} · ${term.plural}',
-                style: const TextStyle(color: pTeal, fontSize: 18, fontWeight: FontWeight.w700),
+                term.plural == null
+                    ? _glossaryLabel(term.id)
+                    : '${_glossaryLabel(term.id)} · ${_glossaryLabel(term.plural!)}',
+                style: const TextStyle(
+                  color: pTeal,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 10),
-              Text(term.definition,
-                  style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4)),
+              Text(
+                term.definition,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  height: 1.4,
+                ),
+              ),
             ],
           ),
         ),
@@ -179,11 +305,12 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     return Directionality(
       textDirection: appTextDirection,
       child: Scaffold(
+        floatingActionButton: AiTutorLauncher(api: widget.api),
         body: GradientBackground(
           child: SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
+                constraints: const BoxConstraints(maxWidth: 1440),
                 child: _body(),
               ),
             ),
@@ -194,26 +321,33 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   }
 
   Widget _backRow() => Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: TextButton.icon(
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_back, color: pTeal, size: 20),
-          label: Text(tr('رجوع', 'Back'),
-              style: const TextStyle(color: pTeal, fontSize: 16)),
-        ),
-      );
+    alignment: AlignmentDirectional.centerStart,
+    child: TextButton.icon(
+      onPressed: () => Navigator.of(context).maybePop(),
+      icon: const Icon(Icons.arrow_back, color: pTeal, size: 20),
+      label: Text(
+        tr('رجوع', 'Back'),
+        style: const TextStyle(color: pTeal, fontSize: 16),
+      ),
+    ),
+  );
 
   Widget _body() {
     final detail = _detail;
     if (detail == null) {
       return Column(
         children: [
-          Padding(padding: const EdgeInsets.fromLTRB(8, 8, 8, 0), child: _backRow()),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+            child: _backRow(),
+          ),
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator(color: pTeal))
                 : ErrorRetry(
-                    message: _error ?? tr('تعذّر تحميل الدرس.', 'Could not load the lesson.'),
+                    message:
+                        _error ??
+                        tr('تعذّر تحميل الدرس.', 'Could not load the lesson.'),
                     retryLabel: tr('إعادة المحاولة', 'Retry'),
                     onRetry: _load,
                   ),
@@ -233,21 +367,33 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         : coreSection.blocks.where((b) => b.contentType == 'chamber').toList();
     final chamberByKey = {
       for (final b in chambers)
-        if ((b.structureKey ?? '').isNotEmpty) b.structureKey!.toLowerCase(): b
+        if ((b.structureKey ?? '').isNotEmpty) b.structureKey!.toLowerCase(): b,
     };
     final visualLabReady =
+        widget.interactiveLessonNumber != null ||
         _kChamberPins.every((p) => chamberByKey.containsKey(p[0] as String));
 
     // 3D Lab: مستكشف ويب داخل iframe — متاح على نسخة الويب فقط حاليًا.
-    const threeDReady = kIsWeb;
+    final threeDReady = kIsWeb || widget.interactiveLessonNumber != null;
 
+    final valveLesson = widget.interactiveLessonNumber == 2;
+    final flowLesson = widget.interactiveLessonNumber == 3;
+    final cardiacLesson = widget.interactiveLessonNumber == 4;
+    final key = detail.lessonKey ?? widget.lessonKey;
+    final chamberReview = widget.interactiveLessonNumber == null &&
+        (key == 'cv_heart_chambers' ||
+            (key == null && widget.lessonTitle == 'Heart Chambers'));
     final enabledKeys = {
       for (final s in detail.sections) s.key,
+      if (valveLesson || flowLesson || cardiacLesson) 'core_anatomy',
       if (visualLabReady) 'visual_lab',
       if (threeDReady) 'three_d_lab',
+      if (widget.interactiveLessonNumber != null || chamberReview) 'review',
     };
     final onVisualLab = _selectedKey == 'visual_lab' && visualLabReady;
     final onThreeDLab = _selectedKey == 'three_d_lab' && threeDReady;
+    final onReview =
+        _selectedKey == 'review' && widget.interactiveLessonNumber != null;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -259,9 +405,14 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         Row(
           children: [
             Expanded(
-              child: Text(detail.title,
-                  style: const TextStyle(
-                      color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800)),
+              child: Text(
+                detail.title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
             const SizedBox(width: 8),
             _statusChip(detail.status),
@@ -269,29 +420,102 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         ),
         if ((detail.description ?? '').trim().isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text(detail.description!, style: const TextStyle(color: pMuted, fontSize: 15)),
+          Text(
+            detail.description!,
+            style: const TextStyle(color: pMuted, fontSize: 15),
+          ),
         ],
         const SizedBox(height: 16),
         // شريط التابات
+        if (widget.interactiveLessonNumber != null) ...[
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              key: const ValueKey('open-interactive-cardiovascular-lesson'),
+              onPressed: _openInteractiveLesson,
+              icon: const Icon(Icons.favorite_outline),
+              label: Text(tr('افتح الدرس التفاعلي', 'Open interactive lesson')),
+            ),
+          ),
+        ],
         _TabBarRow(
           selectedKey: _selectedKey,
           enabledKeys: enabledKeys,
-          onSelect: (k) => setState(() => _selectedKey = k),
+          onSelect: _selectSection,
         ),
         const SizedBox(height: 16),
         // محتوى التاب
-        if (onThreeDLab)
-          const _ThreeDLabTab()
+        if (chamberReview && _selectedKey == 'review') ...[
+          if (section != null)
+            _SectionBlocks(section: section, terms: termMap, onTapTerm: _onTapTerm),
+          const CardiacReview(questions: chamberQuestions),
+        ]
+        else if (cardiacLesson && _selectedKey == 'overview')
+          CardiacOverview(onStart: () => _selectSection('three_d_lab'))
+        else if (cardiacLesson && _selectedKey == 'core_anatomy')
+          const CardiacCycleLesson(key: ValueKey('cycle-anatomy'), workspace: CardiacWorkspace.anatomy)
+        else if (cardiacLesson && onVisualLab)
+          const CardiacCycleLesson(key: ValueKey('cycle-visual'), workspace: CardiacWorkspace.explore)
+        else if (cardiacLesson && onThreeDLab)
+          const CardiacCycleLesson(key: ValueKey('cycle-simulator'), workspace: CardiacWorkspace.simulator)
+        else if (cardiacLesson && onReview)
+          const CardiacReview(questions: cycleQuestions)
+        else if (flowLesson && _selectedKey == 'core_anatomy')
+          const FlowAnatomy()
+        else if (flowLesson && onThreeDLab) ...[
+          const FlowLab(
+            key: ValueKey('circulation-simulator'),
+            simulator: true,
+          ),
+          const SizedBox(height: 12),
+          const FlowClinicalCases(),
+        ] else if (flowLesson && onVisualLab)
+          const FlowLab(key: ValueKey('circulation-visual-lab'))
+        else if (flowLesson && onReview)
+          const FlowReview()
+        else if (valveLesson && _selectedKey == 'core_anatomy')
+          ValveAnatomy(detail: detail)
+        else if (valveLesson && onThreeDLab)
+          const ValveLab(pressureLab: true)
+        else if (valveLesson && onVisualLab)
+          const ValveLab()
+        else if (valveLesson && onReview)
+          const ValveReview()
+        else if (onThreeDLab)
+          _ThreeDLabTab(lessonId: widget.interactiveLessonNumber)
+        else if (onReview)
+          CardiovascularReviewPanel(lessonId: widget.interactiveLessonNumber!)
         else if (onVisualLab)
-          _VisualLabTab(chamberByKey: chamberByKey)
+          widget.interactiveLessonNumber != null
+              ? CardiovascularVisualLab(
+                  lessonId: widget.interactiveLessonNumber!,
+                )
+              : _VisualLabTab(chamberByKey: chamberByKey)
         else if (section == null)
           const _ComingSoonTab()
         else if (section.key == 'overview')
           _OverviewTab(section: section, terms: termMap, onTapTerm: _onTapTerm)
         else if (section.key == 'core_anatomy')
-          _CoreAnatomyTab(section: section, terms: termMap, onTapTerm: _onTapTerm)
+          _CoreAnatomyTab(
+            section: section,
+            terms: termMap,
+            onTapTerm: _onTapTerm,
+          )
         else
-          _SectionBlocks(section: section, terms: termMap, onTapTerm: _onTapTerm),
+          _SectionBlocks(
+            section: section,
+            terms: termMap,
+            onTapTerm: _onTapTerm,
+          ),
+        if (valveLesson && _selectedKey == 'overview') ...[
+          const SizedBox(height: 12),
+          const ValveOverview(),
+        ],
+        if (flowLesson && _selectedKey == 'overview') ...[
+          const SizedBox(height: 12),
+          FlowOverview(onStart: () => _selectSection('three_d_lab')),
+        ],
         const SizedBox(height: 20),
         // المسرد الكامل (مرجع)
         if (detail.terms.isNotEmpty) _GlossarySection(terms: detail.terms),
@@ -311,7 +535,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
       case 'completed':
         return InfoChip(highlight: true, label: tr('مكتمل', 'Completed'));
       case 'in_progress':
-        return InfoChip(highlight: true, label: tr('قيد التعلّم', 'In progress'));
+        return InfoChip(
+          highlight: true,
+          label: tr('قيد التعلّم', 'In progress'),
+        );
       default:
         return InfoChip(label: tr('لم يبدأ', 'Not started'));
     }
@@ -329,15 +556,27 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
           foregroundColor: const Color(0xFF04121A),
           disabledForegroundColor: pMuted,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
         child: _marking
             ? const SizedBox(
-                width: 20, height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF04121A)))
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Color(0xFF04121A),
+                ),
+              )
             : Text(
-                done ? tr('مكتمل ✓', 'Completed ✓') : tr('علّمت مكتمل', 'Mark as completed'),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                done
+                    ? tr('مكتمل ✓', 'Completed ✓')
+                    : tr('علّمت مكتمل', 'Mark as completed'),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
       ),
     );
@@ -378,7 +617,14 @@ class _TabBarRow extends StatelessWidget {
                   onSelect(t[0]);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(tr('هذه المرحلة قيد التطوير.', 'This stage is coming soon.'))),
+                    SnackBar(
+                      content: Text(
+                        tr(
+                          'هذه المرحلة قيد التطوير.',
+                          'This stage is coming soon.',
+                        ),
+                      ),
+                    ),
                   );
                 }
               },
@@ -416,11 +662,14 @@ class _TabChip extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(label,
-                  style: TextStyle(
-                      color: color,
-                      fontSize: 15,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
+              Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 15,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
               const SizedBox(height: 6),
               Container(
                 height: 2.5,
@@ -433,8 +682,10 @@ class _TabChip extends StatelessWidget {
               if (!enabled)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(tr('قريبًا', 'Soon'),
-                      style: const TextStyle(color: pMuted, fontSize: 10)),
+                  child: Text(
+                    tr('قريبًا', 'Soon'),
+                    style: const TextStyle(color: pMuted, fontSize: 10),
+                  ),
                 ),
             ],
           ),
@@ -451,8 +702,10 @@ class _ComingSoonTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: cardDecoration(),
-      child: Text(tr('هذه المرحلة قيد التطوير.', 'This stage is coming soon.'),
-          style: const TextStyle(color: pMuted, fontSize: 15)),
+      child: Text(
+        tr('هذه المرحلة قيد التطوير.', 'This stage is coming soon.'),
+        style: const TextStyle(color: pMuted, fontSize: 15),
+      ),
     );
   }
 }
@@ -462,7 +715,11 @@ class _ComingSoonTab extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _OverviewTab extends StatelessWidget {
-  const _OverviewTab({required this.section, required this.terms, required this.onTapTerm});
+  const _OverviewTab({
+    required this.section,
+    required this.terms,
+    required this.onTapTerm,
+  });
   final LessonSection section;
   final Map<String, GlossaryTerm> terms;
   final void Function(GlossaryTerm) onTapTerm;
@@ -482,7 +739,11 @@ class _OverviewTab extends StatelessWidget {
 }
 
 class _TextBlock extends StatelessWidget {
-  const _TextBlock({required this.block, required this.terms, required this.onTapTerm});
+  const _TextBlock({
+    required this.block,
+    required this.terms,
+    required this.onTapTerm,
+  });
   final LessonBlock block;
   final Map<String, GlossaryTerm> terms;
   final void Function(GlossaryTerm) onTapTerm;
@@ -500,21 +761,40 @@ class _TextBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if ((block.title ?? '').isNotEmpty) ...[
-            Text(block.title!,
-                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(
+              block.title!,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 8),
           ],
           if (isList)
-            ...text.split('\n').where((l) => l.trim().isNotEmpty).map(
+            ...text
+                .split('\n')
+                .where((l) => l.trim().isNotEmpty)
+                .map(
                   (line) => Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('•  ', style: TextStyle(color: pTeal, fontSize: 15)),
+                        const Text(
+                          '•  ',
+                          style: TextStyle(color: pTeal, fontSize: 15),
+                        ),
                         Expanded(
-                            child: Text(line.trim(),
-                                style: const TextStyle(color: pMuted, fontSize: 15, height: 1.4))),
+                          child: Text(
+                            line.trim(),
+                            style: const TextStyle(
+                              color: pMuted,
+                              fontSize: 15,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -532,7 +812,11 @@ class _TextBlock extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _CoreAnatomyTab extends StatefulWidget {
-  const _CoreAnatomyTab({required this.section, required this.terms, required this.onTapTerm});
+  const _CoreAnatomyTab({
+    required this.section,
+    required this.terms,
+    required this.onTapTerm,
+  });
   final LessonSection section;
   final Map<String, GlossaryTerm> terms;
   final void Function(GlossaryTerm) onTapTerm;
@@ -557,7 +841,9 @@ class _CoreAnatomyTabState extends State<_CoreAnatomyTab> {
     final out = <String, List<String>>{};
     final c = comp?.comparison;
     if (c == null) return out;
-    var recIdx = c.columns.indexWhere((x) => x.toLowerCase().contains('receiv'));
+    var recIdx = c.columns.indexWhere(
+      (x) => x.toLowerCase().contains('receiv'),
+    );
     var sendIdx = c.columns.indexWhere((x) => x.toLowerCase().contains('send'));
     if (recIdx < 0) recIdx = c.columns.length > 1 ? 1 : -1;
     if (sendIdx < 0) sendIdx = c.columns.length > 2 ? 2 : -1;
@@ -589,7 +875,11 @@ class _CoreAnatomyTabState extends State<_CoreAnatomyTab> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final b in intro) ...[
-          _IntroBlock(block: b, terms: widget.terms, onTapTerm: widget.onTapTerm),
+          _IntroBlock(
+            block: b,
+            terms: widget.terms,
+            onTapTerm: widget.onTapTerm,
+          ),
           const SizedBox(height: 14),
         ],
         if (chambers.isNotEmpty) ...[
@@ -607,7 +897,9 @@ class _CoreAnatomyTabState extends State<_CoreAnatomyTab> {
           _ChamberNav(
             index: _chamberIndex,
             total: chambers.length,
-            onPrev: _chamberIndex > 0 ? () => setState(() => _chamberIndex--) : null,
+            onPrev: _chamberIndex > 0
+                ? () => setState(() => _chamberIndex--)
+                : null,
             onNext: _chamberIndex < chambers.length - 1
                 ? () => setState(() => _chamberIndex++)
                 : null,
@@ -618,14 +910,19 @@ class _CoreAnatomyTabState extends State<_CoreAnatomyTab> {
           _ComparisonTable(block: comparison!),
           const SizedBox(height: 16),
         ],
-        if (think?.thinkReveal != null) _ThinkRevealCard(data: think!.thinkReveal!),
+        if (think?.thinkReveal != null)
+          _ThinkRevealCard(data: think!.thinkReveal!),
       ],
     );
   }
 }
 
 class _IntroBlock extends StatelessWidget {
-  const _IntroBlock({required this.block, required this.terms, required this.onTapTerm});
+  const _IntroBlock({
+    required this.block,
+    required this.terms,
+    required this.onTapTerm,
+  });
   final LessonBlock block;
   final Map<String, GlossaryTerm> terms;
   final void Function(GlossaryTerm) onTapTerm;
@@ -640,8 +937,14 @@ class _IntroBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if ((block.title ?? '').isNotEmpty) ...[
-            Text(block.title!,
-                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+            Text(
+              block.title!,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 8),
           ],
           _BlockText(block: block, terms: terms, onTapTerm: onTapTerm),
@@ -680,23 +983,30 @@ class _ChamberCard extends StatelessWidget {
           // العنوان + زر "View in 3D" (يلتفّ تحت العنوان على الشاشة الضيّقة)
           LayoutBuilder(
             builder: (context, c) {
-              const chambers3D = {
-                'right_atrium',
-                'right_ventricle',
-                'left_atrium',
-                'left_ventricle',
-              };
-              final show3D = kIsWeb && chambers3D.contains(block.structureKey);
+              final show3D =
+                  kIsWeb &&
+                  _kChamberPins.any((pin) => pin.first == block.structureKey);
               final titleRow = Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text((index + 1).toString().padLeft(2, '0'),
-                      style: const TextStyle(color: pTeal, fontSize: 26, fontWeight: FontWeight.w800)),
+                  Text(
+                    (index + 1).toString().padLeft(2, '0'),
+                    style: const TextStyle(
+                      color: pTeal,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(block.title ?? '',
-                        style: const TextStyle(
-                            color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
+                    child: Text(
+                      block.title ?? '',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ],
               );
@@ -711,7 +1021,11 @@ class _ChamberCard extends StatelessWidget {
               }
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [Expanded(child: titleRow), const SizedBox(width: 8), btn],
+                children: [
+                  Expanded(child: titleRow),
+                  const SizedBox(width: 8),
+                  btn,
+                ],
               );
             },
           ),
@@ -720,13 +1034,16 @@ class _ChamberCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              if ((block.abbreviation ?? '').isNotEmpty) InfoChip(highlight: true, label: block.abbreviation!),
-              if ((block.keyPoint ?? '').isNotEmpty) InfoChip(label: block.keyPoint!),
+              if ((block.abbreviation ?? '').isNotEmpty)
+                InfoChip(highlight: true, label: block.abbreviation!),
+              if ((block.keyPoint ?? '').isNotEmpty)
+                InfoChip(label: block.keyPoint!),
             ],
           ),
           if (rs != null && (rs[0].isNotEmpty || rs[1].isNotEmpty)) ...[
             const SizedBox(height: 14),
-            if (rs[0].isNotEmpty) _ioRow(tr('يستقبل من', 'Receives from'), rs[0]),
+            if (rs[0].isNotEmpty)
+              _ioRow(tr('يستقبل من', 'Receives from'), rs[0]),
             if (rs[1].isNotEmpty) ...[
               const SizedBox(height: 6),
               _ioRow(tr('يرسل إلى', 'Sends to'), rs[1]),
@@ -742,18 +1059,31 @@ class _ChamberCard extends StatelessWidget {
   }
 
   Widget _ioRow(String label, String value) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 110,
-            child: Text(label,
-                style: const TextStyle(color: pMuted, fontSize: 13.5, fontWeight: FontWeight.w600)),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(
+        width: 110,
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: pMuted,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
           ),
-          Expanded(
-              child: Text(value,
-                  style: const TextStyle(color: Colors.white, fontSize: 14.5, height: 1.35))),
-        ],
-      );
+        ),
+      ),
+      Expanded(
+        child: Text(
+          value,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 14.5,
+            height: 1.35,
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 /// زر "View in 3D" على بطاقة الحجرة — يفتح نافذة العارض المركّز على تلك الحجرة.
@@ -812,9 +1142,14 @@ void _openChamber3D(BuildContext context, LessonBlock block) {
                       const Icon(Icons.view_in_ar, color: pTeal, size: 20),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(title,
-                            style: const TextStyle(
-                                color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+                        child: Text(
+                          title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                       IconButton(
                         tooltip: tr('إغلاق', 'Close'),
@@ -826,7 +1161,9 @@ void _openChamber3D(BuildContext context, LessonBlock block) {
                 ),
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(18)),
+                    borderRadius: const BorderRadius.vertical(
+                      bottom: Radius.circular(18),
+                    ),
                     child: Container(
                       color: pBackground,
                       child: heartExplorerView(view: block.structureKey),
@@ -843,7 +1180,12 @@ void _openChamber3D(BuildContext context, LessonBlock block) {
 }
 
 class _ChamberNav extends StatelessWidget {
-  const _ChamberNav({required this.index, required this.total, this.onPrev, this.onNext});
+  const _ChamberNav({
+    required this.index,
+    required this.total,
+    this.onPrev,
+    this.onNext,
+  });
   final int index;
   final int total;
   final VoidCallback? onPrev;
@@ -859,14 +1201,20 @@ class _ChamberNav extends StatelessWidget {
           icon: const Icon(Icons.chevron_left, size: 20),
           label: Text(tr('السابق', 'Previous')),
           style: TextButton.styleFrom(
-              foregroundColor: pTeal, disabledForegroundColor: pMuted),
+            foregroundColor: pTeal,
+            disabledForegroundColor: pMuted,
+          ),
         ),
-        Text(tr('${index + 1} من $total', '${index + 1} of $total'),
-            style: const TextStyle(color: pMuted, fontSize: 13)),
+        Text(
+          tr('${index + 1} من $total', '${index + 1} of $total'),
+          style: const TextStyle(color: pMuted, fontSize: 13),
+        ),
         TextButton(
           onPressed: onNext,
           style: TextButton.styleFrom(
-              foregroundColor: pTeal, disabledForegroundColor: pMuted),
+            foregroundColor: pTeal,
+            disabledForegroundColor: pMuted,
+          ),
           child: Row(
             children: [
               Text(tr('التالي', 'Next')),
@@ -894,8 +1242,14 @@ class _ComparisonTable extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if ((block.title ?? '').isNotEmpty) ...[
-            Text(block.title!,
-                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(
+              block.title!,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 12),
           ],
           SingleChildScrollView(
@@ -905,17 +1259,27 @@ class _ComparisonTable extends StatelessWidget {
               headingRowHeight: 40,
               dataRowMinHeight: 38,
               dataRowMaxHeight: 60,
-              headingTextStyle:
-                  const TextStyle(color: pTeal, fontSize: 13.5, fontWeight: FontWeight.w700),
-              dataTextStyle: const TextStyle(color: Colors.white, fontSize: 13.5),
+              headingTextStyle: const TextStyle(
+                color: pTeal,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
+              dataTextStyle: const TextStyle(
+                color: Colors.white,
+                fontSize: 13.5,
+              ),
               dividerThickness: 0.5,
-              columns: [for (final col in c.columns) DataColumn(label: Text(col))],
+              columns: [
+                for (final col in c.columns) DataColumn(label: Text(col)),
+              ],
               rows: [
                 for (final row in c.rows)
-                  DataRow(cells: [
-                    for (var i = 0; i < c.columns.length; i++)
-                      DataCell(Text(i < row.length ? row[i] : '')),
-                  ]),
+                  DataRow(
+                    cells: [
+                      for (var i = 0; i < c.columns.length; i++)
+                        DataCell(Text(i < row.length ? row[i] : '')),
+                    ],
+                  ),
               ],
             ),
           ),
@@ -949,13 +1313,25 @@ class _ThinkRevealCardState extends State<_ThinkRevealCard> {
             children: [
               const Icon(Icons.psychology_alt_outlined, color: pTeal, size: 20),
               const SizedBox(width: 8),
-              Text(tr('فكّر', 'Think'),
-                  style: const TextStyle(color: pTeal, fontSize: 14, fontWeight: FontWeight.w700)),
+              Text(
+                tr('فكّر', 'Think'),
+                style: const TextStyle(
+                  color: pTeal,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 10),
-          Text(widget.data.prompt,
-              style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.4)),
+          Text(
+            widget.data.prompt,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              height: 1.4,
+            ),
+          ),
           const SizedBox(height: 12),
           if (_revealed)
             Container(
@@ -965,8 +1341,14 @@ class _ThinkRevealCardState extends State<_ThinkRevealCard> {
                 color: pTrack,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(widget.data.explanation,
-                  style: const TextStyle(color: pMuted, fontSize: 14.5, height: 1.45)),
+              child: Text(
+                widget.data.explanation,
+                style: const TextStyle(
+                  color: pMuted,
+                  fontSize: 14.5,
+                  height: 1.45,
+                ),
+              ),
             )
           else
             OutlinedButton(
@@ -974,7 +1356,9 @@ class _ThinkRevealCardState extends State<_ThinkRevealCard> {
               style: OutlinedButton.styleFrom(
                 foregroundColor: pTeal,
                 side: const BorderSide(color: pTeal),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
               child: Text(tr('أظهر الإجابة', 'Reveal answer')),
             ),
@@ -986,7 +1370,11 @@ class _ThinkRevealCardState extends State<_ThinkRevealCard> {
 
 /// تاب عام (غير overview/core) — احتياط إن أضاف الباك قسمًا بمحتوى لاحقًا.
 class _SectionBlocks extends StatelessWidget {
-  const _SectionBlocks({required this.section, required this.terms, required this.onTapTerm});
+  const _SectionBlocks({
+    required this.section,
+    required this.terms,
+    required this.onTapTerm,
+  });
   final LessonSection section;
   final Map<String, GlossaryTerm> terms;
   final void Function(GlossaryTerm) onTapTerm;
@@ -1151,22 +1539,30 @@ class _VisualLabTabState extends State<_VisualLabTab> {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: cardDecoration(glow: true),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _HeartDiagram(
-                highlightKey: highlight,
-                markKey: mark,
-                markColor: markColor,
-                onTapChamber: _practice ? _onPracticeTap : _onExploreTap,
-              ),
-              const SizedBox(height: 8),
-              // سطر إسناد مصدر الصورة (CC BY 3.0)
-              const Text(
-                'Diagram of the human heart (no labels) by Stenemo — CC BY-SA 4.0, via Wikimedia Commons',
-                style: TextStyle(color: pMuted, fontSize: 11.5, height: 1.3),
-              ),
-            ],
+          child: chamberCutaway(
+            chamber: highlight ?? mark,
+            tone: _correct && _practice
+                ? 'correct'
+                : _wrong && _practice
+                ? 'incorrect'
+                : 'explore',
+            onSelect: _practice ? _onPracticeTap : _onExploreTap,
+            fallback: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _HeartDiagram(
+                  highlightKey: highlight,
+                  markKey: mark,
+                  markColor: markColor,
+                  onTapChamber: _practice ? _onPracticeTap : _onExploreTap,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Diagram of the human heart (no labels) by Stenemo — CC BY-SA 4.0, via Wikimedia Commons',
+                  style: TextStyle(color: pMuted, fontSize: 11.5, height: 1.3),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 14),
@@ -1176,7 +1572,13 @@ class _VisualLabTabState extends State<_VisualLabTab> {
   }
 
   Widget _modeToggle() {
-    Widget chip(String labelAr, String labelEn, IconData icon, bool active, VoidCallback onTap) {
+    Widget chip(
+      String labelAr,
+      String labelEn,
+      IconData icon,
+      bool active,
+      VoidCallback onTap,
+    ) {
       return Expanded(
         child: InkWell(
           onTap: onTap,
@@ -1190,13 +1592,20 @@ class _VisualLabTabState extends State<_VisualLabTab> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 18, color: active ? const Color(0xFF04121A) : pMuted),
+                Icon(
+                  icon,
+                  size: 18,
+                  color: active ? const Color(0xFF04121A) : pMuted,
+                ),
                 const SizedBox(width: 6),
-                Text(tr(labelAr, labelEn),
-                    style: TextStyle(
-                        color: active ? const Color(0xFF04121A) : pMuted,
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700)),
+                Text(
+                  tr(labelAr, labelEn),
+                  style: TextStyle(
+                    color: active ? const Color(0xFF04121A) : pMuted,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1206,11 +1615,21 @@ class _VisualLabTabState extends State<_VisualLabTab> {
 
     return Row(
       children: [
-        chip('استكشاف', 'Explore', Icons.touch_app_outlined, !_practice,
-            () => setState(() => _practice = false)),
+        chip(
+          'استكشاف',
+          'Explore',
+          Icons.touch_app_outlined,
+          !_practice,
+          () => setState(() => _practice = false),
+        ),
         const SizedBox(width: 10),
-        chip('تدرّب', 'Practice', Icons.quiz_outlined, _practice,
-            () => setState(() => _practice = true)),
+        chip(
+          'تدرّب',
+          'Practice',
+          Icons.quiz_outlined,
+          _practice,
+          () => setState(() => _practice = true),
+        ),
       ],
     );
   }
@@ -1223,8 +1642,10 @@ class _VisualLabTabState extends State<_VisualLabTab> {
         padding: const EdgeInsets.all(16),
         decoration: cardDecoration(),
         child: Text(
-          tr('اضغط على إحدى النقاط الأربع لعرض اسم الحجرة ووظيفتها.',
-              'Tap one of the four points to see the chamber name and its role.'),
+          tr(
+            'اختر إحدى الحجرات الأربع لعرض اسمها ووظيفتها.',
+            'Select one of the four chambers to see its name and role.',
+          ),
           style: const TextStyle(color: pMuted, fontSize: 15, height: 1.4),
         ),
       );
@@ -1240,16 +1661,23 @@ class _VisualLabTabState extends State<_VisualLabTab> {
           Row(
             children: [
               Expanded(
-                child: Text(_title(key),
-                    style: const TextStyle(
-                        color: Colors.white, fontSize: 21, fontWeight: FontWeight.w700)),
+                child: Text(
+                  _title(key),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               if (abbr.isNotEmpty) InfoChip(highlight: true, label: abbr),
             ],
           ),
           const SizedBox(height: 12),
-          Text(_func(key),
-              style: const TextStyle(color: pMuted, fontSize: 15, height: 1.45)),
+          Text(
+            _func(key),
+            style: const TextStyle(color: pMuted, fontSize: 15, height: 1.45),
+          ),
         ],
       ),
     );
@@ -1266,17 +1694,28 @@ class _VisualLabTabState extends State<_VisualLabTab> {
           children: [
             Row(
               children: [
-                const Icon(Icons.verified_outlined, color: Color(0xFF34D399), size: 22),
+                const Icon(
+                  Icons.verified_outlined,
+                  color: Color(0xFF34D399),
+                  size: 22,
+                ),
                 const SizedBox(width: 8),
-                Text(tr('أحسنت!', 'Well done!'),
-                    style: const TextStyle(
-                        color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
+                Text(
+                  tr('أحسنت!', 'Well done!'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              tr('حدّدت الحجرات الأربع جميعها.',
-                  'You identified all four chambers.'),
+              tr(
+                'حدّدت الحجرات الأربع جميعها.',
+                'You identified all four chambers.',
+              ),
               style: const TextStyle(color: pMuted, fontSize: 15, height: 1.4),
             ),
             const SizedBox(height: 14),
@@ -1287,7 +1726,9 @@ class _VisualLabTabState extends State<_VisualLabTab> {
               style: OutlinedButton.styleFrom(
                 foregroundColor: pTeal,
                 side: const BorderSide(color: pTeal),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ],
@@ -1305,14 +1746,26 @@ class _VisualLabTabState extends State<_VisualLabTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('سؤال ${_qIndex + 1} من ${_kPracticeQuestions.length}',
-                'Question ${_qIndex + 1} of ${_kPracticeQuestions.length}'),
-            style: const TextStyle(color: pTeal, fontSize: 12.5, fontWeight: FontWeight.w700),
+            tr(
+              'سؤال ${_qIndex + 1} من ${_kPracticeQuestions.length}',
+              'Question ${_qIndex + 1} of ${_kPracticeQuestions.length}',
+            ),
+            style: const TextStyle(
+              color: pTeal,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 8),
-          Text(tr(q[2], q[1]),
-              style: const TextStyle(
-                  color: Colors.white, fontSize: 17, height: 1.4, fontWeight: FontWeight.w600)),
+          Text(
+            tr(q[2], q[1]),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 17,
+              height: 1.4,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 14),
           if (_correct)
             _feedback(
@@ -1333,13 +1786,22 @@ class _VisualLabTabState extends State<_VisualLabTab> {
               pMuted,
               Icons.touch_app_outlined,
               tr('اضغط مباشرةً على حجرة', 'Tap directly on a chamber'),
-              tr('استخدم النقاط الأربع على الرسم.', 'Use the four points on the diagram.'),
+              tr(
+                'اختر الحجرة التي تجيب عن السؤال.',
+                'Select the chamber that answers the question.',
+              ),
             )
           else
             Text(
-              tr('اضغط على الحجرة الصحيحة في الرسم بالأعلى.',
-                  'Tap the correct chamber on the diagram above.'),
-              style: const TextStyle(color: pMuted, fontSize: 14.5, height: 1.4),
+              tr(
+                'اضغط على الحجرة الصحيحة بالأعلى.',
+                'Tap the correct chamber above.',
+              ),
+              style: const TextStyle(
+                color: pMuted,
+                fontSize: 14.5,
+                height: 1.4,
+              ),
             ),
           if (_correct) ...[
             const SizedBox(height: 14),
@@ -1348,19 +1810,26 @@ class _VisualLabTabState extends State<_VisualLabTab> {
               opacity: 0.32,
               blur: 22,
               child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _next,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: pTeal,
-                  foregroundColor: const Color(0xFF04121A),
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _next,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: pTeal,
+                    foregroundColor: const Color(0xFF04121A),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Text(
+                    last ? tr('إنهاء', 'Finish') : tr('التالي', 'Next'),
+                    style: const TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-                child: Text(last ? tr('إنهاء', 'Finish') : tr('التالي', 'Next'),
-                    style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
               ),
-            ),
             ),
           ],
         ],
@@ -1385,15 +1854,23 @@ class _VisualLabTabState extends State<_VisualLabTab> {
               Icon(icon, color: color, size: 19),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(title,
-                    style: TextStyle(color: color, fontSize: 14.5, fontWeight: FontWeight.w700)),
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
           if (body.trim().isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(body,
-                style: const TextStyle(color: pMuted, fontSize: 14, height: 1.45)),
+            Text(
+              body,
+              style: const TextStyle(color: pMuted, fontSize: 14, height: 1.45),
+            ),
           ],
         ],
       ),
@@ -1421,7 +1898,8 @@ class _HeartDiagram extends StatelessWidget {
     double bestD = double.infinity;
     for (final p in _kChamberPins) {
       final ddx = (p[1] as double) - nx;
-      final ddy = ((p[2] as double) - ny) / _kHeartAspect; // مسافة دائرية بالبكسل
+      final ddy =
+          ((p[2] as double) - ny) / _kHeartAspect; // مسافة دائرية بالبكسل
       final d = ddx * ddx + ddy * ddy;
       if (d < bestD) {
         bestD = d;
@@ -1447,19 +1925,31 @@ class _HeartDiagram extends StatelessWidget {
         boxShadow: [
           const BoxShadow(color: Color(0x73000000), blurRadius: 4),
           // هالة ضوئية حول النقطة المحدّدة فقط
-          if (filled) BoxShadow(color: col.withValues(alpha: 0.6), blurRadius: 16, spreadRadius: 3),
+          if (filled)
+            BoxShadow(
+              color: col.withValues(alpha: 0.6),
+              blurRadius: 16,
+              spreadRadius: 3,
+            ),
         ],
       ),
       child: Center(
         child: isMark
-            ? Icon(markColor == const Color(0xFF34D399) ? Icons.check : Icons.close,
-                size: 17, color: const Color(0xFF04121A))
+            ? Icon(
+                markColor == const Color(0xFF34D399)
+                    ? Icons.check
+                    : Icons.close,
+                size: 17,
+                color: const Color(0xFF04121A),
+              )
             : Container(
                 width: 8,
                 height: 8,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: filled ? Colors.white : Colors.white.withValues(alpha: 0.9),
+                  color: filled
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.9),
                 ),
               ),
       ),
@@ -1490,8 +1980,9 @@ class _HeartDiagram extends StatelessWidget {
                   Positioned.fill(
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTapDown: (d) =>
-                          onTapChamber(_hit(d.localPosition.dx / w, d.localPosition.dy / h)),
+                      onTapDown: (d) => onTapChamber(
+                        _hit(d.localPosition.dx / w, d.localPosition.dy / h),
+                      ),
                     ),
                   ),
                   for (final p in _kChamberPins)
@@ -1515,10 +2006,18 @@ class _HeartDiagram extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _ThreeDLabTab extends StatelessWidget {
-  const _ThreeDLabTab();
+  const _ThreeDLabTab({this.lessonId});
+
+  final int? lessonId;
 
   @override
   Widget build(BuildContext context) {
+    if (lessonId != null) {
+      return SimulationLabView(
+        key: ValueKey('integrated-cardiovascular-lab-$lessonId'),
+        lessonId: lessonId!,
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1534,16 +2033,27 @@ class _ThreeDLabTab extends StatelessWidget {
                 children: [
                   const Icon(Icons.threed_rotation, color: pTeal, size: 20),
                   const SizedBox(width: 8),
-                  Text(tr('المستكشف ثلاثي الأبعاد', 'Heart Explorer (3D)'),
-                      style: const TextStyle(
-                          color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
+                  Text(
+                    tr('المستكشف ثلاثي الأبعاد', 'Heart Explorer (3D)'),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
               Text(
-                tr('دوّر القلب، قرّب/بعّد، أعد ضبط الكاميرا، واضغط حجرة لتمييزها.',
-                    'Rotate the heart, zoom, reset the camera, and tap a chamber to highlight it.'),
-                style: const TextStyle(color: pMuted, fontSize: 14.5, height: 1.45),
+                tr(
+                  'دوّر القلب، قرّب/بعّد، أعد ضبط الكاميرا، واضغط حجرة لتمييزها.',
+                  'Rotate the heart, zoom, reset the camera, and tap a chamber to highlight it.',
+                ),
+                style: const TextStyle(
+                  color: pMuted,
+                  fontSize: 14.5,
+                  height: 1.45,
+                ),
               ),
             ],
           ),
@@ -1571,6 +2081,13 @@ class _ThreeDLabTab extends StatelessWidget {
 // المسرد والمصادر
 // ---------------------------------------------------------------------------
 
+String _glossaryLabel(String identifier) {
+  final label = identifier.replaceAll('_', ' ').trim();
+  return label.isEmpty
+      ? label
+      : '${label[0].toUpperCase()}${label.substring(1)}';
+}
+
 class _GlossarySection extends StatelessWidget {
   const _GlossarySection({required this.terms});
   final List<GlossaryTerm> terms;
@@ -1584,20 +2101,36 @@ class _GlossarySection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(tr('المسرد', 'Glossary'),
-              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
+          Text(
+            tr('المسرد', 'Glossary'),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 10),
           for (final t in terms) ...[
             RichText(
               text: TextSpan(
                 children: [
                   TextSpan(
-                    text: t.plural == null ? '${t.id}: ' : '${t.id} (${t.plural}): ',
-                    style: const TextStyle(color: pTeal, fontSize: 14.5, fontWeight: FontWeight.w700),
+                    text: t.plural == null
+                        ? '${_glossaryLabel(t.id)}: '
+                        : '${_glossaryLabel(t.id)} (${_glossaryLabel(t.plural!)}): ',
+                    style: const TextStyle(
+                      color: pTeal,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   TextSpan(
                     text: t.definition,
-                    style: const TextStyle(color: pMuted, fontSize: 14.5, height: 1.4),
+                    style: const TextStyle(
+                      color: pMuted,
+                      fontSize: 14.5,
+                      height: 1.4,
+                    ),
                   ),
                 ],
               ),
@@ -1619,14 +2152,22 @@ class _SourcesSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tr('المصادر', 'Sources'),
-            style: const TextStyle(color: pMuted, fontSize: 13, fontWeight: FontWeight.w700)),
+        Text(
+          tr('المصادر', 'Sources'),
+          style: const TextStyle(
+            color: pMuted,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         const SizedBox(height: 6),
         for (final s in sources)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Text('• ${s.title}',
-                style: const TextStyle(color: pMuted, fontSize: 13, height: 1.35)),
+            child: Text(
+              '• ${s.title}',
+              style: const TextStyle(color: pMuted, fontSize: 13, height: 1.35),
+            ),
           ),
       ],
     );
@@ -1638,7 +2179,11 @@ class _SourcesSection extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _BlockText extends StatelessWidget {
-  const _BlockText({required this.block, required this.terms, required this.onTapTerm});
+  const _BlockText({
+    required this.block,
+    required this.terms,
+    required this.onTapTerm,
+  });
   final LessonBlock block;
   final Map<String, GlossaryTerm> terms;
   final void Function(GlossaryTerm) onTapTerm;
@@ -1647,15 +2192,21 @@ class _BlockText extends StatelessWidget {
   Widget build(BuildContext context) {
     final segs = block.segments;
     if (segs == null || segs.isEmpty) {
-      return Text(block.text ?? '',
-          style: const TextStyle(color: pMuted, fontSize: 15, height: 1.5));
+      return Text(
+        block.text ?? '',
+        style: const TextStyle(color: pMuted, fontSize: 15, height: 1.5),
+      );
     }
     return _RichLessonText(segments: segs, terms: terms, onTapTerm: onTapTerm);
   }
 }
 
 class _RichLessonText extends StatefulWidget {
-  const _RichLessonText({required this.segments, required this.terms, required this.onTapTerm});
+  const _RichLessonText({
+    required this.segments,
+    required this.terms,
+    required this.onTapTerm,
+  });
   final List<Segment> segments;
   final Map<String, GlossaryTerm> terms;
   final void Function(GlossaryTerm) onTapTerm;
@@ -1688,13 +2239,19 @@ class _RichLessonTextState extends State<_RichLessonText> {
     for (final seg in widget.segments) {
       final term = seg.termId == null ? null : widget.terms[seg.termId];
       if (term != null) {
-        final rec = TapGestureRecognizer()..onTap = () => widget.onTapTerm(term);
+        final rec = TapGestureRecognizer()
+          ..onTap = () => widget.onTapTerm(term);
         _recognizers.add(rec);
-        spans.add(TextSpan(
-          text: seg.text,
-          style: base.copyWith(color: pTeal, decoration: TextDecoration.underline),
-          recognizer: rec,
-        ));
+        spans.add(
+          TextSpan(
+            text: seg.text,
+            style: base.copyWith(
+              color: pTeal,
+              decoration: TextDecoration.underline,
+            ),
+            recognizer: rec,
+          ),
+        );
       } else {
         spans.add(TextSpan(text: seg.text, style: base));
       }

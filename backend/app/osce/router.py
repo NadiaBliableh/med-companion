@@ -77,7 +77,7 @@ def start_session(
     response: Response,
     session=Depends(get_student_session),
 ):
-    result = create_session(session["id"], body.case_id)
+    result = create_session(session["id"], body.case_id, body.mode)
     response.headers["Cache-Control"] = "no-store"
     return result
 

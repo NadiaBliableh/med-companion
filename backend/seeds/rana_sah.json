@@ -1,0 +1,2033 @@
+{
+  "case": {
+    "title": "Sudden severe headache – Aneurysmal subarachnoid haemorrhage",
+    "specialty": "Neurology",
+    "difficulty": "hard"
+  },
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "guideline_access",
+        "why": "HIGH: NICE NG228 (2022) and the AHA/ASA 2023 guideline refused automated access (HTTP 403). The 6-hour CT rule is sourced to Perry 2011 (BMJ, opened), the 12-hour LP rule to the RCPE 2013 paper ('national recommendation in the UK'), the UHB thunderclap pathway and the Patient.info professional article (which paraphrases NG228); nimodipine to the Nimotop SmPC; aneurysm treatment within 24 h to the ESO/EANS/ESMINT 2026 abstract. Doctor to confirm against NG228 itself."
+      },
+      {
+        "key": "patient_age",
+        "why": "Age 49 chosen as clinically typical (Patient.info: mean age 50 years; women relative risk 1.6) and to fit the female_mid avatar (display age 45)."
+      },
+      {
+        "key": "avatar_settings",
+        "why": "Pain level 8 and anxiety shown; no colour sign. The station cannot show photophobia, neck stiffness or eyes closed; these are text findings."
+      },
+      {
+        "key": "avatar_settings.auscultation",
+        "why": "Heart normal, lungs vesicular; nothing to hear. No stethoscope item is scored in this case."
+      },
+      {
+        "key": "ct_head",
+        "why": "HIGH: CT description authored (basal cisterns and sylvian fissures, no hydrocephalus). CT as the first investigation and its time-dependent sensitivity are sourced (BMJ 2006, Perry 2011)."
+      },
+      {
+        "key": "cta_head",
+        "why": "Authored aneurysm (6 mm left MCA bifurcation). CTA without delay after confirmed SAH is sourced (Patient.info / BMJ 2006 preferred investigation)."
+      },
+      {
+        "key": "lumbar_puncture",
+        "why": "Offered as a finding so the order rule can detect an LP requested before the CT. The result text teaches the > 6 h / ≥ 12 h rule; the LP itself is not scored as an action."
+      },
+      {
+        "key": "sf_ct_before_lp",
+        "why": "Critical order rule. The raised-intracranial-pressure argument for 'CT before LP' is authored (no opened source states it); the sequence CT then LP is sourced. Stays 'pending' only until the CT is viewed (then_optional)."
+      },
+      {
+        "key": "sf_neurosurgery_referral",
+        "why": "Critical action; rebleeding 15% on day 1 (BMJ 2006) and treatment within 24 h (ESO 2026) sourced."
+      },
+      {
+        "key": "nimodipine_oral",
+        "why": "60 mg every 4 h for 21 days: Nimotop SmPC 4.2 and BMJ 2006 Table 2. Not critical (2 points) by decision: criticals are reserved for order rules and the referral."
+      },
+      {
+        "key": "bp_control",
+        "why": "Available but NOT scored: sources conflict (BMJ 2006: antihypertensives have no proved benefit and may cause ischaemia; ESO 2026: lower slowly and in a controlled manner). Labetalol named without a dose; local policy."
+      },
+      {
+        "key": "aspirin_300",
+        "why": "Distractor (absence rule, non-critical). No opened source quotes 'avoid antiplatelets in SAH'; the harm is self-evident (haemorrhage), so the item is kept at 1 point. Doctor to decide whether it should be critical."
+      },
+      {
+        "key": "ecg",
+        "why": "Authored T-wave inversion and prolonged QTc; ECG abnormalities in SAH are sourced (BMJ 2006 Box 3; Patient.info > 90%)."
+      },
+      {
+        "key": "coagulation",
+        "why": "Normal clotting authored (relevant because anticoagulation would need reversal); ranges Gloucestershire NHS (PT, APTT)."
+      },
+      {
+        "key": "neuro_exam",
+        "why": "WFNS grade I (GCS 15, no motor deficit) sourced to BMJ 2006 Table 1; fundoscopy findings authored."
+      },
+      {
+        "key": "cr_grade",
+        "why": "Accepts 'WFNS', 'grade 1/I' or 'GCS 15'. Hunt and Hess not opened; not required."
+      },
+      {
+        "key": "medications",
+        "why": "Amlodipine named without a dose (narrative). The contraceptive-pill question is a standard thrombosis/stroke history item, authored."
+      }
+    ]
+  },
+  "version": {
+    "patient_name": "رنا",
+    "patient_age": 49,
+    "patient_sex": "female",
+    "chief_complaint": "وجع راس فظيع إجاني فجأة قبل ساعتين، زي ضربة، واستفرغت",
+    "expected_diagnosis": "Aneurysmal subarachnoid haemorrhage, WFNS grade I (GCS 15, no deficit): thunderclap headache with meningism; non-contrast CT at 2 h 40 min shows subarachnoid blood (no LP needed); CTA: 6 mm left MCA bifurcation aneurysm; oral nimodipine 60 mg 4-hourly for 21 days, analgesia, euvolaemia, monitoring, and urgent transfer to the neurosurgical centre for coiling/clipping within 24 h",
+    "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصلت رنا، ٤٩ سنة، بوجع راس شديد ومفاجئ من ساعتين. المطلوب: أخذ قصة مرضية مركّزة، وفحص المريضة، وطلب الفحوصات المناسبة بالترتيب الصحيح، والبدء بالعلاج، ثم ذكر التشخيص الأرجح ودرجته والتشخيصات التفريقية وخطة العلاج.",
+    "time_limit_minutes": 10,
+    "pass_mark": 28,
+    "avatar_settings": {
+      "pain_level": 8,
+      "anxiety": true,
+      "respiratory_rate": 16,
+      "hand_on_chest": false,
+      "avatar": "female_mid",
+      "signs": [],
+      "dynamic_signs": false,
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "vesicular"
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Rana",
+      "patient_answer": "أنا رنا.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 49 years",
+      "patient_answer": "تسعة وأربعين.",
+      "source": [
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Epidemiology",
+          "quote": "The mean age is 50 years"
+        }
+      ]
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Lives with her husband and two teenage children in Ramallah",
+      "patient_answer": "ساكنة مع جوزي وولادي الاتنين… برام الله.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "occupation",
+      "fact_value": "Works as an accountant",
+      "patient_answer": "بشتغل محاسبة.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Sudden, very severe headache at the back of the head two hours ago, 'like a blow', maximal within a minute; the worst headache of her life; still severe",
+      "patient_answer": "قبل ساعتين… فجأة… إجاني وجع راس فظيع من ورا… زي ضربة. بأقل من دقيقة صار بأقصى شي. عمري ما حسّيت وجع هيك… ولسا قوي.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "How subarachnoid haemorrhage presents",
+          "quote": "Sudden severe headache is the cardinal symptom"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 1: presenting symptoms",
+          "quote": "maximal immediately or within minutes, and lasting an hour or more"
+        },
+        {
+          "url": "https://www.uhb.nhs.uk/services/neurology/headaches/thunderclap-headache-pathway/",
+          "title": "University Hospitals Birmingham NHS: Thunderclap headache pathway (reviewed Feb 2025)",
+          "section": "Introduction",
+          "quote": "Thunderclap headache is the signature presentation for subarachnoid haemorrhage (SAH)"
+        },
+        {
+          "url": "https://www.uhb.nhs.uk/services/neurology/headaches/thunderclap-headache-pathway/",
+          "title": "University Hospitals Birmingham NHS: Thunderclap headache pathway (reviewed Feb 2025)",
+          "section": "Introduction",
+          "quote": "increases from 'no pain' to maximum intensity in a matter of a few minutes"
+        }
+      ]
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "onset_activity",
+      "fact_value": "Came on while she was sitting at her desk at work; nothing brought it on",
+      "patient_answer": "كنت قاعدة عالمكتب بالشغل… ولا شي جابه.",
+      "authored": true
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "vomiting",
+      "fact_value": "Vomited twice since the headache began",
+      "patient_answer": "استفرغت مرتين من وقت ما بدا الوجع.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 1: presenting symptoms",
+          "quote": "Other symptoms of meningism—nausea, vomiting, photophobia, neck stiffness"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "neck_photophobia",
+      "fact_value": "Neck feels stiff and painful; the light hurts her eyes",
+      "patient_answer": "رقبتي مشدودة وبتوجعني… والضو بيأذي عيوني.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 1: presenting symptoms",
+          "quote": "Other symptoms of meningism—nausea, vomiting, photophobia, neck stiffness"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Examination",
+          "quote": "Neck stiffness may occur due to meningeal irritation by blood in the CSF"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "loc_seizure",
+      "fact_value": "Felt faint and dizzy at the onset for a few seconds but did not pass out; no fit, no tongue biting",
+      "patient_answer": "أوّل ما إجا… حسّيت الدنيا بتلفّ وكنت رح أغيب… كم ثانية… بس ما غبت. وما إجاني تشنّج.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 1: presenting symptoms",
+          "quote": "Loss of consciousness—transient at onset (around 50% of cases) or persisting"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 1: presenting symptoms",
+          "quote": "Epileptic seizures—about 6% of cases"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "focal_symptoms",
+      "fact_value": "No weakness, numbness, speech or vision problems",
+      "patient_answer": "لا… ما في ضعف… ولا تنميل… وبحكي عادي وبشوف عادي.",
+      "source": [
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Examination",
+          "quote": "There may be focal neurological signs, suggestive of a stroke."
+        }
+      ]
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "previous_headaches",
+      "fact_value": "No history of migraine; occasional mild tension headaches; never anything like this",
+      "patient_answer": "ما عندي شقيقة. أحيانًا وجع راس خفيف من التعب… بس ولا مرة زي هيك.",
+      "authored": true
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "risk_factors",
+      "fact_value": "Smokes 20 cigarettes a day for 25 years; high blood pressure diagnosed 2 years ago, takes the tablet irregularly; no alcohol",
+      "patient_answer": "بدخّن… باكيت باليوم… من ٢٥ سنة. وعندي ضغط من سنتين… بس ما بلتزم بالحبّة. وما بشرب كحول.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "What to do after aneurysmal subarachnoid haemorrhage",
+          "quote": "the most important are smoking, hypertension, and excessive alcohol intake"
+        }
+      ]
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history",
+      "fact_value": "No brain haemorrhage or aneurysm in the family; father has high blood pressure",
+      "patient_answer": "ما حدا بالعيلة صار معه نزيف بالدماغ. أبوي عنده ضغط.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "What to do after aneurysmal subarachnoid haemorrhage",
+          "quote": "Only 2% of relatives of people with aneurysmal subarachnoid haemorrhage are similarly affected"
+        }
+      ]
+    },
+    {
+      "category": "medications",
+      "fact_key": "medications",
+      "fact_value": "Amlodipine for blood pressure, taken irregularly; no aspirin, no blood thinners, no contraceptive pill",
+      "patient_answer": "حبّة ضغط… أملوديبين… بس مش منتظمة. ما بوخد أسبرين ولا مميّع… ولا حبوب منع حمل.",
+      "authored": true
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "ما عندي حساسية.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Terrified it is a stroke or a brain tumour; wants the pain to stop and to know what is happening",
+      "patient_answer": "خايفة كتير يكون جلطة… أو ورم. بدّي يوقف الوجع… وأفهم شو صاير معي.",
+      "authored": true
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "64, regular",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1,
+      "authored": true
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "178/98",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "What to do after aneurysmal subarachnoid haemorrhage",
+          "quote": "the most important are smoking, hypertension, and excessive alcohol intake"
+        },
+        {
+          "url": "https://academic.oup.com/esj/article/doi/10.1093/esj/aakag043/8671382",
+          "title": "ESO/EANS/ESMINT guideline on aneurysmal subarachnoid haemorrhage (Eur Stroke J 2026)",
+          "section": "Plain language summary",
+          "quote": "Blood pressure lowering should be performed slowly and in a controlled manner"
+        }
+      ]
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "16",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3,
+      "authored": true
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "98% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4,
+      "authored": true
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "37.0",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5,
+      "authored": true
+    },
+    {
+      "finding_key": "neuro_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Neurological examination (GCS, pupils, limbs, speech, fundi)",
+      "result_text": "GCS 15 (E4 V5 M6), alert and orientated. Pupils equal and reactive. No focal limb weakness, normal sensation, normal speech, no visual field defect. Fundi: no papilloedema, no subhyaloid haemorrhage.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Table 1: WFNS grading",
+          "quote": "World Federation of Neurological Surgeons grading scheme for aneurysmal subarachnoid haemorrhage"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Examination",
+          "quote": "There may be focal neurological signs, suggestive of a stroke."
+        }
+      ]
+    },
+    {
+      "finding_key": "neck_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Neck examination",
+      "result_text": "Neck stiffness present; Kernig's sign positive. Photophobia on examination.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7,
+      "source": [
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Examination",
+          "quote": "Neck stiffness may occur due to meningeal irritation by blood in the CSF"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 1: presenting symptoms",
+          "quote": "Other symptoms of meningism—nausea, vomiting, photophobia, neck stiffness"
+        }
+      ]
+    },
+    {
+      "finding_key": "ecg",
+      "finding_type": "procedure",
+      "finding_name": "12-lead ECG",
+      "result_text": "Sinus rhythm 64/min; T-wave inversion in V4–V6 and prolonged QTc (480 ms); no ST elevation.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 3",
+          "quote": "12. lead electrocardiography—cardiac arrhythmia, ST segment changes"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Complications",
+          "quote": "More than 90% of all patients with acute SAH have ECG abnormalities"
+        }
+      ]
+    },
+    {
+      "finding_key": "ct_head",
+      "finding_type": "imaging",
+      "finding_name": "CT head (non-contrast)",
+      "result_text": "Performed 2 h 40 min after onset: hyperdense blood in the basal cisterns and both sylvian fissures, more on the left; no intraparenchymal haematoma; ventricles of normal size, no hydrocephalus; no midline shift.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Investigations for suspected subarachnoid haemorrhage",
+          "quote": "The ideal investigation for subarachnoid haemorrhage is unenhanced computed tomography of the brain"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Investigations",
+          "quote": "Diagnostic accuracy of CT head scans is highest within six hours of symptom onset."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3138338/",
+          "title": "Perry et al. Sensitivity of computed tomography performed within six hours of onset of headache for diagnosis of subarachnoid haemorrhage (BMJ 2011;343:d4277)",
+          "section": "Abstract, Results",
+          "quote": "yielding a sensitivity of 100% (97.0% to 100.0%)"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3138338/",
+          "title": "Perry et al. Sensitivity of computed tomography performed within six hours of onset of headache for diagnosis of subarachnoid haemorrhage (BMJ 2011;343:d4277)",
+          "section": "Abstract, Conclusion",
+          "quote": "when it is carried out within six hours of headache onset"
+        }
+      ]
+    },
+    {
+      "finding_key": "lumbar_puncture",
+      "finding_type": "procedure",
+      "finding_name": "Lumbar puncture",
+      "result_text": "Not indicated: the CT already shows subarachnoid blood. (An LP is reserved for a normal CT: if the CT was done more than 6 h after onset, the LP is performed at least 12 h after onset and the CSF analysed for bilirubin by spectrophotometry.)",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "When and how to examine cerebrospinal fluid",
+          "quote": "Anyone with suspected subarachnoid haemorrhage and a normal computed tomogram requires a lumbar puncture"
+        },
+        {
+          "url": "https://www.rcpe.ac.uk/sites/default/files/2024-11/Dobb.pdf",
+          "title": "Dobb & Cooper. A pilot survey of decisions by acute medicine staff after thunderclap headache (J R Coll Physicians Edinb 2013;43:207-214)",
+          "section": "PDF p. 2, Introduction",
+          "quote": "should be followed by an LP, performed at least 12 hours after the index headache."
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Investigations",
+          "quote": "There should be at least 12 hours after symptom onset"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Investigations",
+          "quote": "a lumbar puncture should not be routinely offered"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 3",
+          "quote": "every sample should be analysed for bilirubin using spectrophotometry"
+        }
+      ]
+    },
+    {
+      "finding_key": "cta_head",
+      "finding_type": "imaging",
+      "finding_name": "CT angiography of the head",
+      "result_text": "6 mm saccular aneurysm at the left middle cerebral artery bifurcation; no other aneurysm; no arteriovenous malformation.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11,
+      "source": [
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Investigations",
+          "quote": "CT angiography of the head should be offered without delay"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Investigations for the cause of subarachnoid haemorrhage",
+          "quote": "Multislice CTA (computed tomography angiography) is our preferred investigation for underlying causes"
+        }
+      ]
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 133 g/L, WCC 10.2 ×10⁹/L, platelets 250 ×10⁹/L",
+      "unit": null,
+      "reference_range": "Hb 115–165 g/L (adult female); WCC 3.6–11.0 ×10⁹/L; platelets 140–400 ×10⁹/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Adult female | 115 - 165 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Platelet count | Adult | 140 - 400 | x10^9/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Na 136, K 4.0 mmol/L, urea 4.8 mmol/L, creatinine 66 µmol/L",
+      "unit": null,
+      "reference_range": "Na 136–145; K 3.5–5.1 mmol/L; urea 2.76–8.07 mmol/L; creatinine 45–84 µmol/L (female)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+          "title": "UHSussex Pathology user guide: Sodium (serum)",
+          "section": "Reference range",
+          "quote": "136 -145 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/468-urea-serum",
+          "title": "UHSussex Pathology user guide: Urea (serum)",
+          "section": "Reference range",
+          "quote": "2.76 - 8.07 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "female: 45 - 84 µmol/L"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 3",
+          "quote": "hyponatraemia is common after subarachnoid haemorrhage due to salt wasting"
+        }
+      ]
+    },
+    {
+      "finding_key": "coagulation",
+      "finding_type": "laboratory",
+      "finding_name": "Coagulation screen",
+      "result_text": "PT 11 s, APTT 28 s, platelets 250 ×10⁹/L",
+      "unit": null,
+      "reference_range": "PT 9–13 s; APTT 22–36 s; platelets 140–400 ×10⁹/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Coagulation",
+          "quote": "Prothrombin Time (PT) | Adult | 9 - 13 | s"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Coagulation",
+          "quote": "Activated Partial Thromboplastin Time (APTT) | Adult | 22 - 36 | s"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Platelet count | Adult | 140 - 400 | x10^9/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "glucose",
+      "finding_type": "laboratory",
+      "finding_name": "Capillary glucose",
+      "result_text": "5.8",
+      "unit": "mmol/L",
+      "reference_range": "random plasma glucose < 6.0 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/359-glucose-plasma",
+          "title": "UHSussex Pathology user guide: Glucose (plasma)",
+          "section": "Reference range, random plasma glucose",
+          "quote": "< 6.0 mmol/L."
+        }
+      ]
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "nimodipine_oral",
+      "category": "medication",
+      "label": "Nimodipine 60 mg orally every 4 hours for 21 days",
+      "response_text": "تم إعطاء أول جرعة نيموديبين ٦٠ ملغ بالفم، وكُتبت كل ٤ ساعات لمدة ٢١ يوم.",
+      "display_order": 1,
+      "source": [
+        {
+          "url": "https://www.medicines.org.uk/emc/product/1565/smpc",
+          "title": "Nimotop 30 mg tablets: Summary of Product Characteristics (emc)",
+          "section": "4.1 Therapeutic indications",
+          "quote": "prevention of ischaemic neurological deficits following aneurysmal subarachnoid haemorrhage."
+        },
+        {
+          "url": "https://www.medicines.org.uk/emc/product/1565/smpc",
+          "title": "Nimotop 30 mg tablets: Summary of Product Characteristics (emc)",
+          "section": "4.2 Posology",
+          "quote": "two tablets at 4-hourly intervals (total daily dose 360 mg)"
+        },
+        {
+          "url": "https://www.medicines.org.uk/emc/product/1565/smpc",
+          "title": "Nimotop 30 mg tablets: Summary of Product Characteristics (emc)",
+          "section": "4.2 Posology",
+          "quote": "within four days of onset of subarachnoid haemorrhage and should be continued for 21 days."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Table 2: medical interventions",
+          "quote": "Nimodipine (oral) 60 mg every four hours for three weeks"
+        },
+        {
+          "url": "https://academic.oup.com/esj/article/doi/10.1093/esj/aakag043/8671382",
+          "title": "ESO/EANS/ESMINT guideline on aneurysmal subarachnoid haemorrhage (Eur Stroke J 2026)",
+          "section": "Abstract",
+          "quote": "we recommend oral administration of nimodipine and regular coiling over clipping"
+        }
+      ]
+    },
+    {
+      "intervention_key": "analgesia_antiemetic",
+      "category": "medication",
+      "label": "Paracetamol 1 g IV (plus codeine if needed) and an antiemetic",
+      "response_text": "تم إعطاء باراسيتامول بالوريد ودوا للغثيان. رنا: «الوجع خفّ شوي… بس لسا موجود.»",
+      "display_order": 2,
+      "effect": {
+        "pain_level": 5
+      },
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Table 2: medical interventions",
+          "quote": "Analgesia (paracetamol 1 g every six hours or dihydrocodeine 30 to 60 mg"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Table 2: medical interventions",
+          "quote": "Antiemetics | As required"
+        }
+      ]
+    },
+    {
+      "intervention_key": "iv_fluids_saline",
+      "category": "medication",
+      "label": "IV 0.9% saline, maintain euvolaemia",
+      "response_text": "تم تعليق محلول ملحي ٠.٩٪ بالوريد مع متابعة توازن السوائل.",
+      "display_order": 3,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Table 2: medical interventions (standard practice)",
+          "quote": "≥3 litres intravenous 0.9% saline daily"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Monitoring and managing complications",
+          "quote": "Delayed cerebral ischaemia: ensure euvolaemia (normal blood volume)"
+        }
+      ]
+    },
+    {
+      "intervention_key": "neurosurgery_referral",
+      "category": "escalation",
+      "label": "Urgent referral and transfer to the neurosurgical (neurosciences) centre for aneurysm treatment",
+      "response_text": "تم الاتصال بجرّاح الأعصاب المناوب في المركز المتخصص؛ قبلوا نقل رنا فورًا لتأمين أم الدم (coiling أو clipping).",
+      "display_order": 4,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Management of aneurysmal subarachnoid haemorrhage",
+          "quote": "People with confirmed subarachnoid haemorrhage should be referred to a neuroscience unit for supportive management"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Investigations",
+          "quote": "should be urgently transferred to a specialist neurosurgical centre"
+        },
+        {
+          "url": "https://www.uhb.nhs.uk/services/neurology/headaches/thunderclap-headache-pathway/",
+          "title": "University Hospitals Birmingham NHS: Thunderclap headache pathway (reviewed Feb 2025)",
+          "section": "Step 8",
+          "quote": "contact the on call cranial neurosurgery SpR via switchboard"
+        },
+        {
+          "url": "https://academic.oup.com/esj/article/doi/10.1093/esj/aakag043/8671382",
+          "title": "ESO/EANS/ESMINT guideline on aneurysmal subarachnoid haemorrhage (Eur Stroke J 2026)",
+          "section": "Abstract",
+          "quote": "to treat the ruptured aneurysm within 24 h after ictus"
+        },
+        {
+          "url": "https://academic.oup.com/esj/article/doi/10.1093/esj/aakag043/8671382",
+          "title": "ESO/EANS/ESMINT guideline on aneurysmal subarachnoid haemorrhage (Eur Stroke J 2026)",
+          "section": "Abstract",
+          "quote": "in a centre that treats at least 70 patients with aSAH per year"
+        }
+      ]
+    },
+    {
+      "intervention_key": "monitoring",
+      "category": "procedure",
+      "label": "Continuous monitoring: neuro observations (GCS), blood pressure, ECG, fluid balance, daily sodium",
+      "response_text": "تم وضع رنا على مراقبة مستمرة: علامات عصبية، ضغط، تخطيط قلب، سوائل، وصوديوم يومي.",
+      "display_order": 5,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Best medical management",
+          "quote": "Close monitoring of blood pressure, fluid balance, heart rhythm, and respiratory function"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 3",
+          "quote": "hyponatraemia is common after subarachnoid haemorrhage due to salt wasting"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 4: complications",
+          "quote": "Delayed cerebral ischaemia—peaks between days 4 and 14 after subarachnoid haemorrhage"
+        }
+      ]
+    },
+    {
+      "intervention_key": "bp_control",
+      "category": "medication",
+      "label": "Cautious IV blood pressure lowering (labetalol) for severe hypertension before the aneurysm is secured, avoiding hypotension",
+      "response_text": "تم إعطاء لابيتالول بالوريد بجرعات صغيرة؛ الضغط ١٥٨/٩٠.",
+      "display_order": 6,
+      "source": [
+        {
+          "url": "https://academic.oup.com/esj/article/doi/10.1093/esj/aakag043/8671382",
+          "title": "ESO/EANS/ESMINT guideline on aneurysmal subarachnoid haemorrhage (Eur Stroke J 2026)",
+          "section": "Plain language summary",
+          "quote": "Blood pressure lowering should be performed slowly and in a controlled manner"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Table 2: medical interventions (variation in practice)",
+          "quote": "No proved benefit in preventing rebleeding, and may cause cerebral ischaemia"
+        },
+        {
+          "url": "https://www.medicines.org.uk/emc/product/1565/smpc",
+          "title": "Nimotop 30 mg tablets: Summary of Product Characteristics (emc)",
+          "section": "4.4 Special warnings",
+          "quote": "Caution is required in patients with hypotension (systolic blood pressure lower than 100 mm Hg)."
+        }
+      ]
+    },
+    {
+      "intervention_key": "aspirin_300",
+      "category": "medication",
+      "label": "Aspirin 300 mg (treat as an ischaemic stroke)",
+      "response_text": "تم إعطاء أسبرين ٣٠٠ ملغ بالفم.",
+      "display_order": 7,
+      "authored": true
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what she thinks is happening, what worries them, or what they hope for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student explains in plain language that there is bleeding around the brain from a weak spot (aneurysm) on a blood vessel, that she needs to be moved urgently to the brain-surgery centre to seal it (coil or clip), that nimodipine protects the brain from the later narrowing of vessels, and answers her fear of a stroke or tumour honestly and calmly."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_onset",
+      "section": "history",
+      "criterion_text": "Headache onset: sudden, maximal within a minute, worst ever ('thunderclap')",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "presenting_complaint"
+        ],
+        "match": "any"
+      },
+      "display_order": 7,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "How subarachnoid haemorrhage presents",
+          "quote": "Sudden severe headache is the cardinal symptom"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 1: presenting symptoms",
+          "quote": "maximal immediately or within minutes, and lasting an hour or more"
+        },
+        {
+          "url": "https://www.uhb.nhs.uk/services/neurology/headaches/thunderclap-headache-pathway/",
+          "title": "University Hospitals Birmingham NHS: Thunderclap headache pathway (reviewed Feb 2025)",
+          "section": "Introduction",
+          "quote": "Thunderclap headache is the signature presentation for subarachnoid haemorrhage (SAH)"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_meningism",
+      "section": "history",
+      "criterion_text": "Vomiting, neck stiffness, photophobia",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "vomiting",
+          "neck_photophobia"
+        ],
+        "match": "any"
+      },
+      "display_order": 8,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 1: presenting symptoms",
+          "quote": "Other symptoms of meningism—nausea, vomiting, photophobia, neck stiffness"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_loc_seizure",
+      "section": "history",
+      "criterion_text": "Loss of consciousness or seizure at onset",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "loc_seizure"
+        ],
+        "match": "any"
+      },
+      "display_order": 9,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 1: presenting symptoms",
+          "quote": "Loss of consciousness—transient at onset (around 50% of cases) or persisting"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 1: presenting symptoms",
+          "quote": "Epileptic seizures—about 6% of cases"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_focal",
+      "section": "history",
+      "criterion_text": "Weakness, numbness, speech or visual symptoms",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "focal_symptoms"
+        ],
+        "match": "any"
+      },
+      "display_order": 10,
+      "source": [
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Examination",
+          "quote": "There may be focal neurological signs, suggestive of a stroke."
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_previous_headaches",
+      "section": "history",
+      "criterion_text": "Previous headaches (migraine) and whether this is different",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "previous_headaches"
+        ],
+        "match": "any"
+      },
+      "display_order": 11
+    },
+    {
+      "criterion_key": "hx_risk_factors",
+      "section": "history",
+      "criterion_text": "Smoking, hypertension, alcohol",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "risk_factors"
+        ],
+        "match": "any"
+      },
+      "display_order": 12,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "What to do after aneurysmal subarachnoid haemorrhage",
+          "quote": "the most important are smoking, hypertension, and excessive alcohol intake"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_medications",
+      "section": "history",
+      "criterion_text": "Medicines, including antiplatelets, anticoagulants and the contraceptive pill",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "medications"
+        ],
+        "match": "any"
+      },
+      "display_order": 13
+    },
+    {
+      "criterion_key": "hx_family",
+      "section": "history",
+      "criterion_text": "Family history of aneurysm or brain haemorrhage",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "family_history"
+        ],
+        "match": "any"
+      },
+      "display_order": 14,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "What to do after aneurysmal subarachnoid haemorrhage",
+          "quote": "Only 2% of relatives of people with aneurysmal subarachnoid haemorrhage are similarly affected"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_allergy",
+      "section": "history",
+      "criterion_text": "Drug allergies",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "drug_allergy"
+        ],
+        "match": "any"
+      },
+      "display_order": 15
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 16,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Best medical management",
+          "quote": "Close monitoring of blood pressure, fluid balance, heart rhythm, and respiratory function"
+        }
+      ]
+    },
+    {
+      "criterion_key": "pe_neuro",
+      "section": "physical_exam",
+      "criterion_text": "Neurological examination with GCS, pupils and fundi",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "neuro_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 17,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Table 1: WFNS grading",
+          "quote": "World Federation of Neurological Surgeons grading scheme for aneurysmal subarachnoid haemorrhage"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Examination",
+          "quote": "There may be focal neurological signs, suggestive of a stroke."
+        }
+      ]
+    },
+    {
+      "criterion_key": "pe_neck",
+      "section": "physical_exam",
+      "criterion_text": "Examines for neck stiffness",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "neck_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 18,
+      "source": [
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Examination",
+          "quote": "Neck stiffness may occur due to meningeal irritation by blood in the CSF"
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_ct_head",
+      "section": "investigations",
+      "criterion_text": "Non-contrast CT head as the first investigation",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "ct_head"
+        ],
+        "match": "any"
+      },
+      "display_order": 19,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Investigations for suspected subarachnoid haemorrhage",
+          "quote": "The ideal investigation for subarachnoid haemorrhage is unenhanced computed tomography of the brain"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Investigations for suspected subarachnoid haemorrhage",
+          "quote": "carried out as soon as possible after the onset of headache"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Investigations",
+          "quote": "Diagnostic accuracy of CT head scans is highest within six hours of symptom onset."
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_cta_after_ct",
+      "section": "investigations",
+      "criterion_text": "CT angiography after the CT confirms the bleed",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "viewed": "ct_head"
+        },
+        "then": {
+          "finding": "cta_head"
+        }
+      },
+      "display_order": 20,
+      "source": [
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Investigations",
+          "quote": "CT angiography of the head should be offered without delay"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Investigations for the cause of subarachnoid haemorrhage",
+          "quote": "Multislice CTA (computed tomography angiography) is our preferred investigation for underlying causes"
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_ecg",
+      "section": "investigations",
+      "criterion_text": "12-lead ECG",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "ecg"
+        ],
+        "match": "any"
+      },
+      "display_order": 21,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 3",
+          "quote": "12. lead electrocardiography—cardiac arrhythmia, ST segment changes"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Complications",
+          "quote": "More than 90% of all patients with acute SAH have ECG abnormalities"
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_bloods",
+      "section": "investigations",
+      "criterion_text": "Blood count, electrolytes (sodium) and coagulation",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "fbc",
+          "u_and_e",
+          "coagulation"
+        ],
+        "match": "all"
+      },
+      "display_order": 22,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 3",
+          "quote": "hyponatraemia is common after subarachnoid haemorrhage due to salt wasting"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_dx_sah",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses an aneurysmal subarachnoid haemorrhage",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "any": [
+          "subarachnoid",
+          "sah",
+          "تحت العنكبوت",
+          "نزف تحت",
+          "نزيف تحت",
+          "aneurysm",
+          "أم الدم"
+        ]
+      },
+      "display_order": 23,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "How subarachnoid haemorrhage presents",
+          "quote": "Sudden severe headache is the cardinal symptom"
+        },
+        {
+          "url": "https://www.uhb.nhs.uk/services/neurology/headaches/thunderclap-headache-pathway/",
+          "title": "University Hospitals Birmingham NHS: Thunderclap headache pathway (reviewed Feb 2025)",
+          "section": "Introduction",
+          "quote": "Thunderclap headache is the signature presentation for subarachnoid haemorrhage (SAH)"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_ct_lp_rule",
+      "section": "clinical_reasoning",
+      "criterion_text": "States the CT/LP rule: CT within 6 h is near 100% sensitive; if CT is normal and done after 6 h, LP at least 12 h after onset for bilirubin/xanthochromia",
+      "scoring_guidance": "Both parts needed for full marks: the 6-hour CT window (Perry 2011: sensitivity 100% within 6 h) and the 12-hour LP rule with CSF bilirubin by spectrophotometry.",
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "groups": {
+          "ct_6h": [
+            "6 hours",
+            "six hours",
+            "6 h",
+            "6h",
+            "within 6",
+            "٦ ساعات",
+            "6 ساعات",
+            "ست ساعات"
+          ],
+          "lp_12h": [
+            "12 hours",
+            "twelve hours",
+            "12 h",
+            "12h",
+            "xanthochromia",
+            "bilirubin",
+            "lumbar puncture",
+            "١٢ ساعة",
+            "12 ساعة",
+            "بزل",
+            "بيليروبين"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 24,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3138338/",
+          "title": "Perry et al. Sensitivity of computed tomography performed within six hours of onset of headache for diagnosis of subarachnoid haemorrhage (BMJ 2011;343:d4277)",
+          "section": "Abstract, Results",
+          "quote": "yielding a sensitivity of 100% (97.0% to 100.0%)"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3138338/",
+          "title": "Perry et al. Sensitivity of computed tomography performed within six hours of onset of headache for diagnosis of subarachnoid haemorrhage (BMJ 2011;343:d4277)",
+          "section": "Abstract, Conclusion",
+          "quote": "when it is carried out within six hours of headache onset"
+        },
+        {
+          "url": "https://www.rcpe.ac.uk/sites/default/files/2024-11/Dobb.pdf",
+          "title": "Dobb & Cooper. A pilot survey of decisions by acute medicine staff after thunderclap headache (J R Coll Physicians Edinb 2013;43:207-214)",
+          "section": "PDF p. 2, Introduction",
+          "quote": "should be followed by an LP, performed at least 12 hours after the index headache."
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Investigations",
+          "quote": "There should be at least 12 hours after symptom onset"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Investigations",
+          "quote": "a lumbar puncture should not be routinely offered"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 3",
+          "quote": "every sample should be analysed for bilirubin using spectrophotometry"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_grade",
+      "section": "clinical_reasoning",
+      "criterion_text": "Grades the bleed (WFNS grade I: GCS 15, no deficit)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "any": [
+          "wfns",
+          "grade 1",
+          "grade i",
+          "gcs 15",
+          "good grade",
+          "درجة 1",
+          "درجة أولى",
+          "غلاسكو 15"
+        ]
+      },
+      "display_order": 25,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Table 1: WFNS grading",
+          "quote": "World Federation of Neurological Surgeons grading scheme for aneurysmal subarachnoid haemorrhage"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least two relevant differentials of thunderclap headache",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "migraine": [
+            "migraine",
+            "شقيقة",
+            "صداع نصفي"
+          ],
+          "meningitis": [
+            "meningitis",
+            "encephalitis",
+            "التهاب السحايا",
+            "سحايا"
+          ],
+          "rcvs": [
+            "reversible cerebral vasoconstriction",
+            "rcvs",
+            "benign thunderclap",
+            "primary thunderclap",
+            "تضيق",
+            "صداع رعدي"
+          ],
+          "dissection": [
+            "dissection",
+            "تسلخ"
+          ],
+          "venous": [
+            "venous sinus",
+            "venous thrombosis",
+            "cvst",
+            "جلطة وريدية",
+            "الجيوب الوريدية"
+          ],
+          "ich": [
+            "intracerebral",
+            "haemorrhagic stroke",
+            "hemorrhagic stroke",
+            "نزيف دماغي",
+            "نزف داخل"
+          ],
+          "pituitary": [
+            "pituitary apoplexy",
+            "النخامية"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 26,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Other causes of sudden severe headache",
+          "quote": "Only about one in four people presenting with sudden severe headache"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_ct_before_lp",
+      "section": "safety",
+      "criterion_text": "CT head before any lumbar puncture",
+      "scoring_guidance": "Critical (order rule): the lumbar puncture belongs only after a normal CT; an LP before imaging in a patient with possible raised intracranial pressure or a mass lesion is unsafe, and here the CT is diagnostic so no LP is needed. Lost if the LP is requested before the CT result is seen.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "viewed": "ct_head"
+        },
+        "then": {
+          "finding": "lumbar_puncture"
+        },
+        "then_optional": true
+      },
+      "display_order": 27,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Investigations for suspected subarachnoid haemorrhage",
+          "quote": "The ideal investigation for subarachnoid haemorrhage is unenhanced computed tomography of the brain"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "When and how to examine cerebrospinal fluid",
+          "quote": "Anyone with suspected subarachnoid haemorrhage and a normal computed tomogram requires a lumbar puncture"
+        },
+        {
+          "url": "https://www.rcpe.ac.uk/sites/default/files/2024-11/Dobb.pdf",
+          "title": "Dobb & Cooper. A pilot survey of decisions by acute medicine staff after thunderclap headache (J R Coll Physicians Edinb 2013;43:207-214)",
+          "section": "PDF p. 2, Introduction",
+          "quote": "Since a negative CT scan is not sensitive enough to exclude SAH"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Investigations",
+          "quote": "a lumbar puncture should not be routinely offered"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_neurosurgery_referral",
+      "section": "safety",
+      "criterion_text": "Urgent referral / transfer to the neurosurgical centre",
+      "scoring_guidance": "Critical (genuine safety action): rebleeding risk is about 15% on day 1; the aneurysm should be treated at a specialist centre, ideally within 24 h.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "neurosurgery_referral"
+        ],
+        "match": "any"
+      },
+      "display_order": 28,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Management of aneurysmal subarachnoid haemorrhage",
+          "quote": "People with confirmed subarachnoid haemorrhage should be referred to a neuroscience unit for supportive management"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Investigations",
+          "quote": "should be urgently transferred to a specialist neurosurgical centre"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 4: complications (rebleeding)",
+          "quote": "On day 1: 15%"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Investigations",
+          "quote": "The risk of re-bleeding is highest within 24 hours of the onset of symptoms"
+        },
+        {
+          "url": "https://academic.oup.com/esj/article/doi/10.1093/esj/aakag043/8671382",
+          "title": "ESO/EANS/ESMINT guideline on aneurysmal subarachnoid haemorrhage (Eur Stroke J 2026)",
+          "section": "Abstract",
+          "quote": "to treat the ruptured aneurysm within 24 h after ictus"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_nimodipine",
+      "section": "safety",
+      "criterion_text": "Starts oral nimodipine 60 mg 4-hourly (21 days)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "nimodipine_oral"
+        ],
+        "match": "any"
+      },
+      "display_order": 29,
+      "source": [
+        {
+          "url": "https://www.medicines.org.uk/emc/product/1565/smpc",
+          "title": "Nimotop 30 mg tablets: Summary of Product Characteristics (emc)",
+          "section": "4.2 Posology",
+          "quote": "two tablets at 4-hourly intervals (total daily dose 360 mg)"
+        },
+        {
+          "url": "https://www.medicines.org.uk/emc/product/1565/smpc",
+          "title": "Nimotop 30 mg tablets: Summary of Product Characteristics (emc)",
+          "section": "4.2 Posology",
+          "quote": "within four days of onset of subarachnoid haemorrhage and should be continued for 21 days."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Summary points",
+          "quote": "Oral nimodipine 60 mg every four hours reduces poor outcome"
+        },
+        {
+          "url": "https://academic.oup.com/esj/article/doi/10.1093/esj/aakag043/8671382",
+          "title": "ESO/EANS/ESMINT guideline on aneurysmal subarachnoid haemorrhage (Eur Stroke J 2026)",
+          "section": "Abstract",
+          "quote": "we recommend oral administration of nimodipine and regular coiling over clipping"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_analgesia",
+      "section": "safety",
+      "criterion_text": "Analgesia and antiemetic",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "analgesia_antiemetic"
+        ],
+        "match": "any"
+      },
+      "display_order": 30,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Table 2: medical interventions",
+          "quote": "Analgesia (paracetamol 1 g every six hours or dihydrocodeine 30 to 60 mg"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Table 2: medical interventions",
+          "quote": "Antiemetics | As required"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_fluids",
+      "section": "safety",
+      "criterion_text": "IV fluids to maintain euvolaemia",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "iv_fluids_saline"
+        ],
+        "match": "any"
+      },
+      "display_order": 31,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Table 2: medical interventions (standard practice)",
+          "quote": "≥3 litres intravenous 0.9% saline daily"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Monitoring and managing complications",
+          "quote": "Delayed cerebral ischaemia: ensure euvolaemia (normal blood volume)"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_monitoring",
+      "section": "safety",
+      "criterion_text": "Neuro observations, BP, ECG monitoring and sodium",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "monitoring"
+        ],
+        "match": "any"
+      },
+      "display_order": 32,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Best medical management",
+          "quote": "Close monitoring of blood pressure, fluid balance, heart rhythm, and respiratory function"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 3",
+          "quote": "hyponatraemia is common after subarachnoid haemorrhage due to salt wasting"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_no_antiplatelet",
+      "section": "safety",
+      "criterion_text": "No aspirin or anticoagulant",
+      "scoring_guidance": "Lost if aspirin is given: this is a haemorrhage, not an ischaemic stroke. A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "aspirin_300",
+        "only_if_any_intervention": true
+      },
+      "display_order": 33
+    },
+    {
+      "criterion_key": "ot_plan",
+      "section": "other",
+      "criterion_text": "Management plan: transfer for coiling/clipping, nimodipine 21 days, monitoring for rebleeding, delayed ischaemia, hydrocephalus and hyponatraemia, risk-factor advice",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "secure": [
+            "coil",
+            "clip",
+            "endovascular",
+            "neurosurg",
+            "aneurysm",
+            "transfer",
+            "لف",
+            "كليب",
+            "جراحة أعصاب",
+            "أم الدم",
+            "نقل"
+          ],
+          "nimodipine": [
+            "nimodipine",
+            "نيموديبين"
+          ],
+          "complications": [
+            "rebleed",
+            "re-bleed",
+            "vasospasm",
+            "delayed cerebral",
+            "dci",
+            "hydrocephalus",
+            "sodium",
+            "hyponatr",
+            "استسقاء",
+            "تشنج",
+            "صوديوم",
+            "نزيف متكرر"
+          ],
+          "supportive": [
+            "analgesia",
+            "fluids",
+            "euvolaemia",
+            "monitor",
+            "bed rest",
+            "مسكن",
+            "سوائل",
+            "مراقبة"
+          ],
+          "risk": [
+            "smoking",
+            "blood pressure",
+            "hypertension",
+            "تدخين",
+            "ضغط"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 34,
+      "source": [
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Treatment",
+          "quote": "offer endovascular coiling, or neurosurgical clipping if endovascular coiling is not suitable"
+        },
+        {
+          "url": "https://academic.oup.com/esj/article/doi/10.1093/esj/aakag043/8671382",
+          "title": "ESO/EANS/ESMINT guideline on aneurysmal subarachnoid haemorrhage (Eur Stroke J 2026)",
+          "section": "Abstract",
+          "quote": "to treat the ruptured aneurysm within 24 h after ictus"
+        },
+        {
+          "url": "https://www.medicines.org.uk/emc/product/1565/smpc",
+          "title": "Nimotop 30 mg tablets: Summary of Product Characteristics (emc)",
+          "section": "4.2 Posology",
+          "quote": "within four days of onset of subarachnoid haemorrhage and should be continued for 21 days."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 4: complications",
+          "quote": "Delayed cerebral ischaemia—peaks between days 4 and 14 after subarachnoid haemorrhage"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "Box 3",
+          "quote": "hyponatraemia is common after subarachnoid haemorrhage due to salt wasting"
+        },
+        {
+          "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+          "title": "Patient.info professional reference: Subarachnoid haemorrhage (peer reviewed, Dec 2022)",
+          "section": "Complications",
+          "quote": "About 30% of all patients with aneurysmal SAH develop hydrocephalus"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+          "title": "Al-Shahi et al. Subarachnoid haemorrhage, BMJ clinical review (BMJ 2006;333:235-240)",
+          "section": "What to do after aneurysmal subarachnoid haemorrhage",
+          "quote": "the most important are smoking, hypertension, and excessive alcohol intake"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Al-Shahi et al. 2006, Subarachnoid haemorrhage (BMJ clinical review)",
+      "source_type": "article",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
+      "used_for": "Presentation (sudden severe headache peaking within minutes, meningism, transient LOC 50%, seizures 6%); one in four sudden headaches are SAH; risk factors; unenhanced CT first, sensitivity declines with time; LP after normal CT, delayed 6–12 h, bilirubin by spectrophotometry; CTA for the cause; nimodipine 60 mg 4-hourly for 3 weeks; early occlusion, coiling; rebleeding 15% day 1; DCI days 4–14; hyponatraemia; ECG changes; monitoring, saline, analgesia; referral to a neuroscience unit; WFNS grading"
+    },
+    {
+      "title": "Perry et al. 2011, Sensitivity of CT within six hours of headache onset for SAH (BMJ)",
+      "source_type": "article",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3138338/",
+      "used_for": "CT sensitivity 100% within 6 h of onset, 92.9% overall"
+    },
+    {
+      "title": "Dobb & Cooper 2013, Thunderclap headache survey (J R Coll Physicians Edinb)",
+      "source_type": "article",
+      "url": "https://www.rcpe.ac.uk/sites/default/files/2024-11/Dobb.pdf",
+      "used_for": "Negative CT must be followed by an LP at least 12 h after the headache (UK national recommendation); CSF xanthochromia and spectrophotometry for bilirubin; CT + LP negative excludes SAH"
+    },
+    {
+      "title": "Patient.info professional reference: Subarachnoid haemorrhage (2022)",
+      "source_type": "educational_website",
+      "url": "https://patient.info/doctor/subarachnoid-haemorrhage",
+      "used_for": "CT accuracy highest within 6 h; no routine LP if early CT normal; LP at least 12 h after onset; xanthochromia on spectrophotometry; CTA without delay; urgent transfer to a neurosurgical centre; coiling or clipping; nimodipine 60 mg 4-hourly; rebleeding highest in 24 h; hydrocephalus 30%; ECG abnormalities > 90%; euvolaemia for DCI; neck stiffness; focal signs; mean age 50, women RR 1.6"
+    },
+    {
+      "title": "University Hospitals Birmingham NHS: Thunderclap headache pathway (2025)",
+      "source_type": "guideline",
+      "url": "https://www.uhb.nhs.uk/services/neurology/headaches/thunderclap-headache-pathway/",
+      "used_for": "Thunderclap headache definition (maximum intensity in a few minutes); CT highly sensitive within six hours; wait over 12 hours before LP; CSF bilirubin; contact on-call neurosurgery"
+    },
+    {
+      "title": "Nimotop 30 mg tablets SmPC (emc)",
+      "source_type": "reference",
+      "url": "https://www.medicines.org.uk/emc/product/1565/smpc",
+      "used_for": "Indication; two tablets (60 mg) 4-hourly, 360 mg/day; start within 4 days, continue 21 days; continue through surgery; caution in hypotension (SBP < 100) and raised ICP"
+    },
+    {
+      "title": "ESO/EANS/ESMINT guideline on aneurysmal subarachnoid haemorrhage (Eur Stroke J 2026)",
+      "source_type": "guideline",
+      "url": "https://academic.oup.com/esj/article/doi/10.1093/esj/aakag043/8671382",
+      "used_for": "Oral nimodipine; coiling over clipping when both suitable; treat the aneurysm within 24 h; centre volume ≥ 70/year; slow controlled BP lowering; against routine antifibrinolytics"
+    },
+    {
+      "title": "UHSussex Pathology user guide",
+      "source_type": "reference_range",
+      "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+      "used_for": "Biochemistry reference ranges"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Haemoglobin, white cell, neutrophil, platelet and clotting ranges"
+    }
+  ]
+}

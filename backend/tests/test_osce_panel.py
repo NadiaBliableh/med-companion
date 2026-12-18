@@ -165,34 +165,39 @@ def test_troponin_ready_immediately():
         check("ready returns result_text", bool(r["result_text"]), "")
 
 
-def test_no_wait_troponin_timing_rule():
-    """القاعدة التي حلّت محلّ التأخير: sf_no_wait_troponin — طلب PPCI خلال 120 ث
-    من أول فتح للـECG."""
+def test_no_wait_troponin_order_rule():
+    """القاعدة التي حلّت محلّ التأخير: sf_no_wait_troponin — طلب PPCI قبل فتح نتيجة
+    التروبونين المكرّر (قاعدة ترتيب؛ لا درجات على الوقت منذ 2026-12-16)."""
     def status(sid, uid):
         items = [i for s in osce.get_live_score(sid, uid)["sections"]
                  for i in s["items"]]
         return next(i for i in items if i["key"] == "sf_no_wait_troponin")["status"]
 
-    with ctx() as (conn, clock):  # في الوقت: 100 ث بعد فتح الـECG
-        uid = _mk_student(conn, "PPCI Fast")
+    with ctx() as (conn, clock):  # ECG ثم PPCI ثم التروبونين المكرّر => earned
+        uid = _mk_student(conn, "PPCI First")
         sid = osce.create_session(uid, _case_id(conn))["session_id"]
         clock.t = T0 + timedelta(seconds=30)
         osce.post_action(sid, uid, "finding", "ecg_12_lead")
         osce.get_result(sid, uid, "ecg_12_lead")
-        clock.t = T0 + timedelta(seconds=130)
+        clock.t = T0 + timedelta(seconds=60)
         osce.post_action(sid, uid, "intervention", "call_cardiology_ppci")
-        check("PPCI 100 s after viewing ECG -> earned",
+        check("PPCI called, repeat troponin not viewed -> earned",
+              status(sid, uid) == "earned", status(sid, uid))
+        clock.t = T0 + timedelta(seconds=90)
+        osce.post_action(sid, uid, "finding", "hs_troponin_repeat")
+        osce.get_result(sid, uid, "hs_troponin_repeat")
+        check("repeat troponin viewed after the PPCI call -> still earned",
               status(sid, uid) == "earned", status(sid, uid))
 
-    with ctx() as (conn, clock):  # متأخر: 150 ث بعد فتح الـECG
-        uid = _mk_student(conn, "PPCI Late")
+    with ctx() as (conn, clock):  # فتح التروبونين المكرّر قبل الاتصال => lost
+        uid = _mk_student(conn, "PPCI Waited")
         sid = osce.create_session(uid, _case_id(conn))["session_id"]
         clock.t = T0 + timedelta(seconds=30)
-        osce.post_action(sid, uid, "finding", "ecg_12_lead")
-        osce.get_result(sid, uid, "ecg_12_lead")
-        clock.t = T0 + timedelta(seconds=180)
+        osce.post_action(sid, uid, "finding", "hs_troponin_repeat")
+        osce.get_result(sid, uid, "hs_troponin_repeat")
+        clock.t = T0 + timedelta(seconds=60)
         osce.post_action(sid, uid, "intervention", "call_cardiology_ppci")
-        check("PPCI 150 s after viewing ECG -> lost",
+        check("repeat troponin viewed before the PPCI call -> lost",
               status(sid, uid) == "lost", status(sid, uid))
 
 
@@ -330,7 +335,7 @@ def run():
 
     test_panel_hides_results()
     test_troponin_ready_immediately()
-    test_no_wait_troponin_timing_rule()
+    test_no_wait_troponin_order_rule()
     test_delay_mechanism_still_works()
     test_intervention_action_types()
     test_duplicates_insert_nothing()

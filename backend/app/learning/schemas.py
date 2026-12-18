@@ -47,6 +47,7 @@ class SubjectListResponse(BaseModel):
 class OutlineLesson(BaseModel):
     id: int
     title: str
+    lesson_key: str | None = None
     description: str | None  # مصدره lessons.summary.
     display_order: int
     # حالة الدرس لهذا الطالب فقط، من lesson_progress:
@@ -153,6 +154,7 @@ class LessonSource(BaseModel):
 class LessonDetailResponse(BaseModel):
     id: int
     title: str
+    lesson_key: str | None = None
     description: str | None
     # قابل للفتح (منشور وله محتوى). عبر المسار العام يكون true دائمًا لأن غير
     # القابل للفتح يُعاد 404.

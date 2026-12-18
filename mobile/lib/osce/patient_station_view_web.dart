@@ -8,13 +8,16 @@ final Set<String> _registered = {};
 /// iframe يحمّل محطة المريض من web/patient_station/ على نفس أصل التطبيق.
 /// يمرّر توكن الطالب [token] وعنوان الباك-إند [apiBase] للصفحة، فتتطابق مع
 /// التطبيق وتتخطّى تسجيل الدخول (بلا دخول ثانٍ).
-Widget patientStationView({String? token, String? apiBase, int? caseId}) {
+Widget patientStationView({String? token, String? apiBase, int? caseId, String? mode}) {
   final q = <String>[];
   if (apiBase != null && apiBase.isNotEmpty) {
     q.add('api=${Uri.encodeComponent(apiBase)}');
   }
   if (caseId != null) {
     q.add('case=$caseId');
+  }
+  if (mode != null && mode.isNotEmpty) {
+    q.add('mode=${Uri.encodeComponent(mode)}');
   }
   // التوكن في الـfragment (#token=...): لا يُرسَل للخادم ولا يظهر في سجلاته،
   // والصفحة تمسحه من العنوان بعد قراءته.
@@ -23,8 +26,8 @@ Widget patientStationView({String? token, String? apiBase, int? caseId}) {
       : '';
   final src =
       'patient_station/index.html${q.isEmpty ? '' : '?${q.join('&')}'}$fragment';
-  // viewType فريد حسب الحالة+التوكن حتى يُعاد تحميل الـiframe عند تغيّرهما.
-  final vt = 'med-companion-patient-station-${caseId ?? 0}-${(token ?? '').hashCode}';
+  // viewType فريد حسب الحالة+الوضع+التوكن حتى يُعاد تحميل الـiframe عند تغيّرها.
+  final vt = 'med-companion-patient-station-${caseId ?? 0}-${mode ?? ''}-${(token ?? '').hashCode}';
   if (!_registered.contains(vt)) {
     ui_web.platformViewRegistry.registerViewFactory(vt, (int viewId) {
       final iframe = web.HTMLIFrameElement()

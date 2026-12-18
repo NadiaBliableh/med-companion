@@ -239,6 +239,20 @@ start uvicorn as usual and open `http://127.0.0.1:8001/station/`.
 - `backend/sql/000_…` creates the whole schema on an empty database and already
   includes `auth_sessions`, so `migrate.sh` records `001_…` as applied instead
   of running it.
+- Migration filenames are applied lexicographically by `scripts/migrate.sh`.
+  The integration history keeps `013_ai_tutor_conversations.sql` unchanged;
+  `014_rubric_items_retired.sql` adds retired-rubric support, and
+  `015_ai_tutor_advanced.sql` adds lesson keys and upgrades the existing tutor
+  foreign keys while preserving conversation rows. Run `bash scripts/migrate.sh`
+    to apply them in that order. Keep already-applied filenames unchanged.
+  Migration 015 replaces the two standard 013 foreign keys with cascading
+  deletes. Existing messages survive the migration. Deleting a student profile
+  later deletes its conversations and deleting a conversation deletes its messages.
+  After migration, re-seed the OSCE cases to retire superseded criteria.
+  For local development or test setup, run the Learn seed before
+  `python scripts/update_cardiovascular_curriculum.py` from the backend directory
+  against the same database. The base seed assigns keys on fresh installations
+  where the migration had no lessons to backfill. The update publishes lessons 02–05.
 - WebSocket upgrades pass through Caddy unchanged; nothing extra to configure.
   Shared sessions use them at `/osce/sessions/<id>/ws`.
 - **The API must run as one uvicorn worker** (`--workers 1` in

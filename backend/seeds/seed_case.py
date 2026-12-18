@@ -85,8 +85,8 @@ def _upsert_version(conn, case_id, v):
             (case_id, version_number, language, student_instructions,
              time_limit_minutes, patient_name, patient_age, patient_sex,
              chief_complaint, expected_diagnosis, avatar_model_path,
-             avatar_settings, status, pass_mark)
-        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+             avatar_settings, status, pass_mark, exam_minutes)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
         ON CONFLICT (case_id, version_number) DO UPDATE SET
             language=EXCLUDED.language,
             student_instructions=EXCLUDED.student_instructions,
@@ -99,7 +99,8 @@ def _upsert_version(conn, case_id, v):
             avatar_model_path=EXCLUDED.avatar_model_path,
             avatar_settings=EXCLUDED.avatar_settings,
             status=EXCLUDED.status,
-            pass_mark=EXCLUDED.pass_mark
+            pass_mark=EXCLUDED.pass_mark,
+            exam_minutes=EXCLUDED.exam_minutes
         RETURNING id;
         """,
         (case_id, v.get("version_number", 1), v.get("language", "ar"),
@@ -107,7 +108,7 @@ def _upsert_version(conn, case_id, v):
          v["patient_name"], v["patient_age"], v["patient_sex"],
          v["chief_complaint"], v["expected_diagnosis"],
          v.get("avatar_model_path"), Json(v.get("avatar_settings", {})),
-         v.get("status", "draft"), v.get("pass_mark")),
+         v.get("status", "draft"), v.get("pass_mark"), v.get("exam_minutes")),
     ).fetchone()["id"]
 
 
@@ -218,13 +219,32 @@ def _upsert_rubric(conn, vid, rubric):
                 is_critical=EXCLUDED.is_critical,
                 display_order=EXCLUDED.display_order,
                 evidence_type=EXCLUDED.evidence_type,
-                evidence_rule=EXCLUDED.evidence_rule;
+                evidence_rule=EXCLUDED.evidence_rule,
+                retired_at=NULL;
             """,
             (vid, r["criterion_key"], r["section"], r["criterion_text"],
              r["scoring_guidance"], r.get("max_score", 1),
              r.get("is_critical", False), r.get("display_order", 0),
              r.get("evidence_type"), Json(r.get("evidence_rule", {}))),
         )
+
+
+def _retire_rubric(conn, vid, rubric):
+    """Remove obsolete rubric rows unless saved evaluations still reference them."""
+    keep = [r["criterion_key"] for r in rubric]
+    rows = conn.execute(
+        "SELECT id, criterion_key FROM public.rubric_items "
+        "WHERE case_version_id=%s AND retired_at IS NULL "
+        "AND NOT (criterion_key = ANY(%s));", (vid, keep)).fetchall()
+    for row in rows:
+        used = conn.execute(
+            "SELECT 1 FROM public.evaluation_items WHERE rubric_item_id=%s LIMIT 1;",
+            (row["id"],)).fetchone()
+        if used:
+            conn.execute("UPDATE public.rubric_items SET retired_at=now() WHERE id=%s;",
+                         (row["id"],))
+        else:
+            conn.execute("DELETE FROM public.rubric_items WHERE id=%s;", (row["id"],))
 
 
 def _map_source_type(raw):
@@ -295,6 +315,7 @@ def seed_case(path=DEFAULT_SEED):
         _retire_findings(conn, version_id, data.get("findings", []))
         _upsert_interventions(conn, version_id, data.get("interventions", []))
         _upsert_rubric(conn, version_id, data.get("rubric", []))
+        _retire_rubric(conn, version_id, data.get("rubric", []))
         _upsert_sources(conn, version_id, data.get("sources", []))
         print(f"seeded case_id={case_id} version_id={version_id} "
               f"from {os.path.basename(path)}")

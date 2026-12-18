@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -29,6 +29,19 @@ class Settings(BaseSettings):
 
     # تفريغ كلام الطالب عبر Groq Whisper. يُقرأ من .env (GROQ_STT_MODEL).
     groq_stt_model: str = "whisper-large-v3"
+
+    # ---------------- AI Tutor (Learn) ----------------
+    # TUTOR_PROVIDER selects openai or groq; GROQ_API_KEY is shared with OSCE.
+    # Provider secrets remain backend-only.
+    tutor_provider: Literal["openai", "groq"] = "openai"
+    openai_api_key: SecretStr | None = None
+    tutor_openai_model: str = Field(
+        default="gpt-4o-mini",
+        validation_alias=AliasChoices("tutor_openai_model", "openai_model"),
+    )
+    tutor_groq_model: str = "openai/gpt-oss-20b"
+    tutor_max_per_hour: int = Field(default=30, ge=0)
+    tutor_timeout_seconds: int = Field(default=45, ge=5, le=120)
 
     # TURN لمكالمة الجلسة المشتركة (Cloudflare Realtime). اختياريان: إن غابا تعمل
     # المكالمة بـSTUN فقط (نفس الشبكة/شبكات منزلية). من .env فقط:

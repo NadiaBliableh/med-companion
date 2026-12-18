@@ -12,7 +12,7 @@
     "expected_diagnosis": "Infective exacerbation of COPD with type 2 respiratory failure",
     "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصل أبو جهاد، ٥٨ سنة، يشكو من ضيق نفس وسعال. المطلوب: أخذ القصة المرضية، وطلب الفحوصات المناسبة وتفسير نتائجها، ثم ذكر التشخيص الأرجح وخطة العلاج الأولية.",
     "time_limit_minutes": 10,
-    "pass_mark": 35,
+    "pass_mark": 33,
     "avatar_settings": {
       "pain_level": 0,
       "anxiety": true,
@@ -36,163 +36,190 @@
       "category": "other",
       "fact_key": "identity_name",
       "fact_value": "Name: Abu Jihad",
-      "patient_answer": "أنا أبو جهاد."
+      "patient_answer": "أنا أبو جهاد.",
+      "authored": true
     },
     {
       "category": "other",
       "fact_key": "identity_age",
       "fact_value": "Age: 58 years",
-      "patient_answer": "عمري تمنية وخمسين سنة."
+      "patient_answer": "عمري تمنية وخمسين سنة.",
+      "authored": true
     },
     {
       "category": "social_history",
       "fact_key": "home_family",
       "fact_value": "Lives with his wife in a second-floor flat, stairs only",
-      "patient_answer": "ساكن مع مرتي بالطابق التاني، وما في مصعد."
+      "patient_answer": "ساكن مع مرتي بالطابق التاني، وما في مصعد.",
+      "authored": true
     },
     {
       "category": "presenting_history",
       "fact_key": "presenting_complaint",
       "fact_value": "Worsening breathlessness and cough for 3 days",
-      "patient_answer": "نَفَسي مقطوع من تلات أيام… وكل يوم أسوأ من اللي قبله."
+      "patient_answer": "نَفَسي مقطوع من تلات أيام… وكل يوم أسوأ من اللي قبله.",
+      "authored": true
     },
     {
       "category": "presenting_history",
       "fact_key": "sob_onset",
       "fact_value": "Breathlessness worsened gradually over 3 days, much worse since last night",
-      "patient_answer": "بلّش يزيد شوي شوي من تلات أيام، ومن مبارح بالليل صار كتير أسوأ."
+      "patient_answer": "بلّش يزيد شوي شوي من تلات أيام، ومن مبارح بالليل صار كتير أسوأ.",
+      "authored": true
     },
     {
       "category": "presenting_history",
       "fact_key": "exercise_tolerance",
       "fact_value": "Usually walks about 100 m on the flat before stopping; now breathless crossing the room and when talking",
-      "patient_answer": "بالعادة بمشي شي مية متر وبوقف أرتاح. هلأ من الغرفة للحمّام بنقطع نَفَسي، وحتى الحكي بتعبني."
+      "patient_answer": "بالعادة بمشي شي مية متر وبوقف أرتاح. هلأ من الغرفة للحمّام بنقطع نَفَسي، وحتى الحكي بتعبني.",
+      "authored": true
     },
     {
       "category": "presenting_history",
       "fact_key": "cough",
       "fact_value": "Cough more frequent than his usual morning cough, day and night",
-      "patient_answer": "السعلة زادت كتير عن العادة، بالليل وبالنهار."
+      "patient_answer": "السعلة زادت كتير عن العادة، بالليل وبالنهار.",
+      "authored": true
     },
     {
       "category": "presenting_history",
       "fact_key": "sputum",
       "fact_value": "Sputum increased in volume, changed from white to thick green; no blood",
-      "patient_answer": "البلغم صار أكتر، وكان أبيض وصار أخضر وتخين."
+      "patient_answer": "البلغم صار أكتر، وكان أبيض وصار أخضر وتخين.",
+      "authored": true
     },
     {
       "category": "associated_symptoms",
       "fact_key": "wheeze",
       "fact_value": "Audible wheeze, worse than usual",
-      "patient_answer": "آه، صدري بصفّر، وأكتر من العادة."
+      "patient_answer": "آه، صدري بصفّر، وأكتر من العادة.",
+      "authored": true
     },
     {
       "category": "associated_symptoms",
       "fact_key": "fever",
       "fact_value": "Felt feverish with chills for 2 days",
-      "patient_answer": "حاسس بسخونة وقشعريرة من يومين."
+      "patient_answer": "حاسس بسخونة وقشعريرة من يومين.",
+      "authored": true
     },
     {
       "category": "associated_symptoms",
       "fact_key": "chest_pain",
       "fact_value": "No chest pain, including on deep breathing",
-      "patient_answer": "لا، ما في وجع بصدري."
+      "patient_answer": "لا، ما في وجع بصدري.",
+      "authored": true
     },
     {
       "category": "associated_symptoms",
       "fact_key": "haemoptysis_weight_loss",
       "fact_value": "No haemoptysis, no weight loss, no night sweats",
-      "patient_answer": "لا، ما في دم مع البلغم، ووزني متل ما هو."
+      "patient_answer": "لا، ما في دم مع البلغم، ووزني متل ما هو.",
+      "authored": true
     },
     {
       "category": "associated_symptoms",
       "fact_key": "leg_swelling_orthopnoea",
       "fact_value": "No ankle swelling; sleeps on two pillows as always; no waking at night gasping",
-      "patient_answer": "رجليّ مش وارمات. بنام على مخدتين من زمان، وما بصحى مخنوق."
+      "patient_answer": "رجليّ مش وارمات. بنام على مخدتين من زمان، وما بصحى مخنوق.",
+      "authored": true
     },
     {
       "category": "associated_symptoms",
       "fact_key": "calf_pain_travel",
       "fact_value": "No calf pain, no long travel or immobility",
-      "patient_answer": "لا."
+      "patient_answer": "لا.",
+      "authored": true
     },
     {
       "category": "presenting_history",
       "fact_key": "sick_contact",
       "fact_value": "Grandson had a cold last week",
-      "patient_answer": "حفيدي كان مرشّح الأسبوع الماضي وكان عنا بالبيت."
+      "patient_answer": "حفيدي كان مرشّح الأسبوع الماضي وكان عنا بالبيت.",
+      "authored": true
     },
     {
       "category": "medical_history",
       "fact_key": "copd_background",
       "fact_value": "COPD diagnosed 6 years ago; hypertension. No diabetes, no heart disease",
-      "patient_answer": "معي انسداد بالرئة من ست سنين، وضغط. ما عندي سكري ولا قلب."
+      "patient_answer": "معي انسداد بالرئة من ست سنين، وضغط. ما عندي سكري ولا قلب.",
+      "authored": true
     },
     {
       "category": "medical_history",
       "fact_key": "previous_exacerbations",
       "fact_value": "Two exacerbations in the last year, one hospital admission for 4 days; never needed a breathing machine or intensive care",
-      "patient_answer": "السنة الماضية صار معي هيك مرتين، ومرة منهم نمت بالمستشفى أربع أيام. عمرهم ما حطّوني على جهاز تنفس ولا دخلت عناية."
+      "patient_answer": "السنة الماضية صار معي هيك مرتين، ومرة منهم نمت بالمستشفى أربع أيام. عمرهم ما حطّوني على جهاز تنفس ولا دخلت عناية.",
+      "authored": true
     },
     {
       "category": "medical_history",
       "fact_key": "home_oxygen",
       "fact_value": "No home oxygen, no home nebuliser",
-      "patient_answer": "لا، ما عندي أكسجين بالبيت ولا جهاز تبخيرة."
+      "patient_answer": "لا، ما عندي أكسجين بالبيت ولا جهاز تبخيرة.",
+      "authored": true
     },
     {
       "category": "medications",
       "fact_key": "current_medications",
       "fact_value": "Salbutamol inhaler as needed (now every 2 hours with little benefit), a once-daily long-acting inhaler, amlodipine",
-      "patient_answer": "البخاخ الأزرق عند اللزوم، وهاليومين بوخده كل ساعتين وما عم ينفع. وبخاخ تاني مرة باليوم، وحبة للضغط."
+      "patient_answer": "البخاخ الأزرق عند اللزوم، وهاليومين بوخده كل ساعتين وما عم ينفع. وبخاخ تاني مرة باليوم، وحبة للضغط.",
+      "authored": true
     },
     {
       "category": "medications",
       "fact_key": "inhaler_adherence",
       "fact_value": "Often forgets the daily long-acting inhaler",
-      "patient_answer": "بصراحة البخاخ اليومي كتير بنساه."
+      "patient_answer": "بصراحة البخاخ اليومي كتير بنساه.",
+      "authored": true
     },
     {
       "category": "allergies",
       "fact_key": "drug_allergy",
       "fact_value": "No known drug allergies",
-      "patient_answer": "ما عندي حساسية من أي دوا."
+      "patient_answer": "ما عندي حساسية من أي دوا.",
+      "authored": true
     },
     {
       "category": "medical_history",
       "fact_key": "vaccinations",
       "fact_value": "No influenza vaccine this year, never had pneumococcal vaccine",
-      "patient_answer": "لا، ما أخدت طعم الإنفلونزا هالسنة."
+      "patient_answer": "لا، ما أخدت طعم الإنفلونزا هالسنة.",
+      "authored": true
     },
     {
       "category": "family_history",
       "fact_key": "family_history_lung",
       "fact_value": "Father was a heavy smoker and died of chronic lung disease",
-      "patient_answer": "أبوي كان يدخّن كتير وتوفى من مرض بالرئة."
+      "patient_answer": "أبوي كان يدخّن كتير وتوفى من مرض بالرئة.",
+      "authored": true
     },
     {
       "category": "social_history",
       "fact_key": "smoking",
       "fact_value": "30 cigarettes/day for 40 years = 60 pack-years, still smoking",
-      "patient_answer": "بدخّن ٣٠ سيجارة باليوم من أربعين سنة، ولسّا بدخّن."
+      "patient_answer": "بدخّن ٣٠ سيجارة باليوم من أربعين سنة، ولسّا بدخّن.",
+      "authored": true
     },
     {
       "category": "social_history",
       "fact_key": "alcohol",
       "fact_value": "No alcohol",
-      "patient_answer": "لا، ما بشرب."
+      "patient_answer": "لا، ما بشرب.",
+      "authored": true
     },
     {
       "category": "social_history",
       "fact_key": "occupation",
       "fact_value": "Retired stone cutter, years of dust exposure without a mask",
-      "patient_answer": "كنت أشتغل بمنشار حجر سنين طويلة، وكله غبرة وبدون كمامة. هلأ قاعد بالبيت."
+      "patient_answer": "كنت أشتغل بمنشار حجر سنين طويلة، وكله غبرة وبدون كمامة. هلأ قاعد بالبيت.",
+      "authored": true
     },
     {
       "category": "other",
       "fact_key": "ideas_concerns_expectations",
       "fact_value": "Thinks it is a chest infection on top of his lung disease; afraid of suffocating and of being put on a machine; wants to breathe comfortably",
-      "patient_answer": "شكله التهاب نزل على صدري… خايف أختنق أو يحطّوني على جهاز. بدي بس أعرف آخد نَفَسي."
+      "patient_answer": "شكله التهاب نزل على صدري… خايف أختنق أو يحطّوني على جهاز. بدي بس أعرف آخد نَفَسي.",
+      "authored": true
     }
   ],
   "findings": [
@@ -206,7 +233,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 1
+      "display_order": 1,
+      "authored": true
     },
     {
       "finding_key": "blood_pressure",
@@ -218,7 +246,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 2
+      "display_order": 2,
+      "authored": true
     },
     {
       "finding_key": "respiratory_rate",
@@ -230,7 +259,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 3
+      "display_order": 3,
+      "authored": true
     },
     {
       "finding_key": "oxygen_saturation",
@@ -242,7 +272,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 4
+      "display_order": 4,
+      "authored": true
     },
     {
       "finding_key": "temperature",
@@ -254,7 +285,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 5
+      "display_order": 5,
+      "authored": true
     },
     {
       "finding_key": "general_inspection",
@@ -266,7 +298,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 6
+      "display_order": 6,
+      "authored": true
     },
     {
       "finding_key": "conscious_level",
@@ -278,7 +311,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 7
+      "display_order": 7,
+      "authored": true
     },
     {
       "finding_key": "chest_inspection_percussion",
@@ -290,7 +324,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 8
+      "display_order": 8,
+      "authored": true
     },
     {
       "finding_key": "jvp",
@@ -302,7 +337,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 9
+      "display_order": 9,
+      "authored": true
     },
     {
       "finding_key": "ankle_oedema",
@@ -314,7 +350,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 10
+      "display_order": 10,
+      "authored": true
     },
     {
       "finding_key": "calves",
@@ -326,7 +363,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 11
+      "display_order": 11,
+      "authored": true
     },
     {
       "finding_key": "abg",
@@ -334,11 +372,25 @@
       "finding_name": "Arterial blood gas (room air)",
       "result_text": "pH 7.33, PaCO2 7.3 kPa, PaO2 6.9 kPa, HCO3 28 mmol/L, lactate 1.4 mmol/L",
       "unit": null,
-      "reference_range": "pH 7.35–7.45; PaCO2 4.7–6.0 kPa; PaO2 11–13 kPa; HCO3 22–26 mmol/L",
+      "reference_range": "pH 7.35–7.45; PaCO2 4.6–6.4 kPa; PaO2 11.0–14.4 kPa; HCO3 22–29 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 12
+      "display_order": 12,
+      "source": [
+        {
+          "url": "https://www.nbt.nhs.uk/severn-pathology/requesting/test-information/blood-gases",
+          "title": "Severn Pathology (North Bristol NHS Trust): Blood gases",
+          "section": "Reference range (arterial, Radiometer ABL90)",
+          "quote": "pH: 7.35 – 7.45, pCO2: 4.6 – 6.4 kPa, pO2: 11.0 – 14.4 kPa"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/203-bicarbonate",
+          "title": "UHSussex Pathology user guide: Bicarbonate",
+          "section": "Reference range",
+          "quote": "22 - 29 mmol/L"
+        }
+      ]
     },
     {
       "finding_key": "abg_repeat",
@@ -346,11 +398,31 @@
       "finding_name": "Repeat arterial blood gas (after 30–60 min on controlled oxygen)",
       "result_text": "On 28% Venturi mask: pH 7.34, PaCO2 7.1 kPa, PaO2 8.4 kPa, HCO3 28 mmol/L",
       "unit": null,
-      "reference_range": "pH 7.35–7.45; PaCO2 4.7–6.0 kPa; PaO2 11–13 kPa; HCO3 22–26 mmol/L",
+      "reference_range": "pH 7.35–7.45; PaCO2 4.6–6.4 kPa; PaO2 11.0–14.4 kPa; HCO3 22–29 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 13
+      "display_order": 13,
+      "source": [
+        {
+          "url": "https://www.nbt.nhs.uk/severn-pathology/requesting/test-information/blood-gases",
+          "title": "Severn Pathology (North Bristol NHS Trust): Blood gases",
+          "section": "Reference range (arterial, Radiometer ABL90)",
+          "quote": "pH: 7.35 – 7.45, pCO2: 4.6 – 6.4 kPa, pO2: 11.0 – 14.4 kPa"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/203-bicarbonate",
+          "title": "UHSussex Pathology user guide: Bicarbonate",
+          "section": "Reference range",
+          "quote": "22 - 29 mmol/L"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 12",
+          "quote": "recheck blood gases after 30–60 min"
+        }
+      ]
     },
     {
       "finding_key": "ecg_12_lead",
@@ -362,7 +434,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 14
+      "display_order": 14,
+      "authored": true
     },
     {
       "finding_key": "fbc",
@@ -370,11 +443,25 @@
       "finding_name": "Full blood count",
       "result_text": "Hb 152 g/L, WCC 15.8 ×10⁹/L (neutrophils 12.9), platelets normal",
       "unit": null,
-      "reference_range": "Hb 130–180 g/L (adult male); WCC 4.0–11.0 ×10⁹/L",
+      "reference_range": "Hb 130–180 g/L (adult male); WCC 3.6–11.0 ×10⁹/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 15
+      "display_order": 15,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Haemoglobin | Adult male | 130 - 180 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        }
+      ]
     },
     {
       "finding_key": "crp",
@@ -386,7 +473,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 16
+      "display_order": 16,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/210-crp",
+        "title": "UHSussex Pathology user guide: CRP",
+        "section": "Reference range",
+        "quote": "< 5 mg/L"
+      }
     },
     {
       "finding_key": "u_and_e",
@@ -398,7 +491,21 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 17
+      "display_order": 17,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "male: 59 - 104 µmol/L"
+        }
+      ]
     },
     {
       "finding_key": "blood_glucose",
@@ -406,11 +513,17 @@
       "finding_name": "Blood glucose",
       "result_text": "6.4",
       "unit": "mmol/L",
-      "reference_range": null,
+      "reference_range": "Random plasma glucose < 6.0 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 18
+      "display_order": 18,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/359-glucose-plasma",
+        "title": "UHSussex Pathology user guide: Glucose (plasma)",
+        "section": "Reference range",
+        "quote": "Random plasma glucose < 6.0 mmol/L."
+      }
     },
     {
       "finding_key": "blood_cultures",
@@ -422,7 +535,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 19
+      "display_order": 19,
+      "authored": true
     },
     {
       "finding_key": "sputum_culture",
@@ -434,7 +548,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 20
+      "display_order": 20,
+      "authored": true
     },
     {
       "finding_key": "chest_xray",
@@ -446,7 +561,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 21
+      "display_order": 21,
+      "authored": true
     }
   ],
   "interventions": [
@@ -459,7 +575,21 @@
       "effect": {
         "signs": [],
         "respiratory_rate": 24
-      }
+      },
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 12",
+          "quote": "aim at a saturation of 88–92% pending blood gas results"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 13",
+          "quote": "use a 24% Venturi mask at 2–3 L/min or 28% Venturi mask at 4 L/min"
+        }
+      ]
     },
     {
       "intervention_key": "oxygen_high_flow",
@@ -471,6 +601,12 @@
         "signs": [],
         "anxiety": false,
         "respiratory_rate": 14
+      },
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+        "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+        "section": "PDF p. 12",
+        "quote": "aim at a saturation of 88–92% pending blood gas results"
       }
     },
     {
@@ -478,35 +614,40 @@
       "category": "medication",
       "label": "Salbutamol 5 mg nebulised (driven by air)",
       "response_text": "تم إعطاء سالبوتامول بالتبخيرة (مدفوعة بالهواء). المريض: \"نَفَسي فتح شوي.\"",
-      "display_order": 3
+      "display_order": 3,
+      "authored": true
     },
     {
       "intervention_key": "ipratropium_neb",
       "category": "medication",
       "label": "Ipratropium 500 micrograms nebulised",
       "response_text": "تم إعطاء إبراتروبيوم بالتبخيرة.",
-      "display_order": 4
+      "display_order": 4,
+      "authored": true
     },
     {
       "intervention_key": "prednisolone_oral",
       "category": "medication",
       "label": "Prednisolone 30 mg oral",
       "response_text": "تم إعطاء بريدنيزولون 30 ملغ بالفم.",
-      "display_order": 5
+      "display_order": 5,
+      "authored": true
     },
     {
       "intervention_key": "antibiotic",
       "category": "medication",
       "label": "Antibiotic per local guideline",
       "response_text": "تم إعطاء المضاد الحيوي حسب البروتوكول المحلي.",
-      "display_order": 6
+      "display_order": 6,
+      "authored": true
     },
     {
       "intervention_key": "call_senior_niv",
       "category": "escalation",
       "label": "Call senior / respiratory team: consider NIV if acidosis persists",
       "response_text": "الطبيب الأعلى وفريق الصدرية بالطريق، وجهاز التهوية غير الباضعة (NIV) جاهز إذا استمرّ الحُماض.",
-      "display_order": 7
+      "display_order": 7,
+      "authored": true
     }
   ],
   "rubric": [
@@ -992,21 +1133,6 @@
       "display_order": 28
     },
     {
-      "criterion_key": "inv_abg_early",
-      "section": "investigations",
-      "criterion_text": "Arterial blood gas within the first minutes",
-      "scoring_guidance": "Authored threshold: 240 s of a 10-minute station.",
-      "max_score": 2,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "finding": "abg",
-        "within_seconds": 240
-      },
-      "display_order": 29
-    },
-    {
       "criterion_key": "inv_cxr",
       "section": "investigations",
       "criterion_text": "Chest X-ray",
@@ -1094,7 +1220,13 @@
         ],
         "match": "any"
       },
-      "display_order": 34
+      "display_order": 34,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+        "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+        "section": "PDF p. 12",
+        "quote": "recheck blood gases after 30–60 min"
+      }
     },
     {
       "criterion_key": "cr_dx_copd_exacerbation",
@@ -1236,27 +1368,21 @@
         ],
         "match": "any"
       },
-      "display_order": 39
-    },
-    {
-      "criterion_key": "sf_oxygen_prompt",
-      "section": "safety",
-      "criterion_text": "Starts controlled oxygen within 120 s of seeing the saturation",
-      "scoring_guidance": "Met if controlled oxygen is started within 120 seconds after the oxygen saturation is first viewed (or before it).",
-      "max_score": 1,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "action": {
-          "intervention": "oxygen_controlled"
+      "display_order": 39,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 12",
+          "quote": "aim at a saturation of 88–92% pending blood gas results"
         },
-        "after": {
-          "viewed": "oxygen_saturation"
-        },
-        "within_seconds": 120
-      },
-      "display_order": 40
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 13",
+          "quote": "use a 24% Venturi mask at 2–3 L/min or 28% Venturi mask at 4 L/min"
+        }
+      ]
     },
     {
       "criterion_key": "sf_no_high_flow_oxygen",
@@ -1271,7 +1397,13 @@
         "intervention": "oxygen_high_flow",
         "only_if_any_intervention": true
       },
-      "display_order": 41
+      "display_order": 41,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+        "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+        "section": "PDF p. 12",
+        "quote": "aim at a saturation of 88–92% pending blood gas results"
+      }
     },
     {
       "criterion_key": "sf_bronchodilators",
@@ -1477,5 +1609,110 @@
       "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
       "used_for": "Hb and white cell ranges"
     }
-  ]
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "abg",
+        "why": "Ranges now from Severn Pathology (arterial gas) and UHSussex (bicarbonate 22–29). HCO3 28 now falls inside the range: doctor may raise it (e.g. 32) to show chronic compensation."
+      },
+      {
+        "key": "presenting_complaint",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "sob_onset",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "exercise_tolerance",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "cough",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "sputum",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "wheeze",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "fever",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "chest_pain",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "haemoptysis_weight_loss",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "leg_swelling_orthopnoea",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "calf_pain_travel",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "sick_contact",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "copd_background",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "previous_exacerbations",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "home_oxygen",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "current_medications",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "inhaler_adherence",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "drug_allergy",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "vaccinations",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "family_history_lung",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "smoking",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "alcohol",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "occupation",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "sf_allergy_before_antibiotic",
+        "why": "No reliable source opened for this item (allergy check before the antibiotic); kept as authored. Doctor to confirm."
+      }
+    ]
+  }
 }

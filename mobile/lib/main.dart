@@ -276,10 +276,10 @@ Container(
 
                       const SizedBox(height: 12),
 
-                      const Text(
-                        'Your health, our priority',
+                      Text(
+                        tr('صحتك، أولويتنا', 'Your health, our priority'),
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 16,
                           color: Color(0xFFB9D4E4),
                         ),
@@ -336,10 +336,10 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                         ),
                         cursorColor: neonCyan,
                         decoration: _inputDecoration(
-                          hint: 'Password',
+                          hint: tr('كلمة المرور', 'Password'),
                           icon: Icons.lock_outline,
                           suffixIcon: IconButton(
-                            tooltip: 'Show or hide password',
+                            tooltip: tr('إظهار كلمة المرور أو إخفاؤها', 'Show or hide password'),
                             onPressed: () {
                               setState(() {
                                 _hidePassword = !_hidePassword;
@@ -355,7 +355,7 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your password';
+                            return tr('يرجى إدخال كلمة المرور', 'Please enter your password');
                           }
 
                           return null;
@@ -365,28 +365,31 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                       const SizedBox(height: 12),
 
                       // Forgot password
-                      Row(
-                        children: [
-                          const Spacer(),
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => ForgotPasswordScreen(
-                                    initialEmail: _emailController.text,
-                                  ),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton(
+                          style: TextButton.styleFrom(
+                            minimumSize: Size.zero,
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => ForgotPasswordScreen(
+                                  initialEmail: _emailController.text,
                                 ),
-                              );
-                            },
-                            child: const Text(
-                              'Forgot password?',
-                              style: TextStyle(
-                                color: neonCyan,
-                                fontSize: 13,
                               ),
+                            );
+                          },
+                          child: Text(
+                            tr('نسيت كلمة المرور؟', 'Forgot password?'),
+                            style: const TextStyle(
+                              color: neonCyan,
+                              fontSize: 13,
                             ),
                           ),
-                        ],
+                        ),
                       ),
 
                       const SizedBox(height: 18),
@@ -419,9 +422,9 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                                 borderRadius: BorderRadius.circular(32),
                               ),
                             ),
-                            child: const Text(
-                              'Log in',
-                              style: TextStyle(
+                            child: Text(
+                              tr('تسجيل الدخول', 'Log in'),
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 19,
                               ),
@@ -433,7 +436,7 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                       const SizedBox(height: 28),
 
                       // Divider
-                      const Row(
+                      Row(
                         children: [
                           Expanded(
                             child: Divider(
@@ -443,8 +446,8 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                           Padding(
                             padding: EdgeInsets.symmetric(horizontal: 18),
                             child: Text(
-                              'or',
-                              style: TextStyle(color: neonCyan),
+                              tr('أو', 'or'),
+                              style: const TextStyle(color: neonCyan),
                             ),
                           ),
                           Expanded(
@@ -471,9 +474,9 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                           size: 36,
                           color: Colors.white,
                         ),
-                        label: const Text(
-                          'Continue with Google',
-                          style: TextStyle(
+                        label: Text(
+                          tr('المتابعة باستخدام Google', 'Continue with Google'),
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 15,
                           ),
@@ -486,16 +489,15 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 30),
 
                       // Navigate to Create Account
                       Wrap(
                         alignment: WrapAlignment.center,
                         children: [
-                          const Text(
-                            'Don’t have an account? ',
-                            style: TextStyle(
+                          Text(
+                            tr('ليس لديك حساب؟ ', 'Don’t have an account? '),
+                            style: const TextStyle(
                               color: Color(0xFFB9D4E4),
                               fontSize: 13,
                             ),
@@ -510,9 +512,9 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                                 ),
                               );
                             },
-                            child: const Text(
-                              'Sign up',
-                              style: TextStyle(
+                            child: Text(
+                              tr('إنشاء حساب', 'Sign up'),
+                              style: const TextStyle(
                                 color: neonCyan,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,

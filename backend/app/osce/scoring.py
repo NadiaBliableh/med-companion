@@ -90,6 +90,12 @@ def _ref_event(ref, sd):
         e = min(hits, key=lambda x: x["ts"]) if hits else None
         return (e is not None, e["ts"] if e else None,
                 "action", e["action_id"] if e else None)
+    if "any_intervention" in ref:
+        hits = [sd["interventions"][k] for k in ref["any_intervention"]
+                if k in sd["interventions"]]
+        e = min(hits, key=lambda x: x["ts"]) if hits else None
+        return (e is not None, e["ts"] if e else None,
+                "action", e["action_id"] if e else None)
     return (False, None, None, None)
 
 

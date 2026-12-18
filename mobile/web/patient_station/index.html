@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>المريض الافتراضي — محطة OSCE</title>
 
   <link rel="stylesheet" href="ui-web.css">
@@ -19,6 +19,9 @@
     import { LipsyncAr } from "./lib/lipsync-ar.mjs";
     import { AvatarSigns } from "./lib/avatar-signs.mjs";
     import { Auscultation, createStethoscope, SITES as AUSC_SITES } from "./lib/auscultation.mjs";
+    import { parseMode, guidesAllowed, createModeClock, MODE_LABELS, TIME_UP_MSG,
+             timelineParts, fmtClock } from "./lib/station-modes.mjs";
+    import { createPending, createLatest } from "./lib/request-guards.mjs";
 
     // سياق WebGL متوافق مع XR من لحظة إنشائه.
     // بدون هذا، three.js ينادي gl.makeXRCompatible() عند دخول VR، فيعيد Chrome
@@ -64,6 +67,11 @@
     // ============================================================================
 
     let head, authToken = null, sessionId = null;
+    // وضع المحطة (تدريب/اختبار): ?mode=practice|exam يتخطّى نافذة الاختيار لكل حالة
+    // تُفتح من هذه الصفحة. الوضع الفعلي يأتي من الخادم (/state): وضع صاحب الجلسة.
+    const MODE_PARAM = parseMode(_params.get('mode'));
+    let sessionMode = 'practice', _timeUp = false;
+    const _endDraft = {};                   // ما كُتب في نموذج التسليم (يبقى عند إغلاقه وعند انتهاء الوقت)
     let lipMode = 'arabic';                 // 'arabic' (مزامنة عربية) | 'loudness' (حسب الصوت)
     const lipAr = new LipsyncAr();          // محرّك المزامنة العربية (grapheme-to-viseme)
 
@@ -78,6 +86,17 @@
       try { noteChatStatus(t, isErr); } catch (e) {}   // نسخة داخل العالم (XR)
     }
     const authHeader = () => ({ "Authorization": "Bearer " + authToken });
+
+    // داخل تطبيق Flutter (WebView على أندرويد/iOS) توجد قناة window.MedCompanionApp.
+    // في المتصفّح العادي أو داخل iframe الويب لا توجد: الدالة لا تفعل شيئًا وتُرجع false.
+    // الرسائل: 'session_ended' (ظهر التقرير النهائي) و'close' (رجوع للتطبيق).
+    function notifyApp(msg) {
+      try {
+        const ch = window.MedCompanionApp;
+        if (ch && typeof ch.postMessage === 'function') { ch.postMessage(String(msg)); return true; }
+      } catch (e) {}
+      return false;
+    }
 
     document.addEventListener('DOMContentLoaded', async () => {
       head = new TalkingHead(document.getElementById('avatar'), {
@@ -639,6 +658,7 @@
       if (!sessionId) { setStatus("لا توجد جلسة فعّالة.", true); return; }
       const m = modal(); m.innerHTML = '';
       m.appendChild(el('h2', '', 'إنهاء المحطة — تسليم الإجابة'));
+      if (_timeUp) m.appendChild(el('div', 'banner info', TIME_UP_MSG));
       const fields = [
         ['proposed_diagnosis',     'التشخيص المقترح (Proposed diagnosis)'],
         ['differential_diagnosis', 'التشخيص التفريقي (Differential diagnosis)'],
@@ -649,12 +669,16 @@
         const fld = el('div', 'fld');
         const l = el('label', '', lab); l.setAttribute('for', 'f_' + k);
         const t = el('textarea'); t.id = 'f_' + k;
+        t.value = _endDraft[k] || '';                  // ما كُتب قبل إغلاق النموذج أو انتهاء الوقت
+        t.addEventListener('input', () => { _endDraft[k] = t.value; });
         fld.appendChild(l); fld.appendChild(t); m.appendChild(fld);
       });
       const btns = el('div', 'modalBtns');
       const ok = el('button', '', 'تسليم وإنهاء'); ok.addEventListener('click', submitStation);
       const no = el('button', 'alt', 'رجوع'); no.addEventListener('click', () => overlay().hidden = true);
-      btns.appendChild(ok); btns.appendChild(no); m.appendChild(btns);
+      btns.appendChild(ok);
+      if (!_timeUp) btns.appendChild(no);              // بعد انتهاء وقت الاختبار: التسليم فقط
+      m.appendChild(btns);
       overlay().hidden = false;
     }
 
@@ -670,6 +694,7 @@
       };
       setStatus("يجري التقييم...");
       try {
+        await auscFlushBeforeSubmit();
         const r = await apiFetch(API_BASE + `/osce/sessions/${sessionId}/submit`, {
           method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
           body: JSON.stringify(body) });
@@ -693,6 +718,11 @@
         (rep.passed ? 'ناجحة' : 'راسبة')
         + (rep.pass_mark != null ? ` — حدّ النجاح ${rep.pass_mark}` : ''));
       m.appendChild(pm);
+      // معلومات فقط (لا تدخل في الدرجة): الوضع ومدة الجلسة.
+      if (rep.mode) {
+        m.appendChild(el('div', 'repMeta', 'الوضع: ' + (MODE_LABELS[rep.mode] || rep.mode)
+          + (rep.duration_seconds != null ? ' · المدة: ' + fmtClock(rep.duration_seconds) : '')));
+      }
       if (rep.critical_failed && rep.critical_failed.length) {
         m.appendChild(el('div', 'banner crit',
           'بنود حرجة مفقودة: ' + rep.critical_failed.join('، ')));
@@ -713,6 +743,27 @@
         });
         m.appendChild(sc);
       });
+      // توقيت الأفعال المهمة: معلومة فقط، لا تدخل في الدرجة.
+      const tl = rep.timeline || [];
+      if (tl.length) {
+        const sc = el('div', 'repSection repTimeline');
+        sc.appendChild(el('h3', '', 'توقيت الإجراءات (للمعلومة فقط — لا يدخل في الدرجة)'));
+        const names = {};
+        for (const k in AUSC_SITES) names[k] = AUSC_SITES[k].ar;
+        tl.forEach(it => {
+          const p = timelineParts(it, names);
+          const row = el('div', 'repItem tline');
+          const txt = el('span', '', p.time + ' — ' + p.prefix);
+          txt.appendChild(el('bdi', '', p.label));       // اسم إنجليزي لا ينقلب داخل العربي
+          row.appendChild(txt);
+          if (it.by != null && isShared() && whoLabel(it.by)) {
+            const who = el('span', 'cname', whoLabel(it.by)); who.style.color = whoColor(it.by);
+            row.appendChild(who);
+          }
+          sc.appendChild(row);
+        });
+        m.appendChild(sc);
+      }
       // التقييم جماعي؛ هذا الجدول يعرض فقط من عمل ماذا.
       const cs = rep.contributions || [];
       if (cs.length > 1) {
@@ -739,6 +790,7 @@
       overlay().hidden = false;
       setStatus('انتهت المحطة: ' + (rep.passed ? 'ناجحة' : 'راسبة')
         + ' — ' + rep.current_score + '/' + rep.total);
+      notifyApp('session_ended');
     }
 
     // ----------------------------- عناصر المحادثة -----------------------------
@@ -1034,7 +1086,7 @@
       const caseParam = _deepLinkUsed ? NaN : parseInt(_params.get('case') || '', 10);
       _deepLinkUsed = true;
       if (join) { await showCasePicker(); await joinByCode(join); }
-      else if (Number.isFinite(caseParam)) { await enterCase(caseParam); }
+      else if (Number.isFinite(caseParam)) { await chooseModeThenEnter(caseParam); }
       else { await showCasePicker(); }
     }
 
@@ -1113,7 +1165,7 @@
             if (c.patient_name && c.chief_complaint) cc.textContent = c.chief_complaint; else cc.remove();
             card.querySelector('.spec').textContent = info.icon + ' ' + info.ar;
             card.querySelector('.diff').textContent = DIFF_MAP[d] || d;
-            card.onclick = () => enterCase(c.id);
+            card.onclick = () => chooseModeThenEnter(c.id);
             grid.appendChild(card);
           });
         });
@@ -1121,13 +1173,47 @@
       } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
     }
 
+    // --------------------------- اختيار الوضع: تدريب / اختبار ---------------------------
+    // ?mode= يتخطّى النافذة. غير ذلك: نافذة صغيرة قبل إنشاء الجلسة (قبل تحميل أي مريض).
+    function chooseModeThenEnter(caseId) {
+      if (MODE_PARAM) return enterCase(caseId, MODE_PARAM);
+      return new Promise(resolve => {
+        const m = modal(); m.innerHTML = '';
+        m.appendChild(el('h2', '', 'اختيار وضع المحطة'));
+        const opts = [
+          ['practice', 'تدريب', 'نقاط التسمّع وأسماء المواقع ظاهرة، وبلا حدّ زمني (عدّاد للوقت المنقضي فقط).'],
+          ['exam', 'اختبار', 'بلا إرشاد، ووقت محدّد بعدّاد تنازلي. عند انتهاء الوقت يُفتح نموذج الإجابة.'],
+        ];
+        const done = (mode) => {
+          overlay().hidden = true;
+          if (!mode) {                                  // رابط ?case= بلا مكتبة خلفه: اعرضها
+            if (document.getElementById('caseArea').hidden) { resolve(showCasePicker()); return; }
+            setStatus("يرجى اختيار حالة للبدء."); resolve(); return;
+          }
+          resolve(enterCase(caseId, mode));
+        };
+        opts.forEach(([mode, title, desc]) => {
+          const b = el('button', 'modeOpt'); b.type = 'button'; b.dataset.mode = mode;
+          b.appendChild(el('b', '', title)); b.appendChild(el('span', '', desc));
+          b.addEventListener('click', () => done(mode));
+          m.appendChild(b);
+        });
+        const btns = el('div', 'modalBtns');
+        const no = el('button', 'alt', 'رجوع'); no.type = 'button';
+        no.addEventListener('click', () => done(null));
+        btns.appendChild(no); m.appendChild(btns);
+        overlay().hidden = false;
+        setStatus("يرجى اختيار وضع المحطة: تدريب أو اختبار.");
+      });
+    }
+
     // --------------------------- بدء جلسة الحالة المختارة ---------------------------
-    async function enterCase(caseId) {
+    async function enterCase(caseId, mode = 'practice') {
       setStatus("جارٍ تجهيز الحالة...");
       try {
         const sr = await apiFetch(API_BASE + '/osce/sessions', {
           method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ case_id: caseId })
+          body: JSON.stringify({ case_id: caseId, mode: parseMode(mode) || 'practice' })
         });
         if (!sr.ok) { setStatus("تعذّر بدء الجلسة (" + sr.status + ").", true); return; }
         const sd = await sr.json();
@@ -1137,6 +1223,7 @@
           session_id: sd.session_id, status: 'in_progress', join_code: sd.join_code || null,
           you: null, participants: [], presentation: sd.presentation || {},
           patient_name: sd.patient_name, patient_age: sd.patient_age,
+          mode: sd.mode, exam_minutes: sd.exam_minutes, elapsed_seconds: 0,
           messages: [{ id: null, speaker: 'patient', text: sd.opening_line, actor_student_id: null }],
         };
         await enterSession(st);
@@ -1147,6 +1234,8 @@
 
     function backToCases() {
       endSessionLocally();
+      // داخل التطبيق: مكتبة الحالات هي شاشات Flutter، فنرجع إليها بدل مكتبة الصفحة.
+      if (_tokenFromApp && notifyApp('close')) return;
       if (_exitConfirm) _exitConfirm.visible = false;
       document.getElementById('vrLaunch').classList.remove('on');
       document.getElementById('chatArea').hidden = true;
@@ -1373,11 +1462,17 @@
         addLine(m.speaker === 'student' ? 'user' : 'patient', m.text, m.actor_student_id);
       });
       presentation = st.presentation || {};
+      sessionMode = parseMode(st.mode) || 'practice';
+      // الوقت من الخادم (مصدر الحقيقة): نفس الجلسة بعد إعادة الاتصال = مزامنة فقط.
+      modeClock.start(st.session_id, sessionMode, st.elapsed_seconds, st.exam_minutes);
+      startModeTicker();
       renderShare();
     }
 
     let _lastSessionId = null;
     async function enterSession(st) {
+      for (const k in _endDraft) delete _endDraft[k];
+      _timeUp = false;
       for (const k in openedResults) delete openedResults[k];
       resultView = null; activeTab = null; _playedMsgs.clear();
       people.clear(); floorHolder = null; _remotePatient = 0; _floorUses = 0;
@@ -1425,6 +1520,46 @@
       } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
     }
 
+    // ------------------------------ عدّاد الوضع ------------------------------
+    // تدريب: الوقت المنقضي (معلومة فقط). اختبار: الوقت المتبقي، وعند الصفر تنبيه
+    // محايد ثم نموذج التسليم (يخرج من VR أولًا) مع إبقاء ما كُتب.
+    const modeClock = createModeClock(() => performance.now());
+    let _modeTicker = null, _modeClockText = '';
+    function startModeTicker() {
+      if (!_modeTicker) _modeTicker = setInterval(modeTick, 1000);
+      modeTick();
+    }
+    function stopModeTicker() {
+      clearInterval(_modeTicker); _modeTicker = null;
+      modeClock.stop(); _modeClockText = '';
+      document.querySelectorAll('.modeClock').forEach(c => { c.hidden = true; });
+    }
+    function modeTick() {
+      const st = modeClock.tick();
+      if (!st) return;
+      _modeClockText = (st.mode === 'exam' ? '⏳ ' : '⏱ ') + MODE_LABELS[st.mode] + ' · ' + st.text;
+      document.querySelectorAll('.modeClock').forEach(c => {
+        c.hidden = false;
+        c.classList.toggle('exam', st.mode === 'exam');
+        c.classList.toggle('warn', st.warn);
+        c.querySelector('.mcMode').textContent = MODE_LABELS[st.mode];
+        c.querySelector('.mcLbl').textContent = st.label + ':';
+        c.querySelector('.mcTime').textContent = st.text;
+      });
+      try {                                             // داخل XR: العدّاد في عنوان لوحة المحادثة
+        const xr = head && head.renderer && head.renderer.xr;
+        if (xr && xr.isPresenting) renderChat3d();
+      } catch (e) {}
+      if (st.justTimedUp) onExamTimeUp();
+    }
+    function onExamTimeUp() {
+      if (!sessionId) return;
+      _timeUp = true;
+      setStatus(TIME_UP_MSG);
+      try { close2d(); } catch (e) {}
+      endStationFlow();                                 // يخرج من VR ثم يفتح النموذج (بما كُتب فيه)
+    }
+
     /** بعد إعادة الاتصال (أو عند الشكّ): الحالة كاملة من الخادم — هو مصدر الحقيقة. */
     let _resyncing = false;
     async function resync() {
@@ -1441,12 +1576,13 @@
     }
 
     function endSessionLocally() {
+      try { auscStop(); } catch (e) {}
       sessionId = null;
+      stopModeTicker();
       closeRealtime();
       floorHolder = null; _remotePatient = 0;
       callCloseAll();
       presenceStop();
-      try { auscStop(); } catch (e) {}
       try { close2d(); } catch (e) {}
       renderShare(); updateTalkUi();
     }
@@ -2079,12 +2215,17 @@
       for (const k in timers) { clearInterval(timers[k]); delete timers[k]; }
     }
 
+    const _panelLatest = createLatest();
     async function loadPanel() {
+      const seq = _panelLatest.next();
       try {
         const r = await apiFetch(API_BASE + `/osce/sessions/${sessionId}/panel`,
                               { headers: authHeader() });
+        if (!_panelLatest.isLatest(seq)) return;
         if (!r.ok) { setStatus("تعذّر تحميل اللوحة (" + r.status + ").", true); return; }
-        panelTabs = (await r.json()).tabs || [];
+        const tabs = (await r.json()).tabs || [];
+        if (!_panelLatest.isLatest(seq)) return;
+        panelTabs = tabs;
         if (!activeTab && panelTabs.length) activeTab = panelTabs[0].key;
         renderPanel();
       } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
@@ -2609,6 +2750,7 @@
       const st = _chatStatus.text ? ' — ' + esc(_chatStatus.text) : '';
       dom.innerHTML =
         '<div class="c3-title">محادثة المريض'
+        + (_modeClockText && sessionId ? ' · ' + esc(_modeClockText) : '')
         + (joinCode && sessionId ? ' · كود ' + esc(fmtCode(joinCode))
             + (shared ? ' · ' + [...people.values()].filter(p => p.online).length + ' متصلين' : '') : '')
         + '</div>'
@@ -2865,17 +3007,24 @@
     let _stethVr = null, _stethStand = null, _stethHand = null, _stethPinned = null;
     let _guideHover = null, _guideRaf = 0;
     // نقاط الإرشاد واسم الموقع: إعداد الحالة show_auscultation_guides (افتراضيًا مفعّل).
-    // وضع الامتحان لاحقًا يطفئه. ?guides=0 يطفئه للتجربة.
-    const guidesEnabled = () => presentation.show_auscultation_guides !== false && _params.get('guides') !== '0';
+    // وضع الاختبار يطفئه دائمًا. ?guides=0 يطفئه للتجربة.
+    const guidesEnabled = () => guidesAllowed({ mode: sessionMode, presentation, guidesParam: _params.get('guides') });
 
-    async function logAuscultation(site, seconds) {
+    const _auscPending = createPending();
+    function logAuscultation(site, seconds) {
       const sid = sessionId;
       if (!sid || !authToken) return;
-      try {
+      _auscPending.track((async () => { try {
         await apiFetch(API_BASE + `/osce/sessions/${sid}/auscultation`, {
           method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
           body: JSON.stringify({ site, seconds }) });
-      } catch (e) { console.warn('[auscultation] log failed:', e); }
+      } catch (e) { console.warn('[auscultation] log failed:', e); } })());
+    }
+
+    async function auscFlushBeforeSubmit() {
+      try { if (ausc) ausc.flush(); } catch (e) {}
+      try { auscStop(); } catch (e) {}
+      await _auscPending.settle();
     }
 
     /** عند دخول الجلسة: تجهيز السماعة لهذا المريض وهذه الحالة. */
@@ -2939,7 +3088,8 @@
       if (site === _stethSite) return;                    // لا نكرّر الرسالة كل إطار
       _stethSite = site;
       if (!guidesEnabled()) { setStatus("السماعة على جسم المريض."); return; }   // بلا اسم الموقع
-      setStatus(site ? "السماعة على: " + AUSC_SITES[site].ar + "."
+      const note = site && ausc ? ausc.noteFor(site) : '';
+      setStatus(site ? "السماعة على: " + AUSC_SITES[site].ar + (note ? " — " + note : "") + "."
                      : "السماعة خارج مواقع الفحص. يمكن تجربة موضع آخر على الصدر أو الظهر.");
     }
 
@@ -4170,6 +4320,7 @@
       </div>
 
       <div id="chatArea" hidden>
+        <div class="modeClock" hidden role="timer"><span class="mcMode"></span><span class="mcLbl"></span><span class="mcTime"></span></div>
         <div class="row shareSlot" hidden></div>
         <div class="row" style="margin-bottom:6px;">
           <span class="lbl">حركة الفم:</span>
@@ -4194,6 +4345,7 @@
       <!-- ?vr=1 : شاشة الإقلاع الوحيدة في وضع النضّارة -->
       <div id="vrLaunch">
         <div class="vrCase" id="vrCaseName"></div>
+        <div class="modeClock" hidden role="timer"><span class="mcMode"></span><span class="mcLbl"></span><span class="mcTime"></span></div>
         <div class="row shareSlot" hidden></div>
         <div class="vrSub">بعد لبس النضّارة يُضغط الزرّ. كل شيء بعدها داخل المشهد.</div>
         <div class="vrDiag" id="vrDiag">WebXR: يفحص…</div>

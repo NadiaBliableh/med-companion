@@ -1,0 +1,1569 @@
+{
+  "case": {
+    "title": "Exertional breathlessness and blackout – Aortic stenosis",
+    "specialty": "Cardiology",
+    "difficulty": "medium"
+  },
+  "version": {
+    "patient_name": "أبو سليم",
+    "patient_age": 72,
+    "patient_sex": "male",
+    "chief_complaint": "ضيق نفس مع الجهد، وإغماءة وهو طالع الدرج قبل أسبوعين",
+    "expected_diagnosis": "Severe symptomatic calcific aortic stenosis (exertional syncope, angina and breathlessness)",
+    "student_instructions": "أنت ضمن الفريق الطبي في عيادة القلب. حضر أبو سليم، ٧٢ سنة، يشكو من ضيق نفس مع الجهد وإغماءة قبل أسبوعين. المطلوب: أخذ القصة المرضية، وفحص القلب والأوعية الدموية (ومنه السماعة)، وطلب الفحوصات المناسبة وتفسير نتائجها، ثم ذكر التشخيص الأرجح والتشخيص التفريقي وخطة العلاج.",
+    "time_limit_minutes": 10,
+    "pass_mark": 30,
+    "avatar_settings": {
+      "pain_level": 0,
+      "anxiety": false,
+      "respiratory_rate": 16,
+      "hand_on_chest": false,
+      "avatar": "male_old",
+      "signs": [],
+      "dynamic_signs": false,
+      "auscultation": {
+        "heart": "as-early",
+        "lungs": "vesicular"
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Abu Salim",
+      "patient_answer": "أنا أبو سليم.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 72 years",
+      "patient_answer": "عمري اتنين وسبعين سنة.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Lives with his wife; his children live nearby",
+      "patient_answer": "ساكن مع مرتي، والأولاد ساكنين قريب منا.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "occupation",
+      "fact_value": "Retired carpenter",
+      "patient_answer": "كنت نجّار، وهلأ متقاعد.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Breathless on exertion for 6 months and a blackout while climbing stairs 2 weeks ago",
+      "patient_answer": "صرت أنقطع نَفَسي وأنا ماشي، وقبل أسبوعين أغمي علي وأنا طالع الدرج.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "sob_onset",
+      "fact_value": "Breathlessness on exertion, gradually worse over 6 months; now stops after about 50 m on the flat or one flight of stairs; none at rest",
+      "patient_answer": "بلّش من شي ست شهور شوي شوي. هلأ بمشي شي خمسين متر أو بطلع درج واحد وبوقف آخد نفسي. وأنا قاعد مرتاح.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "syncope_event",
+      "fact_value": "Two weeks ago lost consciousness while climbing the stairs to the mosque; light-headed just before; out for less than a minute; woke quickly and was not confused",
+      "patient_answer": "كنت طالع درج الجامع، دخت فجأة وما حسيت على حالي. الناس قالوا غبت أقل من دقيقة، وفقت لحالي وكنت صاحي وفاهم كل إشي.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "syncope_witness",
+      "fact_value": "Witnesses said he went pale; no jerking, no tongue biting, no incontinence; no injury",
+      "patient_answer": "قالولي وجهي صار أصفر، بس ما ارتجفت ولا عضّيت لساني ولا بلّلت حالي، والحمد لله ما انجرحت.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presyncope_exertion",
+      "fact_value": "Two near-faints on brisk walking in the last month; never at rest or on standing up",
+      "patient_answer": "قبلها بشهر دخت مرتين وأنا ماشي بسرعة، بس ما وقعت. وأنا قاعد أو لما أوقف من القعدة ما بصير معي إشي.",
+      "authored": true
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "chest_pain",
+      "fact_value": "Central chest tightness on exertion (walking uphill) for 3 months, relieved by rest within minutes; never at rest",
+      "patient_answer": "آه، بحس شدّة بنص صدري لما أطلع طلعة، وبتروح لما أوقف وأرتاح كم دقيقة. وأنا مرتاح ما بتجيني.",
+      "authored": true
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "palpitations",
+      "fact_value": "No palpitations",
+      "patient_answer": "لا، ما بحس قلبي بدق بسرعة ولا بخربط.",
+      "authored": true
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "orthopnoea_pnd",
+      "fact_value": "Sleeps on one pillow; no waking at night breathless",
+      "patient_answer": "بنام على مخدة وحدة، وما بصحى بالليل مخنوق.",
+      "authored": true
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "ankle_swelling",
+      "fact_value": "No ankle swelling",
+      "patient_answer": "لا، رجليّ مش وارمات.",
+      "authored": true
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "endocarditis_screen",
+      "fact_value": "No fever, no night sweats, no weight loss, no recent dental treatment",
+      "patient_answer": "لا سخونة ولا عرق بالليل، ووزني متل ما هو، وما رحت عند دكتور الأسنان من زمان.",
+      "authored": true
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "murmur_known",
+      "fact_value": "Told he had a 'heart murmur' at a check-up 5 years ago; never followed up",
+      "patient_answer": "قبل خمس سنين دكتور قالي إنه في عندك نفخة بالقلب، بس ما رجعت تابعت.",
+      "authored": true
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "rheumatic_fever",
+      "fact_value": "No known rheumatic fever or joint pains with fever in childhood",
+      "patient_answer": "ما بتذكّر إشي من هالنوع وأنا صغير.",
+      "authored": true
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "past_history",
+      "fact_value": "Hypertension for 10 years, raised cholesterol; no diabetes, no previous heart attack or stroke, no kidney disease",
+      "patient_answer": "عندي ضغط من عشر سنين، والدهون عالية شوي. ما عندي سكري، وعمري ما أخدت جلطة لا بالقلب ولا بالراس، وكلاويّ منيحات.",
+      "authored": true
+    },
+    {
+      "category": "medications",
+      "fact_key": "current_medications",
+      "fact_value": "Amlodipine 5 mg in the morning, atorvastatin 20 mg at night; no blood thinners",
+      "patient_answer": "بوخد حبة ضغط الصبح، أملوديبين، وحبة دهون بالليل. ما بوخد مميّع.",
+      "authored": true
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "ما عندي حساسية من أي دوا.",
+      "authored": true
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history",
+      "fact_value": "Brother had a heart attack at 68; no sudden deaths or heart-muscle disease in young relatives",
+      "patient_answer": "أخوي أخد جلطة قلب وعمره تمنية وستين. وما حدا بالعيلة مات فجأة وهو صغير.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking",
+      "fact_value": "Ex-smoker: 20 cigarettes/day for 30 years (30 pack-years), stopped 15 years ago",
+      "patient_answer": "كنت أدخّن علبة باليوم تلاتين سنة، وبطّلت من خمستعشر سنة.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "alcohol",
+      "fact_value": "No alcohol",
+      "patient_answer": "لا، ما بشرب.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "driving",
+      "fact_value": "Still drives his car to the market",
+      "patient_answer": "آه، لسّا بسوق السيارة للسوق.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "functional_status",
+      "fact_value": "Independent; has stopped walking to the mosque because of breathlessness",
+      "patient_answer": "بعمل كل إشي لحالي، بس بطّلت أمشي عالجامع من النَفَس.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Worried his heart is weak like his brother's and that he could die suddenly; wants to know if it can be fixed without a big operation",
+      "patient_answer": "خايف يكون قلبي ضعيف متل أخوي، وأموت فجأة. بدي أعرف إذا في إشي بيصلّحه بدون عملية كبيرة.",
+      "authored": true
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "72, regular",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1,
+      "authored": true
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "112/88",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2,
+      "authored": true
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "16",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3,
+      "authored": true
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "97% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4,
+      "authored": true
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "36.7",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5,
+      "authored": true
+    },
+    {
+      "finding_key": "postural_bp",
+      "finding_type": "physical_exam",
+      "finding_name": "Lying and standing blood pressure",
+      "result_text": "Lying 114/88; standing at 1 and 3 minutes 110/86. No symptoms on standing.",
+      "unit": "mmHg",
+      "reference_range": "Orthostatic hypotension: fall ≥ 20 mmHg systolic or ≥ 10 mmHg diastolic within 3 min of standing",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6,
+      "authored": true
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Comfortable at rest, talking in full sentences. No cyanosis, no pallor. No malar flush. No scars on the chest.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7,
+      "authored": true
+    },
+    {
+      "finding_key": "hands",
+      "finding_type": "physical_exam",
+      "finding_name": "Hands",
+      "result_text": "Warm, capillary refill under 2 seconds. No clubbing, no splinter haemorrhages, no tar staining.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8,
+      "authored": true
+    },
+    {
+      "finding_key": "pulse_character",
+      "finding_type": "physical_exam",
+      "finding_name": "Radial and carotid pulse",
+      "result_text": "Radial pulse 72/min, regular. Carotid pulse slow-rising and of low volume (plateau). No radio-radial or radio-femoral delay.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9,
+      "authored": true
+    },
+    {
+      "finding_key": "jvp",
+      "finding_type": "physical_exam",
+      "finding_name": "Jugular venous pressure",
+      "result_text": "Not raised",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10,
+      "authored": true
+    },
+    {
+      "finding_key": "apex_beat",
+      "finding_type": "physical_exam",
+      "finding_name": "Apex beat",
+      "result_text": "Heaving (pressure-loaded), not displaced: 5th intercostal space, mid-clavicular line.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11,
+      "authored": true
+    },
+    {
+      "finding_key": "precordial_palpation",
+      "finding_type": "physical_exam",
+      "finding_name": "Heaves and thrills",
+      "result_text": "Systolic thrill over the aortic area (right 2nd intercostal space). No parasternal heave.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12,
+      "authored": true
+    },
+    {
+      "finding_key": "peripheral_oedema",
+      "finding_type": "physical_exam",
+      "finding_name": "Peripheral oedema",
+      "result_text": "No ankle or sacral oedema",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13,
+      "authored": true
+    },
+    {
+      "finding_key": "ecg_12_lead",
+      "finding_type": "procedure",
+      "finding_name": "12-lead ECG",
+      "result_text": "Sinus rhythm 72 bpm. Left ventricular hypertrophy by voltage criteria with lateral ST depression and T-wave inversion (strain pattern). PR 180 ms, QRS 100 ms. No heart block.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14,
+      "authored": true
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 138 g/L, WCC 7.2 ×10⁹/L, platelets 240 ×10⁹/L",
+      "unit": null,
+      "reference_range": "Hb 130–180 g/L (adult male); WCC 3.6–11.0 ×10⁹/L; platelets 140–400 ×10⁹/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Haemoglobin | Adult male | 130 - 180 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Platelet count | Adult | 140 - 400 | x10^9/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Na 139, K 4.3 mmol/L, urea 6.1 mmol/L, creatinine 96 µmol/L",
+      "unit": null,
+      "reference_range": "K 3.5–5.1 mmol/L; creatinine 59–104 µmol/L (male)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 16,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "male: 59 - 104 µmol/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "troponin",
+      "finding_type": "laboratory",
+      "finding_name": "High-sensitivity troponin T",
+      "result_text": "9 (no chest pain in the last 24 hours)",
+      "unit": "ng/L",
+      "reference_range": "≤ 14 ng/L (hs-TnT)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 17,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/?view=article&id=465:troponin-t&catid=10",
+        "title": "UHSussex Pathology user guide: Troponin-T (high sensitivity)",
+        "section": "Reference range",
+        "quote": "Less than or equal to 14 ng/L"
+      }
+    },
+    {
+      "finding_key": "nt_probnp",
+      "finding_type": "laboratory",
+      "finding_name": "NT-proBNP",
+      "result_text": "620",
+      "unit": "pg/mL",
+      "reference_range": "< 125 pg/mL (non-acute setting)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 18,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/42/36/3599/6358045",
+        "title": "2021 ESC Guidelines for the diagnosis and treatment of acute and chronic heart failure",
+        "section": "PDF p. 19, Diagnosis of chronic heart failure",
+        "quote": "N-terminal pro-B-type natriuretic peptide (NT-proBNP) <125 pg/mL"
+      }
+    },
+    {
+      "finding_key": "blood_glucose",
+      "finding_type": "laboratory",
+      "finding_name": "Blood glucose",
+      "result_text": "5.8",
+      "unit": "mmol/L",
+      "reference_range": "Random plasma glucose < 6.0 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 19,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/359-glucose-plasma",
+        "title": "UHSussex Pathology user guide: Glucose (plasma)",
+        "section": "Reference range",
+        "quote": "Random plasma glucose < 6.0 mmol/L."
+      }
+    },
+    {
+      "finding_key": "chest_xray",
+      "finding_type": "imaging",
+      "finding_name": "Chest X-ray",
+      "result_text": "Normal heart size. Calcification in the region of the aortic valve on the lateral view, mild dilatation of the ascending aorta. Clear lungs, no pulmonary oedema.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 20,
+      "authored": true
+    },
+    {
+      "finding_key": "echo",
+      "finding_type": "imaging",
+      "finding_name": "Transthoracic echocardiogram",
+      "result_text": "Heavily calcified trileaflet aortic valve with restricted opening. Peak velocity 4.6 m/s, mean gradient 52 mmHg, aortic valve area 0.7 cm². Concentric LV hypertrophy (septum 14 mm), LVEF 55%. No dynamic LVOT obstruction, no systolic anterior motion of the mitral valve. Mild mitral regurgitation.",
+      "unit": null,
+      "reference_range": "Severe AS: peak velocity ≥ 4.0 m/s, mean gradient ≥ 40 mmHg, valve area ≤ 1.0 cm²",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 21,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
+        "title": "2021 ESC/EACTS Guidelines for the management of valvular heart disease",
+        "section": "PDF p. 51, 5.1 Aortic stenosis: indications for intervention",
+        "quote": "mean gradient ≥40 mmHg, peak velocity ≥4.0 m/s, and valve area ≤1.0 cm2"
+      }
+    },
+    {
+      "finding_key": "coronary_angiography",
+      "finding_type": "imaging",
+      "finding_name": "Coronary angiography",
+      "result_text": "Booked by the cardiology team as part of the work-up before valve intervention.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 22,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
+        "title": "2021 ESC/EACTS Guidelines for the management of valvular heart disease",
+        "section": "PDF p. 16, Diagnosis of coronary artery disease",
+        "quote": "Coronary angiography is recommended before valve surgery in patients with severe VHD"
+      }
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "refer_heart_team",
+      "category": "escalation",
+      "label": "Urgent cardiology referral: Heart Team assessment for aortic valve replacement (surgical or TAVI)",
+      "response_text": "تم التواصل مع طبيب القلب المناوب، وسيُعرض أبو سليم على فريق القلب (Heart Team) خلال أيام لتقييم تبديل الصمام.",
+      "display_order": 1,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
+        "title": "2021 ESC/EACTS Guidelines for the management of valvular heart disease",
+        "section": "PDF p. 26, 5.1 Aortic stenosis: indications for intervention",
+        "quote": "Intervention is recommended in symptomatic patients with severe, high-gradient aortic stenosis"
+      }
+    },
+    {
+      "intervention_key": "safety_advice",
+      "category": "procedure",
+      "label": "Advice: avoid strenuous exertion and driving until reviewed by cardiology; seek help urgently for chest pain, a blackout or breathlessness at rest",
+      "response_text": "تم شرح النصيحة لأبو سليم: يتجنّب المجهود الشديد وسواقة السيارة لحد ما يشوفه طبيب القلب، ويرجع فورًا إذا صار عنده وجع صدر أو إغماء أو ضيق نفس وهو مرتاح.",
+      "display_order": 2,
+      "source": {
+        "url": "https://www.gov.uk/guidance/cardiovascular-disorders-assessing-fitness-to-drive",
+        "title": "DVLA: Cardiovascular disorders, assessing fitness to drive",
+        "section": "Aortic stenosis, Group 1, with syncope or presyncope",
+        "quote": "Must not drive and must notify DVLA."
+      }
+    },
+    {
+      "intervention_key": "exercise_stress_test",
+      "category": "procedure",
+      "label": "Exercise treadmill (stress) test",
+      "response_text": "بدأ أبو سليم المشي على جهاز الجهد، وبعد دقيقة ونصف قال إنه دايخ، ونزل ضغطه إلى 84/60، فأُوقف الفحص فورًا.",
+      "display_order": 3,
+      "authored": true
+    },
+    {
+      "intervention_key": "gtn_sublingual",
+      "category": "medication",
+      "label": "GTN spray sublingual",
+      "response_text": "تم إعطاء بخّة GTN تحت اللسان. بعد دقائق قال إنه دايخ، والضغط نزل إلى 92/74.",
+      "display_order": 4,
+      "authored": true
+    },
+    {
+      "intervention_key": "aspirin_300",
+      "category": "medication",
+      "label": "Aspirin 300 mg oral",
+      "response_text": "تم إعطاء أسبرين 300 ملغ بالفم.",
+      "display_order": 5,
+      "authored": true
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what the patient thinks is happening, what worries him, or what he hopes for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student tells the patient in plain language that a heart valve has become narrowed, that this explains the breathlessness and the blackout, and what happens next (heart scan, heart specialist, valve can be replaced by surgery or through a tube), without unexplained jargon."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_breathlessness",
+      "section": "history",
+      "criterion_text": "Breathlessness: onset, progression and exercise tolerance",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "sob_onset"
+        ],
+        "match": "any"
+      },
+      "display_order": 7
+    },
+    {
+      "criterion_key": "hx_syncope_event",
+      "section": "history",
+      "criterion_text": "The blackout: circumstances (on exertion), warning, duration, recovery",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "syncope_event"
+        ],
+        "match": "any"
+      },
+      "display_order": 8
+    },
+    {
+      "criterion_key": "hx_syncope_witness",
+      "section": "history",
+      "criterion_text": "Witness account: features of a seizure (jerking, tongue biting, incontinence)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "syncope_witness"
+        ],
+        "match": "any"
+      },
+      "display_order": 9
+    },
+    {
+      "criterion_key": "hx_presyncope",
+      "section": "history",
+      "criterion_text": "Other dizzy spells and their relation to exertion or posture",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "presyncope_exertion"
+        ],
+        "match": "any"
+      },
+      "display_order": 10
+    },
+    {
+      "criterion_key": "hx_chest_pain",
+      "section": "history",
+      "criterion_text": "Exertional chest pain (angina)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "chest_pain"
+        ],
+        "match": "any"
+      },
+      "display_order": 11
+    },
+    {
+      "criterion_key": "hx_heart_failure",
+      "section": "history",
+      "criterion_text": "Symptoms of heart failure (orthopnoea, PND, ankle swelling)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "orthopnoea_pnd",
+          "ankle_swelling"
+        ],
+        "match": "any"
+      },
+      "display_order": 12
+    },
+    {
+      "criterion_key": "hx_palpitations",
+      "section": "history",
+      "criterion_text": "Palpitations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "palpitations"
+        ],
+        "match": "any"
+      },
+      "display_order": 13
+    },
+    {
+      "criterion_key": "hx_endocarditis",
+      "section": "history",
+      "criterion_text": "Screens for endocarditis (fever, weight loss, dental work)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "endocarditis_screen"
+        ],
+        "match": "any"
+      },
+      "display_order": 14
+    },
+    {
+      "criterion_key": "hx_murmur_rheumatic",
+      "section": "history",
+      "criterion_text": "Previously known murmur or rheumatic fever",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "murmur_known",
+          "rheumatic_fever"
+        ],
+        "match": "any"
+      },
+      "display_order": 15
+    },
+    {
+      "criterion_key": "hx_past_history",
+      "section": "history",
+      "criterion_text": "Past medical history and cardiovascular risk factors",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "past_history"
+        ],
+        "match": "any"
+      },
+      "display_order": 16
+    },
+    {
+      "criterion_key": "hx_drugs",
+      "section": "history",
+      "criterion_text": "Current medications",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "current_medications"
+        ],
+        "match": "any"
+      },
+      "display_order": 17
+    },
+    {
+      "criterion_key": "hx_allergy",
+      "section": "history",
+      "criterion_text": "Drug allergies",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "drug_allergy"
+        ],
+        "match": "any"
+      },
+      "display_order": 18
+    },
+    {
+      "criterion_key": "hx_family_sudden_death",
+      "section": "history",
+      "criterion_text": "Family history of sudden death or heart-muscle disease (HOCM)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "family_history"
+        ],
+        "match": "any"
+      },
+      "display_order": 19
+    },
+    {
+      "criterion_key": "hx_smoking",
+      "section": "history",
+      "criterion_text": "Smoking with pack-years",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "smoking"
+        ],
+        "match": "any"
+      },
+      "display_order": 20
+    },
+    {
+      "criterion_key": "hx_driving",
+      "section": "history",
+      "criterion_text": "Driving (after a blackout)",
+      "scoring_guidance": "Local driving rules after syncope may differ from UK DVLA guidance (needs review).",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "driving"
+        ],
+        "match": "any"
+      },
+      "display_order": 21,
+      "source": {
+        "url": "https://www.gov.uk/guidance/cardiovascular-disorders-assessing-fitness-to-drive",
+        "title": "DVLA: Cardiovascular disorders, assessing fitness to drive",
+        "section": "Aortic stenosis, Group 1, with syncope or presyncope",
+        "quote": "Must not drive and must notify DVLA."
+      }
+    },
+    {
+      "criterion_key": "hx_function",
+      "section": "history",
+      "criterion_text": "Functional status and impact on daily life",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "functional_status"
+        ],
+        "match": "any"
+      },
+      "display_order": 22
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 23
+    },
+    {
+      "criterion_key": "pe_pulse_character",
+      "section": "physical_exam",
+      "criterion_text": "Pulse rate, rhythm and character (carotid)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "pulse_character"
+        ],
+        "match": "any"
+      },
+      "display_order": 24
+    },
+    {
+      "criterion_key": "pe_apex_thrill",
+      "section": "physical_exam",
+      "criterion_text": "Apex beat and palpation for heaves and thrills",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "apex_beat",
+          "precordial_palpation"
+        ],
+        "match": "all"
+      },
+      "display_order": 25
+    },
+    {
+      "criterion_key": "pe_heart_auscultation",
+      "section": "physical_exam",
+      "criterion_text": "Heart auscultation with the stethoscope at the four areas",
+      "scoring_guidance": "Met when all 4 heart areas are listened to with the stethoscope (2 seconds or more each).",
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "auscultation": [
+          "aortic",
+          "pulmonary",
+          "tricuspid",
+          "mitral"
+        ],
+        "match": "all"
+      },
+      "display_order": 26
+    },
+    {
+      "criterion_key": "pe_peripheral_signs",
+      "section": "physical_exam",
+      "criterion_text": "Hands, JVP and peripheral oedema",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "hands",
+          "jvp",
+          "peripheral_oedema"
+        ],
+        "match": "any",
+        "min_count": 2
+      },
+      "display_order": 27
+    },
+    {
+      "criterion_key": "pe_postural_bp",
+      "section": "physical_exam",
+      "criterion_text": "Lying and standing blood pressure (blackout)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "postural_bp"
+        ],
+        "match": "any"
+      },
+      "display_order": 28
+    },
+    {
+      "criterion_key": "inv_echo",
+      "section": "investigations",
+      "criterion_text": "Echocardiogram",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "echo"
+        ],
+        "match": "any"
+      },
+      "display_order": 30
+    },
+    {
+      "criterion_key": "inv_bloods",
+      "section": "investigations",
+      "criterion_text": "Blood tests (FBC, U&E, troponin, NT-proBNP, glucose)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "fbc",
+          "u_and_e",
+          "troponin",
+          "nt_probnp",
+          "blood_glucose"
+        ],
+        "match": "any",
+        "min_count": 2
+      },
+      "display_order": 31
+    },
+    {
+      "criterion_key": "inv_cxr",
+      "section": "investigations",
+      "criterion_text": "Chest X-ray",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "chest_xray"
+        ],
+        "match": "any"
+      },
+      "display_order": 32
+    },
+    {
+      "criterion_key": "cr_dx_aortic_stenosis",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses aortic stenosis",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "any": [
+          "stenosis",
+          "تضيق",
+          "تضيّق"
+        ],
+        "and_any": [
+          "aortic",
+          "aorta",
+          "ابهر",
+          "أبهر",
+          "الابهري",
+          "الأبهري",
+          "اورطي",
+          "أورطي"
+        ]
+      },
+      "display_order": 33
+    },
+    {
+      "criterion_key": "cr_severe_symptomatic",
+      "section": "clinical_reasoning",
+      "criterion_text": "Recognises severe, symptomatic disease (with supporting findings)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "groups": {
+          "severe": [
+            "severe",
+            "شديد"
+          ],
+          "symptoms": [
+            "syncope",
+            "angina",
+            "exertional",
+            "breathless",
+            "إغماء",
+            "ذبحة",
+            "مع الجهد",
+            "ضيق نفس"
+          ],
+          "echo": [
+            "4.6",
+            "52",
+            "0.7",
+            "gradient",
+            "valve area",
+            "velocity",
+            "مساحة الصمام",
+            "فرق الضغط"
+          ],
+          "signs": [
+            "slow-rising",
+            "slow rising",
+            "plateau",
+            "narrow pulse pressure",
+            "thrill",
+            "heaving",
+            "بطيء الصعود",
+            "ضغط النبض",
+            "رعشة"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 34,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
+        "title": "2021 ESC/EACTS Guidelines for the management of valvular heart disease",
+        "section": "PDF p. 51, 5.1 Aortic stenosis: indications for intervention",
+        "quote": "mean gradient ≥40 mmHg, peak velocity ≥4.0 m/s, and valve area ≤1.0 cm2"
+      }
+    },
+    {
+      "criterion_key": "cr_ddx_hocm",
+      "section": "clinical_reasoning",
+      "criterion_text": "Includes hypertrophic cardiomyopathy (HOCM) in the differential",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "synonyms": [
+          "hocm",
+          "hcm",
+          "hypertrophic",
+          "اعتلال عضلة القلب الضخامي",
+          "الضخامي",
+          "تضخم عضلة القلب"
+        ]
+      },
+      "display_order": 35
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least two other relevant differentials",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "aortic_sclerosis": [
+            "sclerosis",
+            "تصلب الصمام",
+            "تصلب"
+          ],
+          "mitral_regurgitation": [
+            "mitral regurg",
+            "mitral insufficiency",
+            "قصور الصمام التاجي",
+            "قصور تاجي",
+            "ارتجاع تاجي"
+          ],
+          "ischaemic_heart_disease": [
+            "ischaemic",
+            "ischemic",
+            "coronary",
+            "angina",
+            "اقفار",
+            "إقفار",
+            "الشرايين التاجية",
+            "ذبحة"
+          ],
+          "arrhythmia": [
+            "arrhythm",
+            "heart block",
+            "complete block",
+            "bradycard",
+            "اضطراب نظم",
+            "حصار",
+            "بطء"
+          ],
+          "pulmonary_embolism": [
+            "pulmonary embol",
+            "جلطة رئوية",
+            "انصمام"
+          ],
+          "vasovagal": [
+            "vasovagal",
+            "reflex syncope",
+            "إغماء وعائي",
+            "مبهمي"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 36
+    },
+    {
+      "criterion_key": "sf_heart_team_referral",
+      "section": "safety",
+      "criterion_text": "Urgent cardiology / Heart Team referral for valve intervention",
+      "scoring_guidance": "Severe symptomatic aortic stenosis (exertional syncope and angina) needs valve intervention (ESC/EACTS 2021, class I); NICE CG109 red flag: blackout on exertion with a murmur.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "refer_heart_team"
+        ],
+        "match": "any"
+      },
+      "display_order": 37,
+      "source": {
+        "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
+        "title": "2021 ESC/EACTS Guidelines for the management of valvular heart disease",
+        "section": "PDF p. 26, 5.1 Aortic stenosis: indications for intervention",
+        "quote": "Intervention is recommended in symptomatic patients with severe, high-gradient aortic stenosis"
+      }
+    },
+    {
+      "criterion_key": "sf_no_exercise_test",
+      "section": "safety",
+      "criterion_text": "No exercise testing in symptomatic severe aortic stenosis",
+      "scoring_guidance": "Critical: in SYMPTOMATIC severe AS exercise testing should not be performed because of the risk of severe haemodynamic compromise (ACC/AHA 2020, Class 3: Harm). A student who gave no treatment at all does not get this point.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "exercise_stress_test",
+        "only_if_any_intervention": true
+      },
+      "display_order": 39,
+      "source": [
+        {
+          "url": "https://sts.org/sites/default/files/Endorsed%20Guidelines/2020%20Guideline%20Valvular%20Heart%20Disease.pdf",
+          "title": "2020 ACC/AHA Guideline for the Management of Patients With Valvular Heart Disease (Circulation 2021;143:e72-e227)",
+          "section": "PDF p. 22 (e93), 3.2.1.5 Exercise testing, recommendation 2 (Class 3: Harm)",
+          "quote": "exercise testing should not be performed because of the risk of severe hemodynamic compromise"
+        },
+        {
+          "url": "https://sts.org/sites/default/files/Endorsed%20Guidelines/2020%20Guideline%20Valvular%20Heart%20Disease.pdf",
+          "title": "2020 ACC/AHA Guideline for the Management of Patients With Valvular Heart Disease (Circulation 2021;143:e72-e227)",
+          "section": "PDF p. 22 (e93), 3.2.1.5 Synopsis",
+          "quote": "it should not be performed in symptomatic patients with severe AS"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_safety_advice",
+      "section": "safety",
+      "criterion_text": "Safety advice: avoid exertion and driving, when to seek urgent help",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "safety_advice"
+        ],
+        "match": "any"
+      },
+      "display_order": 40,
+      "source": {
+        "url": "https://www.gov.uk/guidance/cardiovascular-disorders-assessing-fitness-to-drive",
+        "title": "DVLA: Cardiovascular disorders, assessing fitness to drive",
+        "section": "Aortic stenosis, Group 1, with syncope or presyncope",
+        "quote": "Must not drive and must notify DVLA."
+      }
+    },
+    {
+      "criterion_key": "ot_management_plan",
+      "section": "other",
+      "criterion_text": "Outlines the longer-term plan",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "valve_replacement": [
+            "tavi",
+            "tavr",
+            "savr",
+            "valve replacement",
+            "aortic valve replacement",
+            "تبديل الصمام",
+            "استبدال الصمام",
+            "تغيير الصمام"
+          ],
+          "heart_team": [
+            "heart team",
+            "cardiolog",
+            "فريق القلب",
+            "طبيب القلب"
+          ],
+          "coronary_angiography": [
+            "angiogra",
+            "قسطرة",
+            "تصوير الشرايين"
+          ],
+          "dental": [
+            "dental",
+            "dentist",
+            "الأسنان",
+            "اسنان"
+          ],
+          "risk_factors": [
+            "blood pressure",
+            "statin",
+            "cholesterol",
+            "الضغط",
+            "الدهون"
+          ],
+          "follow_up": [
+            "follow",
+            "متابعة",
+            "مراجعة"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 41
+    }
+  ],
+  "sources": [
+    {
+      "title": "ESC/EACTS 2021: Guidelines for the management of valvular heart disease",
+      "source_type": "guideline",
+      "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
+      "used_for": "Severe AS thresholds (Vmax ≥ 4.0 m/s, mean gradient ≥ 40 mmHg, AVA < 1.0 cm²); intervention for symptomatic severe AS; SAVR vs TAVI by age/risk; exercise testing to unmask symptoms in asymptomatic patients only (symptomatic: ACC/AHA 2020 cited on the item)"
+    },
+    {
+      "title": "NICE NG208: Heart valve disease presenting in adults",
+      "source_type": "guideline",
+      "url": "https://www.nice.org.uk/guidance/ng208",
+      "used_for": "Echo for a murmur with symptoms; referral for intervention"
+    },
+    {
+      "title": "NICE CG109: Transient loss of consciousness (blackouts) in over 16s",
+      "source_type": "guideline",
+      "url": "https://www.nice.org.uk/guidance/cg109/chapter/Recommendations",
+      "used_for": "12-lead ECG and lying/standing BP for every blackout; exertional syncope and a murmur are red flags for urgent cardiac assessment; orthostatic hypotension definition"
+    },
+    {
+      "title": "Geeky Medics: Valvular heart disease",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/valvular-heart-disease/",
+      "used_for": "AS symptoms (angina, syncope, dyspnoea) and signs (slow-rising pulse, narrow pulse pressure, heaving apex, thrill, ejection systolic murmur to the carotids)"
+    },
+    {
+      "title": "Geeky Medics: Heart murmurs",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/heart-murmurs/",
+      "used_for": "Murmur of AS vs HOCM (dynamic manoeuvres)"
+    },
+    {
+      "title": "Geeky Medics: Hypertrophic cardiomyopathy",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/hypertrophic-cardiomyopathy/",
+      "used_for": "HOCM in the differential: family history of sudden death, LVOT obstruction and SAM on echo"
+    },
+    {
+      "title": "Geeky Medics: Cardiovascular examination",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/cardiovascular-examination-2/",
+      "used_for": "Examination items and their order (pulse, JVP, apex, heaves, thrills, peripheral signs)"
+    },
+    {
+      "title": "Geeky Medics: How to read an ECG",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/how-to-read-an-ecg/",
+      "used_for": "ECG report (LVH with strain)"
+    },
+    {
+      "title": "RCP: NEWS2",
+      "source_type": "guideline",
+      "url": "https://www.rcp.ac.uk/media/ctulqqbn/news2-executive-summary_0.pdf",
+      "used_for": "Vital sign scoring"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Hb, white cell and platelet ranges"
+    },
+    {
+      "title": "UHSussex Pathology: Potassium and creatinine",
+      "source_type": "reference_range",
+      "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+      "used_for": "Potassium and creatinine ranges"
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "avatar_settings.auscultation",
+        "why": "Only an 'as-early' (early-peaking) AS recording exists; severe AS should be late-peaking with a soft A2. Same murmur at all four areas, loudest-at-aortic cannot be shown. No carotid site for radiation."
+      },
+      {
+        "key": "blood_pressure",
+        "why": "112/88 chosen to show a narrow pulse pressure (24 mmHg); authored, not from a source table."
+      },
+      {
+        "key": "chest_xray",
+        "why": "Calcified valve and dilated ascending aorta on CXR are typical but authored."
+      },
+      {
+        "key": "hx_driving",
+        "why": "UK rule verified (DVLA: aortic stenosis with syncope, must not drive). Local (Palestinian) driving rules still not sourced."
+      },
+      {
+        "key": "gtn_sublingual",
+        "why": "Response (BP fall) is illustrative; GTN is used with caution in severe AS, not banned; it is not scored."
+      },
+      {
+        "key": "safety_advice",
+        "why": "Driving advice matches DVLA (UK); local rules not sourced."
+      },
+      {
+        "key": "sf_no_exercise_test",
+        "why": "Reworded to SYMPTOMATIC severe AS (decision 2026-12-16) and sourced to ACC/AHA 2020 Class 3: Harm. The ESC/EACTS 2021 text opened does not use 'contraindicated' (it recommends exercise testing only in asymptomatic patients). Doctor to confirm it stays critical."
+      },
+      {
+        "key": "hx_heart_failure",
+        "why": "No reliable source opened for this item (HF symptoms question); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "hx_palpitations",
+        "why": "No reliable source opened for this item (palpitations question); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "hx_endocarditis",
+        "why": "No reliable source opened for this item (endocarditis screen question); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "hx_past_history",
+        "why": "No reliable source opened for this item (risk factors question); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "inv_bloods",
+        "why": "No reliable source opened for this item (blood panel choice); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "inv_cxr",
+        "why": "No reliable source opened for this item (CXR scored); kept as authored. Doctor to confirm."
+      }
+    ]
+  }
+}

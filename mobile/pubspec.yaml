@@ -38,6 +38,11 @@ dependencies:
   web: ^1.1.0
   flutter_svg: ^2.0.10
   flutter_secure_storage: ^11.2.0
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
+  webview_flutter_wkwebview: ^3.26.2
+  url_launcher: ^6.3.3
+  permission_handler: 12.0.3
 
 dev_dependencies:
   flutter_test:
@@ -49,6 +54,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  webview_flutter_platform_interface: ^2.15.1
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -67,6 +73,20 @@ flutter:
   # OSCE Prep: الفهرس وملفات الدروس (JSON)
   - assets/osce_prep/
   - assets/osce_prep/lessons/
+  # ECG Trainer: التمارين (JSON) وصور كل تمرين، يكتبها tools/ecg_trainer export_exercises
+  - assets/ecg_trainer/
+  - assets/ecg_trainer/ptbxl-00002/
+  - assets/ecg_trainer/ptbxl-00003/
+  - assets/ecg_trainer/ptbxl-00012/
+  - assets/ecg_trainer/ptbxl-00014/
+  - assets/ecg_trainer/ptbxl-00021/
+  - assets/ecg_trainer/ptbxl-00078/
+  - assets/ecg_trainer/ptbxl-00103/
+  - assets/ecg_trainer/ptbxl-00108/
+  - assets/ecg_trainer/ptbxl-00263/
+  - assets/ecg_trainer/ptbxl-00282/
+  - assets/ecg_trainer/ptbxl-00330/
+  - assets/ecg_trainer/ptbxl-00337/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

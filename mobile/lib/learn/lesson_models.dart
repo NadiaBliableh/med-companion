@@ -1,5 +1,6 @@
 /// GET /learning/lessons/{id} : تفاصيل الدرس (أقسام مرتّبة + مسرد + مصادر).
 /// يطابق backend/docs/heart-chambers-lesson-13.json. العناوين إنجليزية دائمًا.
+library;
 
 int _int(dynamic v) => (v as num?)?.toInt() ?? 0;
 
@@ -150,6 +151,7 @@ class LessonDetail {
   const LessonDetail({
     required this.id,
     required this.title,
+    this.lessonKey,
     required this.description,
     required this.canOpen,
     required this.isAvailable,
@@ -161,6 +163,7 @@ class LessonDetail {
 
   final int id;
   final String title;
+  final String? lessonKey;
   final String? description;
   final bool canOpen;
   final bool isAvailable;
@@ -184,6 +187,7 @@ class LessonDetail {
     return LessonDetail(
       id: _int(j['id']),
       title: (j['title'] ?? '') as String,
+      lessonKey: j['lesson_key'] as String?,
       description: j['description'] as String?,
       canOpen: (j['can_open'] ?? false) as bool,
       isAvailable: (j['is_available'] ?? false) as bool,

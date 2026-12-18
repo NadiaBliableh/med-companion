@@ -1,0 +1,1769 @@
+{
+  "case": {
+    "title": "Abdominal swelling and jaundice – Decompensated cirrhosis with ascites",
+    "specialty": "Gastroenterology",
+    "difficulty": "hard"
+  },
+  "version": {
+    "patient_name": "أبو يوسف",
+    "patient_age": 55,
+    "patient_sex": "male",
+    "chief_complaint": "انتفاخ بالبطن واصفرار بالعيون منذ ثلاثة أسابيع",
+    "expected_diagnosis": "Decompensated cirrhosis (chronic hepatitis B) with ascites and jaundice, complicated by spontaneous bacterial peritonitis",
+    "student_instructions": "أنت ضمن الفريق الطبي في قسم الباطنة. حضر أبو يوسف، ٥٥ سنة، بانتفاخ في البطن واصفرار في العينين. المطلوب: أخذ القصة المرضية، وفحص البطن وعلامات أمراض الكبد المزمنة، وطلب الفحوصات المناسبة وتفسير نتائجها، ثم ذكر التشخيص الأرجح وخطة العلاج.",
+    "time_limit_minutes": 10,
+    "pass_mark": 32,
+    "avatar_settings": {
+      "pain_level": 2,
+      "anxiety": true,
+      "respiratory_rate": 20,
+      "hand_on_chest": false,
+      "avatar": "male_mid",
+      "signs": [
+        {
+          "type": "jaundice",
+          "severity": "moderate"
+        }
+      ],
+      "dynamic_signs": false,
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "vesicular"
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Abu Yousef",
+      "patient_answer": "أنا أبو يوسف.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 55 years",
+      "patient_answer": "عمري خمسة وخمسين سنة.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Married with four children; lives with his family",
+      "patient_answer": "متجوّز وعندي أربع ولاد، وساكنين كلنا سوا.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "occupation",
+      "fact_value": "Taxi driver",
+      "patient_answer": "شوفير تكسي.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Abdomen swelling for 3 weeks and yellow eyes",
+      "patient_answer": "بطني صار ينفخ ويكبر من تلات أسابيع، ومرتي قالتلي عيونك صاروا أصفر.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "distension_course",
+      "fact_value": "Gradual abdominal swelling over 3 weeks; trousers no longer close; abdomen feels heavy and tight",
+      "patient_answer": "شوي شوي عم يكبر، صار البنطلون ما يسكّر علي، وحاسس بطني تقيل ومشدود.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "jaundice_course",
+      "fact_value": "Yellow eyes noticed 2 weeks ago; dark urine; normal-coloured stools; mild itch",
+      "patient_answer": "من أسبوعين لاحظوا عيوني صفر، والبول صار غامق متل الشاي، والبراز لونه عادي. وجسمي بحكّني شوي.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "abdominal_pain",
+      "fact_value": "Mild diffuse abdominal pain for 2 days, worse than before",
+      "patient_answer": "من يومين بطني بوجعني وجع خفيف بكل مكان، أكتر من قبل.",
+      "authored": true
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "fever",
+      "fact_value": "Feverish with chills since yesterday",
+      "patient_answer": "من مبارح حاسس بسخونة وبرد.",
+      "authored": true
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "confusion",
+      "fact_value": "No confusion, no sleep reversal; family have not noticed any change in behaviour",
+      "patient_answer": "لا، راسي صاحي، ونومي عادي، ومرتي ما لاحظت إشي غريب علي.",
+      "authored": true
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "gi_bleeding",
+      "fact_value": "No vomiting of blood, no black stools",
+      "patient_answer": "لا، ما استفرغت دم، والبراز مش أسود.",
+      "authored": true
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "leg_swelling",
+      "fact_value": "Both ankles swollen for 2 weeks",
+      "patient_answer": "آه، رجليّ التنتين ورموا من أسبوعين.",
+      "authored": true
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "breathlessness",
+      "fact_value": "Slightly breathless lying flat because of the tight abdomen; no cough",
+      "patient_answer": "لما أنام على ظهري بحس نفَسي ضيق شوي من البطن. ما في سعلة.",
+      "authored": true
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "appetite_weight",
+      "fact_value": "Poor appetite; arms and legs thinner although weight has gone up with the abdomen",
+      "patient_answer": "ما إلي نفس آكل، وإيديّ ورجليّ صاروا رفاع، بس الوزن زاد من البطن.",
+      "authored": true
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "hepatitis_b",
+      "fact_value": "Told he had hepatitis B 10 years ago at a blood donation; saw a doctor once, never followed up, never treated",
+      "patient_answer": "قبل عشر سنين لما تبرّعت بالدم قالولي عندك التهاب كبد B. رحت لدكتور مرة وما كمّلت، وما أخدت علاج.",
+      "authored": true
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "other_history",
+      "fact_value": "No diabetes, no heart or kidney disease",
+      "patient_answer": "ما عندي سكري ولا قلب ولا كلى.",
+      "authored": true
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "viral_risk_factors",
+      "fact_value": "Blood transfusion after a car accident in 1995; no injecting drug use, no tattoos",
+      "patient_answer": "سنة الخمسة وتسعين عملت حادث وأعطوني دم. غير هيك لا إبر ولا وشم.",
+      "authored": true
+    },
+    {
+      "category": "medications",
+      "fact_key": "current_medications",
+      "fact_value": "Ibuprofen from the pharmacy for back pain for 2 weeks; a herbal mixture from a herbalist for the abdomen; no other medicines",
+      "patient_answer": "بوخد بروفين من الصيدلية لوجع ضهري من أسبوعين، ومرتي جابتلي خلطة أعشاب من العطّار للبطن. غير هيك ما بوخد إشي.",
+      "authored": true
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "ما عندي حساسية من أي دوا.",
+      "authored": true
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history",
+      "fact_value": "Brother also has hepatitis B; mother died of liver disease",
+      "patient_answer": "أخوي كمان عنده التهاب الكبد B، وإمي الله يرحمها توفت من مرض بالكبد.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "alcohol",
+      "fact_value": "Never drinks alcohol",
+      "patient_answer": "لا، عمري ما شربت.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking",
+      "fact_value": "10 cigarettes a day",
+      "patient_answer": "بدخّن شي عشر سجاير باليوم.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Worried it is the same illness that killed his mother or cancer; wants the fluid drained because he is exhausted",
+      "patient_answer": "خايف يكون نفس اللي صار مع إمي، أو يكون سرطان… بدي يسحبوا هالمي من بطني، تعبت.",
+      "authored": true
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "104, regular",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1,
+      "authored": true
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "106/68",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2,
+      "authored": true
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "20",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3,
+      "authored": true
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "96% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4,
+      "authored": true
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "37.9",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5,
+      "authored": true
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Jaundiced sclerae and skin. Pale conjunctivae. Thin arms with muscle wasting and a distended abdomen. Spider naevi on the upper chest, gynaecomastia. No scratch marks.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6,
+      "authored": true
+    },
+    {
+      "finding_key": "hands",
+      "finding_type": "physical_exam",
+      "finding_name": "Hands",
+      "result_text": "Palmar erythema, leukonychia. No clubbing, no Dupuytren's contracture.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7,
+      "authored": true
+    },
+    {
+      "finding_key": "encephalopathy_screen",
+      "finding_type": "physical_exam",
+      "finding_name": "Conscious level and asterixis",
+      "result_text": "Alert and oriented, GCS 15. No flapping tremor (asterixis). No fetor hepaticus.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8,
+      "authored": true
+    },
+    {
+      "finding_key": "abdomen_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "Abdominal inspection",
+      "result_text": "Grossly distended abdomen with full flanks, everted umbilicus and prominent veins around the umbilicus (caput medusae).",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9,
+      "authored": true
+    },
+    {
+      "finding_key": "abdomen_palpation",
+      "finding_type": "physical_exam",
+      "finding_name": "Abdominal palpation",
+      "result_text": "Tense abdomen, mildly tender all over without guarding or rebound. Liver edge not palpable. Spleen tip palpable about 4 cm below the left costal margin (difficult because of the ascites).",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10,
+      "authored": true
+    },
+    {
+      "finding_key": "shifting_dullness",
+      "finding_type": "physical_exam",
+      "finding_name": "Percussion: shifting dullness",
+      "result_text": "Dull in both flanks; the dullness shifts when he turns on his side (shifting dullness positive).",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11,
+      "authored": true
+    },
+    {
+      "finding_key": "peripheral_oedema",
+      "finding_type": "physical_exam",
+      "finding_name": "Peripheral oedema",
+      "result_text": "Pitting oedema to mid-shin on both sides",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12,
+      "authored": true
+    },
+    {
+      "finding_key": "ascitic_tap",
+      "finding_type": "procedure",
+      "finding_name": "Diagnostic ascitic tap (paracentesis)",
+      "result_text": "Straw-coloured, slightly cloudy fluid. Neutrophils 420 cells/mm³. Ascitic albumin 8 g/L, total protein 12 g/L. Gram stain: no organisms seen. Culture inoculated into blood-culture bottles (pending). Amylase normal. Cytology sent.",
+      "unit": null,
+      "reference_range": "Neutrophils ≥ 250 cells/mm³ = spontaneous bacterial peritonitis. SAAG = serum albumin − ascitic albumin; ≥ 11 g/L = portal hypertension.",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13,
+      "source": [
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+          "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+          "section": "PDF p. 4, Ascites: diagnosis",
+          "quote": "A neutrophil count above 250 cells/µl is required to diagnose SBP"
+        },
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+          "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+          "section": "PDF p. 4, Ascites: diagnosis",
+          "quote": "The SAAG should be calculated when the cause of ascites is not immediately evident"
+        }
+      ]
+    },
+    {
+      "finding_key": "child_pugh",
+      "finding_type": "procedure",
+      "finding_name": "Child-Pugh score",
+      "result_text": "11 points, class C: bilirubin 72 µmol/L (3) + albumin 25 g/L (3) + INR 1.6 (1) + gross ascites (3) + no encephalopathy (1).",
+      "unit": null,
+      "reference_range": "Class A 5–6, B 7–9, C 10–15",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14,
+      "authored": true
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 112 g/L, MCV 96 fL, WCC 12.6 ×10⁹/L (neutrophils 9.8), platelets 78 ×10⁹/L",
+      "unit": null,
+      "reference_range": "Hb 130–180 g/L (adult male); WCC 3.6–11.0 ×10⁹/L; platelets 140–400 ×10⁹/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Haemoglobin | Adult male | 130 - 180 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Platelet count | Adult | 140 - 400 | x10^9/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "lfts",
+      "finding_type": "laboratory",
+      "finding_name": "Liver function tests",
+      "result_text": "Bilirubin 72 µmol/L, ALT 58 U/L, AST 96 U/L, ALP 160 U/L, GGT 90 U/L, albumin 25 g/L",
+      "unit": null,
+      "reference_range": "Bilirubin ≤ 21 µmol/L; ALT ≤ 41 U/L; AST ≤ 40 U/L; ALP 40–129 U/L; GGT 10–71 U/L; albumin 35–52 g/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 16,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/205-bilirubin-total",
+          "title": "UHSussex Pathology user guide: Bilirubin (total)",
+          "section": "Reference range",
+          "quote": "up to 21 µmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/106-alt",
+          "title": "UHSussex Pathology user guide: ALT",
+          "section": "Reference range",
+          "quote": "male: up to 41 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/149-ast",
+          "title": "UHSussex Pathology user guide: AST",
+          "section": "Reference range",
+          "quote": "male: 0 - 40 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/110-alp",
+          "title": "UHSussex Pathology user guide: ALP",
+          "section": "Reference range",
+          "quote": "male: 40 - 129 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/352-gamma-gt",
+          "title": "UHSussex Pathology user guide: Gamma GT",
+          "section": "Reference range",
+          "quote": "male: 10 - 71 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/107-albumin-serum",
+          "title": "UHSussex Pathology user guide: Albumin (serum)",
+          "section": "Reference range",
+          "quote": "35 - 52 g/L (adult)"
+        }
+      ]
+    },
+    {
+      "finding_key": "coagulation",
+      "finding_type": "laboratory",
+      "finding_name": "Clotting screen",
+      "result_text": "INR 1.6, PT 18 s",
+      "unit": null,
+      "reference_range": "INR 0.8–1.2",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 17,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/haematology-transfusion/coagulation-tests/144-coagulation-screen",
+        "title": "UHSussex Pathology user guide: Coagulation screen",
+        "section": "Reference range",
+        "quote": "INR 0.8 - 1.2"
+      }
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Na 129, K 4.1 mmol/L, urea 7.8 mmol/L, creatinine 104 µmol/L",
+      "unit": null,
+      "reference_range": "Na 136–145 mmol/L; K 3.5–5.1 mmol/L; creatinine 59–104 µmol/L (male)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 18,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+          "title": "UHSussex Pathology user guide: Sodium (serum)",
+          "section": "Reference range",
+          "quote": "136 -145 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "male: 59 - 104 µmol/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "crp",
+      "finding_type": "laboratory",
+      "finding_name": "CRP",
+      "result_text": "64",
+      "unit": "mg/L",
+      "reference_range": "< 5 mg/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 19,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/210-crp",
+        "title": "UHSussex Pathology user guide: CRP",
+        "section": "Reference range",
+        "quote": "< 5 mg/L"
+      }
+    },
+    {
+      "finding_key": "blood_glucose",
+      "finding_type": "laboratory",
+      "finding_name": "Blood glucose",
+      "result_text": "6.1",
+      "unit": "mmol/L",
+      "reference_range": "Random plasma glucose < 6.0 mmol/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 20,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/359-glucose-plasma",
+        "title": "UHSussex Pathology user guide: Glucose (plasma)",
+        "section": "Reference range",
+        "quote": "Random plasma glucose < 6.0 mmol/L."
+      }
+    },
+    {
+      "finding_key": "blood_cultures",
+      "finding_type": "laboratory",
+      "finding_name": "Blood cultures",
+      "result_text": "Taken. Result pending.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 21,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 19, Spontaneous bacterial peritonitis",
+        "quote": "Blood cultures should be performed in all patients with suspected SBP before starting antibiotic treatment"
+      }
+    },
+    {
+      "finding_key": "hepatitis_serology",
+      "finding_type": "laboratory",
+      "finding_name": "Viral hepatitis serology",
+      "result_text": "HBsAg positive, HBeAg negative, anti-HBe positive, HBV DNA 18,000 IU/mL. Anti-HCV negative. Anti-HDV negative.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 22,
+      "source": [
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/HepB-English-report.pdf",
+          "title": "EASL 2017 Clinical Practice Guidelines on the management of hepatitis B virus infection",
+          "section": "PDF p. 3, Natural history: phase 4",
+          "quote": "HBeAg-negative chronic hepatitis B is characterised by the lack of serum HBeAg"
+        },
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/HepB-English-report.pdf",
+          "title": "EASL 2017 Clinical Practice Guidelines on the management of hepatitis B virus infection",
+          "section": "PDF p. 1, Summary",
+          "quote": "all cirrhotic patients with detectable HBV DNA should be treated"
+        }
+      ]
+    },
+    {
+      "finding_key": "afp",
+      "finding_type": "laboratory",
+      "finding_name": "Alpha-fetoprotein",
+      "result_text": "4",
+      "unit": "kU/L",
+      "reference_range": "0–5.8 kU/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 23,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/?view=article&id=105:afp&catid=10",
+        "title": "UHSussex Pathology user guide: AFP",
+        "section": "Reference range",
+        "quote": "0 - 5.8 KU/L"
+      }
+    },
+    {
+      "finding_key": "us_abdomen",
+      "finding_type": "imaging",
+      "finding_name": "Abdominal ultrasound with Doppler",
+      "result_text": "Small, coarse, nodular liver; no focal liver lesion. Large-volume ascites. Spleen 15.5 cm. Portal vein patent; no portal vein thrombosis.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 24,
+      "authored": true
+    },
+    {
+      "finding_key": "chest_xray",
+      "finding_type": "imaging",
+      "finding_name": "Chest X-ray",
+      "result_text": "Raised hemidiaphragms. No consolidation, no pleural effusion.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 25,
+      "authored": true
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "iv_antibiotic_sbp",
+      "category": "medication",
+      "label": "IV antibiotic for SBP per local guideline (e.g. a third-generation cephalosporin)",
+      "response_text": "تم إعطاء أول جرعة مضاد حيوي بالوريد حسب البروتوكول المحلي.",
+      "display_order": 1,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 21, Spontaneous bacterial peritonitis",
+        "quote": "Third-generation cephalosporins are recommended as first-line antibiotic treatment for community-acquired SBP"
+      }
+    },
+    {
+      "intervention_key": "iv_albumin",
+      "category": "medication",
+      "label": "Human albumin solution IV: 1.5 g/kg today and 1 g/kg on day 3",
+      "response_text": "تم بدء الألبومين بالوريد حسب الوزن، والجرعة الثانية مكتوبة لليوم الثالث.",
+      "display_order": 2,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 29, Spontaneous bacterial peritonitis",
+        "quote": "Albumin (1.5 g/kg at diagnosis and 1 g/kg on day three)"
+      }
+    },
+    {
+      "intervention_key": "stop_nsaid_herbal",
+      "category": "medication",
+      "label": "Stop ibuprofen and the herbal mixture; no NSAIDs",
+      "response_text": "تم إيقاف البروفين وخلطة الأعشاب، وتم شرح السبب لأبو يوسف.",
+      "display_order": 3,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 26, Acute kidney injury: recommendations",
+        "quote": "vasodilators, NSAIDs and nephrotoxic drugs should be immediately stopped"
+      }
+    },
+    {
+      "intervention_key": "diclofenac_im",
+      "category": "medication",
+      "label": "Diclofenac 75 mg IM for the abdominal pain",
+      "response_text": "تم إعطاء ديكلوفيناك 75 ملغ بالعضل.",
+      "display_order": 4,
+      "authored": true
+    },
+    {
+      "intervention_key": "paracetamol",
+      "category": "medication",
+      "label": "Paracetamol 1 g oral (maximum 3 g in 24 h in decompensated cirrhosis)",
+      "response_text": "تم إعطاء باراسيتامول 1 غم بالفم.",
+      "display_order": 5,
+      "effect": {
+        "pain_level": 1
+      },
+      "source": [
+        {
+          "url": "https://basl.org.uk/uploads/BHPG/Paracetamol%20Position%20Statement_Mar%202022.pdf",
+          "title": "British Hepatology Pharmacy Group: Prescribing weight-adjusted oral paracetamol in adults (position statement, March 2022)",
+          "section": "PDF p. 2",
+          "quote": "A reduction of the maximum dose of oral paracetamol to 3g in 24 hours"
+        },
+        {
+          "url": "https://basl.org.uk/uploads/BHPG/Paracetamol%20Position%20Statement_Mar%202022.pdf",
+          "title": "British Hepatology Pharmacy Group: Prescribing weight-adjusted oral paracetamol in adults (position statement, March 2022)",
+          "section": "PDF p. 2",
+          "quote": "This reduction should also be considered for patients with decompensated cirrhosis"
+        }
+      ]
+    },
+    {
+      "intervention_key": "spironolactone",
+      "category": "medication",
+      "label": "Spironolactone 100 mg oral daily",
+      "response_text": "تم وصف سبيرونولاكتون 100 ملغ باليوم.",
+      "display_order": 6,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 6, Moderate ascites",
+        "quote": "anti-mineralocorticoid drug alone, starting at 100 mg/day"
+      }
+    },
+    {
+      "intervention_key": "salt_restriction",
+      "category": "procedure",
+      "label": "No-added-salt diet; dietitian review",
+      "response_text": "تم شرح نظام الأكل بدون ملح زيادة، وطلب أخصائية التغذية.",
+      "display_order": 7,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 5, Moderate ascites",
+        "quote": "A moderate restriction of sodium intake (80–120 mmol/day)"
+      }
+    },
+    {
+      "intervention_key": "call_hepatology",
+      "category": "escalation",
+      "label": "Inform the gastroenterology / hepatology team",
+      "response_text": "تم إبلاغ فريق الجهاز الهضمي والكبد، وسيرون أبو يوسف اليوم.",
+      "display_order": 8,
+      "authored": true
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what the patient thinks is happening, what worries him, or what he hopes for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student tells the patient in plain language that the liver is scarred, that the fluid in the abdomen is infected, that a needle sample, antibiotics through a drip and a protein infusion are needed, and what happens next, without unexplained jargon."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_distension",
+      "section": "history",
+      "criterion_text": "Abdominal swelling: onset and progression",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "distension_course"
+        ],
+        "match": "any"
+      },
+      "display_order": 7
+    },
+    {
+      "criterion_key": "hx_jaundice",
+      "section": "history",
+      "criterion_text": "Jaundice, urine and stool colour",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "jaundice_course"
+        ],
+        "match": "any"
+      },
+      "display_order": 8
+    },
+    {
+      "criterion_key": "hx_pain_fever",
+      "section": "history",
+      "criterion_text": "Abdominal pain and fever (infection of the ascites)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "abdominal_pain",
+          "fever"
+        ],
+        "match": "all"
+      },
+      "display_order": 9
+    },
+    {
+      "criterion_key": "hx_encephalopathy",
+      "section": "history",
+      "criterion_text": "Confusion or change in sleep/behaviour",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "confusion"
+        ],
+        "match": "any"
+      },
+      "display_order": 10
+    },
+    {
+      "criterion_key": "hx_gi_bleeding",
+      "section": "history",
+      "criterion_text": "Haematemesis or melaena",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "gi_bleeding"
+        ],
+        "match": "any"
+      },
+      "display_order": 11
+    },
+    {
+      "criterion_key": "hx_oedema_breathlessness",
+      "section": "history",
+      "criterion_text": "Leg swelling and breathlessness",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "leg_swelling",
+          "breathlessness"
+        ],
+        "match": "any"
+      },
+      "display_order": 12
+    },
+    {
+      "criterion_key": "hx_appetite_weight",
+      "section": "history",
+      "criterion_text": "Appetite and weight (muscle loss)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "appetite_weight"
+        ],
+        "match": "any"
+      },
+      "display_order": 13
+    },
+    {
+      "criterion_key": "hx_hepatitis_b",
+      "section": "history",
+      "criterion_text": "Known hepatitis B and its follow-up",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "hepatitis_b"
+        ],
+        "match": "any"
+      },
+      "display_order": 14
+    },
+    {
+      "criterion_key": "hx_viral_risk",
+      "section": "history",
+      "criterion_text": "Risk factors for viral hepatitis",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "viral_risk_factors"
+        ],
+        "match": "any"
+      },
+      "display_order": 15
+    },
+    {
+      "criterion_key": "hx_alcohol",
+      "section": "history",
+      "criterion_text": "Alcohol intake",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "alcohol"
+        ],
+        "match": "any"
+      },
+      "display_order": 16
+    },
+    {
+      "criterion_key": "hx_drugs_nsaid_herbal",
+      "section": "history",
+      "criterion_text": "Medications including NSAIDs and herbal remedies",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "current_medications"
+        ],
+        "match": "any"
+      },
+      "display_order": 17
+    },
+    {
+      "criterion_key": "hx_allergy",
+      "section": "history",
+      "criterion_text": "Drug allergies",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "drug_allergy"
+        ],
+        "match": "any"
+      },
+      "display_order": 18
+    },
+    {
+      "criterion_key": "hx_family",
+      "section": "history",
+      "criterion_text": "Family history of liver disease",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "family_history"
+        ],
+        "match": "any"
+      },
+      "display_order": 19
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 20
+    },
+    {
+      "criterion_key": "pe_cld_stigmata",
+      "section": "physical_exam",
+      "criterion_text": "Stigmata of chronic liver disease (general inspection and hands)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "general_inspection",
+          "hands"
+        ],
+        "match": "all"
+      },
+      "display_order": 21
+    },
+    {
+      "criterion_key": "pe_encephalopathy",
+      "section": "physical_exam",
+      "criterion_text": "Conscious level and asterixis",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "encephalopathy_screen"
+        ],
+        "match": "any"
+      },
+      "display_order": 22
+    },
+    {
+      "criterion_key": "pe_abdomen",
+      "section": "physical_exam",
+      "criterion_text": "Abdominal inspection and palpation (liver, spleen, tenderness)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "abdomen_inspection",
+          "abdomen_palpation"
+        ],
+        "match": "all"
+      },
+      "display_order": 23
+    },
+    {
+      "criterion_key": "pe_shifting_dullness",
+      "section": "physical_exam",
+      "criterion_text": "Shifting dullness",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "shifting_dullness"
+        ],
+        "match": "any"
+      },
+      "display_order": 24
+    },
+    {
+      "criterion_key": "pe_oedema",
+      "section": "physical_exam",
+      "criterion_text": "Peripheral oedema",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "peripheral_oedema"
+        ],
+        "match": "any"
+      },
+      "display_order": 25
+    },
+    {
+      "criterion_key": "inv_ascitic_tap",
+      "section": "investigations",
+      "criterion_text": "Diagnostic ascitic tap",
+      "scoring_guidance": "Every patient with cirrhosis and ascites admitted to hospital needs a diagnostic tap to exclude SBP (BSG 2020, EASL 2018).",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "ascitic_tap"
+        ],
+        "match": "any"
+      },
+      "display_order": 26,
+      "source": [
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+          "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+          "section": "PDF p. 4, Ascites: diagnosis",
+          "quote": "with new onset grade 2 or 3 ascites, or in those hospitalised"
+        },
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+          "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+          "section": "PDF p. 4, Ascites: diagnosis",
+          "quote": "A neutrophil count above 250 cells/µl is required to diagnose SBP"
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_liver_bloods",
+      "section": "investigations",
+      "criterion_text": "LFTs, clotting, FBC and U&E",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "lfts",
+          "coagulation",
+          "fbc",
+          "u_and_e"
+        ],
+        "match": "all"
+      },
+      "display_order": 28
+    },
+    {
+      "criterion_key": "inv_infection_screen",
+      "section": "investigations",
+      "criterion_text": "Blood cultures and CRP",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "blood_cultures",
+          "crp"
+        ],
+        "match": "any"
+      },
+      "display_order": 29,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 19, Spontaneous bacterial peritonitis",
+        "quote": "Blood cultures should be performed in all patients with suspected SBP before starting antibiotic treatment"
+      }
+    },
+    {
+      "criterion_key": "inv_ultrasound",
+      "section": "investigations",
+      "criterion_text": "Abdominal ultrasound with Doppler",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "us_abdomen"
+        ],
+        "match": "any"
+      },
+      "display_order": 30,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 4, Ascites: diagnosis",
+        "quote": "history, physical examination, abdominal ultrasound, and laboratory"
+      }
+    },
+    {
+      "criterion_key": "inv_hepatitis_serology",
+      "section": "investigations",
+      "criterion_text": "Viral hepatitis serology",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "hepatitis_serology"
+        ],
+        "match": "any"
+      },
+      "display_order": 31
+    },
+    {
+      "criterion_key": "cr_dx_cirrhosis_ascites",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses decompensated cirrhosis with ascites",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "any": [
+          "cirrhosis",
+          "chronic liver disease",
+          "decompensat",
+          "تشمع",
+          "تليف",
+          "تشمّع"
+        ],
+        "and_any": [
+          "ascites",
+          "استسقاء",
+          "حبن",
+          "decompensat",
+          "مي بالبطن",
+          "سوائل بالبطن"
+        ]
+      },
+      "display_order": 32
+    },
+    {
+      "criterion_key": "cr_sbp",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses spontaneous bacterial peritonitis",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "synonyms": [
+          "sbp",
+          "spontaneous bacterial peritonitis",
+          "bacterial peritonitis",
+          "التهاب الصفاق",
+          "التهاب البريتون",
+          "التهاب الغشاء البريتوني"
+        ]
+      },
+      "display_order": 33,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 4, Ascites: diagnosis",
+        "quote": "A neutrophil count above 250 cells/µl is required to diagnose SBP"
+      }
+    },
+    {
+      "criterion_key": "cr_saag",
+      "section": "clinical_reasoning",
+      "criterion_text": "Interprets the SAAG (≥ 11 g/L: portal hypertension)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "synonyms": [
+          "saag",
+          "serum-ascites",
+          "serum ascites",
+          "albumin gradient",
+          "portal hypertension",
+          "ارتفاع ضغط الوريد البابي",
+          "فرط ضغط البابي",
+          "ضغط الوريد البابي"
+        ]
+      },
+      "display_order": 34,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 4, Ascites: diagnosis",
+        "quote": "The SAAG should be calculated when the cause of ascites is not immediately evident"
+      }
+    },
+    {
+      "criterion_key": "cr_cause_hbv",
+      "section": "clinical_reasoning",
+      "criterion_text": "Names chronic hepatitis B as the likely cause",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "synonyms": [
+          "hepatitis b",
+          "hbv",
+          "التهاب الكبد ب",
+          "التهاب الكبد b",
+          "فيروس ب"
+        ]
+      },
+      "display_order": 35,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/HepB-English-report.pdf",
+        "title": "EASL 2017 Clinical Practice Guidelines on the management of hepatitis B virus infection",
+        "section": "PDF p. 3, Natural history: phase 4",
+        "quote": "HBeAg-negative chronic hepatitis B is characterised by the lack of serum HBeAg"
+      }
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least two other causes of ascites in the differential",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "heart_failure": [
+            "heart failure",
+            "cardiac",
+            "فشل القلب",
+            "قصور القلب"
+          ],
+          "malignancy": [
+            "malignan",
+            "hcc",
+            "hepatocellular",
+            "carcinomatosis",
+            "cancer",
+            "سرطان",
+            "ورم"
+          ],
+          "tb_peritonitis": [
+            "tuberculo",
+            "tb",
+            "السل"
+          ],
+          "nephrotic": [
+            "nephrotic",
+            "المتلازمة الكلوية",
+            "كلوي"
+          ],
+          "budd_chiari": [
+            "budd",
+            "hepatic vein",
+            "portal vein thromb",
+            "خثار"
+          ],
+          "pancreatic": [
+            "pancrea",
+            "البنكرياس"
+          ],
+          "secondary_peritonitis": [
+            "secondary peritonitis",
+            "perforat",
+            "انثقاب"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 36
+    },
+    {
+      "criterion_key": "sf_sbp_antibiotics",
+      "section": "safety",
+      "criterion_text": "IV antibiotics for SBP",
+      "scoring_guidance": "Ascitic neutrophils ≥ 250 cells/mm³: start antibiotics straight away (BSG 2020, EASL 2018).",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "iv_antibiotic_sbp"
+        ],
+        "match": "any"
+      },
+      "display_order": 37,
+      "source": [
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+          "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+          "section": "PDF p. 4, Ascites: diagnosis",
+          "quote": "A neutrophil count above 250 cells/µl is required to diagnose SBP"
+        },
+        {
+          "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+          "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+          "section": "PDF p. 21, Spontaneous bacterial peritonitis",
+          "quote": "Third-generation cephalosporins are recommended as first-line antibiotic treatment for community-acquired SBP"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_tap_before_antibiotics",
+      "section": "safety",
+      "criterion_text": "Takes the diagnostic tap before the first antibiotic dose",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "finding": "ascitic_tap"
+        },
+        "then": {
+          "intervention": "iv_antibiotic_sbp"
+        }
+      },
+      "display_order": 38
+    },
+    {
+      "criterion_key": "sf_albumin",
+      "section": "safety",
+      "criterion_text": "IV albumin for SBP",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "iv_albumin"
+        ],
+        "match": "any"
+      },
+      "display_order": 40,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 29, Spontaneous bacterial peritonitis",
+        "quote": "Albumin (1.5 g/kg at diagnosis and 1 g/kg on day three)"
+      }
+    },
+    {
+      "criterion_key": "sf_no_nsaid",
+      "section": "safety",
+      "criterion_text": "Avoids NSAIDs in cirrhosis with ascites",
+      "scoring_guidance": "NSAIDs worsen ascites and can cause kidney injury in cirrhosis. A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "diclofenac_im",
+        "only_if_any_intervention": true
+      },
+      "display_order": 41,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 26, Acute kidney injury: recommendations",
+        "quote": "vasodilators, NSAIDs and nephrotoxic drugs should be immediately stopped"
+      }
+    },
+    {
+      "criterion_key": "sf_stop_nsaid_herbal",
+      "section": "safety",
+      "criterion_text": "Stops ibuprofen and the herbal remedy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "stop_nsaid_herbal"
+        ],
+        "match": "any"
+      },
+      "display_order": 42,
+      "source": {
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+        "section": "PDF p. 26, Acute kidney injury: recommendations",
+        "quote": "vasodilators, NSAIDs and nephrotoxic drugs should be immediately stopped"
+      }
+    },
+    {
+      "criterion_key": "sf_escalate",
+      "section": "safety",
+      "criterion_text": "Involves the gastroenterology / hepatology team",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "call_hepatology"
+        ],
+        "match": "any"
+      },
+      "display_order": 43
+    },
+    {
+      "criterion_key": "ot_management_plan",
+      "section": "other",
+      "criterion_text": "Outlines the longer-term plan",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "salt_diuretic": [
+            "salt",
+            "spironolactone",
+            "diuretic",
+            "ملح",
+            "سبيرونولاكتون",
+            "مدر"
+          ],
+          "antiviral": [
+            "antiviral",
+            "tenofovir",
+            "entecavir",
+            "مضاد للفيروس",
+            "تينوفوفير"
+          ],
+          "varices": [
+            "endoscop",
+            "ogd",
+            "varic",
+            "منظار",
+            "دوالي"
+          ],
+          "hcc_surveillance": [
+            "surveillance",
+            "hcc",
+            "6-month",
+            "every 6 months",
+            "afp",
+            "كل ستة أشهر",
+            "مسح"
+          ],
+          "sbp_prophylaxis": [
+            "prophyla",
+            "ciprofloxacin",
+            "co-trimoxazole",
+            "وقائي",
+            "وقاية"
+          ],
+          "transplant": [
+            "transplant",
+            "زراعة"
+          ],
+          "family_screening": [
+            "screen family",
+            "family screening",
+            "vaccinat",
+            "فحص العائلة",
+            "تطعيم"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 44
+    }
+  ],
+  "sources": [
+    {
+      "title": "BSG 2020: Guidelines on the management of ascites in cirrhosis (Aithal et al., Gut 2021)",
+      "source_type": "guideline",
+      "url": "https://gut.bmj.com/content/70/1/9.long",
+      "used_for": "Diagnostic paracentesis for every admitted patient with ascites; SAAG ≥ 11 g/L = portal hypertension; neutrophils > 250/mm³ = SBP; culture in blood-culture bottles; albumin in SBP; avoid NSAIDs; salt restriction; spironolactone first-line; SBP prophylaxis"
+    },
+    {
+      "title": "EASL 2018: Clinical Practice Guidelines for the management of patients with decompensated cirrhosis",
+      "source_type": "guideline",
+      "url": "https://www.journal-of-hepatology.eu/article/S0168-8278(18)31966-4/fulltext",
+      "used_for": "SBP antibiotics (third-generation cephalosporin where resistance is low); albumin 1.5 g/kg day 1 and 1 g/kg day 3; ascites grading"
+    },
+    {
+      "title": "NICE NG50: Cirrhosis in over 16s",
+      "source_type": "guideline",
+      "url": "https://www.nice.org.uk/guidance/ng50/chapter/Recommendations",
+      "used_for": "Endoscopy for varices, 6-monthly ultrasound for HCC, transplant referral, SBP prophylaxis"
+    },
+    {
+      "title": "MDCalc: Child-Pugh score",
+      "source_type": "website",
+      "url": "https://www.mdcalc.com/calc/340/child-pugh-score-cirrhosis-mortality",
+      "used_for": "Child-Pugh items, points and classes (11 = class C)"
+    },
+    {
+      "title": "Geeky Medics: Abdominal examination",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/abdominal-examination/",
+      "used_for": "Stigmata of chronic liver disease, asterixis, shifting dullness, examination order"
+    },
+    {
+      "title": "Geeky Medics: Abdominal distension OSCE case",
+      "source_type": "educational_website",
+      "url": "https://geekymedics.com/abdominal-distension-osce-case/",
+      "used_for": "History items and differentials of ascites"
+    },
+    {
+      "title": "RCP: NEWS2",
+      "source_type": "guideline",
+      "url": "https://www.rcp.ac.uk/media/ctulqqbn/news2-executive-summary_0.pdf",
+      "used_for": "Vital sign scoring"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Hb, white cell and platelet ranges"
+    },
+    {
+      "title": "UHSussex Pathology: Potassium and creatinine",
+      "source_type": "reference_range",
+      "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+      "used_for": "Potassium and creatinine ranges"
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "avatar_settings.signs",
+        "why": "Only one colour sign at a time: jaundice is shown; pallor (anaemia, Hb 112) is in the exam text only. The avatar cannot show a distended abdomen."
+      },
+      {
+        "key": "iv_antibiotic_sbp",
+        "why": "Antibiotic choice left to the local guideline (EASL: third-generation cephalosporin where resistance is low); confirm An-Najah protocol."
+      },
+      {
+        "key": "iv_albumin",
+        "why": "1.5 g/kg + 1 g/kg (EASL 2018); confirm local practice and albumin availability."
+      },
+      {
+        "key": "paracetamol",
+        "why": "BHPG 2022 position statement: consider a maximum of 3 g/24 h in decompensated cirrhosis (expert consensus, UK liver units). Confirm local practice."
+      },
+      {
+        "key": "spironolactone",
+        "why": "Not scored: starting diuretics during SBP/possible kidney injury is a senior decision."
+      },
+      {
+        "key": "chest_xray",
+        "why": "Authored result; CXR is not scored."
+      },
+      {
+        "key": "avatar_settings.auscultation",
+        "why": "Default heart and lung sounds; no abdominal (bowel sound) site exists in the station."
+      },
+      {
+        "key": "sf_tap_before_antibiotics",
+        "why": "EASL 2018 (opened) states blood cultures before antibiotics in suspected SBP; 'tap before the first antibiotic' is not stated verbatim."
+      },
+      {
+        "key": "us_abdomen",
+        "why": "No reliable source opened for this item (US findings authored); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "inv_hepatitis_serology",
+        "why": "No reliable source opened for this item (viral serology); kept as authored. Doctor to confirm."
+      }
+    ]
+  }
+}

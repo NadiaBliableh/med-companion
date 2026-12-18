@@ -1,0 +1,105 @@
+{
+ "id": "ecg-trainer-guide",
+ "version": 1,
+ "strip_info": {
+  "ar": "القناة II · 10 ثوانٍ · 25 مم/ث · 10 مم/mV · المربع الكبير = 0.2 ثانية",
+  "en": "Lead II · 10 s · 25 mm/s · 10 mm/mV · one large square = 0.2 s"
+ },
+ "hr_hint": {
+  "ar": "عدد المربعات الكبيرة بين ضربتين متتاليتين (من R إلى R): المعدل = 300 ÷ هذا العدد. إذا كان النظم غير منتظم: عدد الضربات في 6 ثوانٍ (30 مربعًا كبيرًا) × 10.",
+  "en": "Count the large squares between two consecutive beats (R to R): rate = 300 ÷ that number. If the rhythm is irregular: count the beats in 6 seconds (30 large squares) × 10.",
+  "needs_review": true
+ },
+ "hr_tolerance_bpm": 10,
+ "stages": [
+  {
+   "file": "grid_removed.webp",
+   "title": {
+    "ar": "1. إزالة الشبكة باللون",
+    "en": "1. Grid removed by colour"
+   },
+   "caption": {
+    "ar": "كل بكسل ملوّن (مشبَّع) يُعدّ من الشبكة الحمراء ويُمسح، والحبر الداكن يبقى.",
+    "en": "Every saturated (coloured) pixel is treated as red grid and erased; the dark ink stays."
+   }
+  },
+  {
+   "file": "binary.webp",
+   "title": {
+    "ar": "2. أبيض وأسود (Otsu)",
+    "en": "2. Black and white (Otsu)"
+   },
+   "caption": {
+    "ar": "عتبة Otsu تُختار تلقائيًا من الصورة نفسها لتفصل الحبر عن الورق.",
+    "en": "Otsu's threshold is chosen from the image itself to split ink from paper."
+   }
+  },
+  {
+   "file": "cleaned_diff.webp",
+   "title": {
+    "ar": "3. التنظيف: ما الذي تغيّر",
+    "en": "3. Cleaning: what changed"
+   },
+   "caption": {
+    "ar": "Morphology: الـopening يحذف نقاط التشويش المعزولة (أحمر)، والـclosing يملأ الفجوات الصغيرة (أخضر)، والرمادي بقي كما هو. الأعداد لكل تمرين تحت الصورة.",
+    "en": "Morphology: the opening removes isolated noise specks (red), the closing fills small gaps (green); grey stayed. The counts for each exercise are under the image."
+   }
+  },
+  {
+   "file": "cleaned_diff_photo.webp",
+   "title": {
+    "ar": "3ب. نفس التنظيف على صورة هاتف",
+    "en": "3b. The same cleaning on a phone photo"
+   },
+   "caption": {
+    "ar": "نفس الخطوة على صورة شبيهة بصورة الهاتف (ضبابية + JPEG) للمقارنة.",
+    "en": "The same step on a phone-like image (blur + JPEG), for comparison."
+   }
+  },
+  {
+   "file": "overlay.webp",
+   "title": {
+    "ar": "4. الإشارة المستخرجة مقابل الأصلية",
+    "en": "4. Digitized against the original"
+   },
+   "caption": {
+    "ar": "الأخضر: الإشارة التي قرأها النظام من الصورة. الرمادي: الإشارة الأصلية من PTB-XL.",
+    "en": "Green: the signal the system read from the image. Grey: the original PTB-XL signal."
+   }
+  },
+  {
+   "file": "peaks.webp",
+   "title": {
+    "ar": "5. قمم R وفترات RR",
+    "en": "5. R peaks and RR intervals"
+   },
+   "caption": {
+    "ar": "Pan-Tompkins وجد قمم R (أحمر)، والأرقام فوقها فترات RR بالثواني. المعدل = 60 ÷ وسيط RR، وعدم انتظام RR يعني رجفانًا.",
+    "en": "Pan-Tompkins found the R peaks (red); the numbers are RR intervals in seconds. Rate = 60 ÷ median RR; irregular RR means AF."
+   }
+  }
+ ],
+ "sources": [
+  "PTB-XL v1.0.3, Wagner et al., Scientific Data 7, 154 (2020), CC BY 4.0: https://physionet.org/content/ptb-xl/1.0.3/",
+  "Geeky Medics, How to read an ECG (rate: 300 rule and 6-second method): https://geekymedics.com/how-to-read-an-ecg/",
+  "Rate limits 60/100 bpm: AHA/ACC definitions of sinus bradycardia and tachycardia",
+  "Pan J, Tompkins WJ. A real-time QRS detection algorithm. IEEE Trans Biomed Eng 32(3):230-236 (1985)",
+  "Method and thresholds: docs/ECG_TRAINER.md",
+  "Calipers (march-out for regularity): standard ECG caliper technique; needs review by the supervising doctor"
+ ],
+ "calipers": {
+  "help": {
+   "ar": "المسطرة (calipers) اختيارية ولا تغيّر التصحيح. وضع الخطّين على قمّتَي R متتاليتين يعطي المسافة بالمربعات الكبيرة والصغيرة وبالثواني، والمعدل = 60 ÷ RR بالثواني (وهو نفسه 300 ÷ عدد المربعات الكبيرة). سحب الخطّين يعمل مع التكبير بإصبعين أيضًا.",
+   "en": "The calipers are optional and do not change the score. With the two lines on two consecutive R peaks, the distance shows in large and small squares and in seconds; rate = 60 ÷ RR in seconds (the same as 300 ÷ large squares). The lines can be dragged while zoomed in too."
+  },
+  "together": {
+   "ar": "التحريك معًا: الخطّان يتحركان والمسافة بينهما ثابتة. نقل المسطرة من ضربة إلى التالية (march-out) يفحص الانتظام: إذا بقيت القمم تحت الخطّين فالنظم منتظم، وإذا ابتعدت عنهما بلا نمط فالنظم غير منتظم كما في الرجفان الأذيني.",
+   "en": "Move together: both lines move and keep their distance. Marching the calipers from one beat to the next checks regularity: if the peaks stay under the lines the rhythm is regular; if they drift away with no pattern it is irregular, as in atrial fibrillation."
+  },
+  "compare": {
+   "ar": "العلامات الحمراء الصغيرة هي قمم R كما وجدها النظام (Pan-Tompkins). حين يتجه QRS في القناة II للأسفل غالبًا تقع العلامة على أعمق نقطة لا على قمة R، والمسافة بين العلامات (RR) لا تتغيّر بذلك.",
+   "en": "The small red markers are the R peaks the system found (Pan-Tompkins). Where the QRS points mostly down in lead II the marker sits on the deepest point rather than on an R apex; the distance between markers (RR) is the same either way."
+  },
+  "needs_review": true
+ }
+}

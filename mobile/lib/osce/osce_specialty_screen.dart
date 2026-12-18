@@ -5,6 +5,7 @@ import '../profile/profile_theme.dart';
 import 'osce_models.dart';
 import 'osce_specialty.dart';
 import 'patient_station_screen.dart';
+import 'station_mode_sheet.dart';
 
 /// قائمة حالات تخصّص واحد: كل حالة بطاقة (صورة المريض + العنوان + العمر/الجنس).
 class OsceSpecialtyScreen extends StatelessWidget {
@@ -38,12 +39,7 @@ class OsceSpecialtyScreen extends StatelessWidget {
                         separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (_, i) => _CaseCard(
                           osceCase: cases[i],
-                          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                            builder: (_) => PatientStationScreen(
-                              caseId: cases[i].id,
-                              caseTitle: cases[i].title,
-                            ),
-                          )),
+                          onTap: () => _openCase(context, cases[i]),
                         ),
                       ),
                     ),
@@ -56,6 +52,15 @@ class OsceSpecialtyScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// الحالة ← اختيار الوضع (تدريب/اختبار) ← المحطة مع `?mode=`. إغلاق النافذة = لا شيء.
+Future<void> _openCase(BuildContext context, OsceCase c) async {
+  final mode = await showStationModeSheet(context, caseTitle: c.title);
+  if (mode == null || !context.mounted) return;
+  await Navigator.of(context).push(MaterialPageRoute(
+    builder: (_) => PatientStationScreen(caseId: c.id, caseTitle: c.title, mode: mode),
+  ));
 }
 
 class _Header extends StatelessWidget {

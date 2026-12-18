@@ -51,6 +51,15 @@ _JOIN_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 _JOIN_CODE_LEN = 6
 MAX_PARTICIPANTS = 4  # صاحب الجلسة + 3 زملاء
 
+# وضع المحطة (migration 012). التقييم لا يتغيّر بالوضع.
+MODES = ("practice", "exam")
+DEFAULT_EXAM_MINUTES = 8   # إن لم تحدّد الحالة exam_minutes
+EXAM_GRACE_MINUTES = 2     # بعد انتهاء العدّاد: وقت لكتابة الإجابة وتسليمها
+
+
+def _exam_minutes(value):
+    return int(value) if value else DEFAULT_EXAM_MINUTES
+
 
 def _new_join_code(conn):
     for _ in range(8):
@@ -410,7 +419,8 @@ def _latest_version(conn, case_id):
     return conn.execute(
         """
         SELECT id, student_instructions, patient_name, patient_age,
-               patient_sex, chief_complaint, time_limit_minutes, avatar_settings
+               patient_sex, chief_complaint, time_limit_minutes, avatar_settings,
+               exam_minutes
         FROM public.case_versions
         WHERE case_id = %s AND status <> 'archived'
         ORDER BY version_number DESC
@@ -420,7 +430,10 @@ def _latest_version(conn, case_id):
     ).fetchone()
 
 
-def create_session(student_id, case_id):
+def create_session(student_id, case_id, mode="practice"):
+    """ينشئ جلسة للحالة. mode يختاره صاحب الجلسة ويسري على كل المشاركين."""
+    if mode not in MODES:
+        raise HTTPException(status_code=422, detail="Unknown mode.")
     with get_connection() as conn:
         version = _latest_version(conn, case_id)
         if version is None:
@@ -440,9 +453,9 @@ def create_session(student_id, case_id):
         join_code = _new_join_code(conn)
         session_id = conn.execute(
             "INSERT INTO public.osce_sessions "
-            "(student_id, case_version_id, join_code) "
-            "VALUES (%s, %s, %s) RETURNING id;",
-            (student_id, version["id"], join_code),
+            "(student_id, case_version_id, join_code, mode) "
+            "VALUES (%s, %s, %s, %s) RETURNING id;",
+            (student_id, version["id"], join_code, mode),
         ).fetchone()["id"]
         conn.execute(
             "INSERT INTO public.osce_session_participants "
@@ -456,6 +469,8 @@ def create_session(student_id, case_id):
             "sequence_number) VALUES (%s, 'patient', %s, 'text', 1);",
             (session_id, opening["patient_answer"]),
         )
+        presentation = _with_heart_rate(
+            conn, version["id"], version["avatar_settings"] or {})
 
     return {
         "session_id": session_id,
@@ -465,7 +480,9 @@ def create_session(student_id, case_id):
         "patient_age": version["patient_age"],
         "time_limit_minutes": version["time_limit_minutes"],
         "opening_line": opening["patient_answer"],
-        "presentation": version["avatar_settings"] or {},
+        "presentation": presentation,
+        "mode": mode,
+        "exam_minutes": _exam_minutes(version["exam_minutes"]),
     }
 
 
@@ -474,8 +491,8 @@ def _session_state(conn, session_id, student_id):
     بيانات الحالة + الوقت المنقضي + المحادثة حتى الآن + المشاركون."""
     row = conn.execute(
         "SELECT s.id, s.status, s.join_code, s.started_at, s.case_version_id, "
-        "v.student_instructions, v.patient_name, v.patient_age, "
-        "v.time_limit_minutes "
+        "s.mode, v.student_instructions, v.patient_name, v.patient_age, "
+        "v.time_limit_minutes, v.exam_minutes "
         "FROM public.osce_sessions AS s "
         "JOIN public.case_versions AS v ON v.id = s.case_version_id "
         "WHERE s.id = %s;",
@@ -507,6 +524,8 @@ def _session_state(conn, session_id, student_id):
         "elapsed_seconds": elapsed,
         "presentation": _effective_presentation(
             conn, session_id, row["case_version_id"]),
+        "mode": row["mode"],
+        "exam_minutes": _exam_minutes(row["exam_minutes"]),
         "messages": [
             {"id": m["id"], "speaker": m["speaker"], "text": m["message_text"],
              "actor_student_id": m["actor_student_id"]}
@@ -586,7 +605,17 @@ def _effective_presentation(conn, session_id, cvid):
         if not dynamic_signs:
             effect.pop("signs", None)
         base.update(effect)
-    return base
+    return _with_heart_rate(conn, cvid, base)
+
+
+def _with_heart_rate(conn, cvid, presentation):
+    row = conn.execute(
+        "SELECT result_text FROM public.case_findings "
+        "WHERE case_version_id = %s AND finding_key = 'heart_rate';",
+        (cvid,),
+    ).fetchone()
+    return auscultation.with_heart_rate(
+        presentation, row["result_text"] if row else None)
 
 
 def _load_session_context(conn, session_id, student_id):
@@ -1204,7 +1233,7 @@ def _load_rubric(conn, cvid):
     return conn.execute(
         "SELECT id, criterion_key, section, is_critical, max_score, "
         "evidence_type, evidence_rule FROM public.rubric_items "
-        "WHERE case_version_id = %s ORDER BY display_order, id;",
+        "WHERE case_version_id = %s AND retired_at IS NULL ORDER BY display_order, id;",
         (cvid,),
     ).fetchall()
 
@@ -1272,7 +1301,8 @@ def _evaluate_and_store(conn, session_id, cvid, submission):
 
     return {**summary, "pass_mark": pass_mark, "passed": passed,
             "evaluation_id": eval_id,
-            "contributions": _contributions(conn, session_id, items)}
+            "contributions": _contributions(conn, session_id, items),
+            **_report_info(conn, session_id)}
 
 
 def _contributions(conn, session_id, items):
@@ -1337,6 +1367,61 @@ def _contributions(conn, session_id, items):
     return list(out.values())
 
 
+def _report_info(conn, session_id):
+    """معلومات التقرير التي لا تدخل في الدرجة: الوضع، مدة الجلسة، وتوقيت الأفعال
+    المهمة من بداية الجلسة (أول طلب لكل فحص، كل علاج/تصعيد، أول فعل بروتوكول،
+    وأول استماع لكل موقع بالسماعة)."""
+    sess = conn.execute(
+        "SELECT started_at, ended_at, mode FROM public.osce_sessions WHERE id = %s;",
+        (session_id,),
+    ).fetchone()
+    started = sess["started_at"]
+    rows = conn.execute(
+        """
+        SELECT sa.action_type, sa.action_details, sa.created_at,
+               sa.actor_student_id, cf.finding_key, cf.finding_name,
+               ci.intervention_key, ci.label AS intervention_label
+        FROM public.session_actions AS sa
+        LEFT JOIN public.case_findings AS cf ON cf.id = sa.finding_id
+        LEFT JOIN public.case_interventions AS ci
+               ON ci.id = sa.case_intervention_id
+        WHERE sa.session_id = %s
+        ORDER BY sa.created_at, sa.id;
+        """,
+        (session_id,),
+    ).fetchall()
+
+    timeline, seen = [], set()
+
+    def add(kind, key, label, row):
+        if (kind, key) in seen:
+            return
+        seen.add((kind, key))
+        t = max(0, int((row["created_at"] - started).total_seconds()))
+        timeline.append({"t_seconds": t, "kind": kind, "key": key,
+                         "label": label, "by": row["actor_student_id"]})
+
+    for r in rows:
+        at = r["action_type"]
+        if at == "finding_requested" and r["finding_key"]:
+            add("finding", r["finding_key"], r["finding_name"], r)
+        elif at in ("intervention_given", "escalation") and r["intervention_key"]:
+            kind = "escalation" if at == "escalation" else "intervention"
+            add(kind, r["intervention_key"], r["intervention_label"], r)
+        elif at == "note_added":
+            d = r["action_details"] or {}
+            if d.get("kind") == "protocol" and d.get("action") in protocol.ACTIONS:
+                add("protocol", d["action"], d["action"], r)
+            elif d.get("kind") == "auscultation" \
+                    and d.get("site") in auscultation.SITES:
+                add("auscultation", d["site"], d["site"], r)
+
+    duration = (max(0, int((sess["ended_at"] - started).total_seconds()))
+                if sess["ended_at"] else None)
+    return {"mode": sess["mode"], "duration_seconds": duration,
+            "timeline": timeline}
+
+
 def get_report(session_id, student_id):
     """التقرير النهائي المحفوظ لجلسة منتهية، لأي مشارك فيها (قراءة فقط).
     للمشارك الذي لم يكن متصلًا لحظة التسليم أو أعاد فتح الصفحة.
@@ -1376,14 +1461,16 @@ def get_report(session_id, student_id):
                   and not summary["critical_failed"])
         return {**summary, "pass_mark": pass_mark, "passed": passed,
                 "evaluation_id": ev["id"],
-                "contributions": _contributions(conn, session_id, items)}
+                "contributions": _contributions(conn, session_id, items),
+                **_report_info(conn, session_id)}
 
 
 def _autoclose_if_expired(conn, session_id):
     """يُغلق الجلسة تلقائيًا ويُقيّمها بإجابات فارغة إن تجاوزت الحدّ الزمني.
     يُرجع حالة الجلسة بعد الفحص."""
     row = conn.execute(
-        "SELECT s.status, s.case_version_id, s.started_at, v.time_limit_minutes "
+        "SELECT s.status, s.case_version_id, s.started_at, s.mode, "
+        "v.time_limit_minutes, v.exam_minutes "
         "FROM public.osce_sessions AS s "
         "JOIN public.case_versions AS v ON v.id = s.case_version_id "
         "WHERE s.id = %s;",
@@ -1391,7 +1478,12 @@ def _autoclose_if_expired(conn, session_id):
     ).fetchone()
     if row["status"] != "in_progress":
         return row["status"]
-    tl = row["time_limit_minutes"]
+    # تدريب: بلا حدّ زمني. اختبار: time_limit_minutes كما كان، لكن ليس قبل انتهاء
+    # عدّاد الاختبار + مهلة كتابة الإجابة (حتى لا يُغلَق والطالب يكتب).
+    tl = None
+    if row["mode"] == "exam":
+        tl = max(row["time_limit_minutes"] or 0,
+                 _exam_minutes(row["exam_minutes"]) + EXAM_GRACE_MINUTES)
     if tl and _now() > row["started_at"] + timedelta(minutes=tl):
         conn.execute(
             "UPDATE public.osce_sessions SET status='completed', ended_at=%s "

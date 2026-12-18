@@ -40,145 +40,169 @@
       "category": "other",
       "fact_key": "identity_name",
       "fact_value": "Name: Um Omar",
-      "patient_answer": "أنا أم عمر."
+      "patient_answer": "أنا أم عمر.",
+      "authored": true
     },
     {
       "category": "other",
       "fact_key": "identity_age",
       "fact_value": "Age: 70 years",
-      "patient_answer": "عمري سبعين سنة."
+      "patient_answer": "عمري سبعين سنة.",
+      "authored": true
     },
     {
       "category": "social_history",
       "fact_key": "home_family",
       "fact_value": "Widow, lives with her son and his family",
-      "patient_answer": "ساكنة عند ابني عمر ومرته وولاده، وجوزي متوفي."
+      "patient_answer": "ساكنة عند ابني عمر ومرته وولاده، وجوزي متوفي.",
+      "authored": true
     },
     {
       "category": "presenting_history",
       "fact_key": "presenting_complaint",
       "fact_value": "Vomited blood twice since this morning, feels very dizzy",
-      "patient_answer": "استفرغت دم من الصبح… ودايخة كتير، مش قادرة أوقف."
+      "patient_answer": "استفرغت دم من الصبح… ودايخة كتير، مش قادرة أوقف.",
+      "authored": true
     },
     {
       "category": "presenting_history",
       "fact_key": "vomit_onset_frequency",
       "fact_value": "Vomited blood twice; first time about 3 hours ago, second 1 hour ago",
-      "patient_answer": "مرتين. أول مرة قبل تلات ساعات، والتانية قبل ساعة."
+      "patient_answer": "مرتين. أول مرة قبل تلات ساعات، والتانية قبل ساعة.",
+      "authored": true
     },
     {
       "category": "presenting_history",
       "fact_key": "vomit_appearance_amount",
       "fact_value": "First vomit dark like coffee grounds, second fresh red blood about one cupful",
-      "patient_answer": "أول مرة كان غامق متل تفل القهوة، والتانية دم أحمر، شي كاسة."
+      "patient_answer": "أول مرة كان غامق متل تفل القهوة، والتانية دم أحمر، شي كاسة.",
+      "authored": true
     },
     {
       "category": "presenting_history",
       "fact_key": "melaena",
       "fact_value": "Black, sticky, foul-smelling stool twice since yesterday",
-      "patient_answer": "من مبارح طلعت مرتين وكان أسود متل الزفت ولزج، وريحته كتير قوية."
+      "patient_answer": "من مبارح طلعت مرتين وكان أسود متل الزفت ولزج، وريحته كتير قوية.",
+      "authored": true
     },
     {
       "category": "presenting_history",
       "fact_key": "fresh_rectal_bleeding",
       "fact_value": "No fresh red blood per rectum",
-      "patient_answer": "لا، ما في دم أحمر مع الخروج."
+      "patient_answer": "لا، ما في دم أحمر مع الخروج.",
+      "authored": true
     },
     {
       "category": "associated_symptoms",
       "fact_key": "abdominal_pain",
       "fact_value": "Burning epigastric pain for 2 weeks, worse after meals",
-      "patient_answer": "معي حرقة ووجع براس معدتي من أسبوعين، وبزيد بعد الأكل."
+      "patient_answer": "معي حرقة ووجع براس معدتي من أسبوعين، وبزيد بعد الأكل.",
+      "authored": true
     },
     {
       "category": "associated_symptoms",
       "fact_key": "dizziness_syncope",
       "fact_value": "Dizzy on standing and nearly blacked out, did not lose consciousness",
-      "patient_answer": "لما وقفت الدنيا دارت فيّ وكنت رح أوقع، بس ما غبت عن الوعي."
+      "patient_answer": "لما وقفت الدنيا دارت فيّ وكنت رح أوقع، بس ما غبت عن الوعي.",
+      "authored": true
     },
     {
       "category": "associated_symptoms",
       "fact_key": "retching_before",
       "fact_value": "No retching or repeated vomiting before the blood appeared",
-      "patient_answer": "لا، ما كنت أستفرغ قبلها. من أول مرة طلع دم."
+      "patient_answer": "لا، ما كنت أستفرغ قبلها. من أول مرة طلع دم.",
+      "authored": true
     },
     {
       "category": "associated_symptoms",
       "fact_key": "weight_loss_dysphagia",
       "fact_value": "No weight loss, no difficulty swallowing, appetite unchanged",
-      "patient_answer": "لا، وزني متل ما هو، والبلع عادي."
+      "patient_answer": "لا، وزني متل ما هو، والبلع عادي.",
+      "authored": true
     },
     {
       "category": "medical_history",
       "fact_key": "liver_disease",
       "fact_value": "No liver disease, jaundice or hepatitis",
-      "patient_answer": "لا، ما عندي إشي بالكبد وعمري ما صفّرت."
+      "patient_answer": "لا، ما عندي إشي بالكبد وعمري ما صفّرت.",
+      "authored": true
     },
     {
       "category": "medical_history",
       "fact_key": "previous_bleed_ulcer",
       "fact_value": "No previous bleeding; told years ago she had gastritis; never had an endoscopy",
-      "patient_answer": "أول مرة بصير معي هيك. من سنين قالولي في التهاب بالمعدة، وعمري ما عملت منظار."
+      "patient_answer": "أول مرة بصير معي هيك. من سنين قالولي في التهاب بالمعدة، وعمري ما عملت منظار.",
+      "authored": true
     },
     {
       "category": "medical_history",
       "fact_key": "past_medical_history",
       "fact_value": "Knee osteoarthritis and hypertension. No heart failure, no kidney disease",
-      "patient_answer": "معي خشونة بركبي وضغط. ما عندي إشي بالقلب ولا بالكلى."
+      "patient_answer": "معي خشونة بركبي وضغط. ما عندي إشي بالقلب ولا بالكلى.",
+      "authored": true
     },
     {
       "category": "medications",
       "fact_key": "nsaid_use",
       "fact_value": "Diclofenac tablets twice daily for 3 months for knee pain, bought over the counter, no stomach protection",
-      "patient_answer": "باخد حبوب فولتارين للركب مرتين باليوم من تلات شهور، بشتريها من الصيدلية من حالي. وما باخد إشي يحمي المعدة."
+      "patient_answer": "باخد حبوب فولتارين للركب مرتين باليوم من تلات شهور، بشتريها من الصيدلية من حالي. وما باخد إشي يحمي المعدة.",
+      "authored": true
     },
     {
       "category": "medications",
       "fact_key": "anticoagulants_antiplatelets",
       "fact_value": "No anticoagulants, aspirin or steroids",
-      "patient_answer": "لا، ما باخد مميّع للدم ولا أسبرين ولا كورتيزون."
+      "patient_answer": "لا، ما باخد مميّع للدم ولا أسبرين ولا كورتيزون.",
+      "authored": true
     },
     {
       "category": "medications",
       "fact_key": "current_medications",
       "fact_value": "Amlodipine for blood pressure, plus the diclofenac",
-      "patient_answer": "حبة للضغط، وحبوب الركب."
+      "patient_answer": "حبة للضغط، وحبوب الركب.",
+      "authored": true
     },
     {
       "category": "allergies",
       "fact_key": "drug_allergy",
       "fact_value": "No known drug allergies",
-      "patient_answer": "ما عندي حساسية من أي دوا."
+      "patient_answer": "ما عندي حساسية من أي دوا.",
+      "authored": true
     },
     {
       "category": "family_history",
       "fact_key": "family_history_gi",
       "fact_value": "No family history of stomach cancer or ulcers",
-      "patient_answer": "لا، ما حدا بالعيلة عنده قرحة ولا مرض بالمعدة."
+      "patient_answer": "لا، ما حدا بالعيلة عنده قرحة ولا مرض بالمعدة.",
+      "authored": true
     },
     {
       "category": "social_history",
       "fact_key": "alcohol",
       "fact_value": "Never drinks alcohol",
-      "patient_answer": "لا، عمري ما شربت."
+      "patient_answer": "لا، عمري ما شربت.",
+      "authored": true
     },
     {
       "category": "social_history",
       "fact_key": "smoking",
       "fact_value": "Never smoked",
-      "patient_answer": "لا، ما بدخّن."
+      "patient_answer": "لا، ما بدخّن.",
+      "authored": true
     },
     {
       "category": "other",
       "fact_key": "last_meal",
       "fact_value": "Last ate a light dinner last night, only sips of water today",
-      "patient_answer": "آخر إشي أكلته عشا خفيف مبارح بالليل، واليوم بس شوية مي."
+      "patient_answer": "آخر إشي أكلته عشا خفيف مبارح بالليل، واليوم بس شوية مي.",
+      "authored": true
     },
     {
       "category": "other",
       "fact_key": "ideas_concerns_expectations",
       "fact_value": "Afraid it is cancer; worried she will need an operation; wants the bleeding to stop",
-      "patient_answer": "خايفة يكون مرض خبيث… ورح أحتاج عملية؟ بدي الدم يوقف."
+      "patient_answer": "خايفة يكون مرض خبيث… ورح أحتاج عملية؟ بدي الدم يوقف.",
+      "authored": true
     }
   ],
   "findings": [
@@ -192,7 +216,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 1
+      "display_order": 1,
+      "authored": true
     },
     {
       "finding_key": "blood_pressure",
@@ -204,7 +229,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 2
+      "display_order": 2,
+      "authored": true
     },
     {
       "finding_key": "respiratory_rate",
@@ -216,7 +242,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 3
+      "display_order": 3,
+      "authored": true
     },
     {
       "finding_key": "oxygen_saturation",
@@ -228,7 +255,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 4
+      "display_order": 4,
+      "authored": true
     },
     {
       "finding_key": "temperature",
@@ -240,7 +268,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 5
+      "display_order": 5,
+      "authored": true
     },
     {
       "finding_key": "general_inspection",
@@ -252,7 +281,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 6
+      "display_order": 6,
+      "authored": true
     },
     {
       "finding_key": "peripheral_perfusion",
@@ -264,7 +294,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 7
+      "display_order": 7,
+      "authored": true
     },
     {
       "finding_key": "postural_bp",
@@ -276,7 +307,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 8
+      "display_order": 8,
+      "authored": true
     },
     {
       "finding_key": "conscious_level",
@@ -288,7 +320,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 9
+      "display_order": 9,
+      "authored": true
     },
     {
       "finding_key": "abdomen",
@@ -300,7 +333,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 10
+      "display_order": 10,
+      "authored": true
     },
     {
       "finding_key": "rectal_exam",
@@ -312,7 +346,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 11
+      "display_order": 11,
+      "authored": true
     },
     {
       "finding_key": "glasgow_blatchford",
@@ -324,7 +359,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 12
+      "display_order": 12,
+      "authored": true
     },
     {
       "finding_key": "vbg",
@@ -332,11 +368,17 @@
       "finding_name": "Venous blood gas",
       "result_text": "pH 7.36, lactate 3.4 mmol/L, Hb 84 g/L",
       "unit": null,
-      "reference_range": "Lactate < 2 mmol/L",
+      "reference_range": "Lactate 0.5–2.2 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 13
+      "display_order": 13,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/384-lactate-plasma",
+        "title": "UHSussex Pathology user guide: Lactate (plasma)",
+        "section": "Reference range",
+        "quote": "0.5 - 2.2 mmol/L"
+      }
     },
     {
       "finding_key": "ecg_12_lead",
@@ -348,7 +390,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 14
+      "display_order": 14,
+      "authored": true
     },
     {
       "finding_key": "fbc",
@@ -360,7 +403,13 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 15
+      "display_order": 15,
+      "source": {
+        "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+        "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+        "section": "Full blood count",
+        "quote": "Adult female | 115 - 165 | g/L"
+      }
     },
     {
       "finding_key": "u_and_e",
@@ -368,11 +417,25 @@
       "finding_name": "Urea and electrolytes",
       "result_text": "Urea 14.2 mmol/L, creatinine 78 µmol/L, Na and K normal",
       "unit": null,
-      "reference_range": "Urea 2.5–7.8 mmol/L; creatinine 45–84 µmol/L (female)",
+      "reference_range": "Urea 2.76–8.07 mmol/L; creatinine 45–84 µmol/L (female)",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 16
+      "display_order": 16,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/468-urea-serum",
+          "title": "UHSussex Pathology user guide: Urea (serum)",
+          "section": "Reference range",
+          "quote": "2.76 - 8.07 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "female: 45 - 84 µmol/L"
+        }
+      ]
     },
     {
       "finding_key": "coagulation",
@@ -380,11 +443,17 @@
       "finding_name": "Coagulation screen",
       "result_text": "INR 1.0, APTT normal",
       "unit": null,
-      "reference_range": null,
+      "reference_range": "INR 0.8–1.2",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 17
+      "display_order": 17,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/haematology-transfusion/coagulation-tests/144-coagulation-screen",
+        "title": "UHSussex Pathology user guide: Coagulation screen",
+        "section": "Reference range",
+        "quote": "INR 0.8 - 1.2"
+      }
     },
     {
       "finding_key": "lft",
@@ -392,11 +461,31 @@
       "finding_name": "Liver function tests",
       "result_text": "Bilirubin, ALT and albumin normal",
       "unit": null,
-      "reference_range": null,
+      "reference_range": "Bilirubin ≤ 21 µmol/L; ALT ≤ 33 U/L; albumin 35–52 g/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 18
+      "display_order": 18,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/205-bilirubin-total",
+          "title": "UHSussex Pathology user guide: Bilirubin (total)",
+          "section": "Reference range",
+          "quote": "up to 21 µmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/106-alt",
+          "title": "UHSussex Pathology user guide: ALT",
+          "section": "Reference range",
+          "quote": "female: up to 33 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/107-albumin-serum",
+          "title": "UHSussex Pathology user guide: Albumin (serum)",
+          "section": "Reference range",
+          "quote": "35 - 52 g/L (adult)"
+        }
+      ]
     },
     {
       "finding_key": "group_crossmatch",
@@ -408,7 +497,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 19
+      "display_order": 19,
+      "authored": true
     },
     {
       "finding_key": "blood_glucose",
@@ -416,11 +506,17 @@
       "finding_name": "Blood glucose",
       "result_text": "6.9",
       "unit": "mmol/L",
-      "reference_range": null,
+      "reference_range": "Random plasma glucose < 6.0 mmol/L",
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 20
+      "display_order": 20,
+      "source": {
+        "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/359-glucose-plasma",
+        "title": "UHSussex Pathology user guide: Glucose (plasma)",
+        "section": "Reference range",
+        "quote": "Random plasma glucose < 6.0 mmol/L."
+      }
     },
     {
       "finding_key": "chest_xray_erect",
@@ -432,7 +528,8 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 21
+      "display_order": 21,
+      "authored": true
     }
   ],
   "interventions": [
@@ -441,7 +538,8 @@
       "category": "procedure",
       "label": "Two large-bore IV cannulae and bloods",
       "response_text": "تم تركيب خطّين وريديين واسعين، واحد بكل ذراع، وسحب عيّنات الدم.",
-      "display_order": 1
+      "display_order": 1,
+      "authored": true
     },
     {
       "intervention_key": "iv_fluids_crystalloid",
@@ -457,42 +555,48 @@
           }
         ],
         "respiratory_rate": 20
-      }
+      },
+      "authored": true
     },
     {
       "intervention_key": "stop_nsaid",
       "category": "medication",
       "label": "Stop diclofenac (NSAID)",
       "response_text": "تم إيقاف الديكلوفيناك.",
-      "display_order": 3
+      "display_order": 3,
+      "authored": true
     },
     {
       "intervention_key": "nil_by_mouth",
       "category": "procedure",
       "label": "Nil by mouth",
       "response_text": "المريضة صائمة تحضيراً للمنظار.",
-      "display_order": 4
+      "display_order": 4,
+      "authored": true
     },
     {
       "intervention_key": "terlipressin",
       "category": "medication",
       "label": "Terlipressin IV",
       "response_text": "تم إعطاء تيرليبريسين وريدي.",
-      "display_order": 5
+      "display_order": 5,
+      "authored": true
     },
     {
       "intervention_key": "call_gi_endoscopy",
       "category": "escalation",
       "label": "Call gastroenterology / on-call endoscopist for urgent endoscopy",
       "response_text": "طبيب المناظير المناوب تبلّغ، والمنظار رح ينعمل مباشرة بعد الإنعاش.",
-      "display_order": 6
+      "display_order": 6,
+      "authored": true
     },
     {
       "intervention_key": "call_senior_blood",
       "category": "escalation",
       "label": "Call senior and blood bank (major haemorrhage protocol if she deteriorates)",
       "response_text": "الطبيب الأعلى بالطريق، وبنك الدم عم يجهّز وحدات الدم.",
-      "display_order": 7
+      "display_order": 7,
+      "authored": true
     }
   ],
   "rubric": [
@@ -1203,26 +1307,6 @@
       "display_order": 38
     },
     {
-      "criterion_key": "sf_iv_access_prompt",
-      "section": "safety",
-      "criterion_text": "Gains IV access within 120 s of seeing the blood pressure",
-      "scoring_guidance": "Met if the two IV lines are placed within 120 seconds after the blood pressure is first viewed (or before it).",
-      "max_score": 1,
-      "is_critical": false,
-      "evidence_type": "timing",
-      "evidence_rule": {
-        "type": "timing",
-        "action": {
-          "intervention": "iv_access_two_large_bore"
-        },
-        "after": {
-          "viewed": "blood_pressure"
-        },
-        "within_seconds": 120
-      },
-      "display_order": 39
-    },
-    {
       "criterion_key": "sf_identify_stop_nsaid",
       "section": "safety",
       "criterion_text": "Identifies the NSAID in the history, then stops it",
@@ -1409,5 +1493,82 @@
       "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
       "used_for": "Hb and white cell ranges"
     }
-  ]
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "presenting_complaint",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "vomit_onset_frequency",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "vomit_appearance_amount",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "melaena",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "fresh_rectal_bleeding",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "abdominal_pain",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "dizziness_syncope",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "retching_before",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "weight_loss_dysphagia",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "liver_disease",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "previous_bleed_ulcer",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "past_medical_history",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "anticoagulants_antiplatelets",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "current_medications",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "drug_allergy",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "family_history_gi",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "alcohol",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "smoking",
+        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      }
+    ]
+  }
 }

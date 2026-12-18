@@ -1,0 +1,1545 @@
+{
+  "case": {
+    "title": "Sudden chest pain in a young man – Primary spontaneous pneumothorax",
+    "specialty": "Respiratory",
+    "difficulty": "medium"
+  },
+  "version": {
+    "patient_name": "قصي",
+    "patient_age": 22,
+    "patient_sex": "male",
+    "chief_complaint": "وجع حاد مفاجئ بالجهة الشمال من الصدر وضيق نفس من تلت ساعات",
+    "expected_diagnosis": "Left primary spontaneous pneumothorax (3 cm rim at the hilum on CXR), symptomatic, no high-risk characteristics (stable, no hypoxia, no lung disease, age < 50); smoker; managed by needle aspiration per BTS 2023 pathway",
+    "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصل قصي، ٢٢ سنة، بوجع مفاجئ في الصدر وضيق نفس. المطلوب: أخذ قصة مرضية مركّزة، وفحص المريض، وطلب الفحوصات المناسبة، واتخاذ قرار العلاج، ثم ذكر التشخيص الأرجح وخطة العلاج والنصائح عند الخروج.",
+    "time_limit_minutes": 10,
+    "pass_mark": 25,
+    "avatar_settings": {
+      "pain_level": 5,
+      "anxiety": true,
+      "respiratory_rate": 22,
+      "hand_on_chest": true,
+      "avatar": "male_young",
+      "signs": [],
+      "dynamic_signs": false,
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "vesicular"
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Qusai",
+      "patient_answer": "أنا… قصي.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 22 years",
+      "patient_answer": "اتنين وعشرين.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Lives with his parents and two sisters",
+      "patient_answer": "ساكن… مع أهلي.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "occupation",
+      "fact_value": "Third-year engineering student",
+      "patient_answer": "طالب هندسة… سنة تالتة.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Sudden sharp pain on the left side of the chest and shortness of breath for 3 hours",
+      "patient_answer": "من تلت ساعات… فجأة… إجاني وجع حاد… بالجهة الشمال من صدري… ونفَسي صار قصير.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9487279/",
+          "title": "European Respiratory Review 2010: Spontaneous pneumothorax: epidemiology, pathophysiology and cause (PMC9487279)",
+          "section": "Primary spontaneous pneumothorax",
+          "quote": "Almost all patients with PSP report a sudden ipsilateral chest pain"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8212556/",
+          "title": "JACEP Open 2021: An evidence-based review of primary spontaneous pneumothorax in the adolescent population (PMC8212556)",
+          "section": "4.1 Clinical presentation",
+          "quote": "Less common symptoms include dyspnea (43%) and cough (13%)."
+        }
+      ]
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "onset_progression",
+      "fact_value": "Started suddenly while sitting at his desk studying; not exercising; has stayed the same since",
+      "patient_answer": "كنت قاعد… بدرس عالمكتب… وفجأة إجا. ما كنت بعمل رياضة. ومن وقتها… زي ما هو.",
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9487279/",
+        "title": "European Respiratory Review 2010: Spontaneous pneumothorax: epidemiology, pathophysiology and cause (PMC9487279)",
+        "section": "Primary spontaneous pneumothorax",
+        "quote": "PSP typically occurs at rest"
+      }
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "pain_character",
+      "fact_value": "Sharp left-sided pain, worse on taking a deep breath; does not spread",
+      "patient_answer": "وجع حاد… هون عالشمال… لما آخد نفَس عميق… بزيد. وما بروح لمكان تاني.",
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9487279/",
+        "title": "European Respiratory Review 2010: Spontaneous pneumothorax: epidemiology, pathophysiology and cause (PMC9487279)",
+        "section": "Primary spontaneous pneumothorax",
+        "quote": "Almost all patients with PSP report a sudden ipsilateral chest pain"
+      }
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "breathlessness",
+      "fact_value": "Breathless on walking and talking a lot; can speak full sentences",
+      "patient_answer": "لما أمشي… أو أحكي كتير… بنقطع نفَسي.",
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8212556/",
+        "title": "JACEP Open 2021: An evidence-based review of primary spontaneous pneumothorax in the adolescent population (PMC8212556)",
+        "section": "4.1 Clinical presentation",
+        "quote": "Less common symptoms include dyspnea (43%) and cough (13%)."
+      }
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "cough_fever",
+      "fact_value": "Slight dry cough; no fever; no sputum; no coughing up blood",
+      "patient_answer": "سعلة خفيفة ناشفة… بس ما في سخونة… ولا بلغم… ولا دم.",
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8212556/",
+        "title": "JACEP Open 2021: An evidence-based review of primary spontaneous pneumothorax in the adolescent population (PMC8212556)",
+        "section": "4.1 Clinical presentation",
+        "quote": "Less common symptoms include dyspnea (43%) and cough (13%)."
+      }
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "trauma",
+      "fact_value": "No fall, no blow to the chest, no recent procedure",
+      "patient_answer": "لا… ما وقعت… ولا انضربت… ولا عملت أي إشي.",
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+        "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+        "section": "PDF p. 8, Spontaneous pneumothorax: introduction",
+        "quote": "characterised as spontaneous in the absence of trauma or causative medical intervention"
+      }
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "lung_disease",
+      "fact_value": "No asthma, no COPD or other lung disease",
+      "patient_answer": "لا… ما عندي ربو… ولا أي مرض بالرئة.",
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+        "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+        "section": "Pneumothorax pathway: high risk characteristics",
+        "quote": "4. Underlying lung disease | 5. ≥ 50 years of age with significant smoking history"
+      }
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "previous_pneumothorax",
+      "fact_value": "Never had this before",
+      "patient_answer": "عمره ما صار معي هيك.",
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+        "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+        "section": "PDF p. 10, Good practice points",
+        "quote": "Elective surgery should be considered for patients with a second ipsilateral or first contralateral pneumothorax."
+      }
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking",
+      "fact_value": "Smokes 15 cigarettes a day for 5 years; argileh (shisha) at weekends",
+      "patient_answer": "بدخّن… علبة إلا ربع باليوم… من خمس سنين. وأرجيلة… بالويكند.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9487279/",
+          "title": "European Respiratory Review 2010: Spontaneous pneumothorax: epidemiology, pathophysiology and cause (PMC9487279)",
+          "section": "Primary spontaneous pneumothorax",
+          "quote": "Other risk factors are male sex and cigarette smoking."
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+          "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+          "section": "PDF p. 10, Discharge advice, flying and activity",
+          "quote": "Smoking influences the risk of recurrence so cessation should be advised."
+        }
+      ]
+    },
+    {
+      "category": "social_history",
+      "fact_key": "diving",
+      "fact_value": "Went scuba diving in Aqaba last summer and plans to go again",
+      "patient_answer": "الصيف الماضي… غطست بالعقبة… وناوي أرجع.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "travel_plans",
+      "fact_value": "Booked a flight to Istanbul in 10 days for a university course",
+      "patient_answer": "عندي سفرة… عإسطنبول… بعد عشر أيام… دورة للجامعة.",
+      "authored": true
+    },
+    {
+      "category": "medications",
+      "fact_key": "medications",
+      "fact_value": "No regular medicines",
+      "patient_answer": "ما بوخد أي دوا.",
+      "authored": true
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "ما عندي حساسية.",
+      "authored": true
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history",
+      "fact_value": "No family history of collapsed lung or lung disease",
+      "patient_answer": "ما حدا بالعيلة… صار معه هيك.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "patient_priority",
+      "fact_value": "Wants quick relief of the pain and breathlessness so he can sit his exams; accepts a needle procedure",
+      "patient_answer": "بدّي أرتاح بسرعة… عندي امتحانات. إذا بدها إبرة… ماشي.",
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+        "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+        "section": "PDF p. 10, Good practice points",
+        "quote": "All treatment options should be discussed with the patient to determine their main priority"
+      }
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Thought it was his heart; worried about his exams and his flight",
+      "patient_answer": "فكّرت… إنه قلبي. وخايف… على الامتحانات… وعلى السفرة.",
+      "authored": true
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "96, regular",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1,
+      "authored": true
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "126/78",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8212556/",
+        "title": "JACEP Open 2021: An evidence-based review of primary spontaneous pneumothorax in the adolescent population (PMC8212556)",
+        "section": "8. An evidence-based approach to management",
+        "quote": "evidence of tension physiology, including sustained tachycardia, tachypnea, ... or hypotension"
+      }
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "22",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3,
+      "authored": true
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "95% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+          "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+          "section": "PDF p. 12, Table (specific conditions)",
+          "quote": "Most patients with pneumothorax are not hypoxaemic and do not require oxygen therapy."
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+          "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+          "section": "Pneumothorax pathway: high risk characteristics",
+          "quote": "1. Haemodynamic compromise (tension pneumothorax) 2. Significant hypoxia"
+        }
+      ]
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "36.9",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5,
+      "authored": true
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Tall, thin young man sitting upright, mildly breathless, speaking in full sentences. Not cyanosed, not distressed.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9487279/",
+        "title": "European Respiratory Review 2010: Spontaneous pneumothorax: epidemiology, pathophysiology and cause (PMC9487279)",
+        "section": "Primary spontaneous pneumothorax",
+        "quote": "PSP typically occurs in tall, thin subjects."
+      }
+    },
+    {
+      "finding_key": "chest_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Chest inspection, palpation and percussion",
+      "result_text": "Reduced expansion on the left. Trachea central. Hyper-resonant percussion over the left chest; reduced tactile vocal fremitus on the left. Right side normal.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8212556/",
+        "title": "JACEP Open 2021: An evidence-based review of primary spontaneous pneumothorax in the adolescent population (PMC8212556)",
+        "section": "4.1 Clinical presentation",
+        "quote": "ipsilateral hyper-resonant percussion, decreased or absent breath sounds, and decreased vocal fremitus"
+      }
+    },
+    {
+      "finding_key": "cardiovascular_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Cardiovascular examination (pulse, JVP, apex)",
+      "result_text": "Pulse 96 regular, JVP not raised, apex beat not displaced, warm peripheries.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8,
+      "authored": true
+    },
+    {
+      "finding_key": "ecg",
+      "finding_type": "procedure",
+      "finding_name": "12-lead ECG",
+      "result_text": "Sinus rhythm 96/min, normal axis, no ST or T-wave changes.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9,
+      "authored": true
+    },
+    {
+      "finding_key": "chest_xray",
+      "finding_type": "imaging",
+      "finding_name": "Chest X-ray (PA)",
+      "result_text": "Left pneumothorax: visible lung edge, 3 cm rim between the lung edge and the lateral chest wall at the level of the hilum. No mediastinal shift. No fluid level. Right lung clear.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+          "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+          "section": "Pneumothorax pathway: footnote *",
+          "quote": "usually ≥2cm laterally or apically on CXR"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+          "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+          "section": "Pneumothorax pathway",
+          "quote": "Safe to intervene? (Pneumothorax sufficient size*)"
+        }
+      ]
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 152 g/L, WCC 8.1 ×10⁹/L, platelets 240 ×10⁹/L",
+      "unit": null,
+      "reference_range": "Hb 130–180 g/L (adult male); WCC 3.6–11.0 ×10⁹/L; platelets 140–400 ×10⁹/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Haemoglobin | Adult male | 130 - 180 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Platelet count | Adult | 140 - 400 | x10^9/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Na 140, K 4.1 mmol/L, urea 4.5 mmol/L, creatinine 82 µmol/L",
+      "unit": null,
+      "reference_range": "Na 136–145; K 3.5–5.1 mmol/L; urea 2.76–8.07 mmol/L; creatinine 59–104 µmol/L (male)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+          "title": "UHSussex Pathology user guide: Sodium (serum)",
+          "section": "Reference range",
+          "quote": "136 -145 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/468-urea-serum",
+          "title": "UHSussex Pathology user guide: Urea (serum)",
+          "section": "Reference range",
+          "quote": "2.76 - 8.07 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "male: 59 - 104 µmol/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "cxr_after_aspiration",
+      "finding_type": "imaging",
+      "finding_name": "Repeat chest X-ray after the procedure",
+      "result_text": "Left lung re-expanded; small apical rim under 1 cm. Qusai says the breathlessness is much better.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+        "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+        "section": "Pneumothorax pathway: footnote",
+        "quote": "Success: improvement in symptoms and sustained improvement on CXR."
+      }
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "needle_aspiration",
+      "category": "procedure",
+      "label": "Needle aspiration of the left pneumothorax (aseptic, local anaesthetic)",
+      "response_text": "تم سحب الهواء بالإبرة من الجهة الشمال. قصي: «نفَسي صار أحسن بكتير.»",
+      "display_order": 1,
+      "effect": {
+        "respiratory_rate": 18,
+        "anxiety": false
+      },
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+        "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+        "section": "PDF p. 9, Recommendations",
+        "quote": "NA or tube drainage should be considered for the initial treatment of PSP"
+      }
+    },
+    {
+      "intervention_key": "chest_drain",
+      "category": "procedure",
+      "label": "Intercostal chest drain with underwater seal",
+      "response_text": "تم تركيب أنبوب صدري على الجهة الشمال، موصول بمانع ارتداد مائي.",
+      "display_order": 2,
+      "effect": {
+        "respiratory_rate": 18
+      },
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+          "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+          "section": "PDF p. 9, Recommendations",
+          "quote": "NA or tube drainage should be considered for the initial treatment of PSP"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+          "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+          "section": "Pneumothorax pathway: footnote",
+          "quote": "if enlarging pneumothorax or symptoms consider chest drain insertion and admission"
+        }
+      ]
+    },
+    {
+      "intervention_key": "oxygen_reservoir",
+      "category": "oxygen",
+      "label": "Oxygen 15 L/min by reservoir mask (if admitted for observation)",
+      "response_text": "تم وضع قناع الأكسجين 15 لتر بالدقيقة.",
+      "display_order": 3,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+        "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+        "section": "PDF p. 12, Table (specific conditions)",
+        "quote": "Use a reservoir mask at 15 L/min if admitted for observation."
+      }
+    },
+    {
+      "intervention_key": "needle_decompression",
+      "category": "procedure",
+      "label": "Needle decompression, 2nd intercostal space (tension pneumothorax)",
+      "response_text": "تم إدخال إبرة بالمسافة الضلعية التانية على الجهة الشمال.",
+      "display_order": 4,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8212556/",
+          "title": "JACEP Open 2021: An evidence-based review of primary spontaneous pneumothorax in the adolescent population (PMC8212556)",
+          "section": "8. An evidence-based approach to management",
+          "quote": "evidence of tension physiology, including sustained tachycardia, tachypnea, ... or hypotension"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+          "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+          "section": "Pneumothorax pathway: high risk characteristics",
+          "quote": "1. Haemodynamic compromise (tension pneumothorax) 2. Significant hypoxia"
+        }
+      ]
+    },
+    {
+      "intervention_key": "call_senior",
+      "category": "escalation",
+      "label": "Discuss with the senior / respiratory team",
+      "response_text": "تم إبلاغ الطبيب الأعلى، وسيحضر لمراجعة الصورة والخطة.",
+      "display_order": 5,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+        "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+        "section": "Pneumothorax pathway: footnote",
+        "quote": "if enlarging pneumothorax or symptoms consider chest drain insertion and admission"
+      }
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what he thinks is happening, what worries them, or what they hope for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student explains in plain language that air has leaked around the left lung (collapsed lung), the options (watch and wait, needle, drain) and why a needle was chosen with him, what the repeat X-ray is for, and gives the advice on smoking, flying and diving."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_onset",
+      "section": "history",
+      "criterion_text": "Onset: sudden, at rest",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "onset_progression"
+        ],
+        "match": "any"
+      },
+      "display_order": 7,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9487279/",
+        "title": "European Respiratory Review 2010: Spontaneous pneumothorax: epidemiology, pathophysiology and cause (PMC9487279)",
+        "section": "Primary spontaneous pneumothorax",
+        "quote": "PSP typically occurs at rest"
+      }
+    },
+    {
+      "criterion_key": "hx_pain",
+      "section": "history",
+      "criterion_text": "Character of the pain (pleuritic, one-sided)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "pain_character"
+        ],
+        "match": "any"
+      },
+      "display_order": 8,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9487279/",
+        "title": "European Respiratory Review 2010: Spontaneous pneumothorax: epidemiology, pathophysiology and cause (PMC9487279)",
+        "section": "Primary spontaneous pneumothorax",
+        "quote": "Almost all patients with PSP report a sudden ipsilateral chest pain"
+      }
+    },
+    {
+      "criterion_key": "hx_breathlessness",
+      "section": "history",
+      "criterion_text": "Breathlessness and how limiting it is",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "breathlessness"
+        ],
+        "match": "any"
+      },
+      "display_order": 9,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8212556/",
+        "title": "JACEP Open 2021: An evidence-based review of primary spontaneous pneumothorax in the adolescent population (PMC8212556)",
+        "section": "4.1 Clinical presentation",
+        "quote": "Less common symptoms include dyspnea (43%) and cough (13%)."
+      }
+    },
+    {
+      "criterion_key": "hx_trauma",
+      "section": "history",
+      "criterion_text": "Trauma or recent procedure",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "trauma"
+        ],
+        "match": "any"
+      },
+      "display_order": 10,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+        "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+        "section": "PDF p. 8, Spontaneous pneumothorax: introduction",
+        "quote": "characterised as spontaneous in the absence of trauma or causative medical intervention"
+      }
+    },
+    {
+      "criterion_key": "hx_lung_disease",
+      "section": "history",
+      "criterion_text": "Underlying lung disease (asthma, COPD)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "lung_disease"
+        ],
+        "match": "any"
+      },
+      "display_order": 11,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+        "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+        "section": "Pneumothorax pathway: high risk characteristics",
+        "quote": "4. Underlying lung disease | 5. ≥ 50 years of age with significant smoking history"
+      }
+    },
+    {
+      "criterion_key": "hx_previous",
+      "section": "history",
+      "criterion_text": "Previous pneumothorax",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "previous_pneumothorax"
+        ],
+        "match": "any"
+      },
+      "display_order": 12,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+        "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+        "section": "PDF p. 10, Good practice points",
+        "quote": "Elective surgery should be considered for patients with a second ipsilateral or first contralateral pneumothorax."
+      }
+    },
+    {
+      "criterion_key": "hx_smoking",
+      "section": "history",
+      "criterion_text": "Smoking (cigarettes, argileh)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "smoking"
+        ],
+        "match": "any"
+      },
+      "display_order": 13,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9487279/",
+          "title": "European Respiratory Review 2010: Spontaneous pneumothorax: epidemiology, pathophysiology and cause (PMC9487279)",
+          "section": "Primary spontaneous pneumothorax",
+          "quote": "Other risk factors are male sex and cigarette smoking."
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+          "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+          "section": "PDF p. 10, Discharge advice, flying and activity",
+          "quote": "Smoking influences the risk of recurrence so cessation should be advised."
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_diving_flying",
+      "section": "history",
+      "criterion_text": "Diving and planned flights",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "diving",
+          "travel_plans"
+        ],
+        "match": "any"
+      },
+      "display_order": 14,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+          "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+          "section": "PDF p. 10, Discharge advice, flying and activity",
+          "quote": "should not travel on commercial flights until complete radiological resolution"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+          "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+          "section": "PDF p. 10, Discharge advice, flying and activity",
+          "quote": "scuba diving ... should be discouraged permanently"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_allergy",
+      "section": "history",
+      "criterion_text": "Drug allergies",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "drug_allergy"
+        ],
+        "match": "any"
+      },
+      "display_order": 15
+    },
+    {
+      "criterion_key": "hx_patient_priority",
+      "section": "history",
+      "criterion_text": "Asks his main priority before choosing treatment",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "patient_priority"
+        ],
+        "match": "any"
+      },
+      "display_order": 16,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+        "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+        "section": "PDF p. 10, Good practice points",
+        "quote": "All treatment options should be discussed with the patient to determine their main priority"
+      }
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 17,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+        "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+        "section": "Pneumothorax pathway: high risk characteristics",
+        "quote": "1. Haemodynamic compromise (tension pneumothorax) 2. Significant hypoxia"
+      }
+    },
+    {
+      "criterion_key": "pe_general_inspection",
+      "section": "physical_exam",
+      "criterion_text": "General inspection (build, distress, cyanosis)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "general_inspection"
+        ],
+        "match": "any"
+      },
+      "display_order": 18,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9487279/",
+        "title": "European Respiratory Review 2010: Spontaneous pneumothorax: epidemiology, pathophysiology and cause (PMC9487279)",
+        "section": "Primary spontaneous pneumothorax",
+        "quote": "PSP typically occurs in tall, thin subjects."
+      }
+    },
+    {
+      "criterion_key": "pe_chest",
+      "section": "physical_exam",
+      "criterion_text": "Chest examination: trachea, expansion, percussion",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "chest_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 19,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8212556/",
+        "title": "JACEP Open 2021: An evidence-based review of primary spontaneous pneumothorax in the adolescent population (PMC8212556)",
+        "section": "4.1 Clinical presentation",
+        "quote": "ipsilateral hyper-resonant percussion, decreased or absent breath sounds, and decreased vocal fremitus"
+      }
+    },
+    {
+      "criterion_key": "pe_tension_screen",
+      "section": "physical_exam",
+      "criterion_text": "Looks for tension (pulse, JVP, apex)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "cardiovascular_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 20,
+      "source": {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8212556/",
+        "title": "JACEP Open 2021: An evidence-based review of primary spontaneous pneumothorax in the adolescent population (PMC8212556)",
+        "section": "8. An evidence-based approach to management",
+        "quote": "evidence of tension physiology, including sustained tachycardia, tachypnea, ... or hypotension"
+      }
+    },
+    {
+      "criterion_key": "pe_lung_auscultation",
+      "section": "physical_exam",
+      "criterion_text": "Lung auscultation with the stethoscope",
+      "scoring_guidance": "Met when at least 4 of the 8 lung areas (front and back) are listened to with the stethoscope (2 seconds or more each).",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "auscultation": [
+          "lung_front_upper_right",
+          "lung_front_upper_left",
+          "lung_front_lower_right",
+          "lung_front_lower_left",
+          "lung_back_upper_right",
+          "lung_back_upper_left",
+          "lung_back_lower_right",
+          "lung_back_lower_left"
+        ],
+        "match": "any",
+        "min_count": 4
+      },
+      "display_order": 21
+    },
+    {
+      "criterion_key": "inv_cxr",
+      "section": "investigations",
+      "criterion_text": "Chest X-ray",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "chest_xray"
+        ],
+        "match": "any"
+      },
+      "display_order": 22,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+        "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+        "section": "Pneumothorax pathway: footnote *",
+        "quote": "usually ≥2cm laterally or apically on CXR"
+      }
+    },
+    {
+      "criterion_key": "inv_repeat_cxr",
+      "section": "investigations",
+      "criterion_text": "Repeats the chest X-ray after the procedure",
+      "scoring_guidance": "Success = better symptoms and sustained improvement on the X-ray (BTS pathway).",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "intervention": "needle_aspiration"
+        },
+        "then": {
+          "finding": "cxr_after_aspiration"
+        }
+      },
+      "display_order": 24,
+      "source": {
+        "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+        "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+        "section": "Pneumothorax pathway: footnote",
+        "quote": "Success: improvement in symptoms and sustained improvement on CXR."
+      }
+    },
+    {
+      "criterion_key": "cr_dx_ptx",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses a primary spontaneous pneumothorax (left)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "any": [
+          "pneumothorax",
+          "استرواح"
+        ],
+        "and_any": [
+          "spontaneous",
+          "primary",
+          "psp",
+          "left",
+          "عفوي",
+          "تلقائي",
+          "أولي",
+          "الأيسر",
+          "اليسار",
+          "الشمال",
+          "يسار"
+        ]
+      },
+      "display_order": 25
+    },
+    {
+      "criterion_key": "cr_no_high_risk",
+      "section": "clinical_reasoning",
+      "criterion_text": "States there are no high-risk features (BTS pathway)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "groups": {
+          "no_tension": [
+            "no tension",
+            "not tension",
+            "stable",
+            "haemodynamically",
+            "hemodynamically",
+            "لا يوجد توتر",
+            "مستقر",
+            "بدون توتر",
+            "ليس توتري"
+          ],
+          "no_hypoxia": [
+            "no hypox",
+            "not hypox",
+            "95%",
+            "sats",
+            "saturation",
+            "تشبع",
+            "لا يوجد نقص أكسجين"
+          ],
+          "no_lung_disease": [
+            "no underlying",
+            "no lung disease",
+            "primary",
+            "healthy lung",
+            "لا يوجد مرض رئوي",
+            "أولي"
+          ],
+          "young": [
+            "under 50",
+            "< 50",
+            "22",
+            "young",
+            "شاب",
+            "عمره 22"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 26,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+          "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+          "section": "Pneumothorax pathway: high risk characteristics",
+          "quote": "1. Haemodynamic compromise (tension pneumothorax) 2. Significant hypoxia"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+          "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+          "section": "Pneumothorax pathway: high risk characteristics",
+          "quote": "4. Underlying lung disease | 5. ≥ 50 years of age with significant smoking history"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_size_safe",
+      "section": "clinical_reasoning",
+      "criterion_text": "Uses the X-ray size to judge if it is safe to intervene",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "any": [
+          "2 cm",
+          "2cm",
+          "3 cm",
+          "3cm",
+          "size",
+          "rim",
+          "حجم",
+          "سم",
+          "safe to intervene",
+          "آمن"
+        ]
+      },
+      "display_order": 27,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+          "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+          "section": "Pneumothorax pathway: footnote *",
+          "quote": "usually ≥2cm laterally or apically on CXR"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+          "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+          "section": "PDF p. 8, Spontaneous pneumothorax",
+          "quote": "Size of pneumothorax is no longer an indication for invasive management"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least two relevant differentials",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "pe": [
+            "pulmonary embol",
+            "انصمام",
+            "جلطة رئوية",
+            "جلطة بالرئة"
+          ],
+          "acs": [
+            "myocardial infarction",
+            "acute coronary",
+            "acs",
+            "angina",
+            "احتشاء",
+            "جلطة قلبية"
+          ],
+          "pneumonia": [
+            "pneumonia",
+            "chest infection",
+            "التهاب رئوي",
+            "ذات الرئة"
+          ],
+          "pericarditis": [
+            "pericarditis",
+            "التهاب التامور"
+          ],
+          "musculoskeletal": [
+            "musculoskeletal",
+            "costochondritis",
+            "muscle",
+            "عضلي"
+          ],
+          "asthma": [
+            "asthma",
+            "ربو"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 28
+    },
+    {
+      "criterion_key": "sf_cxr_before_procedure",
+      "section": "safety",
+      "criterion_text": "Confirms on the chest X-ray before any pleural procedure",
+      "scoring_guidance": "Critical (order rule, merged from the aspiration and drain items): in a stable patient the X-ray shows whether the pneumothorax is of sufficient size to intervene safely (usually ≥ 2 cm). Lost if a needle or a drain goes in before the X-ray result is seen.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "viewed": "chest_xray"
+        },
+        "then": {
+          "any_intervention": [
+            "needle_aspiration",
+            "chest_drain"
+          ]
+        },
+        "then_optional": true
+      },
+      "display_order": 29,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+          "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+          "section": "Pneumothorax pathway",
+          "quote": "Safe to intervene? (Pneumothorax sufficient size*)"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+          "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+          "section": "Pneumothorax pathway: footnote *",
+          "quote": "usually ≥2cm laterally or apically on CXR"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_drainage",
+      "section": "safety",
+      "criterion_text": "Relieves the symptomatic pneumothorax (needle aspiration or drain)",
+      "scoring_guidance": "He is symptomatic and his priority is quick relief; ambulatory device is accepted in the plan if available locally.",
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "needle_aspiration",
+          "chest_drain"
+        ],
+        "match": "any"
+      },
+      "display_order": 31,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+          "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+          "section": "PDF p. 9, Recommendations",
+          "quote": "NA or tube drainage should be considered for the initial treatment of PSP"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+          "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+          "section": "PDF p. 10, Good practice points",
+          "quote": "All treatment options should be discussed with the patient to determine their main priority"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_no_decompression",
+      "section": "safety",
+      "criterion_text": "No needle decompression without tension features",
+      "scoring_guidance": "Needle decompression is for tension physiology (sustained tachycardia, tachypnoea or hypotension). A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "needle_decompression",
+        "only_if_any_intervention": true
+      },
+      "display_order": 32,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8212556/",
+          "title": "JACEP Open 2021: An evidence-based review of primary spontaneous pneumothorax in the adolescent population (PMC8212556)",
+          "section": "8. An evidence-based approach to management",
+          "quote": "evidence of tension physiology, including sustained tachycardia, tachypnea, ... or hypotension"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+          "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
+          "section": "Pneumothorax pathway: high risk characteristics",
+          "quote": "1. Haemodynamic compromise (tension pneumothorax) 2. Significant hypoxia"
+        }
+      ]
+    },
+    {
+      "criterion_key": "ot_discharge_advice",
+      "section": "other",
+      "criterion_text": "Discharge advice: smoking, flying, diving, follow-up",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "smoking": [
+            "smok",
+            "التدخين",
+            "دخان",
+            "أرجيلة",
+            "ارجيلة"
+          ],
+          "flying": [
+            "fly",
+            "flight",
+            "air travel",
+            "طيران",
+            "سفر",
+            "الطيارة"
+          ],
+          "diving": [
+            "diving",
+            "dive",
+            "scuba",
+            "غوص",
+            "الغطس",
+            "غطس"
+          ],
+          "follow_up": [
+            "follow",
+            "2-4 weeks",
+            "2–4 weeks",
+            "repeat x-ray",
+            "repeat cxr",
+            "متابعة",
+            "مراجعة",
+            "صورة بعد"
+          ],
+          "return": [
+            "return",
+            "come back",
+            "worse",
+            "يرجع",
+            "يرجع فورا",
+            "الطوارئ"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 33,
+      "source": [
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+          "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+          "section": "PDF p. 10, Discharge advice, flying and activity",
+          "quote": "Smoking influences the risk of recurrence so cessation should be advised."
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+          "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+          "section": "PDF p. 10, Discharge advice, flying and activity",
+          "quote": "should not travel on commercial flights until complete radiological resolution"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+          "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+          "section": "PDF p. 10, Discharge advice, flying and activity",
+          "quote": "patients can fly 7 days after the X-ray demonstrates full resolution"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+          "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+          "section": "PDF p. 10, Discharge advice, flying and activity",
+          "quote": "scuba diving ... should be discouraged permanently"
+        },
+        {
+          "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+          "title": "BTS Guideline for Pleural Disease (Thorax 2023)",
+          "section": "PDF p. 10, Discharge advice, flying and activity",
+          "quote": "return for a follow-up chest X-ray (CXR) after 2–4 weeks"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "BTS Guideline for Pleural Disease (2023)",
+      "source_type": "guideline",
+      "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease/",
+      "used_for": "Spontaneous pneumothorax: size no longer the indication for intervention; conservative, ambulatory, needle aspiration or drain; patient priority; discharge advice (return if breathless, CXR at 2–4 weeks, no commercial flights until resolved then 7 days, diving discouraged permanently, stop smoking)"
+    },
+    {
+      "title": "BTS Guideline for Pleural Disease (2023), Appendix 1: Pneumothorax pathway",
+      "source_type": "guideline",
+      "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
+      "used_for": "High-risk characteristics; safe to intervene if usually ≥ 2 cm on CXR; success = better symptoms and sustained CXR improvement"
+    },
+    {
+      "title": "BTS guideline for oxygen use in adults (2017)",
+      "source_type": "guideline",
+      "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+      "used_for": "Most pneumothoraces not hypoxaemic; reservoir mask 15 L/min if admitted for observation"
+    },
+    {
+      "title": "European Respiratory Review 2010: Spontaneous pneumothorax",
+      "source_type": "article",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9487279/",
+      "used_for": "Tall, thin, male, smoking; occurs at rest; sudden ipsilateral chest pain"
+    },
+    {
+      "title": "JACEP Open 2021: Primary spontaneous pneumothorax review",
+      "source_type": "article",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8212556/",
+      "used_for": "Examination signs; dyspnoea and cough frequency; tension physiology"
+    },
+    {
+      "title": "UHSussex Pathology user guide",
+      "source_type": "reference_range",
+      "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+      "used_for": "U&E ranges"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Hb, white cell and platelet ranges"
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "avatar_settings.auscultation",
+        "why": "HIGH: MISSING SOUND. The left lung should have reduced or absent breath sounds; there is no sound file for that, so all 8 lung sites play normal vesicular breathing. A student who listens will hear a normal left side. Needs a new 'absent/reduced breath sounds' file (and adding it to the sound lists) before this case is used with the stethoscope."
+      },
+      {
+        "key": "avatar_settings.signs",
+        "why": "No colour sign: SpO2 95%, not cyanosed (cyanosis would mean significant hypoxia, a high-risk feature). Breathing rate 22, anxiety and hand on chest are shown."
+      },
+      {
+        "key": "chest_xray",
+        "why": "HIGH: X-ray values authored (3 cm rim at the hilum). 2023 pathway uses 'usually ≥ 2 cm laterally or apically' for safety to intervene; doctor to confirm the description."
+      },
+      {
+        "key": "needle_decompression",
+        "why": "Distractor. Claim 'not indicated without tension physiology' is a clinical judgement built from the BTS pathway and JACEP review; doctor to confirm."
+      },
+      {
+        "key": "oxygen_reservoir",
+        "why": "Available but not scored: BTS oxygen 2017 suggests 15 L/min if admitted for observation; BTS 2023 pleural guideline does not address oxygen. Not scored to avoid a conflict."
+      },
+      {
+        "key": "ambulatory_device",
+        "why": "Not offered as a button (depends on local availability); accepted in the written plan only."
+      },
+      {
+        "key": "sf_cxr_before_procedure",
+        "why": "Critical order rule merged from two (decision 2026-12-16): one 2-point item covers needle aspiration and chest drain, so the full total is reachable with either procedure. Stays 'pending' (not a critical failure) if the student never does a procedure and never opens the X-ray (engine behaviour)."
+      }
+    ]
+  }
+}

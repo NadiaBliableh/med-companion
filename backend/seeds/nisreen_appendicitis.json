@@ -1,0 +1,1670 @@
+{
+  "case": {
+    "title": "Right lower abdominal pain in a young woman – Acute appendicitis",
+    "specialty": "General Surgery",
+    "difficulty": "medium"
+  },
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "avatar_settings",
+        "why": "No colour sign (not pale, not jaundiced, SpO2 98%). Pain level 6 and anxiety shown; the station has no 'hand on abdomen' or 'lying still' pose, so the abdominal picture is text only."
+      },
+      {
+        "key": "avatar_settings.auscultation",
+        "why": "Heart normal, lungs vesicular: nothing to hear in appendicitis. MISSING SOUND: no abdominal stethoscope site, so bowel sounds are described in the abdominal examination text."
+      },
+      {
+        "key": "us_abdomen_pelvis",
+        "why": "HIGH: the ultrasound description (9 mm non-compressible appendix, echogenic fat) is authored; the 6 mm diameter cut-off is not quoted from an opened source. Imaging as first-line (POCUS/US) is sourced (WSES 2020 Rec 1.7, 1.10)."
+      },
+      {
+        "key": "ct_abdomen",
+        "why": "Authored CT description; offered only as the second step after an inconclusive ultrasound (WSES Q.1.5 conditional CT strategy). Not scored."
+      },
+      {
+        "key": "urine_hcg",
+        "why": "Negative result authored. The requirement to establish pregnancy status before irradiating the pelvis is sourced (HPA/RCR/CoR 2009 PDF p. 18); no opened source states 'urine hCG before ultrasound', the ectopic-pregnancy argument comes from Ohle 2011 (gynaecological pathologies in women of child-bearing age)."
+      },
+      {
+        "key": "sf_hcg_before_imaging",
+        "why": "Critical order rule (pregnancy test before any imaging). Stays 'pending' if the student never images (engine behaviour). Doctor to confirm it should cover ultrasound as well as CT."
+      },
+      {
+        "key": "cr_alvarado",
+        "why": "Alvarado 10/10 here (all eight MANTRELS components present). The component list and the double points are sourced (Ohle 2011); the exact point thresholds (temperature ≥ 37.3 °C, neutrophils > 75%) come from the 1986 original, not opened: values authored."
+      },
+      {
+        "key": "fbc",
+        "why": "WCC 14.2 and neutrophils 81% authored to give leucocytosis and a left shift; ranges Gloucestershire NHS."
+      },
+      {
+        "key": "urinalysis",
+        "why": "Authored normal dipstick (excludes UTI as a differential); no source opened for urinalysis in the appendicitis work-up."
+      },
+      {
+        "key": "analgesia_iv",
+        "why": "Authored. No opened source for 'analgesia does not mask the diagnosis'; WSES 2020 does not address analgesia. Scored 1 point, not critical."
+      },
+      {
+        "key": "iv_fluids_nbm",
+        "why": "Authored pre-operative care; not in the opened guideline text."
+      },
+      {
+        "key": "antibiotic_preop",
+        "why": "No drug or dose named on purpose (local policy); the single preoperative dose and no postoperative antibiotics in uncomplicated appendicitis are sourced (WSES 2020 Statement/Rec 7.1)."
+      },
+      {
+        "key": "discharge_analgesia",
+        "why": "Distractor (absence rule, non-critical). Non-operative antibiotic treatment is a legitimate option in selected patients (WSES Rec 2.1.1) and is therefore NOT offered as a distractor."
+      },
+      {
+        "key": "patient_age",
+        "why": "Age 26 chosen for the female_young avatar (display age 30) and the childbearing-age teaching point; no opened source for the peak age of appendicitis."
+      }
+    ]
+  },
+  "version": {
+    "patient_name": "نسرين",
+    "patient_age": 26,
+    "patient_sex": "female",
+    "chief_complaint": "وجع بطن بدأ حوالين السرة وصار بالجهة اليمين تحت، من امبارح",
+    "expected_diagnosis": "Acute uncomplicated appendicitis (Alvarado 10/10; urine hCG negative; ultrasound: non-compressible 9 mm appendix with echogenic fat, normal ovaries); surgical referral for laparoscopic appendicectomy within 24 h with a single preoperative antibiotic dose",
+    "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصلت نسرين، ٢٦ سنة، بوجع في البطن من امبارح. المطلوب: أخذ قصة مرضية مركّزة، وفحص المريضة، وطلب الفحوصات المناسبة بالترتيب الصحيح، والبدء بالعلاج، ثم ذكر التشخيص الأرجح والتشخيصات التفريقية وخطة العلاج.",
+    "time_limit_minutes": 10,
+    "pass_mark": 26,
+    "avatar_settings": {
+      "pain_level": 6,
+      "anxiety": true,
+      "respiratory_rate": 18,
+      "hand_on_chest": false,
+      "avatar": "female_young",
+      "signs": [],
+      "dynamic_signs": false,
+      "auscultation": {
+        "heart": "normal",
+        "lungs": "vesicular"
+      }
+    }
+  },
+  "facts": [
+    {
+      "category": "other",
+      "fact_key": "identity_name",
+      "fact_value": "Name: Nisreen",
+      "patient_answer": "أنا نسرين.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "identity_age",
+      "fact_value": "Age: 26 years",
+      "patient_answer": "ستة وعشرين.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "home_family",
+      "fact_value": "Married for one year; lives with her husband in Nablus",
+      "patient_answer": "متجوّزة من سنة… ساكنة أنا وجوزي بنابلس.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "occupation",
+      "fact_value": "Works as a kindergarten teacher",
+      "patient_answer": "بشتغل معلمة روضة.",
+      "authored": true
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "presenting_complaint",
+      "fact_value": "Abdominal pain since yesterday: started around the umbilicus, now in the right lower abdomen",
+      "patient_answer": "من امبارح… بدا الوجع حوالين السرة… واليوم صار كله بالجهة اليمين تحت.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8649565",
+          "title": "Teng et al. Acute appendicitis: advances and controversies (World J Gastrointest Surg 2021;13:1293-1314)",
+          "section": "Diagnosis and classification",
+          "quote": "The classic sequence of periumbilical pain radiating to the right iliac fossa"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Abbreviations (MANTRELS)",
+          "quote": "Migration to the right iliac fossa, Anorexia, Nausea/Vomiting, Tenderness in the right iliac fossa,"
+        }
+      ]
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "pain_migration",
+      "fact_value": "Dull central pain around the umbilicus about 20 hours ago; after some 10 hours it moved to the right lower side; now constant and sharper, worse with walking and coughing",
+      "patient_answer": "أوّل شي كان وجع خفيف حوالين السرة… من حوالي عشرين ساعة. بعدها بعشر ساعات… نزل عاليمين تحت. هلأ ثابت وأقوى… ولما أمشي أو أكحّ بزيد.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8649565",
+          "title": "Teng et al. Acute appendicitis: advances and controversies (World J Gastrointest Surg 2021;13:1293-1314)",
+          "section": "Diagnosis and classification",
+          "quote": "The classic sequence of periumbilical pain radiating to the right iliac fossa"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Abbreviations (MANTRELS)",
+          "quote": "Migration to the right iliac fossa, Anorexia, Nausea/Vomiting, Tenderness in the right iliac fossa,"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "appetite_nausea",
+      "fact_value": "No appetite since yesterday; nauseated; vomited once this morning",
+      "patient_answer": "ما إلي نفس عالأكل من امبارح… ومغثية… واستفرغت مرة الصبح.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Abbreviations (MANTRELS)",
+          "quote": "Migration to the right iliac fossa, Anorexia, Nausea/Vomiting, Tenderness in the right iliac fossa,"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "fever",
+      "fact_value": "Felt hot and shivery during the night; no rigors",
+      "patient_answer": "بالليل حسّيت حالي سخنة… وبترجف شوي.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Abbreviations (MANTRELS)",
+          "quote": "Rebound pain, Elevated temperature (fever), Leukocytosis, and Shift of leukocytes to the left"
+        }
+      ]
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "bowel_urinary",
+      "fact_value": "Bowels opened normally yesterday, not today; no diarrhoea; no burning or frequency on passing urine; urine normal colour",
+      "patient_answer": "امبارح رحت عالحمام عادي… اليوم لا. ما في إسهال. وما في حرقة… ولا بروح كتير عالحمام.",
+      "authored": true
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "gynae_history",
+      "fact_value": "Last menstrual period 3 weeks ago, cycles regular; no vaginal discharge or bleeding; no previous pelvic infection",
+      "patient_answer": "آخر دورة من تلت أسابيع… ومنتظمة. ما في إفرازات… ولا نزيف. وعمري ما كان عندي التهاب.",
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Context of other research",
+          "quote": "perform poorly when applied to women of child-bearing age"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Context of other research",
+          "quote": "such as pelvic inflammatory disease and other gynaecological pathologies"
+        }
+      ]
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "pregnancy_possibility",
+      "fact_value": "Not using contraception; does not think she is pregnant but cannot be sure",
+      "patient_answer": "ما بستعمل مانع… ما بتوقّع إني حامل… بس مش متأكدة.",
+      "source": [
+        {
+          "url": "https://www.rcr.ac.uk/media/gvhngs2c/rcr-publications_protection-of-pregnant-patients-during-diagnostic-medical-exposures-to-ionising-radiation_march-2009.pdf",
+          "title": "HPA / RCR / CoR: Protection of Pregnant Patients during Diagnostic Medical Exposures to Ionising Radiation (2009)",
+          "section": "PDF p. 18, section 2.4",
+          "quote": "she should be asked whether she is or might be pregnant"
+        },
+        {
+          "url": "https://www.rcr.ac.uk/media/gvhngs2c/rcr-publications_protection-of-pregnant-patients-during-diagnostic-medical-exposures-to-ionising-radiation_march-2009.pdf",
+          "title": "HPA / RCR / CoR: Protection of Pregnant Patients during Diagnostic Medical Exposures to Ionising Radiation (2009)",
+          "section": "PDF p. 18, section 2.4",
+          "quote": "the likelihood of the patient being pregnant must be determined"
+        }
+      ]
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "past_history",
+      "fact_value": "No previous operations or illnesses",
+      "patient_answer": "ما عملت عمليات… ولا عندي أمراض.",
+      "authored": true
+    },
+    {
+      "category": "medications",
+      "fact_key": "medications",
+      "fact_value": "No regular medicines",
+      "patient_answer": "ما بوخد أي دوا.",
+      "authored": true
+    },
+    {
+      "category": "allergies",
+      "fact_key": "drug_allergy",
+      "fact_value": "No known drug allergies",
+      "patient_answer": "ما عندي حساسية من أدوية.",
+      "authored": true
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history",
+      "fact_value": "No relevant family history",
+      "patient_answer": "ما حدا بالعيلة عنده إشي من هيك.",
+      "authored": true
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking_alcohol",
+      "fact_value": "Does not smoke; no alcohol",
+      "patient_answer": "ما بدخّن… ولا بشرب.",
+      "authored": true
+    },
+    {
+      "category": "other",
+      "fact_key": "ideas_concerns_expectations",
+      "fact_value": "Afraid it is her ovary or an ectopic pregnancy; wants the pain controlled and to know if she needs an operation",
+      "patient_answer": "خايفة يكون المبيض… أو حمل برّات الرحم. بدّي يخفّ الوجع… وأعرف إذا بدها عملية.",
+      "authored": true
+    }
+  ],
+  "findings": [
+    {
+      "finding_key": "heart_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Heart rate",
+      "result_text": "98, regular",
+      "unit": "bpm",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 1,
+      "authored": true
+    },
+    {
+      "finding_key": "blood_pressure",
+      "finding_type": "vital_sign",
+      "finding_name": "Blood pressure",
+      "result_text": "118/74",
+      "unit": "mmHg",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 2,
+      "authored": true
+    },
+    {
+      "finding_key": "respiratory_rate",
+      "finding_type": "vital_sign",
+      "finding_name": "Respiratory rate",
+      "result_text": "18",
+      "unit": "breaths/min",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 3,
+      "authored": true
+    },
+    {
+      "finding_key": "oxygen_saturation",
+      "finding_type": "vital_sign",
+      "finding_name": "Oxygen saturation",
+      "result_text": "98% on room air",
+      "unit": "%",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 4,
+      "authored": true
+    },
+    {
+      "finding_key": "temperature",
+      "finding_type": "vital_sign",
+      "finding_name": "Temperature",
+      "result_text": "37.9",
+      "unit": "°C",
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 5,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Abbreviations (MANTRELS)",
+          "quote": "Rebound pain, Elevated temperature (fever), Leukocytosis, and Shift of leukocytes to the left"
+        }
+      ]
+    },
+    {
+      "finding_key": "general_inspection",
+      "finding_type": "physical_exam",
+      "finding_name": "General inspection",
+      "result_text": "Young woman lying still on the trolley, flushed, uncomfortable; moving on the bed makes the pain worse. Not pale, not jaundiced.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 6,
+      "authored": true
+    },
+    {
+      "finding_key": "abdominal_exam",
+      "finding_type": "physical_exam",
+      "finding_name": "Abdominal examination",
+      "result_text": "Tenderness maximal at McBurney's point with guarding and rebound tenderness in the right iliac fossa. Rovsing's sign positive. No masses, no organomegaly, hernial orifices normal. Bowel sounds present.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 7,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9353750",
+          "title": "Yale et al. Signs and syndromes in acute appendicitis: a pathophysiologic approach (World J Gastrointest Surg 2022;14:727-730)",
+          "section": "Letter text",
+          "quote": "the site on the anterior abdominal wall where the pain is greatest"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9353750",
+          "title": "Yale et al. Signs and syndromes in acute appendicitis: a pathophysiologic approach (World J Gastrointest Surg 2022;14:727-730)",
+          "section": "Letter text",
+          "quote": "abdominal spasm (guarding)"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9353750",
+          "title": "Yale et al. Signs and syndromes in acute appendicitis: a pathophysiologic approach (World J Gastrointest Surg 2022;14:727-730)",
+          "section": "Letter text (Blumberg 1907)",
+          "quote": "the pain was greatest when the hand was suddenly lifted"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9353750",
+          "title": "Yale et al. Signs and syndromes in acute appendicitis: a pathophysiologic approach (World J Gastrointest Surg 2022;14:727-730)",
+          "section": "Letter text",
+          "quote": "involves deep palpation at the left lower quadrant"
+        }
+      ]
+    },
+    {
+      "finding_key": "urine_hcg",
+      "finding_type": "laboratory",
+      "finding_name": "Urine pregnancy test (hCG)",
+      "result_text": "Negative",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 8,
+      "source": [
+        {
+          "url": "https://www.rcr.ac.uk/media/gvhngs2c/rcr-publications_protection-of-pregnant-patients-during-diagnostic-medical-exposures-to-ionising-radiation_march-2009.pdf",
+          "title": "HPA / RCR / CoR: Protection of Pregnant Patients during Diagnostic Medical Exposures to Ionising Radiation (2009)",
+          "section": "PDF p. 18, section 2.4",
+          "quote": "the likelihood of the patient being pregnant must be determined"
+        },
+        {
+          "url": "https://www.rcr.ac.uk/media/gvhngs2c/rcr-publications_protection-of-pregnant-patients-during-diagnostic-medical-exposures-to-ionising-radiation_march-2009.pdf",
+          "title": "HPA / RCR / CoR: Protection of Pregnant Patients during Diagnostic Medical Exposures to Ionising Radiation (2009)",
+          "section": "PDF p. 18, section 2.4",
+          "quote": "she should be asked whether she is or might be pregnant"
+        }
+      ]
+    },
+    {
+      "finding_key": "urinalysis",
+      "finding_type": "laboratory",
+      "finding_name": "Urine dipstick",
+      "result_text": "Leucocytes negative, nitrites negative, blood negative, ketones +, protein negative",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 9,
+      "authored": true
+    },
+    {
+      "finding_key": "fbc",
+      "finding_type": "laboratory",
+      "finding_name": "Full blood count",
+      "result_text": "Hb 128 g/L, WCC 14.2 ×10⁹/L, neutrophils 11.5 ×10⁹/L (81%), platelets 260 ×10⁹/L",
+      "unit": null,
+      "reference_range": "Hb 115–165 g/L (adult female); WCC 3.6–11.0 ×10⁹/L; neutrophils 1.8–7.5 ×10⁹/L; platelets 140–400 ×10⁹/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 10,
+      "source": [
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Adult female | 115 - 165 | g/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Total White Cell Count | Adult | 3.6 - 11.0 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count (differential)",
+          "quote": "Neutrophils | Adult | 1.8 - 7.5 | x10^9/L"
+        },
+        {
+          "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+          "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+          "section": "Full blood count",
+          "quote": "Platelet count | Adult | 140 - 400 | x10^9/L"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Abbreviations (MANTRELS)",
+          "quote": "Rebound pain, Elevated temperature (fever), Leukocytosis, and Shift of leukocytes to the left"
+        }
+      ]
+    },
+    {
+      "finding_key": "crp",
+      "finding_type": "laboratory",
+      "finding_name": "C-reactive protein",
+      "result_text": "48",
+      "unit": "mg/L",
+      "reference_range": "< 5 mg/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 11,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/210-crp",
+          "title": "UHSussex Pathology user guide: CRP",
+          "section": "Reference range",
+          "quote": "< 5 mg/L"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8649565",
+          "title": "Teng et al. Acute appendicitis: advances and controversies (World J Gastrointest Surg 2021;13:1293-1314)",
+          "section": "Clinical scoring systems",
+          "quote": "CRP had the best discriminative capability in diagnosing AA"
+        }
+      ]
+    },
+    {
+      "finding_key": "u_and_e",
+      "finding_type": "laboratory",
+      "finding_name": "Urea and electrolytes",
+      "result_text": "Na 138, K 3.9 mmol/L, urea 4.2 mmol/L, creatinine 68 µmol/L",
+      "unit": null,
+      "reference_range": "Na 136–145; K 3.5–5.1 mmol/L; urea 2.76–8.07 mmol/L; creatinine 45–84 µmol/L (female)",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 12,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+          "title": "UHSussex Pathology user guide: Sodium (serum)",
+          "section": "Reference range",
+          "quote": "136 -145 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/428-potassium-serum",
+          "title": "UHSussex Pathology user guide: Potassium (serum)",
+          "section": "Reference range",
+          "quote": "serum: 3.5 - 5.1 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/468-urea-serum",
+          "title": "UHSussex Pathology user guide: Urea (serum)",
+          "section": "Reference range",
+          "quote": "2.76 - 8.07 mmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/241-creatinine-serum",
+          "title": "UHSussex Pathology user guide: Creatinine (serum)",
+          "section": "Reference range",
+          "quote": "female: 45 - 84 µmol/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "lft_amylase",
+      "finding_type": "laboratory",
+      "finding_name": "Liver function tests and amylase",
+      "result_text": "Bilirubin 9 µmol/L, ALT 22 IU/L, ALP 70 IU/L, amylase 55 IU/L",
+      "unit": null,
+      "reference_range": "Bilirubin ≤ 21 µmol/L; ALT ≤ 33 IU/L (female); ALP 35–104 IU/L (female); amylase 28–100 IU/L",
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 13,
+      "source": [
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/205-bilirubin-total",
+          "title": "UHSussex Pathology user guide: Bilirubin (total)",
+          "section": "Reference range",
+          "quote": "up to 21 µmol/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/106-alt",
+          "title": "UHSussex Pathology user guide: ALT",
+          "section": "Reference range",
+          "quote": "female: up to 33 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/110-alp",
+          "title": "UHSussex Pathology user guide: ALP",
+          "section": "Reference range",
+          "quote": "female: 35 - 104 IU/L"
+        },
+        {
+          "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/121-amylase-serum",
+          "title": "UHSussex Pathology user guide: Amylase (serum)",
+          "section": "Reference range",
+          "quote": "28 - 100 IU/L"
+        }
+      ]
+    },
+    {
+      "finding_key": "us_abdomen_pelvis",
+      "finding_type": "imaging",
+      "finding_name": "Ultrasound abdomen and pelvis",
+      "result_text": "Right iliac fossa: non-compressible, blind-ending tubular structure 9 mm in diameter with surrounding echogenic fat; no free fluid, no collection. Uterus empty; both ovaries normal, no adnexal mass or free pelvic fluid.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 14,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Table 3, Recommendation 1.10",
+          "quote": "We recommend POCUS as the most appropriate first-line diagnostic tool"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Table 3, Recommendation 1.7",
+          "quote": "The use of imaging diagnostics is recommended in patients with suspected appendicitis"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Topic 1, Q.1.5 discussion",
+          "quote": "suggest MRI as the gold standard in all female patients during their reproductive years"
+        }
+      ]
+    },
+    {
+      "finding_key": "ct_abdomen",
+      "finding_type": "imaging",
+      "finding_name": "CT abdomen and pelvis with IV contrast (if ultrasound inconclusive)",
+      "result_text": "Dilated 10 mm appendix with wall enhancement and periappendiceal fat stranding; no free air, no abscess, no appendicolith. Normal pelvic organs.",
+      "unit": null,
+      "reference_range": null,
+      "resource_url": null,
+      "availability": "on_request",
+      "result_delay_seconds": 0,
+      "display_order": 15,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Topic 1, Q.1.5 discussion",
+          "quote": "A conditional CT strategy, where CT is performed after the negative US, is preferable"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Topic 1, Q.1.5 discussion",
+          "quote": "reducing the potential risk of exposure to ionizing radiation simultaneously"
+        }
+      ]
+    }
+  ],
+  "interventions": [
+    {
+      "intervention_key": "analgesia_iv",
+      "category": "medication",
+      "label": "IV analgesia (titrated opioid) with an antiemetic",
+      "response_text": "تم إعطاء مسكّن بالوريد مع دوا للغثيان. نسرين: «خفّ الوجع شوي… بس لسا موجود.»",
+      "display_order": 1,
+      "effect": {
+        "pain_level": 3
+      },
+      "authored": true
+    },
+    {
+      "intervention_key": "iv_fluids_nbm",
+      "category": "procedure",
+      "label": "Nil by mouth and IV maintenance fluids",
+      "response_text": "تم تعليق محلول وريدي، ونسرين صايمة عن الأكل والشرب تحضيرًا للعملية.",
+      "display_order": 2,
+      "authored": true
+    },
+    {
+      "intervention_key": "antibiotic_preop",
+      "category": "medication",
+      "label": "Single preoperative dose of broad-spectrum IV antibiotic (per local policy)",
+      "response_text": "تم إعطاء جرعة واحدة من مضاد حيوي واسع الطيف بالوريد قبل العملية.",
+      "display_order": 3,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Topic 7, Statement 7.1",
+          "quote": "A single dose of broad-spectrum antibiotics given preoperatively"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Table 3, Recommendation 7.1",
+          "quote": "We recommend against postoperative antibiotics for patients with uncomplicated appendicitis"
+        }
+      ]
+    },
+    {
+      "intervention_key": "surgical_referral",
+      "category": "escalation",
+      "label": "Refer to the on-call surgical team for laparoscopic appendicectomy",
+      "response_text": "تم إبلاغ الجرّاح المناوب؛ سيراجع نسرين ويحجز لها غرفة العمليات ضمن ٢٤ ساعة.",
+      "display_order": 4,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Table 3, Recommendation 4.1",
+          "quote": "We recommend laparoscopic appendectomy as the preferred approach over open appendectomy"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Topic 3, Recommendation 3.1",
+          "quote": "planning laparoscopic appendectomy for the next available operating list within 24 h"
+        }
+      ]
+    },
+    {
+      "intervention_key": "discharge_analgesia",
+      "category": "escalation",
+      "label": "Discharge home with oral analgesia and clinic review in one week",
+      "response_text": "تم ترتيب الخروج مع مسكّنات فموية وموعد عيادة بعد أسبوع.",
+      "display_order": 5,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Table 3, Recommendation 3.2",
+          "quote": "We recommend against delaying appendectomy for acute appendicitis needing surgery beyond 24 h"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8649565",
+          "title": "Teng et al. Acute appendicitis: advances and controversies (World J Gastrointest Surg 2021;13:1293-1314)",
+          "section": "Clinical scoring systems",
+          "quote": "The perforation rate for patients rose from 7% for those operated on within 24 h"
+        }
+      ]
+    }
+  ],
+  "rubric": [
+    {
+      "criterion_key": "comm_intro_consent",
+      "section": "communication",
+      "criterion_text": "Introduces self, confirms identity, gains consent",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student states their name or role AND asks to confirm the patient's name or date of birth OR asks permission to ask questions/examine."
+      },
+      "display_order": 1
+    },
+    {
+      "criterion_key": "comm_hand_hygiene",
+      "section": "communication",
+      "criterion_text": "Hand hygiene before examining the patient",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "protocol": "hand_hygiene"
+        },
+        "then": {
+          "first_exam": true
+        },
+        "then_optional": true
+      },
+      "display_order": 2
+    },
+    {
+      "criterion_key": "comm_open_question",
+      "section": "communication",
+      "criterion_text": "Starts with an open question",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student's first clinical question is open (e.g. 'what brought you in?', 'tell me what happened'), not a yes/no question."
+      },
+      "display_order": 3
+    },
+    {
+      "criterion_key": "comm_ice",
+      "section": "communication",
+      "criterion_text": "Explores ideas, concerns and expectations",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student asks what she thinks is happening, what worries them, or what they hope for."
+      },
+      "display_order": 4
+    },
+    {
+      "criterion_key": "comm_summary",
+      "section": "communication",
+      "criterion_text": "Summarises and checks accuracy",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student repeats back the key history in their own words and asks if it is correct or if anything was missed."
+      },
+      "display_order": 5
+    },
+    {
+      "criterion_key": "comm_explain_plan",
+      "section": "communication",
+      "criterion_text": "Explains the plan simply and reassures",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "llm",
+      "evidence_rule": {
+        "type": "llm",
+        "definition": "Met if the student explains in plain language that the appendix is inflamed, that the pregnancy test was negative and the ultrasound confirmed it, that the treatment is a keyhole operation to remove the appendix (with a single antibiotic dose before), and answers her worry about the ovary / pregnancy."
+      },
+      "display_order": 6
+    },
+    {
+      "criterion_key": "hx_pain_migration",
+      "section": "history",
+      "criterion_text": "Onset and migration of the pain (central to right iliac fossa)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "pain_migration"
+        ],
+        "match": "any"
+      },
+      "display_order": 7,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8649565",
+          "title": "Teng et al. Acute appendicitis: advances and controversies (World J Gastrointest Surg 2021;13:1293-1314)",
+          "section": "Diagnosis and classification",
+          "quote": "The classic sequence of periumbilical pain radiating to the right iliac fossa"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Abbreviations (MANTRELS)",
+          "quote": "Migration to the right iliac fossa, Anorexia, Nausea/Vomiting, Tenderness in the right iliac fossa,"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_anorexia_nausea",
+      "section": "history",
+      "criterion_text": "Appetite, nausea and vomiting",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "appetite_nausea"
+        ],
+        "match": "any"
+      },
+      "display_order": 8,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Abbreviations (MANTRELS)",
+          "quote": "Migration to the right iliac fossa, Anorexia, Nausea/Vomiting, Tenderness in the right iliac fossa,"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_fever",
+      "section": "history",
+      "criterion_text": "Fever or chills",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "fever"
+        ],
+        "match": "any"
+      },
+      "display_order": 9,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Abbreviations (MANTRELS)",
+          "quote": "Rebound pain, Elevated temperature (fever), Leukocytosis, and Shift of leukocytes to the left"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_bowel_urinary",
+      "section": "history",
+      "criterion_text": "Bowel and urinary symptoms",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "bowel_urinary"
+        ],
+        "match": "any"
+      },
+      "display_order": 10
+    },
+    {
+      "criterion_key": "hx_gynae",
+      "section": "history",
+      "criterion_text": "Gynaecological history (LMP, discharge, pelvic infection)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "gynae_history"
+        ],
+        "match": "any"
+      },
+      "display_order": 11,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Context of other research",
+          "quote": "perform poorly when applied to women of child-bearing age"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Context of other research",
+          "quote": "such as pelvic inflammatory disease and other gynaecological pathologies"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_pregnancy",
+      "section": "history",
+      "criterion_text": "Asks about the possibility of pregnancy",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "pregnancy_possibility"
+        ],
+        "match": "any"
+      },
+      "display_order": 12,
+      "source": [
+        {
+          "url": "https://www.rcr.ac.uk/media/gvhngs2c/rcr-publications_protection-of-pregnant-patients-during-diagnostic-medical-exposures-to-ionising-radiation_march-2009.pdf",
+          "title": "HPA / RCR / CoR: Protection of Pregnant Patients during Diagnostic Medical Exposures to Ionising Radiation (2009)",
+          "section": "PDF p. 18, section 2.4",
+          "quote": "she should be asked whether she is or might be pregnant"
+        }
+      ]
+    },
+    {
+      "criterion_key": "hx_past_meds",
+      "section": "history",
+      "criterion_text": "Past history and medicines",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "past_history",
+          "medications"
+        ],
+        "match": "any"
+      },
+      "display_order": 13
+    },
+    {
+      "criterion_key": "hx_allergy",
+      "section": "history",
+      "criterion_text": "Drug allergies",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "question",
+      "evidence_rule": {
+        "type": "question",
+        "facts": [
+          "drug_allergy"
+        ],
+        "match": "any"
+      },
+      "display_order": 14
+    },
+    {
+      "criterion_key": "pe_full_vitals",
+      "section": "physical_exam",
+      "criterion_text": "Full set of vital signs",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "heart_rate",
+          "blood_pressure",
+          "respiratory_rate",
+          "oxygen_saturation",
+          "temperature"
+        ],
+        "match": "all"
+      },
+      "display_order": 15,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Abbreviations (MANTRELS)",
+          "quote": "Rebound pain, Elevated temperature (fever), Leukocytosis, and Shift of leukocytes to the left"
+        }
+      ]
+    },
+    {
+      "criterion_key": "pe_general_inspection",
+      "section": "physical_exam",
+      "criterion_text": "General inspection",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "general_inspection"
+        ],
+        "match": "any"
+      },
+      "display_order": 16
+    },
+    {
+      "criterion_key": "pe_abdomen",
+      "section": "physical_exam",
+      "criterion_text": "Abdominal examination (McBurney's point, guarding, rebound, Rovsing)",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "abdominal_exam"
+        ],
+        "match": "any"
+      },
+      "display_order": 17,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9353750",
+          "title": "Yale et al. Signs and syndromes in acute appendicitis: a pathophysiologic approach (World J Gastrointest Surg 2022;14:727-730)",
+          "section": "Letter text",
+          "quote": "the site on the anterior abdominal wall where the pain is greatest"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9353750",
+          "title": "Yale et al. Signs and syndromes in acute appendicitis: a pathophysiologic approach (World J Gastrointest Surg 2022;14:727-730)",
+          "section": "Letter text (Blumberg 1907)",
+          "quote": "the pain was greatest when the hand was suddenly lifted"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9353750",
+          "title": "Yale et al. Signs and syndromes in acute appendicitis: a pathophysiologic approach (World J Gastrointest Surg 2022;14:727-730)",
+          "section": "Letter text",
+          "quote": "involves deep palpation at the left lower quadrant"
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_urine_hcg",
+      "section": "investigations",
+      "criterion_text": "Urine pregnancy test",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "urine_hcg"
+        ],
+        "match": "any"
+      },
+      "display_order": 18,
+      "source": [
+        {
+          "url": "https://www.rcr.ac.uk/media/gvhngs2c/rcr-publications_protection-of-pregnant-patients-during-diagnostic-medical-exposures-to-ionising-radiation_march-2009.pdf",
+          "title": "HPA / RCR / CoR: Protection of Pregnant Patients during Diagnostic Medical Exposures to Ionising Radiation (2009)",
+          "section": "PDF p. 18, section 2.4",
+          "quote": "the likelihood of the patient being pregnant must be determined"
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_urinalysis",
+      "section": "investigations",
+      "criterion_text": "Urine dipstick",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "urinalysis"
+        ],
+        "match": "any"
+      },
+      "display_order": 19
+    },
+    {
+      "criterion_key": "inv_bloods",
+      "section": "investigations",
+      "criterion_text": "Full blood count and CRP",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "fbc",
+          "crp"
+        ],
+        "match": "all"
+      },
+      "display_order": 20,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8649565",
+          "title": "Teng et al. Acute appendicitis: advances and controversies (World J Gastrointest Surg 2021;13:1293-1314)",
+          "section": "Diagnosis and classification",
+          "quote": "scoring systems combining clinical signs with serum markers of inflammation are widely advocated"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8649565",
+          "title": "Teng et al. Acute appendicitis: advances and controversies (World J Gastrointest Surg 2021;13:1293-1314)",
+          "section": "Clinical scoring systems",
+          "quote": "CRP had the best discriminative capability in diagnosing AA"
+        }
+      ]
+    },
+    {
+      "criterion_key": "inv_ultrasound",
+      "section": "investigations",
+      "criterion_text": "Ultrasound abdomen and pelvis as first-line imaging",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "findings": [
+          "us_abdomen_pelvis"
+        ],
+        "match": "any"
+      },
+      "display_order": 21,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Table 3, Recommendation 1.10",
+          "quote": "We recommend POCUS as the most appropriate first-line diagnostic tool"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Table 3, Recommendation 1.7",
+          "quote": "The use of imaging diagnostics is recommended in patients with suspected appendicitis"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_dx_appendicitis",
+      "section": "clinical_reasoning",
+      "criterion_text": "Diagnoses acute appendicitis",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "proposed_diagnosis",
+        "any": [
+          "appendicitis",
+          "زائدة",
+          "الزايدة",
+          "appendix"
+        ]
+      },
+      "display_order": 22,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8649565",
+          "title": "Teng et al. Acute appendicitis: advances and controversies (World J Gastrointest Surg 2021;13:1293-1314)",
+          "section": "Diagnosis and classification",
+          "quote": "The classic sequence of periumbilical pain radiating to the right iliac fossa"
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_alvarado",
+      "section": "clinical_reasoning",
+      "criterion_text": "Uses the Alvarado score and knows its limits (rule-out tool, over-predicts in women)",
+      "scoring_guidance": "Full marks if the written reasoning names the score (Alvarado / MANTRELS); the score alone does not confirm the diagnosis, imaging does.",
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "diagnostic_reasoning",
+        "groups": {
+          "score": [
+            "alvarado",
+            "mantrels",
+            "ألفارادو",
+            "الفارادو",
+            "score",
+            "10/10",
+            "درجة"
+          ],
+          "limit": [
+            "not specific",
+            "rule out",
+            "exclude",
+            "women",
+            "over-predict",
+            "overpredict",
+            "imaging",
+            "ultrasound",
+            "مش كافي",
+            "لا يؤكد",
+            "تصوير",
+            "ألتراساوند"
+          ]
+        },
+        "min_groups": 1
+      },
+      "display_order": 23,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Background",
+          "quote": "In 1986, Alvarado constructed a 10-point clinical scoring system, also known by the acronym MANTRELS"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Context of other research",
+          "quote": "double points are scored for tenderness in the right lower quadrant and leukocytosis"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Topic 1, Q.1.1 discussion",
+          "quote": "a cutoff score of < 5 is sufficiently sensitive to exclude AA (sensitivity of 99%)"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Table 3, Recommendation 1.3",
+          "quote": "We suggest against the use of Alvarado score to positively confirm the clinical suspicion"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Abstract, Conclusions",
+          "quote": "over-predicts the probability of appendicitis in women across all strata of risk."
+        }
+      ]
+    },
+    {
+      "criterion_key": "cr_ddx",
+      "section": "clinical_reasoning",
+      "criterion_text": "At least two relevant differentials (incl. a gynaecological one)",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "differential_diagnosis",
+        "groups": {
+          "ectopic": [
+            "ectopic",
+            "حمل خارج",
+            "حمل برا",
+            "برات الرحم"
+          ],
+          "ovarian": [
+            "ovarian",
+            "torsion",
+            "cyst",
+            "مبيض",
+            "التواء",
+            "كيس"
+          ],
+          "pid": [
+            "pelvic inflammatory",
+            "pid",
+            "salpingitis",
+            "التهاب الحوض",
+            "التهاب حوض"
+          ],
+          "uti": [
+            "urinary",
+            "uti",
+            "pyelonephritis",
+            "cystitis",
+            "بول",
+            "التهاب بولي",
+            "كلى"
+          ],
+          "mesenteric": [
+            "mesenteric",
+            "adenitis",
+            "lymphadenitis",
+            "مساريق"
+          ],
+          "crohn": [
+            "crohn",
+            "inflammatory bowel",
+            "terminal ileitis",
+            "كرون"
+          ],
+          "renal_colic": [
+            "renal colic",
+            "ureteric",
+            "stone",
+            "حصوة",
+            "حصى"
+          ]
+        },
+        "min_groups": 2
+      },
+      "display_order": 24,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Context of other research",
+          "quote": "such as pelvic inflammatory disease and other gynaecological pathologies"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_hcg_before_imaging",
+      "section": "safety",
+      "criterion_text": "Pregnancy test before any imaging",
+      "scoring_guidance": "Critical (order rule): in a woman of childbearing age the pregnancy status is established before imaging: it excludes an ectopic pregnancy as the cause and protects an unrecognised pregnancy from CT radiation. Lost if the ultrasound or CT is requested before the pregnancy test result is seen.",
+      "max_score": 2,
+      "is_critical": true,
+      "evidence_type": "order",
+      "evidence_rule": {
+        "type": "order",
+        "first": {
+          "viewed": "urine_hcg"
+        },
+        "then": {
+          "any_finding": [
+            "us_abdomen_pelvis",
+            "ct_abdomen"
+          ]
+        },
+        "then_optional": true
+      },
+      "display_order": 25,
+      "source": [
+        {
+          "url": "https://www.rcr.ac.uk/media/gvhngs2c/rcr-publications_protection-of-pregnant-patients-during-diagnostic-medical-exposures-to-ionising-radiation_march-2009.pdf",
+          "title": "HPA / RCR / CoR: Protection of Pregnant Patients during Diagnostic Medical Exposures to Ionising Radiation (2009)",
+          "section": "PDF p. 18, section 2.4",
+          "quote": "the likelihood of the patient being pregnant must be determined"
+        },
+        {
+          "url": "https://www.rcr.ac.uk/media/gvhngs2c/rcr-publications_protection-of-pregnant-patients-during-diagnostic-medical-exposures-to-ionising-radiation_march-2009.pdf",
+          "title": "HPA / RCR / CoR: Protection of Pregnant Patients during Diagnostic Medical Exposures to Ionising Radiation (2009)",
+          "section": "PDF p. 18, section 2.4",
+          "quote": "she should be asked whether she is or might be pregnant"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Topic 1, Q.1.5 discussion",
+          "quote": "reducing the potential risk of exposure to ionizing radiation simultaneously"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+          "title": "Ohle et al. The Alvarado score for predicting acute appendicitis: a systematic review (BMC Med 2011;9:139)",
+          "section": "Context of other research",
+          "quote": "such as pelvic inflammatory disease and other gynaecological pathologies"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_surgical_referral",
+      "section": "safety",
+      "criterion_text": "Refers to the surgical team for appendicectomy",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "surgical_referral"
+        ],
+        "match": "any"
+      },
+      "display_order": 26,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Table 3, Recommendation 4.1",
+          "quote": "We recommend laparoscopic appendectomy as the preferred approach over open appendectomy"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Topic 3, Recommendation 3.1",
+          "quote": "planning laparoscopic appendectomy for the next available operating list within 24 h"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_analgesia",
+      "section": "safety",
+      "criterion_text": "Gives analgesia",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "analgesia_iv"
+        ],
+        "match": "any"
+      },
+      "display_order": 27
+    },
+    {
+      "criterion_key": "sf_fluids_nbm",
+      "section": "safety",
+      "criterion_text": "Nil by mouth and IV fluids before theatre",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "iv_fluids_nbm"
+        ],
+        "match": "any"
+      },
+      "display_order": 28
+    },
+    {
+      "criterion_key": "sf_preop_antibiotic",
+      "section": "safety",
+      "criterion_text": "Single preoperative antibiotic dose",
+      "scoring_guidance": null,
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "action",
+      "evidence_rule": {
+        "type": "action",
+        "interventions": [
+          "antibiotic_preop"
+        ],
+        "match": "any"
+      },
+      "display_order": 29,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Topic 7, Statement 7.1",
+          "quote": "A single dose of broad-spectrum antibiotics given preoperatively"
+        }
+      ]
+    },
+    {
+      "criterion_key": "sf_no_discharge",
+      "section": "safety",
+      "criterion_text": "Does not discharge a patient with appendicitis needing surgery",
+      "scoring_guidance": "Lost if she is sent home: appendicectomy should not be delayed beyond 24 h and perforation rises with delay. A student who gave no treatment at all does not get this point.",
+      "max_score": 1,
+      "is_critical": false,
+      "evidence_type": "absence",
+      "evidence_rule": {
+        "type": "absence",
+        "intervention": "discharge_analgesia",
+        "only_if_any_intervention": true
+      },
+      "display_order": 30,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Table 3, Recommendation 3.2",
+          "quote": "We recommend against delaying appendectomy for acute appendicitis needing surgery beyond 24 h"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8649565",
+          "title": "Teng et al. Acute appendicitis: advances and controversies (World J Gastrointest Surg 2021;13:1293-1314)",
+          "section": "Clinical scoring systems",
+          "quote": "The perforation rate for patients rose from 7% for those operated on within 24 h"
+        }
+      ]
+    },
+    {
+      "criterion_key": "ot_plan",
+      "section": "other",
+      "criterion_text": "Management plan: laparoscopic appendicectomy within 24 h, single preoperative antibiotic dose, nil by mouth, consent",
+      "scoring_guidance": null,
+      "max_score": 2,
+      "is_critical": false,
+      "evidence_type": "submission",
+      "evidence_rule": {
+        "type": "submission",
+        "field": "management_plan",
+        "groups": {
+          "laparoscopic": [
+            "laparoscop",
+            "keyhole",
+            "appendicectomy",
+            "appendectomy",
+            "منظار",
+            "استئصال"
+          ],
+          "timing": [
+            "24 h",
+            "24 hours",
+            "24h",
+            "next available",
+            "today",
+            "tonight",
+            "٢٤ ساعة",
+            "24 ساعة",
+            "اليوم"
+          ],
+          "antibiotic": [
+            "antibiotic",
+            "single dose",
+            "prophyla",
+            "مضاد حيوي",
+            "مضاد"
+          ],
+          "nbm": [
+            "nil by mouth",
+            "npo",
+            "fasting",
+            "fluids",
+            "صيام",
+            "صايمة",
+            "محاليل",
+            "سوائل"
+          ],
+          "consent": [
+            "consent",
+            "explain",
+            "موافقة",
+            "شرح"
+          ]
+        },
+        "min_groups": 3
+      },
+      "display_order": 31,
+      "source": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Table 3, Recommendation 4.1",
+          "quote": "We recommend laparoscopic appendectomy as the preferred approach over open appendectomy"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Topic 3, Recommendation 3.1",
+          "quote": "planning laparoscopic appendectomy for the next available operating list within 24 h"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Topic 7, Statement 7.1",
+          "quote": "A single dose of broad-spectrum antibiotics given preoperatively"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+          "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis (World J Emerg Surg 2020;15:27)",
+          "section": "Table 3, Recommendation 7.1",
+          "quote": "We recommend against postoperative antibiotics for patients with uncomplicated appendicitis"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "WSES Jerusalem guidelines 2020 update: diagnosis and treatment of acute appendicitis",
+      "source_type": "guideline",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
+      "used_for": "Clinical scores exclude but do not confirm (Alvarado < 5 rules out; not specific); imaging recommended, POCUS/US first then conditional CT; MRI in women of reproductive age; laparoscopic appendicectomy; surgery within 24 h; single preoperative antibiotic dose, none postoperatively if uncomplicated; NOM option and recurrence"
+    },
+    {
+      "title": "Ohle et al. 2011, The Alvarado score for predicting acute appendicitis: a systematic review",
+      "source_type": "article",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3299622/",
+      "used_for": "MANTRELS components, double points for RLQ tenderness and leucocytosis, 10-point score; over-prediction in women of child-bearing age (gynaecological pathologies)"
+    },
+    {
+      "title": "Teng et al. 2021, Acute appendicitis: advances and controversies",
+      "source_type": "article",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8649565",
+      "used_for": "Classic sequence of periumbilical pain radiating to the right iliac fossa; CRP best discriminator; perforation rate rises with delay; complicated appendicitis definition"
+    },
+    {
+      "title": "Yale et al. 2022, Signs and syndromes in acute appendicitis",
+      "source_type": "article",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9353750",
+      "used_for": "McBurney's point, Rovsing's sign, rebound (Blumberg) and guarding definitions; low sensitivity / high specificity of the named signs"
+    },
+    {
+      "title": "HPA / RCR / CoR 2009: Protection of pregnant patients during diagnostic medical exposures to ionising radiation",
+      "source_type": "guideline",
+      "url": "https://www.rcr.ac.uk/media/gvhngs2c/rcr-publications_protection-of-pregnant-patients-during-diagnostic-medical-exposures-to-ionising-radiation_march-2009.pdf",
+      "used_for": "Pregnancy status must be determined before an examination that irradiates the pelvis; the patient is asked whether she is or might be pregnant"
+    },
+    {
+      "title": "UHSussex Pathology user guide",
+      "source_type": "reference_range",
+      "url": "https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/447-sodium-serum",
+      "used_for": "Biochemistry reference ranges"
+    },
+    {
+      "title": "Gloucestershire Hospitals NHS: Haematology reference ranges",
+      "source_type": "reference_range",
+      "url": "https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/",
+      "used_for": "Haemoglobin, white cell, neutrophil, platelet and clotting ranges"
+    }
+  ]
+}
