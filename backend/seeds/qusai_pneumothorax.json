@@ -23,7 +23,21 @@
       "dynamic_signs": false,
       "auscultation": {
         "heart": "normal",
-        "lungs": "vesicular"
+        "lungs": "vesicular",
+        "sites": {
+          "lung_front_upper_left": {
+            "absent": true
+          },
+          "lung_front_lower_left": {
+            "absent": true
+          },
+          "lung_back_upper_left": {
+            "absent": true
+          },
+          "lung_back_lower_left": {
+            "absent": true
+          }
+        }
       }
     }
   },
@@ -1514,7 +1528,7 @@
     "items": [
       {
         "key": "avatar_settings.auscultation",
-        "why": "HIGH: MISSING SOUND. The left lung should have reduced or absent breath sounds; there is no sound file for that, so all 8 lung sites play normal vesicular breathing. A student who listens will hear a normal left side. Needs a new 'absent/reduced breath sounds' file (and adding it to the sound lists) before this case is used with the stethoscope."
+        "why": "All 4 left lung sites (front and back, upper and lower) are set to absent breath sounds (silence); right lung vesicular, heart normal. Doctor to confirm absent rather than reduced for a 3 cm rim at the hilum."
       },
       {
         "key": "avatar_settings.signs",

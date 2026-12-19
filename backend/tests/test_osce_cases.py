@@ -442,8 +442,10 @@ def run_pure():
         "abu_yousef_cirrhosis.json": table("normal", "vesicular"),
         "saja_asthma.json": table("normal", "wheeze"),
         "um_yazan_pe.json": table("normal", "vesicular"),
-        # استرواح الصدر: لا يوجد ملف لنقص/غياب صوت التنفّس، فبقي vesicular.
-        "qusai_pneumothorax.json": table("normal", "vesicular"),
+        # استرواح الصدر: الرئة اليسرى صامتة (absent) في مواقعها الأربعة (None = صمت).
+        "qusai_pneumothorax.json": table("normal", "vesicular", **{
+            s: None for s in ("lung_front_upper_left", "lung_front_lower_left",
+                              "lung_back_upper_left", "lung_back_lower_left")}),
         "abu_mahmoud_cap.json": table("normal", "vesicular",
                                       lung_front_lower_right="crackles",
                                       lung_back_lower_right="crackles"),
@@ -465,12 +467,20 @@ def run_pure():
         diff = {k: (s.get(k), want[k]) for k in want if s.get(k) != want[k]}
         check(f"{name}: stethoscope sound at each of the 12 sites",
               s == want, diff)
-        missing = [n for n in sorted(set(s.values())) if not os.path.isfile(
+        # الموقع الصامت (None) بلا ملف صوت أصلًا.
+        missing = [n for n in sorted(v for v in set(s.values()) if v) if not os.path.isfile(
             os.path.join(station, "sounds", "auscultation", n + ".mp3"))]
         check(f"{name}: every mapped sound has its mp3 in the station",
               not missing, missing)
     check("Um Omar: all default (no overrides in the file)",
           want_sounds["um_omar_ugib.json"] == auscultation.site_sounds({}))
+    # الشدّة في ملفات الحالات نفسها (site_sounds يُرجع اسم الصوت فقط).
+    real_cap = auscultation.site_settings(_load("abu_mahmoud_cap.json")["version"]["avatar_settings"])
+    check("Abu Mahmoud: right base crackles at gain 0.4, left base full vesicular",
+          real_cap["lung_front_lower_right"] == {"sound": "crackles", "gain": 0.4}
+          and real_cap["lung_back_lower_right"] == {"sound": "crackles", "gain": 0.4}
+          and real_cap["lung_back_lower_left"] == {"sound": "vesicular", "gain": 1.0},
+          real_cap)
     # المحطة تحسب الربط بنفسها (lib/auscultation.mjs): لازم تطلع نفس الجدول.
     node = shutil.which("node")
     if node:
