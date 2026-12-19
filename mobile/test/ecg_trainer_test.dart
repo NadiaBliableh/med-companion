@@ -469,14 +469,14 @@ void main() {
       });
     }
 
-    testWidgets('list shows progress from storage, hub keeps ABG locked', (tester) async {
+    testWidgets('list shows progress from storage, hub opens ECG (ABG card is open too)', (tester) async {
       final ex = EcgExercise.listFromJson(
           jsonDecode(File(EcgRepository.exercisesAsset).readAsStringSync()));
       final store = MemoryEcgProgressStore({
         ex[0].id: const EcgScoring().grade(ex[0], ex[0].hrTrue, ex[0].rhythm),
       });
       await pump(tester, InterpretationHubScreen(repository: EcgRepository(bundle: _DiskBundle()), store: store));
-      expect(find.byIcon(Icons.lock_outline), findsOneWidget); // ABG
+      expect(find.byIcon(Icons.lock_outline), findsNothing); // ABG مفتوح الآن (abg_trainer_test يفتحه)
       await tester.tap(find.byKey(const ValueKey('interp-ecg')));
       await tester.pumpAndSettle();
       expect(find.text('Done: 1 of 12'), findsOneWidget);

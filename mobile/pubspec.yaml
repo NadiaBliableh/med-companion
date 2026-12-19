@@ -87,6 +87,8 @@ flutter:
   - assets/ecg_trainer/ptbxl-00282/
   - assets/ecg_trainer/ptbxl-00330/
   - assets/ecg_trainer/ptbxl-00337/
+  # ABG Trainer: نصوص الدليل والمصادر (الحالات تُولَّد في الكود)
+  - assets/abg_trainer/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
