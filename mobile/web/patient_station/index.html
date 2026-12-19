@@ -694,7 +694,7 @@
       };
       setStatus("يجري التقييم...");
       try {
-        await auscFlushBeforeSubmit();
+        await auscFlushBeforeSubmit();                  // آخر استماع يُسجَّل قبل إغلاق الجلسة
         const r = await apiFetch(API_BASE + `/osce/sessions/${sessionId}/submit`, {
           method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
           body: JSON.stringify(body) });
@@ -1576,6 +1576,7 @@
     }
 
     function endSessionLocally() {
+      // السماعة أولًا: إيقافها يبلّغ الاستماع الجاري، وتبليغه يحتاج رقم الجلسة.
       try { auscStop(); } catch (e) {}
       sessionId = null;
       stopModeTicker();
@@ -2215,6 +2216,8 @@
       for (const k in timers) { clearInterval(timers[k]); delete timers[k]; }
     }
 
+    // عدّة loadPanel قد تتداخل (طلبك + حدث زميل + انتهاء عدّاد): آخر طلب يفوز،
+    // فردّ أقدم يصل متأخرًا لا يرجّع فحصًا مطلوبًا إلى «غير مطلوب».
     const _panelLatest = createLatest();
     async function loadPanel() {
       const seq = _panelLatest.next();
@@ -3010,20 +3013,23 @@
     // وضع الاختبار يطفئه دائمًا. ?guides=0 يطفئه للتجربة.
     const guidesEnabled = () => guidesAllowed({ mode: sessionMode, presentation, guidesParam: _params.get('guides') });
 
+    // تسجيلات الاستماع الجارية: التسليم ينتظرها (auscFlushBeforeSubmit) فلا تصل بعد إغلاق الجلسة.
     const _auscPending = createPending();
     function logAuscultation(site, seconds) {
-      const sid = sessionId;
+      const sid = sessionId;                              // الجلسة لحظة انتهاء الاستماع، لا لحظة وصول الردّ
       if (!sid || !authToken) return;
-      _auscPending.track((async () => { try {
-        await apiFetch(API_BASE + `/osce/sessions/${sid}/auscultation`, {
-          method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ site, seconds }) });
-      } catch (e) { console.warn('[auscultation] log failed:', e); } })());
+      _auscPending.track((async () => {
+        try {
+          const r = await apiFetch(API_BASE + `/osce/sessions/${sid}/auscultation`, {
+            method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+            body: JSON.stringify({ site, seconds }) });
+          if (!r.ok) console.warn('[auscultation] log not saved:', r.status);
+        } catch (e) { console.warn('[auscultation] log failed:', e); }
+      })());
     }
-
+    /** قبل التسليم: يبلّغ الاستماع الجاري (السماعة ما زالت على موقع) وينتظر كل التسجيلات. */
     async function auscFlushBeforeSubmit() {
       try { if (ausc) ausc.flush(); } catch (e) {}
-      try { auscStop(); } catch (e) {}
       await _auscPending.settle();
     }
 
@@ -3088,7 +3094,7 @@
       if (site === _stethSite) return;                    // لا نكرّر الرسالة كل إطار
       _stethSite = site;
       if (!guidesEnabled()) { setStatus("السماعة على جسم المريض."); return; }   // بلا اسم الموقع
-      const note = site && ausc ? ausc.noteFor(site) : '';
+      const note = site && ausc ? ausc.noteFor(site) : '';   // تدريب فقط: "أصوات التنفس غائبة/منخفضة"
       setStatus(site ? "السماعة على: " + AUSC_SITES[site].ar + (note ? " — " + note : "") + "."
                      : "السماعة خارج مواقع الفحص. يمكن تجربة موضع آخر على الصدر أو الظهر.");
     }

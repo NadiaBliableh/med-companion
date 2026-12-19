@@ -609,6 +609,9 @@ def _effective_presentation(conn, session_id, cvid):
 
 
 def _with_heart_rate(conn, cvid, presentation):
+    """السماعة: نبض الحالة (أول رقم في نتيجة heart_rate) يُضاف إلى
+    presentation.auscultation.heart_rate، فتضبط المحطة سرعة صوت القلب عليه.
+    مصدر واحد للرقم: نتيجة الفحص نفسها، لا حقل ثانٍ في ملف الحالة."""
     row = conn.execute(
         "SELECT result_text FROM public.case_findings "
         "WHERE case_version_id = %s AND finding_key = 'heart_rate';",
