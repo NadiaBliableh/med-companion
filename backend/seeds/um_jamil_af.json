@@ -32,155 +32,133 @@
       "category": "other",
       "fact_key": "identity_name",
       "fact_value": "Name: Um Jamil",
-      "patient_answer": "أنا أم جميل.",
-      "authored": true
+      "patient_answer": "أنا أم جميل."
     },
     {
       "category": "other",
       "fact_key": "identity_age",
       "fact_value": "Age: 72 years",
-      "patient_answer": "عمري اتنين وسبعين سنة.",
-      "authored": true
+      "patient_answer": "عمري اتنين وسبعين سنة."
     },
     {
       "category": "social_history",
       "fact_key": "home_family",
       "fact_value": "Widow; lives with her son Jamil and his family",
-      "patient_answer": "أرملة، وساكنة عند ابني جميل وعيلته.",
-      "authored": true
+      "patient_answer": "أرملة، وساكنة عند ابني جميل وعيلته."
     },
     {
       "category": "presenting_history",
       "fact_key": "presenting_complaint",
       "fact_value": "Fast, irregular heartbeat for 3 days with mild breathlessness",
-      "patient_answer": "قلبي بدق بسرعة ومش منتظم من تلات أيام، ونفَسي ضيق شوي.",
-      "authored": true
+      "patient_answer": "قلبي بدق بسرعة ومش منتظم من تلات أيام، ونفَسي ضيق شوي."
     },
     {
       "category": "presenting_history",
       "fact_key": "palpitation_onset",
       "fact_value": "Started suddenly 3 days ago in the evening while watching TV and has not stopped since",
-      "patient_answer": "بلّش فجأة من تلات أيام، المسا وأنا قاعدة قدام التلفزيون، ومن يومها ما وقف.",
-      "authored": true
+      "patient_answer": "بلّش فجأة من تلات أيام، المسا وأنا قاعدة قدام التلفزيون، ومن يومها ما وقف."
     },
     {
       "category": "presenting_history",
       "fact_key": "palpitation_character",
       "fact_value": "Fast and irregular, 'like a bird flapping in the chest'",
-      "patient_answer": "بحسه سريع ومخربط، متل العصفورة بترفرف بصدري.",
-      "authored": true
+      "patient_answer": "بحسه سريع ومخربط، متل العصفورة بترفرف بصدري."
     },
     {
       "category": "presenting_history",
       "fact_key": "previous_episodes",
       "fact_value": "Brief episodes of irregular heartbeat lasting minutes over the past year; never seen a doctor about them",
-      "patient_answer": "السنة الماضية كان يجيني هيك شوي، دقايق ويروح، وما رحت لدكتور.",
-      "authored": true
+      "patient_answer": "السنة الماضية كان يجيني هيك شوي، دقايق ويروح، وما رحت لدكتور."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "breathlessness",
       "fact_value": "Mild breathlessness walking around the house; none at rest; sleeps flat on one pillow; no waking at night breathless",
-      "patient_answer": "بنقطع نفَسي شوي لما أمشي بالدار، بس وأنا قاعدة منيحة. وبنام عادي على مخدة وحدة.",
-      "authored": true
+      "patient_answer": "بنقطع نفَسي شوي لما أمشي بالدار، بس وأنا قاعدة منيحة. وبنام عادي على مخدة وحدة."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "chest_pain",
       "fact_value": "No chest pain",
-      "patient_answer": "لا، ما في وجع بصدري.",
-      "authored": true
+      "patient_answer": "لا، ما في وجع بصدري."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "dizziness_syncope",
       "fact_value": "Light-headed at times; no blackout",
-      "patient_answer": "بدوخ شوي أحيانًا، بس ما أغمي علي.",
-      "authored": true
+      "patient_answer": "بدوخ شوي أحيانًا، بس ما أغمي علي."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "stroke_symptoms",
       "fact_value": "No weakness, numbness, speech or vision problems",
-      "patient_answer": "لا، إيديّ ورجليّ منيحات، وحكيي ونظري متل ما هم.",
-      "authored": true
+      "patient_answer": "لا، إيديّ ورجليّ منيحات، وحكيي ونظري متل ما هم."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "thyroid_symptoms",
       "fact_value": "No heat intolerance, tremor, weight loss or diarrhoea",
-      "patient_answer": "لا، ما بحس بشوب زيادة عن العادة، ووزني ثابت، وما عندي إسهال.",
-      "authored": true
+      "patient_answer": "لا، ما بحس بشوب زيادة عن العادة، ووزني ثابت، وما عندي إسهال."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "infection_symptoms",
       "fact_value": "No fever, cough or urinary symptoms",
-      "patient_answer": "لا سخونة ولا سعلة ولا حرقة بالبول.",
-      "authored": true
+      "patient_answer": "لا سخونة ولا سعلة ولا حرقة بالبول."
     },
     {
       "category": "medical_history",
       "fact_key": "past_history",
       "fact_value": "Hypertension for 15 years and type 2 diabetes for 8 years; no heart failure, no stroke or TIA, no heart attack, no peripheral arterial disease",
-      "patient_answer": "عندي ضغط من خمستعشر سنة وسكري من تمن سنين. عمري ما أخدت جلطة لا بالقلب ولا بالراس، وقلبي مش ضعيف.",
-      "authored": true
+      "patient_answer": "عندي ضغط من خمستعشر سنة وسكري من تمن سنين. عمري ما أخدت جلطة لا بالقلب ولا بالراس، وقلبي مش ضعيف."
     },
     {
       "category": "medical_history",
       "fact_key": "bleeding_history",
       "fact_value": "No previous bleeding (no blood in stool or urine, no stomach bleed), no falls",
-      "patient_answer": "عمري ما نزفت، ولا شفت دم بالبراز ولا بالبول، وما وقعت.",
-      "authored": true
+      "patient_answer": "عمري ما نزفت، ولا شفت دم بالبراز ولا بالبول، وما وقعت."
     },
     {
       "category": "medications",
       "fact_key": "current_medications",
       "fact_value": "Amlodipine 10 mg daily, metformin 1 g twice daily; no aspirin, no anti-inflammatories, no blood thinners",
-      "patient_answer": "بوخد حبة ضغط، أملوديبين، وحبة سكري، ميتفورمين، مرتين باليوم. ما بوخد أسبرين ولا مسكّنات ولا مميّع.",
-      "authored": true
+      "patient_answer": "بوخد حبة ضغط، أملوديبين، وحبة سكري، ميتفورمين، مرتين باليوم. ما بوخد أسبرين ولا مسكّنات ولا مميّع."
     },
     {
       "category": "allergies",
       "fact_key": "drug_allergy",
       "fact_value": "No known drug allergies",
-      "patient_answer": "ما عندي حساسية من أي دوا.",
-      "authored": true
+      "patient_answer": "ما عندي حساسية من أي دوا."
     },
     {
       "category": "family_history",
       "fact_key": "family_history",
       "fact_value": "Sister has an irregular heart rhythm and takes a blood thinner",
-      "patient_answer": "أختي عندها نفس الإشي بالقلب وبتوخد مميّع.",
-      "authored": true
+      "patient_answer": "أختي عندها نفس الإشي بالقلب وبتوخد مميّع."
     },
     {
       "category": "social_history",
       "fact_key": "smoking",
       "fact_value": "Never smoked",
-      "patient_answer": "عمري ما دخّنت.",
-      "authored": true
+      "patient_answer": "عمري ما دخّنت."
     },
     {
       "category": "social_history",
       "fact_key": "alcohol_caffeine",
       "fact_value": "No alcohol; three cups of Arabic coffee a day",
-      "patient_answer": "ما بشرب كحول. بشرب تلات فناجين قهوة عربي باليوم.",
-      "authored": true
+      "patient_answer": "ما بشرب كحول. بشرب تلات فناجين قهوة عربي باليوم."
     },
     {
       "category": "social_history",
       "fact_key": "functional_status",
       "fact_value": "Independent at home; weight about 74 kg",
-      "patient_answer": "بعمل شغل البيت لحالي. وزني شي أربعة وسبعين كيلو.",
-      "authored": true
+      "patient_answer": "بعمل شغل البيت لحالي. وزني شي أربعة وسبعين كيلو."
     },
     {
       "category": "other",
       "fact_key": "ideas_concerns_expectations",
       "fact_value": "Afraid of a stroke like her neighbour who had one from an irregular heart; worried a blood thinner will make her bleed; wants the heartbeat to settle",
-      "patient_answer": "خايفة أجيب جلطة بالراس متل جارتنا… وسمعت إنه المميّع بيعمل نزيف، خايفة منه. بدي قلبي يهدى.",
-      "authored": true
+      "patient_answer": "خايفة أجيب جلطة بالراس متل جارتنا… وسمعت إنه المميّع بيعمل نزيف، خايفة منه. بدي قلبي يهدى."
     }
   ],
   "findings": [
@@ -194,8 +172,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 1,
-      "authored": true
+      "display_order": 1
     },
     {
       "finding_key": "blood_pressure",
@@ -207,8 +184,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 2,
-      "authored": true
+      "display_order": 2
     },
     {
       "finding_key": "respiratory_rate",
@@ -220,8 +196,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 3,
-      "authored": true
+      "display_order": 3
     },
     {
       "finding_key": "oxygen_saturation",
@@ -233,8 +208,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 4,
-      "authored": true
+      "display_order": 4
     },
     {
       "finding_key": "temperature",
@@ -246,8 +220,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 5,
-      "authored": true
+      "display_order": 5
     },
     {
       "finding_key": "general_inspection",
@@ -259,8 +232,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 6,
-      "authored": true
+      "display_order": 6
     },
     {
       "finding_key": "radial_pulse",
@@ -272,8 +244,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 7,
-      "authored": true
+      "display_order": 7
     },
     {
       "finding_key": "apex_beat",
@@ -285,8 +256,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 8,
-      "authored": true
+      "display_order": 8
     },
     {
       "finding_key": "jvp",
@@ -298,8 +268,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 9,
-      "authored": true
+      "display_order": 9
     },
     {
       "finding_key": "peripheral_oedema",
@@ -311,8 +280,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 10,
-      "authored": true
+      "display_order": 10
     },
     {
       "finding_key": "thyroid_exam",
@@ -324,8 +292,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 11,
-      "authored": true
+      "display_order": 11
     },
     {
       "finding_key": "neuro_screen",
@@ -337,8 +304,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 12,
-      "authored": true
+      "display_order": 12
     },
     {
       "finding_key": "ecg_12_lead",
@@ -350,8 +316,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 13,
-      "authored": true
+      "display_order": 13
     },
     {
       "finding_key": "cha2ds2_vasc",
@@ -363,8 +328,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 14,
-      "authored": true
+      "display_order": 14
     },
     {
       "finding_key": "orbit_score",
@@ -376,8 +340,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 15,
-      "authored": true
+      "display_order": 15
     },
     {
       "finding_key": "fbc",
@@ -557,8 +520,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 23,
-      "authored": true
+      "display_order": 23
     },
     {
       "finding_key": "echo",
@@ -570,8 +532,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 24,
-      "authored": true
+      "display_order": 24
     }
   ],
   "interventions": [
@@ -662,32 +623,28 @@
       "category": "medication",
       "label": "Treatment-dose low-molecular-weight heparin",
       "response_text": "تم إعطاء هيبارين منخفض الوزن الجزيئي بجرعة علاجية تحت الجلد.",
-      "display_order": 5,
-      "authored": true
+      "display_order": 5
     },
     {
       "intervention_key": "dc_cardioversion",
       "category": "procedure",
       "label": "Synchronised DC cardioversion now",
       "response_text": "تمت الصدمة الكهربائية المتزامنة تحت التخدير، ورجع النظم جيبيًا.",
-      "display_order": 6,
-      "authored": true
+      "display_order": 6
     },
     {
       "intervention_key": "amiodarone_iv",
       "category": "medication",
       "label": "Amiodarone IV (pharmacological cardioversion)",
       "response_text": "تم بدء الأميودارون بالوريد.",
-      "display_order": 7,
-      "authored": true
+      "display_order": 7
     },
     {
       "intervention_key": "call_senior",
       "category": "escalation",
       "label": "Discuss with the medical registrar / cardiology",
       "response_text": "تم التواصل مع الطبيب الأعلى، ووافق على الخطة وطلب متابعة بعيادة القلب.",
-      "display_order": 8,
-      "authored": true
+      "display_order": 8
     }
   ],
   "rubric": [

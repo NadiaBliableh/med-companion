@@ -9,7 +9,10 @@ that exists in the same file. It also checks the values the database restricts
 Command line (no database needed):
     .\\.venv\\Scripts\\python.exe seeds\\validate_case.py            # every seeds\\*.json
     .\\.venv\\Scripts\\python.exe seeds\\validate_case.py path\\to\\case.json
-Exit code 1 if any file has errors. --strict-sources checks item-level provenance.
+    .\\.venv\\Scripts\\python.exe seeds\\validate_case.py --strict-sources path\\to\\case.json
+Exit code 1 if any file has errors. --strict-sources adds the item-level provenance
+rules (every fact, finding and intervention has a "source" or "authored": true;
+quotes of at most 15 words); the review block is checked whenever present.
 """
 
 import glob
@@ -62,8 +65,8 @@ AUSCULTATION_SOUNDS = {
     "normal", "s31", "s41", "as-early", "ms", "mr", "ar", "ps", "asd", "vsd",
     "rub2", "splits21", "vesicular", "b_breath", "wheeze", "crackles",
     "pleuralr"}
-REF_KINDS = ("fact", "intervention", "viewed", "finding", "any_finding", "any_intervention",
-             "protocol", "first_exam")
+REF_KINDS = ("fact", "intervention", "viewed", "finding", "any_finding",
+             "any_intervention", "protocol", "first_exam")
 # أفعال البروتوكول: نفس القائمة في app/osce/protocol.py.
 PROTOCOL_ACTIONS = {"hand_hygiene"}
 
@@ -315,30 +318,37 @@ MAX_QUOTE_WORDS = 15
 
 
 def _check_source(item, where, errors, strict):
+    """Item-level provenance: "source" = {url, title, section, quote} or a list of them.
+
+    Always: shape of every source present, https url, non-empty fields.
+    strict: every fact, finding and intervention must carry a source or
+    "authored": true, and every quote is at most MAX_QUOTE_WORDS words.
+    """
     src = item.get("source")
     if "authored" in item and not isinstance(item["authored"], bool):
         errors.append(f"{where}: authored must be true or false")
     if src is None:
         if strict and not item.get("authored"):
-            errors.append(f'{where}: needs a source or "authored": true')
+            errors.append(f"{where}: needs a source or \"authored\": true")
         return
     sources = src if isinstance(src, list) else [src]
     if not sources:
         errors.append(f"{where}: source list is empty")
-    for source in sources:
-        if not isinstance(source, dict):
+    for s in sources:
+        if not isinstance(s, dict):
             errors.append(f"{where}: each source must be an object")
             continue
         for field in ("url", "title", "section", "quote"):
-            if not str(source.get(field) or "").strip():
+            if not str(s.get(field) or "").strip():
                 errors.append(f"{where}: source {field} is empty")
-        if not str(source.get("url") or "").startswith("https://"):
+        if not str(s.get("url") or "").startswith("https://"):
             errors.append(f"{where}: source url must start with https://")
-        if strict and len(str(source.get("quote") or "").split()) > MAX_QUOTE_WORDS:
+        if strict and len(str(s.get("quote") or "").split()) > MAX_QUOTE_WORDS:
             errors.append(f"{where}: source quote longer than {MAX_QUOTE_WORDS} words")
 
 
 def _check_review(review, errors):
+    """review = {needs_review: bool, items: [{key, why}, ...]} (doctor's review block)."""
     if not isinstance(review, dict):
         errors.append("review must be an object")
         return
@@ -348,13 +358,18 @@ def _check_review(review, errors):
     if not isinstance(items, list):
         errors.append("review.items must be a list")
         return
-    for i, item in enumerate(items):
-        if not isinstance(item, dict) or not str(item.get("key") or "").strip() or not str(item.get("why") or "").strip():
+    for i, it in enumerate(items):
+        if not isinstance(it, dict) or not str(it.get("key") or "").strip() \
+                or not str(it.get("why") or "").strip():
             errors.append(f"review.items[{i}]: needs a key and a why")
 
 
 def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
-    """Returns the list of problems found in one case (empty = valid)."""
+    """Returns the list of problems found in one case (empty = valid).
+
+    strict_sources=True adds the item-level provenance rules of the newer cases
+    (every fact / finding / intervention sourced or authored; quotes <= 15 words).
+    """
     errors = []
     for part in ("case", "version", "facts", "findings", "interventions",
                  "rubric", "sources"):
@@ -383,8 +398,6 @@ def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
         errors.append("version.time_limit_minutes must be a positive whole number")
         limit = None
     time_limit_s = limit * 60 if limit else None
-    if "review" in data:
-        _check_review(data["review"], errors)
     # مدة وضع الاختبار (اختيارية؛ بلا قيمة = 8 دقائق في الـAPI).
     exam = v.get("exam_minutes")
     if exam is not None and not (isinstance(exam, int) and not isinstance(exam, bool)
@@ -413,6 +426,9 @@ def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
                 os.path.join(avatars_dir, avatar + ".glb")):
             errors.append(f"avatar_settings.avatar '{avatar}' has no "
                           f"{avatar}.glb in the avatars folder")
+
+    if "review" in data:
+        _check_review(data["review"], errors)
 
     # ---- facts ----
     facts = _keys(data["facts"], "fact_key", "facts", errors)
@@ -475,6 +491,7 @@ def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
     total = 0
     for item in data["rubric"]:
         k = item.get("criterion_key")
+        # rubric items may be unsourced (communication, standard history items)
         _check_source(item, f"rubric '{k}'", errors, strict=False)
         if strict_sources and item.get("source") is not None:
             _check_source(item, f"rubric '{k}'", errors, strict=True)
@@ -517,7 +534,7 @@ def validate_file(path, strict_sources=False):
 
 def main(argv):
     strict = "--strict-sources" in argv
-    argv = [arg for arg in argv if arg != "--strict-sources"]
+    argv = [a for a in argv if a != "--strict-sources"]
     paths = argv or sorted(glob.glob(os.path.join(SEEDS_DIR, "*.json")))
     if not paths:
         print("no case files found")

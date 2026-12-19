@@ -290,6 +290,10 @@ start uvicorn as usual and open `http://127.0.0.1:8001/station/`.
   address and wait for the code. The API must stay reachable only through
   Caddy (`expose`, not `ports`, in `docker-compose.yml`): the sign-in limits
   use the client address that Caddy forwards.
+- Migration `014_rubric_items_retired.sql` adds `rubric_items.retired_at`.
+  Run `bash scripts/migrate.sh` **before** `bash scripts/seed.sh` after the
+  2026-12-16 cases update (no time-based scoring): the seed retires the old
+  timing items that old evaluations still reference, and the API ignores them.
 - Migration `008_osce_shared_sessions.sql` adds the join code and the
   participants table. `bash scripts/migrate.sh` applies it like any other; the
   new API code fails on a database that does not have it, so run the migration

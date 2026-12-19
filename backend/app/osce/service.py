@@ -1236,7 +1236,8 @@ def _load_rubric(conn, cvid):
     return conn.execute(
         "SELECT id, criterion_key, section, is_critical, max_score, "
         "evidence_type, evidence_rule FROM public.rubric_items "
-        "WHERE case_version_id = %s AND retired_at IS NULL ORDER BY display_order, id;",
+        "WHERE case_version_id = %s AND retired_at IS NULL "
+        "ORDER BY display_order, id;",
         (cvid,),
     ).fetchall()
 

@@ -45,183 +45,157 @@
       "category": "other",
       "fact_key": "identity_name",
       "fact_value": "Name: Abu Ahmad",
-      "patient_answer": "أنا أبو أحمد.",
-      "authored": true
+      "patient_answer": "أنا أبو أحمد."
     },
     {
       "category": "other",
       "fact_key": "identity_age",
       "fact_value": "Age: 57 years",
-      "patient_answer": "عمري سبعة وخمسين سنة.",
-      "authored": true
+      "patient_answer": "عمري سبعة وخمسين سنة."
     },
     {
       "category": "social_history",
       "fact_key": "home_family",
       "fact_value": "Lives with wife and children; main breadwinner",
-      "patient_answer": "ساكن مع مرتي وولادي، وأنا اللي بصرف عالبيت.",
-      "authored": true
+      "patient_answer": "ساكن مع مرتي وولادي، وأنا اللي بصرف عالبيت."
     },
     {
       "category": "presenting_history",
       "fact_key": "presenting_complaint",
       "fact_value": "Central chest pain, heavy, started about 1 hour ago",
-      "patient_answer": "دكتور، صدري موجعني كتير… في إشي تقيل قاعد عليه.",
-      "authored": true
+      "patient_answer": "دكتور، صدري موجعني كتير… في إشي تقيل قاعد عليه."
     },
     {
       "category": "presenting_history",
       "fact_key": "pain_site",
       "fact_value": "Central chest",
-      "patient_answer": "هون، بنص صدري.",
-      "authored": true
+      "patient_answer": "هون، بنص صدري."
     },
     {
       "category": "presenting_history",
       "fact_key": "pain_onset",
       "fact_value": "Sudden onset about 1 hour ago, at rest watching TV",
-      "patient_answer": "بلّش فجأة قبل ساعة تقريبًا، كنت قاعد بتفرّج عالتلفزيون.",
-      "authored": true
+      "patient_answer": "بلّش فجأة قبل ساعة تقريبًا، كنت قاعد بتفرّج عالتلفزيون."
     },
     {
       "category": "presenting_history",
       "fact_key": "pain_character",
       "fact_value": "Heavy, crushing, pressure-like",
-      "patient_answer": "كأنه فيل قاعد على صدري. تقيل وضاغط.",
-      "authored": true
+      "patient_answer": "كأنه فيل قاعد على صدري. تقيل وضاغط."
     },
     {
       "category": "presenting_history",
       "fact_key": "pain_radiation",
       "fact_value": "Radiated to neck and jaw as tingling, now resolved",
-      "patient_answer": "كان في تنميل رايح لرقبتي وفكّي، هلأ راح.",
-      "authored": true
+      "patient_answer": "كان في تنميل رايح لرقبتي وفكّي، هلأ راح."
     },
     {
       "category": "presenting_history",
       "fact_key": "pain_time_course",
       "fact_value": "Constant since onset",
-      "patient_answer": "مستمر، ما بروح.",
-      "authored": true
+      "patient_answer": "مستمر، ما بروح."
     },
     {
       "category": "presenting_history",
       "fact_key": "pain_exacerbating_relieving",
       "fact_value": "Not affected by movement or deep breathing",
-      "patient_answer": "ما بتغيّر لما أتحرك أو آخد نفس عميق.",
-      "authored": true
+      "patient_answer": "ما بتغيّر لما أتحرك أو آخد نفس عميق."
     },
     {
       "category": "presenting_history",
       "fact_key": "pain_severity",
       "fact_value": "8/10 at onset, now about 5/10",
-      "patient_answer": "أول ما بلّش ٨، هلأ تقريبًا ٥.",
-      "authored": true
+      "patient_answer": "أول ما بلّش ٨، هلأ تقريبًا ٥."
     },
     {
       "category": "presenting_history",
       "fact_key": "previous_episodes",
       "fact_value": "Mild similar pain every few months for years, self-resolving, never investigated",
-      "patient_answer": "كان يجيني وجع خفيف كل كم شهر من سنين، وكان يروح لحاله. عمري ما فحصت.",
-      "authored": true
+      "patient_answer": "كان يجيني وجع خفيف كل كم شهر من سنين، وكان يروح لحاله. عمري ما فحصت."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "nausea_vomiting_breathlessness",
       "fact_value": "Nausea, vomited once at home, mild shortness of breath",
-      "patient_answer": "معي غثيان، واستفرغت مرة بالبيت. ونَفَسي ضايق شوي.",
-      "authored": true
+      "patient_answer": "معي غثيان، واستفرغت مرة بالبيت. ونَفَسي ضايق شوي."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "sweating",
       "fact_value": "Profuse sweating",
-      "patient_answer": "آه، عرقان كتير.",
-      "authored": true
+      "patient_answer": "آه، عرقان كتير."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "back_pain_tearing",
       "fact_value": "No tearing back pain",
-      "patient_answer": "لا.",
-      "authored": true
+      "patient_answer": "لا."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "pleuritic_pain_cough_fever",
       "fact_value": "No pleuritic pain, cough or fever",
-      "patient_answer": "لا.",
-      "authored": true
+      "patient_answer": "لا."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "leg_swelling_travel",
       "fact_value": "No leg swelling, no long travel or immobility",
-      "patient_answer": "لا.",
-      "authored": true
+      "patient_answer": "لا."
     },
     {
       "category": "medical_history",
       "fact_key": "past_medical_history",
       "fact_value": "Hypertension and high cholesterol. No diabetes, no previous MI",
-      "patient_answer": "عندي ضغط وكوليسترول. ما عندي سكري، وعمري ما عملت جلطة.",
-      "authored": true
+      "patient_answer": "عندي ضغط وكوليسترول. ما عندي سكري، وعمري ما عملت جلطة."
     },
     {
       "category": "medications",
       "fact_key": "current_medications",
       "fact_value": "One antihypertensive and one cholesterol tablet, names not remembered",
-      "patient_answer": "حبة للضغط وحبة للكوليسترول، ما بتذكر أساميهم.",
-      "authored": true
+      "patient_answer": "حبة للضغط وحبة للكوليسترول، ما بتذكر أساميهم."
     },
     {
       "category": "allergies",
       "fact_key": "drug_allergy",
       "fact_value": "No known drug allergies",
-      "patient_answer": "ما عندي حساسية من أي دوا.",
-      "authored": true
+      "patient_answer": "ما عندي حساسية من أي دوا."
     },
     {
       "category": "family_history",
       "fact_key": "family_history_cvd",
       "fact_value": "Father died of MI at age 52 (premature: male first-degree relative under 55)",
-      "patient_answer": "أبوي توفى بجلطة وهو عمره ٥٢.",
-      "authored": true
+      "patient_answer": "أبوي توفى بجلطة وهو عمره ٥٢."
     },
     {
       "category": "social_history",
       "fact_key": "smoking",
       "fact_value": "20 cigarettes/day for 30 years = 30 pack-years",
-      "patient_answer": "بدخّن ٢٠ سيجارة باليوم من ٣٠ سنة.",
-      "authored": true
+      "patient_answer": "بدخّن ٢٠ سيجارة باليوم من ٣٠ سنة."
     },
     {
       "category": "social_history",
       "fact_key": "alcohol_drugs",
       "fact_value": "No alcohol, no recreational drugs including cocaine",
-      "patient_answer": "لا بشرب كحول ولا بتعاطى إشي.",
-      "authored": true
+      "patient_answer": "لا بشرب كحول ولا بتعاطى إشي."
     },
     {
       "category": "social_history",
       "fact_key": "exercise_activity",
       "fact_value": "Walks to the shop, no regular exercise",
-      "patient_answer": "بمشي للدكان عادي، بس ما بعمل رياضة.",
-      "authored": true
+      "patient_answer": "بمشي للدكان عادي، بس ما بعمل رياضة."
     },
     {
       "category": "social_history",
       "fact_key": "occupation_driving",
       "fact_value": "Employee, drives his own car",
-      "patient_answer": "موظف، وبسوق سيارتي.",
-      "authored": true
+      "patient_answer": "موظف، وبسوق سيارتي."
     },
     {
       "category": "other",
       "fact_key": "ideas_concerns_expectations",
       "fact_value": "Worried it is a heart attack like his father; worried about supporting family; wants the pain gone",
-      "patient_answer": "خايف تكون جلطة متل أبوي… مين بدو يصرف عالعيلة؟ بدي الوجع يروح.",
-      "authored": true
+      "patient_answer": "خايف تكون جلطة متل أبوي… مين بدو يصرف عالعيلة؟ بدي الوجع يروح."
     }
   ],
   "findings": [
@@ -235,8 +209,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 1,
-      "authored": true
+      "display_order": 1
     },
     {
       "finding_key": "blood_pressure",
@@ -248,8 +221,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 2,
-      "authored": true
+      "display_order": 2
     },
     {
       "finding_key": "respiratory_rate",
@@ -261,8 +233,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 3,
-      "authored": true
+      "display_order": 3
     },
     {
       "finding_key": "oxygen_saturation",
@@ -274,8 +245,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 4,
-      "authored": true
+      "display_order": 4
     },
     {
       "finding_key": "temperature",
@@ -287,8 +257,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 5,
-      "authored": true
+      "display_order": 5
     },
     {
       "finding_key": "general_inspection",
@@ -300,8 +269,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 6,
-      "authored": true
+      "display_order": 6
     },
     {
       "finding_key": "bp_both_arms",
@@ -313,8 +281,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 7,
-      "authored": true
+      "display_order": 7
     },
     {
       "finding_key": "jvp",
@@ -326,8 +293,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 8,
-      "authored": true
+      "display_order": 8
     },
     {
       "finding_key": "abdomen",
@@ -339,8 +305,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 11,
-      "authored": true
+      "display_order": 11
     },
     {
       "finding_key": "ankle_oedema",
@@ -352,8 +317,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 12,
-      "authored": true
+      "display_order": 12
     },
     {
       "finding_key": "calves",
@@ -365,8 +329,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 13,
-      "authored": true
+      "display_order": 13
     },
     {
       "finding_key": "ecg_12_lead",
@@ -378,8 +341,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 14,
-      "authored": true
+      "display_order": 14
     },
     {
       "finding_key": "cardiac_monitoring",
@@ -391,8 +353,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 15,
-      "authored": true
+      "display_order": 15
     },
     {
       "finding_key": "hs_troponin_0h",
@@ -502,8 +463,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 21,
-      "authored": true
+      "display_order": 21
     },
     {
       "finding_key": "coagulation",
@@ -577,8 +537,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 24,
-      "authored": true
+      "display_order": 24
     }
   ],
   "interventions": [
@@ -587,16 +546,14 @@
       "category": "medication",
       "label": "Aspirin 300 mg chewed",
       "response_text": "تم إعطاء أسبرين 300 ملغ للمضغ.",
-      "display_order": 1,
-      "authored": true
+      "display_order": 1
     },
     {
       "intervention_key": "second_antiplatelet",
       "category": "medication",
       "label": "Second antiplatelet (P2Y12) per local protocol",
       "response_text": "تم إعطاء مضاد الصفائح الثاني حسب البروتوكول.",
-      "display_order": 2,
-      "authored": true
+      "display_order": 2
     },
     {
       "intervention_key": "gtn_sublingual",
@@ -606,8 +563,7 @@
       "display_order": 3,
       "effect": {
         "pain_level": 4
-      },
-      "authored": true
+      }
     },
     {
       "intervention_key": "morphine_iv_antiemetic",
@@ -617,32 +573,28 @@
       "display_order": 4,
       "effect": {
         "pain_level": 2
-      },
-      "authored": true
+      }
     },
     {
       "intervention_key": "anticoagulant",
       "category": "medication",
       "label": "Anticoagulant per local protocol",
       "response_text": "تم إعطاء مضاد التخثّر حسب البروتوكول.",
-      "display_order": 5,
-      "authored": true
+      "display_order": 5
     },
     {
       "intervention_key": "oxygen",
       "category": "oxygen",
       "label": "Oxygen",
       "response_text": "تم وضع الأكسجين.",
-      "display_order": 6,
-      "authored": true
+      "display_order": 6
     },
     {
       "intervention_key": "call_cardiology_ppci",
       "category": "escalation",
       "label": "Call interventional cardiology / activate cath lab for primary PCI",
       "response_text": "طبيب القلب التداخلي في الطريق، وغرفة القسطرة عم تتجهّز.",
-      "display_order": 7,
-      "authored": true
+      "display_order": 7
     }
   ],
   "rubric": [

@@ -32,169 +32,145 @@
       "category": "other",
       "fact_key": "identity_name",
       "fact_value": "Name: Saja",
-      "patient_answer": "أنا… سجى.",
-      "authored": true
+      "patient_answer": "أنا… سجى."
     },
     {
       "category": "other",
       "fact_key": "identity_age",
       "fact_value": "Age: 24 years",
-      "patient_answer": "أربعة… وعشرين.",
-      "authored": true
+      "patient_answer": "أربعة… وعشرين."
     },
     {
       "category": "social_history",
       "fact_key": "home_family",
       "fact_value": "Lives with her parents and siblings",
-      "patient_answer": "ساكنة… مع أهلي.",
-      "authored": true
+      "patient_answer": "ساكنة… مع أهلي."
     },
     {
       "category": "social_history",
       "fact_key": "occupation",
       "fact_value": "Kindergarten teacher",
-      "patient_answer": "معلّمة… روضة.",
-      "authored": true
+      "patient_answer": "معلّمة… روضة."
     },
     {
       "category": "presenting_history",
       "fact_key": "presenting_complaint",
       "fact_value": "Breathless and wheezy since yesterday, much worse today; her inhaler is not helping",
-      "patient_answer": "نفَسي… مقطوع… من مبارح… والبخاخ… مش نافع.",
-      "authored": true
+      "patient_answer": "نفَسي… مقطوع… من مبارح… والبخاخ… مش نافع."
     },
     {
       "category": "presenting_history",
       "fact_key": "onset_progression",
       "fact_value": "Started 2 days ago after a cold; much worse since this morning",
-      "patient_answer": "بلّش… بعد رشح… من يومين… واليوم الصبح… صار أسوأ بكتير.",
-      "authored": true
+      "patient_answer": "بلّش… بعد رشح… من يومين… واليوم الصبح… صار أسوأ بكتير."
     },
     {
       "category": "presenting_history",
       "fact_key": "trigger_infection",
       "fact_value": "Runny nose and sore throat for 4 days; many children at the kindergarten have colds",
-      "patient_answer": "من أربع أيام… مرشّحة وحلقي بوجعني… وأولاد الروضة… كلهم مرشّحين.",
-      "authored": true
+      "patient_answer": "من أربع أيام… مرشّحة وحلقي بوجعني… وأولاد الروضة… كلهم مرشّحين."
     },
     {
       "category": "presenting_history",
       "fact_key": "trigger_other",
       "fact_value": "Cleaned a dusty storeroom 2 days ago; no new pets; her father smokes indoors",
-      "patient_answer": "نضّفت… المخزن… وكان كله غبرة. وأبوي… بدخّن جوّا الدار.",
-      "authored": true
+      "patient_answer": "نضّفت… المخزن… وكان كله غبرة. وأبوي… بدخّن جوّا الدار."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "cough",
       "fact_value": "Dry cough, worse at night",
-      "patient_answer": "سعلة ناشفة… بالليل أكتر.",
-      "authored": true
+      "patient_answer": "سعلة ناشفة… بالليل أكتر."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "chest_pain",
       "fact_value": "Chest feels tight; no sharp or one-sided chest pain",
-      "patient_answer": "صدري… مشدود… بس ما في… وجع حاد.",
-      "authored": true
+      "patient_answer": "صدري… مشدود… بس ما في… وجع حاد."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "fever",
       "fact_value": "No high fever; no coloured sputum",
-      "patient_answer": "لا… مش سخنة… والبلغم… مش ملوّن.",
-      "authored": true
+      "patient_answer": "لا… مش سخنة… والبلغم… مش ملوّن."
     },
     {
       "category": "medications",
       "fact_key": "reliever_use",
       "fact_value": "Used her blue reliever about 10 times since the morning (2 puffs each) with only brief relief",
-      "patient_answer": "البخاخ الأزرق… شي عشر مرات… من الصبح… بريّح شوي… وبرجع.",
-      "authored": true
+      "patient_answer": "البخاخ الأزرق… شي عشر مرات… من الصبح… بريّح شوي… وبرجع."
     },
     {
       "category": "medications",
       "fact_key": "preventer_adherence",
       "fact_value": "Prescribed a brown steroid inhaler twice daily but stopped it 2 months ago because she felt well",
-      "patient_answer": "البخاخ البنّي… وقّفته… من شهرين… كنت منيحة.",
-      "authored": true
+      "patient_answer": "البخاخ البنّي… وقّفته… من شهرين… كنت منيحة."
     },
     {
       "category": "medications",
       "fact_key": "inhaler_technique",
       "fact_value": "Uses her inhalers without a spacer",
-      "patient_answer": "بستعمله… بدون… الحجرة البلاستيك.",
-      "authored": true
+      "patient_answer": "بستعمله… بدون… الحجرة البلاستيك."
     },
     {
       "category": "medications",
       "fact_key": "other_medications",
       "fact_value": "Took paracetamol for the sore throat; no ibuprofen or aspirin; no beta-blockers; no other regular medicines",
-      "patient_answer": "أخدت… بنادول بس… للحلق. ما بوخد… إشي تاني.",
-      "authored": true
+      "patient_answer": "أخدت… بنادول بس… للحلق. ما بوخد… إشي تاني."
     },
     {
       "category": "medical_history",
       "fact_key": "asthma_history",
       "fact_value": "Asthma since childhood",
-      "patient_answer": "عندي ربو… من وأنا صغيرة.",
-      "authored": true
+      "patient_answer": "عندي ربو… من وأنا صغيرة."
     },
     {
       "category": "medical_history",
       "fact_key": "previous_attacks",
       "fact_value": "One hospital admission at 16; never in intensive care and never intubated",
-      "patient_answer": "نمت بالمستشفى… مرة… وأنا عمري ستعشر. عمري ما… دخلت العناية… ولا حطّولي أنبوب.",
-      "authored": true
+      "patient_answer": "نمت بالمستشفى… مرة… وأنا عمري ستعشر. عمري ما… دخلت العناية… ولا حطّولي أنبوب."
     },
     {
       "category": "medical_history",
       "fact_key": "steroid_courses",
       "fact_value": "Two courses of prednisolone tablets in the past year",
-      "patient_answer": "السنة الماضية… أخدت حبوب كورتيزون… مرتين.",
-      "authored": true
+      "patient_answer": "السنة الماضية… أخدت حبوب كورتيزون… مرتين."
     },
     {
       "category": "medical_history",
       "fact_key": "atopy",
       "fact_value": "Hay fever; eczema as a child",
-      "patient_answer": "عندي حساسية… بالأنف… وكان عندي إكزيما… وأنا صغيرة.",
-      "authored": true
+      "patient_answer": "عندي حساسية… بالأنف… وكان عندي إكزيما… وأنا صغيرة."
     },
     {
       "category": "medical_history",
       "fact_key": "pregnancy",
       "fact_value": "Not pregnant; last period 2 weeks ago",
-      "patient_answer": "لا… الدورة… من أسبوعين.",
-      "authored": true
+      "patient_answer": "لا… الدورة… من أسبوعين."
     },
     {
       "category": "allergies",
       "fact_key": "drug_allergy",
       "fact_value": "No known drug allergies",
-      "patient_answer": "لا… ما عندي حساسية… من أدوية.",
-      "authored": true
+      "patient_answer": "لا… ما عندي حساسية… من أدوية."
     },
     {
       "category": "family_history",
       "fact_key": "family_history",
       "fact_value": "Mother has asthma",
-      "patient_answer": "إمي… عندها ربو.",
-      "authored": true
+      "patient_answer": "إمي… عندها ربو."
     },
     {
       "category": "social_history",
       "fact_key": "smoking",
       "fact_value": "Never smoked",
-      "patient_answer": "لا… ما بدخّن.",
-      "authored": true
+      "patient_answer": "لا… ما بدخّن."
     },
     {
       "category": "other",
       "fact_key": "ideas_concerns_expectations",
       "fact_value": "Afraid she will suffocate; wants a nebuliser quickly",
-      "patient_answer": "خايفة… أختنق… بدي… التبخيرة… بسرعة.",
-      "authored": true
+      "patient_answer": "خايفة… أختنق… بدي… التبخيرة… بسرعة."
     }
   ],
   "findings": [
@@ -208,8 +184,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 1,
-      "authored": true
+      "display_order": 1
     },
     {
       "finding_key": "blood_pressure",
@@ -221,8 +196,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 2,
-      "authored": true
+      "display_order": 2
     },
     {
       "finding_key": "respiratory_rate",
@@ -234,8 +208,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 3,
-      "authored": true
+      "display_order": 3
     },
     {
       "finding_key": "oxygen_saturation",
@@ -247,8 +220,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 4,
-      "authored": true
+      "display_order": 4
     },
     {
       "finding_key": "temperature",
@@ -260,8 +232,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 5,
-      "authored": true
+      "display_order": 5
     },
     {
       "finding_key": "peak_flow",
@@ -291,8 +262,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 7,
-      "authored": true
+      "display_order": 7
     },
     {
       "finding_key": "general_inspection",
@@ -304,8 +274,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 8,
-      "authored": true
+      "display_order": 8
     },
     {
       "finding_key": "conscious_level",
@@ -317,8 +286,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 9,
-      "authored": true
+      "display_order": 9
     },
     {
       "finding_key": "chest_exam",
@@ -330,8 +298,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 10,
-      "authored": true
+      "display_order": 10
     },
     {
       "finding_key": "abg",
@@ -343,8 +310,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 11,
-      "authored": true
+      "display_order": 11
     },
     {
       "finding_key": "pregnancy_test",
@@ -356,8 +322,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 12,
-      "authored": true
+      "display_order": 12
     },
     {
       "finding_key": "fbc",
@@ -463,8 +428,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 17,
-      "authored": true
+      "display_order": 17
     }
   ],
   "interventions": [
