@@ -140,6 +140,16 @@ def test_submit_completed_then_409():
         rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
         check("submit returns a report with evaluation_id",
               isinstance(rep.get("evaluation_id"), int), rep.get("evaluation_id"))
+        # الكشف بعد التسليم فقط: العنوان الكامل والتشخيص المتوقّع في التقرير.
+        check("report reveals the full case title",
+              rep.get("case_title") == "Chest pain – Anterior STEMI", rep.get("case_title"))
+        check("report reveals the expected diagnosis",
+              rep.get("expected_diagnosis") == "Anterior STEMI (LAD)",
+              rep.get("expected_diagnosis"))
+        again = osce.get_report(sid, uid)
+        check("GET report carries the same reveal",
+              again.get("case_title") == rep.get("case_title")
+              and again.get("expected_diagnosis") == rep.get("expected_diagnosis"))
         st = conn.execute("SELECT status, ended_at FROM public.osce_sessions "
                           "WHERE id=%s;", (sid,)).fetchone()
         check("session completed + ended_at set",

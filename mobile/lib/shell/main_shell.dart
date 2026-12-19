@@ -57,7 +57,8 @@ class _MainShellState extends State<MainShell> {
   Widget _page() {
     switch (_index) {
       case 1:
-        return OsceLibraryScreen(key: const ValueKey('osce'), api: _api);
+        return OsceLibraryScreen(
+            key: const ValueKey('osce'), api: _api, onSignedOut: _signedOut);
       case 2:
         return ProfileScreen(
             key: const ValueKey('profile'), api: _api, onSignedOut: _signedOut);

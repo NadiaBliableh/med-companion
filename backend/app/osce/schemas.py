@@ -5,7 +5,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 class CaseListItem(BaseModel):
     id: int
+    # العنوان المعروض قبل التسليم: الشكوى فقط (clinical_cases.display_title)، بلا تشخيص.
     title: str
+    # مفتاح ثابت = اسم ملف الحالة في seeds (رقم id يختلف بين خادم وآخر).
+    case_key: str | None = None
     specialty: str
     difficulty: Literal["easy", "medium", "hard"]
     # من أحدث نسخة غير مؤرشفة — لعرض بطاقة الحالة (الشكوى + المريض) في الواجهة.
@@ -263,6 +266,9 @@ class FinalReportResponse(BaseModel):
     mode: StationMode = "practice"
     duration_seconds: int | None = None
     timeline: list[TimelineItem] = []
+    # الكشف بعد التسليم فقط: العنوان الكامل للحالة والتشخيص المتوقّع.
+    case_title: str | None = None
+    expected_diagnosis: str | None = None
 
 
 class IceServer(BaseModel):

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../abg_trainer/abg_screens.dart';
+import '../ecg_trainer/ecg_screens.dart';
 import '../l10n/app_language.dart';
 import '../learn/learn_cards.dart';
 import '../learn/learn_widgets.dart';
@@ -120,18 +122,25 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
   }
 
   // فشل الجلب أو غياب الحالة ⇒ لا زر. الدرس نفسه لا يحتاج الخادم.
+  // بالمفتاح الثابت أولًا (الخادم يُرجع case_key فقط عند البحث به)؛ خادم أقدم يتجاهل
+  // ?case_key= ويُرجع القائمة بالعناوين الكاملة ⇒ احتياط بالعنوان كما كان.
   Future<void> _findPracticeCase(PrepLesson lesson) async {
     final practice = lesson.practice;
     final load = widget.loadCases;
     if (practice == null || load == null) return;
     try {
+      final key = practice.caseKey.trim();
+      final cases = await load(caseKey: key.isEmpty ? null : key);
       final want = _norm(practice.caseTitle);
-      for (final c in await load()) {
-        if (_norm(c.title) == want) {
-          if (mounted) setState(() => _practiceCase = c);
-          return;
+      OsceCase? found;
+      for (final c in cases) {
+        if (key.isNotEmpty && c.caseKey == key) {
+          found = c;
+          break;
         }
+        if (c.caseKey == null && _norm(c.title) == want) found ??= c;
       }
+      if (found != null && mounted) setState(() => _practiceCase = found);
     } catch (_) {}
   }
 
@@ -618,6 +627,11 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
         if (step.lastOfSection) ...[
           const SizedBox(height: 12),
           GoDeeperSection(resources: lesson.resources[section] ?? const [], opener: widget.opener),
+          // روابط صغيرة للمدرّبات الموجودة (لا تُنقل؛ بطاقة «تفسير الفحوصات» تبقى كما هي).
+          if (section == 'investigations' && lesson.trainers.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _TrainerLinks(trainers: lesson.trainers),
+          ],
         ],
       ],
     );
@@ -1237,6 +1251,68 @@ class _SectionTag extends StatelessWidget {
           ],
         ),
       );
+}
+
+/// «تمارين التفسير» تحت قسم الفحوصات: روابط صغيرة لمدرّبَي ECG وABG الموجودين
+/// (نفس شكل «للتعمق»). الشاشات نفسها كما تُفتح من «تفسير الفحوصات».
+class _TrainerLinks extends StatelessWidget {
+  const _TrainerLinks({required this.trainers});
+  final List<String> trainers; // 'ecg' و/أو 'abg'
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    Widget link(String id) {
+      final ecg = id == 'ecg';
+      return InkWell(
+        key: ValueKey('prep-trainer-$id'),
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => ecg ? const EcgExerciseListScreen() : const AbgHomeScreen(),
+        )),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              Icon(ecg ? Icons.monitor_heart_outlined : Icons.science_outlined,
+                  color: pTeal, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(ecg ? tr('تمارين ECG', 'Practice ECG') : tr('تمارين ABG', 'Practice ABG'),
+                    style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w600)),
+              ),
+              Icon(rtl ? Icons.chevron_left : Icons.chevron_right, color: pMuted, size: 20),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      key: const ValueKey('prep-trainers'),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+      decoration: BoxDecoration(
+        color: pField,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: pCardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            const Icon(Icons.fitness_center_outlined, color: pTeal, size: 20),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(tr('تمارين التفسير', 'Interpretation practice'),
+                  style: const TextStyle(color: pTeal, fontSize: 15, fontWeight: FontWeight.w700)),
+            ),
+          ]),
+          for (final id in trainers) link(id),
+        ],
+      ),
+    );
+  }
 }
 
 /// شارة صغيرة (عدد البنود أو التقدّم). الأرقام تُقرأ من اليسار في الاتجاهين؛

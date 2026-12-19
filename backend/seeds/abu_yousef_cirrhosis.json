@@ -1,6 +1,8 @@
 {
   "case": {
     "title": "Abdominal swelling and jaundice – Decompensated cirrhosis with ascites",
+    "case_key": "abu_yousef_cirrhosis",
+    "display_title": "Abdominal swelling and jaundice",
     "specialty": "Gastroenterology",
     "difficulty": "hard"
   },

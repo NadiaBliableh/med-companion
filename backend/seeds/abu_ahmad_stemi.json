@@ -1,6 +1,8 @@
 {
   "case": {
     "title": "Chest pain – Anterior STEMI",
+    "case_key": "abu_ahmad_stemi",
+    "display_title": "Chest pain",
     "specialty": "Cardiology",
     "difficulty": "medium"
   },

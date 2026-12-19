@@ -14,10 +14,14 @@ class PairDeviceScreen extends StatefulWidget {
     super.key,
     required this.service,
     required this.onSessionExpired,
+    this.intro,
   });
 
   final AccountService service;
   final VoidCallback onSessionExpired;
+
+  /// خطوات إضافية فوق إدخال الكود (مثل «فتح على نظارة VR» من شاشة المحطة). null = لا شيء.
+  final Widget? intro;
 
   @override
   State<PairDeviceScreen> createState() => _PairDeviceScreenState();
@@ -86,6 +90,7 @@ class _PairDeviceScreenState extends State<PairDeviceScreen>
   }
 
   List<Widget> _enterCode() => [
+        if (widget.intro != null) ...[widget.intro!, const SizedBox(height: 16)],
         Text(
           tr('اكتب الكود الظاهر على النظارة أو على صفحة المحطة.',
               'Type the code shown on the headset or on the station page.'),

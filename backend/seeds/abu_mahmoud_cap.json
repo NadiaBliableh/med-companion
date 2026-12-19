@@ -1,6 +1,8 @@
 {
   "case": {
     "title": "Fever, cough and breathlessness – Community-acquired pneumonia",
+    "case_key": "abu_mahmoud_cap",
+    "display_title": "Fever, cough and breathlessness",
     "specialty": "Respiratory",
     "difficulty": "medium"
   },

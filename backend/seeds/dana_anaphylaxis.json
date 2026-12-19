@@ -1,6 +1,8 @@
 {
   "case": {
     "title": "Acute allergic reaction – Anaphylaxis",
+    "case_key": "dana_anaphylaxis",
+    "display_title": "Acute allergic reaction",
     "specialty": "Emergency",
     "difficulty": "medium"
   },

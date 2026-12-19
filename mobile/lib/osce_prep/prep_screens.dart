@@ -10,7 +10,8 @@ import 'prep_progress.dart';
 import 'prep_repository.dart';
 
 /// يجلب حالات OSCE المتاحة (لزر «تدرّب على محطة»). null = لا ربط بالمحطات.
-typedef PrepCaseLoader = Future<List<OsceCase>> Function();
+/// [caseKey]: البحث عن حالة الدرس بمفتاحها الثابت (GET /osce/cases?case_key=...).
+typedef PrepCaseLoader = Future<List<OsceCase>> Function({String? caseKey});
 
 String get _soon => tr('قريبًا', 'Coming soon');
 

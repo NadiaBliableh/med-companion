@@ -1,6 +1,8 @@
 {
   "case": {
     "title": "Breathlessness and wheeze – Acute severe asthma",
+    "case_key": "saja_asthma",
+    "display_title": "Breathlessness and wheeze",
     "specialty": "Respiratory",
     "difficulty": "medium"
   },

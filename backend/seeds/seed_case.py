@@ -57,24 +57,35 @@ def _load(path):
 
 
 def _upsert_case(conn, case):
-    # لا يوجد قيد فريد على العنوان؛ نبحث ثم ندرج عند الغياب.
-    row = conn.execute(
-        "SELECT id FROM public.clinical_cases WHERE title = %s;",
-        (case["title"],),
-    ).fetchone()
+    # المفتاح الثابت case_key (اسم ملف الحالة) أولًا؛ وإلا العنوان (صفوف زُرعت قبل 016).
+    # لا قيد فريد على العنوان؛ نبحث ثم ندرج عند الغياب. display_title = الشكوى فقط
+    # (بلا تشخيص) لكل ما يراه الطالب قبل التسليم.
+    key = case.get("case_key")
+    row = None
+    if key:
+        row = conn.execute(
+            "SELECT id FROM public.clinical_cases WHERE case_key = %s;", (key,),
+        ).fetchone()
+    if row is None:
+        row = conn.execute(
+            "SELECT id FROM public.clinical_cases WHERE title = %s "
+            "AND (case_key IS NULL OR case_key = %s) ORDER BY id LIMIT 1;",
+            (case["title"], key),
+        ).fetchone()
     if row:
         conn.execute(
-            "UPDATE public.clinical_cases SET specialty=%s, difficulty=%s, "
-            "description=%s WHERE id=%s;",
-            (case["specialty"], case.get("difficulty", "medium"),
-             case.get("description"), row["id"]),
+            "UPDATE public.clinical_cases SET title=%s, specialty=%s, difficulty=%s, "
+            "description=%s, case_key=%s, display_title=%s WHERE id=%s;",
+            (case["title"], case["specialty"], case.get("difficulty", "medium"),
+             case.get("description"), key, case.get("display_title"), row["id"]),
         )
         return row["id"]
     return conn.execute(
         "INSERT INTO public.clinical_cases (title, specialty, difficulty, "
-        "description) VALUES (%s, %s, %s, %s) RETURNING id;",
+        "description, case_key, display_title) VALUES (%s, %s, %s, %s, %s, %s) "
+        "RETURNING id;",
         (case["title"], case["specialty"], case.get("difficulty", "medium"),
-         case.get("description")),
+         case.get("description"), key, case.get("display_title")),
     ).fetchone()["id"]
 
 

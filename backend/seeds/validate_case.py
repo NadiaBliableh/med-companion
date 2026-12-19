@@ -18,6 +18,7 @@ quotes of at most 15 words); the review block is checked whenever present.
 import glob
 import json
 import os
+import re
 import sys
 
 SEEDS_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -364,6 +365,33 @@ def _check_review(review, errors):
             errors.append(f"review.items[{i}]: needs a key and a why")
 
 
+CASE_KEY_RE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")
+TITLE_DASH = " – "
+
+
+def _check_display(case, v, errors):
+    """case_key: stable id (seed file name). display_title: what students see before
+    submit; it must not give the diagnosis away."""
+    key = case.get("case_key")
+    if not isinstance(key, str) or not CASE_KEY_RE.match(key) or len(key) > 100:
+        errors.append("case.case_key must be lower_snake_case (the file name without .json)")
+    shown = str(case.get("display_title") or "").strip()
+    if not shown:
+        errors.append("case.display_title is empty (presenting complaint, no diagnosis)")
+        return
+    if len(shown) > 200:
+        errors.append("case.display_title is longer than 200 characters")
+    if TITLE_DASH.strip() in shown:
+        errors.append("case.display_title must not contain '–' (it is the complaint only)")
+    low = shown.lower()
+    title = str(case.get("title") or "")
+    diagnosis = title.split(TITLE_DASH, 1)[1].strip().lower() if TITLE_DASH in title else ""
+    expected = str(v.get("expected_diagnosis") or "").strip().lower()
+    for label, text in (("title diagnosis", diagnosis), ("expected_diagnosis", expected)):
+        if text and (text in low or low in text):
+            errors.append(f"case.display_title gives the diagnosis away ({label})")
+
+
 def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
     """Returns the list of problems found in one case (empty = valid).
 
@@ -384,6 +412,7 @@ def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
             errors.append(f"case.{f} is empty")
     if case.get("difficulty", "medium") not in DIFFICULTIES:
         errors.append(f"case.difficulty '{case.get('difficulty')}' is not allowed")
+    _check_display(case, v, errors)
 
     for f in ("patient_name", "chief_complaint", "expected_diagnosis",
               "student_instructions"):
@@ -529,7 +558,14 @@ def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
 
 def validate_file(path, strict_sources=False):
     with open(path, "r", encoding="utf-8") as f:
-        return validate_case(json.load(f), strict_sources=strict_sources)
+        data = json.load(f)
+    errors = validate_case(data, strict_sources=strict_sources)
+    # The app finds a case by this key (OSCE Prep "practise in the station").
+    stem = os.path.splitext(os.path.basename(path))[0]
+    key = (data.get("case") or {}).get("case_key") if isinstance(data, dict) else None
+    if key and key != stem:
+        errors.append(f"case.case_key '{key}' must equal the file name '{stem}'")
+    return errors
 
 
 def main(argv):

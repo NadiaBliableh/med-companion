@@ -240,9 +240,10 @@ class PrepQuestion {
       );
 }
 
-/// الحالة المرتبطة بالدرس. [caseKey] مفتاح الحالة الثابت (اسم ملفها في backend/seeds).
-/// الخادم لا يُرجع هذا المفتاح، فالمطابقة على الخادم بعنوان الحالة [caseTitle]
-/// (رقمها يختلف بين خادم وآخر). [stationTitle] عنوان محايد لا يذكر التشخيص.
+/// الحالة المرتبطة بالدرس. [caseKey] مفتاح الحالة الثابت (اسم ملفها في backend/seeds)،
+/// والمطابقة به أولًا (GET /osce/cases?case_key=...؛ رقم الحالة يختلف بين خادم وآخر).
+/// [caseTitle] احتياط لخادم أقدم لا يعرف case_key (كان يُرجع العنوان الكامل).
+/// [stationTitle] عنوان محايد لا يذكر التشخيص.
 class PrepPractice {
   PrepPractice({required this.caseKey, required this.caseTitle, required this.stationTitle});
   final String caseKey;
@@ -423,6 +424,16 @@ class PrepLesson {
     }
     return null;
   }
+
+  /// مدرّبات التفسير الموجودة في التطبيق: id خطوة الفحوصات (ثابت في JSON) ⇒ المدرّب.
+  static const List<String> trainerIds = ['ecg', 'abg'];
+
+  /// روابط «تمارين ECG / ABG» تحت قسم الفحوصات: كل مدرّب له خطوة فحوصات بنفس الـid
+  /// في هذا الدرس (مثل ألم الصدر ⇒ ecg، الربو ⇒ abg). بلا خطوة ⇒ بلا رابط.
+  List<String> get trainers => [
+        for (final id in trainerIds)
+          if (investigations.any((s) => s.id == id)) id,
+      ];
 
   PrepStep? examinationStep(String id) {
     for (final s in examination) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_language.dart';
+import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
 import 'osce_models.dart';
 import 'osce_specialty.dart';
@@ -13,9 +14,15 @@ class OsceSpecialtyScreen extends StatelessWidget {
     super.key,
     required this.specialtyKey,
     required this.cases,
+    this.api,
+    this.onSignedOut,
   });
   final String specialtyKey;
   final List<OsceCase> cases;
+
+  /// لخيار «فتح على نظارة VR» في نافذة الوضع (ربط الجهاز بكود). null = بلا الخيار.
+  final ProfileApi? api;
+  final VoidCallback? onSignedOut;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +46,8 @@ class OsceSpecialtyScreen extends StatelessWidget {
                         separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (_, i) => _CaseCard(
                           osceCase: cases[i],
-                          onTap: () => _openCase(context, cases[i]),
+                          onTap: () => _openCase(context, cases[i],
+                              api: api, onSignedOut: onSignedOut),
                         ),
                       ),
                     ),
@@ -55,8 +63,11 @@ class OsceSpecialtyScreen extends StatelessWidget {
 }
 
 /// الحالة ← اختيار الوضع (تدريب/اختبار) ← المحطة مع `?mode=`. إغلاق النافذة = لا شيء.
-Future<void> _openCase(BuildContext context, OsceCase c) async {
-  final mode = await showStationModeSheet(context, caseTitle: c.title);
+/// [OsceCase.title] = الشكوى فقط (لا تشخيص قبل التسليم).
+Future<void> _openCase(BuildContext context, OsceCase c,
+    {ProfileApi? api, VoidCallback? onSignedOut}) async {
+  final mode = await showStationModeSheet(context,
+      caseTitle: c.title, api: api, onSessionExpired: onSignedOut);
   if (mode == null || !context.mounted) return;
   await Navigator.of(context).push(MaterialPageRoute(
     builder: (_) => PatientStationScreen(caseId: c.id, caseTitle: c.title, mode: mode),

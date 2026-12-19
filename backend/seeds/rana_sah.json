@@ -1,6 +1,8 @@
 {
   "case": {
     "title": "Sudden severe headache – Aneurysmal subarachnoid haemorrhage",
+    "case_key": "rana_sah",
+    "display_title": "Sudden severe headache",
     "specialty": "Neurology",
     "difficulty": "hard"
   },

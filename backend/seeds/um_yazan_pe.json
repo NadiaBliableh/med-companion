@@ -1,6 +1,8 @@
 {
   "case": {
     "title": "Sudden breathlessness after surgery – Pulmonary embolism",
+    "case_key": "um_yazan_pe",
+    "display_title": "Sudden breathlessness after surgery",
     "specialty": "Respiratory",
     "difficulty": "medium"
   },

@@ -22,6 +22,7 @@
     import { parseMode, guidesAllowed, createModeClock, MODE_LABELS, TIME_UP_MSG,
              timelineParts, fmtClock } from "./lib/station-modes.mjs";
     import { createPending, createLatest } from "./lib/request-guards.mjs";
+    import { immersiveVrSupported, createOnceInit } from "./lib/xr-init.mjs";
 
     // سياق WebGL متوافق مع XR من لحظة إنشائه.
     // بدون هذا، three.js ينادي gl.makeXRCompatible() عند دخول VR، فيعيد Chrome
@@ -718,6 +719,19 @@
         (rep.passed ? 'ناجحة' : 'راسبة')
         + (rep.pass_mark != null ? ` — حدّ النجاح ${rep.pass_mark}` : ''));
       m.appendChild(pm);
+      // الكشف بعد التسليم فقط: قبلها كل العناوين = الشكوى (display_title) بلا تشخيص.
+      if (rep.case_title || rep.expected_diagnosis) {
+        const dx = el('div', 'banner info repReveal');
+        dx.setAttribute('dir', 'auto');
+        if (rep.case_title) dx.appendChild(el('div', 'repCase', rep.case_title));
+        if (rep.expected_diagnosis) {
+          const d = el('div', 'repDx');
+          d.appendChild(el('b', '', 'Diagnosis: '));
+          d.appendChild(document.createTextNode(rep.expected_diagnosis));
+          dx.appendChild(d);
+        }
+        m.appendChild(dx);
+      }
       // معلومات فقط (لا تدخل في الدرجة): الوضع ومدة الجلسة.
       if (rep.mode) {
         m.appendChild(el('div', 'repMeta', 'الوضع: ' + (MODE_LABELS[rep.mode] || rep.mode)
@@ -826,7 +840,25 @@
       try { noteChatTurn('note', text, who); } catch (e) {}
     }
 
+    // الجوال أفقيًا (ui-web.css، شاشة قصيرة): اللوحة السفلية درج يُطوى بمقبض،
+    // مطويّ افتراضيًا داخل الحالة فيبقى المشهد 3D هو الأساس. خارج هذا العرض المقبض مخفيّ
+    // ولا يتغيّر شيء (ديسكتوب، Quest).
+    function setPanelSheet(open) {
+      document.body.classList.toggle('sheet-open', !!open);
+      const h = document.getElementById('panelHandle');
+      if (h) {
+        h.setAttribute('aria-expanded', String(!!open));
+        const lbl = h.querySelector('.phLbl');
+        if (lbl) lbl.textContent = open ? 'إخفاء الأدوات' : 'المحادثة والأدوات';
+      }
+    }
+
     function wireUi() {
+      // داخل تطبيق Flutter: زرّ الإغلاق X أعلى اليسار؛ ui-web.css يترك له مكانًا.
+      if (window.MedCompanionApp) document.body.classList.add('in-app');
+      document.getElementById('panelHandle').addEventListener('click', () =>
+        setPanelSheet(!document.body.classList.contains('sheet-open')));
+      setPanelSheet(false);
       document.getElementById('loginBtn').addEventListener('click', login);
       document.getElementById('pairBtn').addEventListener('click', startPairing);
       document.getElementById('pairNewBtn').addEventListener('click', startPairing);
@@ -1480,6 +1512,7 @@
       caseLoading(true);
       try { await ensureCaseAvatar(); } catch (e) { console.warn('case avatar:', e); }
       document.body.classList.add('in-case');          // المشهد يظهر الآن فقط
+      setPanelSheet(false);                            // الجوال أفقيًا: الدرج مطويّ عند بدء الحالة
       caseLoading(false);
       document.getElementById('caseArea').hidden = true;
       document.getElementById('chatArea').hidden = false;
@@ -2407,7 +2440,7 @@
     // ?vr=1 : وضع النضّارة الخالص — لا واجهة ويب، شاشة إقلاع واحدة فقط.
     const VR_MODE = _params.get('vr') === '1';
     if (VR_MODE) { try { document.body.classList.add('vrmode'); } catch (e) {} }
-    let _monitorInited = false, _panel3dObserver = null, _monitorGroup = null;
+    let _panel3dObserver = null, _monitorGroup = null;
     let _monitorScreen = null, _monitorBezel = null, _THREE = null, _monitorAR = 1;
 
     // ---------- تخطيط الـVR/3D من ملف خارجي ----------
@@ -3590,87 +3623,116 @@
       } catch (e) { console.warn('[room] lighting:', e); }
     }
 
-    async function initMonitor() {
-      // الحارس يُضبط فورًا قبل أي await (وإلا تُبنى عدّة مونيتورات فوق بعضها).
-      if (_monitorInited) return;
-      _monitorInited = true;
-      if (PANEL_MODE === '2d') return;               // وضع اللوحة الجانبية فقط
-      if (!head || !head.scene || !head.renderer || !head.camera) return;
-      try {
-        const THREE = await import('three');
-        const { HTMLMesh } = await import('three/addons/interactive/HTMLMesh.js');
-        const { InteractiveGroup } = await import('three/addons/interactive/InteractiveGroup.js');
-        _THREE = THREE;
-
-        mirrorMonitorPanel();
-        const screen = new HTMLMesh(document.getElementById('panel3d'));
-        _monitorScreen = screen;
-        const img = screen.material.map && screen.material.map.image;
-        const p3 = document.getElementById('panel3d');
-        console.log('[monitor] texture =', img ? (img.width + 'x' + img.height) : 'n/a',
-          '| buttons =', p3.querySelectorAll('button[data-key],button[data-tab]').length);
-
-        // بناء في "فضاء الوحدة" (عرض الشاشة = 1)، ثم القياس من LAYOUT.
-        const pw = screen.geometry.parameters.width || 1;
-        const ph = screen.geometry.parameters.height || 1;
-        _monitorAR = ph / pw;
-        screen.scale.setScalar(1 / pw);
-        screen.position.z = 0.006;
-
-        const group = new InteractiveGroup();
-        const bezel = addFloorStand(THREE, group, _monitorAR);
-        group.add(screen);
-        head.scene.add(group);
-        _monitorGroup = group; _monitorBezel = bezel;
-        applyMonitorTransform();
-        applyCameraLayout();
-
-        // في وضع 3D تُخفى اللوحة الجانبية (الـfallback هو ?panel=2d).
-        const inv = document.getElementById('invPanel');
-        if (inv) inv.style.display = 'none';
-
-        // نقر الماوس: 'click' فقط ⇒ لا يتعارض مع سحب OrbitControls.
-        head.renderer.domElement.addEventListener('click', (ev) => {
-          clickPick(pickFromPointer(ev));
-        });
-        // عجلة الماوس تُمرّر القائمة عندما يكون المؤشّر فوق الشاشة (سطح المكتب).
-        head.renderer.domElement.addEventListener('wheel', (ev) => {
-          const p = pickFromPointer(ev);
-          if (!p || (p.which !== 'chat' && p.which !== 'monitor')) return;
-          ev.preventDefault();
-          ev.stopImmediatePropagation();          // لا تكبير للكاميرا (OrbitControls) فوق اللوحة
-          const dir = ev.deltaY > 0 ? 1 : -1;
-          if (p.which === 'chat') scrollChat(dir); else scrollPanel(dir);
-        }, { passive: false, capture: true });
-
-        // مزامنة النسخة عند أي تغيّر باللوحة 2D (تبويب/نتيجة/حالة عنصر).
-        _panel3dObserver = new MutationObserver(() => mirrorMonitorPanel());
-        _panel3dObserver.observe(document.getElementById('invPanel'),
-          { childList: true, subtree: true, characterData: true, attributes: true });
-
-        // ----- لوحة المحادثة: نفس البناء، على الجهة الأخرى من المريض -----
-        renderChat3d();
-        const cScreen = new HTMLMesh(document.getElementById('chat3d'));
-        _chatScreen = cScreen;
-        const cw = cScreen.geometry.parameters.width || 1;
-        const chAR = (cScreen.geometry.parameters.height || 1) / cw;
-        cScreen.scale.setScalar(1 / cw);
-        cScreen.position.z = 0.006;
-        const cGroup = new InteractiveGroup();
-        addFloorStand(THREE, cGroup, chAR);
-        cGroup.add(cScreen);
-        head.scene.add(cGroup);
-        _chatGroup = cGroup;
-        applyChatTransform();
-
+    // المونيتور + لوحة المحادثة 3D: يُبنيان مرة واحدة فقط (createOnceInit).
+    // فشل البناء ⇒ تراجع كامل (لا بقايا في المشهد) ويمكن المحاولة مع الحالة التالية.
+    // فشل ما بعده (XR، أدوات التطوير) ⇒ المونيتور يبقى ولا يُعاد البناء: لا مونيتور
+    // ثانٍ ولا زرّ VR ثانٍ ولا مستمعات XR مكرّرة.
+    let _monitorUndo = [];                // خطوات التراجع لما أُضيف أثناء البناء
+    const _monitorInit = createOnceInit({
+      build: buildMonitor,
+      rollback: rollbackMonitor,
+      after: async ({ THREE, group }) => {
         await initXR(THREE, group);
         devLookAtExit();
         if (_params.get('dev') === '1') await initDevGui();
-      } catch (e) {
-        _monitorInited = false;
-        console.warn('[monitor] init failed — 2D panel stays as fallback:', e);
-        const inv = document.getElementById('invPanel'); if (inv) inv.style.display = '';
-      }
+      },
+      onAfterError: (e) => console.warn('[monitor] post-build step failed (monitor kept, not rebuilt):', e),
+    });
+
+    async function initMonitor() {
+      if (PANEL_MODE === '2d') return;               // وضع اللوحة الجانبية فقط
+      if (!head || !head.scene || !head.renderer || !head.camera) return;
+      return _monitorInit();
+    }
+
+    function rollbackMonitor(e) {
+      console.warn('[monitor] init failed — 2D panel stays as fallback:', e);
+      for (const undo of _monitorUndo.reverse()) { try { undo(); } catch (err) {} }
+      _monitorUndo = [];
+      _monitorGroup = _monitorBezel = _monitorScreen = null;
+      _chatGroup = _chatScreen = null;
+      const inv = document.getElementById('invPanel'); if (inv) inv.style.display = '';
+    }
+
+    async function buildMonitor() {
+      _monitorUndo = [];
+      const undo = (fn) => _monitorUndo.push(fn);
+      const THREE = await import('three');
+      const { HTMLMesh } = await import('three/addons/interactive/HTMLMesh.js');
+      const { InteractiveGroup } = await import('three/addons/interactive/InteractiveGroup.js');
+      _THREE = THREE;
+
+      mirrorMonitorPanel();
+      const screen = new HTMLMesh(document.getElementById('panel3d'));
+      _monitorScreen = screen;
+      undo(() => { try { screen.dispose && screen.dispose(); } catch (e) {} });
+      const img = screen.material.map && screen.material.map.image;
+      const p3 = document.getElementById('panel3d');
+      console.log('[monitor] texture =', img ? (img.width + 'x' + img.height) : 'n/a',
+        '| buttons =', p3.querySelectorAll('button[data-key],button[data-tab]').length);
+
+      // بناء في "فضاء الوحدة" (عرض الشاشة = 1)، ثم القياس من LAYOUT.
+      const pw = screen.geometry.parameters.width || 1;
+      const ph = screen.geometry.parameters.height || 1;
+      _monitorAR = ph / pw;
+      screen.scale.setScalar(1 / pw);
+      screen.position.z = 0.006;
+
+      const group = new InteractiveGroup();
+      const bezel = addFloorStand(THREE, group, _monitorAR);
+      group.add(screen);
+      head.scene.add(group);
+      undo(() => head.scene.remove(group));
+      _monitorGroup = group; _monitorBezel = bezel;
+      applyMonitorTransform();
+      applyCameraLayout();
+
+      // في وضع 3D تُخفى اللوحة الجانبية (الـfallback هو ?panel=2d).
+      const inv = document.getElementById('invPanel');
+      if (inv) inv.style.display = 'none';
+
+      // نقر الماوس: 'click' فقط ⇒ لا يتعارض مع سحب OrbitControls.
+      const canvas = head.renderer.domElement;
+      const onClick = (ev) => { clickPick(pickFromPointer(ev)); };
+      canvas.addEventListener('click', onClick);
+      undo(() => canvas.removeEventListener('click', onClick));
+      // عجلة الماوس تُمرّر القائمة عندما يكون المؤشّر فوق الشاشة (سطح المكتب).
+      const onWheel = (ev) => {
+        const p = pickFromPointer(ev);
+        if (!p || (p.which !== 'chat' && p.which !== 'monitor')) return;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();          // لا تكبير للكاميرا (OrbitControls) فوق اللوحة
+        const dir = ev.deltaY > 0 ? 1 : -1;
+        if (p.which === 'chat') scrollChat(dir); else scrollPanel(dir);
+      };
+      canvas.addEventListener('wheel', onWheel, { passive: false, capture: true });
+      undo(() => canvas.removeEventListener('wheel', onWheel, { capture: true }));
+
+      // مزامنة النسخة عند أي تغيّر باللوحة 2D (تبويب/نتيجة/حالة عنصر).
+      _panel3dObserver = new MutationObserver(() => mirrorMonitorPanel());
+      _panel3dObserver.observe(document.getElementById('invPanel'),
+        { childList: true, subtree: true, characterData: true, attributes: true });
+      const observer = _panel3dObserver;
+      undo(() => { observer.disconnect(); if (_panel3dObserver === observer) _panel3dObserver = null; });
+
+      // ----- لوحة المحادثة: نفس البناء، على الجهة الأخرى من المريض -----
+      renderChat3d();
+      const cScreen = new HTMLMesh(document.getElementById('chat3d'));
+      _chatScreen = cScreen;
+      undo(() => { try { cScreen.dispose && cScreen.dispose(); } catch (e) {} });
+      const cw = cScreen.geometry.parameters.width || 1;
+      const chAR = (cScreen.geometry.parameters.height || 1) / cw;
+      cScreen.scale.setScalar(1 / cw);
+      cScreen.position.z = 0.006;
+      const cGroup = new InteractiveGroup();
+      addFloorStand(THREE, cGroup, chAR);
+      cGroup.add(cScreen);
+      head.scene.add(cGroup);
+      undo(() => head.scene.remove(cGroup));
+      _chatGroup = cGroup;
+      applyChatTransform();
+      _monitorUndo = [];                     // البناء اكتمل: لا تراجع بعد الآن
+      return { THREE, group };
     }
 
     /** موضع/دوران/حجم المونيتور من LAYOUT (يُستدعى حيًّا من لوحة التطوير). */
@@ -3753,7 +3815,10 @@
     let _stickCooldown = 0, _xrPrevFrameDur = null, _xrDolly = null;
     let _xrPrevMonitorW = null, _xrLastT = 0, _snapCooldown = 0, _recenterCooldown = 0;
     let _gripHeld = false, _pttOn = false, _exitHoldT = 0, _xrErrLogged = false;
+    let _xrInitStarted = false;          // زرّ VR ومستمعات XR تُنشأ مرة واحدة فقط
     async function initXR(THREE, group) {
+      if (_xrInitStarted) return;
+      _xrInitStarted = true;
       try {
         const { VRButton } = await import('three/addons/webxr/VRButton.js');
         const r = head.renderer;
@@ -3820,13 +3885,15 @@
           }
         } catch (e) {}
         btn.style.zIndex = '40';
-        if (VR_MODE) {
-          document.body.classList.add('vrmode');
-          const slot = document.getElementById('vrBtnSlot');
+        if (VR_MODE) document.body.classList.add('vrmode');
+        // الزرّ يُضاف فقط إذا دعم المتصفّح immersive-vr (Quest نعم). بلا navigator.xr
+        // (WebView التطبيق، متصفّح الجوال، http) أو بلا نظّارة: لا زرّ إطلاقًا، لا
+        // "VR NOT SUPPORTED" ولا رابط "WEBXR NOT AVAILABLE" الخارجي. vrDiag يبقى يشرح السبب.
+        immersiveVrSupported().then(ok => {
+          if (!ok) { console.log('[xr] immersive-vr not supported: Enter VR button not shown.'); return; }
+          const slot = VR_MODE ? document.getElementById('vrBtnSlot') : null;
           (slot || document.body).appendChild(btn);
-        } else {
-          document.body.appendChild(btn);
-        }
+        });
 
         // "dolly": مجموعة تحمل الكاميرا ووحدات التحكّم. تحريكها يحرّك الطالب داخل XR.
         // three.js يطبّق مصفوفة الأب على كاميرا XR، فهذا النمط موثوق أكثر من
@@ -4288,6 +4355,12 @@
     </div>
 
     <div id="panel">
+      <!-- الجوال أفقيًا فقط (ui-web.css): مقبض درج اللوحة السفلية. مخفيّ في غير ذلك. -->
+      <button id="panelHandle" type="button" aria-expanded="false" aria-controls="panel">
+        <span class="phGrip" aria-hidden="true"></span>
+        <span class="phLbl">المحادثة والأدوات</span>
+        <span class="phChev" aria-hidden="true">▲</span>
+      </button>
       <div id="loginArea">
         <div class="row">
           <span class="lbl">دخول الطالب:</span>

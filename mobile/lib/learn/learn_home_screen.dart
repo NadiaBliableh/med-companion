@@ -150,7 +150,8 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
             key: const ValueKey('osce-prep-entry'),
             icon: Icons.fact_check_outlined,
             title: tr('التحضير لـOSCE', 'OSCE Prep'),
-            subtitle: tr('دروس قصيرة وكويز قبل المحطة', 'Short lessons and a quiz before the station'),
+            subtitle: tr('تحضير غرفة الامتحان، أسئلة الممتحنين، وviva',
+                'Exam-room prep, examiner questions and a viva'),
             highlight: true,
             onTap: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => PrepSpecialtiesScreen(

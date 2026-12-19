@@ -1,6 +1,8 @@
 {
   "case": {
     "title": "Sudden chest pain in a young man – Primary spontaneous pneumothorax",
+    "case_key": "qusai_pneumothorax",
+    "display_title": "Sudden chest pain in a young man",
     "specialty": "Respiratory",
     "difficulty": "medium"
   },

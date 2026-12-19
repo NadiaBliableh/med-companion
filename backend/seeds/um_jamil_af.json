@@ -1,6 +1,8 @@
 {
   "case": {
     "title": "Palpitations – Atrial fibrillation",
+    "case_key": "um_jamil_af",
+    "display_title": "Palpitations",
     "specialty": "Cardiology",
     "difficulty": "medium"
   },

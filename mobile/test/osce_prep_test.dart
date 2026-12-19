@@ -37,8 +37,8 @@ void _bothLanguages(Object? j, String where) {
   expect((m['en'] as String).trim(), isNotEmpty, reason: '$where: en');
 }
 
-OsceCase _case(int id, String title) =>
-    OsceCase(id: id, title: title, specialty: 'Cardiology', difficulty: 'medium');
+OsceCase _case(int id, String title, {String? caseKey}) => OsceCase(
+    id: id, title: title, specialty: 'Cardiology', difficulty: 'medium', caseKey: caseKey);
 
 /// مفتاح الحالة الثابت لكل درس له محطة. الباقي: لا زر.
 const Map<String, String> _stationKeys = {
@@ -1401,12 +1401,12 @@ void main() {
       await _pump(
           tester,
           screen(chestPain(catalog!), repo,
-              loadCases: () async => [_case(9, 'Breathlessness – COPD')]));
+              loadCases: ({caseKey}) async => [_case(9, 'Breathlessness – COPD')]));
       await _goTo(tester, 'result');
       expect(_k('prep-practice'), findsNothing);
 
       await _pump(tester,
-          screen(chestPain(catalog), repo, loadCases: () async => throw Exception('offline')));
+          screen(chestPain(catalog), repo, loadCases: ({caseKey}) async => throw Exception('offline')));
       await _goTo(tester, 'result'); // الدرس يعمل بلا خادم
       expect(find.text('Final result'), findsOneWidget);
       expect(_k('prep-practice'), findsNothing);
@@ -1415,14 +1415,14 @@ void main() {
       await _pump(
           tester,
           screen(catalog.lessonById('im.resp.examination')!, repo,
-              loadCases: () async => [_case(7, 'Chest pain – Anterior STEMI')]));
+              loadCases: ({caseKey}) async => [_case(7, 'Chest pain – Anterior STEMI')]));
       await _goTo(tester, 'result');
       expect(_k('prep-practice'), findsNothing);
 
       await _pump(
           tester,
           screen(chestPain(catalog), repo,
-              loadCases: () async =>
+              loadCases: ({caseKey}) async =>
                   [_case(9, 'Breathlessness – COPD'), _case(7, 'Chest pain – Anterior STEMI')]));
       await _goTo(tester, 'result');
       expect(_k('prep-practice'), findsOneWidget);
@@ -1434,6 +1434,58 @@ void main() {
       final station = tester.widget<PatientStationScreen>(find.byType(PatientStationScreen));
       expect(station.caseId, 7);
       expect(station.caseTitle, 'Practice station: chest pain'); // بلا ذكر التشخيص
+    });
+
+    testWidgets('practice case: found by its stable case_key, not by its (neutral) title',
+        (tester) async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      final catalog = await tester.runAsync(repo.catalog);
+      final asked = <String?>[];
+
+      // الخادم الجديد: العنوان = الشكوى فقط ("Chest pain")، والمفتاح يصل عند البحث به.
+      await _pump(
+          tester,
+          screen(chestPain(catalog!), repo, loadCases: ({caseKey}) async {
+            asked.add(caseKey);
+            return [_case(12, 'Chest pain', caseKey: caseKey == 'abu_ahmad_stemi' ? caseKey : null)];
+          }));
+      await _goTo(tester, 'result');
+      expect(asked, ['abu_ahmad_stemi']);
+      expect(_k('prep-practice'), findsOneWidget);
+      await tester.tap(_k('prep-practice'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tester.widget<PatientStationScreen>(find.byType(PatientStationScreen)).caseId, 12);
+
+      // مفتاح حالة أخرى لا يُقبَل حتى لو تطابق العنوان القديم
+      await _pump(
+          tester,
+          screen(chestPain(catalog), repo,
+              loadCases: ({caseKey}) async =>
+                  [_case(5, 'Chest pain – Anterior STEMI', caseKey: 'um_jamil_af')]));
+      await _goTo(tester, 'result');
+      expect(_k('prep-practice'), findsNothing);
+    });
+
+    testWidgets('investigations: small ECG / ABG practice links where the lesson has that step',
+        (tester) async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      final catalog = await tester.runAsync(repo.catalog);
+      expect(_lesson('im.cvs.chest-pain').trainers, ['ecg']);
+      expect(_lesson('im.cvs.atrial-fibrillation').trainers, ['ecg']);
+      expect(_lesson('im.resp.acute-asthma').trainers, ['abg']);
+      expect(_lesson('im.resp.copd-exacerbation').trainers, ['ecg', 'abg']);
+      expect(_lesson('im.gi.upper-gi-bleed').trainers, isEmpty);
+
+      await _pump(tester, screen(chestPain(catalog!), repo));
+      final journey = prepJourney(_lesson('im.cvs.chest-pain'));
+      final last = journey.lastWhere((s) => s.section == 'investigations' && s.lastOfSection);
+      await _goTo(tester, last.id);
+      await tester.scrollUntilVisible(_k('prep-trainer-ecg'), 200,
+          scrollable: find.byType(Scrollable).first);
+      expect(find.text('Practice ECG'), findsOneWidget);
+      expect(_k('prep-trainer-abg'), findsNothing);
+      expect(_k('go-deeper'), findsOneWidget); // «للتعمق» باقٍ كما هو
     });
 
     testWidgets('Arabic: right-to-left with Arabic titles', (tester) async {
@@ -1526,7 +1578,7 @@ void main() {
           await _pump(
               tester,
               screen(catalog!.lessonById(id)!, repo,
-                  loadCases: () async => [_case(4, lesson.practice!.caseTitle)]),
+                  loadCases: ({caseKey}) async => [_case(4, lesson.practice!.caseTitle)]),
               size: size);
           // الأنشطة تُفتح في الطريق حتى تُرسم كل حالاتها على الشاشة الصغيرة
           final seen = await _walk(tester, onStep: (step) async {

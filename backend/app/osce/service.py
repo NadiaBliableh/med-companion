@@ -393,12 +393,20 @@ def phrase_reply(persona, answers):
 # ---------------------------------------------------------------------------
 # نقاط النهاية (منطق القاعدة)
 # ---------------------------------------------------------------------------
-def list_active_cases():
-    """الحالات الفعّالة: لها نسخة واحدة على الأقل غير مؤرشفة."""
+def list_active_cases(case_key=None):
+    """الحالات الفعّالة: لها نسخة واحدة على الأقل غير مؤرشفة.
+    title هنا = display_title (الشكوى فقط): العنوان الكامل يذكر التشخيص فلا يُرسَل
+    قبل التسليم (يظهر في التقرير النهائي). صفّ بلا display_title ⇒ عنوان محايد.
+    case_key (اسم ملف الحالة) قد يذكر التشخيص (majd_dka)، فلا يُرسَل في القائمة؛
+    مع case_key=... تُرجَع تلك الحالة وحدها ومعها المفتاح الذي أرسله الطالب نفسه."""
     with get_connection() as conn:
         rows = conn.execute(
             """
-            SELECT c.id, c.title, c.specialty, c.difficulty,
+            SELECT c.id,
+                   COALESCE(NULLIF(TRIM(c.display_title), ''), 'OSCE case ' || c.id)
+                       AS title,
+                   CASE WHEN %(key)s::text IS NOT NULL THEN c.case_key END AS case_key,
+                   c.specialty, c.difficulty,
                    v.chief_complaint, v.patient_name, v.patient_age,
                    v.patient_sex
             FROM public.clinical_cases AS c
@@ -409,8 +417,10 @@ def list_active_cases():
                 ORDER BY version_number DESC
                 LIMIT 1
             ) AS v ON TRUE
+            WHERE %(key)s::text IS NULL OR c.case_key = %(key)s::text
             ORDER BY c.id;
-            """
+            """,
+            {"key": case_key},
         ).fetchall()
     return [dict(r) for r in rows]
 
@@ -1422,8 +1432,19 @@ def _report_info(conn, session_id):
 
     duration = (max(0, int((sess["ended_at"] - started).total_seconds()))
                 if sess["ended_at"] else None)
+    # الكشف بعد التسليم: التقرير لا يُبنى إلا لجلسة منتهية (تسليم أو انتهاء الوقت).
+    reveal = conn.execute(
+        "SELECT c.title, v.expected_diagnosis "
+        "FROM public.osce_sessions AS s "
+        "JOIN public.case_versions AS v ON v.id = s.case_version_id "
+        "JOIN public.clinical_cases AS c ON c.id = v.case_id "
+        "WHERE s.id = %s;",
+        (session_id,),
+    ).fetchone()
     return {"mode": sess["mode"], "duration_seconds": duration,
-            "timeline": timeline}
+            "timeline": timeline,
+            "case_title": reveal["title"] if reveal else None,
+            "expected_diagnosis": reveal["expected_diagnosis"] if reveal else None}
 
 
 def get_report(session_id, student_id):

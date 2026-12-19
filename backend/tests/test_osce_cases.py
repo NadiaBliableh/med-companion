@@ -338,6 +338,11 @@ def run_pure():
         data = _load(name)
         errors = validate_case(data)
         check(f"{name}: valid", not errors, errors[:5])
+        file_errors = vc.validate_file(os.path.join(SEEDS_DIR, name))
+        check(f"{name}: case_key equals the file name", not file_errors, file_errors[:3])
+        shown = data["case"].get("display_title", "")
+        check(f"{name}: display_title is the complaint at the start of the title",
+              data["case"]["title"].startswith(shown + " – "), shown)
         types = {r["evidence_type"] for r in data["rubric"]}
         # قرار 2026-12-16: لا درجات على الوقت (timing)؛ الأوقات تُسجَّل للعرض فقط.
         check(f"{name}: all rule types except timing (no time-based scoring)",
@@ -701,6 +706,16 @@ def run_pure():
     broken("duplicate key",
            lambda d: d["findings"].append(copy.deepcopy(d["findings"][0])),
            "duplicate finding_key")
+    # العنوان المعروض قبل التسليم لا يكشف التشخيص، والمفتاح الثابت موجود.
+    broken("display_title missing",
+           lambda d: d["case"].pop("display_title"), "display_title is empty")
+    broken("display_title gives the diagnosis away",
+           lambda d: d["case"].update(display_title="Anaphylaxis"), "gives the diagnosis away")
+    broken("display_title is the full title",
+           lambda d: d["case"].update(display_title=d["case"]["title"]), "must not contain")
+    broken("case_key missing", lambda d: d["case"].pop("case_key"), "case.case_key")
+    broken("case_key not snake_case",
+           lambda d: d["case"].update(case_key="Dana Anaphylaxis"), "case.case_key")
 
 
 def run_prompt():
@@ -813,17 +828,44 @@ def run_db():
               len({c for c, _ in ids.values()} | {ahmad_case})
               == len(NEW_FILES) + 1, ids)
 
-        listed = {c["title"]: c for c in osce.list_active_cases()}
+        # القائمة: العنوان = display_title بلا تشخيص، وبلا case_key (اسم الملف يذكر
+        # التشخيص). البحث بـ case_key يُرجع تلك الحالة وحدها ومعها المفتاح.
+        full_list = osce.list_active_cases()
+        check("library list carries no case_key",
+              all(c.get("case_key") is None for c in full_list))
+        listed = {}
+        for name in ALL_FILES:
+            key = _load(name)["case"]["case_key"]
+            found = osce.list_active_cases(key)
+            check(f"{name}: lookup by case_key returns exactly that case",
+                  len(found) == 1 and found[0]["case_key"] == key, found)
+            if found:
+                listed[key] = found[0]
+        check("lookup by an unknown case_key returns nothing",
+              osce.list_active_cases("no_such_case") == [])
+        by_id = {c["id"]: c for c in full_list}
         uid = _mk_student(conn, "cases")
+        for name in ALL_FILES:
+            data = _load(name)
+            key = data["case"]["case_key"]
+            item = by_id.get((listed.get(key) or {}).get("id")) or {}
+            text = json.dumps(item, ensure_ascii=False, default=str).lower()
+            full = data["case"]["title"]
+            diagnosis = full.split(" – ", 1)[1].lower()
+            check(f"{name}: list shows only the presenting complaint",
+                  item.get("title") == data["case"]["display_title"]
+                  and diagnosis not in text and full.lower() not in text
+                  and data["version"]["expected_diagnosis"].lower() not in text,
+                  item.get("title"))
         for name in NEW_FILES:
             data = _load(name)
             case_id, ver = ids[name]
-            title = data["case"]["title"]
+            key = data["case"]["case_key"]
             check(f"{name}: listed by /osce/cases",
-                  title in listed and listed[title]["id"] == case_id
-                  and listed[title]["specialty"] == data["case"]["specialty"])
+                  key in listed and listed[key]["id"] == case_id
+                  and listed[key]["specialty"] == data["case"]["specialty"])
             check(f"{name}: list carries the patient name for the library card",
-                  title in listed and listed[title].get("patient_name")
+                  key in listed and listed[key].get("patient_name")
                   == data["version"]["patient_name"])
             want = {"case_facts": len(data["facts"]),
                     "case_findings": len(data["findings"]),
