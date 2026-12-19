@@ -198,6 +198,22 @@ class ResultResponse(BaseModel):
 
 
 # ----------------------------- التقييم المباشر -----------------------------
+class EvidenceView(BaseModel):
+    """دليل البند مقروءًا: ما قاله الطالب (اقتباس قصير) أو اسم الفعل، والوقت."""
+    kind: Literal["message", "finding", "viewed", "intervention", "escalation",
+                  "protocol", "auscultation"]
+    key: str | None = None
+    text: str | None = None
+    t_seconds: int | None = None
+
+
+class WhyView(BaseModel):
+    """«لماذا يهم» لبند لم يتحقق: اقتباس من مصدر البند في ملف الحالة (بلا اختراع)."""
+    quote: str | None = None
+    source: str | None = None
+    url: str | None = None
+
+
 class ScoreItem(BaseModel):
     key: str
     section: str
@@ -207,6 +223,12 @@ class ScoreItem(BaseModel):
     points: float
     evidence_message_id: int | None = None
     evidence_action_id: int | None = None
+    # التقرير النهائي فقط (عرض؛ الدرجة لا تتغيّر). التقييم المباشر يتركها فارغة.
+    label: str | None = None
+    evidence_type: str | None = None
+    outcome: Literal["done", "partial", "not_done", "examiner"] | None = None
+    evidence: EvidenceView | None = None
+    why: WhyView | None = None
 
 
 class ScoreSection(BaseModel):
@@ -252,6 +274,24 @@ class TimelineItem(BaseModel):
     by: int | None = None
 
 
+class DomainTotal(BaseModel):
+    section: str
+    points: float
+    max_score: float
+    examiner_points: float = 0.0     # نقاط بنود الممتحن (غير محسوبة آليًا)
+
+
+class CriticalMissed(BaseModel):
+    key: str
+    label: str | None = None
+    blocks_pass: bool = False        # ضمن critical_failed (تمنع النجاح بقواعد التقييم الحالية)
+
+
+class ExaminerSummary(BaseModel):
+    count: int = 0
+    points: float = 0.0
+
+
 class FinalReportResponse(BaseModel):
     current_score: float
     max_possible: float
@@ -269,6 +309,12 @@ class FinalReportResponse(BaseModel):
     # الكشف بعد التسليم فقط: العنوان الكامل للحالة والتشخيص المتوقّع.
     case_title: str | None = None
     expected_diagnosis: str | None = None
+    # عرض التقرير (لا يغيّر الدرجة): مجاميع الأقسام، البنود الحرجة الفائتة بأسمائها،
+    # بنود الممتحن، ودرس OSCE Prep الذي يغطي الحالة.
+    domains: list[DomainTotal] = []
+    critical_missed: list[CriticalMissed] = []
+    examiner: ExaminerSummary = ExaminerSummary()
+    prep_lesson_id: str | None = None
 
 
 class IceServer(BaseModel):

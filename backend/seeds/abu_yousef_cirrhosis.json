@@ -3,6 +3,7 @@
     "title": "Abdominal swelling and jaundice – Decompensated cirrhosis with ascites",
     "case_key": "abu_yousef_cirrhosis",
     "display_title": "Abdominal swelling and jaundice",
+    "prep_lesson": "im.gi.cirrhosis-ascites",
     "specialty": "Gastroenterology",
     "difficulty": "hard"
   },

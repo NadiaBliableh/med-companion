@@ -716,6 +716,16 @@ def run_pure():
     broken("case_key missing", lambda d: d["case"].pop("case_key"), "case.case_key")
     broken("case_key not snake_case",
            lambda d: d["case"].update(case_key="Dana Anaphylaxis"), "case.case_key")
+    # رابط درس OSCE Prep في التقرير: صيغة المعرّف، والدرس يرجع لنفس الحالة.
+    broken("prep_lesson not a lesson id",
+           lambda d: d["case"].update(prep_lesson="../etc/passwd"), "case.prep_lesson")
+    errs = vc._check_prep_lesson_file("im.cvs.chest-pain", "abu_ahmad_stemi")
+    check("prep_lesson file practises this case -> accepted", not errs, errs)
+    errs = vc._check_prep_lesson_file("im.cvs.chest-pain", "dana_anaphylaxis")
+    check("detects: prep_lesson practises another case",
+          any("practises" in e for e in errs), errs)
+    errs = vc._check_prep_lesson_file("im.cvs.no-such-lesson", "abu_ahmad_stemi")
+    check("detects: prep_lesson file missing", any("no lesson file" in e for e in errs), errs)
 
 
 def run_prompt():
@@ -874,6 +884,20 @@ def run_db():
                     "case_sources": len(data["sources"])}
             got = _counts(conn, ver)
             check(f"{name}: row counts match the file", got == want, got)
+            # التقرير: رابط الدرس ومصادر كل بند ("ليش مهم") محفوظة كما في الملف.
+            lesson = conn.execute("SELECT prep_lesson_id FROM clinical_cases WHERE id=%s",
+                                  (case_id,)).fetchone()["prep_lesson_id"]
+            check(f"{name}: prep_lesson stored", lesson == data["case"].get("prep_lesson"),
+                  lesson)
+            stored = {r["criterion_key"]: r["item_sources"] for r in conn.execute(
+                "SELECT criterion_key, item_sources FROM rubric_items"
+                " WHERE case_version_id=%s", (ver,)).fetchall()}
+            with_src = [r for r in data["rubric"] if r.get("source")]
+            check(f"{name}: item sources stored",
+                  all(stored.get(r["criterion_key"]) for r in with_src)
+                  and all(stored.get(r["criterion_key"]) is None
+                          for r in data["rubric"] if not r.get("source")),
+                  len(with_src))
 
             sess = osce.create_session(uid, case_id)
             p = sess["presentation"]

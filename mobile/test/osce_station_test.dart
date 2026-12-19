@@ -13,6 +13,7 @@ import 'package:mobile/osce/patient_station_screen.dart';
 import 'package:mobile/osce/station_system_ui.dart';
 import 'package:mobile/osce/station_url.dart';
 import 'package:mobile/osce/station_webview.dart';
+import 'package:mobile/osce_prep/prep_lesson_link.dart';
 import 'package:mobile/profile/pair_device_screen.dart';
 import 'package:mobile/profile/profile_api.dart';
 import 'package:mobile/services/auth_service.dart';
@@ -435,6 +436,56 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(StationWebViewScreen), findsNothing);
       expect((result! as StationExitResult).sessionEnded, isFalse);
+    });
+
+    test('open_lesson message: only a plain lesson id is accepted', () {
+      expect(stationLessonFromMessage('open_lesson:im.cvs.chest-pain'), 'im.cvs.chest-pain');
+      for (final bad in ['open_lesson:', 'open_lesson:../x', 'open_lesson:im cvs',
+                         'open_lesson:IM.CVS', 'im.cvs.chest-pain', 'close', 'session_ended',
+                         'open_lesson:${'a' * 101}']) {
+        expect(stationLessonFromMessage(bad), isNull, reason: bad);
+      }
+    });
+
+    testWidgets('report lesson link: ignored before the end, then replaces the station',
+        (tester) async {
+      Object? result;
+      await tester.pumpWidget(MaterialApp(
+        home: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () async {
+              result = await Navigator.of(context).push<Object?>(MaterialPageRoute<Object?>(
+                  builder: (_) => const StationWebViewScreen(caseId: 4)));
+            },
+            child: const Text('open'),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('open'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      final c = platform.controller!;
+      await finishLoading(tester);
+      c.post('open_lesson:im.cvs.chest-pain'); // الجلسة لم تنتهِ: لا شيء
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(StationWebViewScreen), findsOneWidget);
+      c.post(stationMsgSessionEnded);
+      c.post('open_lesson:../catalog'); // معرّف غير صالح: لا شيء
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(StationWebViewScreen), findsOneWidget);
+      chrome.clear();
+      c.post('open_lesson:im.cvs.chest-pain');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500)); // يبدأ الانتقال
+      await tester.pump(const Duration(milliseconds: 500)); // ينتهي (لا pumpAndSettle: مؤشّر تحميل)
+      expect(find.byType(StationWebViewScreen), findsNothing);
+      final lesson = tester.widget<PrepLessonByIdScreen>(find.byType(PrepLessonByIdScreen));
+      expect(lesson.lessonId, 'im.cvs.chest-pain');
+      expect(result, isA<StationExitResult>());
+      expect((result! as StationExitResult).sessionEnded, isTrue);
+      expect(chrome.map((m) => m.method), contains('SystemChrome.setPreferredOrientations'));
+      await tester.pumpWidget(const SizedBox()); // الدرس نفسه مختبَر في osce_prep_test
+      await tester.pump(const Duration(seconds: 5));
     });
 
     testWidgets('offline error shows retry; retry loads again', (tester) async {

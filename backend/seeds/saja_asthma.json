@@ -3,6 +3,7 @@
     "title": "Breathlessness and wheeze – Acute severe asthma",
     "case_key": "saja_asthma",
     "display_title": "Breathlessness and wheeze",
+    "prep_lesson": "im.resp.acute-asthma",
     "specialty": "Respiratory",
     "difficulty": "medium"
   },

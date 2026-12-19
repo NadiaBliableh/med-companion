@@ -14,6 +14,7 @@ import 'package:mobile/osce/patient_station_screen.dart';
 import 'package:mobile/osce_prep/prep_activities.dart';
 import 'package:mobile/osce_prep/prep_activity_widgets.dart';
 import 'package:mobile/osce_prep/prep_journey.dart';
+import 'package:mobile/osce_prep/prep_lesson_link.dart';
 import 'package:mobile/osce_prep/prep_lesson_screen.dart';
 import 'package:mobile/osce_prep/prep_models.dart';
 import 'package:mobile/osce_prep/prep_progress.dart';
@@ -896,6 +897,23 @@ void main() {
       expect(find.text('1/30'), findsOneWidget);
       expect(_k('prep-prev'), findsNothing); // أول شاشة
       expect(find.text('Start the lesson'), findsOneWidget);
+    });
+
+    testWidgets('report link: lesson opens by id; unknown or bad id shows a message',
+        (tester) async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      await tester.runAsync(repo.catalog);
+      await _pump(tester, PrepLessonByIdScreen(
+          lessonId: 'im.cvs.chest-pain', repository: repo, progressStore: MemoryPrepProgressStore()));
+      expect(find.text('The exam room'), findsOneWidget);
+      expect(_k('prep-lesson-missing'), findsNothing);
+      for (final bad in ['im.cvs.no-such-lesson', '../catalog', 'IM.CVS.CHEST-PAIN']) {
+        await _pump(tester, PrepLessonByIdScreen(
+            lessonId: bad, repository: repo, progressStore: MemoryPrepProgressStore()));
+        expect(_k('prep-lesson-missing'), findsOneWidget, reason: bad);
+      }
+      expect(isPrepLessonId('im.gi.upper-gi-bleed'), isTrue);
+      expect(isPrepLessonId('im.cvs.chest pain'), isFalse);
     });
 
     testWidgets('one screen at a time, with Next, Previous and a progress counter',

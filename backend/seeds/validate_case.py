@@ -366,6 +366,10 @@ def _check_review(review, errors):
 
 
 CASE_KEY_RE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")
+PREP_LESSON_RE = re.compile(r"^[a-z0-9]+(?:[.\-][a-z0-9]+)*$")
+# دروس OSCE Prep (في المستودع؛ غير موجودة في صورة الـapi ⇒ الفحص بالملف يُتخطّى هناك).
+PREP_LESSONS_DIR = os.path.normpath(os.path.join(
+    SEEDS_DIR, "..", "..", "mobile", "assets", "osce_prep", "lessons"))
 TITLE_DASH = " – "
 
 
@@ -375,6 +379,9 @@ def _check_display(case, v, errors):
     key = case.get("case_key")
     if not isinstance(key, str) or not CASE_KEY_RE.match(key) or len(key) > 100:
         errors.append("case.case_key must be lower_snake_case (the file name without .json)")
+    lesson = case.get("prep_lesson")
+    if lesson is not None and (not isinstance(lesson, str) or not PREP_LESSON_RE.match(lesson)):
+        errors.append("case.prep_lesson must be a lesson id like im.cvs.chest-pain")
     shown = str(case.get("display_title") or "").strip()
     if not shown:
         errors.append("case.display_title is empty (presenting complaint, no diagnosis)")
@@ -562,10 +569,27 @@ def validate_file(path, strict_sources=False):
     errors = validate_case(data, strict_sources=strict_sources)
     # The app finds a case by this key (OSCE Prep "practise in the station").
     stem = os.path.splitext(os.path.basename(path))[0]
-    key = (data.get("case") or {}).get("case_key") if isinstance(data, dict) else None
+    case = (data.get("case") or {}) if isinstance(data, dict) else {}
+    key = case.get("case_key")
     if key and key != stem:
         errors.append(f"case.case_key '{key}' must equal the file name '{stem}'")
+    errors += _check_prep_lesson_file(case.get("prep_lesson"), key)
     return errors
+
+
+def _check_prep_lesson_file(lesson, key):
+    """The report links a missed item to this lesson: the lesson must exist and its
+    practice block must point back at this case (same case_key)."""
+    if lesson is None or not os.path.isdir(PREP_LESSONS_DIR):
+        return []
+    path = os.path.join(PREP_LESSONS_DIR, f"{lesson}.json")
+    if not os.path.isfile(path):
+        return [f"case.prep_lesson '{lesson}' has no lesson file"]
+    with open(path, "r", encoding="utf-8") as f:
+        practice = (json.load(f).get("practice") or {})
+    if practice.get("case_key") != key:
+        return [f"case.prep_lesson '{lesson}' practises '{practice.get('case_key')}', not '{key}'"]
+    return []
 
 
 def main(argv):

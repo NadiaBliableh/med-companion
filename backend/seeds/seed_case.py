@@ -75,17 +75,19 @@ def _upsert_case(conn, case):
     if row:
         conn.execute(
             "UPDATE public.clinical_cases SET title=%s, specialty=%s, difficulty=%s, "
-            "description=%s, case_key=%s, display_title=%s WHERE id=%s;",
+            "description=%s, case_key=%s, display_title=%s, prep_lesson_id=%s WHERE id=%s;",
             (case["title"], case["specialty"], case.get("difficulty", "medium"),
-             case.get("description"), key, case.get("display_title"), row["id"]),
+             case.get("description"), key, case.get("display_title"),
+             case.get("prep_lesson"), row["id"]),
         )
         return row["id"]
     return conn.execute(
         "INSERT INTO public.clinical_cases (title, specialty, difficulty, "
-        "description, case_key, display_title) VALUES (%s, %s, %s, %s, %s, %s) "
-        "RETURNING id;",
+        "description, case_key, display_title, prep_lesson_id) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id;",
         (case["title"], case["specialty"], case.get("difficulty", "medium"),
-         case.get("description"), key, case.get("display_title")),
+         case.get("description"), key, case.get("display_title"),
+         case.get("prep_lesson")),
     ).fetchone()["id"]
 
 
@@ -213,6 +215,19 @@ def _upsert_interventions(conn, vid, interventions):
         )
 
 
+def _item_sources(r):
+    """مصادر البند كما في الملف (قائمة أو عنصر واحد) ⇒ JSON لعرض «لماذا يهم» في
+    التقرير. بلا مصدر ⇒ NULL (التقرير لا يعرض شيئًا ولا يخترع نصًّا)."""
+    src = r.get("source")
+    if isinstance(src, dict):
+        src = [src]
+    if not isinstance(src, list):
+        return None
+    keep = [{k: s.get(k) for k in ("title", "section", "quote", "url")}
+            for s in src if isinstance(s, dict) and (s.get("quote") or s.get("title"))]
+    return Json(keep) if keep else None
+
+
 def _upsert_rubric(conn, vid, rubric):
     for r in rubric:
         conn.execute(
@@ -220,8 +235,8 @@ def _upsert_rubric(conn, vid, rubric):
             INSERT INTO public.rubric_items
                 (case_version_id, criterion_key, section, criterion_text,
                  scoring_guidance, max_score, is_critical, display_order,
-                 evidence_type, evidence_rule)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                 evidence_type, evidence_rule, item_sources)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
             ON CONFLICT (case_version_id, criterion_key) DO UPDATE SET
                 section=EXCLUDED.section,
                 criterion_text=EXCLUDED.criterion_text,
@@ -231,12 +246,14 @@ def _upsert_rubric(conn, vid, rubric):
                 display_order=EXCLUDED.display_order,
                 evidence_type=EXCLUDED.evidence_type,
                 evidence_rule=EXCLUDED.evidence_rule,
+                item_sources=EXCLUDED.item_sources,
                 retired_at=NULL;
             """,
             (vid, r["criterion_key"], r["section"], r["criterion_text"],
              r["scoring_guidance"], r.get("max_score", 1),
              r.get("is_critical", False), r.get("display_order", 0),
-             r.get("evidence_type"), Json(r.get("evidence_rule", {}))),
+             r.get("evidence_type"), Json(r.get("evidence_rule", {})),
+             _item_sources(r)),
         )
 
 

@@ -3,6 +3,7 @@
     "title": "Palpitations – Atrial fibrillation",
     "case_key": "um_jamil_af",
     "display_title": "Palpitations",
+    "prep_lesson": "im.cvs.atrial-fibrillation",
     "specialty": "Cardiology",
     "difficulty": "medium"
   },

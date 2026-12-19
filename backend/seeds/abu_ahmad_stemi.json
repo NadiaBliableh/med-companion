@@ -3,6 +3,7 @@
     "title": "Chest pain – Anterior STEMI",
     "case_key": "abu_ahmad_stemi",
     "display_title": "Chest pain",
+    "prep_lesson": "im.cvs.chest-pain",
     "specialty": "Cardiology",
     "difficulty": "medium"
   },

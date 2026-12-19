@@ -173,6 +173,87 @@ def test_submit_completed_then_409():
             check(f"{fn.__name__} after submit -> 409", code == 409, code)
 
 
+def test_report_is_readable():
+    """عرض التقرير فقط: أسماء البنود بدل المفاتيح، دليل مقروء بدل msg#/act#، حالة
+    نهائية، مجاميع الأقسام، والدرجة نفسها لا تتغيّر."""
+    with ctx() as conn:
+        uid = _mk_student(conn, "readable")
+        sess = osce.create_session(uid, _case_id(conn))
+        sid = sess["session_id"]
+        cvid = conn.execute("SELECT case_version_id FROM public.osce_sessions "
+                            "WHERE id=%s;", (sid,)).fetchone()["case_version_id"]
+        _good_run(conn, sid, cvid, aspirin_at=ts(200))
+        # البيانات كما يراها المحرّك قبل العرض: الدرجة يجب أن تبقى هي نفسها.
+        rubric = [dict(r) for r in osce._load_rubric(conn, cvid)]
+        engine = osce.evaluate(osce._build_session_data(conn, sid, submission=GOOD_SUBMISSION),
+                               rubric)
+        rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
+        items = [i for s in rep["sections"] for i in s["items"]]
+        texts = {r["criterion_key"]: r["criterion_text"] for r in conn.execute(
+            "SELECT criterion_key, criterion_text FROM public.rubric_items "
+            "WHERE case_version_id=%s;", (cvid,)).fetchall()}
+
+        check("score unchanged by the presentation layer",
+              rep["current_score"] == sum(i["points"] for i in engine)
+              and {i["key"]: (i["status"], i["points"]) for i in items}
+              == {i["key"]: (i["status"], i["points"]) for i in engine})
+        check("every item has its human label from the case file",
+              all(i["label"] == texts[i["key"]] and i["label"] != i["key"] for i in items))
+        check("final outcome only: done / partial / not_done / examiner",
+              {i["outcome"] for i in items} <= {"done", "partial", "not_done", "examiner"})
+        check("llm items are marked for the examiner (not 'deferred')",
+              all(i["outcome"] == "examiner" for i in items if i["evidence_type"] == "llm"))
+        check("pending at the end = not done",
+              all(i["outcome"] == "not_done" for i in items if i["status"] == "pending"))
+        q = [i for i in items if i.get("evidence_message_id")]
+        check("question evidence = the student's words + time",
+              q and all(i["evidence"]["kind"] == "message" and i["evidence"]["text"] == "تاريخ كامل"
+                        and i["evidence"]["t_seconds"] == 5 for i in q))
+        a = [i for i in items if i.get("evidence_action_id")]
+        check("action evidence = the action name + time",
+              a and all(i["evidence"]["text"] and i["evidence"]["kind"] != "message"
+                        and i["evidence"]["t_seconds"] is not None for i in a),
+              [i["evidence"] for i in a][:3])
+        aspirin = next(i for i in items if i.get("evidence") and i["evidence"].get("key") == "aspirin_300")
+        check("aspirin evidence shows the intervention label at 3:20",
+              aspirin["evidence"]["kind"] == "intervention" and aspirin["evidence"]["t_seconds"] == 200,
+              aspirin["evidence"])
+        missed = [i for i in items if i["outcome"] == "not_done"]
+        check("why: only on missed items, only from a source in the case file",
+              all(i["why"] is None for i in items if i["outcome"] in ("done", "examiner"))
+              and all(i["why"] is None or i["why"].get("quote") or i["why"].get("source")
+                      for i in missed))
+        check("domains add up to the score and the total",
+              abs(sum(d["points"] for d in rep["domains"]) - rep["current_score"]) < 1e-9
+              and abs(sum(d["max_score"] for d in rep["domains"]) - rep["total"]) < 1e-9
+              and [d["section"] for d in rep["domains"]] == [s["section"] for s in rep["sections"]])
+        check("examiner summary counts the llm items",
+              rep["examiner"]["count"] == sum(1 for i in items if i["outcome"] == "examiner"))
+        check("critical missed carry labels",
+              all(c["label"] for c in rep["critical_missed"]))
+        check("report links the OSCE Prep lesson of the case",
+              rep["prep_lesson_id"] == "im.cvs.chest-pain", rep["prep_lesson_id"])
+        again = osce.get_report(sid, uid)
+        strip = lambda r: [(i["key"], i["outcome"], i["label"], i["evidence"])
+                           for s in r["sections"] for i in s["items"]]
+        check("GET report shows the same readable items", strip(again) == strip(rep))
+
+    # بند حرج فات: اسمه في critical_missed ويمنع النجاح
+    with ctx() as conn:
+        uid = _mk_student(conn, "readableB")
+        sess = osce.create_session(uid, _case_id(conn))
+        sid = sess["session_id"]
+        cvid = conn.execute("SELECT case_version_id FROM public.osce_sessions "
+                            "WHERE id=%s;", (sid,)).fetchone()["case_version_id"]
+        _good_run(conn, sid, cvid, aspirin_at=ts(2))   # أسبرين قبل سؤال الحساسية
+        rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
+        blocking = [c for c in rep["critical_missed"] if c["blocks_pass"]]
+        check("lost critical item listed by its label and blocks the pass",
+              {c["key"] for c in blocking} == set(rep["critical_failed"])
+              and all(c["label"] and c["label"] != c["key"] for c in blocking)
+              and rep["passed"] is False, rep["critical_missed"])
+
+
 def test_pass_needs_score_and_no_critical():
     # (أ) جلسة شبه مثالية بترتيب سليم => pass
     with ctx() as conn:
@@ -266,6 +347,7 @@ def run():
     except Exception as exc:  # noqa: BLE001
         print(f"SKIP: cannot reach '{TEST_DB}': {exc}"); return
     test_submit_completed_then_409()
+    test_report_is_readable()
     test_pass_needs_score_and_no_critical()
     test_submission_synonyms_hamza_diacritics()
     test_timeout_autocloses_empty()

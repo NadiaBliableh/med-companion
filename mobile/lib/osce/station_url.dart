@@ -25,6 +25,17 @@ enum StationMode {
 const String stationMsgSessionEnded = 'session_ended';
 const String stationMsgClose = 'close';
 
+/// `open_lesson:<id>`: الطالب ضغط رابط درس OSCE Prep في التقرير النهائي.
+const String stationMsgOpenLessonPrefix = 'open_lesson:';
+final RegExp _lessonIdRe = RegExp(r'^[a-z0-9]+(?:[.\-][a-z0-9]+)*$');
+
+/// معرّف الدرس من رسالة المحطة، أو null إن لم تكن رسالة درس أو كان المعرّف غير صالح.
+String? stationLessonFromMessage(String message) {
+  if (!message.startsWith(stationMsgOpenLessonPrefix)) return null;
+  final id = message.substring(stationMsgOpenLessonPrefix.length);
+  return id.length <= 100 && _lessonIdRe.hasMatch(id) ? id : null;
+}
+
 const String _productionStation =
     'https://medcompanion-najah.austriaeast.cloudapp.azure.com/station/';
 

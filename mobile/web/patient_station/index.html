@@ -23,6 +23,9 @@
              timelineParts, fmtClock } from "./lib/station-modes.mjs";
     import { createPending, createLatest } from "./lib/request-guards.mjs";
     import { immersiveVrSupported, createOnceInit } from "./lib/xr-init.mjs";
+    import { LEGEND, OUTCOME_AR, OUTCOME_MARK, resultText, fmtPoints, sectionLabel, itemLabel,
+             itemOutcome, evidenceParts, safeUrl, lessonIdOk, domainTotals,
+             criticalMissed } from "./lib/report-view.mjs";
 
     // سياق WebGL متوافق مع XR من لحظة إنشائه.
     // بدون هذا، three.js ينادي gl.makeXRCompatible() عند دخول VR، فيعيد Chrome
@@ -708,16 +711,65 @@
       } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
     }
 
-    const STATUS_AR = { earned: 'مكتسب', lost: 'مفقود',
-                        pending: 'قيد الانتظار', deferred: 'بتتقيّم بالنهاية' };
+    // درس OSCE Prep من التقرير: داخل التطبيق فقط (قناة MedCompanionApp)؛ في المتصفّح
+    // والنظارة يظهر نصًّا يدلّ على مكانه في التطبيق.
+    function lessonLink(id) {
+      if (!lessonIdOk(id)) return null;
+      if (!window.MedCompanionApp) {
+        return el('span', 'repLesson', 'للمراجعة: درس OSCE Prep لهذه الحالة في تطبيق Med Companion (Learn)');
+      }
+      const b = el('button', 'alt repLesson', 'فتح درس OSCE Prep لهذه الحالة'); b.dir = 'rtl';
+      b.addEventListener('click', () => notifyApp('open_lesson:' + id));
+      return b;
+    }
+
+    function reportItemRow(it, names, lessonId) {
+      const outcome = itemOutcome(it);
+      const row = el('div', 'repItem ritem o-' + outcome);
+      const top = el('div', 'rtop');
+      const name = el('span', 'rlabel');
+      if (it.is_critical) name.appendChild(el('span', 'rcrit', '★ '));
+      name.appendChild(el('bdi', '', itemLabel(it)));    // الاسم إنجليزي داخل صفحة عربية
+      top.appendChild(name);
+      const st = el('span', 'st o-' + outcome, OUTCOME_MARK[outcome] + ' '
+        + (outcome === 'examiner' ? '' : fmtPoints(it.points) + '/' + fmtPoints(it.max_score) + ' · ')
+        + OUTCOME_AR[outcome]);
+      top.appendChild(st);
+      row.appendChild(top);
+      const ev = evidenceParts(it.evidence, names);
+      if (ev) {
+        const line = el('div', 'rev', ev.time + ' — ' + ev.prefix);
+        line.appendChild(el('bdi', '', ev.label));
+        row.appendChild(line);
+      }
+      if (outcome === 'not_done' || outcome === 'partial') {
+        if (it.why && (it.why.quote || it.why.source)) {
+          const w = el('div', 'rwhy', 'لماذا يهم: ');
+          if (it.why.quote) w.appendChild(el('bdi', '', it.why.quote));
+          if (it.why.source) {
+            const href = safeUrl(it.why.url);
+            const s = href ? el('a', '', it.why.source) : el('bdi', '', it.why.source);
+            if (href) { s.href = href; s.target = '_blank'; s.rel = 'noopener noreferrer'; }
+            const sd = el('div', 'rsrc', 'المصدر: ');            // سطر خاص: العنوان لا يختلط بالاقتباس
+            const iso = el('bdi', ''); iso.appendChild(s); sd.appendChild(iso); w.appendChild(sd);
+          }
+          row.appendChild(w);
+        }
+        const ln = lessonLink(lessonId);
+        if (ln) { const d = el('div', 'rlesson'); d.appendChild(ln); row.appendChild(d); }
+      }
+      return row;
+    }
 
     function showReport(rep) {
       const m = modal(); m.innerHTML = '';
       m.appendChild(el('h2', '', 'التقرير النهائي'));
-      m.appendChild(el('div', 'scoreBig', `${rep.current_score} / ${rep.total}`));
+      const sb = el('div', 'scoreBig');                // الرقمان لا ينقلبان داخل الصفحة العربية
+      const sbn = el('bdi', '', `${fmtPoints(rep.current_score)} / ${fmtPoints(rep.total)}`);
+      sbn.dir = 'ltr'; sb.appendChild(sbn); m.appendChild(sb);
       const pm = el('div', 'banner ' + (rep.passed ? 'pass' : 'fail'),
-        (rep.passed ? 'ناجحة' : 'راسبة')
-        + (rep.pass_mark != null ? ` — حدّ النجاح ${rep.pass_mark}` : ''));
+        resultText(rep.passed)
+        + (rep.pass_mark != null ? ` — حدّ النجاح ${fmtPoints(rep.pass_mark)} من ${fmtPoints(rep.total)}` : ''));
       m.appendChild(pm);
       // الكشف بعد التسليم فقط: قبلها كل العناوين = الشكوى (display_title) بلا تشخيص.
       if (rep.case_title || rep.expected_diagnosis) {
@@ -737,24 +789,60 @@
         m.appendChild(el('div', 'repMeta', 'الوضع: ' + (MODE_LABELS[rep.mode] || rep.mode)
           + (rep.duration_seconds != null ? ' · المدة: ' + fmtClock(rep.duration_seconds) : '')));
       }
-      if (rep.critical_failed && rep.critical_failed.length) {
-        m.appendChild(el('div', 'banner crit',
-          'بنود حرجة مفقودة: ' + rep.critical_failed.join('، ')));
-      }
-      rep.sections.forEach(sec => {
-        const sc = el('div', 'repSection');
-        sc.appendChild(el('h3', '', sec.section));
-        sec.items.forEach(it => {
-          const row = el('div', 'repItem');
-          row.appendChild(el('span', '', it.key + (it.is_critical ? ' *' : '')
-            + '  (' + it.points + '/' + it.max_score + ')'));
-          const ev = [];
-          if (it.evidence_message_id) ev.push('msg#' + it.evidence_message_id);
-          if (it.evidence_action_id) ev.push('act#' + it.evidence_action_id);
-          row.appendChild(el('span', 'st st-' + it.status,
-            STATUS_AR[it.status] + (ev.length ? ' · ' + ev.join(',') : '')));
-          sc.appendChild(row);
+      // مفتاح الرموز.
+      const lg = el('div', 'repLegend');
+      LEGEND.forEach(x => {
+        const s = el('span', 'lg');
+        s.appendChild(el('b', '', x.mark + ' '));
+        s.appendChild(document.createTextNode(x.text));
+        lg.appendChild(s);
+      });
+      m.appendChild(lg);
+      // البنود الحرجة التي لم تتحقق (بأسمائها كاملة).
+      const crit = criticalMissed(rep);
+      if (crit.length) {
+        const cb = el('div', 'banner crit repCrit');
+        cb.appendChild(el('div', '', '★ بنود حرجة لم تتحقق:'));
+        const ul = el('ul', '');
+        crit.forEach(c => {
+          const li = el('li', '');
+          li.appendChild(el('bdi', '', itemLabel(c)));
+          if (c.blocks_pass) li.appendChild(document.createTextNode(' — يمنع تحقيق حد النجاح'));
+          ul.appendChild(li);
         });
+        cb.appendChild(ul);
+        m.appendChild(cb);
+      }
+      // مجموع كل قسم.
+      const doms = domainTotals(rep);
+      if (doms.length) {
+        const ds = el('div', 'repSection repDomains');
+        ds.appendChild(el('h3', '', 'الدرجة حسب القسم'));
+        doms.forEach(d => {
+          const row = el('div', 'repItem');
+          row.appendChild(el('span', '', sectionLabel(d.section)));
+          const st = el('span', 'st');
+          const num = el('bdi', '', fmtPoints(d.points) + ' / ' + fmtPoints(d.max_score));
+          num.dir = 'ltr'; st.appendChild(num);                 // 2 / 5 لا تنقلب إلى 5 / 2
+          if (Number(d.examiner_points) > 0) {
+            st.appendChild(document.createTextNode(' (منها ' + fmtPoints(d.examiner_points) + ' للممتحن)'));
+          }
+          row.appendChild(st);
+          ds.appendChild(row);
+        });
+        m.appendChild(ds);
+      }
+      const exm = rep.examiner || {};
+      if (Number(exm.count) > 0) {
+        m.appendChild(el('div', 'repMeta repExaminer', '◇ بنود يقيّمها الممتحن: ' + exm.count
+          + ' (' + fmtPoints(exm.points) + ' نقاط من المجموع) — غير محسوبة آليًا في هذه الدرجة.'));
+      }
+      const siteNames = {};
+      for (const k in AUSC_SITES) siteNames[k] = AUSC_SITES[k].ar;
+      (rep.sections || []).forEach(sec => {
+        const sc = el('div', 'repSection');
+        sc.appendChild(el('h3', '', sectionLabel(sec.section)));
+        (sec.items || []).forEach(it => sc.appendChild(reportItemRow(it, siteNames, rep.prep_lesson_id)));
         m.appendChild(sc);
       });
       // توقيت الأفعال المهمة: معلومة فقط، لا تدخل في الدرجة.
@@ -782,7 +870,7 @@
       const cs = rep.contributions || [];
       if (cs.length > 1) {
         const sc = el('div', 'repSection');
-        sc.appendChild(el('h3', '', 'مساهمة كل طالب (الدرجة جماعية)'));
+        sc.appendChild(el('h3', '', 'مساهمة كل فرد في الفريق (الدرجة جماعية)'));
         cs.forEach(c => {
           const row = el('div', 'repItem contrib');
           const nm = el('span', 'cname', c.full_name + (c.student_id === myId ? ' (أنت)' : ''));
@@ -802,8 +890,8 @@
       close.addEventListener('click', () => overlay().hidden = true);
       btns.appendChild(lib); btns.appendChild(close); m.appendChild(btns);
       overlay().hidden = false;
-      setStatus('انتهت المحطة: ' + (rep.passed ? 'ناجحة' : 'راسبة')
-        + ' — ' + rep.current_score + '/' + rep.total);
+      setStatus('انتهت المحطة — ' + resultText(rep.passed)
+        + ' — ' + fmtPoints(rep.current_score) + '/' + fmtPoints(rep.total));
       notifyApp('session_ended');
     }
 
@@ -1803,7 +1891,7 @@
         case 'ended':                                     // زميل سلّم: نفس التقرير الجماعي للكل
           overlay().hidden = true;
           showReport(m.report);
-          setStatus(whoLabel(m.from) + ' سلّم الإجابة — انتهت المحطة للجميع.');
+          setStatus('تم تسليم الإجابة (' + whoLabel(m.from) + ') — انتهت المحطة للجميع.');
           endSessionLocally();
           break;
       }
@@ -4393,7 +4481,7 @@
           <span class="lbl">أو الدخول إلى جلسة أحد الزملاء:</span>
           <input id="joinCode" type="text" placeholder="XXX-XXX" maxlength="9" autocomplete="off"
                  autocapitalize="characters" spellcheck="false" style="direction:ltr;">
-          <button id="joinBtn" class="alt" type="button">ادخل بكود</button>
+          <button id="joinBtn" class="alt" type="button">دخول بكود</button>
         </div>
         <div id="caseGroups"></div>
       </div>

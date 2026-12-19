@@ -3,6 +3,7 @@
     "title": "Vomiting blood – Upper GI bleed",
     "case_key": "um_omar_ugib",
     "display_title": "Vomiting blood",
+    "prep_lesson": "im.gi.upper-gi-bleed",
     "specialty": "Gastroenterology",
     "difficulty": "medium"
   },

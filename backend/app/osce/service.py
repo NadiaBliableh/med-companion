@@ -1313,10 +1313,11 @@ def _evaluate_and_store(conn, session_id, cvid, submission):
              i["evidence_action_id"]),
         )
 
-    return {**summary, "pass_mark": pass_mark, "passed": passed,
-            "evaluation_id": eval_id,
-            "contributions": _contributions(conn, session_id, items),
-            **_report_info(conn, session_id)}
+    return _present_report(conn, session_id, {
+        **summary, "pass_mark": pass_mark, "passed": passed,
+        "evaluation_id": eval_id,
+        "contributions": _contributions(conn, session_id, items),
+        **_report_info(conn, session_id)})
 
 
 def _contributions(conn, session_id, items):
@@ -1484,10 +1485,147 @@ def get_report(session_id, student_id):
         passed = (pass_mark is not None
                   and summary["current_score"] >= pass_mark
                   and not summary["critical_failed"])
-        return {**summary, "pass_mark": pass_mark, "passed": passed,
-                "evaluation_id": ev["id"],
-                "contributions": _contributions(conn, session_id, items),
-                **_report_info(conn, session_id)}
+        return _present_report(conn, session_id, {
+            **summary, "pass_mark": pass_mark, "passed": passed,
+            "evaluation_id": ev["id"],
+            "contributions": _contributions(conn, session_id, items),
+            **_report_info(conn, session_id)})
+
+
+# ---------------------------------------------------------------------------
+# عرض التقرير النهائي (قراءة فقط — لا يغيّر الدرجة ولا ما يُحفَظ)
+# ---------------------------------------------------------------------------
+EVIDENCE_QUOTE_MAX = 90       # أقصى طول لاقتباس كلام الطالب في التقرير
+
+
+def _final_outcome(item, evidence_type):
+    """حالة نهائية مفهومة لبند بعد التسليم (عرض فقط):
+    done = كل النقاط، partial = جزء منها، examiner = بند llm لا يقيّمه النظام آليًا،
+    not_done = غير ذلك (lost، أو pending لم يحدث قبل نهاية الجلسة)."""
+    points, max_score = float(item["points"]), float(item["max_score"])
+    if max_score > 0 and points >= max_score:
+        return "done"
+    if points > 0:
+        return "partial"
+    if item["status"] == "deferred" and evidence_type == "llm":
+        return "examiner"
+    return "not_done"
+
+
+def _short_quote(text):
+    text = " ".join(str(text or "").split())
+    return text if len(text) <= EVIDENCE_QUOTE_MAX else text[:EVIDENCE_QUOTE_MAX - 1].rstrip() + "…"
+
+
+def _evidence_views(conn, session_id, started, items):
+    """دليل كل بند بصيغة مقروءة بدل msg#/act#: ما قاله الطالب (اقتباس قصير) أو اسم
+    الفعل، مع الوقت من بداية الجلسة."""
+    msg_ids = sorted({i["evidence_message_id"] for i in items if i.get("evidence_message_id")})
+    act_ids = sorted({i["evidence_action_id"] for i in items if i.get("evidence_action_id")})
+    msgs, acts = {}, {}
+    if msg_ids:
+        for r in conn.execute(
+                "SELECT id, message_text, created_at FROM public.session_messages "
+                "WHERE session_id = %s AND id = ANY(%s);", (session_id, msg_ids)).fetchall():
+            msgs[r["id"]] = r
+    if act_ids:
+        for r in conn.execute(
+                """
+                SELECT sa.id, sa.action_type, sa.action_details, sa.created_at,
+                       cf.finding_key, cf.finding_name,
+                       ci.intervention_key, ci.label AS intervention_label
+                FROM public.session_actions AS sa
+                LEFT JOIN public.case_findings AS cf ON cf.id = sa.finding_id
+                LEFT JOIN public.case_interventions AS ci ON ci.id = sa.case_intervention_id
+                WHERE sa.session_id = %s AND sa.id = ANY(%s);
+                """, (session_id, act_ids)).fetchall():
+            acts[r["id"]] = r
+
+    def t(row):
+        return max(0, int((row["created_at"] - started).total_seconds())) if started else None
+
+    def view(item):
+        m = msgs.get(item.get("evidence_message_id"))
+        if m is not None:
+            return {"kind": "message", "key": None, "text": _short_quote(m["message_text"]),
+                    "t_seconds": t(m)}
+        a = acts.get(item.get("evidence_action_id"))
+        if a is None:
+            return None
+        at, d = a["action_type"], (a["action_details"] or {})
+        if at == "finding_requested" and a["finding_key"]:
+            return {"kind": "finding", "key": a["finding_key"], "text": a["finding_name"],
+                    "t_seconds": t(a)}
+        if at == "finding_viewed" and a["finding_key"]:
+            return {"kind": "viewed", "key": a["finding_key"], "text": a["finding_name"],
+                    "t_seconds": t(a)}
+        if at in ("intervention_given", "escalation") and a["intervention_key"]:
+            return {"kind": "escalation" if at == "escalation" else "intervention",
+                    "key": a["intervention_key"], "text": a["intervention_label"],
+                    "t_seconds": t(a)}
+        if at == "note_added" and d.get("kind") in ("protocol", "auscultation"):
+            key = d.get("action") if d.get("kind") == "protocol" else d.get("site")
+            return {"kind": d["kind"], "key": key, "text": key, "t_seconds": t(a)}
+        return None
+    return view
+
+
+def _why(sources):
+    """«لماذا يهم» = أول مصدر للبند كما في ملف الحالة (اقتباس + عنوان). بلا مصدر ⇒ None."""
+    for src in sources or []:
+        if isinstance(src, dict) and (src.get("quote") or src.get("title")):
+            return {"quote": src.get("quote"), "source": src.get("title"), "url": src.get("url")}
+    return None
+
+
+def _present_report(conn, session_id, report):
+    """يضيف للتقرير ما يحتاجه الطالب ليقرأه (الدرجة نفسها لا تتغيّر):
+    لكل بند: label (criterion_text من ملف الحالة)، outcome نهائي، evidence مقروء،
+    why (لبند لم يتحقق، من مصدره)؛ وللتقرير: domains (مجموع كل قسم)،
+    critical_missed (البنود الحرجة التي لم تتحقق بأسمائها)، examiner (بنود الممتحن)،
+    وprep_lesson_id (درس OSCE Prep الذي يغطي الحالة)."""
+    head = conn.execute(
+        "SELECT s.started_at, s.case_version_id, c.prep_lesson_id "
+        "FROM public.osce_sessions AS s "
+        "JOIN public.case_versions AS v ON v.id = s.case_version_id "
+        "JOIN public.clinical_cases AS c ON c.id = v.case_id WHERE s.id = %s;",
+        (session_id,)).fetchone()
+    rubric = {r["criterion_key"]: r for r in conn.execute(
+        "SELECT criterion_key, criterion_text, evidence_type, item_sources "
+        "FROM public.rubric_items WHERE case_version_id = %s;",
+        (head["case_version_id"],)).fetchall()}
+    all_items = [i for sec in report["sections"] for i in sec["items"]]
+    view = _evidence_views(conn, session_id, head["started_at"], all_items)
+    lost_keys = set(report.get("critical_failed") or [])
+
+    domains, critical_missed = [], []
+    examiner = {"count": 0, "points": 0.0}
+    for sec in report["sections"]:
+        dom = {"section": sec["section"], "points": 0.0, "max_score": 0.0,
+               "examiner_points": 0.0}
+        for item in sec["items"]:
+            r = rubric.get(item["key"]) or {}
+            outcome = _final_outcome(item, r.get("evidence_type"))
+            item["label"] = r.get("criterion_text") or None
+            item["evidence_type"] = r.get("evidence_type")
+            item["outcome"] = outcome
+            item["evidence"] = view(item)
+            item["why"] = _why(r.get("item_sources")) if outcome in ("not_done", "partial") else None
+            dom["points"] += float(item["points"])
+            dom["max_score"] += float(item["max_score"])
+            if outcome == "examiner":
+                dom["examiner_points"] += float(item["max_score"])
+                examiner["count"] += 1
+                examiner["points"] += float(item["max_score"])
+            if item["is_critical"] and outcome in ("not_done", "partial"):
+                critical_missed.append({"key": item["key"], "label": item["label"],
+                                        "blocks_pass": item["key"] in lost_keys})
+        domains.append(dom)
+    report["domains"] = domains
+    report["critical_missed"] = critical_missed
+    report["examiner"] = examiner
+    report["prep_lesson_id"] = head["prep_lesson_id"]
+    return report
 
 
 def _autoclose_if_expired(conn, session_id):

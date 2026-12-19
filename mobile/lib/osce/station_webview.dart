@@ -9,6 +9,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../l10n/app_language.dart';
+import '../osce_prep/prep_lesson_link.dart';
 import '../profile/profile_theme.dart';
 import '../services/auth_service.dart';
 import 'station_system_ui.dart';
@@ -202,7 +203,24 @@ class _StationWebViewScreenState extends State<StationWebViewScreen> {
         _sessionEnded = true;
       case stationMsgClose:
         unawaited(_exit(confirm: false));
+      default:
+        // رابط الدرس يظهر في التقرير فقط، أي بعد انتهاء الجلسة.
+        final lesson = stationLessonFromMessage(m.message);
+        if (lesson != null && _sessionEnded) unawaited(_openLesson(lesson));
     }
+  }
+
+  /// يغلق المحطة ويفتح درس OSCE Prep مكانها؛ الرجوع من الدرس يعود لما قبل المحطة
+  /// بنفس نتيجة الخروج (sessionEnded) فتتحدّث شاشة النتائج كما عند الإغلاق العادي.
+  Future<void> _openLesson(String lessonId) async {
+    if (_exiting) return;
+    _exiting = true;
+    await _systemUi.exit();
+    if (!mounted) return;
+    unawaited(Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => PrepLessonByIdScreen(lessonId: lessonId)),
+      result: StationExitResult(sessionEnded: _sessionEnded),
+    ));
   }
 
   Future<void> _exit({required bool confirm}) async {

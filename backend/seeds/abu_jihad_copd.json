@@ -3,6 +3,7 @@
     "title": "Breathlessness – Infective exacerbation of COPD",
     "case_key": "abu_jihad_copd",
     "display_title": "Breathlessness",
+    "prep_lesson": "im.resp.copd-exacerbation",
     "specialty": "Respiratory",
     "difficulty": "medium"
   },
