@@ -15,24 +15,44 @@ export const SECTION_LABELS = {
   other:              'الخطة وأمور أخرى (Plan & other)',
 };
 
-/** نص الحالة النهائية لكل بند بعد التسليم (لا "قيد الانتظار" ولا "بتتقيّم بالنهاية"). */
+/** نص الحالة النهائية لكل بند بعد التسليم (لا "قيد الانتظار" ولا "بتتقيّم بالنهاية").
+ *  لا درجات جزئية: البند إما كامل النقاط أو صفر. */
 export const OUTCOME_AR = {
   done:     'مكتمل',
-  partial:  'جزئي',
   not_done: 'لم يتم',
   examiner: 'يقيّمه الممتحن — غير محسوب آليًا',
 };
 
-export const OUTCOME_MARK = { done: '✓', partial: '◐', not_done: '✗', examiner: '◇' };
+export const OUTCOME_MARK = { done: '✓', not_done: '✗', examiner: '◇' };
 
 /** مفتاح الرموز في أعلى التقرير. */
 export const LEGEND = [
   { mark: '✓', text: 'مكتمل = كامل النقاط (مثلًا 2/2 أو 1/1)' },
-  { mark: '◐', text: 'جزئي = جزء من النقاط (مثلًا 1/2)' },
   { mark: '✗', text: 'لم يتم = 0 نقاط' },
-  { mark: '★', text: 'بند حرج' },
-  { mark: '◇', text: 'يقيّمه الممتحن — غير محسوب آليًا' },
+  { mark: '★', text: 'بند حرج: أي بند حرج لم يتحقق يمنع تحقيق حد النجاح' },
+  { mark: '◇', text: 'يقيّمه الممتحن — غير محسوب في الدرجة الآلية' },
 ];
+
+/** عدد النقاط بالعربي: نقطة واحدة، نقطتان، 3–10 نقاط، 11+ نقطة. */
+export function pointsAr(n) {
+  const v = Number(n) || 0;
+  if (v === 1) return 'نقطة واحدة';
+  if (v === 2) return 'نقطتان';
+  if (Number.isInteger(v) && v >= 3 && v <= 10) return v + ' نقاط';
+  return fmtPoints(v) + ' نقطة';
+}
+
+/** شرح الدرجة الآلية تحت النتيجة: ما يدخل فيها وما لا يدخل. */
+export function autoScoreNote(rep) {
+  const ex = (rep && rep.examiner) || {};
+  let t = 'الدرجة وحدّ النجاح محسوبان على البنود التي تُقيَّم آليًا فقط ('
+    + pointsAr(rep && rep.total) + ').';
+  if (Number(ex.count) > 0) {
+    t += ' بنود يقيّمها الممتحن: ' + ex.count + ' (' + pointsAr(ex.points)
+      + ') — غير محسوبة في هذه الدرجة، وتظهر في قسم «يقيّمها الممتحن» أدناه.';
+  }
+  return t;
+}
 
 /** نص النتيجة (محايد للجنسين). */
 export function resultText(passed) {
@@ -62,14 +82,12 @@ export function itemLabel(item) {
   return l || humanize(item && item.key);
 }
 
-/** الحالة النهائية: من الخادم (outcome)، وإلا تُستنتج من النقاط (تقرير قديم). */
+/** الحالة النهائية: من الخادم (outcome)، وإلا تُستنتج (تقرير قديم). */
 export function itemOutcome(item) {
   if (item && OUTCOME_AR[item.outcome]) return item.outcome;
+  if (item && item.status === 'deferred') return 'examiner';
   const p = Number(item && item.points) || 0, mx = Number(item && item.max_score) || 0;
-  if (mx > 0 && p >= mx) return 'done';
-  if (p > 0) return 'partial';
-  if (item && item.status === 'deferred' && item.evidence_type === 'llm') return 'examiner';
-  return 'not_done';
+  return mx > 0 && p >= mx ? 'done' : 'not_done';
 }
 
 /** دليل البند بصيغة مقروءة: {time, prefix, label, quote} أو null.
@@ -107,30 +125,38 @@ export function lessonIdOk(id) {
   return typeof id === 'string' && id.length <= 100 && ID_RE.test(id);
 }
 
-/** ملخّص الأقسام: من الخادم (domains)، وإلا يُجمع من البنود. */
+/** ملخّص الأقسام الآلية: من الخادم (domains)، وإلا يُجمع من البنود الآلية. */
 export function domainTotals(rep) {
   if (rep && Array.isArray(rep.domains) && rep.domains.length) return rep.domains;
   return ((rep && rep.sections) || []).map(sec => {
-    const d = { section: sec.section, points: 0, max_score: 0, examiner_points: 0 };
+    const d = { section: sec.section, points: 0, max_score: 0 };
     (sec.items || []).forEach(it => {
+      if (itemOutcome(it) === 'examiner') return;
       d.points += Number(it.points) || 0;
       d.max_score += Number(it.max_score) || 0;
-      if (itemOutcome(it) === 'examiner') d.examiner_points += Number(it.max_score) || 0;
     });
     return d;
-  });
+  }).filter(d => d.max_score > 0);
 }
 
-/** البنود الحرجة التي لم تتحقق، بأسمائها كاملة (من الخادم، وإلا من البنود). */
+/** البنود الحرجة التي لم تتحقق، بأسمائها كاملة (كلٌّ منها يمنع النجاح). */
 export function criticalMissed(rep) {
   if (rep && Array.isArray(rep.critical_missed)) return rep.critical_missed;
-  const lost = new Set((rep && rep.critical_failed) || []);
   const out = [];
   ((rep && rep.sections) || []).forEach(sec => (sec.items || []).forEach(it => {
-    const o = itemOutcome(it);
-    if (it.is_critical && (o === 'not_done' || o === 'partial')) {
-      out.push({ key: it.key, label: itemLabel(it), blocks_pass: lost.has(it.key) });
+    if (it.is_critical && itemOutcome(it) === 'not_done') {
+      out.push({ key: it.key, label: itemLabel(it) });
     }
+  }));
+  return out;
+}
+
+/** بنود الممتحن: من الخادم (examiner_items)، وإلا البنود deferred من الأقسام (تقرير قديم). */
+export function examinerItems(rep) {
+  if (rep && Array.isArray(rep.examiner_items)) return rep.examiner_items;
+  const out = [];
+  ((rep && rep.sections) || []).forEach(sec => (sec.items || []).forEach(it => {
+    if (itemOutcome(it) === 'examiner') out.push(it);
   }));
   return out;
 }

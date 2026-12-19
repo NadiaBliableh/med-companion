@@ -154,6 +154,24 @@ PrepLesson _lesson(String id) =>
 void main() {
   setUp(() => appLanguage.value = 'en');
 
+  group('lesson content language', () {
+    tearDown(() => appLanguage.value = 'en');
+    test('lesson text is English in both app languages; Arabic kept in the model', () {
+      final t = PrepText.fromJson({'ar': 'ألم الصدر', 'en': 'Chest pain'});
+      for (final lang in ['ar', 'en']) {
+        appLanguage.value = lang;
+        expect(t.text, 'Chest pain', reason: lang);
+      }
+      expect(t.ar, 'ألم الصدر'); // لا يُحذف من الملف ولا من النموذج
+      expect(PrepText.fromJson({'ar': 'عربي فقط'}).text, 'عربي فقط'); // بلا إنجليزي: لا نص فارغ
+    });
+
+    test('lesson files still carry their Arabic text (untouched, just not shown)', () {
+      final j = _json('assets/osce_prep/lessons/im.cvs.chest-pain.json');
+      expect(((j['title'] as Map)['ar'] as String).trim(), isNotEmpty);
+    });
+  });
+
   group('numeric values', () {
     List<String> chips(String text) =>
         prepValues(text).where((v) => v.chip).map((v) => v.label).toList();
@@ -1506,7 +1524,8 @@ void main() {
       expect(_k('go-deeper'), findsOneWidget); // «للتعمق» باقٍ كما هو
     });
 
-    testWidgets('Arabic: right-to-left with Arabic titles', (tester) async {
+    testWidgets('Arabic: right-to-left chrome; lesson content stays in English (left-to-right)',
+        (tester) async {
       appLanguage.value = 'ar';
       final repo = PrepRepository(bundle: _DiskBundle());
       final catalog = await tester.runAsync(repo.catalog);
@@ -1514,11 +1533,16 @@ void main() {
       await _pump(tester, screen(chestPain(catalog!), repo));
       TextDirection dirOf(Finder f) => Directionality.of(tester.element(f.first));
 
-      expect(find.text('تقييم ألم الصدر'), findsWidgets);
+      // المحتوى الطبي لا يُترجم: العنوان والسيناريو بالإنجليزي، والعربي في الملف لا يُعرض.
+      expect(find.text(lesson.title.en), findsWidgets);
+      expect(find.text(lesson.title.ar), findsNothing);
+      expect(find.text(lesson.scenario!.vignette.en), findsOneWidget);
+      expect(find.text(lesson.scenario!.vignette.ar), findsNothing);
+      expect(tester.widget<Text>(_k('prep-scenario')).textDirection, TextDirection.ltr);
+      // الواجهة (أزرار، عناوين ثابتة) بالعربي ومن اليمين.
       expect(find.text('غرفة الامتحان'), findsOneWidget);
       expect(find.text('بدء الدرس'), findsOneWidget);
-      expect(find.text(lesson.scenario!.vignette.ar), findsOneWidget);
-      expect(dirOf(_k('prep-scenario')), TextDirection.rtl);
+      expect(dirOf(_k('prep-next')), TextDirection.rtl);
 
       await _goTo(tester, 'history-socrates');
       expect(find.text('التاريخ المرضي المركّز'), findsOneWidget);

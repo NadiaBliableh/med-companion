@@ -265,7 +265,7 @@ body.vrmode #screen2d { display:none !important; }
              padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; }
 .repLegend b { color: var(--text); }
 .repCrit ul { margin: 4px 0 0; padding-inline-start: 20px; font-weight: 400; line-height: 1.5; }
-.repExaminer { line-height: 1.5; }
+.repExaminer .repMeta, .repAutoNote { line-height: 1.5; }
 .repItem.ritem { display: block; direction: rtl; }
 .repDomains .repItem { direction: rtl; }
 .ritem .rtop { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
@@ -275,7 +275,7 @@ body.vrmode #screen2d { display:none !important; }
                                              line-height: 1.5; overflow-wrap: anywhere; }
 .ritem .rwhy a { color: var(--accent); }
 .ritem button.repLesson { padding: 3px 10px; font-size: 12px; margin-top: 2px; }
-.st.o-done { color: #6fcf8a; } .st.o-partial { color: #e0b15a; }
+.st.o-done { color: #6fcf8a; }
 .st.o-not_done { color: #ff8a80; } .st.o-examiner { color: #c9b06a; }
 .callBtn { padding: 4px 10px; font-size: 12.5px; }
 .callBtn.on { border-color: var(--crit); color: #ff8a80; }

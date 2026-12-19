@@ -9,6 +9,7 @@ import '../l10n/app_language.dart';
 import '../learn/learn_cards.dart' show learnBad, learnGood;
 import '../profile/profile_theme.dart';
 import 'prep_activities.dart';
+import 'prep_content_text.dart';
 import 'prep_models.dart';
 
 const Color _amber = Color(0xFFFBBF24);
@@ -184,8 +185,8 @@ class _PrepVivaViewState extends State<PrepVivaView> {
           ),
         ),
         const SizedBox(height: 16),
-        Text(q?.question.text ?? '',
-            key: ValueKey('viva-question-${q?.id}'),
+        PrepContentText(q?.question.text ?? '',
+            textKey: ValueKey('viva-question-${q?.id}'),
             style: const TextStyle(
                 color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700, height: 1.4)),
         const SizedBox(height: 14),
@@ -203,7 +204,7 @@ class _PrepVivaViewState extends State<PrepVivaView> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: _box(pTeal.withValues(alpha: 0.5), fill: pField),
-            child: Text(q?.answer.text ?? '', style: _body),
+            child: PrepContentText(q?.answer.text ?? '', style: _body),
           ),
           const SizedBox(height: 12),
           Text(tr('التقييم الذاتي', 'Self-rating'), style: _muted),
@@ -299,7 +300,7 @@ class _PrepVivaViewState extends State<PrepVivaView> {
                   const Padding(
                       padding: EdgeInsets.only(top: 8), child: Icon(Icons.circle, size: 6, color: learnBad)),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(_question(id)?.question.text ?? id, style: _muted)),
+                  Expanded(child: PrepContentText(_question(id)?.question.text ?? id, style: _muted)),
                 ],
               ),
             ),
@@ -402,7 +403,7 @@ class _PrepSpotViewState extends State<PrepSpotView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!widget.spot.intro.isEmpty) Text(widget.spot.intro.text, style: _muted),
+        if (!widget.spot.intro.isEmpty) PrepContentText(widget.spot.intro.text, style: _muted),
         const SizedBox(height: 6),
         Text(tr('عدد الأخطاء في النص: $total', 'Mistakes in the text: $total'),
             key: const ValueKey('spot-total'),
@@ -492,7 +493,7 @@ class _PrepSpotViewState extends State<PrepSpotView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(seg.text.text, style: _body),
+                        PrepContentText(seg.text.text, style: _body),
                         if (note != null) ...[
                           const SizedBox(height: 6),
                           Text(note,
@@ -501,7 +502,7 @@ class _PrepSpotViewState extends State<PrepSpotView> {
                         ],
                         if (explain != null) ...[
                           const SizedBox(height: 2),
-                          Text(explain.text, key: ValueKey('spot-why-${seg.id}'), style: _muted),
+                          PrepContentText(explain.text, textKey: ValueKey('spot-why-${seg.id}'), style: _muted),
                         ],
                       ],
                     ),

@@ -33,7 +33,7 @@ from seeds import seed_case as seed_mod  # noqa: E402
 from fastapi import HTTPException  # noqa: E402
 
 from app.osce import auscultation  # noqa: E402
-from app.osce.scoring import evaluate  # noqa: E402
+from app.osce.scoring import evaluate, final_result  # noqa: E402
 from seeds import validate_case as vc  # noqa: E402
 from seeds.validate_case import (EVIDENCE_TYPES, SECTIONS,  # noqa: E402
                                  validate_case)
@@ -362,6 +362,22 @@ def run_pure():
                           and not (r["status"] == "deferred" and _rule(data, r["key"])["evidence_type"] == "llm")]
             check(f"{name}: an ideal student earns 100% of the non-LLM points",
                   not not_earned, not_earned)
+            # النتيجة النهائية كما تُحسب بعد التسليم (البنود الآلية فقط).
+            fin = final_result(evaluate(sd, data["rubric"]), data["version"]["pass_mark"])
+            check(f"{name}: final result: ideal student passes on the automatic items",
+                  fin["passed"] and fin["current_score"] == fin["total"], fin)
+            # أول بند حرج من نوع action: نحذف كل تدخّلاته (البدائل أيضًا) => لم يتحقق => رسوب.
+            crit = next((r for r in data["rubric"] if r["is_critical"]
+                         and r["evidence_type"] == "action"
+                         and r["evidence_rule"].get("interventions")), None)
+            if crit:
+                skip = copy.deepcopy(sd)
+                for iv in crit["evidence_rule"]["interventions"]:
+                    skip["interventions"].pop(iv, None)
+                fin = final_result(evaluate(skip, data["rubric"]), data["version"]["pass_mark"])
+                check(f"{name}: final result: never doing critical '{crit['criterion_key']}' fails",
+                      not fin["passed"] and crit["criterion_key"] in fin["critical_failed"],
+                      fin["critical_failed"])
         sections = {r["section"] for r in data["rubric"]}
         check(f"{name}: all seven sections", sections == SECTIONS,
               SECTIONS - sections)

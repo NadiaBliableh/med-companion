@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/app_language.dart';
 import '../learn/learn_cards.dart' show LearnResource;
 
 /// نص بلغتين من ملفات المحتوى: {"ar": "...", "en": "..."}.
@@ -20,8 +19,10 @@ class PrepText {
     return PrepText(ar.isEmpty ? en : ar, en.isEmpty ? ar : en, source: _source(m));
   }
 
-  /// النص بلغة التطبيق الحالية.
-  String get text => tr(ar, en);
+  /// النص المعروض: الإنجليزي دائمًا. محتوى الدروس طبي ولا يُترجم مهما كانت لغة
+  /// التطبيق؛ النص العربي يبقى في الملف وفي [ar] (لا يُحذف) لكنه لا يُعرض.
+  /// الأزرار والتنقّل تتبع لغة التطبيق عبر tr() في الشاشات نفسها.
+  String get text => en;
   bool get isEmpty => ar.trim().isEmpty && en.trim().isEmpty;
 }
 

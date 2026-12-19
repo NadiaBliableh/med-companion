@@ -1,8 +1,8 @@
 {
   "case": {
-    "title": "Acute allergic reaction – Anaphylaxis",
+    "title": "Sudden breathlessness and rash – Anaphylaxis",
     "case_key": "dana_anaphylaxis",
-    "display_title": "Acute allergic reaction",
+    "display_title": "Sudden breathlessness and rash",
     "specialty": "Emergency",
     "difficulty": "medium"
   },

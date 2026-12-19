@@ -12,6 +12,7 @@ import '../profile/profile_theme.dart';
 import 'prep_activities.dart';
 import 'prep_activity_widgets.dart';
 import 'prep_journey.dart';
+import 'prep_content_text.dart';
 import 'prep_models.dart';
 import 'prep_progress.dart';
 import 'prep_repository.dart';
@@ -504,11 +505,11 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
               ltr: false,
               icon: Icons.timer_outlined),
       children: [
-        Text(lesson.title.text,
+        PrepContentText(lesson.title.text,
             style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
         const SizedBox(height: 14),
         if (scenario == null)
-          Text(lesson.summary.text, key: const ValueKey('prep-scenario'), style: _detailStyle)
+          PrepContentText(lesson.summary.text, textKey: const ValueKey('prep-scenario'), style: _detailStyle)
         else ...[
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -520,8 +521,8 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _Label(tr('المريض', 'The patient')),
-                    Text(scenario.vignette.text,
-                        key: const ValueKey('prep-scenario'), style: _bodyStyle),
+                    PrepContentText(scenario.vignette.text,
+                        textKey: const ValueKey('prep-scenario'), style: _bodyStyle),
                   ],
                 ),
               ),
@@ -529,7 +530,7 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
           ),
           const SizedBox(height: 14),
           _Label(tr('ما سيطلبه الممتحن', 'What the examiner will ask')),
-          Text(scenario.task.text, key: const ValueKey('prep-scenario-task'), style: _bodyStyle),
+          PrepContentText(scenario.task.text, textKey: const ValueKey('prep-scenario-task'), style: _bodyStyle),
           if (scenario.note != null) ...[
             const SizedBox(height: 14),
             Container(
@@ -544,7 +545,7 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(scenario.note!.text, style: _detailStyle),
+                  PrepContentText(scenario.note!.text, style: _detailStyle),
                   if (scenario.source != null) ...[
                     const SizedBox(height: 4),
                     _LatinLine(scenario.source!, fontSize: 11.5),
@@ -693,7 +694,7 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(q.question.text,
+                PrepContentText(q.question.text,
                     style: const TextStyle(
                         color: Colors.white,
                         fontSize: 15.5,
@@ -1134,7 +1135,7 @@ class _ResultRow extends StatelessWidget {
           children: [
             _NumberDot(number),
             const SizedBox(width: 10),
-            Expanded(child: Text(text, style: _detailStyle)),
+            Expanded(child: PrepContentText(text, style: _detailStyle)),
             const SizedBox(width: 8),
             Icon(right ? Icons.check_circle : Icons.cancel, color: right ? _good : _bad, size: 20),
           ],
@@ -1424,7 +1425,7 @@ class _ValueText extends StatelessWidget {
     // الأرقام المفردة بلا وحدة (type 2، 8 أسئلة) ليست قيمًا تستحق الإبراز.
     final values =
         src == null ? const <PrepValue>[] : prepValues(text).where((v) => v.chip).toList();
-    if (values.isEmpty) return Text(text, style: style);
+    if (values.isEmpty) return PrepContentText(text, style: style);
 
     final spans = <TextSpan>[];
     var at = 0;
@@ -1440,19 +1441,22 @@ class _ValueText extends StatelessWidget {
     for (final v in values) {
       if (!chips.contains(v.label)) chips.add(v.label);
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text.rich(TextSpan(children: spans), style: style),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [for (final c in chips) _ValueChip(c)],
-        ),
-        const SizedBox(height: 4),
-        _LatinLine(src!, fontSize: 11.5),
-      ],
+    return Directionality(
+      textDirection: prepContentDirection, // المحتوى إنجليزي: القيم والمصدر من اليسار
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text.rich(TextSpan(children: spans), style: style),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [for (final c in chips) _ValueChip(c)],
+          ),
+          const SizedBox(height: 4),
+          _LatinLine(src!, fontSize: 11.5),
+        ],
+      ),
     );
   }
 }
@@ -1483,8 +1487,8 @@ class _SubTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: Text(text,
-            key: const ValueKey('prep-group-title'),
+        child: PrepContentText(text,
+            textKey: const ValueKey('prep-group-title'),
             style: const TextStyle(color: pTeal, fontSize: 15.5, fontWeight: FontWeight.w700)),
       );
 }
@@ -1518,7 +1522,7 @@ class _Bullet extends StatelessWidget {
 Widget _stepText(PrepStep step, {bool done = false}) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(step.title.text,
+        PrepContentText(step.title.text,
             style: TextStyle(
                 color: done ? pTeal : Colors.white, fontSize: 15.5, fontWeight: FontWeight.w700)),
         if (!step.detail.isEmpty) ...[
@@ -1617,7 +1621,7 @@ class _QuestionBlock extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(question.question.text,
+        PrepContentText(question.question.text,
             style: const TextStyle(
                 color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.4)),
         const SizedBox(height: 10),
@@ -1689,7 +1693,7 @@ class _QuestionBlock extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(question.options[o].text,
+                  child: PrepContentText(question.options[o].text,
                       style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4)),
                 ),
                 if (mark != null) ...[

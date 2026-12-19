@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import {
   SECTION_LABELS, OUTCOME_AR, LEGEND, resultText, fmtPoints, sectionLabel, itemLabel,
   itemOutcome, evidenceParts, safeUrl, lessonIdOk, domainTotals, criticalMissed,
+  examinerItems, autoScoreNote, pointsAr,
 } from '../../mobile/web/patient_station/lib/report-view.mjs';
 
 const read = (rel) => readFileSync(fileURLToPath(
@@ -26,23 +27,36 @@ test('result text is gender-neutral (no راسب/ناجحة)', () => {
 test('final outcomes only: no pending / deferred wording', () => {
   const all = Object.values(OUTCOME_AR).join(' ');
   assert.ok(!all.includes('قيد الانتظار') && !all.includes('بتتقيّم'));
-  assert.deepEqual(Object.keys(OUTCOME_AR).sort(), ['done', 'examiner', 'not_done', 'partial']);
+  assert.deepEqual(Object.keys(OUTCOME_AR).sort(), ['done', 'examiner', 'not_done']); // لا جزئي
 });
 
 test('outcome: server value wins, else derived from points', () => {
   assert.equal(itemOutcome({ outcome: 'examiner', points: 0, max_score: 2 }), 'examiner');
   assert.equal(itemOutcome({ points: 2, max_score: 2, status: 'earned' }), 'done');
-  assert.equal(itemOutcome({ points: 1, max_score: 2 }), 'partial');
+  assert.equal(itemOutcome({ points: 1, max_score: 2 }), 'not_done');   // لا درجات جزئية
   assert.equal(itemOutcome({ points: 0, max_score: 2, status: 'pending' }), 'not_done');
   assert.equal(itemOutcome({ points: 0, max_score: 2, status: 'deferred', evidence_type: 'llm' }),
                'examiner');
+  assert.equal(itemOutcome({ points: 0, max_score: 2, status: 'deferred' }), 'examiner');
   assert.equal(itemOutcome({ outcome: 'bogus', points: 0, max_score: 1, status: 'lost' }), 'not_done');
 });
 
-test('legend: 2 / 1 / 0 and ★ for critical', () => {
+test('legend: complete / not done, ★ critical, examiner; no ◐ (no partial credit)', () => {
   const t = LEGEND.map(x => x.mark + ' ' + x.text).join('\n');
-  assert.match(t, /2\/2/); assert.match(t, /1\/2/); assert.match(t, /0 نقاط/);
-  assert.match(t, /★ بند حرج/);
+  assert.match(t, /2\/2/); assert.match(t, /0 نقاط/);
+  assert.match(t, /★ بند حرج/); assert.match(t, /يمنع تحقيق حد النجاح/);
+  assert.match(t, /◇ يقيّمه الممتحن/);
+  assert.ok(!t.includes('◐') && !t.includes('1/2') && !t.includes('جزئي'));
+});
+
+test('auto score note: automatic total, examiner items outside it', () => {
+  const t = autoScoreNote({ total: 51, examiner: { count: 5, points: 5 } });
+  assert.match(t, /البنود التي تُقيَّم آليًا فقط \(51 نقطة\)/);
+  assert.match(t, /بنود يقيّمها الممتحن: 5 \(5 نقاط\)/);
+  assert.deepEqual([1, 2, 4, 10, 11, 51].map(pointsAr),
+                   ['نقطة واحدة', 'نقطتان', '4 نقاط', '10 نقاط', '11 نقطة', '51 نقطة']);
+  assert.match(t, /يقيّمها الممتحن/);
+  assert.ok(!autoScoreNote({ total: 10, examiner: { count: 0 } }).includes('الممتحن'));
 });
 
 test('labels: human label, never the internal id', () => {
@@ -95,9 +109,9 @@ test('lesson id: only a plain lesson id goes to the app', () => {
   }
 });
 
-test('domains and critical missed: from the server, else from the items', () => {
+test('domains, critical missed and examiner items: from the server, else from the items', () => {
   const rep = {
-    critical_failed: ['sf_aspirin'],
+    critical_failed: ['sf_aspirin', 'sf_ecg'],
     sections: [
       { section: 'safety', items: [
         { key: 'sf_aspirin', label: 'Gives aspirin 300 mg', is_critical: true, points: 0, max_score: 2,
@@ -111,18 +125,19 @@ test('domains and critical missed: from the server, else from the items', () => 
           status: 'deferred', evidence_type: 'llm' }] },
     ],
   };
-  assert.deepEqual(domainTotals(rep), [
-    { section: 'safety', points: 1, max_score: 4, examiner_points: 0 },
-    { section: 'clinical_reasoning', points: 0, max_score: 2, examiner_points: 2 },
-  ]);
+  // قسم كله للممتحن لا يظهر في مجاميع الأقسام الآلية.
+  assert.deepEqual(domainTotals(rep), [{ section: 'safety', points: 1, max_score: 4 }]);
+  // lost وpending (لم يحدث) كلاهما «لم يتحقق».
   assert.deepEqual(criticalMissed(rep), [
-    { key: 'sf_aspirin', label: 'Gives aspirin 300 mg', blocks_pass: true },
-    { key: 'sf_ecg', label: 'Requests ECG', blocks_pass: false },
+    { key: 'sf_aspirin', label: 'Gives aspirin 300 mg' },
+    { key: 'sf_ecg', label: 'Requests ECG' },
   ]);
-  const fromServer = { domains: [{ section: 'x', points: 1, max_score: 1, examiner_points: 0 }],
-                       critical_missed: [] };
+  assert.deepEqual(examinerItems(rep).map(i => i.key), ['cr_x']);
+  const fromServer = { domains: [{ section: 'x', points: 1, max_score: 1 }],
+                       critical_missed: [], examiner_items: [{ key: 'e' }] };
   assert.equal(domainTotals(fromServer), fromServer.domains);
   assert.deepEqual(criticalMissed(fromServer), []);
+  assert.deepEqual(examinerItems(fromServer), [{ key: 'e' }]);
 });
 
 // ---------------------------------------------------------------- التوصيل في الصفحة
@@ -145,6 +160,10 @@ test('page: legend, domains, critical list, timeline kept, lesson via the app ch
   assert.match(REPORT_SRC, /LEGEND\.forEach/);
   assert.match(REPORT_SRC, /domainTotals\(rep\)/);
   assert.match(REPORT_SRC, /criticalMissed\(rep\)/);
+  assert.match(REPORT_SRC, /examinerItems\(rep\)/);
+  assert.match(REPORT_SRC, /يقيّمها الممتحن \(غير محسوبة في الدرجة الآلية\)/);
+  assert.match(REPORT_SRC, /autoScoreNote\(rep\)/);
+  assert.ok(!REPORT_SRC.includes("'partial'") && !REPORT_SRC.includes('blocks_pass'));
   assert.match(REPORT_SRC, /للمعلومة فقط — لا يدخل في الدرجة/);
   assert.match(STATION_HTML, /notifyApp\('open_lesson:' \+ id\)/);
   assert.match(STATION_HTML, /if \(!lessonIdOk\(id\)\) return null;/);
@@ -153,7 +172,8 @@ test('page: legend, domains, critical list, timeline kept, lesson via the app ch
 
 test('css: report classes exist', () => {
   for (const c of ['.repLegend', '.repCrit', '.repItem.ritem', '.ritem .rwhy', '.st.o-done',
-                   '.st.o-not_done', '.st.o-examiner']) {
+                   '.st.o-not_done', '.st.o-examiner', '.repAutoNote']) {
     assert.ok(STATION_CSS.includes(c), c);
   }
+  assert.ok(!STATION_CSS.includes('o-partial'));
 });

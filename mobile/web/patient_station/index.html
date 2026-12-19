@@ -25,7 +25,7 @@
     import { immersiveVrSupported, createOnceInit } from "./lib/xr-init.mjs";
     import { LEGEND, OUTCOME_AR, OUTCOME_MARK, resultText, fmtPoints, sectionLabel, itemLabel,
              itemOutcome, evidenceParts, safeUrl, lessonIdOk, domainTotals,
-             criticalMissed } from "./lib/report-view.mjs";
+             criticalMissed, examinerItems, autoScoreNote } from "./lib/report-view.mjs";
 
     // سياق WebGL متوافق مع XR من لحظة إنشائه.
     // بدون هذا، three.js ينادي gl.makeXRCompatible() عند دخول VR، فيعيد Chrome
@@ -742,7 +742,7 @@
         line.appendChild(el('bdi', '', ev.label));
         row.appendChild(line);
       }
-      if (outcome === 'not_done' || outcome === 'partial') {
+      if (outcome === 'not_done') {
         if (it.why && (it.why.quote || it.why.source)) {
           const w = el('div', 'rwhy', 'لماذا يهم: ');
           if (it.why.quote) w.appendChild(el('bdi', '', it.why.quote));
@@ -771,6 +771,8 @@
         resultText(rep.passed)
         + (rep.pass_mark != null ? ` — حدّ النجاح ${fmtPoints(rep.pass_mark)} من ${fmtPoints(rep.total)}` : ''));
       m.appendChild(pm);
+      // الدرجة آلية فقط: بنود الممتحن خارجها حتى يوجد من يصحّحها.
+      m.appendChild(el('div', 'repMeta repAutoNote', autoScoreNote(rep)));
       // الكشف بعد التسليم فقط: قبلها كل العناوين = الشكوى (display_title) بلا تشخيص.
       if (rep.case_title || rep.expected_diagnosis) {
         const dx = el('div', 'banner info repReveal');
@@ -802,12 +804,11 @@
       const crit = criticalMissed(rep);
       if (crit.length) {
         const cb = el('div', 'banner crit repCrit');
-        cb.appendChild(el('div', '', '★ بنود حرجة لم تتحقق:'));
+        cb.appendChild(el('div', '', '★ بنود حرجة لم تتحقق (كل واحد منها يمنع تحقيق حد النجاح):'));
         const ul = el('ul', '');
         crit.forEach(c => {
           const li = el('li', '');
           li.appendChild(el('bdi', '', itemLabel(c)));
-          if (c.blocks_pass) li.appendChild(document.createTextNode(' — يمنع تحقيق حد النجاح'));
           ul.appendChild(li);
         });
         cb.appendChild(ul);
@@ -824,27 +825,41 @@
           const st = el('span', 'st');
           const num = el('bdi', '', fmtPoints(d.points) + ' / ' + fmtPoints(d.max_score));
           num.dir = 'ltr'; st.appendChild(num);                 // 2 / 5 لا تنقلب إلى 5 / 2
-          if (Number(d.examiner_points) > 0) {
-            st.appendChild(document.createTextNode(' (منها ' + fmtPoints(d.examiner_points) + ' للممتحن)'));
-          }
           row.appendChild(st);
           ds.appendChild(row);
         });
         m.appendChild(ds);
       }
-      const exm = rep.examiner || {};
-      if (Number(exm.count) > 0) {
-        m.appendChild(el('div', 'repMeta repExaminer', '◇ بنود يقيّمها الممتحن: ' + exm.count
-          + ' (' + fmtPoints(exm.points) + ' نقاط من المجموع) — غير محسوبة آليًا في هذه الدرجة.'));
-      }
       const siteNames = {};
       for (const k in AUSC_SITES) siteNames[k] = AUSC_SITES[k].ar;
       (rep.sections || []).forEach(sec => {
+        const items = (sec.items || []).filter(it => itemOutcome(it) !== 'examiner');
+        if (!items.length) return;
         const sc = el('div', 'repSection');
         sc.appendChild(el('h3', '', sectionLabel(sec.section)));
-        (sec.items || []).forEach(it => sc.appendChild(reportItemRow(it, siteNames, rep.prep_lesson_id)));
+        items.forEach(it => sc.appendChild(reportItemRow(it, siteNames, rep.prep_lesson_id)));
         m.appendChild(sc);
       });
+      // يقيّمها الممتحن: علامتها القصوى فقط، خارج الدرجة الآلية (تبقى محفوظة لمصحّح لاحق).
+      const exItems = examinerItems(rep);
+      if (exItems.length) {
+        const sc = el('div', 'repSection repExaminer');
+        sc.appendChild(el('h3', '', 'يقيّمها الممتحن (غير محسوبة في الدرجة الآلية)'));
+        sc.appendChild(el('div', 'repMeta', 'هذه البنود تحتاج ممتحنًا يصحّحها؛ النظام لا يعطيها درجة الآن.'));
+        exItems.forEach(it => {
+          const row = el('div', 'repItem ritem o-examiner');
+          const top = el('div', 'rtop');
+          const name = el('span', 'rlabel');
+          if (it.is_critical) name.appendChild(el('span', 'rcrit', '★ '));
+          name.appendChild(el('bdi', '', itemLabel(it)));
+          top.appendChild(name);
+          top.appendChild(el('span', 'st o-examiner', OUTCOME_MARK.examiner + ' الحد الأقصى: '
+            + fmtPoints(it.max_score)));
+          row.appendChild(top);
+          sc.appendChild(row);
+        });
+        m.appendChild(sc);
+      }
       // توقيت الأفعال المهمة: معلومة فقط، لا تدخل في الدرجة.
       const tl = rep.timeline || [];
       if (tl.length) {

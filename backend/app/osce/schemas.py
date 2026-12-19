@@ -223,10 +223,11 @@ class ScoreItem(BaseModel):
     points: float
     evidence_message_id: int | None = None
     evidence_action_id: int | None = None
-    # التقرير النهائي فقط (عرض؛ الدرجة لا تتغيّر). التقييم المباشر يتركها فارغة.
+    # التقرير النهائي فقط (عرض). التقييم المباشر يتركها فارغة. لا درجات جزئية:
+    # done / not_done، وexaminer = بند يقيّمه الممتحن (خارج المجموع الآلي).
     label: str | None = None
     evidence_type: str | None = None
-    outcome: Literal["done", "partial", "not_done", "examiner"] | None = None
+    outcome: Literal["done", "not_done", "examiner"] | None = None
     evidence: EvidenceView | None = None
     why: WhyView | None = None
 
@@ -278,13 +279,11 @@ class DomainTotal(BaseModel):
     section: str
     points: float
     max_score: float
-    examiner_points: float = 0.0     # نقاط بنود الممتحن (غير محسوبة آليًا)
 
 
 class CriticalMissed(BaseModel):
     key: str
-    label: str | None = None
-    blocks_pass: bool = False        # ضمن critical_failed (تمنع النجاح بقواعد التقييم الحالية)
+    label: str | None = None         # كل بند حرج لم يتحقق يمنع النجاح
 
 
 class ExaminerSummary(BaseModel):
@@ -293,13 +292,17 @@ class ExaminerSummary(BaseModel):
 
 
 class FinalReportResponse(BaseModel):
+    # الدرجة الآلية: البنود الآلية فقط (بنود الممتحن خارجها حتى يوجد مصحّح لها).
     current_score: float
     max_possible: float
-    total: float
-    pass_mark: int | None
+    total: float                     # مجموع البنود الآلية
+    pass_mark: int | None            # حدّ النجاح بنفس نسبة الحالة من المجموع الآلي
     passed: bool
-    critical_failed: list[str]
-    sections: list[ScoreSection]
+    critical_failed: list[str]       # كل بند حرج آلي لم يتحقق (lost أو لم يحدث)
+    sections: list[ScoreSection]     # البنود الآلية فقط
+    full_total: float | None = None  # مجموع كل البنود (مع بنود الممتحن)
+    case_pass_mark: int | None = None  # حدّ نجاح الحالة من ملفها (على full_total)
+    examiner_items: list[ScoreItem] = []  # يقيّمها الممتحن: علامتها القصوى، غير محسوبة
     evaluation_id: int
     contributions: list[Contribution] = []
     # معلومات فقط (لا تغيّر الدرجة): الوضع، مدة الجلسة، وتوقيت الأفعال المهمة.
@@ -309,7 +312,7 @@ class FinalReportResponse(BaseModel):
     # الكشف بعد التسليم فقط: العنوان الكامل للحالة والتشخيص المتوقّع.
     case_title: str | None = None
     expected_diagnosis: str | None = None
-    # عرض التقرير (لا يغيّر الدرجة): مجاميع الأقسام، البنود الحرجة الفائتة بأسمائها،
+    # عرض التقرير: مجاميع الأقسام الآلية، البنود الحرجة التي لم تتحقق بأسمائها،
     # بنود الممتحن، ودرس OSCE Prep الذي يغطي الحالة.
     domains: list[DomainTotal] = []
     critical_missed: list[CriticalMissed] = []

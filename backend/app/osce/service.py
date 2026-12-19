@@ -31,7 +31,7 @@ from app.database import get_connection
 from psycopg.types.json import Json
 
 from app.osce import auscultation, protocol, voices
-from app.osce.scoring import evaluate
+from app.osce.scoring import evaluate, final_result
 
 # تحت uvicorn.error حتى يظهر في سجلات الخادم (docker compose logs api) بمستوى
 # INFO. لا يُسجَّل هنا أي مفتاح ولا نصّ محادثة — مدد وأحجام وأكواد حالة فقط.
@@ -1242,6 +1242,15 @@ def _summarize(items):
     }
 
 
+def _final_summary(conn, cvid, items):
+    """ملخّص التقرير النهائي: الأقسام من _summarize، والدرجة/حدّ النجاح/النجاح من
+    final_result (البنود الآلية فقط؛ أي بند حرج لم يتحقق يمنع النجاح)."""
+    pass_mark = conn.execute(
+        "SELECT pass_mark FROM public.case_versions WHERE id = %s;", (cvid,),
+    ).fetchone()["pass_mark"]
+    return {**_summarize(items), **final_result(items, pass_mark)}
+
+
 def _load_rubric(conn, cvid):
     return conn.execute(
         "SELECT id, criterion_key, section, is_critical, max_score, "
@@ -1276,23 +1285,20 @@ def _evaluate_and_store(conn, session_id, cvid, submission):
     id_by_key = {r["criterion_key"]: r["id"] for r in rubric}
     sd = _build_session_data(conn, session_id, submission=submission)
     items = evaluate(sd, [dict(r) for r in rubric])
-    summary = _summarize(items)
-
-    pass_mark = conn.execute(
-        "SELECT pass_mark FROM public.case_versions WHERE id = %s;",
-        (cvid,),
-    ).fetchone()["pass_mark"]
-    passed = (pass_mark is not None
-              and summary["current_score"] >= pass_mark
-              and not summary["critical_failed"])
+    summary = _final_summary(conn, cvid, items)
+    passed = summary["passed"]
 
     earned_keys = [i["key"] for i in items if i["status"] == "earned"]
     lost_keys = [i["key"] for i in items if i["status"] == "lost"]
-    overall = (f"Rules-based evaluation: {summary['current_score']:g}/"
-               f"{summary['total']:g}. "
+    overall = (f"Rules-based evaluation (automatic items only): "
+               f"{summary['current_score']:g}/{summary['total']:g}, pass mark "
+               f"{summary['pass_mark']}. "
                + ("PASS" if passed else "FAIL")
-               + (f". Critical failed: {', '.join(summary['critical_failed'])}"
-                  if summary["critical_failed"] else ""))
+               + (f". Critical not achieved: {', '.join(summary['critical_failed'])}"
+                  if summary["critical_failed"] else "")
+               + (f". Examiner items not graded: {len(summary['examiner_keys'])}"
+                  f" ({summary['examiner_points']:g} points)"
+                  if summary["examiner_keys"] else ""))
 
     eval_id = conn.execute(
         "INSERT INTO public.session_evaluations (session_id, case_version_id, "
@@ -1314,7 +1320,7 @@ def _evaluate_and_store(conn, session_id, cvid, submission):
         )
 
     return _present_report(conn, session_id, {
-        **summary, "pass_mark": pass_mark, "passed": passed,
+        **summary,
         "evaluation_id": eval_id,
         "contributions": _contributions(conn, session_id, items),
         **_report_info(conn, session_id)})
@@ -1477,16 +1483,9 @@ def get_report(session_id, student_id):
         ).fetchall()
         items = [{**dict(r), "max_score": float(r["max_score"]),
                   "points": float(r["points"])} for r in rows]
-        summary = _summarize(items)
-        pass_mark = conn.execute(
-            "SELECT pass_mark FROM public.case_versions WHERE id = %s;",
-            (sess["case_version_id"],),
-        ).fetchone()["pass_mark"]
-        passed = (pass_mark is not None
-                  and summary["current_score"] >= pass_mark
-                  and not summary["critical_failed"])
+        summary = _final_summary(conn, sess["case_version_id"], items)
         return _present_report(conn, session_id, {
-            **summary, "pass_mark": pass_mark, "passed": passed,
+            **summary,
             "evaluation_id": ev["id"],
             "contributions": _contributions(conn, session_id, items),
             **_report_info(conn, session_id)})
@@ -1498,17 +1497,15 @@ def get_report(session_id, student_id):
 EVIDENCE_QUOTE_MAX = 90       # أقصى طول لاقتباس كلام الطالب في التقرير
 
 
-def _final_outcome(item, evidence_type):
-    """حالة نهائية مفهومة لبند بعد التسليم (عرض فقط):
-    done = كل النقاط، partial = جزء منها، examiner = بند llm لا يقيّمه النظام آليًا،
-    not_done = غير ذلك (lost، أو pending لم يحدث قبل نهاية الجلسة)."""
+def _final_outcome(item):
+    """حالة نهائية مفهومة لبند بعد التسليم (عرض فقط). لا درجات جزئية في المحرّك:
+    done = كل النقاط، examiner = بقي deferred (لا مصحّح آليًا له بعد)،
+    not_done = غير ذلك (lost، أو pending لم يتحقق قبل نهاية الجلسة)."""
+    if item["status"] == "deferred":
+        return "examiner"
     points, max_score = float(item["points"]), float(item["max_score"])
     if max_score > 0 and points >= max_score:
         return "done"
-    if points > 0:
-        return "partial"
-    if item["status"] == "deferred" and evidence_type == "llm":
-        return "examiner"
     return "not_done"
 
 
@@ -1579,11 +1576,12 @@ def _why(sources):
 
 
 def _present_report(conn, session_id, report):
-    """يضيف للتقرير ما يحتاجه الطالب ليقرأه (الدرجة نفسها لا تتغيّر):
+    """يضيف للتقرير ما يحتاجه الطالب ليقرأه:
     لكل بند: label (criterion_text من ملف الحالة)، outcome نهائي، evidence مقروء،
-    why (لبند لم يتحقق، من مصدره)؛ وللتقرير: domains (مجموع كل قسم)،
-    critical_missed (البنود الحرجة التي لم تتحقق بأسمائها)، examiner (بنود الممتحن)،
-    وprep_lesson_id (درس OSCE Prep الذي يغطي الحالة)."""
+    why (لبند لم يتحقق، من مصدره). الأقسام فيها البنود الآلية فقط؛ بنود الممتحن
+    (deferred) في examiner_items بعلامتها القصوى، خارج المجموع الآلي.
+    وللتقرير: domains (مجموع كل قسم آلي)، critical_missed (كل بند حرج لم يتحقق؛
+    كلٌّ منها يمنع النجاح)، examiner، وprep_lesson_id (درس OSCE Prep للحالة)."""
     head = conn.execute(
         "SELECT s.started_at, s.case_version_id, c.prep_lesson_id "
         "FROM public.osce_sessions AS s "
@@ -1596,34 +1594,37 @@ def _present_report(conn, session_id, report):
         (head["case_version_id"],)).fetchall()}
     all_items = [i for sec in report["sections"] for i in sec["items"]]
     view = _evidence_views(conn, session_id, head["started_at"], all_items)
-    lost_keys = set(report.get("critical_failed") or [])
+    report.pop("examiner_keys", None)
+    report.pop("examiner_points", None)
 
-    domains, critical_missed = [], []
-    examiner = {"count": 0, "points": 0.0}
+    sections, domains, critical_missed, examiner_items = [], [], [], []
     for sec in report["sections"]:
-        dom = {"section": sec["section"], "points": 0.0, "max_score": 0.0,
-               "examiner_points": 0.0}
+        auto = []
         for item in sec["items"]:
             r = rubric.get(item["key"]) or {}
-            outcome = _final_outcome(item, r.get("evidence_type"))
+            outcome = _final_outcome(item)
             item["label"] = r.get("criterion_text") or None
             item["evidence_type"] = r.get("evidence_type")
             item["outcome"] = outcome
             item["evidence"] = view(item)
-            item["why"] = _why(r.get("item_sources")) if outcome in ("not_done", "partial") else None
-            dom["points"] += float(item["points"])
-            dom["max_score"] += float(item["max_score"])
+            item["why"] = _why(r.get("item_sources")) if outcome == "not_done" else None
             if outcome == "examiner":
-                dom["examiner_points"] += float(item["max_score"])
-                examiner["count"] += 1
-                examiner["points"] += float(item["max_score"])
-            if item["is_critical"] and outcome in ("not_done", "partial"):
-                critical_missed.append({"key": item["key"], "label": item["label"],
-                                        "blocks_pass": item["key"] in lost_keys})
-        domains.append(dom)
+                examiner_items.append(item)
+                continue
+            auto.append(item)
+            if item["is_critical"] and outcome == "not_done":
+                critical_missed.append({"key": item["key"], "label": item["label"]})
+        if auto:
+            sections.append({"section": sec["section"], "items": auto})
+            domains.append({"section": sec["section"],
+                            "points": sum(float(i["points"]) for i in auto),
+                            "max_score": sum(float(i["max_score"]) for i in auto)})
+    report["sections"] = sections
     report["domains"] = domains
     report["critical_missed"] = critical_missed
-    report["examiner"] = examiner
+    report["examiner_items"] = examiner_items
+    report["examiner"] = {"count": len(examiner_items),
+                          "points": sum(float(i["max_score"]) for i in examiner_items)}
     report["prep_lesson_id"] = head["prep_lesson_id"]
     return report
 
