@@ -1,6 +1,6 @@
 {
   "id": "im.resp.acute-asthma",
-  "version": 2,
+  "version": 3,
   "title": {
     "ar": "نوبة الربو الحادة",
     "en": "Acute asthma attack"
@@ -10,6 +10,24 @@
     "en": "A patient with asthma, breathlessness and wheeze: grading the attack in the first minutes, recognising the life-threatening features, and the initial treatment in order."
   },
   "minutes": 12,
+  "scenario": {
+    "vignette": {
+      "ar": "شابة معروفة بـasthma تراجع بضيق نفس وصفير زادا منذ الليلة الماضية.",
+      "en": "A young woman with known asthma comes with breathlessness and wheeze that have been worse since last night."
+    },
+    "task": {
+      "ar": "غرفة تاريخ مرضي: سبب التفاقم، الالتزام بالعلاج، تحديد شدة النوبة، ثم العلاج.",
+      "en": "A history room: the trigger for the exacerbation, adherence to treatment, grading the attack, then the treatment."
+    },
+    "minutes": 7,
+    "note": {
+      "ar": "حوالي 7 دقائق للغرفة. العلامة كما وردت في تقرير إحدى الدفعات: 7.5 للفحص و2.5 للنقاش.",
+      "en": "About 7 minutes per room. Marks as reported by one batch: 7.5 for the examination and 2.5 for the discussion."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Room timing (about 7 minutes) and the 7.5/2.5 mark split come from students' reports (batch 121), not from the department; confirm before the exam season."
+  },
   "pre_question": {
     "id": "pre",
     "question": {
@@ -376,6 +394,222 @@
       "en": "Discharging the patient without an inhaler technique check, a written plan and a follow-up appointment."
     }
   ],
+  "checkpoints": [
+    {
+      "id": "c-history",
+      "section": "history",
+      "question": {
+        "ar": "أي بند في التاريخ المرضي يدل على خطر نوبة قاتلة؟",
+        "en": "Which item in the history marks a risk of a fatal attack?"
+      },
+      "options": [
+        {
+          "ar": "حساسية الأنف الموسمية",
+          "en": "Seasonal hay fever"
+        },
+        {
+          "ar": "دخول سابق للعناية المركزة أو تنبيب بسبب asthma",
+          "en": "A previous intensive care admission or intubation for asthma"
+        },
+        {
+          "ar": "ممارسة الرياضة بانتظام",
+          "en": "Regular exercise"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الدخول السابق للعناية المركزة من عوامل الخطورة التي تُسأل دائماً.",
+        "en": "A previous intensive care admission is one of the risk factors that is always asked about."
+      }
+    },
+    {
+      "id": "c-examination",
+      "section": "examination",
+      "question": {
+        "ar": "بماذا تُقارن قراءة الجريان الزفيري الأقصى (peak flow)؟",
+        "en": "What is the peak flow reading compared with?"
+      },
+      "options": [
+        {
+          "ar": "أفضل قراءة معروفة للمريض أو القيمة المتوقعة",
+          "en": "The patient's best known reading or the predicted value"
+        },
+        {
+          "ar": "قراءة شخص سليم في الغرفة",
+          "en": "The reading of a healthy person in the room"
+        },
+        {
+          "ar": "لا تُقارن بشيء",
+          "en": "Nothing"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "القراءة تُحسب نسبةً من أفضل قراءة للمريض أو المتوقعة، وبها تُحدَّد شدة النوبة.",
+        "en": "The reading is expressed as a percentage of the patient's best or predicted value, and that grades the attack."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "id": "c-investigations",
+      "section": "investigations",
+      "question": {
+        "ar": "متى تُطلب غازات الدم الشرياني في نوبة asthma الحادة؟",
+        "en": "When is an arterial blood gas requested in an acute asthma attack?"
+      },
+      "options": [
+        {
+          "ar": "لكل مريض asthma",
+          "en": "For every patient with asthma"
+        },
+        {
+          "ar": "فقط بعد الخروج من المستشفى",
+          "en": "Only after discharge"
+        },
+        {
+          "ar": "عند تشبّع أقل من 92% أو وجود علامة مهدِّدة للحياة",
+          "en": "When saturation is below 92% or there is a life-threatening feature"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "تُطلب عند تشبّع أقل من 92% أو أي علامة مهدِّدة للحياة.",
+        "en": "It is requested when saturation is below 92% or with any life-threatening feature."
+      },
+      "source": "BTS/SIGN 158: British guideline on the management of asthma"
+    },
+    {
+      "id": "c-pitfalls",
+      "section": "pitfalls",
+      "question": {
+        "ar": "ما الذي يُعمل قبل خروج المريض بعد النوبة؟",
+        "en": "What is done before the patient goes home after an attack?"
+      },
+      "options": [
+        {
+          "ar": "فحص طريقة استعمال البخاخ، خطة مكتوبة، وموعد متابعة",
+          "en": "An inhaler technique check, a written plan and a follow-up appointment"
+        },
+        {
+          "ar": "إيقاف البخاخ الواقي",
+          "en": "Stopping the preventer inhaler"
+        },
+        {
+          "ar": "لا شيء إذا اختفى الصفير",
+          "en": "Nothing if the wheeze has gone"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "خروج المريض دون هذه الثلاثة خطأ شائع يعيده بنوبة جديدة.",
+        "en": "Sending the patient home without these three is a common mistake that brings them back with another attack."
+      }
+    }
+  ],
+  "examiner": {
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Questions and mistakes are students' recollections of their rooms, not a medical reference. The short answers were written from the lesson's sources and standard teaching; a doctor reviews every answer before release. The reports describe this room and its questions but list no student mistake specific to it.",
+    "seconds": 150,
+    "questions": [
+      {
+        "id": "e1",
+        "asked": true,
+        "question": {
+          "ar": "ما سبب هذا التفاقم؟",
+          "en": "What triggered this exacerbation?"
+        },
+        "answer": {
+          "ar": "عدوى تنفسية، مادة مثيرة للحساسية، دخان، جهد أو هواء بارد، دواء (مضاد التهاب غير ستيرويدي أو حاصر بيتا)، أو ترك العلاج الواقي.",
+          "en": "A respiratory infection, an allergen, smoke, exercise or cold air, a drug (a non-steroidal anti-inflammatory or a beta-blocker), or stopping the preventer."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e2",
+        "asked": true,
+        "question": {
+          "ar": "كيف تُحدَّد شدة النوبة؟",
+          "en": "How is the severity of the attack graded?"
+        },
+        "answer": {
+          "ar": "بالجريان الزفيري الأقصى نسبةً إلى أفضل قراءة، والعلامات الحيوية، والقدرة على إكمال الجملة، ثم البحث عن العلامات المهدِّدة للحياة.",
+          "en": "By peak flow as a percentage of the best reading, the vital signs and the ability to finish a sentence, then by looking for life-threatening features."
+        },
+        "source": "BTS/SIGN 158: British guideline on the management of asthma"
+      },
+      {
+        "id": "e3",
+        "asked": true,
+        "question": {
+          "ar": "asthma لا تتحسن رغم العلاج. ما الأسباب؟",
+          "en": "Asthma that does not improve despite treatment: what are the causes?"
+        },
+        "answer": {
+          "ar": "أولاً عدم الالتزام بالعلاج، ثم تشخيص خاطئ، الارتجاع المريئي، قصور القلب، واستمرار التعرّض للمحرّض.",
+          "en": "First non-adherence to treatment, then a wrong diagnosis, gastro-oesophageal reflux, heart failure, and continued exposure to the trigger."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e4",
+        "asked": true,
+        "question": {
+          "ar": "ما علاج النوبة الحادة بالترتيب؟",
+          "en": "What is the treatment of the acute attack, in order?"
+        },
+        "answer": {
+          "ar": "أكسجين بهدف محدد، salbutamol بالرذاذ، ستيرويد، ثم ipratropium، ثم magnesium وريدي بعد استشارة الطبيب المسؤول.",
+          "en": "Oxygen to a target, nebulised salbutamol, a steroid, then ipratropium, then intravenous magnesium after senior advice."
+        },
+        "source": "BTS/SIGN 158: British guideline on the management of asthma"
+      },
+      {
+        "id": "e5",
+        "asked": false,
+        "question": {
+          "ar": "PaCO2 طبيعي عند مريض في نوبة شديدة. ماذا يعني؟",
+          "en": "A normal PaCO2 in a patient in a severe attack: what does it mean?"
+        },
+        "answer": {
+          "ar": "علامة مهدِّدة للحياة: المريض يتعب. تُطلب المساعدة فوراً.",
+          "en": "A life-threatening feature: the patient is tiring. Help is called at once."
+        },
+        "source": "BTS/SIGN 158: British guideline on the management of asthma"
+      },
+      {
+        "id": "e6",
+        "asked": false,
+        "question": {
+          "ar": "متى تُستدعى العناية المركزة؟",
+          "en": "When is intensive care called?"
+        },
+        "answer": {
+          "ar": "عند هبوط الجريان الزفيري، استمرار نقص الأكسجة، ارتفاع PaCO2، الإنهاك، أو النعاس والتشوّش.",
+          "en": "For a falling peak flow, persistent hypoxia, a rising PaCO2, exhaustion, or drowsiness and confusion."
+        },
+        "source": "BTS/SIGN 158: British guideline on the management of asthma"
+      }
+    ],
+    "mistakes": [
+      {
+        "ar": "عدم ذكر «عدم الالتزام بالعلاج» أولاً عند السؤال عن asthma التي لا تتحسن.",
+        "en": "Not naming non-adherence first when asked about asthma that does not improve."
+      },
+      {
+        "ar": "ذكر علامة لم تُشاهَد أو تُسمَع فعلاً، فقط لأن تشخيص الحالة معروف من الزملاء.",
+        "en": "Stating a finding that was not actually seen or heard, only because classmates named the diagnosis."
+      },
+      {
+        "ar": "صرف الوقت على الفحص العام، فلا يبقى وقت للجزء المطلوب.",
+        "en": "Spending the time on the general examination, with none left for the part that was asked for."
+      },
+      {
+        "ar": "نسيان الخصوصية (إغلاق الباب) أو شكر المريض تحت التوتر.",
+        "en": "Forgetting privacy (closing the door) or thanking the patient under stress."
+      }
+    ]
+  },
   "key_points": [
     {
       "ar": "شدة النوبة تُصنَّف بذروة الجريان والعلامات الحيوية والقدرة على الكلام.",
@@ -402,9 +636,184 @@
       "source": "BTS/SIGN 158: British guideline on the management of asthma"
     }
   ],
+  "spot": {
+    "intro": {
+      "ar": "هذا وصف كتبه طالب عن أدائه في الغرفة. المطلوب: تحديد الجمل التي فيها خطأ، ثم «تحقق».",
+      "en": "A student wrote this account of their own performance in the room. The task: pick the sentences that contain a mistake, then check."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "s3, s4 and s6 follow what the reports say this room requires; s7 is a general real mistake. A doctor confirms the wording.",
+    "segments": [
+      {
+        "id": "s1",
+        "text": {
+          "ar": "عقّمت يديّ، عرّفت بنفسي، أغلقت الباب وأخذت الإذن.",
+          "en": "I cleaned my hands, introduced myself, closed the door and asked for permission."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s2",
+        "text": {
+          "ar": "سألت متى بدأت النوبة وما الذي أثارها.",
+          "en": "I asked when the attack started and what set it off."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s3",
+        "text": {
+          "ar": "لم أسأل هل يُؤخذ البخاخ الواقي بانتظام.",
+          "en": "I did not ask whether the preventer inhaler is taken regularly."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "من التقارير: الالتزام بالعلاج من المطلوب صراحة في هذه الغرفة.",
+          "en": "From the reports: adherence to treatment is explicitly required in this room."
+        }
+      },
+      {
+        "id": "s4",
+        "text": {
+          "ar": "لم أسأل عن أي شيء يدل على شدة النوبة.",
+          "en": "I did not ask about anything that shows how severe the attack is."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "من التقارير: تحديد الشدة من المطلوب صراحة: الكلام، عدد بخّات المُسعِف، وقراءة الجريان الزفيري.",
+          "en": "From the reports: grading severity is explicitly required: speech, the number of reliever puffs, and the peak flow reading."
+        }
+      },
+      {
+        "id": "s5",
+        "text": {
+          "ar": "سألت عن دخول سابق للعناية المركزة بسبب asthma.",
+          "en": "I asked about a previous intensive care admission for asthma."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s6",
+        "text": {
+          "ar": "سُئلت لماذا قد لا تتحسن asthma رغم العلاج فبدأت بتشخيصات نادرة.",
+          "en": "Asked why asthma may not improve despite treatment, I started with rare diagnoses."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "من التقارير: الجواب يبدأ بعدم الالتزام بالعلاج، ثم التشخيص الخاطئ والارتجاع وقصور القلب واستمرار التعرّض.",
+          "en": "From the reports: the answer starts with non-adherence, then a wrong diagnosis, reflux, heart failure and continued exposure."
+        }
+      },
+      {
+        "id": "s7",
+        "text": {
+          "ar": "أنهيت الفحص وخرجت دون شكر المريض.",
+          "en": "I finished and left without thanking the patient."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "شكر المريض بند عليه علامة، وذُكر في التقارير أن ممتحنة قالت ذلك صراحة.",
+          "en": "Thanking the patient carries a mark; the reports mention an examiner saying so explicitly."
+        }
+      }
+    ]
+  },
+  "resources": {
+    "history": [
+      {
+        "type": "article",
+        "title": "Respiratory History Taking – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/respiratory-history-taking/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Asthma",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/asthma/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "examination": [
+      {
+        "type": "article",
+        "title": "Respiratory Examination – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/respiratory-examination-2/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "video",
+        "title": "Respiratory Examination | OSCE Guide",
+        "source": "Geeky Medics (YouTube)",
+        "url": "https://www.youtube.com/watch?v=gRWSyqatWQQ",
+        "lang": "en",
+        "minutes": 10,
+        "needs_review": true
+      }
+    ],
+    "investigations": [
+      {
+        "type": "guideline",
+        "title": "British guideline on the management of asthma",
+        "source": "SIGN",
+        "url": "https://www.sign.ac.uk/guidelines/british-guideline-on-the-management-of-asthma/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "guideline",
+        "title": "Asthma: diagnosis, monitoring and chronic asthma management (BTS, NICE, SIGN) (NG245)",
+        "source": "NICE",
+        "url": "https://www.nice.org.uk/guidance/ng245",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "guideline",
+        "title": "BTS Guideline for oxygen use in healthcare and emergency settings",
+        "source": "British Thoracic Society",
+        "url": "https://www.brit-thoracic.org.uk/clinical-resources/guidelines/emergency-oxygen/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "ABG Interpretation",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/abg-interpretation/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "pitfalls": [
+      {
+        "type": "article",
+        "title": "Asthma",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/pulmonary-disorders/asthma-and-related-disorders/asthma",
+        "lang": "en",
+        "needs_review": true
+      }
+    ]
+  },
+  "practice": {
+    "case_key": "saja_asthma",
+    "case_title": "Breathlessness and wheeze – Acute severe asthma",
+    "station_title": {
+      "ar": "محطة تدريب: ضيق نفس وصفير",
+      "en": "Practice station: breathlessness and wheeze"
+    }
+  },
   "quiz": [
     {
       "id": "q1",
+      "section": "examination",
       "question": {
         "ar": "مريض ربو: ذروة الجريان 40% من أفضل قيمة له، معدل التنفس 28، النبض 118، ولا يكمل الجملة. التشبّع 95%. ما تصنيف النوبة؟",
         "en": "A patient with asthma: peak flow 40% of best, respiratory rate 28, heart rate 118, unable to finish a sentence. Saturation 95%. How is the attack graded?"
@@ -436,6 +845,7 @@
     },
     {
       "id": "q2",
+      "section": "examination",
       "question": {
         "ar": "أي من هذه علامة مهدِّدة للحياة في نوبة الربو؟",
         "en": "Which of these is a life-threatening feature in an asthma attack?"
@@ -467,6 +877,7 @@
     },
     {
       "id": "q3",
+      "section": "investigations",
       "question": {
         "ar": "غازات الدم لمريض بنوبة ربو شديدة منذ ساعتين تُظهر PaCO2 5.5 كيلوباسكال. كيف تُفسَّر النتيجة؟",
         "en": "The blood gas of a patient two hours into a severe asthma attack shows a PaCO2 of 5.5 kPa. How is this interpreted?"
@@ -498,6 +909,7 @@
     },
     {
       "id": "q4",
+      "section": "investigations",
       "question": {
         "ar": "ما هدف تشبّع الأكسجين في نوبة الربو الحادة؟",
         "en": "What is the oxygen saturation target in an acute asthma attack?"
@@ -529,6 +941,7 @@
     },
     {
       "id": "q5",
+      "section": "investigations",
       "question": {
         "ar": "نوبة شديدة لم تتحسن بعد السالبوتامول والإبراتروبيوم والكورتيزون. ما العلاج التالي بعد استشارة الطبيب المسؤول؟",
         "en": "A severe attack has not improved after salbutamol, ipratropium and a steroid. What comes next, after senior advice?"

@@ -1,6 +1,6 @@
 {
   "id": "im.minor.thyroid",
-  "version": 2,
+  "version": 3,
   "title": {
     "ar": "فحص الغدة الدرقية وداء Graves",
     "en": "Thyroid examination and Graves' disease"
@@ -10,6 +10,24 @@
     "en": "The thyroid status examination from the hands to the neck, eyes and legs, separating the general signs of an overactive thyroid from the signs specific to Graves' disease, and requesting the confirming tests."
   },
   "minutes": 12,
+  "scenario": {
+    "vignette": {
+      "ar": "شابة عندها انتفاخ في مقدمة الرقبة مع نقص وزن وخفقان.",
+      "en": "A young woman has a swelling in the front of the neck, with weight loss and palpitations."
+    },
+    "task": {
+      "ar": "فحص الغدة الدرقية وحالتها الوظيفية، ثم نقاش: الأسباب، تشخيص داء Graves، والعلاج. الحالات التي تكررت: تضخّم الغدة، عقيدة، ندبة استئصال، وجحوظ.",
+      "en": "An examination of the thyroid and thyroid status, then a discussion: the causes, the diagnosis of Graves' disease and the treatment. Recurring cases: a goitre, a nodule, a thyroidectomy scar and exophthalmos."
+    },
+    "minutes": 7,
+    "note": {
+      "ar": "حوالي 7 دقائق للغرفة. العلامة كما وردت في تقرير إحدى الدفعات: 7.5 للفحص و2.5 للنقاش.",
+      "en": "About 7 minutes per room. Marks as reported by one batch: 7.5 for the examination and 2.5 for the discussion."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Room timing (about 7 minutes) and the 7.5/2.5 mark split come from students' reports (batch 121), not from the department; confirm before the exam season."
+  },
   "pre_question": {
     "id": "pre",
     "question": {
@@ -400,6 +418,248 @@
       "en": "Not summarising thyroid status when presenting: overactive, underactive or normal."
     }
   ],
+  "checkpoints": [
+    {
+      "id": "c-history",
+      "section": "history",
+      "question": {
+        "ar": "أي دواءين يُسأل عنهما في تاريخ الغدة الدرقية؟",
+        "en": "Which two drugs are asked about in a thyroid history?"
+      },
+      "options": [
+        {
+          "ar": "amiodarone وlithium",
+          "en": "Amiodarone and lithium"
+        },
+        {
+          "ar": "paracetamol وvitamin C",
+          "en": "Paracetamol and vitamin C"
+        },
+        {
+          "ar": "salbutamol وloratadine",
+          "en": "Salbutamol and loratadine"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "amiodarone وlithium يؤثران في وظيفة الغدة الدرقية.",
+        "en": "Amiodarone and lithium both affect thyroid function."
+      }
+    },
+    {
+      "id": "c-examination",
+      "section": "examination",
+      "question": {
+        "ar": "كيف تُجسّ الغدة الدرقية؟",
+        "en": "How is the thyroid palpated?"
+      },
+      "options": [
+        {
+          "ar": "من الأمام بيد واحدة",
+          "en": "From the front with one hand"
+        },
+        {
+          "ar": "من الخلف بعد إخبار المريض",
+          "en": "From behind, after telling the patient"
+        },
+        {
+          "ar": "والمريض مستلقٍ على ظهره",
+          "en": "With the patient lying flat"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الجسّ من الخلف، وإخبار المريض قبل الوقوف خلفه بند لا يُنسى.",
+        "en": "Palpation is from behind, and telling the patient before standing behind them is never skipped."
+      }
+    },
+    {
+      "id": "c-investigations",
+      "section": "investigations",
+      "question": {
+        "ar": "أي تحليل يُقاس أولاً عند الشك بمرض الغدة الدرقية؟",
+        "en": "Which test is measured first when thyroid disease is suspected?"
+      },
+      "options": [
+        {
+          "ar": "FT3",
+          "en": "FT3"
+        },
+        {
+          "ar": "أضداد مستقبل TSH",
+          "en": "TSH receptor antibodies"
+        },
+        {
+          "ar": "TSH",
+          "en": "TSH"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "TSH أولاً. إذا كان منخفضاً يُقاس FT4 وFT3.",
+        "en": "TSH first. If it is low, FT4 and FT3 are measured."
+      },
+      "source": "NICE NG145: Thyroid disease: assessment and management"
+    },
+    {
+      "id": "c-pitfalls",
+      "section": "pitfalls",
+      "question": {
+        "ar": "ما الذي يُسأل عنه قبل ذكر خيارات العلاج لامرأة شابة؟",
+        "en": "What is asked before treatment options are named to a young woman?"
+      },
+      "options": [
+        {
+          "ar": "الحمل",
+          "en": "Pregnancy"
+        },
+        {
+          "ar": "فصيلة الدم",
+          "en": "Blood group"
+        },
+        {
+          "ar": "الطول",
+          "en": "Height"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "اليود المشع لا يُعطى في الحمل، والسؤال عن الحمل يسبق خيارات العلاج.",
+        "en": "Radioactive iodine is not given in pregnancy, so the pregnancy question comes before the treatment options."
+      },
+      "source": "NICE NG145: Thyroid disease: assessment and management"
+    }
+  ],
+  "examiner": {
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Questions and mistakes are students' recollections of their rooms, not a medical reference. The short answers were written from the lesson's sources and standard teaching; a doctor reviews every answer before release. The reports list no mistake specific to this room, so the four general mistakes are shown. e7 (pregnancy) needs a cited source.",
+    "seconds": 150,
+    "questions": [
+      {
+        "id": "e1",
+        "asked": true,
+        "question": {
+          "ar": "لماذا يُفحص النبض والرعاش الناعم؟",
+          "en": "Why are the pulse and the fine tremor examined?"
+        },
+        "answer": {
+          "ar": "لأنهما يدلان على الحالة الوظيفية: نبض سريع أو رجفان أذيني ورعاش ناعم في فرط نشاط الغدة.",
+          "en": "Because they show thyroid status: a fast pulse or atrial fibrillation and a fine tremor in an overactive thyroid."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e2",
+        "asked": true,
+        "question": {
+          "ar": "الوذمة المخاطية أمام الظنبوب: في أي مرض؟",
+          "en": "Pretibial myxoedema: in which disease?"
+        },
+        "answer": {
+          "ar": "داء Graves.",
+          "en": "Graves' disease."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e3",
+        "asked": true,
+        "question": {
+          "ar": "ما أسباب فرط نشاط الغدة الدرقية الأولي؟",
+          "en": "What are the causes of primary hyperthyroidism?"
+        },
+        "answer": {
+          "ar": "داء Graves، الدراق السام متعدد العقيدات، العقيدة السامة، والتهاب الغدة الدرقية.",
+          "en": "Graves' disease, toxic multinodular goitre, a toxic adenoma and thyroiditis."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e4",
+        "asked": true,
+        "question": {
+          "ar": "كيف يُشخَّص داء Graves؟",
+          "en": "How is Graves' disease diagnosed?"
+        },
+        "answer": {
+          "ar": "TSH منخفض مع ارتفاع FT4 أو FT3، وأضداد مستقبل TSH إيجابية.",
+          "en": "A low TSH with a raised FT4 or FT3, and positive TSH receptor antibodies."
+        },
+        "source": "NICE NG145: Thyroid disease: assessment and management"
+      },
+      {
+        "id": "e5",
+        "asked": true,
+        "question": {
+          "ar": "ما خيارات العلاج؟",
+          "en": "What are the treatment options?"
+        },
+        "answer": {
+          "ar": "حاصر بيتا للأعراض، ثم علاج نهائي: دواء مضاد للدرقية (carbimazole)، أو اليود المشع، أو الجراحة.",
+          "en": "A beta-blocker for symptoms, then definitive treatment: an antithyroid drug (carbimazole), radioactive iodine, or surgery."
+        },
+        "source": "NICE NG145: Thyroid disease: assessment and management"
+      },
+      {
+        "id": "e6",
+        "asked": true,
+        "question": {
+          "ar": "ما الأعراض الجانبية للأدوية المضادة للدرقية؟",
+          "en": "What are the side effects of antithyroid drugs?"
+        },
+        "answer": {
+          "ar": "ندرة المحبّبات (ألم حلق أو حرارة يعني إيقاف الدواء وتعداد دم عاجل)، وسمّية الكبد.",
+          "en": "Agranulocytosis (a sore throat or fever means stopping the drug and an urgent full blood count), and liver toxicity."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e7",
+        "asked": true,
+        "question": {
+          "ar": "وماذا عن الحمل؟",
+          "en": "And in pregnancy?"
+        },
+        "answer": {
+          "ar": "اليود المشع لا يُعطى في الحمل، واختيار الدواء يقرره الاختصاصي.",
+          "en": "Radioactive iodine is not given in pregnancy, and the choice of drug is made by a specialist."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e8",
+        "asked": false,
+        "question": {
+          "ar": "ندبة أسفل الرقبة. ماذا يُقال؟",
+          "en": "A scar low in the neck: what is said?"
+        },
+        "answer": {
+          "ar": "توصف: موقعها، طولها، وهل هي ملتئمة. وتدل على جراحة سابقة في الغدة الدرقية.",
+          "en": "It is described: its site, its length and whether it has healed. It suggests previous thyroid surgery."
+        },
+        "source": "An-Najah past OSCE reports"
+      }
+    ],
+    "mistakes": [
+      {
+        "ar": "عدم وصف الندبة: الموقع، الطول، ملتئمة أو لا، ووجود إفرازات.",
+        "en": "Not describing a scar: site, length, healed or not, and any discharge."
+      },
+      {
+        "ar": "ذكر علامة لم تُشاهَد أو تُسمَع فعلاً، فقط لأن تشخيص الحالة معروف من الزملاء.",
+        "en": "Stating a finding that was not actually seen or heard, only because classmates named the diagnosis."
+      },
+      {
+        "ar": "صرف الوقت على الفحص العام، فلا يبقى وقت للجزء المطلوب.",
+        "en": "Spending the time on the general examination, with none left for the part that was asked for."
+      },
+      {
+        "ar": "نسيان الخصوصية (إغلاق الباب) أو شكر المريض تحت التوتر.",
+        "en": "Forgetting privacy (closing the door) or thanking the patient under stress."
+      }
+    ]
+  },
   "key_points": [
     {
       "ar": "فحص حالة الدرقية يشمل اليدين والنبض والعينين والرقبة والساقين، وليس الرقبة فقط.",
@@ -424,9 +684,188 @@
       "source": "NICE NG145: Thyroid disease: assessment and management"
     }
   ],
+  "spot": {
+    "intro": {
+      "ar": "هذا وصف كتبه طالب عن أدائه في الغرفة. المطلوب: تحديد الجمل التي فيها خطأ، ثم «تحقق».",
+      "en": "A student wrote this account of their own performance in the room. The task: pick the sentences that contain a mistake, then check."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "s2, s5 and s7 are general real mistakes from the An-Najah reports; s3 comes from the lesson's own pitfall (Geeky Medics).",
+    "segments": [
+      {
+        "id": "s1",
+        "text": {
+          "ar": "أجلست المريضة على كرسي، كشفت الرقبة وطلبت كأس ماء.",
+          "en": "I sat the patient on a chair, exposed the neck and asked for a glass of water."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s2",
+        "text": {
+          "ar": "رأيت ندبة أسفل الرقبة وأكملت دون وصفها.",
+          "en": "I saw a scar low in the neck and carried on without describing it."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: الندبة توصف بموقعها وطولها وهل هي ملتئمة.",
+          "en": "A real mistake from the reports: a scar is described by its site, its length and whether it has healed."
+        }
+      },
+      {
+        "id": "s3",
+        "text": {
+          "ar": "وقفت خلف المريضة وبدأت الجسّ دون أن أقول شيئاً.",
+          "en": "I went behind the patient and started palpating without saying anything."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "المريض يُخبَر قبل الوقوف خلفه وجسّ رقبته.",
+          "en": "The patient is told before the examiner stands behind and palpates the neck."
+        }
+      },
+      {
+        "id": "s4",
+        "text": {
+          "ar": "طلبت من المريضة أن تبلع ثم أن تُخرج لسانها وأنا أراقب الكتلة.",
+          "en": "I asked the patient to swallow and then to stick the tongue out while I watched the lump."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s5",
+        "text": {
+          "ar": "قلت إن هناك جحوظاً لأنني عرفت أن الحالة داء Graves، والعينان بدتا لي طبيعيتين.",
+          "en": "I said there was exophthalmos because I had been told the case was Graves' disease; the eyes looked normal to me."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "تحذير متكرر في تقارير النجاح: يُذكر ما شوهد وسُمع فقط، لا ما يُتوقع من التشخيص.",
+          "en": "A repeated warning in the An-Najah reports: report only what was seen and heard, not what the diagnosis predicts."
+        }
+      },
+      {
+        "id": "s6",
+        "text": {
+          "ar": "تسمّعت فوق كل فص بحثاً عن لغط.",
+          "en": "I listened over each lobe for a bruit."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s7",
+        "text": {
+          "ar": "أنهيت الفحص وخرجت دون شكر المريض.",
+          "en": "I finished and left without thanking the patient."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "شكر المريض بند عليه علامة، وذُكر في التقارير أن ممتحنة قالت ذلك صراحة.",
+          "en": "Thanking the patient carries a mark; the reports mention an examiner saying so explicitly."
+        }
+      }
+    ]
+  },
+  "order": {
+    "steps": [
+      "hands",
+      "eyes",
+      "neck_inspection",
+      "palpation",
+      "percuss_auscultate",
+      "legs"
+    ],
+    "source": "Geeky Medics: Thyroid status examination (OSCE guide); OSCE Stop: Thyroid_Exam.pdf, p. 1",
+    "needs_review": true,
+    "review_note": "The sequence matches the lesson and the local OSCE Stop sheet; confirm it is the order taught at An-Najah."
+  },
+  "resources": {
+    "history": [
+      {
+        "type": "article",
+        "title": "Thyrotoxicosis and Hyperthyroidism",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/thyrotoxicosis-and-hyperthyroidism/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Hyperthyroidism",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/thyroid-disorders/hyperthyroidism",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "examination": [
+      {
+        "type": "video",
+        "title": "Thyroid Status Examination - OSCE Guide",
+        "source": "Geeky Medics (YouTube)",
+        "url": "https://www.youtube.com/watch?v=ziaYBkgEZNU",
+        "lang": "en",
+        "minutes": 6,
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Thyroid Status Examination – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/thyroid-status-examination/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Thyroid Exam",
+        "source": "Stanford Medicine 25",
+        "url": "https://stanfordmedicine25.stanford.edu/the25/thyroid.html",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "investigations": [
+      {
+        "type": "guideline",
+        "title": "Thyroid disease: assessment and management (NG145)",
+        "source": "NICE",
+        "url": "https://www.nice.org.uk/guidance/ng145",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Thyroid Function Test (TFT) Interpretation",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/thyroid-function-test-tft-interpretation/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Overview of Thyroid Function",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/thyroid-disorders/overview-of-thyroid-function",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "book",
+        "title": "17.4 The Thyroid Gland",
+        "source": "OpenStax Anatomy and Physiology 2e",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/17-4-the-thyroid-gland",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "pitfalls": []
+  },
   "quiz": [
     {
       "id": "q1",
+      "section": "examination",
       "question": {
         "ar": "كتلة في منتصف الرقبة ترتفع عندما يُخرج المريض لسانه. ما هي؟",
         "en": "A midline neck lump rises when the patient sticks the tongue out. What is it?"
@@ -458,6 +897,7 @@
     },
     {
       "id": "q2",
+      "section": "examination",
       "question": {
         "ar": "مريضة لديها نقص وزن ورجفة وخفقان، ودرقية متضخمة منتشرة مع لغط، وجحوظ في العينين. ما التشخيص الأرجح؟",
         "en": "A patient has weight loss, tremor and palpitations, a diffuse goitre with a bruit, and exophthalmos. What is the most likely diagnosis?"
@@ -489,6 +929,7 @@
     },
     {
       "id": "q3",
+      "section": "investigations",
       "question": {
         "ar": "ما نتيجة وظائف الدرقية المتوقعة في داء Graves غير المعالَج؟",
         "en": "What thyroid function result is expected in untreated Graves' disease?"
@@ -520,6 +961,7 @@
     },
     {
       "id": "q4",
+      "section": "investigations",
       "question": {
         "ar": "مريض يتناول كاربيمازول منذ 3 أسابيع يراجع بالتهاب حلق وحمى. ما التصرف الصحيح؟",
         "en": "A patient who has taken carbimazole for 3 weeks presents with a sore throat and fever. What is the right action?"
