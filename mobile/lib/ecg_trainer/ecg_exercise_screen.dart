@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_language.dart';
+import '../learn/learn_cards.dart';
 import '../profile/profile_theme.dart';
 import 'ecg_caliper_strip.dart';
+import 'ecg_learn.dart';
 import 'ecg_models.dart';
 import 'ecg_scoring.dart';
 import 'ecg_screens.dart';
@@ -444,6 +446,22 @@ class _EcgExerciseScreenState extends State<EcgExerciseScreen> {
     ),
   );
 
+  /// خطأ في خطوة: رابط إلى بطاقة «تعلّم ECG» التي تشرحها («مراجعة البطاقة ②»).
+  Widget _review(int n) => LearnReviewLink(
+    buttonKey: ValueKey('ecg-review-card-$n'),
+    number: n,
+    onPressed: () => Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => EcgLearnScreen(
+          session: _s,
+          initialIndex: n - 1,
+          finishLabel: tr('العودة للتمرين', 'Back to the exercise'),
+          onFinish: (ctx) => Navigator.of(ctx).pop(),
+        ),
+      ),
+    ),
+  );
+
   Widget _feedback(EcgAttempt a) {
     final e = _e;
     final tol = ecgBpm(_scoring.hrToleranceBpm);
@@ -464,6 +482,7 @@ class _EcgExerciseScreenState extends State<EcgExerciseScreen> {
               ),
               const ValueKey('ecg-verdict-hr'),
             ),
+            if (!a.hrCorrect) _review(ecgLearnRateCard),
             _verdict(
               a.rhythmCorrect,
               tr('النظم', 'Rhythm'),
@@ -473,6 +492,7 @@ class _EcgExerciseScreenState extends State<EcgExerciseScreen> {
               ),
               const ValueKey('ecg-verdict-rhythm'),
             ),
+            if (!a.rhythmCorrect) _review(ecgLearnRhythmCard),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),

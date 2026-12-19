@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../abg_trainer/abg_screens.dart';
 import '../l10n/app_language.dart';
 import '../learn/learn_widgets.dart';
 import '../osce_prep/prep_screens.dart';
 import '../profile/profile_theme.dart';
 import 'ecg_exercise_screen.dart';
+import 'ecg_learn.dart';
 import 'ecg_models.dart';
 import 'ecg_repository.dart';
 import 'ecg_scoring.dart';
@@ -17,7 +19,7 @@ String ecgExerciseTitle(int index) => tr('تمرين ${index + 1}', 'Exercise ${
 String ecgBpm(double v) =>
     v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 
-/// «تفسير الفحوصات»: ECG مفتوح، ABG قريبًا.
+/// «تفسير الفحوصات»: ECG وABG.
 class InterpretationHubScreen extends StatelessWidget {
   const InterpretationHubScreen({super.key, this.repository, this.store});
   final EcgRepository? repository;
@@ -47,8 +49,11 @@ class InterpretationHubScreen extends StatelessWidget {
             key: const ValueKey('interp-abg'),
             icon: Icons.science_outlined,
             title: 'ABG',
-            subtitle: tr('قريبًا', 'Coming soon'),
-            onTap: null,
+            subtitle: tr('حالات غير محدودة: pH، الاضطراب، التعويض، الفجوة الأنيونية',
+                'Unlimited cases: pH, disorder, compensation, anion gap'),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => const AbgHomeScreen(),
+            )),
           ),
         ],
       ),
@@ -102,6 +107,20 @@ class _EcgExerciseListScreenState extends State<EcgExerciseListScreen> {
     if (!before && s.summary.allDone && !fromSummary) _openSummary(s);
   }
 
+  /// «تعلّم أولًا»، وزر النهاية يفتح التمرين الأول.
+  Future<void> _learn(EcgSession s) async {
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => EcgLearnScreen(
+        session: s,
+        finishLabel: tr('ابدأ التمرين 1', 'Start exercise 1'),
+        onFinish: (ctx) {
+          Navigator.of(ctx).pop();
+          if (mounted) _open(s, 0);
+        },
+      ),
+    ));
+  }
+
   void _openSummary(EcgSession s) {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) =>
@@ -132,6 +151,17 @@ class _EcgExerciseListScreenState extends State<EcgExerciseListScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
             children: [
+              // تعلّم أولًا (مقترح في البداية)؛ التمارين تُفتح مباشرةً أيضًا
+              PrepCard(
+                key: const ValueKey('ecg-learn'),
+                icon: Icons.school_outlined,
+                title: tr('تعلّم أولًا', 'Learn first'),
+                subtitle: tr('بطاقات قصيرة بصور من التمارين: الورق، المعدل، الانتظام، النظم.',
+                    'Short cards with strips from the exercises: paper, rate, regularity, rhythms.'),
+                highlight: sum.done == 0,
+                onTap: () => _learn(s),
+              ),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(

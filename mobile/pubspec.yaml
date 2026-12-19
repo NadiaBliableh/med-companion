@@ -38,6 +38,7 @@ dependencies:
   web: ^1.1.0
   flutter_svg: ^2.0.10
   flutter_secure_storage: ^11.2.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -81,6 +82,8 @@ flutter:
   - assets/ecg_trainer/ptbxl-00282/
   - assets/ecg_trainer/ptbxl-00330/
   - assets/ecg_trainer/ptbxl-00337/
+  # ABG Trainer: نصوص الدليل والمصادر (الحالات تُولَّد في الكود)
+  - assets/abg_trainer/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

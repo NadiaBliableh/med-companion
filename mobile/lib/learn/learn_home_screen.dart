@@ -153,12 +153,12 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
             )),
           ),
           const SizedBox(height: 12),
-          // مدخل «تفسير الفحوصات»: تمارين ECG من assets (ABG لاحقًا).
+          // مدخل «تفسير الفحوصات»: تمارين ECG من assets، وحالات ABG مولَّدة.
           PrepCard(
             key: const ValueKey('interpretation-entry'),
             icon: Icons.monitor_heart_outlined,
             title: tr('تفسير الفحوصات', 'Test interpretation'),
-            subtitle: tr('ECG الآن، وABG قريبًا', 'ECG now, ABG coming soon'),
+            subtitle: tr('ECG وABG خطوة بخطوة', 'ECG and ABG, step by step'),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => const InterpretationHubScreen(),
             )),

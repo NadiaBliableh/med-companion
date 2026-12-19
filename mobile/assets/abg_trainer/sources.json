@@ -1,0 +1,160 @@
+{
+ "id": "abg-trainer-sources",
+ "version": 1,
+ "accessed": "2026-12-16",
+ "_note": "Every number in lib/abg_trainer/abg_rules.dart has an entry in values[] with the same id; a test checks they match. 'opened': true = the page was opened and the quote checked on the access date. Quotes are short excerpts. A doctor reviews everything before release.",
+ "references": [
+  {
+   "id": "msd_acid_base",
+   "title": "Acid-Base Disorders",
+   "author": "James L. Lewis III, MD",
+   "publisher": "MSD Manual Professional Edition",
+   "url": "https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/acid-base-regulation-and-disorders/acid-base-disorders",
+   "updated": "Oct 2026 (full review Mar 2025)",
+   "opened": true
+  },
+  {
+   "id": "hamilton2017",
+   "title": "Understanding Acid-Base Disorders",
+   "author": "Hamilton PK, Morgan NA, Connolly GM, Maxwell AP",
+   "publisher": "Ulster Medical Journal 2017;86(3):161-166 (open access, PMC5849971, PMID 29581626)",
+   "url": "https://europepmc.org/article/PMC/PMC5849971",
+   "updated": "2017-09-12",
+   "opened": true,
+   "_how": "Full text read through the Europe PMC REST API (fullTextXML). Equations are images in the source."
+  },
+  {
+   "id": "ats_abg",
+   "title": "Interpretation of ABGs",
+   "author": "David A. Kaufman, MD",
+   "publisher": "American Thoracic Society, Critical Care Assembly",
+   "url": "https://site.thoracic.org/assemblies/cc/clinical-education/interpretation-of-abgs",
+   "updated": "no date shown",
+   "opened": true,
+   "_note": "Cited as a cross-check only; no text reused (the page restricts third-party use)."
+  },
+  {
+   "id": "litfl_anion_gap",
+   "title": "Anion Gap",
+   "author": "Chris Nickson",
+   "publisher": "LITFL (Life in the Fast Lane), CCC Acid-Base",
+   "url": "https://litfl.com/anion-gap/",
+   "updated": "2019-01-01",
+   "opened": true
+  },
+  {
+   "id": "openstax_ap_26_5",
+   "title": "Anatomy and Physiology 2e, 26.5 Disorders of Acid-Base Balance",
+   "author": "J. Gordon Betts et al.",
+   "publisher": "OpenStax, Rice University (CC BY 4.0)",
+   "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/26-5-disorders-of-acid-base-balance",
+   "updated": "2022-04-20",
+   "opened": true
+  },
+  {
+   "id": "wiki_winters",
+   "title": "Winters's formula",
+   "author": "Wikipedia contributors",
+   "publisher": "Wikipedia (CC BY-SA)",
+   "url": "https://en.wikipedia.org/wiki/Winters%27s_formula",
+   "updated": "2026-08-10",
+   "opened": true
+  },
+  {
+   "id": "wiki_hh",
+   "title": "Henderson–Hasselbalch equation",
+   "author": "Wikipedia contributors",
+   "publisher": "Wikipedia (CC BY-SA)",
+   "url": "https://en.wikipedia.org/wiki/Henderson%E2%80%93Hasselbalch_equation",
+   "updated": "2026-12-05",
+   "opened": true
+  },
+  {
+   "id": "wiki_mmhg",
+   "title": "Millimetre of mercury",
+   "author": "Wikipedia contributors",
+   "publisher": "Wikipedia (CC BY-SA)",
+   "url": "https://en.wikipedia.org/wiki/Millimetre_of_mercury",
+   "updated": "2026-11-29",
+   "opened": true
+  },
+  {
+   "id": "uw_abg_primer",
+   "title": "A Primer on Arterial Blood Gas Analysis",
+   "author": "Andrew M. Luks, MD",
+   "publisher": "University of Washington School of Medicine, Med 610 (Clinical Respiratory Diseases & Critical Care Medicine)",
+   "url": "https://courses.washington.edu/med610/abg/abg_primer.html",
+   "updated": "© 2008",
+   "opened": true
+  },
+  {
+   "id": "six_easy_steps_booklet",
+   "title": "6 Easy Steps to ABG Analysis",
+   "publisher": "ABG booklet used by the students (course material; widely copied online)",
+   "url": "",
+   "opened": false,
+   "provided_by_team": true,
+   "_note": "Named by the team (2026-12-17) as the students' booklet; the original was not opened. A copy reproducing its steps (SlideShare 'ABC of ABG', Dr Padmesh Vadakepat, slide 5) reads 'Normal HCO3 level is 22-26 mEq/L.'"
+  },
+  {
+   "id": "statpearls_abg",
+   "title": "StatPearls: Arterial Blood Gas; Metabolic Acidosis; Metabolic Alkalosis; Respiratory Acidosis; Respiratory Alkalosis; Physiology, Anion Gap",
+   "publisher": "NCBI Bookshelf",
+   "url": "https://www.ncbi.nlm.nih.gov/books/NBK536919/",
+   "opened": false,
+   "_note": "NOT USED: on 2026-12-16 every NCBI Bookshelf page returned a reCAPTCHA page to automated access."
+  },
+  {
+   "id": "geeky_medics_abg",
+   "title": "ABG Interpretation",
+   "publisher": "Geeky Medics",
+   "url": "https://geekymedics.com/abg-interpretation/",
+   "opened": false,
+   "_note": "NOT USED: HTTP 403 to automated access on 2026-12-16 (also litfl.com/acid-base-compensation and litfl.com/metabolic-alkalosis-ddx)."
+  }
+ ],
+ "values": [
+  {"id": "ph_low", "value": 7.35, "unit": "", "sources": ["msd_acid_base", "hamilton2017", "openstax_ap_26_5"], "quote": "Acidemia is serum pH < 7.35. (MSD)", "needs_review": false},
+  {"id": "ph_high", "value": 7.45, "unit": "", "sources": ["msd_acid_base", "hamilton2017", "openstax_ap_26_5"], "quote": "Alkalemia is serum pH > 7.45. (MSD)", "needs_review": false},
+  {"id": "paco2_low", "value": 35, "unit": "mmHg", "sources": ["openstax_ap_26_5", "hamilton2017"], "quote": "pCO2: male: 35–48 mm Hg, female: 32–45 mm Hg (OpenStax); PaCO2 4.5-6.0 kPa (Hamilton)", "needs_review": true, "_why": "Sources differ (32-35 mmHg; 4.5 kPa = 33.8 mmHg). 35 mmHg (4.7 kPa) is the common teaching value."},
+  {"id": "paco2_high", "value": 45, "unit": "mmHg", "sources": ["openstax_ap_26_5", "hamilton2017"], "quote": "female: 32–45 mm Hg (OpenStax); 6.0 kPa = 45.0 mmHg (Hamilton)", "needs_review": true, "_why": "OpenStax gives 48 for males."},
+  {"id": "hco3_low", "value": 22, "unit": "mmol/L", "sources": ["six_easy_steps_booklet", "uw_abg_primer", "hamilton2017", "msd_acid_base", "openstax_ap_26_5"], "quote": "typically in the range 22-29 mmol/L (Hamilton); normal range for HCO3− (22 to 29) (MSD example)", "needs_review": false},
+  {"id": "hco3_high", "value": 26, "unit": "mmol/L", "sources": ["six_easy_steps_booklet", "uw_abg_primer"], "quote": "Bicarbonate: 22 – 26 mmol/L (UW primer); the normal ranges ... will vary slightly from laboratory to laboratory (UW primer)", "needs_review": false, "_why": "Team decision 2026-12-17: match the students' booklet. Alternative below (hco3_high_alt)."},
+  {"id": "hco3_high_alt", "value": 29, "unit": "mmol/L", "used": false, "sources": ["hamilton2017", "msd_acid_base", "openstax_ap_26_5"], "quote": "typically in the range 22-29 mmol/L (Hamilton); normal range for HCO3− (22 to 29) (MSD example)", "needs_review": true, "_why": "Documented alternative, NOT used by the app. Lab reference intervals for (total) bicarbonate often run to 29."},
+  {"id": "paco2_ref", "value": 40, "unit": "mmHg", "sources": ["ats_abg", "msd_acid_base"], "quote": "Increase in PaCO2 = 40 + 0.6(∆HCO3-) (ATS); respiratory acidosis: Pco2 > 40 mm Hg (MSD)", "needs_review": false},
+  {"id": "hco3_ref", "value": 24, "unit": "mmol/L", "sources": ["msd_acid_base"], "quote": "Metabolic acidosis: serum HCO3− < 24 mEq/L (MSD)", "needs_review": true, "_why": "Used as the zero point for expected changes; the source gives it as a definition threshold, not explicitly as the reference value."},
+  {"id": "winters_slope", "value": 1.5, "unit": "", "sources": ["msd_acid_base", "ats_abg", "wiki_winters"], "quote": "predicted Pco2 = 1.5 [HCO3−] + 8 ± 2 (MSD)", "needs_review": false},
+  {"id": "winters_intercept", "value": 8, "unit": "mmHg", "sources": ["msd_acid_base", "ats_abg", "wiki_winters"], "quote": "predicted Pco2 = 1.5 [HCO3−] + 8 ± 2 (MSD)", "needs_review": false},
+  {"id": "winters_tolerance", "value": 2, "unit": "mmHg", "sources": ["msd_acid_base", "ats_abg", "wiki_winters"], "quote": "If the measured PCO2 is higher than the calculated value, there is also a primary respiratory acidosis. (Wikipedia)", "needs_review": false},
+  {"id": "metalk_slope_low", "value": 0.6, "unit": "mmHg per mmol/L", "sources": ["msd_acid_base", "ats_abg"], "quote": "0.6–0.75 mm Hg increase in Pco2 for every 1 mEq/L (1 mmol/L) increase in HCO3− (MSD)", "needs_review": false},
+  {"id": "metalk_slope_high", "value": 0.75, "unit": "mmHg per mmol/L", "sources": ["msd_acid_base"], "quote": "0.6–0.75 mm Hg increase in Pco2 for every 1 mEq/L (1 mmol/L) increase in HCO3− (MSD)", "needs_review": false},
+  {"id": "metalk_tolerance", "value": 2, "unit": "mmHg", "sources": [], "quote": "", "needs_review": true, "_why": "Team decision: MSD gives a range without ±; ±2 copies Winter's. Please confirm."},
+  {"id": "metalk_max_paco2", "value": 55, "unit": "mmHg", "sources": ["msd_acid_base"], "quote": "Pco2 should not rise above 55 mm Hg in compensation (MSD)", "needs_review": false},
+  {"id": "racid_acute_low", "value": 1, "unit": "mmol/L per 10 mmHg", "sources": ["msd_acid_base", "ats_abg"], "quote": "Acute: 1–2 mEq/L (1–2 mmol/L) increase in HCO3− for every 10-mm Hg increase in Pco2 (MSD)", "needs_review": false},
+  {"id": "racid_acute_high", "value": 2, "unit": "mmol/L per 10 mmHg", "sources": ["msd_acid_base"], "quote": "Acute: 1–2 mEq/L (1–2 mmol/L) increase in HCO3− for every 10-mm Hg increase in Pco2 (MSD)", "needs_review": false},
+  {"id": "racid_chronic_low", "value": 3, "unit": "mmol/L per 10 mmHg", "sources": ["msd_acid_base", "ats_abg"], "quote": "Chronic: 3–4 mEq/L (3–4 mmol/L) increase in HCO3− for every 10-mm Hg increase in Pco2 (MSD); ATS: 3.5", "needs_review": false},
+  {"id": "racid_chronic_high", "value": 4, "unit": "mmol/L per 10 mmHg", "sources": ["msd_acid_base"], "quote": "Chronic: 3–4 mEq/L (3–4 mmol/L) increase in HCO3− for every 10-mm Hg increase in Pco2 (MSD)", "needs_review": false},
+  {"id": "ralk_acute_low", "value": 1, "unit": "mmol/L per 10 mmHg", "sources": ["msd_acid_base"], "quote": "Acute: 1–2 mEq/L (1–2 mmol/L) decrease in HCO3− for every 10-mm Hg decrease in Pco2 (MSD)", "needs_review": false},
+  {"id": "ralk_acute_high", "value": 2, "unit": "mmol/L per 10 mmHg", "sources": ["msd_acid_base", "ats_abg"], "quote": "Acute: 1–2 mEq/L (1–2 mmol/L) decrease in HCO3− for every 10-mm Hg decrease in Pco2 (MSD); ATS: 2", "needs_review": false},
+  {"id": "ralk_chronic_low", "value": 4, "unit": "mmol/L per 10 mmHg", "sources": ["msd_acid_base"], "quote": "Chronic: 4–5 mEq/L (4–5 mmol/L) decrease in HCO3− for every 10-mm Hg decrease in Pco2 (MSD)", "needs_review": true, "_why": "ATS gives 5–7 per 10 mmHg; sources disagree."},
+  {"id": "ralk_chronic_high", "value": 5, "unit": "mmol/L per 10 mmHg", "sources": ["msd_acid_base", "ats_abg"], "quote": "Chronic: 4–5 mEq/L (4–5 mmol/L) decrease in HCO3− for every 10-mm Hg decrease in Pco2 (MSD)", "needs_review": true, "_why": "ATS gives 5–7 per 10 mmHg; sources disagree."},
+  {"id": "resp_tolerance", "value": 2, "unit": "mmol/L", "sources": ["ats_abg"], "quote": "ATS gives ± 3 for acute respiratory acidosis", "needs_review": true, "_why": "Team decision: ±2 around the acute/chronic ranges before calling an extra metabolic disorder; between the ranges the nearer one (midpoint) is chosen. Please confirm both."},
+  {"id": "ag_high", "value": 12, "unit": "mmol/L", "sources": ["msd_acid_base", "litfl_anion_gap", "ats_abg", "hamilton2017"], "quote": "(normal, 10 to 12) (MSD); typically 4 to 12mmol/L (LITFL); reference interval varies from laboratory to laboratory (Hamilton)", "needs_review": true, "_why": "Lab-dependent; K+ not included. Generated cases keep normal gaps ≤ 10.5 and high gaps ≥ 15.5."},
+  {"id": "albumin_ref", "value": 40, "unit": "g/L", "sources": ["litfl_anion_gap"], "quote": "AG + (0.25 X (40-albumin) expressed in g/L (LITFL)", "needs_review": false},
+  {"id": "albumin_factor", "value": 0.25, "unit": "mmol/L per g/L", "sources": ["litfl_anion_gap", "msd_acid_base", "ats_abg"], "quote": "every 1g/L decrease in albumin will decrease anion gap by 0.25 mmoles (LITFL); 2.5 mEq/L ... for every 1g/dL (10 g/L) fall in albumin (MSD)", "needs_review": false},
+  {"id": "hh_pk", "value": 6.1, "unit": "", "sources": ["wiki_hh"], "quote": "pH=6.1+log10([HCO3−]/(0.0307×PCO2))", "needs_review": false},
+  {"id": "hh_solubility", "value": 0.03, "unit": "mmol/L per mmHg", "sources": ["wiki_hh"], "quote": "Wikipedia gives 0.0307", "needs_review": true, "_why": "The task specifies 0.03 (the common teaching value). 0.0307 would lower every pH by about 0.013."},
+  {"id": "pa_per_mmhg", "value": 133.322387415, "unit": "Pa", "sources": ["wiki_mmhg"], "quote": "precisely 133.322387415 pascals", "needs_review": false},
+  {"id": "ag_answer_tolerance", "value": 1, "unit": "mmol/L", "sources": [], "quote": "", "needs_review": false, "_why": "Scoring decision, not a medical value: a typed anion gap within ±1 of the correct one counts."},
+  {"id": "generator_ranges", "value": null, "unit": "", "sources": ["hamilton2017"], "quote": "Case 2: HCO3 42, Cl 85; Case 3: PaCO2 11.1 kPa (83 mmHg) (Hamilton)", "needs_review": true, "_why": "Team decision 2026-12-17: realistic floors. Generated ranges: pH 7.00–7.65, PaCO2 20–85 mmHg, HCO3 8–45, Na 134–146, Cl 85–120, albumin 20–45 g/L. Please confirm."},
+  {"id": "ph_side_ref", "value": 7.40, "unit": "", "sources": ["ats_abg"], "quote": "", "needs_review": true, "_why": "ATS (paraphrase): an acidosis or alkalosis may be present even with a normal pH (7.35–7.45). Using 7.40 to pick the side is a common teaching rule, not quoted from an opened source."},
+  {"id": "generator_near_normal_ph", "value": null, "unit": "", "sources": [], "quote": "", "needs_review": true, "_why": "Team decision 2026-12-17: level 3 generates high-AG metabolic acidosis + respiratory alkalosis as a near-normal-pH mixed disorder: pH 7.36–7.39, HCO3 12–20, PaCO2 20–33 and at least 3.5 mmHg below Winter's. With PaCO2 >= 20 no clear case exists outside 7.35–7.45 or above 7.40 (brute force). The interpreter uses the 7.40 side rule (metabolic primary), then Winter's reveals the respiratory alkalosis; feedback teaches that a normal pH does not mean a normal gas. The normal-AG version is still not generated."}
+ ],
+ "worked_examples": [
+  {"id": "hamilton2017_case1", "source": "hamilton2017", "values": {"ph": 7.18, "paco2_kpa": 2.1, "hco3": 7, "na": 138, "cl": 95}, "stated": "acidaemia; metabolic acidosis; low PaCO2 read as respiratory compensation; high anion gap (HAGMA)"},
+  {"id": "hamilton2017_case2", "source": "hamilton2017", "values": {"ph": 7.49, "paco2_kpa": 5.8, "hco3": 42, "na": 142, "cl": 85}, "stated": "alkalaemia; metabolic alkalosis; partial respiratory compensation; anion gap 13 'normal' (computed with total CO2 44)"},
+  {"id": "hamilton2017_case3", "source": "hamilton2017", "values": {"ph": 7.21, "paco2_kpa": 11.1, "hco3": 35, "na": 140, "cl": 94}, "stated": "acidaemia; respiratory acidosis (acute exacerbation of COPD, raised bicarbonate); anion gap 12 normal"},
+  {"id": "hamilton2017_case4", "source": "hamilton2017", "values": {"ph": 7.25, "paco2_kpa": 4.2, "hco3": 17, "na": 134, "cl": 104}, "stated": "acidaemia; metabolic acidosis; partial respiratory compensation; anion gap 12 normal (computed with total CO2 18)"},
+  {"id": "msd_example", "source": "msd_acid_base", "values": {"ph": 7.40, "paco2": 41, "hco3": 22, "na": 137, "cl": 90}, "stated": "anion gap 25; predicted Pco2 = 1.5 (22) + 8 ± 2 = 41 ± 2, respiratory compensation appropriate"}
+ ]
+}
