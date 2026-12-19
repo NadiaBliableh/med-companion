@@ -150,6 +150,7 @@ class ProfileApi {
 
   /// طلب خام مع التوكن (GET أو DELETE، أو POST بجسم JSON اختياري). يرمي عند 401 وانقطاع
   /// الاتصال فقط؛ باقي الردود يفسّرها المستدعي (يحتاج رمز الخطأ و Retry-After).
+  /// timeout: 20 ثانية افتراضيًا؛ المدرّس الذكي يمرّر مهلة أطول.
   Future<http.Response> send(
     String method,
     String path, {

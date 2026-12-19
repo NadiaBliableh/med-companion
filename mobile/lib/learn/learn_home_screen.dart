@@ -74,6 +74,7 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
           subjectTitle: s.title,
           onSignedOut: widget.onSignedOut,
           onOpenLesson: (lesson) {
+            // الربط بمفتاح الدرس الثابت (lesson_key)، لا بالعنوان ولا برقم الـid.
             final interactiveLessonNumber =
                 interactiveLessonNumbers[lesson.lessonKey];
             Navigator.of(context).push(

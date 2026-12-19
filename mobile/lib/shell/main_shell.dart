@@ -73,6 +73,7 @@ class _MainShellState extends State<MainShell> {
       textDirection: appTextDirection,
       child: Scaffold(
         body: _page(),
+        // المدرّس الذكي على تاب Learn فقط (لا فوق OSCE ولا Profile).
         floatingActionButton: _index == 0 ? AiTutorLauncher(api: _api) : null,
         bottomNavigationBar: NavigationBar(
           backgroundColor: pCard,
