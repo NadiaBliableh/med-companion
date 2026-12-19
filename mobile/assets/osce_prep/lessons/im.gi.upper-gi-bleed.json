@@ -1,6 +1,6 @@
 {
   "id": "im.gi.upper-gi-bleed",
-  "version": 2,
+  "version": 3,
   "title": {
     "ar": "النزيف الهضمي العلوي",
     "en": "Upper gastrointestinal bleeding"
@@ -10,6 +10,24 @@
     "en": "A patient with vomiting of blood or black stool: stability and resuscitation first, then a focused history of the cause, risk scoring, and endoscopy at the right time."
   },
   "minutes": 12,
+  "scenario": {
+    "vignette": {
+      "ar": "امرأة في الستينات تقيأت دماً مرتين هذا الصباح وتشعر بدوخة.",
+      "en": "A woman in her sixties vomited blood twice this morning and feels dizzy."
+    },
+    "task": {
+      "ar": "تقييم الاستقرار أولاً، ثم تاريخ مرضي مركّز عن السبب، ثم الخطوات الأولى. لم تظهر هذه الغرفة في تقارير النجاح حتى الآن.",
+      "en": "Stability first, then a focused history of the cause, then the first steps. This room has not appeared in the An-Najah reports so far."
+    },
+    "minutes": 7,
+    "note": {
+      "ar": "حوالي 7 دقائق للغرفة. العلامة كما وردت في تقرير إحدى الدفعات: 7.5 للفحص و2.5 للنقاش.",
+      "en": "About 7 minutes per room. Marks as reported by one batch: 7.5 for the examination and 2.5 for the discussion."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Room timing (about 7 minutes) and the 7.5/2.5 mark split come from students' reports (batch 121), not from the department; confirm before the exam season. No upper GI bleeding room was found in the An-Najah reports (the closest was epigastric pain and peptic ulcer disease with a low MCV), so the vignette and the questions are built on the lesson's sources only."
+  },
   "pre_question": {
     "id": "pre",
     "question": {
@@ -370,6 +388,216 @@
       "en": "Not calling a senior and the endoscopy team early."
     }
   ],
+  "checkpoints": [
+    {
+      "id": "c-history",
+      "section": "history",
+      "question": {
+        "ar": "أي أدوية يُسأل عنها دائماً عند الشك بنزيف من قرحة؟",
+        "en": "Which drugs are always asked about when a bleeding ulcer is suspected?"
+      },
+      "options": [
+        {
+          "ar": "الفيتامينات",
+          "en": "Vitamins"
+        },
+        {
+          "ar": "مضادات الالتهاب غير الستيرويدية والأسبرين ومضادات التخثر",
+          "en": "Non-steroidal anti-inflammatory drugs, aspirin and anticoagulants"
+        },
+        {
+          "ar": "قطرات العين",
+          "en": "Eye drops"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "عدم السؤال عن هذه الأدوية خطأ شائع، وهي من أهم أسباب النزيف ومما يُراجَع بعده.",
+        "en": "Not asking about these drugs is a common mistake; they are a major cause of bleeding and are reviewed afterwards."
+      }
+    },
+    {
+      "id": "c-examination",
+      "section": "examination",
+      "question": {
+        "ar": "أي علامة مبكرة على فقد الدم تظهر قبل هبوط الضغط والمريض مستلقٍ؟",
+        "en": "Which early sign of blood loss appears before the lying blood pressure falls?"
+      },
+      "options": [
+        {
+          "ar": "هبوط الضغط عند الوقوف",
+          "en": "A postural drop in blood pressure"
+        },
+        {
+          "ar": "اليرقان",
+          "en": "Jaundice"
+        },
+        {
+          "ar": "تضخّم الطحال",
+          "en": "An enlarged spleen"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "هبوط الضغط الانتصابي علامة مبكرة على الصدمة.",
+        "en": "A postural drop in blood pressure is an early sign of shock."
+      }
+    },
+    {
+      "id": "c-investigations",
+      "section": "investigations",
+      "question": {
+        "ar": "الهيموغلوبين طبيعي في الساعات الأولى بعد نزيف كبير. ماذا يعني؟",
+        "en": "The haemoglobin is normal in the first hours after a large bleed. What does that mean?"
+      },
+      "options": [
+        {
+          "ar": "النزيف بسيط ولا حاجة للمتابعة",
+          "en": "The bleed is small and needs no follow-up"
+        },
+        {
+          "ar": "المصدر من الجهاز الهضمي السفلي",
+          "en": "The source is in the lower gastrointestinal tract"
+        },
+        {
+          "ar": "لا يطمئن: قد يكون طبيعياً في البداية",
+          "en": "It does not reassure: it can be normal early on"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "الهيموغلوبين قد يبقى طبيعياً في البداية، فلا يُعتمد عليه لتقدير حجم النزيف.",
+        "en": "Haemoglobin can stay normal early on, so it is not relied on to judge the size of the bleed."
+      }
+    },
+    {
+      "id": "c-pitfalls",
+      "section": "pitfalls",
+      "question": {
+        "ar": "مريض غير مستقر يتقيأ دماً. ما الذي يأتي أولاً؟",
+        "en": "An unstable patient is vomiting blood. What comes first?"
+      },
+      "options": [
+        {
+          "ar": "تاريخ مرضي كامل ومفصّل",
+          "en": "A full, detailed history"
+        },
+        {
+          "ar": "الإنعاش بطريقة ABCDE وطلب المساعدة",
+          "en": "ABCDE resuscitation and a call for help"
+        },
+        {
+          "ar": "حساب مقياس Rockall",
+          "en": "Calculating the Rockall score"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "أخذ تاريخ طويل من مريض غير مستقر قبل الإنعاش خطأ. الفحص والإنعاش يجريان معاً.",
+        "en": "Taking a long history from an unstable patient before resuscitation is a mistake. Examination and resuscitation go together."
+      }
+    }
+  ],
+  "examiner": {
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Questions and mistakes are students' recollections of their rooms, not a medical reference. The short answers were written from the lesson's sources and standard teaching; a doctor reviews every answer before release. No upper GI bleeding room was found in the An-Najah reports (the closest was epigastric pain and peptic ulcer disease with a low MCV), so the vignette and the questions are built on the lesson's sources only. Only e6 is from the reports; the mistakes shown are the general ones.",
+    "seconds": 150,
+    "questions": [
+      {
+        "id": "e1",
+        "asked": false,
+        "question": {
+          "ar": "ما أسباب النزيف الهضمي العلوي؟",
+          "en": "What are the causes of upper GI bleeding?"
+        },
+        "answer": {
+          "ar": "القرحة الهضمية، دوالي المريء، تمزّق Mallory-Weiss، التهاب المعدة أو المريء، والأورام.",
+          "en": "Peptic ulcer, oesophageal varices, a Mallory-Weiss tear, gastritis or oesophagitis, and malignancy."
+        },
+        "source": "MSD Manual Professional: Overview of gastrointestinal bleeding"
+      },
+      {
+        "id": "e2",
+        "asked": false,
+        "question": {
+          "ar": "ما الخطوات الأولى عند مريض غير مستقر؟",
+          "en": "What are the first steps in an unstable patient?"
+        },
+        "answer": {
+          "ar": "ABCDE، خطّان وريديان واسعان، تحاليل مع زمرة الدم واختبار التوافق، سوائل ودم، وطلب الطبيب المسؤول وفريق التنظير مبكراً.",
+          "en": "ABCDE, two wide-bore cannulae, bloods with a group and crossmatch, fluids and blood, and an early call to a senior and the endoscopy team."
+        },
+        "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+      },
+      {
+        "id": "e3",
+        "asked": false,
+        "question": {
+          "ar": "أي مقاييس الخطورة تُستعمل، ومتى؟",
+          "en": "Which risk scores are used, and when?"
+        },
+        "answer": {
+          "ar": "Glasgow-Blatchford عند التقييم الأول، وRockall كاملاً بعد التنظير.",
+          "en": "Glasgow-Blatchford at first assessment, and the full Rockall after endoscopy."
+        },
+        "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+      },
+      {
+        "id": "e4",
+        "asked": false,
+        "question": {
+          "ar": "متى يُجرى التنظير؟",
+          "en": "When is endoscopy done?"
+        },
+        "answer": {
+          "ar": "فور الإنعاش لغير المستقر بنزيف شديد، وخلال 24 ساعة من الدخول لباقي المرضى.",
+          "en": "Immediately after resuscitation for an unstable patient with severe bleeding, and within 24 hours of admission for the rest."
+        },
+        "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+      },
+      {
+        "id": "e5",
+        "asked": false,
+        "question": {
+          "ar": "عند الشك بنزيف الدوالي، ماذا يُضاف؟",
+          "en": "When variceal bleeding is suspected, what is added?"
+        },
+        "answer": {
+          "ar": "terlipressin ومضاد حيوي وقائي قبل التنظير، ثم ربط الدوالي أثناء التنظير.",
+          "en": "Terlipressin and a prophylactic antibiotic before endoscopy, then band ligation at endoscopy."
+        },
+        "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
+      },
+      {
+        "id": "e6",
+        "asked": true,
+        "question": {
+          "ar": "ألم في أعلى البطن مع MCV منخفض. بماذا يُفكَّر؟",
+          "en": "Epigastric pain with a low MCV: what is considered?"
+        },
+        "answer": {
+          "ar": "فقد دم مزمن من قرحة هضمية سبّب فقر دم بعوز الحديد.",
+          "en": "Chronic blood loss from a peptic ulcer causing iron deficiency anaemia."
+        },
+        "source": "An-Najah past OSCE reports"
+      }
+    ],
+    "mistakes": [
+      {
+        "ar": "ذكر علامة لم تُشاهَد أو تُسمَع فعلاً، فقط لأن تشخيص الحالة معروف من الزملاء.",
+        "en": "Stating a finding that was not actually seen or heard, only because classmates named the diagnosis."
+      },
+      {
+        "ar": "نسيان الخصوصية (إغلاق الباب) أو شكر المريض تحت التوتر.",
+        "en": "Forgetting privacy (closing the door) or thanking the patient under stress."
+      },
+      {
+        "ar": "صرف الوقت على الفحص العام، فلا يبقى وقت للجزء المطلوب.",
+        "en": "Spending the time on the general examination, with none left for the part that was asked for."
+      }
+    ]
+  },
   "key_points": [
     {
       "ar": "الإنعاش أولاً: ABCDE، خطّان وريديان واسعان، وفصيلة الدم مع تحضير وحدات.",
@@ -395,7 +623,164 @@
       "source": "NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management"
     }
   ],
+  "spot": {
+    "intro": {
+      "ar": "هذا وصف كتبه طالب عن أدائه في الغرفة. المطلوب: تحديد الجمل التي فيها خطأ، ثم «تحقق».",
+      "en": "A student wrote this account of their own performance in the room. The task: pick the sentences that contain a mistake, then check."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "s5 and s7 are general real mistakes from the An-Najah reports; s2 and s4 come from the lesson's own pitfalls (NICE CG141). No upper GI bleeding room was found in the An-Najah reports (the closest was epigastric pain and peptic ulcer disease with a low MCV), so the vignette and the questions are built on the lesson's sources only.",
+    "segments": [
+      {
+        "id": "s1",
+        "text": {
+          "ar": "رأيت المريض شاحباً ومتعرّقاً، فبدأت بـABCDE وطلبت المساعدة.",
+          "en": "I saw that the patient was pale and sweaty, so I started with ABCDE and called for help."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s2",
+        "text": {
+          "ar": "أخذت تاريخاً مرضياً كاملاً ومفصّلاً قبل أي إنعاش.",
+          "en": "I took a full, detailed history before any resuscitation."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "المريض غير المستقر يُنعَش ويُفحَص في الوقت نفسه، والتاريخ يُختصر.",
+          "en": "An unstable patient is resuscitated and examined at the same time, and the history is kept short."
+        }
+      },
+      {
+        "id": "s3",
+        "text": {
+          "ar": "سألت عن مضادات الالتهاب، مضادات التخثر، والكحول.",
+          "en": "I asked about anti-inflammatory drugs, anticoagulants and alcohol."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s4",
+        "text": {
+          "ar": "أول هيموغلوبين كان طبيعياً، فقلت إن النزيف بسيط.",
+          "en": "The first haemoglobin was normal, so I said the bleed was small."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "الهيموغلوبين قد يكون طبيعياً في الساعات الأولى ولا يطمئن.",
+          "en": "Haemoglobin can be normal in the first hours and does not reassure."
+        }
+      },
+      {
+        "id": "s5",
+        "text": {
+          "ar": "قلت إن هناك عناكب وعائية لأنني توقعت مرضاً في الكبد، ولم أنظر فعلاً.",
+          "en": "I said there were spider naevi because I expected liver disease; I had not actually looked."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "تحذير متكرر في تقارير النجاح: يُذكر ما شوهد وسُمع فقط، لا ما يُتوقع من التشخيص.",
+          "en": "A repeated warning in the An-Najah reports: report only what was seen and heard, not what the diagnosis predicts."
+        }
+      },
+      {
+        "id": "s6",
+        "text": {
+          "ar": "طلبت زمرة الدم واختبار التوافق وذكرت مقياس Glasgow-Blatchford.",
+          "en": "I asked for a group and crossmatch and named the Glasgow-Blatchford score."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s7",
+        "text": {
+          "ar": "أنهيت الفحص وخرجت دون شكر المريض.",
+          "en": "I finished and left without thanking the patient."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "شكر المريض بند عليه علامة، وذُكر في التقارير أن ممتحنة قالت ذلك صراحة.",
+          "en": "Thanking the patient carries a mark; the reports mention an examiner saying so explicitly."
+        }
+      }
+    ]
+  },
+  "resources": {
+    "history": [
+      {
+        "type": "article",
+        "title": "Haematemesis – OSCE Case",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/haematemesis-osce-case/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Peptic Ulcer Disease",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/peptic-ulcer-disease/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "examination": [
+      {
+        "type": "guideline",
+        "title": "The ABCDE Approach",
+        "source": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "ABCDE Assessment – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/abcde-approach/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "investigations": [
+      {
+        "type": "guideline",
+        "title": "Acute upper gastrointestinal bleeding in over 16s: management (CG141)",
+        "source": "NICE",
+        "url": "https://www.nice.org.uk/guidance/cg141",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Glasgow-Blatchford Bleeding Score (GBS)",
+        "source": "MDCalc",
+        "url": "https://www.mdcalc.com/calc/518/glasgow-blatchford-bleeding-score-gbs",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Overview of Gastrointestinal Bleeding",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/gastrointestinal-disorders/gastrointestinal-bleeding/overview-of-gastrointestinal-bleeding",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Varices",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/gastrointestinal-disorders/gastrointestinal-bleeding/varices",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "pitfalls": []
+  },
   "practice": {
+    "case_key": "um_omar_ugib",
     "case_title": "Vomiting blood – Upper GI bleed",
     "station_title": {
       "ar": "محطة تدريب: تقيؤ الدم",
@@ -405,6 +790,7 @@
   "quiz": [
     {
       "id": "q1",
+      "section": "investigations",
       "question": {
         "ar": "أي مقياس يُستعمل عند التقييم الأول لمريض النزيف الهضمي العلوي، قبل التنظير؟",
         "en": "Which score is used at the first assessment of a patient with upper GI bleeding, before endoscopy?"
@@ -436,6 +822,7 @@
     },
     {
       "id": "q2",
+      "section": "investigations",
       "question": {
         "ar": "مريض مستقر بعد براز أسود ليوم واحد، وأُدخل المستشفى. متى يُجرى التنظير؟",
         "en": "A stable patient is admitted after one day of black stool. When is endoscopy done?"
@@ -467,6 +854,7 @@
     },
     {
       "id": "q3",
+      "section": "investigations",
       "question": {
         "ar": "مريض تشمّع كبد معروف يتقيأ دماً أحمر بغزارة. ما الذي يُعطى عند الوصول إضافة إلى الإنعاش؟",
         "en": "A patient with known cirrhosis is vomiting large amounts of red blood. What is given at presentation in addition to resuscitation?"
@@ -498,6 +886,7 @@
     },
     {
       "id": "q4",
+      "section": "investigations",
       "question": {
         "ar": "أي نتيجة مخبرية تدعم أن مصدر النزيف من الجهاز الهضمي العلوي؟",
         "en": "Which laboratory result supports an upper GI source of bleeding?"
@@ -528,6 +917,7 @@
     },
     {
       "id": "q5",
+      "section": "investigations",
       "question": {
         "ar": "متى يُعطى مثبّط مضخة البروتون في النزيف غير الدوالي؟",
         "en": "When is a proton pump inhibitor given in non-variceal bleeding?"

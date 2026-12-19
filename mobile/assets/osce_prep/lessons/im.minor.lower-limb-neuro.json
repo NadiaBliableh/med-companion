@@ -1,6 +1,6 @@
 {
   "id": "im.minor.lower-limb-neuro",
-  "version": 2,
+  "version": 3,
   "title": {
     "ar": "الفحص العصبي للأطراف السفلية (UMNL)",
     "en": "Lower limb neurological examination (UMNL)"
@@ -10,6 +10,24 @@
     "en": "A neurological examination of the legs in a fixed order: inspection, gait, tone, power, reflexes, sensation and coordination, separating an upper motor neuron pattern from a lower motor neuron one."
   },
   "minutes": 12,
+  "scenario": {
+    "vignette": {
+      "ar": "امرأة في الثلاثينات تشكو من ضعف وتيبّس في الساقين منذ عدة أسابيع.",
+      "en": "A woman in her thirties has had weakness and stiffness of both legs for several weeks."
+    },
+    "task": {
+      "ar": "فحص عصبي للطرفين السفليين، ثم نقاش: عصبون علوي أم سفلي، الأسباب، والفحوصات. الحالة المتكررة: ضعف مع فرط منعكسات وعلامة Babinski.",
+      "en": "A neurological examination of the lower limbs, then a discussion: upper or lower motor neuron, the causes and the tests. The recurring case: weakness with brisk reflexes and a Babinski sign."
+    },
+    "minutes": 7,
+    "note": {
+      "ar": "حوالي 7 دقائق للغرفة. العلامة كما وردت في تقرير إحدى الدفعات: 7.5 للفحص و2.5 للنقاش.",
+      "en": "About 7 minutes per room. Marks as reported by one batch: 7.5 for the examination and 2.5 for the discussion."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Room timing (about 7 minutes) and the 7.5/2.5 mark split come from students' reports (batch 121), not from the department; confirm before the exam season."
+  },
   "pre_question": {
     "id": "pre",
     "question": {
@@ -398,6 +416,246 @@
       "en": "Listing signs without summarising them as an upper or lower motor neuron pattern."
     }
   ],
+  "checkpoints": [
+    {
+      "id": "c-history",
+      "section": "history",
+      "question": {
+        "ar": "أي عرض مع ضعف الساقين يستدعي تصرفاً عاجلاً؟",
+        "en": "Which symptom with leg weakness calls for urgent action?"
+      },
+      "options": [
+        {
+          "ar": "تعب بعد المشي الطويل",
+          "en": "Tiredness after a long walk"
+        },
+        {
+          "ar": "احتباس البول أو خدر حول الشرج",
+          "en": "Urinary retention or numbness around the anus"
+        },
+        {
+          "ar": "ألم في الركبة عند صعود الدرج",
+          "en": "Knee pain on climbing stairs"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "اضطراب المصرّات أو الخدر حول الشرج مع ضعف الساقين يعني انضغاطاً محتملاً يحتاج تصويراً عاجلاً.",
+        "en": "Sphincter disturbance or perianal numbness with leg weakness means possible compression that needs urgent imaging."
+      }
+    },
+    {
+      "id": "c-examination",
+      "section": "examination",
+      "question": {
+        "ar": "المنعكس يبدو غائباً من المحاولة الأولى. ما الخطوة التالية؟",
+        "en": "A reflex seems absent on the first attempt. What is the next step?"
+      },
+      "options": [
+        {
+          "ar": "تسجيله غائباً",
+          "en": "Record it as absent"
+        },
+        {
+          "ar": "الانتقال إلى الإحساس",
+          "en": "Move on to sensation"
+        },
+        {
+          "ar": "إعادته مع التقوية (reinforcement)",
+          "en": "Repeat it with reinforcement"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "لا يُسمّى المنعكس غائباً قبل إعادته مع التقوية. اسم المناورة سُئل عنه في النجاح.",
+        "en": "A reflex is not called absent until it has been repeated with reinforcement. The name of the manoeuvre was asked at An-Najah."
+      }
+    },
+    {
+      "id": "c-investigations",
+      "section": "investigations",
+      "question": {
+        "ar": "علامات عصبون علوي في الساقين مع مستوى حسّي على الجذع. ما أول فحص؟",
+        "en": "Upper motor neuron signs in both legs with a sensory level on the trunk: what is the first test?"
+      },
+      "options": [
+        {
+          "ar": "رنين مغناطيسي للنخاع الشوكي",
+          "en": "MRI of the spinal cord"
+        },
+        {
+          "ar": "تخطيط الأعصاب",
+          "en": "Nerve conduction studies"
+        },
+        {
+          "ar": "صورة بسيطة للركبتين",
+          "en": "Plain X-rays of the knees"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "المستوى الحسّي مع علامات العصبون العلوي في الساقين يوجّه إلى النخاع الشوكي، ويُطلب عاجلاً عند الشك بالانضغاط.",
+        "en": "A sensory level with upper motor neuron signs in the legs points to the spinal cord; it is urgent when compression is suspected."
+      }
+    },
+    {
+      "id": "c-pitfalls",
+      "section": "pitfalls",
+      "question": {
+        "ar": "بماذا يُختم عرض نتائج الفحص؟",
+        "en": "How is the presentation of the findings rounded off?"
+      },
+      "options": [
+        {
+          "ar": "بتعداد العلامات فقط",
+          "en": "By listing the signs only"
+        },
+        {
+          "ar": "بتلخيصها كنمط عصبون علوي أو سفلي",
+          "en": "By summarising them as an upper or lower motor neuron pattern"
+        },
+        {
+          "ar": "بطلب كل الفحوصات الممكنة",
+          "en": "By asking for every possible test"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "تعداد العلامات دون تلخيصها كنمط خطأ شائع. الممتحن يسأل دائماً: علوي أم سفلي؟",
+        "en": "Listing signs without summarising them as a pattern is a common mistake. The examiner always asks: upper or lower?"
+      }
+    }
+  ],
+  "examiner": {
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Questions and mistakes are students' recollections of their rooms, not a medical reference. The short answers were written from the lesson's sources and standard teaching; a doctor reviews every answer before release. Nerve roots differ between sources (the local OSCE Stop sheet gives S1,2 for the ankle jerk and L2/L3 for hip flexion); the reports say the examiners expected S1.",
+    "seconds": 150,
+    "questions": [
+      {
+        "id": "e1",
+        "asked": true,
+        "question": {
+          "ar": "ما الفرق بين إصابة العصبون العلوي والسفلي؟",
+          "en": "What is the difference between an upper and a lower motor neuron lesion?"
+        },
+        "answer": {
+          "ar": "العلوي: زيادة التوتر، فرط المنعكسات، الرمع، واستجابة أخمصية باسطة. السفلي: ضمور، ارتجافات حزمية، نقص التوتر، ونقص أو غياب المنعكسات.",
+          "en": "Upper: increased tone, brisk reflexes, clonus and an extensor plantar response. Lower: wasting, fasciculations, reduced tone and reduced or absent reflexes."
+        },
+        "source": "Geeky Medics: Lower limb neurological examination"
+      },
+      {
+        "id": "e2",
+        "asked": true,
+        "question": {
+          "ar": "ما التشخيص التفريقي لإصابة العصبون العلوي؟",
+          "en": "What is the differential diagnosis of an upper motor neuron lesion?"
+        },
+        "answer": {
+          "ar": "ورم، التصلّب المتعدد، إصابة رضّية، وجلطة دماغية.",
+          "en": "A tumour, multiple sclerosis, trauma and stroke."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e3",
+        "asked": true,
+        "question": {
+          "ar": "أي تصوير يُطلب؟",
+          "en": "Which imaging is requested?"
+        },
+        "answer": {
+          "ar": "رنين مغناطيسي للدماغ والنخاع الشوكي.",
+          "en": "MRI of the brain and the spinal cord."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e4",
+        "asked": true,
+        "question": {
+          "ar": "كيف يُشخَّص التصلّب المتعدد، ولماذا البزل القطني؟",
+          "en": "How is multiple sclerosis diagnosed, and why a lumbar puncture?"
+        },
+        "answer": {
+          "ar": "نوبات عصبية متفرقة في الزمان والمكان تدعمها آفات في الرنين المغناطيسي. البزل القطني للبحث عن الشرائط قليلة النسائل في السائل الدماغي الشوكي.",
+          "en": "Neurological episodes separated in time and place, supported by lesions on MRI. The lumbar puncture looks for oligoclonal bands in the cerebrospinal fluid."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e5",
+        "asked": true,
+        "question": {
+          "ar": "ما الفرق بين التشنّج (spasticity) والصمل (rigidity)؟",
+          "en": "What is the difference between spasticity and rigidity?"
+        },
+        "answer": {
+          "ar": "التشنّج: مقاومة تزيد مع سرعة الحركة ثم ترتخي فجأة، وهو علامة عصبون علوي. الصمل: مقاومة ثابتة طوال الحركة، وهو علامة خارج هرمية كما في الباركنسونية.",
+          "en": "Spasticity: resistance that rises with the speed of movement and then gives way, an upper motor neuron sign. Rigidity: the same resistance throughout the movement, an extrapyramidal sign as in parkinsonism."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e6",
+        "asked": true,
+        "question": {
+          "ar": "ما درجات القوة العضلية؟",
+          "en": "What are the grades of muscle power?"
+        },
+        "answer": {
+          "ar": "مقياس MRC من 0 إلى 5: 0 لا حركة، 1 ارتعاشة تقلّص، 2 حركة مع إلغاء الجاذبية، 3 حركة ضد الجاذبية، 4 ضد مقاومة جزئية، 5 قوة طبيعية.",
+          "en": "The MRC scale from 0 to 5: 0 no movement, 1 a flicker of contraction, 2 movement with gravity eliminated, 3 movement against gravity, 4 against some resistance, 5 normal power."
+        },
+        "source": "OSCE Stop: Lower limb neurological exam.pdf, p. 1"
+      },
+      {
+        "id": "e7",
+        "asked": true,
+        "question": {
+          "ar": "ما اسم المناورة التي تُظهر منعكساً غائباً، وما جذر منعكس الكاحل؟",
+          "en": "What is the manoeuvre that brings out an absent reflex called, and what is the root of the ankle jerk?"
+        },
+        "answer": {
+          "ar": "التقوية (reinforcement): شدّ اليدين المتشابكتين. جذر منعكس الكاحل S1.",
+          "en": "Reinforcement: pulling the clasped hands apart. The root of the ankle jerk is S1."
+        },
+        "source": "Geeky Medics: Lower limb neurological examination"
+      },
+      {
+        "id": "e8",
+        "asked": true,
+        "question": {
+          "ar": "ضعف صاعد مع غياب المنعكسات بعد عدوى. ما التشخيص؟",
+          "en": "Ascending weakness with absent reflexes after an infection: what is the diagnosis?"
+        },
+        "answer": {
+          "ar": "متلازمة Guillain-Barré، وهي نمط عصبون سفلي.",
+          "en": "Guillain-Barré syndrome, a lower motor neuron pattern."
+        },
+        "source": "An-Najah past OSCE reports"
+      }
+    ],
+    "mistakes": [
+      {
+        "ar": "عدم معرفة اسم مناورة التقوية (reinforcement).",
+        "en": "Not knowing the name of the reinforcement manoeuvre."
+      },
+      {
+        "ar": "عدم معرفة جذر منعكس الكاحل (S1).",
+        "en": "Not knowing the root of the ankle jerk (S1)."
+      },
+      {
+        "ar": "عدم معرفة كيف يُبحث عن الارتجافات الحزمية إذا لم تظهر.",
+        "en": "Not knowing how to look for fasciculations when none are seen."
+      },
+      {
+        "ar": "نسيان الخصوصية عند كشف الساقين.",
+        "en": "Forgetting privacy when exposing the legs."
+      }
+    ]
+  },
   "key_points": [
     {
       "ar": "الترتيب: معاينة، مشية، توتر، قوة، منعكسات، إحساس، تناسق.",
@@ -420,9 +678,213 @@
       "en": "Weakness of both legs with a sensory level or sphincter disturbance means urgent imaging of the cord."
     }
   ],
+  "spot": {
+    "intro": {
+      "ar": "هذا وصف كتبه طالب عن أدائه في الغرفة. المطلوب: تحديد الجمل التي فيها خطأ، ثم «تحقق».",
+      "en": "A student wrote this account of their own performance in the room. The task: pick the sentences that contain a mistake, then check."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "s1, s3 and s4 come from the An-Najah reports; s6 comes from the lesson's own pitfall and the first discussion question in the reports.",
+    "segments": [
+      {
+        "id": "s1",
+        "text": {
+          "ar": "كشفت الساقين والباب مفتوح.",
+          "en": "I exposed both legs with the door open."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: نسيان الخصوصية.",
+          "en": "A real mistake from the reports: privacy was forgotten."
+        }
+      },
+      {
+        "id": "s2",
+        "text": {
+          "ar": "بحثت بالمعاينة عن الضمور والارتجافات الحزمية، ثم راقبت المشية.",
+          "en": "I inspected for wasting and fasciculations, then watched the gait."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s3",
+        "text": {
+          "ar": "منعكس الكاحل لم يظهر من المحاولة الأولى، فسجّلته غائباً.",
+          "en": "The ankle jerk did not appear on the first attempt, so I recorded it as absent."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: يُعاد المنعكس مع التقوية قبل تسميته غائباً.",
+          "en": "A real mistake from the reports: the reflex is repeated with reinforcement before it is called absent."
+        }
+      },
+      {
+        "id": "s4",
+        "text": {
+          "ar": "سألني الممتحن عن جذر منعكس الكاحل فقلت L4.",
+          "en": "The examiner asked for the root of the ankle jerk and I said L4."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: جذر منعكس الكاحل S1.",
+          "en": "A real mistake from the reports: the root of the ankle jerk is S1."
+        }
+      },
+      {
+        "id": "s5",
+        "text": {
+          "ar": "فحصت الاستجابة الأخمصية بأداة غير حادة على الحافة الخارجية لأخمص القدم.",
+          "en": "I tested the plantar response with a blunt object along the outer edge of the sole."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s6",
+        "text": {
+          "ar": "عدّدت العلامات واحدة واحدة وتوقفت، دون القول إنها عصبون علوي أو سفلي.",
+          "en": "I listed the signs one by one and stopped, without saying upper or lower motor neuron."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "أول سؤال في النقاش: علوي أم سفلي؟ العرض يُختم بتلخيص النمط.",
+          "en": "The first discussion question is: upper or lower? The presentation ends with the pattern."
+        }
+      },
+      {
+        "id": "s7",
+        "text": {
+          "ar": "شكرت المريضة وغطّيت ساقيها.",
+          "en": "I thanked the patient and covered the legs."
+        },
+        "mistake": false
+      }
+    ]
+  },
+  "order": {
+    "steps": [
+      "inspection",
+      "tone",
+      "power",
+      "reflexes",
+      "plantar",
+      "sensation"
+    ],
+    "source": "Geeky Medics: Lower limb neurological examination (OSCE guide); OSCE Stop: Lower limb neurological exam.pdf, p. 1–2",
+    "needs_review": true,
+    "review_note": "Only steps whose order agrees in both sources are used. The two differ on the rest: OSCE Stop tests coordination before sensation, Geeky Medics after it; OSCE Stop also takes more than 2 beats of clonus as abnormal where the lesson says more than 5."
+  },
+  "resources": {
+    "history": [
+      {
+        "type": "article",
+        "title": "Neurological History Taking – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/neurological-history-taking-osce-guide/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Cauda Equina Syndrome (CES)",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/cauda-equina-syndrome-ces/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "examination": [
+      {
+        "type": "video",
+        "title": "Lower Limb Neurological Examination | OSCE Guide",
+        "source": "Geeky Medics (YouTube)",
+        "url": "https://www.youtube.com/watch?v=IdmQSVZN05I",
+        "lang": "en",
+        "minutes": 9,
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Lower Limb Neurological Examination – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/lower-limb-neurological-examination/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Reflex Exam (Deep Tendon Reflexes)",
+        "source": "Stanford Medicine 25",
+        "url": "https://stanfordmedicine25.stanford.edu/the25/tendon.html",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "book",
+        "title": "16.4 The Sensory and Motor Exams",
+        "source": "OpenStax Anatomy and Physiology 2e",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/16-4-the-sensory-and-motor-exams",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "investigations": [
+      {
+        "type": "guideline",
+        "title": "Spinal metastases and metastatic spinal cord compression (NG234)",
+        "source": "NICE",
+        "url": "https://www.nice.org.uk/guidance/ng234",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "guideline",
+        "title": "Suspected neurological conditions: recognition and referral (NG127)",
+        "source": "NICE",
+        "url": "https://www.nice.org.uk/guidance/ng127",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Spinal Cord Compression",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/neurologic-disorders/spinal-cord-disorders/spinal-cord-compression",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Multiple Sclerosis (MS)",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/multiple-sclerosis/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "pitfalls": [
+      {
+        "type": "article",
+        "title": "Neurological Examination of the Lower Limbs",
+        "source": "Patient.info (professional)",
+        "url": "https://patient.info/doctor/history-examination/neurological-examination-of-the-lower-limbs",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "How To Assess Muscle Strength",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/neurologic-disorders/neurologic-examination/how-to-assess-muscle-strength",
+        "lang": "en",
+        "needs_review": true
+      }
+    ]
+  },
   "quiz": [
     {
       "id": "q1",
+      "section": "examination",
       "question": {
         "ar": "ما الترتيب الصحيح للفحص العصبي للأطراف السفلية بعد المعاينة والمشية؟",
         "en": "After inspection and gait, what is the correct order of the lower limb neurological examination?"
@@ -454,6 +916,7 @@
     },
     {
       "id": "q2",
+      "section": "examination",
       "question": {
         "ar": "أي جذر عصبي يُفحص بمنعكس الكاحل؟",
         "en": "Which nerve root is tested by the ankle jerk?"
@@ -487,6 +950,7 @@
     },
     {
       "id": "q3",
+      "section": "examination",
       "question": {
         "ar": "مريض لديه ضعف في الساقين، توتر زائد، منعكسات نشطة، واستجابة أخمصية باسطة في الجهتين، مع فقد الإحساس تحت مستوى السرّة واحتباس بول. أين الآفة؟",
         "en": "A patient has weakness of both legs, increased tone, brisk reflexes and extensor plantars on both sides, with sensory loss below the umbilicus and urinary retention. Where is the lesion?"
@@ -518,6 +982,7 @@
     },
     {
       "id": "q4",
+      "section": "examination",
       "question": {
         "ar": "أي علامة تدل على آفة العصبون المحرّك السفلي وليس العلوي؟",
         "en": "Which sign points to a lower rather than an upper motor neuron lesion?"

@@ -1,6 +1,6 @@
 {
   "id": "im.resp.examination",
-  "version": 2,
+  "version": 3,
   "title": {
     "ar": "فحص الصدر الكامل",
     "en": "Full chest examination"
@@ -10,6 +10,24 @@
     "en": "The respiratory examination from the periphery to the chest in a fixed order: inspection, palpation, percussion and auscultation, front then back, linking the signs to a diagnosis."
   },
   "minutes": 12,
+  "scenario": {
+    "vignette": {
+      "ar": "رجل في الستينات، مدخّن منذ سنوات طويلة، يشكو من ضيق نفس.",
+      "en": "A man in his sixties with a long smoking history has breathlessness."
+    },
+    "task": {
+      "ar": "فحص الصدر. قد يقول الممتحن «فحص الصدر من الخلف فقط»، ثم يسأل عن العلامات وتفسيرها.",
+      "en": "A chest examination. The examiner may say \"examine the chest from the back only\", then asks about the signs and what they mean."
+    },
+    "minutes": 7,
+    "note": {
+      "ar": "حوالي 7 دقائق للغرفة. العلامة كما وردت في تقرير إحدى الدفعات: 7.5 للفحص و2.5 للنقاش.",
+      "en": "About 7 minutes per room. Marks as reported by one batch: 7.5 for the examination and 2.5 for the discussion."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Room timing (about 7 minutes) and the 7.5/2.5 mark split come from students' reports (batch 121), not from the department; confirm before the exam season."
+  },
   "pre_question": {
     "id": "pre",
     "question": {
@@ -392,6 +410,250 @@
       "en": "Forgetting hand hygiene, asking about pain, and covering the patient afterwards."
     }
   ],
+  "checkpoints": [
+    {
+      "id": "c-history",
+      "section": "history",
+      "question": {
+        "ar": "ماذا يقيس «pack-years» في تاريخ التدخين؟",
+        "en": "What does \"pack-years\" measure in a smoking history?"
+      },
+      "options": [
+        {
+          "ar": "كمية التدخين ومدته معاً",
+          "en": "The amount and the duration of smoking together"
+        },
+        {
+          "ar": "عدد محاولات الإقلاع",
+          "en": "The number of attempts to stop"
+        },
+        {
+          "ar": "عمر بدء التدخين فقط",
+          "en": "Only the age at which smoking started"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "السؤال عن التدخين يشمل الكمية والمدة، وهما معاً يحددان مقدار التعرّض.",
+        "en": "The smoking question covers amount and duration; together they give the exposure."
+      }
+    },
+    {
+      "id": "c-examination",
+      "section": "examination",
+      "question": {
+        "ar": "أي خطوة تسبق جسّ تمدّد الصدر والرجفان اللمسي؟",
+        "en": "Which step comes before palpating chest expansion and tactile fremitus?"
+      },
+      "options": [
+        {
+          "ar": "القرع",
+          "en": "Percussion"
+        },
+        {
+          "ar": "التسمّع",
+          "en": "Auscultation"
+        },
+        {
+          "ar": "تحديد موضع الرغامى",
+          "en": "Checking the position of the trachea"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "الرغامى تُفحص قبل الانتقال إلى الصدر. البدء بالرجفان اللمسي قبل الرغامى خطأ خُصمت عليه علامات في النجاح.",
+        "en": "The trachea is checked before moving to the chest. Starting tactile fremitus before the trachea lost marks at An-Najah."
+      }
+    },
+    {
+      "id": "c-investigations",
+      "section": "investigations",
+      "question": {
+        "ar": "أي فحص يفرّق بين النمط الانسدادي والنمط التقييدي في المرض المزمن؟",
+        "en": "Which test separates an obstructive from a restrictive pattern in chronic disease?"
+      },
+      "options": [
+        {
+          "ar": "صورة الصدر",
+          "en": "Chest X-ray"
+        },
+        {
+          "ar": "قياس التنفس (spirometry)",
+          "en": "Spirometry"
+        },
+        {
+          "ar": "غازات الدم الشرياني",
+          "en": "Arterial blood gas"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "قياس التنفس يحدد النمط: انسدادي أو تقييدي.",
+        "en": "Spirometry defines the pattern: obstructive or restrictive."
+      }
+    },
+    {
+      "id": "c-pitfalls",
+      "section": "pitfalls",
+      "question": {
+        "ar": "أين توجد معظم علامات الفحص الصدري؟",
+        "en": "Where are most signs found on chest examination?"
+      },
+      "options": [
+        {
+          "ar": "في مقدمة الصدر فقط",
+          "en": "On the front of the chest only"
+        },
+        {
+          "ar": "في اليدين",
+          "en": "In the hands"
+        },
+        {
+          "ar": "في ظهر الصدر",
+          "en": "On the back of the chest"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "نسيان فحص الصدر من الخلف خطأ شائع، ومعظم العلامات هناك.",
+        "en": "Forgetting the back of the chest is a common mistake, and most signs are found there."
+      }
+    }
+  ],
+  "examiner": {
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Questions and mistakes are students' recollections of their rooms, not a medical reference. The short answers were written from the lesson's sources and standard teaching; a doctor reviews every answer before release.",
+    "seconds": 150,
+    "questions": [
+      {
+        "id": "e1",
+        "asked": true,
+        "question": {
+          "ar": "أي فص لا يُسمع من الخلف؟",
+          "en": "Which lobe is not heard from the back?"
+        },
+        "answer": {
+          "ar": "الفص الأوسط الأيمن: يُسمع من الأمام ومن الإبط.",
+          "en": "The right middle lobe: it is heard from the front and in the axilla."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e2",
+        "asked": true,
+        "question": {
+          "ar": "قرع أصمّ مع رجفان لمسي منخفض، وقرع أصمّ مع تنفس قصبي: ما الفرق؟",
+          "en": "Dull percussion with reduced fremitus, and dull percussion with bronchial breathing: what is the difference?"
+        },
+        "answer": {
+          "ar": "الأول انصباب جنبي، والثاني تكثّف رئوي.",
+          "en": "The first is a pleural effusion; the second is consolidation."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e3",
+        "asked": true,
+        "question": {
+          "ar": "ما أسباب انحراف الرغامى؟",
+          "en": "What are the causes of tracheal deviation?"
+        },
+        "answer": {
+          "ar": "تُدفع بعيداً عن انصباب كبير أو استرواح ضاغط، وتُسحب نحو انخماص الرئة.",
+          "en": "It is pushed away from a large effusion or a tension pneumothorax, and pulled towards a collapsed lung."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e4",
+        "asked": true,
+        "question": {
+          "ar": "ما الفرق بين الخراخر الناعمة والخشنة؟",
+          "en": "What is the difference between fine and coarse crackles?"
+        },
+        "answer": {
+          "ar": "الناعمة: تليّف رئوي أو وذمة رئوية. الخشنة: توسّع القصبات أو تكثّف.",
+          "en": "Fine: pulmonary fibrosis or pulmonary oedema. Coarse: bronchiectasis or consolidation."
+        },
+        "source": "OSCE Stop: Respiratory_exam.pdf, p. 2"
+      },
+      {
+        "id": "e5",
+        "asked": true,
+        "question": {
+          "ar": "ما التشخيص التفريقي للرعاش الخافق (asterixis)؟",
+          "en": "What is the differential diagnosis of a flapping tremor (asterixis)?"
+        },
+        "answer": {
+          "ar": "احتباس ثاني أكسيد الكربون، الاعتلال الدماغي الكبدي، والفشل الكلوي.",
+          "en": "Carbon dioxide retention, hepatic encephalopathy and renal failure."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e6",
+        "asked": true,
+        "question": {
+          "ar": "ما تعريف التنفس الحويصلي؟",
+          "en": "What is vesicular breathing?"
+        },
+        "answer": {
+          "ar": "صوت التنفس الطبيعي: ناعم، الشهيق فيه أطول من الزفير، وبلا فاصل بينهما.",
+          "en": "The normal breath sound: soft, with inspiration longer than expiration and no gap between them."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e7",
+        "asked": true,
+        "question": {
+          "ar": "لماذا تُستعمل معايير Light؟",
+          "en": "What are Light's criteria used for?"
+        },
+        "answer": {
+          "ar": "للتفريق بين الانصباب النضحي والرشحي بمقارنة بروتين وLDH سائل الجنب بقيمهما في المصل.",
+          "en": "To separate an exudate from a transudate by comparing pleural fluid protein and LDH with their serum values."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e8",
+        "asked": true,
+        "question": {
+          "ar": "ما مراحل تعجّر الأصابع وأسبابه التنفسية؟",
+          "en": "What are the stages of clubbing and its respiratory causes?"
+        },
+        "answer": {
+          "ar": "يبدأ بليونة سرير الظفر وزوال زاويته، ثم زيادة تحدّب الظفر، ثم شكل عصا الطبل. الأسباب: سرطان الرئة، توسّع القصبات، والتليّف الرئوي. ليس من علامات COPD.",
+          "en": "It starts with a spongy nail bed and loss of the nail angle, then increased curvature of the nail, then a drumstick shape. Causes: lung cancer, bronchiectasis and pulmonary fibrosis. It is not a sign of COPD."
+        },
+        "source": "An-Najah past OSCE reports"
+      }
+    ],
+    "mistakes": [
+      {
+        "ar": "تأجيل الرجفان اللمسي. قال الممتحن: الترتيب لا يهمّني، يهمّني أنه لم يُعمل.",
+        "en": "Putting off tactile fremitus. The examiner said: I don't mind the order, I mind that it was not done."
+      },
+      {
+        "ar": "القرع نزولاً على جهة واحدة من الظهر بدل مقارنة اليمين باليسار في كل مستوى.",
+        "en": "Percussing down one side of the back instead of comparing right with left at each level."
+      },
+      {
+        "ar": "البدء بالرجفان اللمسي قبل فحص الرغامى.",
+        "en": "Starting tactile fremitus before checking the trachea."
+      },
+      {
+        "ar": "قول «decreased air entry» والممتحن يريد «decreased breath sounds».",
+        "en": "Saying \"decreased air entry\" when the examiner wants \"decreased breath sounds\"."
+      },
+      {
+        "ar": "عدم ملاحظة الحداب: الصدر البرميلي ليس دائماً COPD.",
+        "en": "Not noticing kyphosis: a barrel chest is not always COPD."
+      }
+    ]
+  },
   "key_points": [
     {
       "ar": "الترتيب ثابت: معاينة، جسّ، قرع، تسمّع، من الأمام ثم من الخلف.",
@@ -414,9 +676,205 @@
       "en": "The trachea moves away from a large effusion and tension pneumothorax, and towards collapse."
     }
   ],
+  "spot": {
+    "intro": {
+      "ar": "هذا وصف كتبه طالب عن أدائه في الغرفة. المطلوب: تحديد الجمل التي فيها خطأ، ثم «تحقق».",
+      "en": "A student wrote this account of their own performance in the room. The task: pick the sentences that contain a mistake, then check."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "All four mistakes come from the An-Najah reports; a doctor confirms the wording.",
+    "segments": [
+      {
+        "id": "s1",
+        "text": {
+          "ar": "عقّمت يديّ، عرّفت بنفسي، أغلقت الباب وأخذت الإذن.",
+          "en": "I cleaned my hands, introduced myself, closed the door and asked for permission."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s2",
+        "text": {
+          "ar": "بدأت بالرجفان اللمسي، ثم فحصت موضع الرغامى.",
+          "en": "I started with tactile fremitus, then checked the position of the trachea."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: الرغامى أولاً، ثم جسّ الصدر.",
+          "en": "A real mistake from the reports: the trachea comes first, then palpation of the chest."
+        }
+      },
+      {
+        "id": "s3",
+        "text": {
+          "ar": "قرعت الجهة اليمنى من الظهر كلها نزولاً، ثم الجهة اليسرى كلها.",
+          "en": "I percussed all the way down the right side of the back, then all the way down the left."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: القرع بمقارنة اليمين باليسار في كل مستوى.",
+          "en": "A real mistake from the reports: percussion compares right with left at each level."
+        }
+      },
+      {
+        "id": "s4",
+        "text": {
+          "ar": "تسمّعت في مواضع القرع نفسها والمريض يتنفس بعمق من الفم.",
+          "en": "I auscultated at the same sites as percussion while the patient breathed deeply through the mouth."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s5",
+        "text": {
+          "ar": "قلت في النتيجة: «decreased air entry في القاعدة اليمنى».",
+          "en": "I reported: \"decreased air entry at the right base\"."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: الممتحن يريد «decreased breath sounds».",
+          "en": "A real mistake from the reports: the examiner wants \"decreased breath sounds\"."
+        }
+      },
+      {
+        "id": "s6",
+        "text": {
+          "ar": "رأيت صدراً برميلياً فقلت «هذا COPD» دون النظر إلى العمود الفقري.",
+          "en": "I saw a barrel-shaped chest and said \"this is COPD\" without looking at the spine."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: الحداب يعطي الشكل نفسه، والصدر البرميلي ليس دائماً COPD.",
+          "en": "A real mistake from the reports: kyphosis gives the same shape, and a barrel chest is not always COPD."
+        }
+      },
+      {
+        "id": "s7",
+        "text": {
+          "ar": "شكرت المريض وغطّيت صدره.",
+          "en": "I thanked the patient and covered the chest."
+        },
+        "mistake": false
+      }
+    ]
+  },
+  "order": {
+    "steps": [
+      "hands",
+      "trachea",
+      "chest_inspection",
+      "expansion",
+      "percussion",
+      "auscultation"
+    ],
+    "source": "Geeky Medics: Respiratory examination (OSCE guide); OSCE Stop: Respiratory_exam.pdf, p. 1–2",
+    "needs_review": true,
+    "review_note": "The sequence matches the lesson and the local OSCE Stop sheet (trachea before the chest); confirm it is the order taught at An-Najah."
+  },
+  "resources": {
+    "history": [
+      {
+        "type": "article",
+        "title": "Respiratory History Taking – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/respiratory-history-taking/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Shortness of Breath History Taking – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/shortness-of-breath-history-taking-osce-guide/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "examination": [
+      {
+        "type": "video",
+        "title": "Respiratory Examination | OSCE Guide",
+        "source": "Geeky Medics (YouTube)",
+        "url": "https://www.youtube.com/watch?v=gRWSyqatWQQ",
+        "lang": "en",
+        "minutes": 10,
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Respiratory Examination – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/respiratory-examination-2/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Pulmonary Exam: Percussion & Inspection",
+        "source": "Stanford Medicine 25",
+        "url": "https://stanfordmedicine25.stanford.edu/the25/pulmonary.html",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "book",
+        "title": "22.3 The Process of Breathing",
+        "source": "OpenStax Anatomy and Physiology 2e",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "investigations": [
+      {
+        "type": "article",
+        "title": "Chest X-ray (CXR) Interpretation",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/chest-x-ray-interpretation-a-methodical-approach/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Spirometry Interpretation",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/spirometry-interpretation/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Pleural Effusion",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/pleural-effusion/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "pitfalls": [
+      {
+        "type": "article",
+        "title": "Respiratory Examination",
+        "source": "Oxford Medical Education",
+        "url": "https://oxfordmedicaleducation.com/clinical-examinations/respiratory-examination/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Respiratory System History and Examination",
+        "source": "Patient.info (professional)",
+        "url": "https://patient.info/doctor/history-examination/respiratory-system-history-and-examination",
+        "lang": "en",
+        "needs_review": true
+      }
+    ]
+  },
   "quiz": [
     {
       "id": "q1",
+      "section": "examination",
       "question": {
         "ar": "ما الترتيب الصحيح لفحص الصدر؟",
         "en": "What is the correct order for examining the chest?"
@@ -448,6 +906,7 @@
     },
     {
       "id": "q2",
+      "section": "examination",
       "question": {
         "ar": "قرع أصمّ مع تنفس قصبي ورنين صوتي زائد في الفص السفلي الأيسر. ما التشخيص؟",
         "en": "Dull percussion with bronchial breathing and increased vocal resonance over the left lower lobe. What is the diagnosis?"
@@ -479,6 +938,7 @@
     },
     {
       "id": "q3",
+      "section": "examination",
       "question": {
         "ar": "مريض بضيق نفس مفاجئ، قرع مفرط الرنين وأصوات تنفس غائبة في الجهة اليمنى، والرغامى منزاحة إلى اليسار. ما التشخيص؟",
         "en": "A patient has sudden breathlessness, hyper-resonant percussion and absent breath sounds on the right, and the trachea is pushed to the left. What is the diagnosis?"
@@ -510,6 +970,7 @@
     },
     {
       "id": "q4",
+      "section": "examination",
       "question": {
         "ar": "رجفة خافقة في اليدين مع مدّ الرسغين عند مريض COPD. على ماذا تدل؟",
         "en": "A flapping tremor of the hands with the wrists extended in a patient with COPD. What does it suggest?"

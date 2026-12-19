@@ -11,6 +11,9 @@ class PrepRepository {
   static const String catalogAsset = 'assets/osce_prep/catalog.json';
 
   final AssetBundle _bundle;
+
+  /// مصدر الملفات نفسه، لتحميل صور الأقسام من حيث يُحمَّل الدرس.
+  AssetBundle get bundle => _bundle;
   PrepCatalog? _catalog;
 
   Future<PrepCatalog> catalog() async {

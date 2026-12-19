@@ -15,6 +15,7 @@ const Color learnBad = Color(0xFFFF8A80);
 enum LearnResourceType {
   video('video', Icons.play_circle_outline),
   article('article', Icons.article_outlined),
+  guideline('guideline', Icons.fact_check_outlined), // إرشادات سريرية (NICE/ESC/BTS…)، غالبًا PDF
   lecture('lecture', Icons.co_present_outlined),
   book('book', Icons.menu_book_outlined);
 
@@ -25,6 +26,7 @@ enum LearnResourceType {
   String get label => switch (this) {
         video => tr('فيديو', 'Video'),
         article => tr('مقال', 'Article'),
+        guideline => tr('إرشادات سريرية', 'Guideline'),
         lecture => tr('محاضرة', 'Lecture'),
         book => tr('كتاب', 'Book'),
       };
@@ -96,9 +98,16 @@ String learnKeepIsolates(String s) =>
 
 /// رابط «مراجعة البطاقة ③» تحت خطوة خاطئة. الرقم داخل دائرة مرسومة (لا رمز ③، فليس في كل الخطوط).
 class LearnReviewLink extends StatelessWidget {
-  const LearnReviewLink({super.key, required this.buttonKey, required this.number, required this.onPressed});
+  const LearnReviewLink({
+    super.key,
+    required this.buttonKey,
+    required this.number,
+    required this.onPressed,
+    this.label,
+  });
   final Key buttonKey; // على الزر نفسه (الـ Align بعرض السطر كله)
   final int number;
+  final String? label; // نص الرابط؛ الافتراضي «مراجعة البطاقة» (OSCE Prep: «مراجعة القسم»)
   final VoidCallback onPressed;
 
   @override
@@ -115,7 +124,7 @@ class LearnReviewLink extends StatelessWidget {
               children: [
                 const Icon(Icons.school_outlined, size: 18),
                 const SizedBox(width: 6),
-                Text(tr('مراجعة البطاقة', 'Review card')),
+                Flexible(child: Text(label ?? tr('مراجعة البطاقة', 'Review card'))),
                 const SizedBox(width: 6),
                 CircleAvatar(
                   radius: 10,

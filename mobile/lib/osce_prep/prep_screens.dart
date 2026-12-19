@@ -6,6 +6,7 @@ import '../osce/osce_models.dart';
 import '../profile/profile_theme.dart';
 import 'prep_lesson_screen.dart';
 import 'prep_models.dart';
+import 'prep_progress.dart';
 import 'prep_repository.dart';
 
 /// يجلب حالات OSCE المتاحة (لزر «تدرّب على محطة»). null = لا ربط بالمحطات.
@@ -76,6 +77,7 @@ class PrepScaffold extends StatelessWidget {
 }
 
 /// بطاقة صف: أيقونة + عنوان + سطر فرعي + سهم، أو قفل و«قريبًا» إن كانت مقفلة.
+/// [progress] (اختياري) يضيف شريط تقدّم تحت السطر الفرعي، و[completed] شارة «مكتمل».
 class PrepCard extends StatelessWidget {
   const PrepCard({
     super.key,
@@ -84,12 +86,16 @@ class PrepCard extends StatelessWidget {
     required this.subtitle,
     required this.onTap,
     this.highlight = false,
+    this.progress,
+    this.completed = false,
   });
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback? onTap; // null = مقفلة
   final bool highlight;
+  final double? progress; // 0–1؛ null = بلا شريط
+  final bool completed;
 
   @override
   Widget build(BuildContext context) {
@@ -143,6 +149,34 @@ class PrepCard extends StatelessWidget {
                               color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 3),
                       Text(subtitle, style: const TextStyle(color: pMuted, fontSize: 13.5)),
+                      if (completed) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          key: const ValueKey('prep-card-completed'),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.check_circle, color: Color(0xFF34D399), size: 16),
+                            const SizedBox(width: 4),
+                            Text(tr('مكتمل', 'Completed'),
+                                style: const TextStyle(
+                                    color: Color(0xFF34D399),
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700)),
+                          ],
+                        ),
+                      ] else if (progress != null && progress! > 0) ...[
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(999),
+                          child: LinearProgressIndicator(
+                            key: const ValueKey('prep-card-progress'),
+                            value: progress!.clamp(0, 1).toDouble(),
+                            minHeight: 4,
+                            backgroundColor: pTrack,
+                            valueColor: const AlwaysStoppedAnimation(pTeal),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -173,9 +207,10 @@ String _lessonsLabel(int n) =>
 
 /// الشاشة الأولى: التخصصات (من الفهرس).
 class PrepSpecialtiesScreen extends StatefulWidget {
-  const PrepSpecialtiesScreen({super.key, this.repository, this.loadCases});
+  const PrepSpecialtiesScreen({super.key, this.repository, this.loadCases, this.progressStore});
   final PrepRepository? repository; // null = ملفات التطبيق (rootBundle)
   final PrepCaseLoader? loadCases;
+  final PrepProgressStore? progressStore; // null = تخزين الجهاز
 
   @override
   State<PrepSpecialtiesScreen> createState() => _PrepSpecialtiesScreenState();
@@ -183,6 +218,7 @@ class PrepSpecialtiesScreen extends StatefulWidget {
 
 class _PrepSpecialtiesScreenState extends State<PrepSpecialtiesScreen> {
   late final PrepRepository _repo = widget.repository ?? PrepRepository();
+  late final PrepProgressStore _progress = widget.progressStore ?? SecurePrepProgressStore();
   late Future<PrepCatalog> _future = _repo.catalog();
 
   @override
@@ -226,7 +262,10 @@ class _PrepSpecialtiesScreenState extends State<PrepSpecialtiesScreen> {
       onTap: s.available
           ? () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => PrepSystemsScreen(
-                    specialty: s, repository: _repo, loadCases: widget.loadCases),
+                    specialty: s,
+                    repository: _repo,
+                    loadCases: widget.loadCases,
+                    progressStore: _progress),
               ))
           : null,
     );
@@ -240,10 +279,12 @@ class PrepSystemsScreen extends StatelessWidget {
     required this.specialty,
     required this.repository,
     this.loadCases,
+    this.progressStore,
   });
   final PrepSpecialty specialty;
   final PrepRepository repository;
   final PrepCaseLoader? loadCases;
+  final PrepProgressStore? progressStore;
 
   @override
   Widget build(BuildContext context) {
@@ -264,7 +305,10 @@ class PrepSystemsScreen extends StatelessWidget {
             onTap: s.available
                 ? () => Navigator.of(context).push(MaterialPageRoute(
                       builder: (_) => PrepLessonsScreen(
-                          system: s, repository: repository, loadCases: loadCases),
+                          system: s,
+                          repository: repository,
+                          loadCases: loadCases,
+                          progressStore: progressStore),
                     ))
                 : null,
           ),
@@ -273,20 +317,54 @@ class PrepSystemsScreen extends StatelessWidget {
   }
 }
 
-/// الشاشة الثالثة: دروس النظام.
-class PrepLessonsScreen extends StatelessWidget {
+/// الشاشة الثالثة: دروس النظام، وعلى كل درس شريط تقدّمه أو «مكتمل».
+class PrepLessonsScreen extends StatefulWidget {
   const PrepLessonsScreen({
     super.key,
     required this.system,
     required this.repository,
     this.loadCases,
+    this.progressStore,
   });
   final PrepSystem system;
   final PrepRepository repository;
   final PrepCaseLoader? loadCases;
+  final PrepProgressStore? progressStore; // null = تخزين الجهاز
+
+  @override
+  State<PrepLessonsScreen> createState() => _PrepLessonsScreenState();
+}
+
+class _PrepLessonsScreenState extends State<PrepLessonsScreen> {
+  late final PrepProgressStore _store = widget.progressStore ?? SecurePrepProgressStore();
+  PrepProgress _progress = PrepProgress();
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  // القائمة تظهر فورًا؛ التقدّم يُضاف حين يُقرأ (وبعد العودة من درس).
+  Future<void> _reload() async {
+    final progress = await _store.load();
+    if (mounted) setState(() => _progress = progress);
+  }
+
+  Future<void> _open(PrepLessonRef l) async {
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => PrepLessonScreen(
+          lessonRef: l,
+          repository: widget.repository,
+          loadCases: widget.loadCases,
+          progressStore: _store),
+    ));
+    await _reload();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final system = widget.system;
     return PrepScaffold(
       title: system.title.text,
       subtitle: tr('الدروس', 'Lessons'),
@@ -302,12 +380,9 @@ class PrepLessonsScreen extends StatelessWidget {
                     ? tr('درس وكويز', 'Lesson and quiz')
                     : tr('${l.minutes} دقيقة · درس وكويز', '${l.minutes} min · lesson and quiz')),
             highlight: l.available,
-            onTap: l.available
-                ? () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => PrepLessonScreen(
-                          lessonRef: l, repository: repository, loadCases: loadCases),
-                    ))
-                : null,
+            progress: l.available ? _progress.peek(l.id)?.fraction : null,
+            completed: l.available && (_progress.peek(l.id)?.completed ?? false),
+            onTap: l.available ? () => _open(l) : null,
           ),
       ]),
     );

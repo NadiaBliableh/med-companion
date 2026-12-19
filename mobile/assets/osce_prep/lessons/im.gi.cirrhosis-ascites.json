@@ -1,6 +1,6 @@
 {
   "id": "im.gi.cirrhosis-ascites",
-  "version": 2,
+  "version": 3,
   "title": {
     "ar": "تشمّع الكبد والاستسقاء (SAAG وSBP)",
     "en": "Cirrhosis and ascites (SAAG and SBP)"
@@ -10,6 +10,24 @@
     "en": "A patient with a distended abdomen and signs of chronic liver disease: looking for the cause of the cirrhosis and of its decompensation, examining for the disease and its complications, and interpreting ascitic fluid with the SAAG and the neutrophil count."
   },
   "minutes": 14,
+  "scenario": {
+    "vignette": {
+      "ar": "رجل في الخمسينات يشكو من انتفاخ متزايد في البطن واصفرار في العينين.",
+      "en": "A man in his fifties has increasing abdominal swelling and yellow eyes."
+    },
+    "task": {
+      "ar": "فحص البطن بحثاً عن علامات مرض الكبد المزمن والاستسقاء، ثم نقاش: أسباب الاستسقاء، SAAG، والعلاج. أكثر حالة تكررت في غرفة البطن.",
+      "en": "An abdominal examination for signs of chronic liver disease and ascites, then a discussion: the causes of ascites, the SAAG and the treatment. The most repeated case in the abdomen room."
+    },
+    "minutes": 7,
+    "note": {
+      "ar": "حوالي 7 دقائق للغرفة. العلامة كما وردت في تقرير إحدى الدفعات: 7.5 للفحص و2.5 للنقاش.",
+      "en": "About 7 minutes per room. Marks as reported by one batch: 7.5 for the examination and 2.5 for the discussion."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Room timing (about 7 minutes) and the 7.5/2.5 mark split come from students' reports (batch 121), not from the department; confirm before the exam season."
+  },
   "pre_question": {
     "id": "pre",
     "question": {
@@ -429,6 +447,233 @@
       "en": "Asking about alcohol in a judgemental way."
     }
   ],
+  "checkpoints": [
+    {
+      "id": "c-history",
+      "section": "history",
+      "question": {
+        "ar": "أي مما يلي محرّض معروف لانتكاس مريض التشمّع؟",
+        "en": "Which of these is a known trigger for decompensation in cirrhosis?"
+      },
+      "options": [
+        {
+          "ar": "عدوى حديثة أو دواء مهدّئ جديد",
+          "en": "A recent infection or a new sedative"
+        },
+        {
+          "ar": "المشي اليومي",
+          "en": "A daily walk"
+        },
+        {
+          "ar": "تقليل الملح في الطعام",
+          "en": "Cutting down on salt"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "المحرّضات: العدوى، النزيف الهضمي، العودة للكحول، الإمساك أو الجفاف، وأدوية جديدة مثل المهدّئات.",
+        "en": "The triggers: infection, gastrointestinal bleeding, a return to alcohol, constipation or dehydration, and new drugs such as sedatives."
+      }
+    },
+    {
+      "id": "c-examination",
+      "section": "examination",
+      "question": {
+        "ar": "أي علامة في اليدين تدل على الاعتلال الدماغي الكبدي؟",
+        "en": "Which sign in the hands points to hepatic encephalopathy?"
+      },
+      "options": [
+        {
+          "ar": "احمرار الراحتين",
+          "en": "Palmar erythema"
+        },
+        {
+          "ar": "تعجّر الأصابع",
+          "en": "Clubbing"
+        },
+        {
+          "ar": "الرعاش الخافق عند بسط الرسغين",
+          "en": "A flapping tremor with the wrists extended"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "الرعاش الخافق مع تقييم الوعي والتوجّه هو فحص الاعتلال الدماغي. احمرار الراحتين علامة مرض كبد مزمن.",
+        "en": "The flapping tremor, with an assessment of consciousness and orientation, tests for encephalopathy. Palmar erythema is a sign of chronic liver disease."
+      }
+    },
+    {
+      "id": "c-investigations",
+      "section": "investigations",
+      "question": {
+        "ar": "كيف يُحسب SAAG؟",
+        "en": "How is the SAAG calculated?"
+      },
+      "options": [
+        {
+          "ar": "ألبومين سائل الاستسقاء ناقص ألبومين المصل",
+          "en": "Ascitic fluid albumin minus serum albumin"
+        },
+        {
+          "ar": "ألبومين المصل ناقص ألبومين سائل الاستسقاء",
+          "en": "Serum albumin minus ascitic fluid albumin"
+        },
+        {
+          "ar": "بروتين المصل مقسوماً على بروتين السائل",
+          "en": "Serum protein divided by fluid protein"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "SAAG هو الفرق: ألبومين المصل ناقص ألبومين السائل، ويدل على وجود ارتفاع ضغط الوريد البابي.",
+        "en": "The SAAG is the difference: serum albumin minus fluid albumin, and it shows whether portal hypertension is present."
+      }
+    },
+    {
+      "id": "c-pitfalls",
+      "section": "pitfalls",
+      "question": {
+        "ar": "عدد العدلات في سائل الاستسقاء مرتفع والزرع لم يظهر بعد. ما التصرف؟",
+        "en": "The ascitic neutrophil count is raised and the culture is not back yet. What is done?"
+      },
+      "options": [
+        {
+          "ar": "انتظار نتيجة الزرع",
+          "en": "Wait for the culture result"
+        },
+        {
+          "ar": "إعادة البزل بعد أسبوع",
+          "en": "Repeat the tap in a week"
+        },
+        {
+          "ar": "بدء المضاد الحيوي الوريدي دون انتظار",
+          "en": "Start the intravenous antibiotic without waiting"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "انتظار الزرع قبل علاج SBP خطأ. العلاج يبدأ فوراً حسب سياسة المستشفى.",
+        "en": "Waiting for culture before treating SBP is a mistake. Treatment starts at once according to local policy."
+      }
+    }
+  ],
+  "examiner": {
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Questions and mistakes are students' recollections of their rooms, not a medical reference. The short answers were written from the lesson's sources and standard teaching; a doctor reviews every answer before release.",
+    "seconds": 150,
+    "questions": [
+      {
+        "id": "e1",
+        "asked": true,
+        "question": {
+          "ar": "ما أسباب الاستسقاء؟",
+          "en": "What are the causes of ascites?"
+        },
+        "answer": {
+          "ar": "مع ارتفاع ضغط الوريد البابي: التشمّع، قصور القلب، وتخثّر الأوردة الكبدية. وبدونه: الأورام، السل، التهاب البنكرياس، والمتلازمة الكلائية.",
+          "en": "With portal hypertension: cirrhosis, heart failure and hepatic vein thrombosis. Without it: malignancy, tuberculosis, pancreatitis and nephrotic syndrome."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e2",
+        "asked": true,
+        "question": {
+          "ar": "كيف يفرّق SAAG مع البروتين الكلي بين استسقاء القلب واستسقاء الكبد؟",
+          "en": "How do the SAAG and the total protein separate cardiac from liver ascites?"
+        },
+        "answer": {
+          "ar": "SAAG مرتفع في الحالتين. بروتين السائل مرتفع في قصور القلب ومنخفض في التشمّع.",
+          "en": "The SAAG is high in both. The fluid protein is high in heart failure and low in cirrhosis."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e3",
+        "asked": true,
+        "question": {
+          "ar": "ما علاج الاستسقاء؟",
+          "en": "What is the treatment of ascites?"
+        },
+        "answer": {
+          "ar": "تقييد الملح، spironolactone كخط أول، ثم إضافة furosemide عند الحاجة، وبزل علاجي مع تعويض الألبومين للاستسقاء المتوتر.",
+          "en": "Salt restriction, spironolactone as first line, then furosemide added when needed, and therapeutic drainage with albumin replacement for tense ascites."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e4",
+        "asked": true,
+        "question": {
+          "ar": "مريض تشمّع مع حرارة. بماذا يُفكَّر وكيف يُشخَّص؟",
+          "en": "A patient with cirrhosis has a fever. What is considered and how is it diagnosed?"
+        },
+        "answer": {
+          "ar": "التهاب الصفاق الجرثومي العفوي (SBP): بزل تشخيصي مع عدد العدلات في السائل، ومضاد حيوي وريدي دون انتظار الزرع.",
+          "en": "Spontaneous bacterial peritonitis (SBP): a diagnostic tap with an ascitic neutrophil count, and an intravenous antibiotic without waiting for culture."
+        },
+        "source": "Geeky Medics: Ascitic fluid interpretation"
+      },
+      {
+        "id": "e5",
+        "asked": true,
+        "question": {
+          "ar": "ما مضاعفات التشمّع؟",
+          "en": "What are the complications of cirrhosis?"
+        },
+        "answer": {
+          "ar": "الاستسقاء، SBP، نزيف الدوالي، الاعتلال الدماغي الكبدي، المتلازمة الكبدية الكلوية، وسرطان الكبد.",
+          "en": "Ascites, SBP, variceal bleeding, hepatic encephalopathy, hepatorenal syndrome and liver cancer."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e6",
+        "asked": true,
+        "question": {
+          "ar": "ما أسباب التشمّع؟",
+          "en": "What are the causes of cirrhosis?"
+        },
+        "answer": {
+          "ar": "الكحول، التهاب الكبد B وC، الكبد الدهني، التهاب الكبد المناعي الذاتي، وداء ترسّب الحديد وداء Wilson.",
+          "en": "Alcohol, hepatitis B and C, fatty liver disease, autoimmune hepatitis, haemochromatosis and Wilson's disease."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e7",
+        "asked": true,
+        "question": {
+          "ar": "كيف يُتابَع المريض؟",
+          "en": "How is the patient followed up?"
+        },
+        "answer": {
+          "ar": "أمواج فوق صوتية دورية للكشف عن سرطان الكبد، وتنظير علوي للبحث عن الدوالي.",
+          "en": "Regular ultrasound to detect liver cancer, and upper GI endoscopy to look for varices."
+        },
+        "source": "NICE NG50: Cirrhosis in over 16s: assessment and management"
+      }
+    ],
+    "mistakes": [
+      {
+        "ar": "الإجابة بـfurosemide كعلاج أول للاستسقاء. الممتحن أراد spironolactone كخط أول.",
+        "en": "Answering furosemide as the first treatment for ascites. The examiner wanted spironolactone as first line."
+      },
+      {
+        "ar": "نسيان تقييد الملح.",
+        "en": "Forgetting salt restriction."
+      },
+      {
+        "ar": "نسيان القرع، فلا تُفحص الأصمّية المتنقلة.",
+        "en": "Forgetting percussion, so shifting dullness is never tested."
+      },
+      {
+        "ar": "ذكر علامة لم تُشاهَد أو تُسمَع فعلاً، فقط لأن تشخيص الحالة معروف من الزملاء.",
+        "en": "Stating a finding that was not actually seen or heard, only because classmates named the diagnosis."
+      }
+    ]
+  },
   "key_points": [
     {
       "ar": "البحث عن سبب التشمّع وعن محرّض التدهور: عدوى، نزيف، كحول، أدوية، إمساك.",
@@ -457,9 +702,201 @@
       "review_note": "Threshold is the widely taught value, but its primary source (BSG/EASL ascites guidance) is outside the agreed source list. Confirm the value and that the Geeky Medics article states it."
     }
   ],
+  "spot": {
+    "intro": {
+      "ar": "هذا وصف كتبه طالب عن أدائه في الغرفة. المطلوب: تحديد الجمل التي فيها خطأ، ثم «تحقق».",
+      "en": "A student wrote this account of their own performance in the room. The task: pick the sentences that contain a mistake, then check."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "All four mistakes come from the An-Najah reports; a doctor confirms the wording.",
+    "segments": [
+      {
+        "id": "s1",
+        "text": {
+          "ar": "عقّمت يديّ، عرّفت بنفسي، أغلقت الباب وأخذت الإذن.",
+          "en": "I cleaned my hands, introduced myself, closed the door and asked for permission."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s2",
+        "text": {
+          "ar": "في اليدين بحثت عن احمرار الراحتين والرعاش الخافق.",
+          "en": "In the hands I looked for palmar erythema and a flapping tremor."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s3",
+        "text": {
+          "ar": "رأيت بطناً منتفخاً ولم أفحص الأصمّية المتنقلة.",
+          "en": "I saw a distended abdomen and did not test for shifting dullness."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "نسيان القرع خطأ حقيقي من التقارير، والأصمّية المتنقلة هي فحص الاستسقاء.",
+          "en": "Forgetting percussion is a real mistake from the reports, and shifting dullness is the test for ascites."
+        }
+      },
+      {
+        "id": "s4",
+        "text": {
+          "ar": "عن علاج الاستسقاء قلت: furosemide أولاً.",
+          "en": "For the treatment of ascites I said: furosemide first."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: الممتحن أراد spironolactone كخط أول.",
+          "en": "A real mistake from the reports: the examiner wanted spironolactone as first line."
+        }
+      },
+      {
+        "id": "s5",
+        "text": {
+          "ar": "لم أذكر تقييد الملح.",
+          "en": "I did not mention salt restriction."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: تقييد الملح أول ما يُذكر في علاج الاستسقاء.",
+          "en": "A real mistake from the reports: salt restriction is the first thing named in treating ascites."
+        }
+      },
+      {
+        "id": "s6",
+        "text": {
+          "ar": "لمريض تشمّع مع استسقاء وحرارة طلبت بزلاً تشخيصياً مع عدد العدلات.",
+          "en": "For a patient with cirrhosis, ascites and fever I asked for a diagnostic tap with a neutrophil count."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s7",
+        "text": {
+          "ar": "قلت إن الطحال متضخم لأنني أعرف التشخيص، ولم أجسّه فعلاً.",
+          "en": "I said the spleen was enlarged because I knew the diagnosis; I had not actually felt it."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "تحذير متكرر في تقارير النجاح: يُذكر ما شوهد وسُمع فقط، لا ما يُتوقع من التشخيص.",
+          "en": "A repeated warning in the An-Najah reports: report only what was seen and heard, not what the diagnosis predicts."
+        }
+      }
+    ]
+  },
+  "resources": {
+    "history": [
+      {
+        "type": "article",
+        "title": "Cirrhosis",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/hepatic-and-biliary-disorders/fibrosis-and-cirrhosis/cirrhosis",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Jaundice",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/jaundice/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "examination": [
+      {
+        "type": "video",
+        "title": "Abdominal Examination - OSCE Guide (Latest)",
+        "source": "Geeky Medics (YouTube)",
+        "url": "https://www.youtube.com/watch?v=PYAnF6GJY2I",
+        "lang": "en",
+        "minutes": 8,
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Abdominal Examination – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/abdominal-examination/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Examination of the Liver",
+        "source": "Stanford Medicine 25",
+        "url": "https://stanfordmedicine25.stanford.edu/the25/liver.html",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "investigations": [
+      {
+        "type": "guideline",
+        "title": "Cirrhosis in over 16s: assessment and management (NG50)",
+        "source": "NICE",
+        "url": "https://www.nice.org.uk/guidance/ng50",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "guideline",
+        "title": "EASL Clinical Practice Guidelines for the management of patients with decompensated cirrhosis",
+        "source": "EASL",
+        "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+        "lang": "en",
+        "pages": 55,
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Ascitic Fluid Analysis",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/ascitic-fluid-analysis/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Ascitic Tap (Diagnostic Paracentesis) – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/ascitic-tap-diagnostic-paracentesis-osce-guide/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "pitfalls": [
+      {
+        "type": "article",
+        "title": "Spontaneous Bacterial Peritonitis (SBP)",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/hepatic-and-biliary-disorders/approach-to-the-patient-with-liver-disease/spontaneous-bacterial-peritonitis-sbp",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Ascites",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/hepatic-and-biliary-disorders/approach-to-the-patient-with-liver-disease/ascites",
+        "lang": "en",
+        "needs_review": true
+      }
+    ]
+  },
+  "practice": {
+    "case_key": "abu_yousef_cirrhosis",
+    "case_title": "Abdominal swelling and jaundice – Decompensated cirrhosis with ascites",
+    "station_title": {
+      "ar": "محطة تدريب: انتفاخ البطن واصفرار",
+      "en": "Practice station: abdominal swelling and jaundice"
+    }
+  },
   "quiz": [
     {
       "id": "q1",
+      "section": "investigations",
       "question": {
         "ar": "ألبومين المصل 28 غ/ل وألبومين سائل الاستسقاء 10 غ/ل. ما السبب الأرجح للاستسقاء؟",
         "en": "Serum albumin is 28 g/L and ascitic fluid albumin is 10 g/L. What is the most likely cause of the ascites?"
@@ -493,6 +930,7 @@
     },
     {
       "id": "q2",
+      "section": "investigations",
       "question": {
         "ar": "سائل الاستسقاء عند مريض تشمّع لديه حمى يُظهر 480 عدلة/ملم³. ما التصرف الصحيح؟",
         "en": "Ascitic fluid from a febrile patient with cirrhosis shows 480 neutrophils/mm³. What is the right action?"
@@ -526,6 +964,7 @@
     },
     {
       "id": "q3",
+      "section": "examination",
       "question": {
         "ar": "أي من هذه علامة على ارتفاع ضغط الوريد البابي؟",
         "en": "Which of these is a sign of portal hypertension?"
@@ -557,6 +996,7 @@
     },
     {
       "id": "q4",
+      "section": "history",
       "question": {
         "ar": "مريض تشمّع مستقر أصبح متشوّشاً ونعسان مع رجفة خافقة. أي من هذه محرّض شائع يجب البحث عنه؟",
         "en": "A stable patient with cirrhosis becomes confused and drowsy with a flapping tremor. Which of these is a common trigger to look for?"
@@ -587,6 +1027,7 @@
     },
     {
       "id": "q5",
+      "section": "investigations",
       "question": {
         "ar": "ما المتابعة الدورية لكشف سرطان الكبد عند مريض التشمّع؟",
         "en": "What regular surveillance detects liver cancer in a patient with cirrhosis?"

@@ -1,6 +1,6 @@
 {
   "id": "im.minor.osa",
-  "version": 2,
+  "version": 3,
   "title": {
     "ar": "انقطاع النفس الانسدادي النومي (OSA)",
     "en": "Obstructive sleep apnoea (OSA)"
@@ -10,6 +10,24 @@
     "en": "A patient with loud snoring and daytime sleepiness: a focused history from the patient and the bed partner, an assessment of sleepiness, a targeted examination of the upper airway, then a sleep study and a treatment plan."
   },
   "minutes": 10,
+  "scenario": {
+    "vignette": {
+      "ar": "رجل بدين يشخر بصوت عالٍ وينام في العمل. في الامتحان جاءت كنقاش في غرفة الصدر مع مريض بدين وأصوات تنفس خافتة.",
+      "en": "An obese man snores loudly and falls asleep at work. In the exam it came as a discussion in the chest room, with an obese patient and quiet breath sounds."
+    },
+    "task": {
+      "ar": "تاريخ مرضي مركّز مع رواية شريك الفراش وفحص موجّه، ثم نقاش: OSA أم نقص التهوية بسبب البدانة، الفحوصات، وأول خطوة في العلاج.",
+      "en": "A focused history with the bed partner's account and a targeted examination, then a discussion: OSA or obesity hypoventilation, the tests and the first step of treatment."
+    },
+    "minutes": 7,
+    "note": {
+      "ar": "حوالي 7 دقائق للغرفة. العلامة كما وردت في تقرير إحدى الدفعات: 7.5 للفحص و2.5 للنقاش.",
+      "en": "About 7 minutes per room. Marks as reported by one batch: 7.5 for the examination and 2.5 for the discussion."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Room timing (about 7 minutes) and the 7.5/2.5 mark split come from students' reports (batch 121), not from the department; confirm before the exam season."
+  },
   "pre_question": {
     "id": "pre",
     "question": {
@@ -381,6 +399,216 @@
       "en": "Discussing weight in a judgemental way."
     }
   ],
+  "checkpoints": [
+    {
+      "id": "c-history",
+      "section": "history",
+      "question": {
+        "ar": "رواية مَن تُعدّ جزءاً أساسياً من التاريخ المرضي؟",
+        "en": "Whose account is a core part of the history?"
+      },
+      "options": [
+        {
+          "ar": "شريك الفراش",
+          "en": "The bed partner"
+        },
+        {
+          "ar": "زميل العمل",
+          "en": "A colleague at work"
+        },
+        {
+          "ar": "لا أحد غير المريض",
+          "en": "No one but the patient"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الشخير وتوقف التنفس يراهما شريك الفراش لا المريض.",
+        "en": "Snoring and pauses in breathing are seen by the bed partner, not by the patient."
+      }
+    },
+    {
+      "id": "c-examination",
+      "section": "examination",
+      "question": {
+        "ar": "ماذا يُقيَّم والفم مفتوح؟",
+        "en": "What is assessed with the mouth open?"
+      },
+      "options": [
+        {
+          "ar": "الوريد الوداجي",
+          "en": "The jugular venous pressure"
+        },
+        {
+          "ar": "حجم اللوزتين واللسان واللهاة ومقدار ما يظهر من البلعوم",
+          "en": "The size of the tonsils, tongue and uvula, and how much of the pharynx is visible"
+        },
+        {
+          "ar": "محيط الرقبة",
+          "en": "Neck circumference"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "فحص الفم والبلعوم (تصنيف Mallampati) يقيّم ضيق مجرى الهواء العلوي.",
+        "en": "The mouth and oropharynx (Mallampati class) show how crowded the upper airway is."
+      }
+    },
+    {
+      "id": "c-investigations",
+      "section": "investigations",
+      "question": {
+        "ar": "ماذا يعدّ مؤشر AHI؟",
+        "en": "What does the AHI count?"
+      },
+      "options": [
+        {
+          "ar": "عدد ساعات النوم",
+          "en": "The hours of sleep"
+        },
+        {
+          "ar": "عدد مرات الاستيقاظ للتبوّل",
+          "en": "The number of times the patient wakes to pass urine"
+        },
+        {
+          "ar": "عدد مرات انقطاع النفس ونقصه في الساعة",
+          "en": "The number of apnoeas and hypopnoeas per hour"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "AHI هو عدد مرات انقطاع النفس ونقصه في ساعة النوم، وبه تُحدَّد الشدة.",
+        "en": "The AHI is the number of apnoeas and hypopnoeas per hour of sleep, and it grades severity."
+      }
+    },
+    {
+      "id": "c-pitfalls",
+      "section": "pitfalls",
+      "question": {
+        "ar": "ما الخطأ في اقتراح CPAP مباشرة؟",
+        "en": "What is wrong with suggesting CPAP straight away?"
+      },
+      "options": [
+        {
+          "ar": "CPAP ممنوع في البدانة",
+          "en": "CPAP is not allowed in obesity"
+        },
+        {
+          "ar": "التشخيص لم يُؤكَّد بعد بدراسة النوم",
+          "en": "The diagnosis has not yet been confirmed by a sleep study"
+        },
+        {
+          "ar": "CPAP يُستعمل للأطفال فقط",
+          "en": "CPAP is only for children"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "اقتراح العلاج قبل تأكيد التشخيص بدراسة النوم خطأ شائع.",
+        "en": "Suggesting treatment before the diagnosis is confirmed by a sleep study is a common mistake."
+      }
+    }
+  ],
+  "examiner": {
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Questions and mistakes are students' recollections of their rooms, not a medical reference. The short answers were written from the lesson's sources and standard teaching; a doctor reviews every answer before release. The reports list no mistake specific to this discussion, so the general mistakes are shown. e4 (BiPAP) needs a cited source.",
+    "seconds": 150,
+    "questions": [
+      {
+        "id": "e1",
+        "asked": true,
+        "question": {
+          "ar": "ما الفرق بين OSA ومتلازمة نقص التهوية بسبب البدانة؟",
+          "en": "What is the difference between OSA and obesity hypoventilation syndrome?"
+        },
+        "answer": {
+          "ar": "OSA: انسداد متكرر لمجرى الهواء العلوي أثناء النوم. نقص التهوية بسبب البدانة: بدانة مع ارتفاع ثاني أكسيد الكربون في النهار دون سبب آخر. وقد يجتمعان.",
+          "en": "OSA: repeated obstruction of the upper airway during sleep. Obesity hypoventilation: obesity with a raised daytime carbon dioxide and no other cause. The two can coexist."
+        },
+        "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+      },
+      {
+        "id": "e2",
+        "asked": true,
+        "question": {
+          "ar": "ما الفحوصات؟",
+          "en": "What are the tests?"
+        },
+        "answer": {
+          "ar": "دراسة النوم (تخطيط التنفس المنزلي أولاً)، مقياس Epworth، وغازات الدم عند الشك بنقص التهوية.",
+          "en": "A sleep study (home respiratory polygraphy first), the Epworth scale, and a blood gas when hypoventilation is suspected."
+        },
+        "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+      },
+      {
+        "id": "e3",
+        "asked": true,
+        "question": {
+          "ar": "ما أول خطوة في العلاج؟",
+          "en": "What is the first step of treatment?"
+        },
+        "answer": {
+          "ar": "إنقاص الوزن وتغيير نمط الحياة، ثم CPAP.",
+          "en": "Weight loss and lifestyle changes, then CPAP."
+        },
+        "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+      },
+      {
+        "id": "e4",
+        "asked": true,
+        "question": {
+          "ar": "مريض بنقص أكسجة مع ارتفاع ثاني أكسيد الكربون. أي دعم تنفسي وما هدفه؟",
+          "en": "A patient is hypoxic with a raised carbon dioxide. Which respiratory support, and what is its aim?"
+        },
+        "answer": {
+          "ar": "BiPAP (تهوية غير غازية): يساعد التهوية فيطرح ثاني أكسيد الكربون ويحسّن الأكسجة.",
+          "en": "BiPAP (non-invasive ventilation): it supports ventilation, which clears carbon dioxide and improves oxygenation."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e5",
+        "asked": true,
+        "question": {
+          "ar": "لماذا لا يُرفع التشبّع فوق 92%؟",
+          "en": "Why is the saturation not raised above 92%?"
+        },
+        "answer": {
+          "ar": "عند من يحتبس ثاني أكسيد الكربون، الأكسجين الزائد يزيد الاحتباس. الهدف 88 إلى 92%.",
+          "en": "In a patient who retains carbon dioxide, too much oxygen worsens the retention. The target is 88 to 92%."
+        },
+        "source": "BTS Guideline for oxygen use in adults in healthcare and emergency settings (2017)"
+      },
+      {
+        "id": "e6",
+        "asked": false,
+        "question": {
+          "ar": "المريض يعمل سائقاً. أي سؤال لا يُنسى؟",
+          "en": "The patient works as a driver. Which question is never forgotten?"
+        },
+        "answer": {
+          "ar": "هل حصل نعاس أو نوم أثناء القيادة؟",
+          "en": "Has there been any sleepiness or falling asleep at the wheel?"
+        },
+        "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
+      }
+    ],
+    "mistakes": [
+      {
+        "ar": "ذكر علامة لم تُشاهَد أو تُسمَع فعلاً، فقط لأن تشخيص الحالة معروف من الزملاء.",
+        "en": "Stating a finding that was not actually seen or heard, only because classmates named the diagnosis."
+      },
+      {
+        "ar": "نسيان الخصوصية (إغلاق الباب) أو شكر المريض تحت التوتر.",
+        "en": "Forgetting privacy (closing the door) or thanking the patient under stress."
+      },
+      {
+        "ar": "صرف الوقت على الفحص العام، فلا يبقى وقت للجزء المطلوب.",
+        "en": "Spending the time on the general examination, with none left for the part that was asked for."
+      }
+    ]
+  },
   "key_points": [
     {
       "ar": "الثلاثية: شخير عالٍ، توقفات تنفس مشاهَدة، ونعاس نهاري زائد.",
@@ -405,9 +633,141 @@
       "source": "NICE NG202: Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s"
     }
   ],
+  "spot": {
+    "intro": {
+      "ar": "هذا وصف كتبه طالب عن أدائه في الغرفة. المطلوب: تحديد الجمل التي فيها خطأ، ثم «تحقق».",
+      "en": "A student wrote this account of their own performance in the room. The task: pick the sentences that contain a mistake, then check."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "s4 and s7 are general real mistakes and s5 follows the examiner question in the An-Najah reports; s2 comes from the lesson's own pitfall.",
+    "segments": [
+      {
+        "id": "s1",
+        "text": {
+          "ar": "عقّمت يديّ، عرّفت بنفسي، أغلقت الباب وأخذت الإذن.",
+          "en": "I cleaned my hands, introduced myself, closed the door and asked for permission."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s2",
+        "text": {
+          "ar": "أخذت التاريخ من المريض وحده ولم أسأل عمّا يراه شريك الفراش في الليل.",
+          "en": "I took the history from the patient alone and did not ask what the bed partner sees at night."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "رواية شريك الفراش جزء أساسي: هو من يرى الشخير وتوقف التنفس.",
+          "en": "The bed partner's account is a core part: they are the one who sees the snoring and the pauses in breathing."
+        }
+      },
+      {
+        "id": "s3",
+        "text": {
+          "ar": "سألت عن النعاس أثناء القيادة وعن طبيعة العمل.",
+          "en": "I asked about sleepiness while driving and about the patient's work."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s4",
+        "text": {
+          "ar": "قلت إن أصوات التنفس طبيعية مع أنني سمعتها بصعوبة، لأنني توقعت صدراً طبيعياً.",
+          "en": "I said the breath sounds were normal although I could hardly hear them, because I expected a normal chest."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "تحذير متكرر في تقارير النجاح: يُذكر ما شوهد وسُمع فقط، لا ما يُتوقع من التشخيص.",
+          "en": "A repeated warning in the An-Najah reports: report only what was seen and heard, not what the diagnosis predicts."
+        }
+      },
+      {
+        "id": "s5",
+        "text": {
+          "ar": "عن العلاج بدأت بـCPAP مباشرة، قبل دراسة النوم وقبل ذكر إنقاص الوزن.",
+          "en": "For treatment I started with CPAP at once, before a sleep study and before mentioning weight loss."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "من التقارير: الممتحن يريد إنقاص الوزن كأول خطوة ثم CPAP، والتشخيص يُؤكَّد بدراسة النوم.",
+          "en": "From the reports: the examiner wants weight loss as the first step and then CPAP, and the diagnosis is confirmed by a sleep study."
+        }
+      },
+      {
+        "id": "s6",
+        "text": {
+          "ar": "قست ضغط الدم ومحيط الرقبة.",
+          "en": "I measured the blood pressure and the neck circumference."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s7",
+        "text": {
+          "ar": "أنهيت الفحص وخرجت دون شكر المريض.",
+          "en": "I finished and left without thanking the patient."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "شكر المريض بند عليه علامة، وذُكر في التقارير أن ممتحنة قالت ذلك صراحة.",
+          "en": "Thanking the patient carries a mark; the reports mention an examiner saying so explicitly."
+        }
+      }
+    ]
+  },
+  "resources": {
+    "history": [
+      {
+        "type": "article",
+        "title": "Obstructive Sleep Apnoea",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/obstructive-sleep-apnoea/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Obstructive sleep apnoea (OSA)",
+        "source": "Asthma + Lung UK",
+        "url": "https://www.asthmaandlung.org.uk/conditions/obstructive-sleep-apnoea-osa",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "examination": [],
+    "investigations": [
+      {
+        "type": "guideline",
+        "title": "Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s (NG202)",
+        "source": "NICE",
+        "url": "https://www.nice.org.uk/guidance/ng202",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "The Epworth Sleepiness Scale (ESS): scoring and reference range",
+        "source": "epworthsleepinessscale.com",
+        "url": "https://epworthsleepinessscale.com/about-the-ess/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "guideline",
+        "title": "BTS/ICS Guideline for the Ventilatory Management of Acute Hypercapnic Respiratory Failure in Adults",
+        "source": "British Thoracic Society",
+        "url": "https://www.brit-thoracic.org.uk/clinical-resources/guidelines/niv/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "pitfalls": []
+  },
   "quiz": [
     {
       "id": "q1",
+      "section": "history",
       "question": {
         "ar": "ما أهم عامل خطورة لانقطاع النفس الانسدادي النومي؟",
         "en": "What is the main risk factor for obstructive sleep apnoea?"
@@ -439,6 +799,7 @@
     },
     {
       "id": "q2",
+      "section": "investigations",
       "question": {
         "ar": "دراسة النوم تُظهر AHI يساوي 22 في الساعة. ما درجة الشدة؟",
         "en": "A sleep study shows an AHI of 22 per hour. How severe is it?"
@@ -470,6 +831,7 @@
     },
     {
       "id": "q3",
+      "section": "investigations",
       "question": {
         "ar": "ما العلاج الأول لانقطاع النفس الانسدادي النومي المتوسط مع أعراض؟",
         "en": "What is first-line treatment for symptomatic moderate obstructive sleep apnoea?"
@@ -501,6 +863,7 @@
     },
     {
       "id": "q4",
+      "section": "history",
       "question": {
         "ar": "مريض يُشتبه بإصابته بانقطاع النفس الانسدادي النومي يعمل سائق حافلة. ما السؤال الذي يجب ألا يُنسى؟",
         "en": "A patient with suspected obstructive sleep apnoea works as a bus driver. Which question must not be forgotten?"
