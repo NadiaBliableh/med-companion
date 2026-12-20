@@ -1,5 +1,7 @@
-from datetime import date
+import re
+from datetime import date, datetime
 from typing import Literal
+from uuid import UUID
 
 from pydantic import (
     BaseModel,
@@ -133,7 +135,10 @@ class ContinueLearning(BaseModel):
 
 class WeeklyActivityItem(BaseModel):
     date: date
+    # وقت جلسات التركيز فقط (كما كان).
     study_seconds: int
+    # يوم دراسة بنفس تعريف الـstreak: أيّ نشاط (تركيز، درس، محطة OSCE، ECG...).
+    studied: bool = False
 
 
 class ProfileOverviewResponse(BaseModel):
@@ -142,3 +147,52 @@ class ProfileOverviewResponse(BaseModel):
     continue_learning: ContinueLearning | None
     weekly_activity: list[WeeklyActivityItem]
     saved_lessons_count: int
+
+
+# ---------------------------------------------------------------------------
+# POST /students/me/activity — حدث نشاط دراسي من التطبيق (للـstreak فقط).
+# ---------------------------------------------------------------------------
+
+# 'osce_session' مسموح في الجدول لكن لا يُقبل من التطبيق: جلسة المحطة
+# المسلَّمة تُحتسب على الخادم وحدها (لا حاجة لطلب، ولا تُزوَّر من العميل).
+ActivityKind = Literal[
+    "ecg_exercise", "abg_case", "osce_prep_lesson", "osce_prep_activity",
+    "lesson",
+]
+
+# معرّفات ثابتة من ملفات المحتوى (ptbxl-00003، L2-12345، im.cvs.chest-pain:viva).
+_REF_RE = re.compile(r"^[A-Za-z0-9._:\-]{1,120}$")
+
+
+class ActivityEventCreate(BaseModel):
+    # student_id وأي حقل آخر مرفوض: الطالب من الجلسة فقط.
+    model_config = ConfigDict(extra="forbid")
+
+    kind: ActivityKind
+    ref: str
+    client_event_id: UUID
+    occurred_at: datetime | None = None
+
+    @field_validator("ref")
+    @classmethod
+    def check_ref(cls, value):
+        value = value.strip()
+        if not _REF_RE.match(value):
+            raise ValueError(
+                "ref must be 1-120 characters: letters, digits, . _ : -"
+            )
+        return value
+
+    @field_validator("occurred_at")
+    @classmethod
+    def require_timezone(cls, value):
+        # وقت بلا منطقة زمنية غامض (محلي أم UTC؟) ⇒ مرفوض.
+        if value is not None and value.utcoffset() is None:
+            raise ValueError("occurred_at must include a timezone offset.")
+        return value
+
+
+class ActivityEventResponse(BaseModel):
+    # recorded: صفّ جديد. duplicate: نفس client_event_id أُرسل من قبل (بلا تغيير).
+    status: Literal["recorded", "duplicate"]
+    occurred_at: datetime

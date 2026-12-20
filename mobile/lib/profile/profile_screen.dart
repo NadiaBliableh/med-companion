@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_language.dart';
+import '../services/activity_reporter.dart';
 import 'account_security_screen.dart';
 import 'edit_profile_screen.dart';
 import 'profile_api.dart';
@@ -57,6 +58,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _loading = true;
       _error = null;
     });
+    // أحداث معلّقة (بلا اتصال سابقًا) تُرسل أولًا ليظهر الـstreak محدّثًا. بحدّ 3 ثوانٍ.
+    await _flushActivity();
     try {
       final r = await Future.wait<Object>([
         widget.api.getOverview(),
@@ -122,8 +125,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  Future<void> _flushActivity() async {
+    try {
+      await ActivityReporter.instance?.flush().timeout(const Duration(seconds: 3));
+    } catch (_) {}
+  }
+
   Future<void> _logout() async {
     setState(() => _loggingOut = true);
+    // ما لم يصل من أحداث هذا الحساب يُحذف بعد محاولة أخيرة (لا يُرسل باسم حساب آخر).
+    await _flushActivity();
+    await ActivityReporter.instance?.clearPending();
     await widget.api.logout();
     if (mounted) widget.onSignedOut();
   }
@@ -336,6 +348,7 @@ class _StatsCard extends StatelessWidget {
                 color: const Color(0xFFFF6B4A),
                 value: '${overview.streakDays}',
                 label: tr('أيام متتالية', 'Day streak'),
+                info: streakInfoText(),
               ),
             ),
             const VerticalDivider(width: 1, color: pCardBorder),
@@ -363,17 +376,24 @@ class _StatsCard extends StatelessWidget {
   }
 }
 
+/// شرح الـstreak (يظهر بالضغط على أيقونة المعلومات بجانبه).
+String streakInfoText() => tr(
+    'يُحتسب أيّ نشاط دراسي: الدروس، جلسات التركيز، محطات OSCE، تمارين ECG وABG، ودروس وأنشطة OSCE Prep.',
+    'Counts any study activity: lessons, focus sessions, OSCE stations, ECG and ABG practice, and OSCE Prep lessons and activities.');
+
 class _Stat extends StatelessWidget {
   const _Stat({
     required this.icon,
     required this.color,
     required this.value,
     required this.label,
+    this.info,
   });
   final IconData icon;
   final Color color;
   final String value;
   final String label;
+  final String? info; // شرح قصير اختياري (Tooltip بالضغط)
 
   @override
   Widget build(BuildContext context) {
@@ -391,9 +411,29 @@ class _Stat extends StatelessWidget {
                     color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
           ),
           const SizedBox(height: 2),
-          Text(label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: pMuted, fontSize: 12.5)),
+          if (info == null)
+            Text(label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: pMuted, fontSize: 12.5))
+          else
+            Tooltip(
+              key: const ValueKey('streak-info'),
+              message: info!,
+              triggerMode: TooltipTriggerMode.tap,
+              showDuration: const Duration(seconds: 5),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(label,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: pMuted, fontSize: 12.5)),
+                  ),
+                  const SizedBox(width: 3),
+                  const Icon(Icons.info_outline, color: pMuted, size: 14),
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -592,6 +632,16 @@ class _WeekCard extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(_letter(d.weekday),
                           style: const TextStyle(color: pMuted, fontSize: 13)),
+                      const SizedBox(height: 4),
+                      // نقطة = يوم دراسة (أي نشاط، كما في الـstreak)؛ العمود = وقت التركيز.
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: d.studied ? pTeal : Colors.transparent,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
                     ],
                   ),
                 ),

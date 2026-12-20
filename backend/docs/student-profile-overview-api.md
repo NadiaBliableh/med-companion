@@ -46,13 +46,13 @@ Authorization: Bearer <access_token>
     "thumbnail_url": null
   },
   "weekly_activity": [
-    { "date": "2026-10-24", "study_seconds": 0 },
-    { "date": "2026-10-25", "study_seconds": 1800 },
-    { "date": "2026-10-26", "study_seconds": 1200 },
-    { "date": "2026-10-27", "study_seconds": 0 },
-    { "date": "2026-10-28", "study_seconds": 3600 },
-    { "date": "2026-10-29", "study_seconds": 600 },
-    { "date": "2026-10-30", "study_seconds": 1800 }
+    { "date": "2026-10-24", "study_seconds": 0, "studied": true },
+    { "date": "2026-10-25", "study_seconds": 1800, "studied": true },
+    { "date": "2026-10-26", "study_seconds": 1200, "studied": true },
+    { "date": "2026-10-27", "study_seconds": 0, "studied": false },
+    { "date": "2026-10-28", "study_seconds": 3600, "studied": true },
+    { "date": "2026-10-29", "study_seconds": 600, "studied": true },
+    { "date": "2026-10-30", "study_seconds": 1800, "studied": true }
   ],
   "saved_lessons_count": 8
 }
@@ -63,8 +63,8 @@ Authorization: Bearer <access_token>
 | الحقل | القاعدة |
 |------|---------|
 | `total_study_seconds` | مجموع `accumulated_active_seconds` لجلسات `focus_sessions` حيث `status='completed'` و `phase='study'` لهذا الطالب فقط. تُستبعد جلسات `break`/`running`/`paused`/`cancelled`. |
-| `weekly_activity` | مجموع وقت الدراسة لكل يوم خلال آخر 7 أيام (شامل اليوم)، اليوم محدَّد بتوقيت `Asia/Hebron` حسب `started_at`. الأيام بلا نشاط تظهر بـ `0`. |
-| `current_streak_days` | أيام دراسة متتالية حتى اليوم. اليوم يُحسب إذا كان للطالب جلسة `study` مكتملة ≥ 300 ثانية **أو** أكمل درسًا في ذلك اليوم. إذا لم يدرس اليوم لكن درس أمس، لا يُكسر الـstreak. |
+| `weekly_activity` | آخر 7 أيام (شامل اليوم) بتوقيت `Asia/Hebron`. `study_seconds`: مجموع وقت جلسات التركيز لكل يوم حسب `started_at` (الأيام بلا تركيز `0`). `studied`: هل اليوم يوم دراسة بنفس تعريف الـstreak (أي نشاط). |
+| `current_streak_days` | أيام دراسة متتالية حتى اليوم (تاريخ محلي `Asia/Hebron`). يوم الدراسة = أيّ واحد من: جلسة `study` مكتملة ≥ 300 ثانية، درس أكمله، جلسة محطة OSCE مسلَّمة (صاحبها أو مشارك فيها)، أو حدث نشاط (ECG، ABG، OSCE Prep) — انظر `student-activity-api.md`. إذا لم يدرس اليوم لكن درس أمس، لا يُكسر الـstreak. |
 | `overall_progress_percentage` | (دروس الطالب المكتملة والمنشورة ÷ كل الدروس المنشورة) × 100. لا دروس منشورة ⇒ `0`. |
 | `continue_learning` | آخر درس بدأه الطالب ولم يكمله (الأحدث حسب `last_accessed_at`)، **بشرط أن يكون منشورًا**؛ فإن أصبح غير منشور يُتخطّى. وإلا أول درس منشور غير مكتمل (بترتيب `subject_id`، `topics.display_order`، `lessons.display_order`)؛ وإذا أكمل الكل أو لا دروس منشورة ⇒ `null`. |
 | `status` (داخل continue_learning) | حالة الدرس وفق `lesson_progress`: `in_progress` (له صف قيد التقدّم) أو `not_started` (لا صف). لا يكون `completed` أبدًا لأن الاختيار يستبعد المكتمل. |

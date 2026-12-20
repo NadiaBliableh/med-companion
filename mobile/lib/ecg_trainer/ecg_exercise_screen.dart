@@ -8,6 +8,7 @@ import 'ecg_learn.dart';
 import 'ecg_models.dart';
 import 'ecg_scoring.dart';
 import 'ecg_screens.dart';
+import '../services/activity_reporter.dart';
 
 /// هيكل شاشات ECG العريضة: نفس خلفية التطبيق، ورأس AppBar حقيقي (يحترم شريط الحالة
 /// ونتوء الشاشة ويقلب سهم الرجوع في RTL)، وعرض حتى 1100 ليستفيد الشريط من الوضع الأفقي.
@@ -186,6 +187,7 @@ class _EcgExerciseScreenState extends State<EcgExerciseScreen> {
     });
     await _s.store.save(attempt);
     _s.attempts = {..._s.attempts, attempt.exerciseId: attempt};
+    ActivityReporter.record(ActivityKind.ecgExercise, attempt.exerciseId); // للـstreak، لا يُنتظر
   }
 
   @override

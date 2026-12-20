@@ -294,6 +294,13 @@ start uvicorn as usual and open `http://127.0.0.1:8001/station/`.
   Run `bash scripts/migrate.sh` **before** `bash scripts/seed.sh` after the
   2026-12-16 cases update (no time-based scoring): the seed retires the old
   timing items that old evaluations still reference, and the API ignores them.
+- Migration `018_student_activity_events.sql` adds the table behind
+  `POST /students/me/activity` (study streak counts ECG, ABG and OSCE Prep
+  activity; submitted OSCE station sessions count without it). The new API code
+  fails on the profile screen without it, so run `bash scripts/migrate.sh` right
+  after the update. Optional `.env` value: `ACTIVITY_MAX_PER_HOUR` (default
+  `120` new events per student per hour, `0` = no limit). Details in
+  `backend/docs/student-activity-api.md`.
 - Migration `008_osce_shared_sessions.sql` adds the join code and the
   participants table. `bash scripts/migrate.sh` applies it like any other; the
   new API code fails on a database that does not have it, so run the migration

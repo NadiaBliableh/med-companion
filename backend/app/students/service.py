@@ -3,6 +3,7 @@ from datetime import timedelta
 from fastapi import HTTPException
 from psycopg import sql
 
+from app.config import settings
 from app.database import get_connection
 
 
@@ -123,6 +124,169 @@ def _compute_streak(study_days, today):
         streak += 1
         cursor -= timedelta(days=1)
     return streak
+
+
+# يوم دراسة (تاريخ محلي Asia/Hebron) = أيّ واحد من:
+#   1) جلسة تركيز study مكتملة >= 300 ثانية (يوم started_at).
+#   2) درس أكمله الطالب (يوم completed_at).
+#   3) جلسة محطة OSCE مسلَّمة (status='completed') هو صاحبها أو مشارك فيها،
+#      بيوم ended_at (وقت التسليم). جلسة اختبار انتهى وقتها تُغلَق تلقائيًا عند
+#      أول طلب بعده، فقد يكون ended_at بعد أيام: إن تجاوز يومًا بعد البدء
+#      يُحتسب يوم البدء (يوم النشاط الفعلي) لا يوم الإغلاق.
+#   4) أيّ حدث في student_activity_events (ECG، ABG، OSCE Prep...) بيوم occurred_at.
+_STUDY_DAYS_SQL = """
+    SELECT DISTINCT day FROM (
+        SELECT (fs.started_at AT TIME ZONE %(tz)s)::date AS day
+        FROM public.focus_sessions AS fs
+        WHERE fs.student_id = %(sid)s
+          AND fs.status = 'completed'
+          AND fs.phase = 'study'
+          AND fs.accumulated_active_seconds >= %(min_sec)s
+        UNION
+        SELECT (lp.completed_at AT TIME ZONE %(tz)s)::date AS day
+        FROM public.lesson_progress AS lp
+        WHERE lp.student_id = %(sid)s
+          AND lp.status = 'completed'
+          AND lp.completed_at IS NOT NULL
+        UNION
+        SELECT ((CASE WHEN os.ended_at <= os.started_at + INTERVAL '1 day'
+                      THEN os.ended_at ELSE os.started_at END)
+                AT TIME ZONE %(tz)s)::date AS day
+        FROM public.osce_sessions AS os
+        WHERE os.status = 'completed'
+          AND os.ended_at IS NOT NULL
+          AND (os.student_id = %(sid)s
+               OR os.id IN (SELECT p.session_id
+                            FROM public.osce_session_participants AS p
+                            WHERE p.student_id = %(sid)s))
+        UNION
+        SELECT (ev.occurred_at AT TIME ZONE %(tz)s)::date AS day
+        FROM public.student_activity_events AS ev
+        WHERE ev.student_id = %(sid)s
+    ) AS q;
+"""
+
+
+def _study_days(connection, student_id):
+    rows = connection.execute(
+        _STUDY_DAYS_SQL,
+        {
+            "tz": LOCAL_TZ,
+            "sid": student_id,
+            "min_sec": STREAK_MIN_STUDY_SECONDS,
+        },
+    ).fetchall()
+    return {r["day"] for r in rows}
+
+
+# ---------------------------------------------------------------------------
+# POST /students/me/activity
+#
+# التطبيق يرسل حدثًا عند انتهاء نشاط ليس له سجلّ على الخادم (ECG/ABG/OSCE Prep).
+# * student_id من الجلسة فقط.
+# * client_event_id (UUID) فريد لكل طالب ⇒ إعادة الإرسال (طابور عدم الاتصال)
+#   لا تُنشئ صفًا ثانيًا (200 بلا تغيير).
+# * occurred_at يُحصَر في [الآن - يومين، الآن]؛ غيابه = الآن.
+# * حدّ ACTIVITY_MAX_PER_HOUR حدثًا جديدًا لكل طالب في ساعة متحرّكة (429).
+#   العدّ من الجدول نفسه (created_at) بقفل advisory لكل طالب، بنفس أسلوب
+#   ai_tutor/limits.py، فلا صفوف إضافية في login_attempts.
+# ---------------------------------------------------------------------------
+
+ACTIVITY_MAX_AGE = timedelta(days=2)
+ACTIVITY_WINDOW_SECONDS = 3600
+
+ACTIVITY_MESSAGES = {
+    "activity_rate_limited": (
+        "تم إرسال نشاطات كثيرة في هذه الساعة. يُرجى المحاولة بعد قليل.",
+        "Too many activities were sent this hour. Please try again later.",
+    ),
+}
+
+
+def record_activity(student_id, kind, ref, client_event_id, occurred_at=None,
+                    lang="en"):
+    """يُرجع (created, occurred_at). created=False ⇒ نفس client_event_id موجود."""
+    limit = settings.activity_max_per_hour
+    blocked_for = None
+    with get_connection() as connection:
+        connection.execute(
+            "SELECT pg_advisory_xact_lock(hashtext(%s));",
+            ("activity:" + str(student_id),),
+        )
+        existing = connection.execute(
+            """
+            SELECT occurred_at FROM public.student_activity_events
+            WHERE student_id = %s AND client_event_id = %s;
+            """,
+            (student_id, client_event_id),
+        ).fetchone()
+        if existing is not None:
+            return False, existing["occurred_at"]
+
+        if limit:
+            seen = connection.execute(
+                """
+                SELECT COUNT(*) AS n,
+                       EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP
+                                           - MIN(created_at)))::int
+                           AS oldest_age
+                FROM public.student_activity_events
+                WHERE student_id = %s
+                  AND created_at > CURRENT_TIMESTAMP
+                                   - (%s * INTERVAL '1 second');
+                """,
+                (student_id, ACTIVITY_WINDOW_SECONDS),
+            ).fetchone()
+            if seen["n"] >= limit:
+                blocked_for = ACTIVITY_WINDOW_SECONDS - (seen["oldest_age"] or 0)
+
+        if blocked_for is None:
+            # الحصر في القاعدة (نفس ساعة CURRENT_TIMESTAMP المستعملة في العدّ).
+            row = connection.execute(
+                """
+                INSERT INTO public.student_activity_events
+                    (student_id, kind, ref, occurred_at, client_event_id)
+                VALUES (
+                    %(sid)s, %(kind)s, %(ref)s,
+                    GREATEST(
+                        LEAST(COALESCE(%(at)s::timestamptz, CURRENT_TIMESTAMP),
+                              CURRENT_TIMESTAMP),
+                        CURRENT_TIMESTAMP - %(max_age)s
+                    ),
+                    %(ceid)s
+                )
+                ON CONFLICT (student_id, client_event_id) DO NOTHING
+                RETURNING occurred_at;
+                """,
+                {
+                    "sid": student_id,
+                    "kind": kind,
+                    "ref": ref,
+                    "at": occurred_at,
+                    "max_age": ACTIVITY_MAX_AGE,
+                    "ceid": client_event_id,
+                },
+            ).fetchone()
+            if row is not None:
+                return True, row["occurred_at"]
+            # سباق نادر رغم القفل (لا يحدث عمليًا): الصفّ موجود ⇒ بلا تغيير.
+            again = connection.execute(
+                "SELECT occurred_at FROM public.student_activity_events "
+                "WHERE student_id = %s AND client_event_id = %s;",
+                (student_id, client_event_id),
+            ).fetchone()
+            return False, again["occurred_at"]
+
+    ar, en = ACTIVITY_MESSAGES["activity_rate_limited"]
+    raise HTTPException(
+        status_code=429,
+        detail=ar if lang == "ar" else en,
+        headers={
+            "X-Error-Code": "activity_rate_limited",
+            "Cache-Control": "no-store",
+            "Retry-After": str(max(1, int(blocked_for))),
+        },
+    )
 
 
 def _select_continue_lesson_id(connection, student_id):
@@ -320,30 +484,7 @@ def get_profile_overview(user_id):
         )
 
         # 3) أيام الدراسة المؤهِّلة للـstreak (تواريخ محلية مميّزة).
-        day_rows = connection.execute(
-            """
-            SELECT DISTINCT day FROM (
-                SELECT (fs.started_at AT TIME ZONE %(tz)s)::date AS day
-                FROM public.focus_sessions AS fs
-                WHERE fs.student_id = %(sid)s
-                  AND fs.status = 'completed'
-                  AND fs.phase = 'study'
-                  AND fs.accumulated_active_seconds >= %(min_sec)s
-                UNION
-                SELECT (lp.completed_at AT TIME ZONE %(tz)s)::date AS day
-                FROM public.lesson_progress AS lp
-                WHERE lp.student_id = %(sid)s
-                  AND lp.status = 'completed'
-                  AND lp.completed_at IS NOT NULL
-            ) AS q;
-            """,
-            {
-                "tz": LOCAL_TZ,
-                "sid": user_id,
-                "min_sec": STREAK_MIN_STUDY_SECONDS,
-            },
-        ).fetchall()
-        study_days = {r["day"] for r in day_rows}
+        study_days = _study_days(connection, user_id)
         streak = _compute_streak(study_days, stats["today"])
 
         # 4) النشاط الأسبوعي: آخر 7 أيام محلية، بأصفار للأيام بلا نشاط.
@@ -398,8 +539,14 @@ def get_profile_overview(user_id):
             "overall_progress_percentage": overall,
         },
         "continue_learning": continue_learning,
+        # studied: نفس تعريف يوم الدراسة في الـstreak (أي نشاط)،
+        # study_seconds يبقى وقت جلسات التركيز فقط كما كان.
         "weekly_activity": [
-            {"date": r["date"], "study_seconds": int(r["study_seconds"])}
+            {
+                "date": r["date"],
+                "study_seconds": int(r["study_seconds"]),
+                "studied": r["date"] in study_days,
+            }
             for r in weekly
         ],
         "saved_lessons_count": stats["saved_lessons_count"],

@@ -54,6 +54,10 @@ class Settings(BaseSettings):
     # مهلة طلب المزوّد بالثواني (TUTOR_TIMEOUT_SECONDS).
     tutor_timeout_seconds: int = Field(default=45, ge=5, le=120)
 
+    # أقصى عدد أحداث نشاط جديدة للطالب في الساعة (ACTIVITY_MAX_PER_HOUR)،
+    # POST /students/me/activity. 0 = بلا حدّ.
+    activity_max_per_hour: int = Field(default=120, ge=0)
+
     # ---------------- الحسابات (التسجيل والدخول) ----------------
     # نطاقات الإيميل المسموحة للتسجيل، مفصولة بفواصل (ALLOWED_EMAIL_DOMAINS).
     # فارغ = أي إيميل مسموح.

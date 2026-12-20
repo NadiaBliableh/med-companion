@@ -2,15 +2,23 @@ import 'profile_theme.dart';
 
 /// GET /students/me/profile-overview
 class DayActivity {
-  const DayActivity({required this.date, required this.studySeconds});
+  const DayActivity({required this.date, required this.studySeconds, this.studied = false});
 
   final String date; // YYYY-MM-DD
-  final int studySeconds;
+  final int studySeconds; // وقت جلسات التركيز فقط
 
-  factory DayActivity.fromJson(Map<String, dynamic> json) => DayActivity(
-        date: (json['date'] ?? '') as String,
-        studySeconds: (json['study_seconds'] as num?)?.toInt() ?? 0,
-      );
+  /// يوم دراسة بنفس تعريف الـstreak (أي نشاط: درس، تركيز، محطة OSCE، ECG، ABG، OSCE Prep).
+  final bool studied;
+
+  factory DayActivity.fromJson(Map<String, dynamic> json) {
+    final seconds = (json['study_seconds'] as num?)?.toInt() ?? 0;
+    return DayActivity(
+      date: (json['date'] ?? '') as String,
+      studySeconds: seconds,
+      // خادم أقدم بلا الحقل: يوم فيه وقت تركيز يُعدّ يوم دراسة.
+      studied: json['studied'] is bool ? json['studied'] as bool : seconds > 0,
+    );
+  }
 
   /// 1 = الاثنين ... 7 = الأحد
   int get weekday => DateTime.tryParse(date)?.weekday ?? 1;

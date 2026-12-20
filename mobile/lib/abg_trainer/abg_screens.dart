@@ -14,6 +14,7 @@ import 'abg_models.dart';
 import 'abg_repository.dart';
 import 'abg_rules.dart';
 import 'abg_scoring.dart';
+import '../services/activity_reporter.dart';
 
 const Color abgGood = Color(0xFF34D399); // نفس ألوان مدرّب ECG
 const Color abgBad = Color(0xFFFF8A80);
@@ -440,6 +441,7 @@ class _AbgCaseScreenState extends State<AbgCaseScreen> {
       _saved = true;
       _casesThisVisit += 1;
       _s.progress.record(AbgCaseAttempt(caseId: _case.id, kind: _case.kind, level: _level, results: Map.of(_results)));
+      ActivityReporter.record(ActivityKind.abgCase, _case.id); // للـstreak، لا يُنتظر
       await _s.save();
       if (mounted) setState(() {});
     }

@@ -1,13 +1,17 @@
 from fastapi import APIRouter, Depends, HTTPException, Response
 
 from app.dependencies import get_current_session
+from app.i18n import request_language
 from app.students.schemas import (
+    ActivityEventCreate,
+    ActivityEventResponse,
     ProfileOverviewResponse,
     StudentProfileResponse,
     StudentProfileUpdate,
 )
 from app.students.service import (
     get_profile_overview,
+    record_activity,
     get_student_profile,
     update_student_profile,
 )
@@ -56,3 +60,25 @@ def read_my_profile_overview(
     overview = get_profile_overview(session["id"])
     response.headers["Cache-Control"] = "no-store"
     return overview
+
+
+@router.post("/me/activity", response_model=ActivityEventResponse,
+             status_code=201)
+def post_my_activity(
+    body: ActivityEventCreate,
+    response: Response,
+    session=Depends(get_student_session),
+    lang: str = Depends(request_language),
+):
+    # 201 = حدث جديد؛ 200 = نفس client_event_id من قبل (إعادة إرسال، بلا تغيير).
+    created, occurred_at = record_activity(
+        session["id"], body.kind, body.ref, body.client_event_id,
+        body.occurred_at, lang=lang,
+    )
+    response.headers["Cache-Control"] = "no-store"
+    if not created:
+        response.status_code = 200
+    return {
+        "status": "recorded" if created else "duplicate",
+        "occurred_at": occurred_at,
+    }

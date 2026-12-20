@@ -18,6 +18,7 @@ import 'prep_progress.dart';
 import 'prep_repository.dart';
 import 'prep_screens.dart';
 import 'prep_values.dart';
+import '../services/activity_reporter.dart';
 
 const Color _good = learnGood;
 const Color _bad = learnBad;
@@ -147,6 +148,10 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
 
   void _save() => _store.save(_all);
 
+  /// نشاط (viva/spot/order) انتهى ⇒ حدث للـstreak. لا يُنتظر.
+  void _activityDone(String activity) =>
+      ActivityReporter.record(ActivityKind.oscePrepActivity, '${widget.lessonRef.id}:$activity');
+
   bool _right(PrepJourneyStep s) => _p.answers[s.id] == s.question?.answer;
 
   /// الانتقال إلى شاشة: يُحفظ الموضع وأبعد نقطة، والوصول للنتيجة يعني «مكتمل».
@@ -161,6 +166,7 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
       if (_steps[i].kind == PrepStepKind.result) {
         final quiz = _steps.where((s) => s.kind == PrepStepKind.quiz).toList();
         _p.completed = true;
+        ActivityReporter.record(ActivityKind.oscePrepLesson, widget.lessonRef.id); // للـstreak
         _p.quizTotal = quiz.length;
         _p.quizCorrect = quiz.where(_right).length;
       }
@@ -196,6 +202,7 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
       _p.reviewLater.addAll(viva.missedIds);
       _p.reviewLater.removeAll(viva.knewIds);
     });
+    _activityDone('viva');
     _save();
   }
 
@@ -333,7 +340,10 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
               key: ValueKey('prep-order-round-$_orderRound'),
               session: order,
               titleOf: (id) => lesson.examinationStep(id)?.title.text ?? id,
-              onChanged: () => setState(() {}),
+              onChanged: () {
+                setState(() {});
+                if (order.solved) _activityDone('order');
+              },
               onReset: () => setState(() {
                 _orderRound++;
                 _newOrder(lesson);
@@ -349,7 +359,13 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
           glow: true,
           trailing: _Badge(tr('نشاط', 'Activity'), lit: true, ltr: false),
           children: [
-            PrepSpotView(session: _spot!, spot: lesson.spot!, onChanged: () => setState(() {})),
+            PrepSpotView(
+                session: _spot!,
+                spot: lesson.spot!,
+                onChanged: () {
+                  setState(() {});
+                  if (_spot?.checked ?? false) _activityDone('spot');
+                }),
             const SizedBox(height: 10),
             _reportsNote(),
           ],
