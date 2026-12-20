@@ -1455,6 +1455,10 @@
     "needs_review": true,
     "items": [
       {
+        "key": "avatar_settings.signs",
+        "why": "Pallor (severe) matches the general inspection text ('Very pale, clammy') and Hb 82 g/L. Source: patient.info, Upper gastrointestinal bleeding, Assessment > Examination (https://patient.info/doctor/upper-gastrointestinal-bleeding): 'Pallor and signs of anaemia should be sought.' Severity 'severe' is a teaching choice (BP 92/58, HR 118, Hb 82). Sweating (moderate) matches 'clammy' in the case text but has NO verified source quote (Geeky Medics 403; patient.info lists 'Cool extremities', not sweating). Doctor to confirm both."
+      },
+      {
         "key": "presenting_complaint",
         "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
       },

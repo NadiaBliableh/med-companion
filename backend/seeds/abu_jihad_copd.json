@@ -1570,6 +1570,10 @@
     "needs_review": true,
     "items": [
       {
+        "key": "avatar_settings.signs",
+        "why": "Cyanosis (mild) matches the general inspection text ('Bluish lips (mild central cyanosis)') and PaO2 6.9 kPa on air. SOURCE NOT VERIFIED: the cited Geeky Medics COPD page refused automated access (HTTP 403) and patient.info's COPD page has no mention of cyanosis. Doctor to confirm the sign and give a source, or remove it."
+      },
+      {
         "key": "abg",
         "why": "Ranges now from Severn Pathology (arterial gas) and UHSussex (bicarbonate 22–29). HCO3 28 now falls inside the range: doctor may raise it (e.g. 32) to show chronic compensation."
       },
