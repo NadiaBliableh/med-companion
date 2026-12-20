@@ -1,6 +1,8 @@
 {
   "case": {
     "title": "Vomiting and abdominal distension after previous surgery – Adhesive small bowel obstruction",
+    "case_key": "abu_nidal_sbo",
+    "display_title": "Vomiting and abdominal distension after previous surgery",
     "specialty": "General Surgery",
     "difficulty": "medium"
   },

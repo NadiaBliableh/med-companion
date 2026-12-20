@@ -25,6 +25,8 @@ session_data (يبنيه الطبقة الخدمية من القاعدة، وك�
     }
 """
 
+import math
+
 DEFERRED_TYPES = {"submission", "llm"}
 
 # علامات التشكيل العربية + التطويل (تُحذف عند التطبيع).
@@ -91,6 +93,7 @@ def _ref_event(ref, sd):
         return (e is not None, e["ts"] if e else None,
                 "action", e["action_id"] if e else None)
     if "any_intervention" in ref:
+        # أوّل تدخّل من القائمة (مثل: «ECG قبل أي علاج»، «أشعة قبل أي إجراء»).
         hits = [sd["interventions"][k] for k in ref["any_intervention"]
                 if k in sd["interventions"]]
         e = min(hits, key=lambda x: x["ts"]) if hits else None
@@ -241,6 +244,46 @@ _EVALUATORS = {
     "absence": _eval_absence,
     "submission": _eval_submission,
 }
+
+
+# --------------------------- النتيجة النهائية بعد التسليم ---------------------------
+def final_result(items, case_pass_mark):
+    """النتيجة النهائية من بنود evaluate() بعد التسليم (دالة نقية).
+
+    - بنود الممتحن = ما بقي deferred بعد التسليم (llm، أو evidence_type غير مضبوط):
+      لا مصحّح لها بعد، فلا تدخل في المجموع الآلي ولا في حدّ النجاح الآلي. تبقى في
+      evaluation_items كما هي (deferred، 0) ليضيفها مصحّح/ممتحن لاحقًا.
+    - المجموع الآلي = مجموع max_score لباقي البنود؛ حدّ النجاح الآلي = حدّ نجاح الحالة
+      بنفس النسبة من المجموع الآلي (ceil: لا ينزل تحت نسبة الحالة).
+    - كل بند حرج آلي لم يُكتسب (lost أو pending لم يتحقق حتى التسليم) يمنع النجاح.
+    """
+    examiner = [i for i in items if i["status"] == "deferred"]
+    auto = [i for i in items if i["status"] != "deferred"]
+    full_total = sum(float(i["max_score"]) for i in items)
+    auto_total = sum(float(i["max_score"]) for i in auto)
+    score = sum(float(i["points"]) for i in auto)
+    if case_pass_mark is None:
+        auto_pass_mark = None
+    elif full_total <= 0:
+        auto_pass_mark = 0
+    else:
+        auto_pass_mark = math.ceil(case_pass_mark * auto_total / full_total - 1e-9)
+    critical_failed = [i["key"] for i in auto if i["is_critical"] and i["status"] != "earned"]
+    passed = (auto_pass_mark is not None and score >= auto_pass_mark
+              and not critical_failed)
+    return {
+        "current_score": score,
+        "total": auto_total,
+        "pass_mark": auto_pass_mark,
+        "max_possible": auto_total - sum(float(i["max_score"]) for i in auto
+                                         if i["status"] != "earned"),
+        "critical_failed": critical_failed,
+        "passed": passed,
+        "full_total": full_total,
+        "case_pass_mark": case_pass_mark,
+        "examiner_keys": [i["key"] for i in examiner],
+        "examiner_points": sum(float(i["max_score"]) for i in examiner),
+    }
 
 
 # --------------------------- الدالة الرئيسية ---------------------------

@@ -47,6 +47,7 @@ class SubjectListResponse(BaseModel):
 class OutlineLesson(BaseModel):
     id: int
     title: str
+    # مفتاح ثابت للدرس (migration 015)، مثل 'cv_cardiac_cycle'؛ null إن لم يُعطَ مفتاحًا.
     lesson_key: str | None = None
     description: str | None  # مصدره lessons.summary.
     display_order: int
@@ -154,6 +155,7 @@ class LessonSource(BaseModel):
 class LessonDetailResponse(BaseModel):
     id: int
     title: str
+    # مفتاح ثابت للدرس (migration 015)، مثل 'cv_cardiac_cycle'؛ null إن لم يُعطَ مفتاحًا.
     lesson_key: str | None = None
     description: str | None
     # قابل للفتح (منشور وله محتوى). عبر المسار العام يكون true دائمًا لأن غير

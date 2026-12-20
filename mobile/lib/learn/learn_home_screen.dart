@@ -74,6 +74,7 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
           subjectTitle: s.title,
           onSignedOut: widget.onSignedOut,
           onOpenLesson: (lesson) {
+            // الربط بمفتاح الدرس الثابت (lesson_key)، لا بالعنوان ولا برقم الـid.
             final interactiveLessonNumber =
                 interactiveLessonNumbers[lesson.lessonKey];
             Navigator.of(context).push(
@@ -149,7 +150,8 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
             key: const ValueKey('osce-prep-entry'),
             icon: Icons.fact_check_outlined,
             title: tr('التحضير لـOSCE', 'OSCE Prep'),
-            subtitle: tr('دروس قصيرة وكويز قبل المحطة', 'Short lessons and a quiz before the station'),
+            subtitle: tr('تحضير غرفة الامتحان، أسئلة الممتحنين، وviva',
+                'Exam-room prep, examiner questions and a viva'),
             highlight: true,
             onTap: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => PrepSpecialtiesScreen(
@@ -157,12 +159,12 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
             )),
           ),
           const SizedBox(height: 12),
-          // مدخل «تفسير الفحوصات»: تمارين ECG من assets (ABG لاحقًا).
+          // مدخل «تفسير الفحوصات»: تمارين ECG من assets، وحالات ABG مولَّدة.
           PrepCard(
             key: const ValueKey('interpretation-entry'),
             icon: Icons.monitor_heart_outlined,
             title: tr('تفسير الفحوصات', 'Test interpretation'),
-            subtitle: tr('ECG الآن، وABG قريبًا', 'ECG now, ABG coming soon'),
+            subtitle: tr('ECG وABG خطوة بخطوة', 'ECG and ABG, step by step'),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => const InterpretationHubScreen(),
             )),

@@ -1,6 +1,6 @@
 {
   "id": "im.cvs.aortic-stenosis",
-  "version": 2,
+  "version": 3,
   "title": {
     "ar": "تضيّق الأبهر وتمييزه عن HOCM",
     "en": "Aortic stenosis and how it differs from HOCM"
@@ -10,6 +10,24 @@
     "en": "The ejection systolic murmur station: how to examine the patient, which signs point to aortic stenosis, and which manoeuvres separate it from hypertrophic obstructive cardiomyopathy (HOCM)."
   },
   "minutes": 12,
+  "scenario": {
+    "vignette": {
+      "ar": "رجل مسنّ يشكو من ضيق نفس مع الجهد، وأغمي عليه وهو يصعد الدرج.",
+      "en": "An older man has breathlessness on exertion and blacked out while climbing the stairs."
+    },
+    "task": {
+      "ar": "فحص القلب والأوعية. قد يقول الممتحن «تسمّع القلب فقط»، ثم يسأل عن التشخيص وكيف يُفرَّق عن HOCM.",
+      "en": "A cardiovascular examination. The examiner may say \"auscultate the heart only\", then asks for the diagnosis and how it is told apart from HOCM."
+    },
+    "minutes": 7,
+    "note": {
+      "ar": "حوالي 7 دقائق للغرفة. العلامة كما وردت في تقرير إحدى الدفعات: 7.5 للفحص و2.5 للنقاش.",
+      "en": "About 7 minutes per room. Marks as reported by one batch: 7.5 for the examination and 2.5 for the discussion."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Room timing (about 7 minutes) and the 7.5/2.5 mark split come from students' reports (batch 121), not from the department; confirm before the exam season."
+  },
   "pre_question": {
     "id": "pre",
     "question": {
@@ -371,6 +389,246 @@
       "en": "Not naming echocardiography as the confirming test."
     }
   ],
+  "checkpoints": [
+    {
+      "id": "c-history",
+      "section": "history",
+      "question": {
+        "ar": "مريض شاب عنده نفخة انقباضية وإغماء مع الجهد. أي سؤال لا يُترك؟",
+        "en": "A young patient has a systolic murmur and syncope on exertion. Which question is never left out?"
+      },
+      "options": [
+        {
+          "ar": "هل توفي أحد في العائلة فجأة في سن صغيرة؟",
+          "en": "Has anyone in the family died suddenly at a young age?"
+        },
+        {
+          "ar": "متى كانت آخر وجبة؟",
+          "en": "When was the last meal?"
+        },
+        {
+          "ar": "هل يوجد سفر حديث؟",
+          "en": "Has there been any recent travel?"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الموت المفاجئ في العائلة في سن صغيرة يوجّه نحو HOCM.",
+        "en": "Sudden death in the family at a young age points towards HOCM."
+      }
+    },
+    {
+      "id": "c-examination",
+      "section": "examination",
+      "question": {
+        "ar": "ما الذي يُجسّ أثناء التسمّع لتحديد توقيت النفخة؟",
+        "en": "What is felt during auscultation to time a murmur?"
+      },
+      "options": [
+        {
+          "ar": "ضربة القمة فقط",
+          "en": "The apex beat only"
+        },
+        {
+          "ar": "النبض السباتي",
+          "en": "The carotid pulse"
+        },
+        {
+          "ar": "حافة الكبد",
+          "en": "The liver edge"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "النفخة التي تتزامن مع النبض السباتي انقباضية. عدم جسّ النبض مع السمع خطأ تكرر في تقارير النجاح.",
+        "en": "A murmur that coincides with the carotid pulse is systolic. Not feeling the pulse while listening is a mistake repeated in the An-Najah reports."
+      }
+    },
+    {
+      "id": "c-investigations",
+      "section": "investigations",
+      "question": {
+        "ar": "أي نتيجة في تصوير القلب بالأمواج فوق الصوتية تدل على HOCM لا على تضيّق الأبهر؟",
+        "en": "Which echocardiographic finding points to HOCM rather than aortic stenosis?"
+      },
+      "options": [
+        {
+          "ar": "تكلّس الصمام الأبهري",
+          "en": "Calcification of the aortic valve"
+        },
+        {
+          "ar": "صمام أبهري ثنائي الشرفات",
+          "en": "A bicuspid aortic valve"
+        },
+        {
+          "ar": "حركة أمامية انقباضية للصمام التاجي مع انسداد مخرج البطين الأيسر",
+          "en": "Systolic anterior motion of the mitral valve with left ventricular outflow obstruction"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "في HOCM يتسمّك جدار البطين ويتحرك الصمام التاجي للأمام في الانقباض فيسدّ مخرج البطين.",
+        "en": "In HOCM the ventricular wall is thick and the mitral valve moves forward in systole, obstructing the outflow tract."
+      }
+    },
+    {
+      "id": "c-pitfalls",
+      "section": "pitfalls",
+      "question": {
+        "ar": "وُصفت النفخة بأنها «انقباضية وأعلى ما تكون في المنطقة الأبهرية». ما الناقص في الوصف؟",
+        "en": "A murmur is described as \"systolic and loudest in the aortic area\". What is missing?"
+      },
+      "options": [
+        {
+          "ar": "الانتشار: التسمّع فوق الشرايين السباتية",
+          "en": "Radiation: listening over the carotids"
+        },
+        {
+          "ar": "وزن المريض",
+          "en": "The patient's weight"
+        },
+        {
+          "ar": "قياس امتداد الكبد",
+          "en": "The liver span"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "وصف النفخة: التوقيت، الموقع، الانتشار، والشدة. نفخة تضيّق الأبهر تنتشر إلى الشرايين السباتية.",
+        "en": "A murmur is described by timing, site, radiation and loudness. The murmur of aortic stenosis radiates to the carotids."
+      }
+    }
+  ],
+  "examiner": {
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Questions and mistakes are students' recollections of their rooms, not a medical reference. The short answers were written from the lesson's sources and standard teaching; a doctor reviews every answer before release. e6 (valve choice) and e7 (endocarditis prophylaxis: NICE and ESC differ) need a clear local answer.",
+    "seconds": 150,
+    "questions": [
+      {
+        "id": "e1",
+        "asked": true,
+        "question": {
+          "ar": "ما التشخيص التفريقي لنفخة انقباضية؟",
+          "en": "What is the differential diagnosis of a systolic murmur?"
+        },
+        "answer": {
+          "ar": "قذفية: تضيّق الأبهر، HOCM، تصلّب الصمام الأبهري، وتضيّق الصمام الرئوي. شاملة للانقباض: قصور التاجي، قصور ثلاثي الشرفات، وفتحة بين البطينين.",
+          "en": "Ejection systolic: aortic stenosis, HOCM, aortic sclerosis and pulmonary stenosis. Pansystolic: mitral regurgitation, tricuspid regurgitation and a ventricular septal defect."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e2",
+        "asked": true,
+        "question": {
+          "ar": "كيف يُفرَّق بين تضيّق الأبهر وHOCM بالفحص السريري؟",
+          "en": "How are aortic stenosis and HOCM told apart at the bedside?"
+        },
+        "answer": {
+          "ar": "بالمناورات: Valsalva والوقوف يرفعان نفخة HOCM ويخفضان نفخة تضيّق الأبهر. وبالانتشار: إلى السباتيين في تضيّق الأبهر. وبالنبض: بطيء الصعود في تضيّق الأبهر.",
+          "en": "By manoeuvres: Valsalva and standing make the HOCM murmur louder and the aortic stenosis murmur softer. By radiation: to the carotids in aortic stenosis. By the pulse: slow-rising in aortic stenosis."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e3",
+        "asked": true,
+        "question": {
+          "ar": "ما أسباب تضيّق الأبهر حسب العمر؟",
+          "en": "What are the causes of aortic stenosis by age?"
+        },
+        "answer": {
+          "ar": "عند الشاب: صمام ثنائي الشرفات. عند كبير السن: تكلّس تنكّسي. وفي أي عمر: الحمى الروماتيزمية.",
+          "en": "In the young: a bicuspid valve. In older people: calcific degeneration. At any age: rheumatic heart disease."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e4",
+        "asked": true,
+        "question": {
+          "ar": "كيف يُشخَّص، وماذا يُظهر تخطيط القلب؟",
+          "en": "How is it diagnosed, and what does the ECG show?"
+        },
+        "answer": {
+          "ar": "تخطيط القلب أولاً: تضخّم البطين الأيسر. ثم تصوير القلب بالأمواج فوق الصوتية يؤكد التشخيص ويحدد الشدة.",
+          "en": "The ECG first: left ventricular hypertrophy. Then echocardiography confirms the diagnosis and grades severity."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e5",
+        "asked": true,
+        "question": {
+          "ar": "متى يُستبدل الصمام؟",
+          "en": "When is the valve replaced?"
+        },
+        "answer": {
+          "ar": "عند تضيّق شديد مع أعراض، بقرار من فريق القلب.",
+          "en": "In severe aortic stenosis with symptoms, by decision of the heart team."
+        },
+        "source": "ESC/EACTS 2021 Guidelines for the management of valvular heart disease"
+      },
+      {
+        "id": "e6",
+        "asked": true,
+        "question": {
+          "ar": "أي نوع صمام يُختار لامرأة شابة؟",
+          "en": "Which type of valve is chosen for a young woman?"
+        },
+        "answer": {
+          "ar": "يُفضَّل غالباً الصمام الحيوي لمن ترغب بالحمل، لأن الصمام المعدني يحتاج warfarin وهو مؤذٍ في الحمل. ثمنه أن الصمام الحيوي يتلف أبكر.",
+          "en": "A biological valve is often preferred for a woman who wishes to become pregnant, because a mechanical valve needs warfarin, which is harmful in pregnancy. The price is that a biological valve wears out sooner."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e7",
+        "asked": true,
+        "question": {
+          "ar": "مريض عنده صمام صناعي ويحتاج علاج أسنان. ما الذي يُذكر؟",
+          "en": "A patient with a prosthetic valve needs dental treatment. What is mentioned?"
+        },
+        "answer": {
+          "ar": "الوقاية بالمضاد الحيوي من التهاب الشغاف تُدرس لمرضى الخطورة العالية مثل أصحاب الصمام الصناعي، حسب الدليل المعتمد محلياً.",
+          "en": "Antibiotic prophylaxis against infective endocarditis is considered for high-risk patients such as those with a prosthetic valve, according to the guideline used locally."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e8",
+        "asked": true,
+        "question": {
+          "ar": "ندبة في منتصف الصدر مع طقّة معدنية. كيف يُفرَّق بين CABG واستبدال الصمام؟",
+          "en": "A midline sternotomy scar with a metallic click. How are CABG and valve replacement told apart?"
+        },
+        "answer": {
+          "ar": "الطقّة المعدنية تعني صماماً معدنياً. ندبة الساق تدل على CABG، وغيابها لا ينفيه. الطقّة مع الصوت الأول: صمام تاجي.",
+          "en": "A metallic click means a mechanical valve. A leg scar suggests CABG, though its absence does not exclude it. A click with the first heart sound: a mitral valve."
+        },
+        "source": "An-Najah past OSCE reports"
+      }
+    ],
+    "mistakes": [
+      {
+        "ar": "عدم جسّ النبض السباتي أو الكعبري أثناء التسمّع لتحديد توقيت النفخة.",
+        "en": "Not feeling the carotid or radial pulse during auscultation to time the murmur."
+      },
+      {
+        "ar": "عدم التسمّع فوق الشرايين السباتية.",
+        "en": "Not listening over the carotids."
+      },
+      {
+        "ar": "ذكر تصوير القلب كأول فحص، والممتحن يريد تخطيط القلب أولاً.",
+        "en": "Naming echocardiography as the first test when the examiner wants the ECG first."
+      },
+      {
+        "ar": "الوقوف على يسار المريض. الفحص من الجهة اليمنى.",
+        "en": "Standing on the patient's left. The examination is done from the right side."
+      }
+    ]
+  },
   "key_points": [
     {
       "ar": "أعراض تضيّق الأبهر الثلاثة: ألم صدر، إغماء، ضيق نفس، وكلها مع الجهد.",
@@ -393,9 +651,214 @@
       "en": "Echocardiography confirms the diagnosis and grades severity."
     }
   ],
+  "spot": {
+    "intro": {
+      "ar": "هذا وصف كتبه طالب عن أدائه في الغرفة. المطلوب: تحديد الجمل التي فيها خطأ، ثم «تحقق».",
+      "en": "A student wrote this account of their own performance in the room. The task: pick the sentences that contain a mistake, then check."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "All four mistakes come from the An-Najah reports; a doctor confirms the wording.",
+    "segments": [
+      {
+        "id": "s1",
+        "text": {
+          "ar": "عقّمت يديّ، عرّفت بنفسي، أخذت الإذن وكشفت الصدر.",
+          "en": "I cleaned my hands, introduced myself, asked for permission and exposed the chest."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s2",
+        "text": {
+          "ar": "وقفت على يسار المريض وبدأت الفحص.",
+          "en": "I stood on the patient's left and started the examination."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: الفحص من يمين المريض.",
+          "en": "A real mistake from the reports: the examination is done from the patient's right."
+        }
+      },
+      {
+        "id": "s3",
+        "text": {
+          "ar": "جسست النبض الكعبري ثم السباتي لمعرفة طبيعته وحجمه.",
+          "en": "I felt the radial pulse, then the carotid for its character and volume."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s4",
+        "text": {
+          "ar": "تسمّعت المناطق الأربع دون جسّ النبض السباتي.",
+          "en": "I listened to the four areas without feeling the carotid pulse."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: بلا جسّ النبض لا يُعرف توقيت النفخة.",
+          "en": "A real mistake from the reports: without feeling the pulse the murmur cannot be timed."
+        }
+      },
+      {
+        "id": "s5",
+        "text": {
+          "ar": "لم أتسمّع فوق الشرايين السباتية.",
+          "en": "I did not listen over the carotids."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: انتشار النفخة إلى السباتيين يميّز تضيّق الأبهر.",
+          "en": "A real mistake from the reports: radiation to the carotids is what marks aortic stenosis."
+        }
+      },
+      {
+        "id": "s6",
+        "text": {
+          "ar": "لخّصت: نفخة انقباضية قذفية في المنطقة الأبهرية.",
+          "en": "I summarised: an ejection systolic murmur in the aortic area."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s7",
+        "text": {
+          "ar": "سُئلت عن أول فحص فقلت: تصوير القلب بالأمواج فوق الصوتية.",
+          "en": "Asked for the first investigation, I said echocardiography."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: الممتحن أراد تخطيط القلب أولاً، ثم تصوير القلب للتأكيد.",
+          "en": "A real mistake from the reports: the examiner wanted the ECG first, then echocardiography to confirm."
+        }
+      }
+    ]
+  },
+  "order": {
+    "steps": [
+      "general",
+      "pulse",
+      "bp",
+      "jvp",
+      "apex",
+      "auscultation"
+    ],
+    "source": "Geeky Medics: Cardiovascular examination (OSCE guide); OSCE Stop: Cardiac_Exam.pdf, p. 1–2",
+    "needs_review": true,
+    "review_note": "The sequence matches the lesson and the local OSCE Stop sheet; confirm it is the order taught at An-Najah."
+  },
+  "resources": {
+    "history": [
+      {
+        "type": "article",
+        "title": "Aortic Stenosis",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/cardiovascular-disorders/valvular-disorders/aortic-stenosis",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Hypertrophic Cardiomyopathy",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/hypertrophic-cardiomyopathy/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "examination": [
+      {
+        "type": "video",
+        "title": "Cardiovascular Examination | OSCE Guide",
+        "source": "Geeky Medics (YouTube)",
+        "url": "https://www.youtube.com/watch?v=XU_xeUMJ3Zc",
+        "lang": "en",
+        "minutes": 8,
+        "needs_review": true
+      },
+      {
+        "type": "video",
+        "title": "Heart sounds | Cardiac ausculation | Murmurs",
+        "source": "Geeky Medics (YouTube)",
+        "url": "https://www.youtube.com/watch?v=FPkcpm5Fm8E",
+        "lang": "en",
+        "minutes": 3,
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Cardiovascular Examination – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/cardiovascular-examination-2/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Heart Murmurs",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/heart-murmurs/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "investigations": [
+      {
+        "type": "guideline",
+        "title": "Heart valve disease presenting in adults: investigation and management (NG208)",
+        "source": "NICE",
+        "url": "https://www.nice.org.uk/guidance/ng208",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "guideline",
+        "title": "2025 ESC/EACTS Guidelines for the management of valvular heart disease",
+        "source": "European Society of Cardiology",
+        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/valvular-heart-disease/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "guideline",
+        "title": "2023 ESC Guidelines for the management of cardiomyopathies",
+        "source": "European Society of Cardiology",
+        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/cardiomyopathy/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Left Ventricular Hypertrophy (LVH) (ECG Library)",
+        "source": "Life in the Fast Lane",
+        "url": "https://litfl.com/left-ventricular-hypertrophy-lvh-ecg-library/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "pitfalls": [
+      {
+        "type": "article",
+        "title": "Heart Auscultation (Heart Sounds and Murmurs)",
+        "source": "Patient.info (professional)",
+        "url": "https://patient.info/doctor/history-examination/heart-auscultation",
+        "lang": "en",
+        "needs_review": true
+      }
+    ]
+  },
+  "practice": {
+    "case_key": "abu_salim_as",
+    "case_title": "Exertional breathlessness and blackout – Aortic stenosis",
+    "station_title": {
+      "ar": "محطة تدريب: ضيق نفس وإغماء مع الجهد",
+      "en": "Practice station: breathlessness and blackout on exertion"
+    }
+  },
   "quiz": [
     {
       "id": "q1",
+      "section": "examination",
       "question": {
         "ar": "أين تُسمع نفخة تضيّق الأبهر بأعلى شدة، وإلى أين تنتشر؟",
         "en": "Where is the murmur of aortic stenosis loudest, and where does it radiate?"
@@ -426,6 +889,7 @@
     },
     {
       "id": "q2",
+      "section": "examination",
       "question": {
         "ar": "أي علامة تدل على أن تضيّق الأبهر شديد؟",
         "en": "Which sign suggests that aortic stenosis is severe?"
@@ -456,6 +920,7 @@
     },
     {
       "id": "q3",
+      "section": "examination",
       "question": {
         "ar": "مريض عمره 22 سنة لديه نفخة انقباضية وأخ توفي فجأة أثناء الرياضة. ما المناورة التي ترفع شدة النفخة إذا كان السبب HOCM؟",
         "en": "A 22-year-old has a systolic murmur and a brother who died suddenly during sport. Which manoeuvre makes the murmur louder if the cause is HOCM?"
@@ -486,6 +951,7 @@
     },
     {
       "id": "q4",
+      "section": "investigations",
       "question": {
         "ar": "ما الفحص الذي يؤكّد تشخيص تضيّق الأبهر ويحدّد شدته؟",
         "en": "Which test confirms aortic stenosis and grades its severity?"

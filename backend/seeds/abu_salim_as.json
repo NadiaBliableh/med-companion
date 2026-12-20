@@ -1,6 +1,9 @@
 {
   "case": {
     "title": "Exertional breathlessness and blackout – Aortic stenosis",
+    "case_key": "abu_salim_as",
+    "display_title": "Exertional breathlessness and blackout",
+    "prep_lesson": "im.cvs.aortic-stenosis",
     "specialty": "Cardiology",
     "difficulty": "medium"
   },
@@ -32,176 +35,151 @@
       "category": "other",
       "fact_key": "identity_name",
       "fact_value": "Name: Abu Salim",
-      "patient_answer": "أنا أبو سليم.",
-      "authored": true
+      "patient_answer": "أنا أبو سليم."
     },
     {
       "category": "other",
       "fact_key": "identity_age",
       "fact_value": "Age: 72 years",
-      "patient_answer": "عمري اتنين وسبعين سنة.",
-      "authored": true
+      "patient_answer": "عمري اتنين وسبعين سنة."
     },
     {
       "category": "social_history",
       "fact_key": "home_family",
       "fact_value": "Lives with his wife; his children live nearby",
-      "patient_answer": "ساكن مع مرتي، والأولاد ساكنين قريب منا.",
-      "authored": true
+      "patient_answer": "ساكن مع مرتي، والأولاد ساكنين قريب منا."
     },
     {
       "category": "social_history",
       "fact_key": "occupation",
       "fact_value": "Retired carpenter",
-      "patient_answer": "كنت نجّار، وهلأ متقاعد.",
-      "authored": true
+      "patient_answer": "كنت نجّار، وهلأ متقاعد."
     },
     {
       "category": "presenting_history",
       "fact_key": "presenting_complaint",
       "fact_value": "Breathless on exertion for 6 months and a blackout while climbing stairs 2 weeks ago",
-      "patient_answer": "صرت أنقطع نَفَسي وأنا ماشي، وقبل أسبوعين أغمي علي وأنا طالع الدرج.",
-      "authored": true
+      "patient_answer": "صرت أنقطع نَفَسي وأنا ماشي، وقبل أسبوعين أغمي علي وأنا طالع الدرج."
     },
     {
       "category": "presenting_history",
       "fact_key": "sob_onset",
       "fact_value": "Breathlessness on exertion, gradually worse over 6 months; now stops after about 50 m on the flat or one flight of stairs; none at rest",
-      "patient_answer": "بلّش من شي ست شهور شوي شوي. هلأ بمشي شي خمسين متر أو بطلع درج واحد وبوقف آخد نفسي. وأنا قاعد مرتاح.",
-      "authored": true
+      "patient_answer": "بلّش من شي ست شهور شوي شوي. هلأ بمشي شي خمسين متر أو بطلع درج واحد وبوقف آخد نفسي. وأنا قاعد مرتاح."
     },
     {
       "category": "presenting_history",
       "fact_key": "syncope_event",
       "fact_value": "Two weeks ago lost consciousness while climbing the stairs to the mosque; light-headed just before; out for less than a minute; woke quickly and was not confused",
-      "patient_answer": "كنت طالع درج الجامع، دخت فجأة وما حسيت على حالي. الناس قالوا غبت أقل من دقيقة، وفقت لحالي وكنت صاحي وفاهم كل إشي.",
-      "authored": true
+      "patient_answer": "كنت طالع درج الجامع، دخت فجأة وما حسيت على حالي. الناس قالوا غبت أقل من دقيقة، وفقت لحالي وكنت صاحي وفاهم كل إشي."
     },
     {
       "category": "presenting_history",
       "fact_key": "syncope_witness",
       "fact_value": "Witnesses said he went pale; no jerking, no tongue biting, no incontinence; no injury",
-      "patient_answer": "قالولي وجهي صار أصفر، بس ما ارتجفت ولا عضّيت لساني ولا بلّلت حالي، والحمد لله ما انجرحت.",
-      "authored": true
+      "patient_answer": "قالولي وجهي صار أصفر، بس ما ارتجفت ولا عضّيت لساني ولا بلّلت حالي، والحمد لله ما انجرحت."
     },
     {
       "category": "presenting_history",
       "fact_key": "presyncope_exertion",
       "fact_value": "Two near-faints on brisk walking in the last month; never at rest or on standing up",
-      "patient_answer": "قبلها بشهر دخت مرتين وأنا ماشي بسرعة، بس ما وقعت. وأنا قاعد أو لما أوقف من القعدة ما بصير معي إشي.",
-      "authored": true
+      "patient_answer": "قبلها بشهر دخت مرتين وأنا ماشي بسرعة، بس ما وقعت. وأنا قاعد أو لما أوقف من القعدة ما بصير معي إشي."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "chest_pain",
       "fact_value": "Central chest tightness on exertion (walking uphill) for 3 months, relieved by rest within minutes; never at rest",
-      "patient_answer": "آه، بحس شدّة بنص صدري لما أطلع طلعة، وبتروح لما أوقف وأرتاح كم دقيقة. وأنا مرتاح ما بتجيني.",
-      "authored": true
+      "patient_answer": "آه، بحس شدّة بنص صدري لما أطلع طلعة، وبتروح لما أوقف وأرتاح كم دقيقة. وأنا مرتاح ما بتجيني."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "palpitations",
       "fact_value": "No palpitations",
-      "patient_answer": "لا، ما بحس قلبي بدق بسرعة ولا بخربط.",
-      "authored": true
+      "patient_answer": "لا، ما بحس قلبي بدق بسرعة ولا بخربط."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "orthopnoea_pnd",
       "fact_value": "Sleeps on one pillow; no waking at night breathless",
-      "patient_answer": "بنام على مخدة وحدة، وما بصحى بالليل مخنوق.",
-      "authored": true
+      "patient_answer": "بنام على مخدة وحدة، وما بصحى بالليل مخنوق."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "ankle_swelling",
       "fact_value": "No ankle swelling",
-      "patient_answer": "لا، رجليّ مش وارمات.",
-      "authored": true
+      "patient_answer": "لا، رجليّ مش وارمات."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "endocarditis_screen",
       "fact_value": "No fever, no night sweats, no weight loss, no recent dental treatment",
-      "patient_answer": "لا سخونة ولا عرق بالليل، ووزني متل ما هو، وما رحت عند دكتور الأسنان من زمان.",
-      "authored": true
+      "patient_answer": "لا سخونة ولا عرق بالليل، ووزني متل ما هو، وما رحت عند دكتور الأسنان من زمان."
     },
     {
       "category": "medical_history",
       "fact_key": "murmur_known",
       "fact_value": "Told he had a 'heart murmur' at a check-up 5 years ago; never followed up",
-      "patient_answer": "قبل خمس سنين دكتور قالي إنه في عندك نفخة بالقلب، بس ما رجعت تابعت.",
-      "authored": true
+      "patient_answer": "قبل خمس سنين دكتور قالي إنه في عندك نفخة بالقلب، بس ما رجعت تابعت."
     },
     {
       "category": "medical_history",
       "fact_key": "rheumatic_fever",
       "fact_value": "No known rheumatic fever or joint pains with fever in childhood",
-      "patient_answer": "ما بتذكّر إشي من هالنوع وأنا صغير.",
-      "authored": true
+      "patient_answer": "ما بتذكّر إشي من هالنوع وأنا صغير."
     },
     {
       "category": "medical_history",
       "fact_key": "past_history",
       "fact_value": "Hypertension for 10 years, raised cholesterol; no diabetes, no previous heart attack or stroke, no kidney disease",
-      "patient_answer": "عندي ضغط من عشر سنين، والدهون عالية شوي. ما عندي سكري، وعمري ما أخدت جلطة لا بالقلب ولا بالراس، وكلاويّ منيحات.",
-      "authored": true
+      "patient_answer": "عندي ضغط من عشر سنين، والدهون عالية شوي. ما عندي سكري، وعمري ما أخدت جلطة لا بالقلب ولا بالراس، وكلاويّ منيحات."
     },
     {
       "category": "medications",
       "fact_key": "current_medications",
       "fact_value": "Amlodipine 5 mg in the morning, atorvastatin 20 mg at night; no blood thinners",
-      "patient_answer": "بوخد حبة ضغط الصبح، أملوديبين، وحبة دهون بالليل. ما بوخد مميّع.",
-      "authored": true
+      "patient_answer": "بوخد حبة ضغط الصبح، أملوديبين، وحبة دهون بالليل. ما بوخد مميّع."
     },
     {
       "category": "allergies",
       "fact_key": "drug_allergy",
       "fact_value": "No known drug allergies",
-      "patient_answer": "ما عندي حساسية من أي دوا.",
-      "authored": true
+      "patient_answer": "ما عندي حساسية من أي دوا."
     },
     {
       "category": "family_history",
       "fact_key": "family_history",
       "fact_value": "Brother had a heart attack at 68; no sudden deaths or heart-muscle disease in young relatives",
-      "patient_answer": "أخوي أخد جلطة قلب وعمره تمنية وستين. وما حدا بالعيلة مات فجأة وهو صغير.",
-      "authored": true
+      "patient_answer": "أخوي أخد جلطة قلب وعمره تمنية وستين. وما حدا بالعيلة مات فجأة وهو صغير."
     },
     {
       "category": "social_history",
       "fact_key": "smoking",
       "fact_value": "Ex-smoker: 20 cigarettes/day for 30 years (30 pack-years), stopped 15 years ago",
-      "patient_answer": "كنت أدخّن علبة باليوم تلاتين سنة، وبطّلت من خمستعشر سنة.",
-      "authored": true
+      "patient_answer": "كنت أدخّن علبة باليوم تلاتين سنة، وبطّلت من خمستعشر سنة."
     },
     {
       "category": "social_history",
       "fact_key": "alcohol",
       "fact_value": "No alcohol",
-      "patient_answer": "لا، ما بشرب.",
-      "authored": true
+      "patient_answer": "لا، ما بشرب."
     },
     {
       "category": "social_history",
       "fact_key": "driving",
       "fact_value": "Still drives his car to the market",
-      "patient_answer": "آه، لسّا بسوق السيارة للسوق.",
-      "authored": true
+      "patient_answer": "آه، لسّا بسوق السيارة للسوق."
     },
     {
       "category": "social_history",
       "fact_key": "functional_status",
       "fact_value": "Independent; has stopped walking to the mosque because of breathlessness",
-      "patient_answer": "بعمل كل إشي لحالي، بس بطّلت أمشي عالجامع من النَفَس.",
-      "authored": true
+      "patient_answer": "بعمل كل إشي لحالي، بس بطّلت أمشي عالجامع من النَفَس."
     },
     {
       "category": "other",
       "fact_key": "ideas_concerns_expectations",
       "fact_value": "Worried his heart is weak like his brother's and that he could die suddenly; wants to know if it can be fixed without a big operation",
-      "patient_answer": "خايف يكون قلبي ضعيف متل أخوي، وأموت فجأة. بدي أعرف إذا في إشي بيصلّحه بدون عملية كبيرة.",
-      "authored": true
+      "patient_answer": "خايف يكون قلبي ضعيف متل أخوي، وأموت فجأة. بدي أعرف إذا في إشي بيصلّحه بدون عملية كبيرة."
     }
   ],
   "findings": [
@@ -215,8 +193,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 1,
-      "authored": true
+      "display_order": 1
     },
     {
       "finding_key": "blood_pressure",
@@ -228,8 +205,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 2,
-      "authored": true
+      "display_order": 2
     },
     {
       "finding_key": "respiratory_rate",
@@ -241,8 +217,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 3,
-      "authored": true
+      "display_order": 3
     },
     {
       "finding_key": "oxygen_saturation",
@@ -254,8 +229,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 4,
-      "authored": true
+      "display_order": 4
     },
     {
       "finding_key": "temperature",
@@ -267,8 +241,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 5,
-      "authored": true
+      "display_order": 5
     },
     {
       "finding_key": "postural_bp",
@@ -280,8 +253,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 6,
-      "authored": true
+      "display_order": 6
     },
     {
       "finding_key": "general_inspection",
@@ -293,8 +265,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 7,
-      "authored": true
+      "display_order": 7
     },
     {
       "finding_key": "hands",
@@ -306,8 +277,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 8,
-      "authored": true
+      "display_order": 8
     },
     {
       "finding_key": "pulse_character",
@@ -319,8 +289,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 9,
-      "authored": true
+      "display_order": 9
     },
     {
       "finding_key": "jvp",
@@ -332,8 +301,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 10,
-      "authored": true
+      "display_order": 10
     },
     {
       "finding_key": "apex_beat",
@@ -345,8 +313,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 11,
-      "authored": true
+      "display_order": 11
     },
     {
       "finding_key": "precordial_palpation",
@@ -358,8 +325,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 12,
-      "authored": true
+      "display_order": 12
     },
     {
       "finding_key": "peripheral_oedema",
@@ -371,8 +337,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 13,
-      "authored": true
+      "display_order": 13
     },
     {
       "finding_key": "ecg_12_lead",
@@ -384,8 +349,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 14,
-      "authored": true
+      "display_order": 14
     },
     {
       "finding_key": "fbc",
@@ -509,8 +473,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 20,
-      "authored": true
+      "display_order": 20
     },
     {
       "finding_key": "echo",
@@ -581,24 +544,21 @@
       "category": "procedure",
       "label": "Exercise treadmill (stress) test",
       "response_text": "بدأ أبو سليم المشي على جهاز الجهد، وبعد دقيقة ونصف قال إنه دايخ، ونزل ضغطه إلى 84/60، فأُوقف الفحص فورًا.",
-      "display_order": 3,
-      "authored": true
+      "display_order": 3
     },
     {
       "intervention_key": "gtn_sublingual",
       "category": "medication",
       "label": "GTN spray sublingual",
       "response_text": "تم إعطاء بخّة GTN تحت اللسان. بعد دقائق قال إنه دايخ، والضغط نزل إلى 92/74.",
-      "display_order": 4,
-      "authored": true
+      "display_order": 4
     },
     {
       "intervention_key": "aspirin_300",
       "category": "medication",
       "label": "Aspirin 300 mg oral",
       "response_text": "تم إعطاء أسبرين 300 ملغ بالفم.",
-      "display_order": 5,
-      "authored": true
+      "display_order": 5
     }
   ],
   "rubric": [

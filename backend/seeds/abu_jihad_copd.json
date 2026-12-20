@@ -1,6 +1,9 @@
 {
   "case": {
     "title": "Breathlessness – Infective exacerbation of COPD",
+    "case_key": "abu_jihad_copd",
+    "display_title": "Breathlessness",
+    "prep_lesson": "im.resp.copd-exacerbation",
     "specialty": "Respiratory",
     "difficulty": "medium"
   },
@@ -36,190 +39,163 @@
       "category": "other",
       "fact_key": "identity_name",
       "fact_value": "Name: Abu Jihad",
-      "patient_answer": "أنا أبو جهاد.",
-      "authored": true
+      "patient_answer": "أنا أبو جهاد."
     },
     {
       "category": "other",
       "fact_key": "identity_age",
       "fact_value": "Age: 58 years",
-      "patient_answer": "عمري تمنية وخمسين سنة.",
-      "authored": true
+      "patient_answer": "عمري تمنية وخمسين سنة."
     },
     {
       "category": "social_history",
       "fact_key": "home_family",
       "fact_value": "Lives with his wife in a second-floor flat, stairs only",
-      "patient_answer": "ساكن مع مرتي بالطابق التاني، وما في مصعد.",
-      "authored": true
+      "patient_answer": "ساكن مع مرتي بالطابق التاني، وما في مصعد."
     },
     {
       "category": "presenting_history",
       "fact_key": "presenting_complaint",
       "fact_value": "Worsening breathlessness and cough for 3 days",
-      "patient_answer": "نَفَسي مقطوع من تلات أيام… وكل يوم أسوأ من اللي قبله.",
-      "authored": true
+      "patient_answer": "نَفَسي مقطوع من تلات أيام… وكل يوم أسوأ من اللي قبله."
     },
     {
       "category": "presenting_history",
       "fact_key": "sob_onset",
       "fact_value": "Breathlessness worsened gradually over 3 days, much worse since last night",
-      "patient_answer": "بلّش يزيد شوي شوي من تلات أيام، ومن مبارح بالليل صار كتير أسوأ.",
-      "authored": true
+      "patient_answer": "بلّش يزيد شوي شوي من تلات أيام، ومن مبارح بالليل صار كتير أسوأ."
     },
     {
       "category": "presenting_history",
       "fact_key": "exercise_tolerance",
       "fact_value": "Usually walks about 100 m on the flat before stopping; now breathless crossing the room and when talking",
-      "patient_answer": "بالعادة بمشي شي مية متر وبوقف أرتاح. هلأ من الغرفة للحمّام بنقطع نَفَسي، وحتى الحكي بتعبني.",
-      "authored": true
+      "patient_answer": "بالعادة بمشي شي مية متر وبوقف أرتاح. هلأ من الغرفة للحمّام بنقطع نَفَسي، وحتى الحكي بتعبني."
     },
     {
       "category": "presenting_history",
       "fact_key": "cough",
       "fact_value": "Cough more frequent than his usual morning cough, day and night",
-      "patient_answer": "السعلة زادت كتير عن العادة، بالليل وبالنهار.",
-      "authored": true
+      "patient_answer": "السعلة زادت كتير عن العادة، بالليل وبالنهار."
     },
     {
       "category": "presenting_history",
       "fact_key": "sputum",
       "fact_value": "Sputum increased in volume, changed from white to thick green; no blood",
-      "patient_answer": "البلغم صار أكتر، وكان أبيض وصار أخضر وتخين.",
-      "authored": true
+      "patient_answer": "البلغم صار أكتر، وكان أبيض وصار أخضر وتخين."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "wheeze",
       "fact_value": "Audible wheeze, worse than usual",
-      "patient_answer": "آه، صدري بصفّر، وأكتر من العادة.",
-      "authored": true
+      "patient_answer": "آه، صدري بصفّر، وأكتر من العادة."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "fever",
       "fact_value": "Felt feverish with chills for 2 days",
-      "patient_answer": "حاسس بسخونة وقشعريرة من يومين.",
-      "authored": true
+      "patient_answer": "حاسس بسخونة وقشعريرة من يومين."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "chest_pain",
       "fact_value": "No chest pain, including on deep breathing",
-      "patient_answer": "لا، ما في وجع بصدري.",
-      "authored": true
+      "patient_answer": "لا، ما في وجع بصدري."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "haemoptysis_weight_loss",
       "fact_value": "No haemoptysis, no weight loss, no night sweats",
-      "patient_answer": "لا، ما في دم مع البلغم، ووزني متل ما هو.",
-      "authored": true
+      "patient_answer": "لا، ما في دم مع البلغم، ووزني متل ما هو."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "leg_swelling_orthopnoea",
       "fact_value": "No ankle swelling; sleeps on two pillows as always; no waking at night gasping",
-      "patient_answer": "رجليّ مش وارمات. بنام على مخدتين من زمان، وما بصحى مخنوق.",
-      "authored": true
+      "patient_answer": "رجليّ مش وارمات. بنام على مخدتين من زمان، وما بصحى مخنوق."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "calf_pain_travel",
       "fact_value": "No calf pain, no long travel or immobility",
-      "patient_answer": "لا.",
-      "authored": true
+      "patient_answer": "لا."
     },
     {
       "category": "presenting_history",
       "fact_key": "sick_contact",
       "fact_value": "Grandson had a cold last week",
-      "patient_answer": "حفيدي كان مرشّح الأسبوع الماضي وكان عنا بالبيت.",
-      "authored": true
+      "patient_answer": "حفيدي كان مرشّح الأسبوع الماضي وكان عنا بالبيت."
     },
     {
       "category": "medical_history",
       "fact_key": "copd_background",
       "fact_value": "COPD diagnosed 6 years ago; hypertension. No diabetes, no heart disease",
-      "patient_answer": "معي انسداد بالرئة من ست سنين، وضغط. ما عندي سكري ولا قلب.",
-      "authored": true
+      "patient_answer": "معي انسداد بالرئة من ست سنين، وضغط. ما عندي سكري ولا قلب."
     },
     {
       "category": "medical_history",
       "fact_key": "previous_exacerbations",
       "fact_value": "Two exacerbations in the last year, one hospital admission for 4 days; never needed a breathing machine or intensive care",
-      "patient_answer": "السنة الماضية صار معي هيك مرتين، ومرة منهم نمت بالمستشفى أربع أيام. عمرهم ما حطّوني على جهاز تنفس ولا دخلت عناية.",
-      "authored": true
+      "patient_answer": "السنة الماضية صار معي هيك مرتين، ومرة منهم نمت بالمستشفى أربع أيام. عمرهم ما حطّوني على جهاز تنفس ولا دخلت عناية."
     },
     {
       "category": "medical_history",
       "fact_key": "home_oxygen",
       "fact_value": "No home oxygen, no home nebuliser",
-      "patient_answer": "لا، ما عندي أكسجين بالبيت ولا جهاز تبخيرة.",
-      "authored": true
+      "patient_answer": "لا، ما عندي أكسجين بالبيت ولا جهاز تبخيرة."
     },
     {
       "category": "medications",
       "fact_key": "current_medications",
       "fact_value": "Salbutamol inhaler as needed (now every 2 hours with little benefit), a once-daily long-acting inhaler, amlodipine",
-      "patient_answer": "البخاخ الأزرق عند اللزوم، وهاليومين بوخده كل ساعتين وما عم ينفع. وبخاخ تاني مرة باليوم، وحبة للضغط.",
-      "authored": true
+      "patient_answer": "البخاخ الأزرق عند اللزوم، وهاليومين بوخده كل ساعتين وما عم ينفع. وبخاخ تاني مرة باليوم، وحبة للضغط."
     },
     {
       "category": "medications",
       "fact_key": "inhaler_adherence",
       "fact_value": "Often forgets the daily long-acting inhaler",
-      "patient_answer": "بصراحة البخاخ اليومي كتير بنساه.",
-      "authored": true
+      "patient_answer": "بصراحة البخاخ اليومي كتير بنساه."
     },
     {
       "category": "allergies",
       "fact_key": "drug_allergy",
       "fact_value": "No known drug allergies",
-      "patient_answer": "ما عندي حساسية من أي دوا.",
-      "authored": true
+      "patient_answer": "ما عندي حساسية من أي دوا."
     },
     {
       "category": "medical_history",
       "fact_key": "vaccinations",
       "fact_value": "No influenza vaccine this year, never had pneumococcal vaccine",
-      "patient_answer": "لا، ما أخدت طعم الإنفلونزا هالسنة.",
-      "authored": true
+      "patient_answer": "لا، ما أخدت طعم الإنفلونزا هالسنة."
     },
     {
       "category": "family_history",
       "fact_key": "family_history_lung",
       "fact_value": "Father was a heavy smoker and died of chronic lung disease",
-      "patient_answer": "أبوي كان يدخّن كتير وتوفى من مرض بالرئة.",
-      "authored": true
+      "patient_answer": "أبوي كان يدخّن كتير وتوفى من مرض بالرئة."
     },
     {
       "category": "social_history",
       "fact_key": "smoking",
       "fact_value": "30 cigarettes/day for 40 years = 60 pack-years, still smoking",
-      "patient_answer": "بدخّن ٣٠ سيجارة باليوم من أربعين سنة، ولسّا بدخّن.",
-      "authored": true
+      "patient_answer": "بدخّن ٣٠ سيجارة باليوم من أربعين سنة، ولسّا بدخّن."
     },
     {
       "category": "social_history",
       "fact_key": "alcohol",
       "fact_value": "No alcohol",
-      "patient_answer": "لا، ما بشرب.",
-      "authored": true
+      "patient_answer": "لا، ما بشرب."
     },
     {
       "category": "social_history",
       "fact_key": "occupation",
       "fact_value": "Retired stone cutter, years of dust exposure without a mask",
-      "patient_answer": "كنت أشتغل بمنشار حجر سنين طويلة، وكله غبرة وبدون كمامة. هلأ قاعد بالبيت.",
-      "authored": true
+      "patient_answer": "كنت أشتغل بمنشار حجر سنين طويلة، وكله غبرة وبدون كمامة. هلأ قاعد بالبيت."
     },
     {
       "category": "other",
       "fact_key": "ideas_concerns_expectations",
       "fact_value": "Thinks it is a chest infection on top of his lung disease; afraid of suffocating and of being put on a machine; wants to breathe comfortably",
-      "patient_answer": "شكله التهاب نزل على صدري… خايف أختنق أو يحطّوني على جهاز. بدي بس أعرف آخد نَفَسي.",
-      "authored": true
+      "patient_answer": "شكله التهاب نزل على صدري… خايف أختنق أو يحطّوني على جهاز. بدي بس أعرف آخد نَفَسي."
     }
   ],
   "findings": [
@@ -233,8 +209,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 1,
-      "authored": true
+      "display_order": 1
     },
     {
       "finding_key": "blood_pressure",
@@ -246,8 +221,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 2,
-      "authored": true
+      "display_order": 2
     },
     {
       "finding_key": "respiratory_rate",
@@ -259,8 +233,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 3,
-      "authored": true
+      "display_order": 3
     },
     {
       "finding_key": "oxygen_saturation",
@@ -272,8 +245,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 4,
-      "authored": true
+      "display_order": 4
     },
     {
       "finding_key": "temperature",
@@ -285,8 +257,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 5,
-      "authored": true
+      "display_order": 5
     },
     {
       "finding_key": "general_inspection",
@@ -298,8 +269,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 6,
-      "authored": true
+      "display_order": 6
     },
     {
       "finding_key": "conscious_level",
@@ -311,8 +281,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 7,
-      "authored": true
+      "display_order": 7
     },
     {
       "finding_key": "chest_inspection_percussion",
@@ -324,8 +293,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 8,
-      "authored": true
+      "display_order": 8
     },
     {
       "finding_key": "jvp",
@@ -337,8 +305,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 9,
-      "authored": true
+      "display_order": 9
     },
     {
       "finding_key": "ankle_oedema",
@@ -350,8 +317,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 10,
-      "authored": true
+      "display_order": 10
     },
     {
       "finding_key": "calves",
@@ -363,8 +329,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 11,
-      "authored": true
+      "display_order": 11
     },
     {
       "finding_key": "abg",
@@ -434,8 +399,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 14,
-      "authored": true
+      "display_order": 14
     },
     {
       "finding_key": "fbc",
@@ -535,8 +499,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 19,
-      "authored": true
+      "display_order": 19
     },
     {
       "finding_key": "sputum_culture",
@@ -548,8 +511,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 20,
-      "authored": true
+      "display_order": 20
     },
     {
       "finding_key": "chest_xray",
@@ -561,8 +523,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 21,
-      "authored": true
+      "display_order": 21
     }
   ],
   "interventions": [
@@ -614,40 +575,35 @@
       "category": "medication",
       "label": "Salbutamol 5 mg nebulised (driven by air)",
       "response_text": "تم إعطاء سالبوتامول بالتبخيرة (مدفوعة بالهواء). المريض: \"نَفَسي فتح شوي.\"",
-      "display_order": 3,
-      "authored": true
+      "display_order": 3
     },
     {
       "intervention_key": "ipratropium_neb",
       "category": "medication",
       "label": "Ipratropium 500 micrograms nebulised",
       "response_text": "تم إعطاء إبراتروبيوم بالتبخيرة.",
-      "display_order": 4,
-      "authored": true
+      "display_order": 4
     },
     {
       "intervention_key": "prednisolone_oral",
       "category": "medication",
       "label": "Prednisolone 30 mg oral",
       "response_text": "تم إعطاء بريدنيزولون 30 ملغ بالفم.",
-      "display_order": 5,
-      "authored": true
+      "display_order": 5
     },
     {
       "intervention_key": "antibiotic",
       "category": "medication",
       "label": "Antibiotic per local guideline",
       "response_text": "تم إعطاء المضاد الحيوي حسب البروتوكول المحلي.",
-      "display_order": 6,
-      "authored": true
+      "display_order": 6
     },
     {
       "intervention_key": "call_senior_niv",
       "category": "escalation",
       "label": "Call senior / respiratory team: consider NIV if acidosis persists",
       "response_text": "الطبيب الأعلى وفريق الصدرية بالطريق، وجهاز التهوية غير الباضعة (NIV) جاهز إذا استمرّ الحُماض.",
-      "display_order": 7,
-      "authored": true
+      "display_order": 7
     }
   ],
   "rubric": [
@@ -1613,6 +1569,10 @@
   "review": {
     "needs_review": true,
     "items": [
+      {
+        "key": "avatar_settings.signs",
+        "why": "Cyanosis (mild) matches the general inspection text ('Bluish lips (mild central cyanosis)') and PaO2 6.9 kPa on air. SOURCE NOT VERIFIED: the cited Geeky Medics COPD page refused automated access (HTTP 403) and patient.info's COPD page has no mention of cyanosis. Doctor to confirm the sign and give a source, or remove it."
+      },
       {
         "key": "abg",
         "why": "Ranges now from Severn Pathology (arterial gas) and UHSussex (bicarbonate 22–29). HCO3 28 now falls inside the range: doctor may raise it (e.g. 32) to show chronic compensation."

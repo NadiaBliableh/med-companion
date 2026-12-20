@@ -30,24 +30,29 @@ class Settings(BaseSettings):
     # تفريغ كلام الطالب عبر Groq Whisper. يُقرأ من .env (GROQ_STT_MODEL).
     groq_stt_model: str = "whisper-large-v3"
 
-    # ---------------- AI Tutor (Learn) ----------------
-    # TUTOR_PROVIDER selects openai or groq; GROQ_API_KEY is shared with OSCE.
-    # Provider secrets remain backend-only.
-    tutor_provider: Literal["openai", "groq"] = "openai"
-    openai_api_key: SecretStr | None = None
-    tutor_openai_model: str = Field(
-        default="gpt-4o-mini",
-        validation_alias=AliasChoices("tutor_openai_model", "openai_model"),
-    )
-    tutor_groq_model: str = "openai/gpt-oss-20b"
-    tutor_max_per_hour: int = Field(default=30, ge=0)
-    tutor_timeout_seconds: int = Field(default=45, ge=5, le=120)
-
     # TURN لمكالمة الجلسة المشتركة (Cloudflare Realtime). اختياريان: إن غابا تعمل
     # المكالمة بـSTUN فقط (نفس الشبكة/شبكات منزلية). من .env فقط:
     # CLOUDFLARE_TURN_KEY_ID و CLOUDFLARE_TURN_API_TOKEN. لا يصلان للمتصفح أبدًا.
     cloudflare_turn_key_id: SecretStr | None = None
     cloudflare_turn_api_token: SecretStr | None = None
+
+    # ---------------- المدرّس الذكي (AI tutor) ----------------
+    # المزوّد (TUTOR_PROVIDER): openai (الافتراضي) أو groq. المفتاح من .env فقط:
+    # OPENAI_API_KEY لـopenai، و GROQ_API_KEY (نفس مفتاح المريض) لـgroq.
+    # لا يصل أي مفتاح للتطبيق أو المتصفح. غياب المفتاح ⇒ /ai-tutor/chat يُرجع 503.
+    tutor_provider: Literal["openai", "groq"] = "openai"
+    openai_api_key: SecretStr | None = None
+    # موديل كل مزوّد (TUTOR_OPENAI_MODEL / TUTOR_GROQ_MODEL).
+    # الاسم القديم OPENAI_MODEL ما زال مقبولًا لموديل OpenAI.
+    tutor_openai_model: str = Field(
+        default="gpt-4o-mini",
+        validation_alias=AliasChoices("tutor_openai_model", "openai_model"),
+    )
+    tutor_groq_model: str = "openai/gpt-oss-20b"
+    # أقصى عدد أسئلة للطالب الواحد في الساعة (TUTOR_MAX_PER_HOUR). 0 = بلا حدّ.
+    tutor_max_per_hour: int = Field(default=30, ge=0)
+    # مهلة طلب المزوّد بالثواني (TUTOR_TIMEOUT_SECONDS).
+    tutor_timeout_seconds: int = Field(default=45, ge=5, le=120)
 
     # ---------------- الحسابات (التسجيل والدخول) ----------------
     # نطاقات الإيميل المسموحة للتسجيل، مفصولة بفواصل (ALLOWED_EMAIL_DOMAINS).

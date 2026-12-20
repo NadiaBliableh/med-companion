@@ -1,6 +1,8 @@
 {
   "case": {
     "title": "Right lower abdominal pain in a young woman – Acute appendicitis",
+    "case_key": "nisreen_appendicitis",
+    "display_title": "Right lower abdominal pain in a young woman",
     "specialty": "General Surgery",
     "difficulty": "medium"
   },
@@ -352,7 +354,7 @@
       "finding_key": "general_inspection",
       "finding_type": "physical_exam",
       "finding_name": "General inspection",
-      "result_text": "Young woman lying still on the trolley, flushed, uncomfortable; moving on the bed makes the pain worse. Not pale, not jaundiced.",
+      "result_text": "Young woman lying still on the trolley, uncomfortable; moving on the bed makes the pain worse. Not pale, not jaundiced.",
       "unit": null,
       "reference_range": null,
       "resource_url": null,

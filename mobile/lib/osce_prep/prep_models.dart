@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/app_language.dart';
+import '../learn/learn_cards.dart' show LearnResource;
 
 /// نص بلغتين من ملفات المحتوى: {"ar": "...", "en": "..."}.
 class PrepText {
@@ -19,8 +19,10 @@ class PrepText {
     return PrepText(ar.isEmpty ? en : ar, en.isEmpty ? ar : en, source: _source(m));
   }
 
-  /// النص بلغة التطبيق الحالية.
-  String get text => tr(ar, en);
+  /// النص المعروض: الإنجليزي دائمًا. محتوى الدروس طبي ولا يُترجم مهما كانت لغة
+  /// التطبيق؛ النص العربي يبقى في الملف وفي [ar] (لا يُحذف) لكنه لا يُعرض.
+  /// الأزرار والتنقّل تتبع لغة التطبيق عبر tr() في الشاشات نفسها.
+  String get text => en;
   bool get isEmpty => ar.trim().isEmpty && en.trim().isEmpty;
 }
 
@@ -29,6 +31,39 @@ bool _available(Object? status) => status == 'available';
 String? _source(Map m) {
   final s = m['source'];
   return s is String && s.trim().isNotEmpty ? s.trim() : null;
+}
+
+/// أقسام الدرس المرقّمة (①–④) بترتيب عرضها. كل سؤال يحمل `section` من هذه القائمة،
+/// وتحت كل قسم مصادر «للتعمق» وسؤال تحقق واحد.
+const List<String> prepSectionIds = [
+  'history',
+  'examination',
+  'investigations',
+  'pitfalls',
+];
+
+/// الأقسام التي تقبل صورة توضيحية (الأقسام المرقّمة + شاشة الأهداف).
+const List<String> prepFigureSections = ['objectives', ...prepSectionIds];
+
+/// مدة «أسئلة الممتحن» بالثواني (جزء النقاش في غرفة النجاح) إن لم يحددها الملف.
+const int prepVivaSeconds = 150;
+
+/// مجلد الصور التوضيحية للأقسام (ملفات SVG).
+const String prepFigureDir = 'assets/osce_prep/figures/';
+
+final RegExp _figureName = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_.-]*\.svg$');
+
+// "figure": {"examination": "chest-zones.svg"} — اسم ملف فقط، بلا مسار.
+Map<String, String> _figures(Object? j) {
+  final out = <String, String>{};
+  if (j is Map) {
+    j.forEach((k, v) {
+      if (k is String && v is String && prepFigureSections.contains(k) && _figureName.hasMatch(v)) {
+        out[k] = v;
+      }
+    });
+  }
+  return out;
 }
 
 List<Map<String, dynamic>> _maps(Object? j) =>
@@ -182,6 +217,8 @@ class PrepQuestion {
     required this.options,
     required this.answer,
     required this.explanation,
+    this.section,
+    this.source,
   });
   final String id;
   final PrepText question;
@@ -189,19 +226,28 @@ class PrepQuestion {
   final int answer; // فهرس الخيار الصحيح
   final PrepText explanation;
 
+  /// القسم الذي يراجَع عند الخطأ (من [prepSectionIds]). السؤال الافتتاحي بلا قسم.
+  final String? section;
+  final String? source; // مصدر القيم الرقمية في السؤال
+
   factory PrepQuestion.fromJson(Map<String, dynamic> j) => PrepQuestion(
         id: (j['id'] ?? '') as String,
         question: PrepText.fromJson(j['question']),
         options: ((j['options'] as List?) ?? const []).map(PrepText.fromJson).toList(),
         answer: j['answer'] as int,
         explanation: PrepText.fromJson(j['explanation']),
+        section: j['section'] as String?,
+        source: _source(j),
       );
 }
 
-/// الحالة المرتبطة بالدرس. الربط بعنوان الحالة على الخادم (مفتاحها الطبيعي الثابت)،
-/// لأن رقمها يختلف بين خادم وآخر. [stationTitle] عنوان محايد لا يذكر التشخيص.
+/// الحالة المرتبطة بالدرس. [caseKey] مفتاح الحالة الثابت (اسم ملفها في backend/seeds)،
+/// والمطابقة به أولًا (GET /osce/cases?case_key=...؛ رقم الحالة يختلف بين خادم وآخر).
+/// [caseTitle] احتياط لخادم أقدم لا يعرف case_key (كان يُرجع العنوان الكامل).
+/// [stationTitle] عنوان محايد لا يذكر التشخيص.
 class PrepPractice {
-  PrepPractice({required this.caseTitle, required this.stationTitle});
+  PrepPractice({required this.caseKey, required this.caseTitle, required this.stationTitle});
+  final String caseKey;
   final String caseTitle;
   final PrepText stationTitle;
 
@@ -210,9 +256,112 @@ class PrepPractice {
     final title = (j['case_title'] ?? '') as String;
     if (title.trim().isEmpty) return null;
     return PrepPractice(
+      caseKey: (j['case_key'] ?? '') as String,
       caseTitle: title,
       stationTitle: PrepText.fromJson(j['station_title']),
     );
+  }
+}
+
+/// بطاقة السيناريو: مريض قصير الوصف، ما سيطلبه الممتحن، ووقت الغرفة.
+class PrepScenario {
+  PrepScenario({required this.vignette, required this.task, this.minutes, this.note, this.source});
+  final PrepText vignette;
+  final PrepText task;
+  final int? minutes;
+  final PrepText? note; // توزيع العلامات كما ورد في التقارير
+  final String? source;
+
+  static PrepScenario? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final vignette = PrepText.fromJson(j['vignette']);
+    if (vignette.isEmpty) return null;
+    return PrepScenario(
+      vignette: vignette,
+      task: PrepText.fromJson(j['task']),
+      minutes: (j['minutes'] as num?)?.toInt(),
+      note: j['note'] is Map ? PrepText.fromJson(j['note']) : null,
+      source: _source(j),
+    );
+  }
+}
+
+/// سؤال ممتحن مع إجابته المختصرة. [asked]: سُئل فعلًا في النجاح، وإلا «سؤال متوقع».
+class PrepExaminerQuestion {
+  PrepExaminerQuestion({
+    required this.id,
+    required this.question,
+    required this.answer,
+    required this.asked,
+    this.source,
+  });
+  final String id;
+  final PrepText question;
+  final PrepText answer;
+  final bool asked;
+  final String? source;
+
+  factory PrepExaminerQuestion.fromJson(Map<String, dynamic> j) => PrepExaminerQuestion(
+        id: (j['id'] ?? '') as String,
+        question: PrepText.fromJson(j['question']),
+        answer: PrepText.fromJson(j['answer']),
+        asked: j['asked'] == true,
+        source: _source(j),
+      );
+}
+
+/// «ماذا يسأل الممتحنون في النجاح»: أسئلة النقاش وأخطاء الطلاب الحقيقية.
+class PrepExaminer {
+  PrepExaminer({
+    required this.questions,
+    required this.mistakes,
+    required this.seconds,
+    this.source,
+  });
+  final List<PrepExaminerQuestion> questions;
+  final List<PrepText> mistakes;
+  final int seconds; // مدة نشاط «أسئلة الممتحن»
+  final String? source;
+
+  static PrepExaminer? fromJson(Object? j) {
+    if (j is! Map) return null;
+    return PrepExaminer(
+      questions: _maps(j['questions']).map(PrepExaminerQuestion.fromJson).toList(),
+      mistakes: ((j['mistakes'] as List?) ?? const []).map(PrepText.fromJson).toList(),
+      seconds: (j['seconds'] as num?)?.toInt() ?? prepVivaSeconds,
+      source: _source(j),
+    );
+  }
+}
+
+/// جملة من أداء طالب مكتوب في نشاط «اكتشاف الخطأ».
+class PrepSpotSegment {
+  PrepSpotSegment({required this.id, required this.text, required this.mistake, this.explanation});
+  final String id;
+  final PrepText text;
+  final bool mistake;
+  final PrepText? explanation; // لماذا هي خطأ
+
+  factory PrepSpotSegment.fromJson(Map<String, dynamic> j) => PrepSpotSegment(
+        id: (j['id'] ?? '') as String,
+        text: PrepText.fromJson(j['text']),
+        mistake: j['mistake'] == true,
+        explanation: j['explanation'] is Map ? PrepText.fromJson(j['explanation']) : null,
+      );
+}
+
+class PrepSpot {
+  PrepSpot({required this.intro, required this.segments});
+  final PrepText intro;
+  final List<PrepSpotSegment> segments;
+
+  int get mistakeCount => segments.where((s) => s.mistake).length;
+
+  static PrepSpot? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final segments = _maps(j['segments']).map(PrepSpotSegment.fromJson).toList();
+    if (segments.isEmpty) return null;
+    return PrepSpot(intro: PrepText.fromJson(j['intro']), segments: segments);
   }
 }
 
@@ -232,6 +381,13 @@ class PrepLesson {
     this.practice,
     this.preQuestion,
     this.keyPoints = const [],
+    this.figures = const {},
+    this.scenario,
+    this.checkpoints = const [],
+    this.examiner,
+    this.spot,
+    this.orderSteps = const [],
+    this.resources = const {},
   });
   final String id;
   final PrepText title;
@@ -246,6 +402,51 @@ class PrepLesson {
   final List<PrepText> keyPoints; // أهم نقاط الدرس
   final List<PrepQuestion> quiz;
   final List<String> sources;
+
+  /// صورة توضيحية اختيارية لكل قسم: id القسم -> اسم ملف SVG في [prepFigureDir].
+  final Map<String, String> figures;
+
+  final PrepScenario? scenario;
+
+  /// سؤال تحقق واحد لكل قسم (غير أسئلة الكويز النهائي [quiz]).
+  final List<PrepQuestion> checkpoints;
+  final PrepExaminer? examiner;
+  final PrepSpot? spot;
+
+  /// نشاط «رتّب الخطوات»: ids من [examination] بترتيبها الصحيح (دروس الفحص فقط).
+  final List<String> orderSteps;
+
+  /// مصادر «للتعمق» لكل قسم: id القسم -> قائمة المصادر.
+  final Map<String, List<LearnResource>> resources;
+
+  PrepQuestion? checkpointFor(String section) {
+    for (final q in checkpoints) {
+      if (q.section == section) return q;
+    }
+    return null;
+  }
+
+  /// مدرّبات التفسير الموجودة في التطبيق: id خطوة الفحوصات (ثابت في JSON) ⇒ المدرّب.
+  static const List<String> trainerIds = ['ecg', 'abg'];
+
+  /// روابط «تمارين ECG / ABG» تحت قسم الفحوصات: كل مدرّب له خطوة فحوصات بنفس الـid
+  /// في هذا الدرس (مثل ألم الصدر ⇒ ecg، الربو ⇒ abg). بلا خطوة ⇒ بلا رابط.
+  List<String> get trainers => [
+        for (final id in trainerIds)
+          if (investigations.any((s) => s.id == id)) id,
+      ];
+
+  PrepStep? examinationStep(String id) {
+    for (final s in examination) {
+      if (s.id == id) return s;
+    }
+    return null;
+  }
+
+  String? figureAsset(String section) {
+    final name = figures[section];
+    return name == null ? null : '$prepFigureDir$name';
+  }
 
   factory PrepLesson.fromJson(Map<String, dynamic> j) => PrepLesson(
         id: j['id'] as String,
@@ -263,5 +464,18 @@ class PrepLesson {
         keyPoints: ((j['key_points'] as List?) ?? const []).map(PrepText.fromJson).toList(),
         quiz: _maps(j['quiz']).map(PrepQuestion.fromJson).toList(),
         sources: ((j['sources'] as List?) ?? const []).map((e) => e as String).toList(),
+        figures: _figures(j['figure']),
+        scenario: PrepScenario.fromJson(j['scenario']),
+        checkpoints: _maps(j['checkpoints']).map(PrepQuestion.fromJson).toList(),
+        examiner: PrepExaminer.fromJson(j['examiner']),
+        spot: PrepSpot.fromJson(j['spot']),
+        orderSteps: j['order'] is Map
+            ? (((j['order'] as Map)['steps'] as List?) ?? const []).map((e) => e as String).toList()
+            : const [],
+        resources: {
+          if (j['resources'] is Map)
+            for (final e in (j['resources'] as Map).entries)
+              e.key as String: LearnResource.listFromJson(e.value),
+        },
       );
 }

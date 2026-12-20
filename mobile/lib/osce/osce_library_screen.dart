@@ -10,8 +10,11 @@ import 'osce_specialty_screen.dart';
 
 /// جذر تاب OSCE: مكتبة مقسّمة حسب التخصّص (مجلّدات)، كل مجلّد → قائمة حالاته.
 class OsceLibraryScreen extends StatefulWidget {
-  const OsceLibraryScreen({super.key, required this.api});
+  const OsceLibraryScreen({super.key, required this.api, this.onSignedOut});
   final ProfileApi api;
+
+  /// انتهاء الجلسة أثناء ربط نظارة (من نافذة الوضع). null = رجوع لأول شاشة.
+  final VoidCallback? onSignedOut;
 
   @override
   State<OsceLibraryScreen> createState() => _OsceLibraryScreenState();
@@ -98,6 +101,8 @@ class _OsceLibraryScreenState extends State<OsceLibraryScreen> {
                 builder: (_) => OsceSpecialtyScreen(
                   specialtyKey: key,
                   cases: groups[key]!,
+                  api: widget.api,
+                  onSignedOut: widget.onSignedOut,
                 ),
               )),
             );

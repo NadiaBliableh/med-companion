@@ -1,6 +1,8 @@
 {
   "case": {
     "title": "Fever, cough and breathlessness – Community-acquired pneumonia",
+    "case_key": "abu_mahmoud_cap",
+    "display_title": "Fever, cough and breathlessness",
     "specialty": "Respiratory",
     "difficulty": "medium"
   },
@@ -30,8 +32,14 @@
         "heart": "normal",
         "lungs": "vesicular",
         "sites": {
-          "lung_front_lower_right": "crackles",
-          "lung_back_lower_right": "crackles"
+          "lung_front_lower_right": {
+            "sound": "crackles",
+            "gain": 0.4
+          },
+          "lung_back_lower_right": {
+            "sound": "crackles",
+            "gain": 0.4
+          }
         }
       }
     }
@@ -1817,7 +1825,7 @@
       },
       {
         "key": "avatar_settings.auscultation",
-        "why": "Crackles at the right base (front and back lower right), vesicular elsewhere. Bronchial breathing ('b_breath' exists) was not used: no open source quote found for it in this case; doctor may add it at the right base. Missing sound: reduced breath sounds."
+        "why": "Crackles at the right base (front and back lower right), vesicular elsewhere. Bronchial breathing ('b_breath' exists) was not used: no open source quote found for it in this case; doctor may add it at the right base. The two right lower sites play crackles at gain 0.4 (quieter, to suggest reduced air entry over the consolidation); doctor to confirm the level."
       },
       {
         "key": "sf_allergy_before_abx",

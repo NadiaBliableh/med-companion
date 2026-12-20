@@ -1,6 +1,9 @@
 {
   "case": {
     "title": "Abdominal swelling and jaundice – Decompensated cirrhosis with ascites",
+    "case_key": "abu_yousef_cirrhosis",
+    "display_title": "Abdominal swelling and jaundice",
+    "prep_lesson": "im.gi.cirrhosis-ascites",
     "specialty": "Gastroenterology",
     "difficulty": "hard"
   },
@@ -37,162 +40,139 @@
       "category": "other",
       "fact_key": "identity_name",
       "fact_value": "Name: Abu Yousef",
-      "patient_answer": "أنا أبو يوسف.",
-      "authored": true
+      "patient_answer": "أنا أبو يوسف."
     },
     {
       "category": "other",
       "fact_key": "identity_age",
       "fact_value": "Age: 55 years",
-      "patient_answer": "عمري خمسة وخمسين سنة.",
-      "authored": true
+      "patient_answer": "عمري خمسة وخمسين سنة."
     },
     {
       "category": "social_history",
       "fact_key": "home_family",
       "fact_value": "Married with four children; lives with his family",
-      "patient_answer": "متجوّز وعندي أربع ولاد، وساكنين كلنا سوا.",
-      "authored": true
+      "patient_answer": "متجوّز وعندي أربع ولاد، وساكنين كلنا سوا."
     },
     {
       "category": "social_history",
       "fact_key": "occupation",
       "fact_value": "Taxi driver",
-      "patient_answer": "شوفير تكسي.",
-      "authored": true
+      "patient_answer": "شوفير تكسي."
     },
     {
       "category": "presenting_history",
       "fact_key": "presenting_complaint",
       "fact_value": "Abdomen swelling for 3 weeks and yellow eyes",
-      "patient_answer": "بطني صار ينفخ ويكبر من تلات أسابيع، ومرتي قالتلي عيونك صاروا أصفر.",
-      "authored": true
+      "patient_answer": "بطني صار ينفخ ويكبر من تلات أسابيع، ومرتي قالتلي عيونك صاروا أصفر."
     },
     {
       "category": "presenting_history",
       "fact_key": "distension_course",
       "fact_value": "Gradual abdominal swelling over 3 weeks; trousers no longer close; abdomen feels heavy and tight",
-      "patient_answer": "شوي شوي عم يكبر، صار البنطلون ما يسكّر علي، وحاسس بطني تقيل ومشدود.",
-      "authored": true
+      "patient_answer": "شوي شوي عم يكبر، صار البنطلون ما يسكّر علي، وحاسس بطني تقيل ومشدود."
     },
     {
       "category": "presenting_history",
       "fact_key": "jaundice_course",
       "fact_value": "Yellow eyes noticed 2 weeks ago; dark urine; normal-coloured stools; mild itch",
-      "patient_answer": "من أسبوعين لاحظوا عيوني صفر، والبول صار غامق متل الشاي، والبراز لونه عادي. وجسمي بحكّني شوي.",
-      "authored": true
+      "patient_answer": "من أسبوعين لاحظوا عيوني صفر، والبول صار غامق متل الشاي، والبراز لونه عادي. وجسمي بحكّني شوي."
     },
     {
       "category": "presenting_history",
       "fact_key": "abdominal_pain",
       "fact_value": "Mild diffuse abdominal pain for 2 days, worse than before",
-      "patient_answer": "من يومين بطني بوجعني وجع خفيف بكل مكان، أكتر من قبل.",
-      "authored": true
+      "patient_answer": "من يومين بطني بوجعني وجع خفيف بكل مكان، أكتر من قبل."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "fever",
       "fact_value": "Feverish with chills since yesterday",
-      "patient_answer": "من مبارح حاسس بسخونة وبرد.",
-      "authored": true
+      "patient_answer": "من مبارح حاسس بسخونة وبرد."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "confusion",
       "fact_value": "No confusion, no sleep reversal; family have not noticed any change in behaviour",
-      "patient_answer": "لا، راسي صاحي، ونومي عادي، ومرتي ما لاحظت إشي غريب علي.",
-      "authored": true
+      "patient_answer": "لا، راسي صاحي، ونومي عادي، ومرتي ما لاحظت إشي غريب علي."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "gi_bleeding",
       "fact_value": "No vomiting of blood, no black stools",
-      "patient_answer": "لا، ما استفرغت دم، والبراز مش أسود.",
-      "authored": true
+      "patient_answer": "لا، ما استفرغت دم، والبراز مش أسود."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "leg_swelling",
       "fact_value": "Both ankles swollen for 2 weeks",
-      "patient_answer": "آه، رجليّ التنتين ورموا من أسبوعين.",
-      "authored": true
+      "patient_answer": "آه، رجليّ التنتين ورموا من أسبوعين."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "breathlessness",
       "fact_value": "Slightly breathless lying flat because of the tight abdomen; no cough",
-      "patient_answer": "لما أنام على ظهري بحس نفَسي ضيق شوي من البطن. ما في سعلة.",
-      "authored": true
+      "patient_answer": "لما أنام على ظهري بحس نفَسي ضيق شوي من البطن. ما في سعلة."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "appetite_weight",
       "fact_value": "Poor appetite; arms and legs thinner although weight has gone up with the abdomen",
-      "patient_answer": "ما إلي نفس آكل، وإيديّ ورجليّ صاروا رفاع، بس الوزن زاد من البطن.",
-      "authored": true
+      "patient_answer": "ما إلي نفس آكل، وإيديّ ورجليّ صاروا رفاع، بس الوزن زاد من البطن."
     },
     {
       "category": "medical_history",
       "fact_key": "hepatitis_b",
       "fact_value": "Told he had hepatitis B 10 years ago at a blood donation; saw a doctor once, never followed up, never treated",
-      "patient_answer": "قبل عشر سنين لما تبرّعت بالدم قالولي عندك التهاب كبد B. رحت لدكتور مرة وما كمّلت، وما أخدت علاج.",
-      "authored": true
+      "patient_answer": "قبل عشر سنين لما تبرّعت بالدم قالولي عندك التهاب كبد B. رحت لدكتور مرة وما كمّلت، وما أخدت علاج."
     },
     {
       "category": "medical_history",
       "fact_key": "other_history",
       "fact_value": "No diabetes, no heart or kidney disease",
-      "patient_answer": "ما عندي سكري ولا قلب ولا كلى.",
-      "authored": true
+      "patient_answer": "ما عندي سكري ولا قلب ولا كلى."
     },
     {
       "category": "medical_history",
       "fact_key": "viral_risk_factors",
       "fact_value": "Blood transfusion after a car accident in 1995; no injecting drug use, no tattoos",
-      "patient_answer": "سنة الخمسة وتسعين عملت حادث وأعطوني دم. غير هيك لا إبر ولا وشم.",
-      "authored": true
+      "patient_answer": "سنة الخمسة وتسعين عملت حادث وأعطوني دم. غير هيك لا إبر ولا وشم."
     },
     {
       "category": "medications",
       "fact_key": "current_medications",
       "fact_value": "Ibuprofen from the pharmacy for back pain for 2 weeks; a herbal mixture from a herbalist for the abdomen; no other medicines",
-      "patient_answer": "بوخد بروفين من الصيدلية لوجع ضهري من أسبوعين، ومرتي جابتلي خلطة أعشاب من العطّار للبطن. غير هيك ما بوخد إشي.",
-      "authored": true
+      "patient_answer": "بوخد بروفين من الصيدلية لوجع ضهري من أسبوعين، ومرتي جابتلي خلطة أعشاب من العطّار للبطن. غير هيك ما بوخد إشي."
     },
     {
       "category": "allergies",
       "fact_key": "drug_allergy",
       "fact_value": "No known drug allergies",
-      "patient_answer": "ما عندي حساسية من أي دوا.",
-      "authored": true
+      "patient_answer": "ما عندي حساسية من أي دوا."
     },
     {
       "category": "family_history",
       "fact_key": "family_history",
       "fact_value": "Brother also has hepatitis B; mother died of liver disease",
-      "patient_answer": "أخوي كمان عنده التهاب الكبد B، وإمي الله يرحمها توفت من مرض بالكبد.",
-      "authored": true
+      "patient_answer": "أخوي كمان عنده التهاب الكبد B، وإمي الله يرحمها توفت من مرض بالكبد."
     },
     {
       "category": "social_history",
       "fact_key": "alcohol",
       "fact_value": "Never drinks alcohol",
-      "patient_answer": "لا، عمري ما شربت.",
-      "authored": true
+      "patient_answer": "لا، عمري ما شربت."
     },
     {
       "category": "social_history",
       "fact_key": "smoking",
       "fact_value": "10 cigarettes a day",
-      "patient_answer": "بدخّن شي عشر سجاير باليوم.",
-      "authored": true
+      "patient_answer": "بدخّن شي عشر سجاير باليوم."
     },
     {
       "category": "other",
       "fact_key": "ideas_concerns_expectations",
       "fact_value": "Worried it is the same illness that killed his mother or cancer; wants the fluid drained because he is exhausted",
-      "patient_answer": "خايف يكون نفس اللي صار مع إمي، أو يكون سرطان… بدي يسحبوا هالمي من بطني، تعبت.",
-      "authored": true
+      "patient_answer": "خايف يكون نفس اللي صار مع إمي، أو يكون سرطان… بدي يسحبوا هالمي من بطني، تعبت."
     }
   ],
   "findings": [
@@ -206,8 +186,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 1,
-      "authored": true
+      "display_order": 1
     },
     {
       "finding_key": "blood_pressure",
@@ -219,8 +198,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 2,
-      "authored": true
+      "display_order": 2
     },
     {
       "finding_key": "respiratory_rate",
@@ -232,8 +210,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 3,
-      "authored": true
+      "display_order": 3
     },
     {
       "finding_key": "oxygen_saturation",
@@ -245,8 +222,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 4,
-      "authored": true
+      "display_order": 4
     },
     {
       "finding_key": "temperature",
@@ -258,8 +234,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 5,
-      "authored": true
+      "display_order": 5
     },
     {
       "finding_key": "general_inspection",
@@ -271,8 +246,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 6,
-      "authored": true
+      "display_order": 6
     },
     {
       "finding_key": "hands",
@@ -284,8 +258,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 7,
-      "authored": true
+      "display_order": 7
     },
     {
       "finding_key": "encephalopathy_screen",
@@ -297,8 +270,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 8,
-      "authored": true
+      "display_order": 8
     },
     {
       "finding_key": "abdomen_inspection",
@@ -310,8 +282,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 9,
-      "authored": true
+      "display_order": 9
     },
     {
       "finding_key": "abdomen_palpation",
@@ -323,8 +294,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 10,
-      "authored": true
+      "display_order": 10
     },
     {
       "finding_key": "shifting_dullness",
@@ -336,8 +306,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 11,
-      "authored": true
+      "display_order": 11
     },
     {
       "finding_key": "peripheral_oedema",
@@ -349,8 +318,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 12,
-      "authored": true
+      "display_order": 12
     },
     {
       "finding_key": "ascitic_tap",
@@ -388,8 +356,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 14,
-      "authored": true
+      "display_order": 14
     },
     {
       "finding_key": "fbc",
@@ -631,8 +598,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 24,
-      "authored": true
+      "display_order": 24
     },
     {
       "finding_key": "chest_xray",
@@ -644,8 +610,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 25,
-      "authored": true
+      "display_order": 25
     }
   ],
   "interventions": [
@@ -693,8 +658,7 @@
       "category": "medication",
       "label": "Diclofenac 75 mg IM for the abdominal pain",
       "response_text": "تم إعطاء ديكلوفيناك 75 ملغ بالعضل.",
-      "display_order": 4,
-      "authored": true
+      "display_order": 4
     },
     {
       "intervention_key": "paracetamol",
@@ -751,8 +715,7 @@
       "category": "escalation",
       "label": "Inform the gastroenterology / hepatology team",
       "response_text": "تم إبلاغ فريق الجهاز الهضمي والكبد، وسيرون أبو يوسف اليوم.",
-      "display_order": 8,
-      "authored": true
+      "display_order": 8
     }
   ],
   "rubric": [

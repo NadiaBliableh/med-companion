@@ -44,6 +44,7 @@ class Lesson {
 
   final int id;
   final String title;
+  /// مفتاح ثابت للدرس من الخادم (مثل cv_cardiac_cycle)، أو null.
   final String? lessonKey;
   final String? description; // قد تكون null
   final int displayOrder;

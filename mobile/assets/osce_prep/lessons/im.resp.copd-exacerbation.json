@@ -1,6 +1,6 @@
 {
   "id": "im.resp.copd-exacerbation",
-  "version": 2,
+  "version": 3,
   "title": {
     "ar": "تفاقم COPD",
     "en": "COPD exacerbation"
@@ -10,6 +10,24 @@
     "en": "A patient with COPD and worsening breathlessness: a focused history of the change from baseline, an examination that judges severity, a blood gas, and controlled oxygen with the initial treatment."
   },
   "minutes": 12,
+  "scenario": {
+    "vignette": {
+      "ar": "رجل في الستينات، مدخّن ومعروف بـCOPD، زاد عنده ضيق النفس والبلغم منذ ثلاثة أيام.",
+      "en": "A man in his sixties, a smoker with known COPD, has had more breathlessness and sputum for three days."
+    },
+    "task": {
+      "ar": "فحص الصدر، ثم نقاش: asthma أم COPD، نوع القصور التنفسي، وعلاج التفاقم. أكثر حالة تكررت في غرفة الصدر.",
+      "en": "A chest examination, then a discussion: asthma or COPD, the type of respiratory failure, and the treatment of the exacerbation. The most repeated case in the chest room."
+    },
+    "minutes": 7,
+    "note": {
+      "ar": "حوالي 7 دقائق للغرفة. العلامة كما وردت في تقرير إحدى الدفعات: 7.5 للفحص و2.5 للنقاش.",
+      "en": "About 7 minutes per room. Marks as reported by one batch: 7.5 for the examination and 2.5 for the discussion."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Room timing (about 7 minutes) and the 7.5/2.5 mark split come from students' reports (batch 121), not from the department; confirm before the exam season."
+  },
   "pre_question": {
     "id": "pre",
     "question": {
@@ -378,6 +396,234 @@
       "en": "Forgetting smoking cessation advice and a check of inhaler technique."
     }
   ],
+  "checkpoints": [
+    {
+      "id": "c-history",
+      "section": "history",
+      "question": {
+        "ar": "أي تغيّر في البلغم يدعم إضافة مضاد حيوي؟",
+        "en": "Which change in the sputum supports adding an antibiotic?"
+      },
+      "options": [
+        {
+          "ar": "أن يصبح قيحياً: أصفر أو أخضر",
+          "en": "It becomes purulent: yellow or green"
+        },
+        {
+          "ar": "أن يقل عن المعتاد",
+          "en": "There is less of it than usual"
+        },
+        {
+          "ar": "أن يبقى أبيض كالمعتاد",
+          "en": "It stays white as usual"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "المضاد الحيوي يُضاف إذا كان البلغم قيحياً أو ظهرت علامات التهاب رئوي.",
+        "en": "An antibiotic is added when the sputum is purulent or there are signs of pneumonia."
+      }
+    },
+    {
+      "id": "c-examination",
+      "section": "examination",
+      "question": {
+        "ar": "أي علامة ليست من علامات COPD وتستدعي البحث عن سبب آخر؟",
+        "en": "Which sign is not a sign of COPD and calls for another cause to be sought?"
+      },
+      "options": [
+        {
+          "ar": "الصدر البرميلي",
+          "en": "A barrel chest"
+        },
+        {
+          "ar": "تعجّر الأصابع",
+          "en": "Finger clubbing"
+        },
+        {
+          "ar": "الصفير المنتشر",
+          "en": "Widespread wheeze"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "تعجّر الأصابع ليس من علامات COPD. وجوده يستدعي البحث عن سرطان رئة أو توسّع قصبات أو تليّف.",
+        "en": "Clubbing is not a sign of COPD. Its presence calls for a search for lung cancer, bronchiectasis or fibrosis."
+      }
+    },
+    {
+      "id": "c-investigations",
+      "section": "investigations",
+      "question": {
+        "ar": "ماذا يُسجَّل مع كل عينة غازات دم شرياني؟",
+        "en": "What is recorded with every arterial blood gas sample?"
+      },
+      "options": [
+        {
+          "ar": "وزن المريض",
+          "en": "The patient's weight"
+        },
+        {
+          "ar": "آخر وجبة",
+          "en": "The last meal"
+        },
+        {
+          "ar": "تركيز الأكسجين المُعطى وقت العينة",
+          "en": "The inspired oxygen concentration at the time of the sample"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "النتيجة لا تُفسَّر دون معرفة كمية الأكسجين التي كان المريض يتنفسها.",
+        "en": "The result cannot be interpreted without knowing how much oxygen the patient was breathing."
+      }
+    },
+    {
+      "id": "c-pitfalls",
+      "section": "pitfalls",
+      "question": {
+        "ar": "مريض COPD ناقص الأكسجة. ما التصرف الصحيح؟",
+        "en": "A patient with COPD is hypoxic. What is the right action?"
+      },
+      "options": [
+        {
+          "ar": "منع الأكسجين خوفاً من احتباس ثاني أكسيد الكربون",
+          "en": "Withhold oxygen for fear of carbon dioxide retention"
+        },
+        {
+          "ar": "أكسجين مضبوط بهدف تشبّع 88 إلى 92%",
+          "en": "Controlled oxygen aiming for a saturation of 88 to 92%"
+        },
+        {
+          "ar": "أكسجين عالي التركيز حتى يصل التشبّع 100%",
+          "en": "High-concentration oxygen until saturation reaches 100%"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الخطآن شائعان: أكسجين عالٍ بلا هدف، أو منع الأكسجين عن مريض ناقص الأكسجة. الصحيح أكسجين مضبوط بهدف محدد.",
+        "en": "Both mistakes are common: high oxygen with no target, or withholding oxygen from a hypoxic patient. The answer is controlled oxygen to a set target."
+      },
+      "source": "BTS Guideline for oxygen use in adults in healthcare and emergency settings (2017)"
+    }
+  ],
+  "examiner": {
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Questions and mistakes are students' recollections of their rooms, not a medical reference. The short answers were written from the lesson's sources and standard teaching; a doctor reviews every answer before release. e6 (what reduces mortality) and e7 (inhaled corticosteroids) are answered from standard teaching and need a cited source.",
+    "seconds": 150,
+    "questions": [
+      {
+        "id": "e1",
+        "asked": true,
+        "question": {
+          "ar": "كيف يُفرَّق بين asthma وCOPD؟ (الممتحن يريده من التاريخ المرضي)",
+          "en": "How are asthma and COPD told apart? (The examiner wants it from the history.)"
+        },
+        "answer": {
+          "ar": "COPD: عمر أكبر، تدخين طويل، وأعراض مستمرة تتفاقم مع الوقت. asthma: بداية في عمر أصغر، حساسية، وأعراض متغيّرة مع محرّضات وأعراض ليلية. وقابلية الانعكاس في قياس التنفس تدعم asthma.",
+          "en": "COPD: older age, long smoking history, and persistent symptoms that progress. Asthma: onset at a younger age, atopy, and variable symptoms with triggers and night symptoms. Reversibility on spirometry supports asthma."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e2",
+        "asked": true,
+        "question": {
+          "ar": "ما التشخيص التفريقي للصفير في الجهتين؟",
+          "en": "What is the differential diagnosis of bilateral wheeze?"
+        },
+        "answer": {
+          "ar": "asthma، COPD، قصور القلب، توسّع القصبات، والتأق.",
+          "en": "Asthma, COPD, heart failure, bronchiectasis and anaphylaxis."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e3",
+        "asked": true,
+        "question": {
+          "ar": "ما تعريف التفاقم الحاد وما علاجه؟",
+          "en": "What is an acute exacerbation and how is it treated?"
+        },
+        "answer": {
+          "ar": "زيادة ضيق النفس أو السعال أو البلغم عن المعتاد. العلاج: أكسجين مضبوط، موسّعات قصبات بالرذاذ، prednisolone فموي، ومضاد حيوي إذا كان البلغم قيحياً.",
+          "en": "More breathlessness, cough or sputum than baseline. Treatment: controlled oxygen, nebulised bronchodilators, oral prednisolone, and an antibiotic if the sputum is purulent."
+        },
+        "source": "NICE NG115: Chronic obstructive pulmonary disease in over 16s: diagnosis and management"
+      },
+      {
+        "id": "e4",
+        "asked": true,
+        "question": {
+          "ar": "ما نوع القصور التنفسي؟",
+          "en": "Which type of respiratory failure is it?"
+        },
+        "answer": {
+          "ar": "النوع الثاني: نقص الأكسجين مع ارتفاع ثاني أكسيد الكربون.",
+          "en": "Type 2: low oxygen with a raised carbon dioxide."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e5",
+        "asked": true,
+        "question": {
+          "ar": "لماذا لا يُرفع التشبّع فوق 92%؟",
+          "en": "Why is the saturation not raised above 92%?"
+        },
+        "answer": {
+          "ar": "الأكسجين الزائد عند من يحتبس ثاني أكسيد الكربون يزيد الاحتباس والحماض. الهدف 88 إلى 92%.",
+          "en": "Too much oxygen in a patient who retains carbon dioxide worsens the retention and the acidosis. The target is 88 to 92%."
+        },
+        "source": "BTS Guideline for oxygen use in adults in healthcare and emergency settings (2017)"
+      },
+      {
+        "id": "e6",
+        "asked": true,
+        "question": {
+          "ar": "ما الذي يقلل الوفيات في COPD؟",
+          "en": "What reduces mortality in COPD?"
+        },
+        "answer": {
+          "ar": "الإقلاع عن التدخين، والأكسجين المنزلي طويل الأمد لمن عنده نقص أكسجة مزمن.",
+          "en": "Stopping smoking, and long-term home oxygen for those with chronic hypoxaemia."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e7",
+        "asked": true,
+        "question": {
+          "ar": "متى تُستعمل الكورتيكوستيرويدات الاستنشاقية؟",
+          "en": "When are inhaled corticosteroids used?"
+        },
+        "answer": {
+          "ar": "عند تكرار التفاقمات أو وجود ملامح asthma، وتُعطى مع موسّعات قصبات طويلة المفعول لا وحدها.",
+          "en": "With frequent exacerbations or features of asthma, given together with long-acting bronchodilators and not alone."
+        },
+        "source": "An-Najah past OSCE reports"
+      }
+    ],
+    "mistakes": [
+      {
+        "ar": "الإجابة عن الفرق بين asthma وCOPD بقابلية الانعكاس فقط. الممتحن يريده من التاريخ: التدخين والعمر.",
+        "en": "Answering the asthma or COPD question with reversibility alone. The examiner wants it from the history: smoking and age."
+      },
+      {
+        "ar": "عدم ملاحظة الحداب: الصدر البرميلي ليس دائماً COPD.",
+        "en": "Not noticing kyphosis: a barrel chest is not always COPD."
+      },
+      {
+        "ar": "قول «decreased air entry» والممتحن يريد «decreased breath sounds».",
+        "en": "Saying \"decreased air entry\" when the examiner wants \"decreased breath sounds\"."
+      },
+      {
+        "ar": "ذكر علامة لم تُشاهَد أو تُسمَع فعلاً، فقط لأن تشخيص الحالة معروف من الزملاء.",
+        "en": "Stating a finding that was not actually seen or heard, only because classmates named the diagnosis."
+      }
+    ]
+  },
   "key_points": [
     {
       "ar": "التفاقم هو ازدياد ضيق النفس أو السعال أو البلغم عن الحالة المعتادة.",
@@ -403,7 +649,190 @@
       "source": "BTS/ICS Guideline for the ventilatory management of acute hypercapnic respiratory failure in adults (2016)"
     }
   ],
+  "spot": {
+    "intro": {
+      "ar": "هذا وصف كتبه طالب عن أدائه في الغرفة. المطلوب: تحديد الجمل التي فيها خطأ، ثم «تحقق».",
+      "en": "A student wrote this account of their own performance in the room. The task: pick the sentences that contain a mistake, then check."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "s3, s4 and s7 come from the An-Najah reports; s5 comes from the lesson's own pitfall (BTS oxygen guideline) and the examiner question on 92%.",
+    "segments": [
+      {
+        "id": "s1",
+        "text": {
+          "ar": "أجلست المريض منتصباً، عقّمت يديّ وأخذت الإذن.",
+          "en": "I sat the patient upright, cleaned my hands and asked for permission."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s2",
+        "text": {
+          "ar": "في المعاينة لاحظت صدراً برميلياً، اصفرار الأصابع من التدخين، واستعمال العضلات المساعدة.",
+          "en": "On inspection I noted a barrel chest, tar staining of the fingers and use of the accessory muscles."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s3",
+        "text": {
+          "ar": "قلت إنني سمعت صفيراً مع أنني لم أتسمّع بعد، فهذه الغرفة معروفة بأنها COPD.",
+          "en": "I said I heard wheeze although I had not listened yet; this room is known to be COPD."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "تحذير متكرر في تقارير النجاح: يُذكر ما شوهد وسُمع فقط، لا ما يُتوقع من التشخيص.",
+          "en": "A repeated warning in the An-Najah reports: report only what was seen and heard, not what the diagnosis predicts."
+        }
+      },
+      {
+        "id": "s4",
+        "text": {
+          "ar": "سُئلت كيف أفرّق بين asthma وCOPD فأجبت بقابلية الانعكاس فقط.",
+          "en": "Asked how to tell asthma from COPD, I answered with reversibility alone."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "من التقارير: الممتحن يريد الفرق من التاريخ المرضي أولاً: التدخين والعمر.",
+          "en": "From the reports: the examiner wants the difference from the history first: smoking and age."
+        }
+      },
+      {
+        "id": "s5",
+        "text": {
+          "ar": "عن الأكسجين قلت: أكسجين عالي التدفق حتى يصل التشبّع 100%.",
+          "en": "For oxygen I said: high-flow oxygen until the saturation reaches 100%."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "الممتحن يسأل دائماً لماذا لا نتجاوز 92%: الأكسجين مضبوط بهدف 88 إلى 92%.",
+          "en": "The examiner always asks why 92% is not exceeded: oxygen is controlled, aiming for 88 to 92%."
+        }
+      },
+      {
+        "id": "s6",
+        "text": {
+          "ar": "طلبت غازات دم شرياني وذكرت القصور التنفسي من النوع الثاني.",
+          "en": "I asked for an arterial blood gas and named type 2 respiratory failure."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s7",
+        "text": {
+          "ar": "نسيت إغلاق الباب، وخرجت دون شكر المريض.",
+          "en": "I forgot to close the door and left without thanking the patient."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: الخصوصية وشكر المريض بندان عليهما علامات.",
+          "en": "A real mistake from the reports: privacy and thanking the patient both carry marks."
+        }
+      }
+    ]
+  },
+  "resources": {
+    "history": [
+      {
+        "type": "article",
+        "title": "Shortness of Breath History Taking – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/shortness-of-breath-history-taking-osce-guide/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Chronic Obstructive Pulmonary Disease (COPD)",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/chronic-obstructive-pulmonary-disease-copd/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "examination": [
+      {
+        "type": "video",
+        "title": "Respiratory Examination | OSCE Guide",
+        "source": "Geeky Medics (YouTube)",
+        "url": "https://www.youtube.com/watch?v=gRWSyqatWQQ",
+        "lang": "en",
+        "minutes": 10,
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Respiratory Examination – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/respiratory-examination-2/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "investigations": [
+      {
+        "type": "guideline",
+        "title": "Chronic obstructive pulmonary disease in over 16s: diagnosis and management (NG115)",
+        "source": "NICE",
+        "url": "https://www.nice.org.uk/guidance/ng115",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "guideline",
+        "title": "Chronic obstructive pulmonary disease (acute exacerbation): antimicrobial prescribing (NG114)",
+        "source": "NICE",
+        "url": "https://www.nice.org.uk/guidance/ng114",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "guideline",
+        "title": "BTS Guideline for oxygen use in healthcare and emergency settings",
+        "source": "British Thoracic Society",
+        "url": "https://www.brit-thoracic.org.uk/clinical-resources/guidelines/emergency-oxygen/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "guideline",
+        "title": "BTS/ICS Guideline for the Ventilatory Management of Acute Hypercapnic Respiratory Failure in Adults",
+        "source": "British Thoracic Society",
+        "url": "https://www.brit-thoracic.org.uk/clinical-resources/guidelines/niv/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "pitfalls": [
+      {
+        "type": "article",
+        "title": "Oxygen Prescribing",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/oxygen-prescribing/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Treatment of Acute COPD Exacerbation",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/pulmonary-disorders/chronic-obstructive-pulmonary-disease-and-related-disorders/treatment-of-acute-copd-exacerbation",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "guideline",
+        "title": "2025 GOLD Report",
+        "source": "Global Initiative for Chronic Obstructive Lung Disease",
+        "url": "https://goldcopd.org/2025-gold-report/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ]
+  },
   "practice": {
+    "case_key": "abu_jihad_copd",
     "case_title": "Breathlessness – Infective exacerbation of COPD",
     "station_title": {
       "ar": "محطة تدريب: ضيق النفس",
@@ -413,6 +842,7 @@
   "quiz": [
     {
       "id": "q1",
+      "section": "investigations",
       "question": {
         "ar": "أي جهاز يُستعمل لإعطاء الأكسجين المضبوط في تفاقم COPD؟",
         "en": "Which device gives controlled oxygen in a COPD exacerbation?"
@@ -444,6 +874,7 @@
     },
     {
       "id": "q2",
+      "section": "investigations",
       "question": {
         "ar": "ما جرعة ومدة البريدنيزولون الفموي في تفاقم COPD؟",
         "en": "What is the dose and duration of oral prednisolone in a COPD exacerbation?"
@@ -475,6 +906,7 @@
     },
     {
       "id": "q3",
+      "section": "investigations",
       "question": {
         "ar": "بعد ساعة من العلاج الأمثل والأكسجين المضبوط: pH 7.28 وPaCO2 8.2 كيلوباسكال والمريض نعسان. ما الخطوة التالية؟",
         "en": "After an hour of optimal treatment and controlled oxygen: pH 7.28, PaCO2 8.2 kPa, and the patient is drowsy. What is the next step?"
@@ -506,6 +938,7 @@
     },
     {
       "id": "q4",
+      "section": "history",
       "question": {
         "ar": "متى يُضاف مضاد حيوي في تفاقم COPD؟",
         "en": "When is an antibiotic added in a COPD exacerbation?"
@@ -537,6 +970,7 @@
     },
     {
       "id": "q5",
+      "section": "examination",
       "question": {
         "ar": "أي علامة تدل على احتباس ثاني أكسيد الكربون؟",
         "en": "Which sign points to carbon dioxide retention?"

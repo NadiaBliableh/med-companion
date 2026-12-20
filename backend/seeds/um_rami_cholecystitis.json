@@ -1,6 +1,8 @@
 {
   "case": {
     "title": "Right upper abdominal pain and fever – Acute calculous cholecystitis",
+    "case_key": "um_rami_cholecystitis",
+    "display_title": "Right upper abdominal pain and fever",
     "specialty": "General Surgery",
     "difficulty": "medium"
   },

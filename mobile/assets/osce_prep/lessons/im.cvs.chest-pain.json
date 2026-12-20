@@ -1,6 +1,6 @@
 {
   "id": "im.cvs.chest-pain",
-  "version": 2,
+  "version": 3,
   "title": {
     "ar": "تقييم ألم الصدر",
     "en": "Chest pain assessment"
@@ -10,6 +10,24 @@
     "en": "A structured approach to the acute chest pain station: a focused history, a targeted examination and the tests that separate the dangerous causes in the first minutes."
   },
   "minutes": 12,
+  "scenario": {
+    "vignette": {
+      "ar": "رجل عمره 57 سنة يراجع الطوارئ بألم في وسط الصدر بدأ قبل ساعة.",
+      "en": "A 57-year-old man comes to the emergency department with central chest pain that started an hour ago."
+    },
+    "task": {
+      "ar": "تاريخ مرضي مركّز وقصير للألم. في الدقيقة الأخيرة يعطي الممتحن تخطيط قلب ويسأل عن التشخيص والخطوات الأولى.",
+      "en": "A short, focused history of the pain. In the last minute the examiner hands over an ECG and asks for the diagnosis and the first steps."
+    },
+    "minutes": 7,
+    "note": {
+      "ar": "حوالي 7 دقائق للغرفة. العلامة كما وردت في تقرير إحدى الدفعات: 7.5 للفحص و2.5 للنقاش.",
+      "en": "About 7 minutes per room. Marks as reported by one batch: 7.5 for the examination and 2.5 for the discussion."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Room timing (about 7 minutes) and the 7.5/2.5 mark split come from students' reports (batch 121), not from the department; confirm before the exam season."
+  },
   "pre_question": {
     "id": "pre",
     "question": {
@@ -373,6 +391,234 @@
       "en": "Not calling a senior or the cardiology team early."
     }
   ],
+  "checkpoints": [
+    {
+      "id": "c-history",
+      "section": "history",
+      "question": {
+        "ar": "أي سؤال عن الألم يبحث عن تسلّخ الأبهر؟",
+        "en": "Which question about the pain screens for aortic dissection?"
+      },
+      "options": [
+        {
+          "ar": "هل يزيد الألم بعد الأكل؟",
+          "en": "Does the pain get worse after meals?"
+        },
+        {
+          "ar": "هل بدأ الألم فجأة بطبيعة تمزّقية وينتشر إلى الظهر؟",
+          "en": "Did the pain start suddenly, tearing in character, and does it go through to the back?"
+        },
+        {
+          "ar": "هل يخف الألم عند الانحناء للأمام؟",
+          "en": "Is the pain eased by leaning forward?"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "ألم تسلّخ الأبهر مفاجئ وتمزّقي وينتشر إلى الظهر. الانحناء للأمام يخفف ألم التهاب التامور.",
+        "en": "Dissection pain is sudden, tearing and goes through to the back. Leaning forward eases the pain of pericarditis."
+      }
+    },
+    {
+      "id": "c-examination",
+      "section": "examination",
+      "question": {
+        "ar": "لماذا يُقاس ضغط الدم في الذراعين عند ألم الصدر الحاد؟",
+        "en": "Why is blood pressure measured in both arms in acute chest pain?"
+      },
+      "options": [
+        {
+          "ar": "فرق واضح بين الذراعين يثير الشك بتسلّخ الأبهر",
+          "en": "A clear difference between the arms raises suspicion of aortic dissection"
+        },
+        {
+          "ar": "لتأكيد احتشاء عضلة القلب",
+          "en": "To confirm a myocardial infarction"
+        },
+        {
+          "ar": "لأنه شرط قبل إعطاء الأسبرين",
+          "en": "Because it is required before aspirin is given"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "اختلاف الضغط بين الذراعين علامة تدعم الشك بتسلّخ الأبهر، ولا تؤكد الاحتشاء ولا تنفيه.",
+        "en": "A difference in pressure between the arms supports the suspicion of aortic dissection; it neither confirms nor excludes an infarct."
+      }
+    },
+    {
+      "id": "c-investigations",
+      "section": "investigations",
+      "question": {
+        "ar": "أي نتيجة في صورة الصدر تثير الشك بتسلّخ الأبهر؟",
+        "en": "Which chest X-ray finding raises suspicion of aortic dissection?"
+      },
+      "options": [
+        {
+          "ar": "فرط انتفاخ الرئتين",
+          "en": "Hyperinflated lungs"
+        },
+        {
+          "ar": "تكثّف في قاعدة الرئة",
+          "en": "Consolidation at a lung base"
+        },
+        {
+          "ar": "اتساع المنصف",
+          "en": "A widened mediastinum"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "اتساع المنصف يوجّه نحو تسلّخ الأبهر، ويُتبع بتصوير الأبهر المقطعي.",
+        "en": "A widened mediastinum points towards aortic dissection and is followed by CT aortography."
+      }
+    },
+    {
+      "id": "c-pitfalls",
+      "section": "pitfalls",
+      "question": {
+        "ar": "مريض بألم صدر وتشبّع الأكسجين 97% على هواء الغرفة. ما الصحيح بخصوص الأكسجين؟",
+        "en": "A patient with chest pain has an oxygen saturation of 97% on room air. What is right about oxygen?"
+      },
+      "options": [
+        {
+          "ar": "يُعطى أكسجين عالي التدفق لكل مريض بألم صدر",
+          "en": "High-flow oxygen is given to every patient with chest pain"
+        },
+        {
+          "ar": "لا يُعطى: الأكسجين فقط إذا كان التشبّع أقل من 94%",
+          "en": "It is not given: oxygen only when saturation is below 94%"
+        },
+        {
+          "ar": "يُعطى بعد ظهور نتيجة التروبونين",
+          "en": "It is given once the troponin result is back"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "إعطاء الأكسجين لمريض تشبّعه طبيعي خطأ شائع. يُعطى فقط إذا كان التشبّع أقل من 94%.",
+        "en": "Giving oxygen to a patient with normal saturation is a common mistake. It is given only when saturation is below 94%."
+      },
+      "source": "NICE CG95"
+    }
+  ],
+  "examiner": {
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Questions and mistakes are students' recollections of their rooms, not a medical reference. The short answers were written from the lesson's sources and standard teaching; a doctor reviews every answer before release.",
+    "seconds": 150,
+    "questions": [
+      {
+        "id": "e1",
+        "asked": true,
+        "question": {
+          "ar": "ما ثلاثة أسباب قلبية لألم الصدر؟",
+          "en": "Give three cardiac causes of chest pain."
+        },
+        "answer": {
+          "ar": "المتلازمة التاجية الحادة، التهاب التامور، وتسلّخ الأبهر. ومنها أيضاً التهاب عضلة القلب.",
+          "en": "Acute coronary syndrome, pericarditis and aortic dissection. Myocarditis is another."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e2",
+        "asked": true,
+        "question": {
+          "ar": "كيف يوصف ألم التهاب التامور؟",
+          "en": "How is the pain of pericarditis described?"
+        },
+        "answer": {
+          "ar": "ألم حاد يزيد مع التنفس العميق والاستلقاء، ويخف بالجلوس والانحناء للأمام، وغالباً بعد عدوى فيروسية حديثة.",
+          "en": "Sharp pain that is worse on deep breathing and lying flat, eased by sitting forward, often after a recent viral illness."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e3",
+        "asked": true,
+        "question": {
+          "ar": "مريض يشكو من ألم في أعلى البطن. أي احتشاء يُفكَّر فيه، وأي أقطاب تُظهره، وما مضاعفاته؟",
+          "en": "A patient has epigastric pain. Which infarct is considered, which leads show it, and what are its complications?"
+        },
+        "answer": {
+          "ar": "احتشاء الجدار السفلي: ارتفاع ST في الأقطاب II وIII وaVF. من مضاعفاته بطء القلب وحصار القلب، وإصابة البطين الأيمن.",
+          "en": "Inferior myocardial infarction: ST elevation in leads II, III and aVF. Complications include bradycardia and heart block, and right ventricular involvement."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e4",
+        "asked": true,
+        "question": {
+          "ar": "تخطيط القلب طبيعي والتروبونين سلبي. هل يُستبعد الاحتشاء؟",
+          "en": "The ECG is normal and the troponin is negative. Is an infarct excluded?"
+        },
+        "answer": {
+          "ar": "لا. في بداية الاحتشاء قد يكون الاثنان طبيعيين، فيُعاد التخطيط والتروبونين حسب بروتوكول المستشفى.",
+          "en": "No. Early in an infarct both can be normal, so the ECG and troponin are repeated according to the local pathway."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e5",
+        "asked": true,
+        "question": {
+          "ar": "ما موانع إعطاء مذيبات الجلطة؟",
+          "en": "What are the contraindications to thrombolysis?"
+        },
+        "answer": {
+          "ar": "نزيف فعّال، نزيف دماغي سابق أو جلطة دماغية حديثة، عملية كبرى أو إصابة حديثة، اضطراب نزفي معروف، والشك بتسلّخ الأبهر.",
+          "en": "Active bleeding, a previous brain haemorrhage or a recent ischaemic stroke, recent major surgery or trauma, a known bleeding disorder, and suspected aortic dissection."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e6",
+        "asked": true,
+        "question": {
+          "ar": "ماذا يُطلب من الممرضة أولاً؟",
+          "en": "What is the nurse asked for first?"
+        },
+        "answer": {
+          "ar": "تخطيط قلب 12 قطباً ومؤشرات القلب الحيوية (التروبونين)، مع مراقبة المريض وتأمين خط وريدي.",
+          "en": "A 12-lead ECG and cardiac biomarkers (troponin), with monitoring and intravenous access."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e7",
+        "asked": false,
+        "question": {
+          "ar": "التخطيط يُظهر ارتفاع ST في V1 إلى V4 والألم مستمر. ما التشخيص وما الخطوة الأولى؟",
+          "en": "The ECG shows ST elevation in V1 to V4 and the pain is ongoing. What is the diagnosis and the first step?"
+        },
+        "answer": {
+          "ar": "احتشاء أمامي مع ارتفاع ST. تُطلب القسطرة الإسعافية فوراً ولا يُنتظر التروبونين.",
+          "en": "An anterior ST-elevation infarct. Primary PCI is called for at once and troponin is not waited for."
+        },
+        "source": "ESC 2023 Guidelines for the management of acute coronary syndromes"
+      }
+    ],
+    "mistakes": [
+      {
+        "ar": "أخذ وقت طويل في التاريخ المرضي، فلم يبقَ وقت لقراءة تخطيط القلب الذي يعطيه الممتحن في آخر دقيقة.",
+        "en": "Taking so long over the history that no time was left to read the ECG the examiner hands over in the last minute."
+      },
+      {
+        "ar": "نسيان إنزيمات القلب ضمن الفحوصات.",
+        "en": "Forgetting cardiac enzymes among the investigations."
+      },
+      {
+        "ar": "ذكر علامة لم تُشاهَد أو تُسمَع فعلاً، فقط لأن تشخيص الحالة معروف من الزملاء.",
+        "en": "Stating a finding that was not actually seen or heard, only because classmates named the diagnosis."
+      },
+      {
+        "ar": "نسيان الخصوصية (إغلاق الباب) أو شكر المريض تحت التوتر.",
+        "en": "Forgetting privacy (closing the door) or thanking the patient under stress."
+      }
+    ]
+  },
   "key_points": [
     {
       "ar": "تخطيط القلب خلال 10 دقائق من الوصول، قبل إكمال التاريخ المرضي.",
@@ -397,7 +643,174 @@
       "source": "NICE CG95"
     }
   ],
+  "spot": {
+    "intro": {
+      "ar": "هذا وصف كتبه طالب عن أدائه في الغرفة. المطلوب: تحديد الجمل التي فيها خطأ، ثم «تحقق».",
+      "en": "A student wrote this account of their own performance in the room. The task: pick the sentences that contain a mistake, then check."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Mistakes s2, s4, s5 and s7 come from the An-Najah reports; a doctor confirms the wording.",
+    "segments": [
+      {
+        "id": "s1",
+        "text": {
+          "ar": "عقّمت يديّ، عرّفت بنفسي، أغلقت الباب وأخذت الإذن.",
+          "en": "I cleaned my hands, introduced myself, closed the door and asked for permission."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s2",
+        "text": {
+          "ar": "صرفت معظم وقت الغرفة على تاريخ مرضي مفصّل جداً.",
+          "en": "I spent most of the station time on a very detailed history."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: لم يبقَ وقت لقراءة التخطيط الذي يُعطى في الدقيقة الأخيرة. التاريخ هنا قصير ومركّز.",
+          "en": "A real mistake from the reports: no time was left to read the ECG given in the last minute. The history here is short and focused."
+        }
+      },
+      {
+        "id": "s3",
+        "text": {
+          "ar": "سألت عن موقع الألم وبدايته وطبيعته وانتشاره، ومنه الانتشار إلى الظهر.",
+          "en": "I asked about the site, onset, character and radiation of the pain, including radiation to the back."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s4",
+        "text": {
+          "ar": "عدّدت الفحوصات: تخطيط قلب، صورة صدر، وتعداد دم، ولا شيء غيرها.",
+          "en": "I listed the investigations: an ECG, a chest X-ray and a full blood count, and nothing else."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: نسيان إنزيمات القلب (التروبونين).",
+          "en": "A real mistake from the reports: cardiac enzymes (troponin) were forgotten."
+        }
+      },
+      {
+        "id": "s5",
+        "text": {
+          "ar": "قلت إن المريض متعرّق وشاحب لأن الزملاء أخبروني أن الحالة احتشاء.",
+          "en": "I said the patient was sweaty and pale because classmates had told me the case was an infarct."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "تحذير متكرر في تقارير النجاح: يُذكر ما شوهد وسُمع فقط، لا ما يُتوقع من التشخيص.",
+          "en": "A repeated warning in the An-Najah reports: report only what was seen and heard, not what the diagnosis predicts."
+        }
+      },
+      {
+        "id": "s6",
+        "text": {
+          "ar": "سألت عن الحساسية الدوائية قبل اقتراح الأسبرين.",
+          "en": "I asked about drug allergy before suggesting aspirin."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s7",
+        "text": {
+          "ar": "أنهيت الفحص وخرجت دون شكر المريض.",
+          "en": "I finished and left without thanking the patient."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "شكر المريض بند عليه علامة، وذُكر في التقارير أن ممتحنة قالت ذلك صراحة.",
+          "en": "Thanking the patient carries a mark; the reports mention an examiner saying so explicitly."
+        }
+      }
+    ]
+  },
+  "resources": {
+    "history": [
+      {
+        "type": "article",
+        "title": "Chest Pain History",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/chest-pain-history/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Chest Pain: Assessment and Treatment",
+        "source": "Patient.info (professional)",
+        "url": "https://patient.info/doctor/history-examination/chest-pain-pro",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "examination": [
+      {
+        "type": "video",
+        "title": "Cardiovascular Examination | OSCE Guide",
+        "source": "Geeky Medics (YouTube)",
+        "url": "https://www.youtube.com/watch?v=XU_xeUMJ3Zc",
+        "lang": "en",
+        "minutes": 8,
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Cardiovascular Examination – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/cardiovascular-examination-2/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "investigations": [
+      {
+        "type": "guideline",
+        "title": "Recent-onset chest pain of suspected cardiac origin: assessment and diagnosis (CG95)",
+        "source": "NICE",
+        "url": "https://www.nice.org.uk/guidance/cg95",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "guideline",
+        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
+        "source": "European Society of Cardiology",
+        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "How to Read an ECG",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/how-to-read-an-ecg/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Anterior Myocardial Infarction (ECG Library)",
+        "source": "Life in the Fast Lane",
+        "url": "https://litfl.com/anterior-myocardial-infarction-ecg-library/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "pitfalls": [
+      {
+        "type": "article",
+        "title": "Acute Coronary Syndrome (ACS)",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/acute-coronary-syndrome/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ]
+  },
   "practice": {
+    "case_key": "abu_ahmad_stemi",
     "case_title": "Chest pain – Anterior STEMI",
     "station_title": {
       "ar": "محطة تدريب: ألم الصدر",
@@ -407,6 +820,7 @@
   "quiz": [
     {
       "id": "q1",
+      "section": "investigations",
       "question": {
         "ar": "مريض بألم صدر حاد. ما أول فحص يُطلب خلال 10 دقائق من الوصول؟",
         "en": "A patient has acute chest pain. Which test comes first, within 10 minutes of arrival?"
@@ -437,6 +851,7 @@
     },
     {
       "id": "q2",
+      "section": "history",
       "question": {
         "ar": "أي وصف للألم يثير الشك بتسلّخ الأبهر أكثر من غيره؟",
         "en": "Which description of the pain most strongly suggests aortic dissection?"
@@ -467,6 +882,7 @@
     },
     {
       "id": "q3",
+      "section": "history",
       "question": {
         "ar": "ما السؤال الذي يجب طرحه قبل إعطاء الأسبرين؟",
         "en": "What must be asked before aspirin is given?"
@@ -497,6 +913,7 @@
     },
     {
       "id": "q4",
+      "section": "investigations",
       "question": {
         "ar": "تخطيط القلب يُظهر ارتفاع ST في V1 إلى V4 والألم مستمر. ما التصرف الصحيح؟",
         "en": "The ECG shows ST elevation in V1 to V4 and the pain is ongoing. What is the right action?"
@@ -527,6 +944,7 @@
     },
     {
       "id": "q5",
+      "section": "history",
       "question": {
         "ar": "ألم صدر يزيد مع التنفس، ضيق نفس مفاجئ، وتورّم في ساق واحدة بعد رحلة طيران طويلة. ما التشخيص الأرجح؟",
         "en": "Pleuritic chest pain, sudden breathlessness and one swollen calf after a long flight. What is the most likely diagnosis?"

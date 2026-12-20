@@ -7,9 +7,13 @@ class OsceService {
   final ProfileApi api;
 
   /// GET /osce/cases — الحالات الفعّالة (لها نسخة غير مؤرشفة).
-  Future<List<OsceCase>> getCases() async {
+  /// [caseKey]: حالة واحدة بمفتاحها الثابت (زرّ «التدرّب في المحطة» في OSCE Prep).
+  Future<List<OsceCase>> getCases({String? caseKey}) async {
+    final query = (caseKey == null || caseKey.isEmpty)
+        ? ''
+        : '?case_key=${Uri.encodeQueryComponent(caseKey)}';
     final json = await api.getJson(
-      '/osce/cases',
+      '/osce/cases$query',
       notFoundMessage: tr('لا توجد حالات متاحة.', 'No cases available.'),
     ) as Map<String, dynamic>;
     return ((json['cases'] as List?) ?? const [])

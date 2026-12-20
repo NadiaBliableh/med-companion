@@ -48,7 +48,7 @@ class LessonDetailScreen extends StatefulWidget {
 }
 
 /// دروس القلب التفاعلية 02–05 (شغل Nadia) حسب مفتاح الدرس الثابت (lesson_key،
-/// migration 014)، لا حسب العنوان الإنجليزي ولا رقم الـid في القاعدة.
+/// migration 015)، لا حسب العنوان الإنجليزي ولا رقم الـid في القاعدة.
 const Map<String, int> interactiveLessonNumbers = {
   'cv_valves_great_vessels': 2,
   'cv_blood_flow': 3,

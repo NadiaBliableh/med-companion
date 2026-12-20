@@ -22,6 +22,10 @@
     import { parseMode, guidesAllowed, createModeClock, MODE_LABELS, TIME_UP_MSG,
              timelineParts, fmtClock } from "./lib/station-modes.mjs";
     import { createPending, createLatest } from "./lib/request-guards.mjs";
+    import { immersiveVrSupported, createOnceInit } from "./lib/xr-init.mjs";
+    import { LEGEND, OUTCOME_AR, OUTCOME_MARK, resultText, fmtPoints, sectionLabel, itemLabel,
+             itemOutcome, evidenceParts, safeUrl, lessonIdOk, domainTotals,
+             criticalMissed, examinerItems, autoScoreNote } from "./lib/report-view.mjs";
 
     // سياق WebGL متوافق مع XR من لحظة إنشائه.
     // بدون هذا، three.js ينادي gl.makeXRCompatible() عند دخول VR، فيعيد Chrome
@@ -694,7 +698,7 @@
       };
       setStatus("يجري التقييم...");
       try {
-        await auscFlushBeforeSubmit();
+        await auscFlushBeforeSubmit();                  // آخر استماع يُسجَّل قبل إغلاق الجلسة
         const r = await apiFetch(API_BASE + `/osce/sessions/${sessionId}/submit`, {
           method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
           body: JSON.stringify(body) });
@@ -707,42 +711,155 @@
       } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
     }
 
-    const STATUS_AR = { earned: 'مكتسب', lost: 'مفقود',
-                        pending: 'قيد الانتظار', deferred: 'بتتقيّم بالنهاية' };
+    // درس OSCE Prep من التقرير: داخل التطبيق فقط (قناة MedCompanionApp)؛ في المتصفّح
+    // والنظارة يظهر نصًّا يدلّ على مكانه في التطبيق.
+    function lessonLink(id) {
+      if (!lessonIdOk(id)) return null;
+      if (!window.MedCompanionApp) {
+        return el('span', 'repLesson', 'للمراجعة: درس OSCE Prep لهذه الحالة في تطبيق Med Companion (Learn)');
+      }
+      const b = el('button', 'alt repLesson', 'فتح درس OSCE Prep لهذه الحالة'); b.dir = 'rtl';
+      b.addEventListener('click', () => notifyApp('open_lesson:' + id));
+      return b;
+    }
+
+    function reportItemRow(it, names, lessonId) {
+      const outcome = itemOutcome(it);
+      const row = el('div', 'repItem ritem o-' + outcome);
+      const top = el('div', 'rtop');
+      const name = el('span', 'rlabel');
+      if (it.is_critical) name.appendChild(el('span', 'rcrit', '★ '));
+      name.appendChild(el('bdi', '', itemLabel(it)));    // الاسم إنجليزي داخل صفحة عربية
+      top.appendChild(name);
+      const st = el('span', 'st o-' + outcome, OUTCOME_MARK[outcome] + ' '
+        + (outcome === 'examiner' ? '' : fmtPoints(it.points) + '/' + fmtPoints(it.max_score) + ' · ')
+        + OUTCOME_AR[outcome]);
+      top.appendChild(st);
+      row.appendChild(top);
+      const ev = evidenceParts(it.evidence, names);
+      if (ev) {
+        const line = el('div', 'rev', ev.time + ' — ' + ev.prefix);
+        line.appendChild(el('bdi', '', ev.label));
+        row.appendChild(line);
+      }
+      if (outcome === 'not_done') {
+        if (it.why && (it.why.quote || it.why.source)) {
+          const w = el('div', 'rwhy', 'لماذا يهم: ');
+          if (it.why.quote) w.appendChild(el('bdi', '', it.why.quote));
+          if (it.why.source) {
+            const href = safeUrl(it.why.url);
+            const s = href ? el('a', '', it.why.source) : el('bdi', '', it.why.source);
+            if (href) { s.href = href; s.target = '_blank'; s.rel = 'noopener noreferrer'; }
+            const sd = el('div', 'rsrc', 'المصدر: ');            // سطر خاص: العنوان لا يختلط بالاقتباس
+            const iso = el('bdi', ''); iso.appendChild(s); sd.appendChild(iso); w.appendChild(sd);
+          }
+          row.appendChild(w);
+        }
+        const ln = lessonLink(lessonId);
+        if (ln) { const d = el('div', 'rlesson'); d.appendChild(ln); row.appendChild(d); }
+      }
+      return row;
+    }
 
     function showReport(rep) {
       const m = modal(); m.innerHTML = '';
       m.appendChild(el('h2', '', 'التقرير النهائي'));
-      m.appendChild(el('div', 'scoreBig', `${rep.current_score} / ${rep.total}`));
+      const sb = el('div', 'scoreBig');                // الرقمان لا ينقلبان داخل الصفحة العربية
+      const sbn = el('bdi', '', `${fmtPoints(rep.current_score)} / ${fmtPoints(rep.total)}`);
+      sbn.dir = 'ltr'; sb.appendChild(sbn); m.appendChild(sb);
       const pm = el('div', 'banner ' + (rep.passed ? 'pass' : 'fail'),
-        (rep.passed ? 'ناجحة' : 'راسبة')
-        + (rep.pass_mark != null ? ` — حدّ النجاح ${rep.pass_mark}` : ''));
+        resultText(rep.passed)
+        + (rep.pass_mark != null ? ` — حدّ النجاح ${fmtPoints(rep.pass_mark)} من ${fmtPoints(rep.total)}` : ''));
       m.appendChild(pm);
+      // الدرجة آلية فقط: بنود الممتحن خارجها حتى يوجد من يصحّحها.
+      m.appendChild(el('div', 'repMeta repAutoNote', autoScoreNote(rep)));
+      // الكشف بعد التسليم فقط: قبلها كل العناوين = الشكوى (display_title) بلا تشخيص.
+      if (rep.case_title || rep.expected_diagnosis) {
+        const dx = el('div', 'banner info repReveal');
+        dx.setAttribute('dir', 'auto');
+        if (rep.case_title) dx.appendChild(el('div', 'repCase', rep.case_title));
+        if (rep.expected_diagnosis) {
+          const d = el('div', 'repDx');
+          d.appendChild(el('b', '', 'Diagnosis: '));
+          d.appendChild(document.createTextNode(rep.expected_diagnosis));
+          dx.appendChild(d);
+        }
+        m.appendChild(dx);
+      }
       // معلومات فقط (لا تدخل في الدرجة): الوضع ومدة الجلسة.
       if (rep.mode) {
         m.appendChild(el('div', 'repMeta', 'الوضع: ' + (MODE_LABELS[rep.mode] || rep.mode)
           + (rep.duration_seconds != null ? ' · المدة: ' + fmtClock(rep.duration_seconds) : '')));
       }
-      if (rep.critical_failed && rep.critical_failed.length) {
-        m.appendChild(el('div', 'banner crit',
-          'بنود حرجة مفقودة: ' + rep.critical_failed.join('، ')));
+      // مفتاح الرموز.
+      const lg = el('div', 'repLegend');
+      LEGEND.forEach(x => {
+        const s = el('span', 'lg');
+        s.appendChild(el('b', '', x.mark + ' '));
+        s.appendChild(document.createTextNode(x.text));
+        lg.appendChild(s);
+      });
+      m.appendChild(lg);
+      // البنود الحرجة التي لم تتحقق (بأسمائها كاملة).
+      const crit = criticalMissed(rep);
+      if (crit.length) {
+        const cb = el('div', 'banner crit repCrit');
+        cb.appendChild(el('div', '', '★ بنود حرجة لم تتحقق (كل واحد منها يمنع تحقيق حد النجاح):'));
+        const ul = el('ul', '');
+        crit.forEach(c => {
+          const li = el('li', '');
+          li.appendChild(el('bdi', '', itemLabel(c)));
+          ul.appendChild(li);
+        });
+        cb.appendChild(ul);
+        m.appendChild(cb);
       }
-      rep.sections.forEach(sec => {
-        const sc = el('div', 'repSection');
-        sc.appendChild(el('h3', '', sec.section));
-        sec.items.forEach(it => {
+      // مجموع كل قسم.
+      const doms = domainTotals(rep);
+      if (doms.length) {
+        const ds = el('div', 'repSection repDomains');
+        ds.appendChild(el('h3', '', 'الدرجة حسب القسم'));
+        doms.forEach(d => {
           const row = el('div', 'repItem');
-          row.appendChild(el('span', '', it.key + (it.is_critical ? ' *' : '')
-            + '  (' + it.points + '/' + it.max_score + ')'));
-          const ev = [];
-          if (it.evidence_message_id) ev.push('msg#' + it.evidence_message_id);
-          if (it.evidence_action_id) ev.push('act#' + it.evidence_action_id);
-          row.appendChild(el('span', 'st st-' + it.status,
-            STATUS_AR[it.status] + (ev.length ? ' · ' + ev.join(',') : '')));
+          row.appendChild(el('span', '', sectionLabel(d.section)));
+          const st = el('span', 'st');
+          const num = el('bdi', '', fmtPoints(d.points) + ' / ' + fmtPoints(d.max_score));
+          num.dir = 'ltr'; st.appendChild(num);                 // 2 / 5 لا تنقلب إلى 5 / 2
+          row.appendChild(st);
+          ds.appendChild(row);
+        });
+        m.appendChild(ds);
+      }
+      const siteNames = {};
+      for (const k in AUSC_SITES) siteNames[k] = AUSC_SITES[k].ar;
+      (rep.sections || []).forEach(sec => {
+        const items = (sec.items || []).filter(it => itemOutcome(it) !== 'examiner');
+        if (!items.length) return;
+        const sc = el('div', 'repSection');
+        sc.appendChild(el('h3', '', sectionLabel(sec.section)));
+        items.forEach(it => sc.appendChild(reportItemRow(it, siteNames, rep.prep_lesson_id)));
+        m.appendChild(sc);
+      });
+      // يقيّمها الممتحن: علامتها القصوى فقط، خارج الدرجة الآلية (تبقى محفوظة لمصحّح لاحق).
+      const exItems = examinerItems(rep);
+      if (exItems.length) {
+        const sc = el('div', 'repSection repExaminer');
+        sc.appendChild(el('h3', '', 'يقيّمها الممتحن (غير محسوبة في الدرجة الآلية)'));
+        sc.appendChild(el('div', 'repMeta', 'هذه البنود تحتاج ممتحنًا يصحّحها؛ النظام لا يعطيها درجة الآن.'));
+        exItems.forEach(it => {
+          const row = el('div', 'repItem ritem o-examiner');
+          const top = el('div', 'rtop');
+          const name = el('span', 'rlabel');
+          if (it.is_critical) name.appendChild(el('span', 'rcrit', '★ '));
+          name.appendChild(el('bdi', '', itemLabel(it)));
+          top.appendChild(name);
+          top.appendChild(el('span', 'st o-examiner', OUTCOME_MARK.examiner + ' الحد الأقصى: '
+            + fmtPoints(it.max_score)));
+          row.appendChild(top);
           sc.appendChild(row);
         });
         m.appendChild(sc);
-      });
+      }
       // توقيت الأفعال المهمة: معلومة فقط، لا تدخل في الدرجة.
       const tl = rep.timeline || [];
       if (tl.length) {
@@ -768,7 +885,7 @@
       const cs = rep.contributions || [];
       if (cs.length > 1) {
         const sc = el('div', 'repSection');
-        sc.appendChild(el('h3', '', 'مساهمة كل طالب (الدرجة جماعية)'));
+        sc.appendChild(el('h3', '', 'مساهمة كل فرد في الفريق (الدرجة جماعية)'));
         cs.forEach(c => {
           const row = el('div', 'repItem contrib');
           const nm = el('span', 'cname', c.full_name + (c.student_id === myId ? ' (أنت)' : ''));
@@ -788,8 +905,8 @@
       close.addEventListener('click', () => overlay().hidden = true);
       btns.appendChild(lib); btns.appendChild(close); m.appendChild(btns);
       overlay().hidden = false;
-      setStatus('انتهت المحطة: ' + (rep.passed ? 'ناجحة' : 'راسبة')
-        + ' — ' + rep.current_score + '/' + rep.total);
+      setStatus('انتهت المحطة — ' + resultText(rep.passed)
+        + ' — ' + fmtPoints(rep.current_score) + '/' + fmtPoints(rep.total));
       notifyApp('session_ended');
     }
 
@@ -826,7 +943,25 @@
       try { noteChatTurn('note', text, who); } catch (e) {}
     }
 
+    // الجوال أفقيًا (ui-web.css، شاشة قصيرة): اللوحة السفلية درج يُطوى بمقبض،
+    // مطويّ افتراضيًا داخل الحالة فيبقى المشهد 3D هو الأساس. خارج هذا العرض المقبض مخفيّ
+    // ولا يتغيّر شيء (ديسكتوب، Quest).
+    function setPanelSheet(open) {
+      document.body.classList.toggle('sheet-open', !!open);
+      const h = document.getElementById('panelHandle');
+      if (h) {
+        h.setAttribute('aria-expanded', String(!!open));
+        const lbl = h.querySelector('.phLbl');
+        if (lbl) lbl.textContent = open ? 'إخفاء الأدوات' : 'المحادثة والأدوات';
+      }
+    }
+
     function wireUi() {
+      // داخل تطبيق Flutter: زرّ الإغلاق X أعلى اليسار؛ ui-web.css يترك له مكانًا.
+      if (window.MedCompanionApp) document.body.classList.add('in-app');
+      document.getElementById('panelHandle').addEventListener('click', () =>
+        setPanelSheet(!document.body.classList.contains('sheet-open')));
+      setPanelSheet(false);
       document.getElementById('loginBtn').addEventListener('click', login);
       document.getElementById('pairBtn').addEventListener('click', startPairing);
       document.getElementById('pairNewBtn').addEventListener('click', startPairing);
@@ -1480,6 +1615,7 @@
       caseLoading(true);
       try { await ensureCaseAvatar(); } catch (e) { console.warn('case avatar:', e); }
       document.body.classList.add('in-case');          // المشهد يظهر الآن فقط
+      setPanelSheet(false);                            // الجوال أفقيًا: الدرج مطويّ عند بدء الحالة
       caseLoading(false);
       document.getElementById('caseArea').hidden = true;
       document.getElementById('chatArea').hidden = false;
@@ -1576,6 +1712,7 @@
     }
 
     function endSessionLocally() {
+      // السماعة أولًا: إيقافها يبلّغ الاستماع الجاري، وتبليغه يحتاج رقم الجلسة.
       try { auscStop(); } catch (e) {}
       sessionId = null;
       stopModeTicker();
@@ -1769,7 +1906,7 @@
         case 'ended':                                     // زميل سلّم: نفس التقرير الجماعي للكل
           overlay().hidden = true;
           showReport(m.report);
-          setStatus(whoLabel(m.from) + ' سلّم الإجابة — انتهت المحطة للجميع.');
+          setStatus('تم تسليم الإجابة (' + whoLabel(m.from) + ') — انتهت المحطة للجميع.');
           endSessionLocally();
           break;
       }
@@ -2215,6 +2352,8 @@
       for (const k in timers) { clearInterval(timers[k]); delete timers[k]; }
     }
 
+    // عدّة loadPanel قد تتداخل (طلبك + حدث زميل + انتهاء عدّاد): آخر طلب يفوز،
+    // فردّ أقدم يصل متأخرًا لا يرجّع فحصًا مطلوبًا إلى «غير مطلوب».
     const _panelLatest = createLatest();
     async function loadPanel() {
       const seq = _panelLatest.next();
@@ -2404,7 +2543,7 @@
     // ?vr=1 : وضع النضّارة الخالص — لا واجهة ويب، شاشة إقلاع واحدة فقط.
     const VR_MODE = _params.get('vr') === '1';
     if (VR_MODE) { try { document.body.classList.add('vrmode'); } catch (e) {} }
-    let _monitorInited = false, _panel3dObserver = null, _monitorGroup = null;
+    let _panel3dObserver = null, _monitorGroup = null;
     let _monitorScreen = null, _monitorBezel = null, _THREE = null, _monitorAR = 1;
 
     // ---------- تخطيط الـVR/3D من ملف خارجي ----------
@@ -3010,20 +3149,23 @@
     // وضع الاختبار يطفئه دائمًا. ?guides=0 يطفئه للتجربة.
     const guidesEnabled = () => guidesAllowed({ mode: sessionMode, presentation, guidesParam: _params.get('guides') });
 
+    // تسجيلات الاستماع الجارية: التسليم ينتظرها (auscFlushBeforeSubmit) فلا تصل بعد إغلاق الجلسة.
     const _auscPending = createPending();
     function logAuscultation(site, seconds) {
-      const sid = sessionId;
+      const sid = sessionId;                              // الجلسة لحظة انتهاء الاستماع، لا لحظة وصول الردّ
       if (!sid || !authToken) return;
-      _auscPending.track((async () => { try {
-        await apiFetch(API_BASE + `/osce/sessions/${sid}/auscultation`, {
-          method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ site, seconds }) });
-      } catch (e) { console.warn('[auscultation] log failed:', e); } })());
+      _auscPending.track((async () => {
+        try {
+          const r = await apiFetch(API_BASE + `/osce/sessions/${sid}/auscultation`, {
+            method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+            body: JSON.stringify({ site, seconds }) });
+          if (!r.ok) console.warn('[auscultation] log not saved:', r.status);
+        } catch (e) { console.warn('[auscultation] log failed:', e); }
+      })());
     }
-
+    /** قبل التسليم: يبلّغ الاستماع الجاري (السماعة ما زالت على موقع) وينتظر كل التسجيلات. */
     async function auscFlushBeforeSubmit() {
       try { if (ausc) ausc.flush(); } catch (e) {}
-      try { auscStop(); } catch (e) {}
       await _auscPending.settle();
     }
 
@@ -3088,7 +3230,7 @@
       if (site === _stethSite) return;                    // لا نكرّر الرسالة كل إطار
       _stethSite = site;
       if (!guidesEnabled()) { setStatus("السماعة على جسم المريض."); return; }   // بلا اسم الموقع
-      const note = site && ausc ? ausc.noteFor(site) : '';
+      const note = site && ausc ? ausc.noteFor(site) : '';   // تدريب فقط: "أصوات التنفس غائبة/منخفضة"
       setStatus(site ? "السماعة على: " + AUSC_SITES[site].ar + (note ? " — " + note : "") + "."
                      : "السماعة خارج مواقع الفحص. يمكن تجربة موضع آخر على الصدر أو الظهر.");
     }
@@ -3584,87 +3726,116 @@
       } catch (e) { console.warn('[room] lighting:', e); }
     }
 
-    async function initMonitor() {
-      // الحارس يُضبط فورًا قبل أي await (وإلا تُبنى عدّة مونيتورات فوق بعضها).
-      if (_monitorInited) return;
-      _monitorInited = true;
-      if (PANEL_MODE === '2d') return;               // وضع اللوحة الجانبية فقط
-      if (!head || !head.scene || !head.renderer || !head.camera) return;
-      try {
-        const THREE = await import('three');
-        const { HTMLMesh } = await import('three/addons/interactive/HTMLMesh.js');
-        const { InteractiveGroup } = await import('three/addons/interactive/InteractiveGroup.js');
-        _THREE = THREE;
-
-        mirrorMonitorPanel();
-        const screen = new HTMLMesh(document.getElementById('panel3d'));
-        _monitorScreen = screen;
-        const img = screen.material.map && screen.material.map.image;
-        const p3 = document.getElementById('panel3d');
-        console.log('[monitor] texture =', img ? (img.width + 'x' + img.height) : 'n/a',
-          '| buttons =', p3.querySelectorAll('button[data-key],button[data-tab]').length);
-
-        // بناء في "فضاء الوحدة" (عرض الشاشة = 1)، ثم القياس من LAYOUT.
-        const pw = screen.geometry.parameters.width || 1;
-        const ph = screen.geometry.parameters.height || 1;
-        _monitorAR = ph / pw;
-        screen.scale.setScalar(1 / pw);
-        screen.position.z = 0.006;
-
-        const group = new InteractiveGroup();
-        const bezel = addFloorStand(THREE, group, _monitorAR);
-        group.add(screen);
-        head.scene.add(group);
-        _monitorGroup = group; _monitorBezel = bezel;
-        applyMonitorTransform();
-        applyCameraLayout();
-
-        // في وضع 3D تُخفى اللوحة الجانبية (الـfallback هو ?panel=2d).
-        const inv = document.getElementById('invPanel');
-        if (inv) inv.style.display = 'none';
-
-        // نقر الماوس: 'click' فقط ⇒ لا يتعارض مع سحب OrbitControls.
-        head.renderer.domElement.addEventListener('click', (ev) => {
-          clickPick(pickFromPointer(ev));
-        });
-        // عجلة الماوس تُمرّر القائمة عندما يكون المؤشّر فوق الشاشة (سطح المكتب).
-        head.renderer.domElement.addEventListener('wheel', (ev) => {
-          const p = pickFromPointer(ev);
-          if (!p || (p.which !== 'chat' && p.which !== 'monitor')) return;
-          ev.preventDefault();
-          ev.stopImmediatePropagation();          // لا تكبير للكاميرا (OrbitControls) فوق اللوحة
-          const dir = ev.deltaY > 0 ? 1 : -1;
-          if (p.which === 'chat') scrollChat(dir); else scrollPanel(dir);
-        }, { passive: false, capture: true });
-
-        // مزامنة النسخة عند أي تغيّر باللوحة 2D (تبويب/نتيجة/حالة عنصر).
-        _panel3dObserver = new MutationObserver(() => mirrorMonitorPanel());
-        _panel3dObserver.observe(document.getElementById('invPanel'),
-          { childList: true, subtree: true, characterData: true, attributes: true });
-
-        // ----- لوحة المحادثة: نفس البناء، على الجهة الأخرى من المريض -----
-        renderChat3d();
-        const cScreen = new HTMLMesh(document.getElementById('chat3d'));
-        _chatScreen = cScreen;
-        const cw = cScreen.geometry.parameters.width || 1;
-        const chAR = (cScreen.geometry.parameters.height || 1) / cw;
-        cScreen.scale.setScalar(1 / cw);
-        cScreen.position.z = 0.006;
-        const cGroup = new InteractiveGroup();
-        addFloorStand(THREE, cGroup, chAR);
-        cGroup.add(cScreen);
-        head.scene.add(cGroup);
-        _chatGroup = cGroup;
-        applyChatTransform();
-
+    // المونيتور + لوحة المحادثة 3D: يُبنيان مرة واحدة فقط (createOnceInit).
+    // فشل البناء ⇒ تراجع كامل (لا بقايا في المشهد) ويمكن المحاولة مع الحالة التالية.
+    // فشل ما بعده (XR، أدوات التطوير) ⇒ المونيتور يبقى ولا يُعاد البناء: لا مونيتور
+    // ثانٍ ولا زرّ VR ثانٍ ولا مستمعات XR مكرّرة.
+    let _monitorUndo = [];                // خطوات التراجع لما أُضيف أثناء البناء
+    const _monitorInit = createOnceInit({
+      build: buildMonitor,
+      rollback: rollbackMonitor,
+      after: async ({ THREE, group }) => {
         await initXR(THREE, group);
         devLookAtExit();
         if (_params.get('dev') === '1') await initDevGui();
-      } catch (e) {
-        _monitorInited = false;
-        console.warn('[monitor] init failed — 2D panel stays as fallback:', e);
-        const inv = document.getElementById('invPanel'); if (inv) inv.style.display = '';
-      }
+      },
+      onAfterError: (e) => console.warn('[monitor] post-build step failed (monitor kept, not rebuilt):', e),
+    });
+
+    async function initMonitor() {
+      if (PANEL_MODE === '2d') return;               // وضع اللوحة الجانبية فقط
+      if (!head || !head.scene || !head.renderer || !head.camera) return;
+      return _monitorInit();
+    }
+
+    function rollbackMonitor(e) {
+      console.warn('[monitor] init failed — 2D panel stays as fallback:', e);
+      for (const undo of _monitorUndo.reverse()) { try { undo(); } catch (err) {} }
+      _monitorUndo = [];
+      _monitorGroup = _monitorBezel = _monitorScreen = null;
+      _chatGroup = _chatScreen = null;
+      const inv = document.getElementById('invPanel'); if (inv) inv.style.display = '';
+    }
+
+    async function buildMonitor() {
+      _monitorUndo = [];
+      const undo = (fn) => _monitorUndo.push(fn);
+      const THREE = await import('three');
+      const { HTMLMesh } = await import('three/addons/interactive/HTMLMesh.js');
+      const { InteractiveGroup } = await import('three/addons/interactive/InteractiveGroup.js');
+      _THREE = THREE;
+
+      mirrorMonitorPanel();
+      const screen = new HTMLMesh(document.getElementById('panel3d'));
+      _monitorScreen = screen;
+      undo(() => { try { screen.dispose && screen.dispose(); } catch (e) {} });
+      const img = screen.material.map && screen.material.map.image;
+      const p3 = document.getElementById('panel3d');
+      console.log('[monitor] texture =', img ? (img.width + 'x' + img.height) : 'n/a',
+        '| buttons =', p3.querySelectorAll('button[data-key],button[data-tab]').length);
+
+      // بناء في "فضاء الوحدة" (عرض الشاشة = 1)، ثم القياس من LAYOUT.
+      const pw = screen.geometry.parameters.width || 1;
+      const ph = screen.geometry.parameters.height || 1;
+      _monitorAR = ph / pw;
+      screen.scale.setScalar(1 / pw);
+      screen.position.z = 0.006;
+
+      const group = new InteractiveGroup();
+      const bezel = addFloorStand(THREE, group, _monitorAR);
+      group.add(screen);
+      head.scene.add(group);
+      undo(() => head.scene.remove(group));
+      _monitorGroup = group; _monitorBezel = bezel;
+      applyMonitorTransform();
+      applyCameraLayout();
+
+      // في وضع 3D تُخفى اللوحة الجانبية (الـfallback هو ?panel=2d).
+      const inv = document.getElementById('invPanel');
+      if (inv) inv.style.display = 'none';
+
+      // نقر الماوس: 'click' فقط ⇒ لا يتعارض مع سحب OrbitControls.
+      const canvas = head.renderer.domElement;
+      const onClick = (ev) => { clickPick(pickFromPointer(ev)); };
+      canvas.addEventListener('click', onClick);
+      undo(() => canvas.removeEventListener('click', onClick));
+      // عجلة الماوس تُمرّر القائمة عندما يكون المؤشّر فوق الشاشة (سطح المكتب).
+      const onWheel = (ev) => {
+        const p = pickFromPointer(ev);
+        if (!p || (p.which !== 'chat' && p.which !== 'monitor')) return;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();          // لا تكبير للكاميرا (OrbitControls) فوق اللوحة
+        const dir = ev.deltaY > 0 ? 1 : -1;
+        if (p.which === 'chat') scrollChat(dir); else scrollPanel(dir);
+      };
+      canvas.addEventListener('wheel', onWheel, { passive: false, capture: true });
+      undo(() => canvas.removeEventListener('wheel', onWheel, { capture: true }));
+
+      // مزامنة النسخة عند أي تغيّر باللوحة 2D (تبويب/نتيجة/حالة عنصر).
+      _panel3dObserver = new MutationObserver(() => mirrorMonitorPanel());
+      _panel3dObserver.observe(document.getElementById('invPanel'),
+        { childList: true, subtree: true, characterData: true, attributes: true });
+      const observer = _panel3dObserver;
+      undo(() => { observer.disconnect(); if (_panel3dObserver === observer) _panel3dObserver = null; });
+
+      // ----- لوحة المحادثة: نفس البناء، على الجهة الأخرى من المريض -----
+      renderChat3d();
+      const cScreen = new HTMLMesh(document.getElementById('chat3d'));
+      _chatScreen = cScreen;
+      undo(() => { try { cScreen.dispose && cScreen.dispose(); } catch (e) {} });
+      const cw = cScreen.geometry.parameters.width || 1;
+      const chAR = (cScreen.geometry.parameters.height || 1) / cw;
+      cScreen.scale.setScalar(1 / cw);
+      cScreen.position.z = 0.006;
+      const cGroup = new InteractiveGroup();
+      addFloorStand(THREE, cGroup, chAR);
+      cGroup.add(cScreen);
+      head.scene.add(cGroup);
+      undo(() => head.scene.remove(cGroup));
+      _chatGroup = cGroup;
+      applyChatTransform();
+      _monitorUndo = [];                     // البناء اكتمل: لا تراجع بعد الآن
+      return { THREE, group };
     }
 
     /** موضع/دوران/حجم المونيتور من LAYOUT (يُستدعى حيًّا من لوحة التطوير). */
@@ -3747,7 +3918,10 @@
     let _stickCooldown = 0, _xrPrevFrameDur = null, _xrDolly = null;
     let _xrPrevMonitorW = null, _xrLastT = 0, _snapCooldown = 0, _recenterCooldown = 0;
     let _gripHeld = false, _pttOn = false, _exitHoldT = 0, _xrErrLogged = false;
+    let _xrInitStarted = false;          // زرّ VR ومستمعات XR تُنشأ مرة واحدة فقط
     async function initXR(THREE, group) {
+      if (_xrInitStarted) return;
+      _xrInitStarted = true;
       try {
         const { VRButton } = await import('three/addons/webxr/VRButton.js');
         const r = head.renderer;
@@ -3814,13 +3988,15 @@
           }
         } catch (e) {}
         btn.style.zIndex = '40';
-        if (VR_MODE) {
-          document.body.classList.add('vrmode');
-          const slot = document.getElementById('vrBtnSlot');
+        if (VR_MODE) document.body.classList.add('vrmode');
+        // الزرّ يُضاف فقط إذا دعم المتصفّح immersive-vr (Quest نعم). بلا navigator.xr
+        // (WebView التطبيق، متصفّح الجوال، http) أو بلا نظّارة: لا زرّ إطلاقًا، لا
+        // "VR NOT SUPPORTED" ولا رابط "WEBXR NOT AVAILABLE" الخارجي. vrDiag يبقى يشرح السبب.
+        immersiveVrSupported().then(ok => {
+          if (!ok) { console.log('[xr] immersive-vr not supported: Enter VR button not shown.'); return; }
+          const slot = VR_MODE ? document.getElementById('vrBtnSlot') : null;
           (slot || document.body).appendChild(btn);
-        } else {
-          document.body.appendChild(btn);
-        }
+        });
 
         // "dolly": مجموعة تحمل الكاميرا ووحدات التحكّم. تحريكها يحرّك الطالب داخل XR.
         // three.js يطبّق مصفوفة الأب على كاميرا XR، فهذا النمط موثوق أكثر من
@@ -4282,6 +4458,12 @@
     </div>
 
     <div id="panel">
+      <!-- الجوال أفقيًا فقط (ui-web.css): مقبض درج اللوحة السفلية. مخفيّ في غير ذلك. -->
+      <button id="panelHandle" type="button" aria-expanded="false" aria-controls="panel">
+        <span class="phGrip" aria-hidden="true"></span>
+        <span class="phLbl">المحادثة والأدوات</span>
+        <span class="phChev" aria-hidden="true">▲</span>
+      </button>
       <div id="loginArea">
         <div class="row">
           <span class="lbl">دخول الطالب:</span>
@@ -4314,7 +4496,7 @@
           <span class="lbl">أو الدخول إلى جلسة أحد الزملاء:</span>
           <input id="joinCode" type="text" placeholder="XXX-XXX" maxlength="9" autocomplete="off"
                  autocapitalize="characters" spellcheck="false" style="direction:ltr;">
-          <button id="joinBtn" class="alt" type="button">ادخل بكود</button>
+          <button id="joinBtn" class="alt" type="button">دخول بكود</button>
         </div>
         <div id="caseGroups"></div>
       </div>

@@ -33,7 +33,7 @@ from seeds import seed_case as seed_mod  # noqa: E402
 from fastapi import HTTPException  # noqa: E402
 
 from app.osce import auscultation  # noqa: E402
-from app.osce.scoring import evaluate  # noqa: E402
+from app.osce.scoring import evaluate, final_result  # noqa: E402
 from seeds import validate_case as vc  # noqa: E402
 from seeds.validate_case import (EVIDENCE_TYPES, SECTIONS,  # noqa: E402
                                  validate_case)
@@ -338,6 +338,11 @@ def run_pure():
         data = _load(name)
         errors = validate_case(data)
         check(f"{name}: valid", not errors, errors[:5])
+        file_errors = vc.validate_file(os.path.join(SEEDS_DIR, name))
+        check(f"{name}: case_key equals the file name", not file_errors, file_errors[:3])
+        shown = data["case"].get("display_title", "")
+        check(f"{name}: display_title is the complaint at the start of the title",
+              data["case"]["title"].startswith(shown + " – "), shown)
         types = {r["evidence_type"] for r in data["rubric"]}
         # قرار 2026-12-16: لا درجات على الوقت (timing)؛ الأوقات تُسجَّل للعرض فقط.
         check(f"{name}: all rule types except timing (no time-based scoring)",
@@ -357,6 +362,22 @@ def run_pure():
                           and not (r["status"] == "deferred" and _rule(data, r["key"])["evidence_type"] == "llm")]
             check(f"{name}: an ideal student earns 100% of the non-LLM points",
                   not not_earned, not_earned)
+            # النتيجة النهائية كما تُحسب بعد التسليم (البنود الآلية فقط).
+            fin = final_result(evaluate(sd, data["rubric"]), data["version"]["pass_mark"])
+            check(f"{name}: final result: ideal student passes on the automatic items",
+                  fin["passed"] and fin["current_score"] == fin["total"], fin)
+            # أول بند حرج من نوع action: نحذف كل تدخّلاته (البدائل أيضًا) => لم يتحقق => رسوب.
+            crit = next((r for r in data["rubric"] if r["is_critical"]
+                         and r["evidence_type"] == "action"
+                         and r["evidence_rule"].get("interventions")), None)
+            if crit:
+                skip = copy.deepcopy(sd)
+                for iv in crit["evidence_rule"]["interventions"]:
+                    skip["interventions"].pop(iv, None)
+                fin = final_result(evaluate(skip, data["rubric"]), data["version"]["pass_mark"])
+                check(f"{name}: final result: never doing critical '{crit['criterion_key']}' fails",
+                      not fin["passed"] and crit["criterion_key"] in fin["critical_failed"],
+                      fin["critical_failed"])
         sections = {r["section"] for r in data["rubric"]}
         check(f"{name}: all seven sections", sections == SECTIONS,
               SECTIONS - sections)
@@ -442,8 +463,10 @@ def run_pure():
         "abu_yousef_cirrhosis.json": table("normal", "vesicular"),
         "saja_asthma.json": table("normal", "wheeze"),
         "um_yazan_pe.json": table("normal", "vesicular"),
-        # استرواح الصدر: لا يوجد ملف لنقص/غياب صوت التنفّس، فبقي vesicular.
-        "qusai_pneumothorax.json": table("normal", "vesicular"),
+        # استرواح الصدر: الرئة اليسرى صامتة (absent) في مواقعها الأربعة (None = صمت).
+        "qusai_pneumothorax.json": table("normal", "vesicular", **{
+            s: None for s in ("lung_front_upper_left", "lung_front_lower_left",
+                              "lung_back_upper_left", "lung_back_lower_left")}),
         "abu_mahmoud_cap.json": table("normal", "vesicular",
                                       lung_front_lower_right="crackles",
                                       lung_back_lower_right="crackles"),
@@ -465,12 +488,20 @@ def run_pure():
         diff = {k: (s.get(k), want[k]) for k in want if s.get(k) != want[k]}
         check(f"{name}: stethoscope sound at each of the 12 sites",
               s == want, diff)
-        missing = [n for n in sorted(set(s.values())) if not os.path.isfile(
+        # الموقع الصامت (None) بلا ملف صوت أصلًا.
+        missing = [n for n in sorted(v for v in set(s.values()) if v) if not os.path.isfile(
             os.path.join(station, "sounds", "auscultation", n + ".mp3"))]
         check(f"{name}: every mapped sound has its mp3 in the station",
               not missing, missing)
     check("Um Omar: all default (no overrides in the file)",
           want_sounds["um_omar_ugib.json"] == auscultation.site_sounds({}))
+    # الشدّة في ملفات الحالات نفسها (site_sounds يُرجع اسم الصوت فقط).
+    real_cap = auscultation.site_settings(_load("abu_mahmoud_cap.json")["version"]["avatar_settings"])
+    check("Abu Mahmoud: right base crackles at gain 0.4, left base full vesicular",
+          real_cap["lung_front_lower_right"] == {"sound": "crackles", "gain": 0.4}
+          and real_cap["lung_back_lower_right"] == {"sound": "crackles", "gain": 0.4}
+          and real_cap["lung_back_lower_left"] == {"sound": "vesicular", "gain": 1.0},
+          real_cap)
     # المحطة تحسب الربط بنفسها (lib/auscultation.mjs): لازم تطلع نفس الجدول.
     node = shutil.which("node")
     if node:
@@ -691,6 +722,26 @@ def run_pure():
     broken("duplicate key",
            lambda d: d["findings"].append(copy.deepcopy(d["findings"][0])),
            "duplicate finding_key")
+    # العنوان المعروض قبل التسليم لا يكشف التشخيص، والمفتاح الثابت موجود.
+    broken("display_title missing",
+           lambda d: d["case"].pop("display_title"), "display_title is empty")
+    broken("display_title gives the diagnosis away",
+           lambda d: d["case"].update(display_title="Anaphylaxis"), "gives the diagnosis away")
+    broken("display_title is the full title",
+           lambda d: d["case"].update(display_title=d["case"]["title"]), "must not contain")
+    broken("case_key missing", lambda d: d["case"].pop("case_key"), "case.case_key")
+    broken("case_key not snake_case",
+           lambda d: d["case"].update(case_key="Dana Anaphylaxis"), "case.case_key")
+    # رابط درس OSCE Prep في التقرير: صيغة المعرّف، والدرس يرجع لنفس الحالة.
+    broken("prep_lesson not a lesson id",
+           lambda d: d["case"].update(prep_lesson="../etc/passwd"), "case.prep_lesson")
+    errs = vc._check_prep_lesson_file("im.cvs.chest-pain", "abu_ahmad_stemi")
+    check("prep_lesson file practises this case -> accepted", not errs, errs)
+    errs = vc._check_prep_lesson_file("im.cvs.chest-pain", "dana_anaphylaxis")
+    check("detects: prep_lesson practises another case",
+          any("practises" in e for e in errs), errs)
+    errs = vc._check_prep_lesson_file("im.cvs.no-such-lesson", "abu_ahmad_stemi")
+    check("detects: prep_lesson file missing", any("no lesson file" in e for e in errs), errs)
 
 
 def run_prompt():
@@ -803,17 +854,44 @@ def run_db():
               len({c for c, _ in ids.values()} | {ahmad_case})
               == len(NEW_FILES) + 1, ids)
 
-        listed = {c["title"]: c for c in osce.list_active_cases()}
+        # القائمة: العنوان = display_title بلا تشخيص، وبلا case_key (اسم الملف يذكر
+        # التشخيص). البحث بـ case_key يُرجع تلك الحالة وحدها ومعها المفتاح.
+        full_list = osce.list_active_cases()
+        check("library list carries no case_key",
+              all(c.get("case_key") is None for c in full_list))
+        listed = {}
+        for name in ALL_FILES:
+            key = _load(name)["case"]["case_key"]
+            found = osce.list_active_cases(key)
+            check(f"{name}: lookup by case_key returns exactly that case",
+                  len(found) == 1 and found[0]["case_key"] == key, found)
+            if found:
+                listed[key] = found[0]
+        check("lookup by an unknown case_key returns nothing",
+              osce.list_active_cases("no_such_case") == [])
+        by_id = {c["id"]: c for c in full_list}
         uid = _mk_student(conn, "cases")
+        for name in ALL_FILES:
+            data = _load(name)
+            key = data["case"]["case_key"]
+            item = by_id.get((listed.get(key) or {}).get("id")) or {}
+            text = json.dumps(item, ensure_ascii=False, default=str).lower()
+            full = data["case"]["title"]
+            diagnosis = full.split(" – ", 1)[1].lower()
+            check(f"{name}: list shows only the presenting complaint",
+                  item.get("title") == data["case"]["display_title"]
+                  and diagnosis not in text and full.lower() not in text
+                  and data["version"]["expected_diagnosis"].lower() not in text,
+                  item.get("title"))
         for name in NEW_FILES:
             data = _load(name)
             case_id, ver = ids[name]
-            title = data["case"]["title"]
+            key = data["case"]["case_key"]
             check(f"{name}: listed by /osce/cases",
-                  title in listed and listed[title]["id"] == case_id
-                  and listed[title]["specialty"] == data["case"]["specialty"])
+                  key in listed and listed[key]["id"] == case_id
+                  and listed[key]["specialty"] == data["case"]["specialty"])
             check(f"{name}: list carries the patient name for the library card",
-                  title in listed and listed[title].get("patient_name")
+                  key in listed and listed[key].get("patient_name")
                   == data["version"]["patient_name"])
             want = {"case_facts": len(data["facts"]),
                     "case_findings": len(data["findings"]),
@@ -822,6 +900,20 @@ def run_db():
                     "case_sources": len(data["sources"])}
             got = _counts(conn, ver)
             check(f"{name}: row counts match the file", got == want, got)
+            # التقرير: رابط الدرس ومصادر كل بند ("ليش مهم") محفوظة كما في الملف.
+            lesson = conn.execute("SELECT prep_lesson_id FROM clinical_cases WHERE id=%s",
+                                  (case_id,)).fetchone()["prep_lesson_id"]
+            check(f"{name}: prep_lesson stored", lesson == data["case"].get("prep_lesson"),
+                  lesson)
+            stored = {r["criterion_key"]: r["item_sources"] for r in conn.execute(
+                "SELECT criterion_key, item_sources FROM rubric_items"
+                " WHERE case_version_id=%s", (ver,)).fetchall()}
+            with_src = [r for r in data["rubric"] if r.get("source")]
+            check(f"{name}: item sources stored",
+                  all(stored.get(r["criterion_key"]) for r in with_src)
+                  and all(stored.get(r["criterion_key"]) is None
+                          for r in data["rubric"] if not r.get("source")),
+                  len(with_src))
 
             sess = osce.create_session(uid, case_id)
             p = sess["presentation"]

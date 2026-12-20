@@ -57,24 +57,37 @@ def _load(path):
 
 
 def _upsert_case(conn, case):
-    # لا يوجد قيد فريد على العنوان؛ نبحث ثم ندرج عند الغياب.
-    row = conn.execute(
-        "SELECT id FROM public.clinical_cases WHERE title = %s;",
-        (case["title"],),
-    ).fetchone()
+    # المفتاح الثابت case_key (اسم ملف الحالة) أولًا؛ وإلا العنوان (صفوف زُرعت قبل 016).
+    # لا قيد فريد على العنوان؛ نبحث ثم ندرج عند الغياب. display_title = الشكوى فقط
+    # (بلا تشخيص) لكل ما يراه الطالب قبل التسليم.
+    key = case.get("case_key")
+    row = None
+    if key:
+        row = conn.execute(
+            "SELECT id FROM public.clinical_cases WHERE case_key = %s;", (key,),
+        ).fetchone()
+    if row is None:
+        row = conn.execute(
+            "SELECT id FROM public.clinical_cases WHERE title = %s "
+            "AND (case_key IS NULL OR case_key = %s) ORDER BY id LIMIT 1;",
+            (case["title"], key),
+        ).fetchone()
     if row:
         conn.execute(
-            "UPDATE public.clinical_cases SET specialty=%s, difficulty=%s, "
-            "description=%s WHERE id=%s;",
-            (case["specialty"], case.get("difficulty", "medium"),
-             case.get("description"), row["id"]),
+            "UPDATE public.clinical_cases SET title=%s, specialty=%s, difficulty=%s, "
+            "description=%s, case_key=%s, display_title=%s, prep_lesson_id=%s WHERE id=%s;",
+            (case["title"], case["specialty"], case.get("difficulty", "medium"),
+             case.get("description"), key, case.get("display_title"),
+             case.get("prep_lesson"), row["id"]),
         )
         return row["id"]
     return conn.execute(
         "INSERT INTO public.clinical_cases (title, specialty, difficulty, "
-        "description) VALUES (%s, %s, %s, %s) RETURNING id;",
+        "description, case_key, display_title, prep_lesson_id) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id;",
         (case["title"], case["specialty"], case.get("difficulty", "medium"),
-         case.get("description")),
+         case.get("description"), key, case.get("display_title"),
+         case.get("prep_lesson")),
     ).fetchone()["id"]
 
 
@@ -202,6 +215,19 @@ def _upsert_interventions(conn, vid, interventions):
         )
 
 
+def _item_sources(r):
+    """مصادر البند كما في الملف (قائمة أو عنصر واحد) ⇒ JSON لعرض «لماذا يهم» في
+    التقرير. بلا مصدر ⇒ NULL (التقرير لا يعرض شيئًا ولا يخترع نصًّا)."""
+    src = r.get("source")
+    if isinstance(src, dict):
+        src = [src]
+    if not isinstance(src, list):
+        return None
+    keep = [{k: s.get(k) for k in ("title", "section", "quote", "url")}
+            for s in src if isinstance(s, dict) and (s.get("quote") or s.get("title"))]
+    return Json(keep) if keep else None
+
+
 def _upsert_rubric(conn, vid, rubric):
     for r in rubric:
         conn.execute(
@@ -209,8 +235,8 @@ def _upsert_rubric(conn, vid, rubric):
             INSERT INTO public.rubric_items
                 (case_version_id, criterion_key, section, criterion_text,
                  scoring_guidance, max_score, is_critical, display_order,
-                 evidence_type, evidence_rule)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                 evidence_type, evidence_rule, item_sources)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
             ON CONFLICT (case_version_id, criterion_key) DO UPDATE SET
                 section=EXCLUDED.section,
                 criterion_text=EXCLUDED.criterion_text,
@@ -220,31 +246,41 @@ def _upsert_rubric(conn, vid, rubric):
                 display_order=EXCLUDED.display_order,
                 evidence_type=EXCLUDED.evidence_type,
                 evidence_rule=EXCLUDED.evidence_rule,
+                item_sources=EXCLUDED.item_sources,
                 retired_at=NULL;
             """,
             (vid, r["criterion_key"], r["section"], r["criterion_text"],
              r["scoring_guidance"], r.get("max_score", 1),
              r.get("is_critical", False), r.get("display_order", 0),
-             r.get("evidence_type"), Json(r.get("evidence_rule", {}))),
+             r.get("evidence_type"), Json(r.get("evidence_rule", {})),
+             _item_sources(r)),
         )
 
 
 def _retire_rubric(conn, vid, rubric):
-    """Remove obsolete rubric rows unless saved evaluations still reference them."""
+    """بنود تقييم موجودة بالقاعدة لهذه النسخة وليست بالملف: تُحذف إن لم يُشر إليها
+    أي تقييم قديم، وإلا يوضع retired_at (migration 014) فيتجاهلها التقييم وتبقى
+    تقارير الجلسات القديمة سليمة."""
     keep = [r["criterion_key"] for r in rubric]
     rows = conn.execute(
         "SELECT id, criterion_key FROM public.rubric_items "
         "WHERE case_version_id=%s AND retired_at IS NULL "
-        "AND NOT (criterion_key = ANY(%s));", (vid, keep)).fetchall()
+        "AND NOT (criterion_key = ANY(%s));",
+        (vid, keep)).fetchall()
     for row in rows:
         used = conn.execute(
             "SELECT 1 FROM public.evaluation_items WHERE rubric_item_id=%s LIMIT 1;",
             (row["id"],)).fetchone()
         if used:
-            conn.execute("UPDATE public.rubric_items SET retired_at=now() WHERE id=%s;",
-                         (row["id"],))
+            conn.execute(
+                "UPDATE public.rubric_items SET retired_at=now() WHERE id=%s;",
+                (row["id"],))
+            print(f"  retired rubric item '{row['criterion_key']}' (kept for old "
+                  f"evaluations, no longer scored)")
         else:
-            conn.execute("DELETE FROM public.rubric_items WHERE id=%s;", (row["id"],))
+            conn.execute(
+                "DELETE FROM public.rubric_items WHERE id=%s;", (row["id"],))
+            print(f"  removed rubric item '{row['criterion_key']}'")
 
 
 def _map_source_type(raw):

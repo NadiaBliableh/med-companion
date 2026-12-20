@@ -9,12 +9,16 @@ that exists in the same file. It also checks the values the database restricts
 Command line (no database needed):
     .\\.venv\\Scripts\\python.exe seeds\\validate_case.py            # every seeds\\*.json
     .\\.venv\\Scripts\\python.exe seeds\\validate_case.py path\\to\\case.json
-Exit code 1 if any file has errors. --strict-sources checks item-level provenance.
+    .\\.venv\\Scripts\\python.exe seeds\\validate_case.py --strict-sources path\\to\\case.json
+Exit code 1 if any file has errors. --strict-sources adds the item-level provenance
+rules (every fact, finding and intervention has a "source" or "authored": true;
+quotes of at most 15 words); the review block is checked whenever present.
 """
 
 import glob
 import json
 import os
+import re
 import sys
 
 SEEDS_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -62,8 +66,8 @@ AUSCULTATION_SOUNDS = {
     "normal", "s31", "s41", "as-early", "ms", "mr", "ar", "ps", "asd", "vsd",
     "rub2", "splits21", "vesicular", "b_breath", "wheeze", "crackles",
     "pleuralr"}
-REF_KINDS = ("fact", "intervention", "viewed", "finding", "any_finding", "any_intervention",
-             "protocol", "first_exam")
+REF_KINDS = ("fact", "intervention", "viewed", "finding", "any_finding",
+             "any_intervention", "protocol", "first_exam")
 # أفعال البروتوكول: نفس القائمة في app/osce/protocol.py.
 PROTOCOL_ACTIONS = {"hand_hygiene"}
 
@@ -315,30 +319,37 @@ MAX_QUOTE_WORDS = 15
 
 
 def _check_source(item, where, errors, strict):
+    """Item-level provenance: "source" = {url, title, section, quote} or a list of them.
+
+    Always: shape of every source present, https url, non-empty fields.
+    strict: every fact, finding and intervention must carry a source or
+    "authored": true, and every quote is at most MAX_QUOTE_WORDS words.
+    """
     src = item.get("source")
     if "authored" in item and not isinstance(item["authored"], bool):
         errors.append(f"{where}: authored must be true or false")
     if src is None:
         if strict and not item.get("authored"):
-            errors.append(f'{where}: needs a source or "authored": true')
+            errors.append(f"{where}: needs a source or \"authored\": true")
         return
     sources = src if isinstance(src, list) else [src]
     if not sources:
         errors.append(f"{where}: source list is empty")
-    for source in sources:
-        if not isinstance(source, dict):
+    for s in sources:
+        if not isinstance(s, dict):
             errors.append(f"{where}: each source must be an object")
             continue
         for field in ("url", "title", "section", "quote"):
-            if not str(source.get(field) or "").strip():
+            if not str(s.get(field) or "").strip():
                 errors.append(f"{where}: source {field} is empty")
-        if not str(source.get("url") or "").startswith("https://"):
+        if not str(s.get("url") or "").startswith("https://"):
             errors.append(f"{where}: source url must start with https://")
-        if strict and len(str(source.get("quote") or "").split()) > MAX_QUOTE_WORDS:
+        if strict and len(str(s.get("quote") or "").split()) > MAX_QUOTE_WORDS:
             errors.append(f"{where}: source quote longer than {MAX_QUOTE_WORDS} words")
 
 
 def _check_review(review, errors):
+    """review = {needs_review: bool, items: [{key, why}, ...]} (doctor's review block)."""
     if not isinstance(review, dict):
         errors.append("review must be an object")
         return
@@ -348,13 +359,52 @@ def _check_review(review, errors):
     if not isinstance(items, list):
         errors.append("review.items must be a list")
         return
-    for i, item in enumerate(items):
-        if not isinstance(item, dict) or not str(item.get("key") or "").strip() or not str(item.get("why") or "").strip():
+    for i, it in enumerate(items):
+        if not isinstance(it, dict) or not str(it.get("key") or "").strip() \
+                or not str(it.get("why") or "").strip():
             errors.append(f"review.items[{i}]: needs a key and a why")
 
 
+CASE_KEY_RE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")
+PREP_LESSON_RE = re.compile(r"^[a-z0-9]+(?:[.\-][a-z0-9]+)*$")
+# دروس OSCE Prep (في المستودع؛ غير موجودة في صورة الـapi ⇒ الفحص بالملف يُتخطّى هناك).
+PREP_LESSONS_DIR = os.path.normpath(os.path.join(
+    SEEDS_DIR, "..", "..", "mobile", "assets", "osce_prep", "lessons"))
+TITLE_DASH = " – "
+
+
+def _check_display(case, v, errors):
+    """case_key: stable id (seed file name). display_title: what students see before
+    submit; it must not give the diagnosis away."""
+    key = case.get("case_key")
+    if not isinstance(key, str) or not CASE_KEY_RE.match(key) or len(key) > 100:
+        errors.append("case.case_key must be lower_snake_case (the file name without .json)")
+    lesson = case.get("prep_lesson")
+    if lesson is not None and (not isinstance(lesson, str) or not PREP_LESSON_RE.match(lesson)):
+        errors.append("case.prep_lesson must be a lesson id like im.cvs.chest-pain")
+    shown = str(case.get("display_title") or "").strip()
+    if not shown:
+        errors.append("case.display_title is empty (presenting complaint, no diagnosis)")
+        return
+    if len(shown) > 200:
+        errors.append("case.display_title is longer than 200 characters")
+    if TITLE_DASH.strip() in shown:
+        errors.append("case.display_title must not contain '–' (it is the complaint only)")
+    low = shown.lower()
+    title = str(case.get("title") or "")
+    diagnosis = title.split(TITLE_DASH, 1)[1].strip().lower() if TITLE_DASH in title else ""
+    expected = str(v.get("expected_diagnosis") or "").strip().lower()
+    for label, text in (("title diagnosis", diagnosis), ("expected_diagnosis", expected)):
+        if text and (text in low or low in text):
+            errors.append(f"case.display_title gives the diagnosis away ({label})")
+
+
 def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
-    """Returns the list of problems found in one case (empty = valid)."""
+    """Returns the list of problems found in one case (empty = valid).
+
+    strict_sources=True adds the item-level provenance rules of the newer cases
+    (every fact / finding / intervention sourced or authored; quotes <= 15 words).
+    """
     errors = []
     for part in ("case", "version", "facts", "findings", "interventions",
                  "rubric", "sources"):
@@ -369,6 +419,7 @@ def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
             errors.append(f"case.{f} is empty")
     if case.get("difficulty", "medium") not in DIFFICULTIES:
         errors.append(f"case.difficulty '{case.get('difficulty')}' is not allowed")
+    _check_display(case, v, errors)
 
     for f in ("patient_name", "chief_complaint", "expected_diagnosis",
               "student_instructions"):
@@ -383,8 +434,6 @@ def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
         errors.append("version.time_limit_minutes must be a positive whole number")
         limit = None
     time_limit_s = limit * 60 if limit else None
-    if "review" in data:
-        _check_review(data["review"], errors)
     # مدة وضع الاختبار (اختيارية؛ بلا قيمة = 8 دقائق في الـAPI).
     exam = v.get("exam_minutes")
     if exam is not None and not (isinstance(exam, int) and not isinstance(exam, bool)
@@ -413,6 +462,9 @@ def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
                 os.path.join(avatars_dir, avatar + ".glb")):
             errors.append(f"avatar_settings.avatar '{avatar}' has no "
                           f"{avatar}.glb in the avatars folder")
+
+    if "review" in data:
+        _check_review(data["review"], errors)
 
     # ---- facts ----
     facts = _keys(data["facts"], "fact_key", "facts", errors)
@@ -475,6 +527,7 @@ def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
     total = 0
     for item in data["rubric"]:
         k = item.get("criterion_key")
+        # rubric items may be unsourced (communication, standard history items)
         _check_source(item, f"rubric '{k}'", errors, strict=False)
         if strict_sources and item.get("source") is not None:
             _check_source(item, f"rubric '{k}'", errors, strict=True)
@@ -512,12 +565,36 @@ def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
 
 def validate_file(path, strict_sources=False):
     with open(path, "r", encoding="utf-8") as f:
-        return validate_case(json.load(f), strict_sources=strict_sources)
+        data = json.load(f)
+    errors = validate_case(data, strict_sources=strict_sources)
+    # The app finds a case by this key (OSCE Prep "practise in the station").
+    stem = os.path.splitext(os.path.basename(path))[0]
+    case = (data.get("case") or {}) if isinstance(data, dict) else {}
+    key = case.get("case_key")
+    if key and key != stem:
+        errors.append(f"case.case_key '{key}' must equal the file name '{stem}'")
+    errors += _check_prep_lesson_file(case.get("prep_lesson"), key)
+    return errors
+
+
+def _check_prep_lesson_file(lesson, key):
+    """The report links a missed item to this lesson: the lesson must exist and its
+    practice block must point back at this case (same case_key)."""
+    if lesson is None or not os.path.isdir(PREP_LESSONS_DIR):
+        return []
+    path = os.path.join(PREP_LESSONS_DIR, f"{lesson}.json")
+    if not os.path.isfile(path):
+        return [f"case.prep_lesson '{lesson}' has no lesson file"]
+    with open(path, "r", encoding="utf-8") as f:
+        practice = (json.load(f).get("practice") or {})
+    if practice.get("case_key") != key:
+        return [f"case.prep_lesson '{lesson}' practises '{practice.get('case_key')}', not '{key}'"]
+    return []
 
 
 def main(argv):
     strict = "--strict-sources" in argv
-    argv = [arg for arg in argv if arg != "--strict-sources"]
+    argv = [a for a in argv if a != "--strict-sources"]
     paths = argv or sorted(glob.glob(os.path.join(SEEDS_DIR, "*.json")))
     if not paths:
         print("no case files found")

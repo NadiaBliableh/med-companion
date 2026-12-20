@@ -825,7 +825,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                           }
                           if (!RegExp(r'^[^@]+@[^@]+\.[^@]+$')
                               .hasMatch(value.trim())) {
-                            return 'Enter a valid email address';
+                            return tr('يرجى إدخال بريد إلكتروني صحيح', 'Enter a valid email address');
                           }
                           return null;
                         },
@@ -895,7 +895,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
                       _buildField(
                         controller: _passwordController,
-                        hint: 'Password',
+                        hint: tr('كلمة المرور', 'Password'),
                         icon: Icons.lock_outline,
                         obscureText: _hidePassword,
                         suffixIcon: IconButton(
@@ -1064,9 +1064,9 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                                 borderRadius: BorderRadius.circular(32),
                               ),
                             ),
-                            child: const Text(
-                              'Sign up',
-                              style: TextStyle(
+                            child: Text(
+                              tr('إنشاء حساب', 'Sign up'),
+                              style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.white,
                               ),
@@ -1076,14 +1076,14 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       ),
 
                       const SizedBox(height: 25),
-                      const Row(
+                      Row(
                         children: [
                           Expanded(child: Divider(color: Color(0xFF07536B))),
                           Padding(
                             padding: EdgeInsets.symmetric(horizontal: 18),
                             child: Text(
-                              'or',
-                              style: TextStyle(color: neonCyan),
+                              tr('أو', 'or'),
+                              style: const TextStyle(color: neonCyan),
                             ),
                           ),
                           Expanded(child: Divider(color: Color(0xFF07536B))),
@@ -1104,9 +1104,9 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                           size: 34,
                           color: Colors.white,
                         ),
-                        label: const Text(
-                          'Continue with Google',
-                          style: TextStyle(color: Colors.white, fontSize: 15),
+                        label: Text(
+                          tr('المتابعة باستخدام Google', 'Continue with Google'),
+                          style: const TextStyle(color: Colors.white, fontSize: 15),
                         ),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(56),

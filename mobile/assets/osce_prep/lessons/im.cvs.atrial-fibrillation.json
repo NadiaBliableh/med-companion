@@ -1,6 +1,6 @@
 {
   "id": "im.cvs.atrial-fibrillation",
-  "version": 2,
+  "version": 3,
   "title": {
     "ar": "الرجفان الأذيني",
     "en": "Atrial fibrillation"
@@ -10,6 +10,24 @@
     "en": "The irregular pulse station: confirming the diagnosis on the ECG, looking for the cause, judging stability, then two core decisions: rate or rhythm control, and stroke prevention."
   },
   "minutes": 12,
+  "scenario": {
+    "vignette": {
+      "ar": "امرأة مسنّة تشكو من خفقان. في غرفة الامتحان تكرر مريض بنبض غير منتظم تماماً مع صمام تاجي صناعي.",
+      "en": "An older woman reports palpitations. In the exam room the recurring patient had an irregularly irregular pulse with a prosthetic mitral valve."
+    },
+    "task": {
+      "ar": "فحص النبض والقلب، ثم نقاش: التشخيص، الأسباب، والعلاج بالأدوية.",
+      "en": "Examination of the pulse and the heart, then a discussion: the diagnosis, the causes and the drug treatment."
+    },
+    "minutes": 7,
+    "note": {
+      "ar": "حوالي 7 دقائق للغرفة. العلامة كما وردت في تقرير إحدى الدفعات: 7.5 للفحص و2.5 للنقاش.",
+      "en": "About 7 minutes per room. Marks as reported by one batch: 7.5 for the examination and 2.5 for the discussion."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Room timing (about 7 minutes) and the 7.5/2.5 mark split come from students' reports (batch 121), not from the department; confirm before the exam season."
+  },
   "pre_question": {
     "id": "pre",
     "question": {
@@ -382,6 +400,235 @@
       "en": "Not recognising the unstable patient and delaying the call for help."
     }
   ],
+  "checkpoints": [
+    {
+      "id": "c-history",
+      "section": "history",
+      "question": {
+        "ar": "لماذا يُسأل متى بدأت النوبة بالضبط؟",
+        "en": "Why is the exact time of onset asked for?"
+      },
+      "options": [
+        {
+          "ar": "لأنه يغيّر مجموع CHA2DS2-VASc",
+          "en": "Because it changes the CHA2DS2-VASc score"
+        },
+        {
+          "ar": "لأنه يحدد نوع مضاد التخثر",
+          "en": "Because it decides the type of anticoagulant"
+        },
+        {
+          "ar": "لأنه يوجّه الاختيار بين ضبط المعدل وضبط النظم",
+          "en": "Because it guides the choice between rate control and rhythm control"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "ضبط النظم يُدرس إذا بدأت النوبة قبل أقل من 48 ساعة أو كان السبب قابلاً للعلاج.",
+        "en": "Rhythm control is considered when the episode began less than 48 hours ago or the cause is reversible."
+      },
+      "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+    },
+    {
+      "id": "c-examination",
+      "section": "examination",
+      "question": {
+        "ar": "معدل القلب بالسماعة عند القمة أعلى من معدل النبض الكعبري. ماذا يسمى ذلك؟",
+        "en": "The apical rate heard with the stethoscope is higher than the radial pulse rate. What is this called?"
+      },
+      "options": [
+        {
+          "ar": "عجز النبض",
+          "en": "A pulse deficit"
+        },
+        {
+          "ar": "النبض المتناقض",
+          "en": "Pulsus paradoxus"
+        },
+        {
+          "ar": "النبض بطيء الصعود",
+          "en": "A slow-rising pulse"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "في الرجفان الأذيني بعض الضربات أضعف من أن تصل إلى المعصم، فيظهر عجز النبض.",
+        "en": "In atrial fibrillation some beats are too weak to reach the wrist, which gives a pulse deficit."
+      }
+    },
+    {
+      "id": "c-investigations",
+      "section": "investigations",
+      "question": {
+        "ar": "أي تحليل دم يبحث عن سبب قابل للعلاج للرجفان الأذيني؟",
+        "en": "Which blood test looks for a treatable cause of atrial fibrillation?"
+      },
+      "options": [
+        {
+          "ar": "حمض اليوريك",
+          "en": "Uric acid"
+        },
+        {
+          "ar": "وظائف الغدة الدرقية",
+          "en": "Thyroid function"
+        },
+        {
+          "ar": "فيتامين B12",
+          "en": "Vitamin B12"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "فرط نشاط الغدة الدرقية سبب شائع قابل للعلاج، وفحص TSH سُئل عنه في امتحانات النجاح.",
+        "en": "An overactive thyroid is a common treatable cause, and the TSH test was asked about in An-Najah exams."
+      }
+    },
+    {
+      "id": "c-pitfalls",
+      "section": "pitfalls",
+      "question": {
+        "ar": "أي خيار خطأ للوقاية من الجلطة الدماغية في الرجفان الأذيني؟",
+        "en": "Which option is wrong for stroke prevention in atrial fibrillation?"
+      },
+      "options": [
+        {
+          "ar": "مضاد تخثر فموي بعد تقييم خطر الجلطة والنزيف",
+          "en": "An oral anticoagulant after assessing stroke and bleeding risk"
+        },
+        {
+          "ar": "حساب CHA2DS2-VASc",
+          "en": "Calculating CHA2DS2-VASc"
+        },
+        {
+          "ar": "الأسبرين وحده",
+          "en": "Aspirin alone"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "الأسبرين وحده لا يكفي للوقاية من الجلطة الدماغية في الرجفان الأذيني.",
+        "en": "Aspirin alone is not enough to prevent stroke in atrial fibrillation."
+      },
+      "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+    }
+  ],
+  "examiner": {
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Questions and mistakes are students' recollections of their rooms, not a medical reference. The short answers were written from the lesson's sources and standard teaching; a doctor reviews every answer before release. The reports list no mistake specific to this room, so the four general mistakes are shown.",
+    "seconds": 150,
+    "questions": [
+      {
+        "id": "e1",
+        "asked": true,
+        "question": {
+          "ar": "ما التشخيص التفريقي للنبض غير المنتظم؟",
+          "en": "What is the differential diagnosis of an irregular pulse?"
+        },
+        "answer": {
+          "ar": "غير منتظم تماماً: الرجفان الأذيني، ضربات هاجرة متكررة، ورفرفة أذينية بحصار متغيّر. غير منتظم بنمط ثابت: حصار القلب من الدرجة الثانية.",
+          "en": "Irregularly irregular: atrial fibrillation, frequent ectopic beats, and atrial flutter with variable block. Regularly irregular: second-degree heart block."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e2",
+        "asked": true,
+        "question": {
+          "ar": "مريض مستقر بالرجفان الأذيني. ما العلاج؟ (الممتحن يريد أسماء الأدوية)",
+          "en": "A stable patient in atrial fibrillation: what is the treatment? (The examiner wants the drugs.)"
+        },
+        "answer": {
+          "ar": "ضبط المعدل بحاصر بيتا أو حاصر كالسيوم مبطّئ للمعدل (diltiazem أو verapamil)، ومضاد تخثر فموي حسب خطر الجلطة.",
+          "en": "Rate control with a beta-blocker or a rate-limiting calcium-channel blocker (diltiazem or verapamil), and an oral anticoagulant according to stroke risk."
+        },
+        "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+      },
+      {
+        "id": "e3",
+        "asked": true,
+        "question": {
+          "ar": "أي مضاد تخثر مع الصمام الصناعي المعدني، وأيها بدونه؟",
+          "en": "Which anticoagulant with a mechanical valve, and which without one?"
+        },
+        "answer": {
+          "ar": "warfarin مع الصمام المعدني، ومضاد تخثر فموي مباشر (DOAC) بدونه.",
+          "en": "Warfarin with a mechanical valve, and a direct oral anticoagulant (DOAC) without one."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e4",
+        "asked": true,
+        "question": {
+          "ar": "وإذا كان المريض غير مستقر؟",
+          "en": "And if the patient is unstable?"
+        },
+        "answer": {
+          "ar": "تقويم نظم القلب الكهربائي المتزامن الإسعافي.",
+          "en": "Emergency synchronised electrical cardioversion."
+        },
+        "source": "Resuscitation Council UK: Adult tachycardia algorithm"
+      },
+      {
+        "id": "e5",
+        "asked": true,
+        "question": {
+          "ar": "ما مضاعفات الرجفان الأذيني؟",
+          "en": "What are the complications of atrial fibrillation?"
+        },
+        "answer": {
+          "ar": "الجلطة الدماغية والانصمام الجهازي، وقصور القلب.",
+          "en": "Stroke and systemic embolism, and heart failure."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e6",
+        "asked": true,
+        "question": {
+          "ar": "أي فحص دم يُطلب للبحث عن السبب؟",
+          "en": "Which blood test is requested to look for the cause?"
+        },
+        "answer": {
+          "ar": "TSH ووظائف الغدة الدرقية.",
+          "en": "TSH and thyroid function."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e7",
+        "asked": true,
+        "question": {
+          "ar": "كم نقطة تأخذ الجلطة الدماغية السابقة في CHA2DS2-VASc؟",
+          "en": "How many points does a previous stroke score in CHA2DS2-VASc?"
+        },
+        "answer": {
+          "ar": "نقطتان.",
+          "en": "Two points."
+        },
+        "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
+      }
+    ],
+    "mistakes": [
+      {
+        "ar": "عدم وصف الندبة: الموقع، الطول، ملتئمة أو لا، ووجود إفرازات.",
+        "en": "Not describing a scar: site, length, healed or not, and any discharge."
+      },
+      {
+        "ar": "ذكر علامة لم تُشاهَد أو تُسمَع فعلاً، فقط لأن تشخيص الحالة معروف من الزملاء.",
+        "en": "Stating a finding that was not actually seen or heard, only because classmates named the diagnosis."
+      },
+      {
+        "ar": "صرف الوقت على الفحص العام، فلا يبقى وقت للجزء المطلوب.",
+        "en": "Spending the time on the general examination, with none left for the part that was asked for."
+      },
+      {
+        "ar": "نسيان الخصوصية (إغلاق الباب) أو شكر المريض تحت التوتر.",
+        "en": "Forgetting privacy (closing the door) or thanking the patient under stress."
+      }
+    ]
+  },
   "key_points": [
     {
       "ar": "النبض غير المنتظم كلياً يحتاج تخطيط قلب: غياب موجات P ومسافات RR غير منتظمة.",
@@ -407,9 +654,193 @@
       "source": "NICE NG196: Atrial fibrillation: diagnosis and management"
     }
   ],
+  "spot": {
+    "intro": {
+      "ar": "هذا وصف كتبه طالب عن أدائه في الغرفة. المطلوب: تحديد الجمل التي فيها خطأ، ثم «تحقق».",
+      "en": "A student wrote this account of their own performance in the room. The task: pick the sentences that contain a mistake, then check."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "The reports give no mistake specific to the AF room; the four mistakes are the general ones repeated across rooms.",
+    "segments": [
+      {
+        "id": "s1",
+        "text": {
+          "ar": "عقّمت يديّ، عرّفت بنفسي، أغلقت الباب وأخذت الإذن.",
+          "en": "I cleaned my hands, introduced myself, closed the door and asked for permission."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s2",
+        "text": {
+          "ar": "رأيت ندبة في منتصف الصدر فقلت فقط: «توجد ندبة».",
+          "en": "I saw a scar in the middle of the chest and said only: \"there is a scar\"."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: الندبة توصف بموقعها وطولها وهل هي ملتئمة وهل فيها إفرازات.",
+          "en": "A real mistake from the reports: a scar is described by its site, length, whether it has healed and any discharge."
+        }
+      },
+      {
+        "id": "s3",
+        "text": {
+          "ar": "جسست النبض الكعبري دقيقة كاملة: غير منتظم تماماً.",
+          "en": "I felt the radial pulse for a full minute: irregularly irregular."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s4",
+        "text": {
+          "ar": "قلت إنني سمعت طقّة معدنية لأنني عرفت مسبقاً أن عند المريض صماماً صناعياً، ولم أسمعها فعلاً.",
+          "en": "I said I heard a metallic click because I already knew the patient had a prosthetic valve; I had not actually heard it."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "تحذير متكرر في تقارير النجاح: يُذكر ما شوهد وسُمع فقط، لا ما يُتوقع من التشخيص.",
+          "en": "A repeated warning in the An-Najah reports: report only what was seen and heard, not what the diagnosis predicts."
+        }
+      },
+      {
+        "id": "s5",
+        "text": {
+          "ar": "صرفت معظم الوقت على اليدين والوجه ووصلت إلى القلب في آخر الوقت.",
+          "en": "I spent most of the time on the hands and face and reached the heart at the very end."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: الوقت يذهب على الفحص العام ولا يبقى للجزء المطلوب.",
+          "en": "A real mistake from the reports: the time goes on the general examination and none is left for the part asked for."
+        }
+      },
+      {
+        "id": "s6",
+        "text": {
+          "ar": "في النقاش ذكرت حاصر بيتا لضبط المعدل ومضاد تخثر للوقاية من الجلطة.",
+          "en": "In the discussion I named a beta-blocker for rate control and an anticoagulant for stroke prevention."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s7",
+        "text": {
+          "ar": "أنهيت الفحص وخرجت دون شكر المريض.",
+          "en": "I finished and left without thanking the patient."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "شكر المريض بند عليه علامة، وذُكر في التقارير أن ممتحنة قالت ذلك صراحة.",
+          "en": "Thanking the patient carries a mark; the reports mention an examiner saying so explicitly."
+        }
+      }
+    ]
+  },
+  "resources": {
+    "history": [
+      {
+        "type": "article",
+        "title": "Palpitations History Taking – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/palpitations-history-taking-osce-guide/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Atrial Fibrillation (AF)",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/atrial-fibrillation/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "examination": [
+      {
+        "type": "video",
+        "title": "Cardiovascular Examination | OSCE Guide",
+        "source": "Geeky Medics (YouTube)",
+        "url": "https://www.youtube.com/watch?v=XU_xeUMJ3Zc",
+        "lang": "en",
+        "minutes": 8,
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Cardiovascular Examination – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/cardiovascular-examination-2/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Cardiovascular History and Examination",
+        "source": "Patient.info (professional)",
+        "url": "https://patient.info/doctor/history-examination/cardiovascular-history-and-examination",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "investigations": [
+      {
+        "type": "guideline",
+        "title": "Atrial fibrillation: diagnosis and management (NG196)",
+        "source": "NICE",
+        "url": "https://www.nice.org.uk/guidance/ng196",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "guideline",
+        "title": "2024 ESC Guidelines for the management of atrial fibrillation",
+        "source": "European Society of Cardiology",
+        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/atrial-fibrillation/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "guideline",
+        "title": "Adult tachycardia algorithm (2021)",
+        "source": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/sites/default/files/2021-04/Tachycardia%20Algorithm%202021.pdf",
+        "lang": "en",
+        "pages": 1,
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Atrial Fibrillation (ECG Library)",
+        "source": "Life in the Fast Lane",
+        "url": "https://litfl.com/atrial-fibrillation-ecg-library/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "pitfalls": [
+      {
+        "type": "article",
+        "title": "Atrial Fibrillation",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrial-fibrillation",
+        "lang": "en",
+        "needs_review": true
+      }
+    ]
+  },
+  "practice": {
+    "case_key": "um_jamil_af",
+    "case_title": "Palpitations – Atrial fibrillation",
+    "station_title": {
+      "ar": "محطة تدريب: خفقان",
+      "en": "Practice station: palpitations"
+    }
+  },
   "quiz": [
     {
       "id": "q1",
+      "section": "investigations",
       "question": {
         "ar": "ما الذي يميّز الرجفان الأذيني في تخطيط القلب؟",
         "en": "What identifies atrial fibrillation on the ECG?"
@@ -440,6 +871,7 @@
     },
     {
       "id": "q2",
+      "section": "examination",
       "question": {
         "ar": "مريض برجفان أذيني سريع، ضغطه 75/40، متشوّش وأطرافه باردة. ما العلاج الصحيح؟",
         "en": "A patient in fast atrial fibrillation has a blood pressure of 75/40, is confused and has cold peripheries. What is the right treatment?"
@@ -471,6 +903,7 @@
     },
     {
       "id": "q3",
+      "section": "investigations",
       "question": {
         "ar": "امرأة عمرها 68 سنة لديها رجفان أذيني وسكري، دون أمراض أخرى. كم مجموع CHA2DS2-VASc؟",
         "en": "A 68-year-old woman has atrial fibrillation and diabetes and no other conditions. What is her CHA2DS2-VASc score?"
@@ -502,6 +935,7 @@
     },
     {
       "id": "q4",
+      "section": "investigations",
       "question": {
         "ar": "ما الخط الأول لضبط المعدل عند مريض مستقر برجفان أذيني مستمر؟",
         "en": "What is first line for rate control in a stable patient with persistent atrial fibrillation?"
@@ -533,6 +967,7 @@
     },
     {
       "id": "q5",
+      "section": "history",
       "question": {
         "ar": "نوبة رجفان أذيني بدأت قبل 5 أيام عند مريض مستقر، ويُخطَّط لتقويم نظم اختياري. ما المطلوب قبله؟",
         "en": "A stable patient has been in atrial fibrillation for 5 days and elective cardioversion is planned. What is needed first?"

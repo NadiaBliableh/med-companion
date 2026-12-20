@@ -44,6 +44,7 @@ class LearnService {
     return (map['status'] ?? 'completed') as String;
   }
 
+  /// POST /learning/lessons/{id}/progress: records an explicit lesson start.
   Future<String> markInProgress(int lessonId) async {
     final json = await api.postJson(
       '/learning/lessons/$lessonId/progress',

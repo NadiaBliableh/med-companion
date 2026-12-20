@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
 
 from app.osce.realtime import hub
@@ -60,9 +60,12 @@ router = APIRouter(prefix="/osce")
 @router.get("/cases", response_model=CaseListResponse)
 def read_cases(
     response: Response,
+    case_key: str | None = Query(default=None, max_length=100,
+                                 pattern=r"^[a-z0-9_]+$"),
     session=Depends(get_student_session),
 ):
-    cases = list_active_cases()
+    # ?case_key= : بحث OSCE Prep عن حالة درسه بمفتاحها الثابت (لا بعنوانها).
+    cases = list_active_cases(case_key)
     response.headers["Cache-Control"] = "no-store"
     return {"cases": cases}
 

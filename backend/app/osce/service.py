@@ -31,7 +31,7 @@ from app.database import get_connection
 from psycopg.types.json import Json
 
 from app.osce import auscultation, protocol, voices
-from app.osce.scoring import evaluate
+from app.osce.scoring import evaluate, final_result
 
 # تحت uvicorn.error حتى يظهر في سجلات الخادم (docker compose logs api) بمستوى
 # INFO. لا يُسجَّل هنا أي مفتاح ولا نصّ محادثة — مدد وأحجام وأكواد حالة فقط.
@@ -393,12 +393,20 @@ def phrase_reply(persona, answers):
 # ---------------------------------------------------------------------------
 # نقاط النهاية (منطق القاعدة)
 # ---------------------------------------------------------------------------
-def list_active_cases():
-    """الحالات الفعّالة: لها نسخة واحدة على الأقل غير مؤرشفة."""
+def list_active_cases(case_key=None):
+    """الحالات الفعّالة: لها نسخة واحدة على الأقل غير مؤرشفة.
+    title هنا = display_title (الشكوى فقط): العنوان الكامل يذكر التشخيص فلا يُرسَل
+    قبل التسليم (يظهر في التقرير النهائي). صفّ بلا display_title ⇒ عنوان محايد.
+    case_key (اسم ملف الحالة) قد يذكر التشخيص (majd_dka)، فلا يُرسَل في القائمة؛
+    مع case_key=... تُرجَع تلك الحالة وحدها ومعها المفتاح الذي أرسله الطالب نفسه."""
     with get_connection() as conn:
         rows = conn.execute(
             """
-            SELECT c.id, c.title, c.specialty, c.difficulty,
+            SELECT c.id,
+                   COALESCE(NULLIF(TRIM(c.display_title), ''), 'OSCE case ' || c.id)
+                       AS title,
+                   CASE WHEN %(key)s::text IS NOT NULL THEN c.case_key END AS case_key,
+                   c.specialty, c.difficulty,
                    v.chief_complaint, v.patient_name, v.patient_age,
                    v.patient_sex
             FROM public.clinical_cases AS c
@@ -409,8 +417,10 @@ def list_active_cases():
                 ORDER BY version_number DESC
                 LIMIT 1
             ) AS v ON TRUE
+            WHERE %(key)s::text IS NULL OR c.case_key = %(key)s::text
             ORDER BY c.id;
-            """
+            """,
+            {"key": case_key},
         ).fetchall()
     return [dict(r) for r in rows]
 
@@ -609,6 +619,9 @@ def _effective_presentation(conn, session_id, cvid):
 
 
 def _with_heart_rate(conn, cvid, presentation):
+    """السماعة: نبض الحالة (أول رقم في نتيجة heart_rate) يُضاف إلى
+    presentation.auscultation.heart_rate، فتضبط المحطة سرعة صوت القلب عليه.
+    مصدر واحد للرقم: نتيجة الفحص نفسها، لا حقل ثانٍ في ملف الحالة."""
     row = conn.execute(
         "SELECT result_text FROM public.case_findings "
         "WHERE case_version_id = %s AND finding_key = 'heart_rate';",
@@ -1229,11 +1242,21 @@ def _summarize(items):
     }
 
 
+def _final_summary(conn, cvid, items):
+    """ملخّص التقرير النهائي: الأقسام من _summarize، والدرجة/حدّ النجاح/النجاح من
+    final_result (البنود الآلية فقط؛ أي بند حرج لم يتحقق يمنع النجاح)."""
+    pass_mark = conn.execute(
+        "SELECT pass_mark FROM public.case_versions WHERE id = %s;", (cvid,),
+    ).fetchone()["pass_mark"]
+    return {**_summarize(items), **final_result(items, pass_mark)}
+
+
 def _load_rubric(conn, cvid):
     return conn.execute(
         "SELECT id, criterion_key, section, is_critical, max_score, "
         "evidence_type, evidence_rule FROM public.rubric_items "
-        "WHERE case_version_id = %s AND retired_at IS NULL ORDER BY display_order, id;",
+        "WHERE case_version_id = %s AND retired_at IS NULL "
+        "ORDER BY display_order, id;",
         (cvid,),
     ).fetchall()
 
@@ -1262,23 +1285,20 @@ def _evaluate_and_store(conn, session_id, cvid, submission):
     id_by_key = {r["criterion_key"]: r["id"] for r in rubric}
     sd = _build_session_data(conn, session_id, submission=submission)
     items = evaluate(sd, [dict(r) for r in rubric])
-    summary = _summarize(items)
-
-    pass_mark = conn.execute(
-        "SELECT pass_mark FROM public.case_versions WHERE id = %s;",
-        (cvid,),
-    ).fetchone()["pass_mark"]
-    passed = (pass_mark is not None
-              and summary["current_score"] >= pass_mark
-              and not summary["critical_failed"])
+    summary = _final_summary(conn, cvid, items)
+    passed = summary["passed"]
 
     earned_keys = [i["key"] for i in items if i["status"] == "earned"]
     lost_keys = [i["key"] for i in items if i["status"] == "lost"]
-    overall = (f"Rules-based evaluation: {summary['current_score']:g}/"
-               f"{summary['total']:g}. "
+    overall = (f"Rules-based evaluation (automatic items only): "
+               f"{summary['current_score']:g}/{summary['total']:g}, pass mark "
+               f"{summary['pass_mark']}. "
                + ("PASS" if passed else "FAIL")
-               + (f". Critical failed: {', '.join(summary['critical_failed'])}"
-                  if summary["critical_failed"] else ""))
+               + (f". Critical not achieved: {', '.join(summary['critical_failed'])}"
+                  if summary["critical_failed"] else "")
+               + (f". Examiner items not graded: {len(summary['examiner_keys'])}"
+                  f" ({summary['examiner_points']:g} points)"
+                  if summary["examiner_keys"] else ""))
 
     eval_id = conn.execute(
         "INSERT INTO public.session_evaluations (session_id, case_version_id, "
@@ -1299,10 +1319,11 @@ def _evaluate_and_store(conn, session_id, cvid, submission):
              i["evidence_action_id"]),
         )
 
-    return {**summary, "pass_mark": pass_mark, "passed": passed,
-            "evaluation_id": eval_id,
-            "contributions": _contributions(conn, session_id, items),
-            **_report_info(conn, session_id)}
+    return _present_report(conn, session_id, {
+        **summary,
+        "evaluation_id": eval_id,
+        "contributions": _contributions(conn, session_id, items),
+        **_report_info(conn, session_id)})
 
 
 def _contributions(conn, session_id, items):
@@ -1418,8 +1439,19 @@ def _report_info(conn, session_id):
 
     duration = (max(0, int((sess["ended_at"] - started).total_seconds()))
                 if sess["ended_at"] else None)
+    # الكشف بعد التسليم: التقرير لا يُبنى إلا لجلسة منتهية (تسليم أو انتهاء الوقت).
+    reveal = conn.execute(
+        "SELECT c.title, v.expected_diagnosis "
+        "FROM public.osce_sessions AS s "
+        "JOIN public.case_versions AS v ON v.id = s.case_version_id "
+        "JOIN public.clinical_cases AS c ON c.id = v.case_id "
+        "WHERE s.id = %s;",
+        (session_id,),
+    ).fetchone()
     return {"mode": sess["mode"], "duration_seconds": duration,
-            "timeline": timeline}
+            "timeline": timeline,
+            "case_title": reveal["title"] if reveal else None,
+            "expected_diagnosis": reveal["expected_diagnosis"] if reveal else None}
 
 
 def get_report(session_id, student_id):
@@ -1451,18 +1483,150 @@ def get_report(session_id, student_id):
         ).fetchall()
         items = [{**dict(r), "max_score": float(r["max_score"]),
                   "points": float(r["points"])} for r in rows]
-        summary = _summarize(items)
-        pass_mark = conn.execute(
-            "SELECT pass_mark FROM public.case_versions WHERE id = %s;",
-            (sess["case_version_id"],),
-        ).fetchone()["pass_mark"]
-        passed = (pass_mark is not None
-                  and summary["current_score"] >= pass_mark
-                  and not summary["critical_failed"])
-        return {**summary, "pass_mark": pass_mark, "passed": passed,
-                "evaluation_id": ev["id"],
-                "contributions": _contributions(conn, session_id, items),
-                **_report_info(conn, session_id)}
+        summary = _final_summary(conn, sess["case_version_id"], items)
+        return _present_report(conn, session_id, {
+            **summary,
+            "evaluation_id": ev["id"],
+            "contributions": _contributions(conn, session_id, items),
+            **_report_info(conn, session_id)})
+
+
+# ---------------------------------------------------------------------------
+# عرض التقرير النهائي (قراءة فقط — لا يغيّر الدرجة ولا ما يُحفَظ)
+# ---------------------------------------------------------------------------
+EVIDENCE_QUOTE_MAX = 90       # أقصى طول لاقتباس كلام الطالب في التقرير
+
+
+def _final_outcome(item):
+    """حالة نهائية مفهومة لبند بعد التسليم (عرض فقط). لا درجات جزئية في المحرّك:
+    done = كل النقاط، examiner = بقي deferred (لا مصحّح آليًا له بعد)،
+    not_done = غير ذلك (lost، أو pending لم يتحقق قبل نهاية الجلسة)."""
+    if item["status"] == "deferred":
+        return "examiner"
+    points, max_score = float(item["points"]), float(item["max_score"])
+    if max_score > 0 and points >= max_score:
+        return "done"
+    return "not_done"
+
+
+def _short_quote(text):
+    text = " ".join(str(text or "").split())
+    return text if len(text) <= EVIDENCE_QUOTE_MAX else text[:EVIDENCE_QUOTE_MAX - 1].rstrip() + "…"
+
+
+def _evidence_views(conn, session_id, started, items):
+    """دليل كل بند بصيغة مقروءة بدل msg#/act#: ما قاله الطالب (اقتباس قصير) أو اسم
+    الفعل، مع الوقت من بداية الجلسة."""
+    msg_ids = sorted({i["evidence_message_id"] for i in items if i.get("evidence_message_id")})
+    act_ids = sorted({i["evidence_action_id"] for i in items if i.get("evidence_action_id")})
+    msgs, acts = {}, {}
+    if msg_ids:
+        for r in conn.execute(
+                "SELECT id, message_text, created_at FROM public.session_messages "
+                "WHERE session_id = %s AND id = ANY(%s);", (session_id, msg_ids)).fetchall():
+            msgs[r["id"]] = r
+    if act_ids:
+        for r in conn.execute(
+                """
+                SELECT sa.id, sa.action_type, sa.action_details, sa.created_at,
+                       cf.finding_key, cf.finding_name,
+                       ci.intervention_key, ci.label AS intervention_label
+                FROM public.session_actions AS sa
+                LEFT JOIN public.case_findings AS cf ON cf.id = sa.finding_id
+                LEFT JOIN public.case_interventions AS ci ON ci.id = sa.case_intervention_id
+                WHERE sa.session_id = %s AND sa.id = ANY(%s);
+                """, (session_id, act_ids)).fetchall():
+            acts[r["id"]] = r
+
+    def t(row):
+        return max(0, int((row["created_at"] - started).total_seconds())) if started else None
+
+    def view(item):
+        m = msgs.get(item.get("evidence_message_id"))
+        if m is not None:
+            return {"kind": "message", "key": None, "text": _short_quote(m["message_text"]),
+                    "t_seconds": t(m)}
+        a = acts.get(item.get("evidence_action_id"))
+        if a is None:
+            return None
+        at, d = a["action_type"], (a["action_details"] or {})
+        if at == "finding_requested" and a["finding_key"]:
+            return {"kind": "finding", "key": a["finding_key"], "text": a["finding_name"],
+                    "t_seconds": t(a)}
+        if at == "finding_viewed" and a["finding_key"]:
+            return {"kind": "viewed", "key": a["finding_key"], "text": a["finding_name"],
+                    "t_seconds": t(a)}
+        if at in ("intervention_given", "escalation") and a["intervention_key"]:
+            return {"kind": "escalation" if at == "escalation" else "intervention",
+                    "key": a["intervention_key"], "text": a["intervention_label"],
+                    "t_seconds": t(a)}
+        if at == "note_added" and d.get("kind") in ("protocol", "auscultation"):
+            key = d.get("action") if d.get("kind") == "protocol" else d.get("site")
+            return {"kind": d["kind"], "key": key, "text": key, "t_seconds": t(a)}
+        return None
+    return view
+
+
+def _why(sources):
+    """«لماذا يهم» = أول مصدر للبند كما في ملف الحالة (اقتباس + عنوان). بلا مصدر ⇒ None."""
+    for src in sources or []:
+        if isinstance(src, dict) and (src.get("quote") or src.get("title")):
+            return {"quote": src.get("quote"), "source": src.get("title"), "url": src.get("url")}
+    return None
+
+
+def _present_report(conn, session_id, report):
+    """يضيف للتقرير ما يحتاجه الطالب ليقرأه:
+    لكل بند: label (criterion_text من ملف الحالة)، outcome نهائي، evidence مقروء،
+    why (لبند لم يتحقق، من مصدره). الأقسام فيها البنود الآلية فقط؛ بنود الممتحن
+    (deferred) في examiner_items بعلامتها القصوى، خارج المجموع الآلي.
+    وللتقرير: domains (مجموع كل قسم آلي)، critical_missed (كل بند حرج لم يتحقق؛
+    كلٌّ منها يمنع النجاح)، examiner، وprep_lesson_id (درس OSCE Prep للحالة)."""
+    head = conn.execute(
+        "SELECT s.started_at, s.case_version_id, c.prep_lesson_id "
+        "FROM public.osce_sessions AS s "
+        "JOIN public.case_versions AS v ON v.id = s.case_version_id "
+        "JOIN public.clinical_cases AS c ON c.id = v.case_id WHERE s.id = %s;",
+        (session_id,)).fetchone()
+    rubric = {r["criterion_key"]: r for r in conn.execute(
+        "SELECT criterion_key, criterion_text, evidence_type, item_sources "
+        "FROM public.rubric_items WHERE case_version_id = %s;",
+        (head["case_version_id"],)).fetchall()}
+    all_items = [i for sec in report["sections"] for i in sec["items"]]
+    view = _evidence_views(conn, session_id, head["started_at"], all_items)
+    report.pop("examiner_keys", None)
+    report.pop("examiner_points", None)
+
+    sections, domains, critical_missed, examiner_items = [], [], [], []
+    for sec in report["sections"]:
+        auto = []
+        for item in sec["items"]:
+            r = rubric.get(item["key"]) or {}
+            outcome = _final_outcome(item)
+            item["label"] = r.get("criterion_text") or None
+            item["evidence_type"] = r.get("evidence_type")
+            item["outcome"] = outcome
+            item["evidence"] = view(item)
+            item["why"] = _why(r.get("item_sources")) if outcome == "not_done" else None
+            if outcome == "examiner":
+                examiner_items.append(item)
+                continue
+            auto.append(item)
+            if item["is_critical"] and outcome == "not_done":
+                critical_missed.append({"key": item["key"], "label": item["label"]})
+        if auto:
+            sections.append({"section": sec["section"], "items": auto})
+            domains.append({"section": sec["section"],
+                            "points": sum(float(i["points"]) for i in auto),
+                            "max_score": sum(float(i["max_score"]) for i in auto)})
+    report["sections"] = sections
+    report["domains"] = domains
+    report["critical_missed"] = critical_missed
+    report["examiner_items"] = examiner_items
+    report["examiner"] = {"count": len(examiner_items),
+                          "points": sum(float(i["max_score"]) for i in examiner_items)}
+    report["prep_lesson_id"] = head["prep_lesson_id"]
+    return report
 
 
 def _autoclose_if_expired(conn, session_id):

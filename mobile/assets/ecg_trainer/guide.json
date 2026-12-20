@@ -101,5 +101,100 @@
    "en": "The small red markers are the R peaks the system found (Pan-Tompkins). Where the QRS points mostly down in lead II the marker sits on the deepest point rather than on an R apex; the distance between markers (RR) is the same either way."
   },
   "needs_review": true
+ },
+ "learn": {
+  "_needs_review": true,
+  "_note": "Learn cards shown before the exercises. Examples use our own exercise strips; the numbers in {placeholders} are computed by the app from the R peaks in exercises.json (median RR, beats in the first 6 s, RR range) and from the paper geometry. 'expect' is checked by the tests (regularity: RR CV above regularity_cv_threshold = irregular, the same rule as docs/ECG_TRAINER.md). resources: only links the team has added and checked.",
+  "regularity_cv_threshold": 0.15,
+  "cards": [
+   {
+    "id": "paper",
+    "needs_review": true,
+    "title": {"ar": "الورق والمعايرة", "en": "Paper and calibration"},
+    "lines": [
+     {"ar": "سرعة الورق 25 mm/s، والمعايرة 10 mm/mV (مستطيل المعايرة ارتفاعه 10 mm).", "en": "Paper speed 25 mm/s; calibration 10 mm/mV (the calibration box is 10 mm tall)."},
+     {"ar": "المربع الصغير = 1 mm = 0.04 ثانية، والمربع الكبير = 5 mm = 0.2 ثانية.", "en": "A small square = 1 mm = 0.04 s; a large square = 5 mm = 0.2 s."},
+     {"ar": "الشريط في تمارينا من القناة II، ومدته 10 ثوانٍ = 50 مربعًا كبيرًا.", "en": "Our strips are lead II, 10 s long = 50 large squares."},
+     {"ar": "قبل القراءة نتأكد من السرعة والمعايرة؛ إذا اختلفتا تتغيّر كل الحسابات.", "en": "Before reading, check the speed and calibration; if they differ, every calculation changes."}
+    ],
+    "examples": [
+     {
+      "exercise": "ptbxl-00003", "method": "paper",
+      "text": {"ar": "في هذا الشريط: ⁦{mm_per_s} mm/s⁩، فالمربع الكبير ⁦{big_s}⁩ ثانية والصغير ⁦{small_s}⁩ ثانية، و⁦{strip_s}⁩ ثوانٍ = ⁦{big_count}⁩ مربعًا كبيرًا.", "en": "On this strip: {mm_per_s} mm/s, so a large square is {big_s} s and a small one {small_s} s; {strip_s} s = {big_count} large squares."}
+     }
+    ],
+    "resources": [
+     {"type": "article", "title": "How to read an ECG", "source": "Geeky Medics", "url": "https://geekymedics.com/how-to-read-an-ecg/", "lang": "en", "needs_review": true}
+    ]
+   },
+   {
+    "id": "rate",
+    "needs_review": true,
+    "title": {"ar": "معدل القلب", "en": "Heart rate"},
+    "lines": [
+     {"ar": "النظم المنتظم: المعدل = 300 ÷ عدد المربعات الكبيرة بين قمتي R متتاليتين.", "en": "Regular rhythm: rate = 300 ÷ the number of large squares between two consecutive R peaks."},
+     {"ar": "لماذا 300؟ الدقيقة = 60 ÷ 0.2 = 300 مربع كبير.", "en": "Why 300? One minute = 60 ÷ 0.2 = 300 large squares."},
+     {"ar": "النظم غير المنتظم: عدد قمم R في 6 ثوانٍ (30 مربعًا كبيرًا) × 10.", "en": "Irregular rhythm: count the R peaks in 6 s (30 large squares) × 10."},
+     {"ar": "أقل من 60 نبضة/دقيقة بطء، وأعلى من 100 تسارع.", "en": "Below 60 bpm is slow (bradycardia); above 100 is fast (tachycardia)."}
+    ],
+    "examples": [
+     {
+      "exercise": "ptbxl-00003", "method": "large_squares",
+      "text": {"ar": "نظم منتظم: المسافة بين قمتي R ≈ ⁦{rr}⁩ ثانية = ⁦{squares}⁩ مربع كبير، إذن ⁦300 ÷ {squares} ≈ {hr}⁩ نبضة/دقيقة (المعدل من الإشارة الأصلية: ⁦{true}⁩).", "en": "Regular rhythm: R to R ≈ {rr} s = {squares} large squares, so 300 ÷ {squares} ≈ {hr} bpm (rate from the original signal: {true})."}
+     },
+     {
+      "exercise": "ptbxl-00282", "method": "six_seconds",
+      "text": {"ar": "نظم غير منتظم: ⁦{beats}⁩ قمم R في أول 6 ثوانٍ، إذن ⁦{beats} × 10 = {hr}⁩ نبضة/دقيقة (المعدل من الإشارة الأصلية: ⁦{true}⁩).", "en": "Irregular rhythm: {beats} R peaks in the first 6 s, so {beats} × 10 = {hr} bpm (rate from the original signal: {true})."}
+     }
+    ],
+    "resources": [
+     {"type": "video", "title": "ECG rate and rhythm", "source": "Osmosis", "url": "https://www.osmosis.org/learn/ECG_rate_and_rhythm", "lang": "en", "needs_review": true}
+    ]
+   },
+   {
+    "id": "regularity",
+    "needs_review": true,
+    "title": {"ar": "منتظم أم غير منتظم؟", "en": "Regular or irregular?"},
+    "lines": [
+     {"ar": "نقارن المسافات بين قمم R (فترات RR) على طول الشريط.", "en": "Compare the distances between R peaks (RR intervals) along the strip."},
+     {"ar": "منتظم: كل فترات RR متساوية تقريبًا. غير منتظم: فترات RR تتغيّر.", "en": "Regular: the RR intervals are about the same. Irregular: the RR intervals vary."},
+     {"ar": "غير منتظم بلا نمط (irregularly irregular) يوحي بالرجفان الأذيني.", "en": "Irregular with no pattern (irregularly irregular) suggests atrial fibrillation."},
+     {"ar": "المسطرة (calipers) في التمرين تساعد على مقارنة فترات RR.", "en": "The calipers in the exercise help to compare RR intervals."}
+    ],
+    "examples": [
+     {
+      "exercise": "ptbxl-00003", "method": "rr_range", "expect": "regular",
+      "text": {"ar": "فترات RR من ⁦{rr_min}⁩ إلى ⁦{rr_max}⁩ ثانية (معامل الاختلاف ⁦{cv}⁩): منتظم.", "en": "RR intervals {rr_min} to {rr_max} s (coefficient of variation {cv}): regular."}
+     },
+     {
+      "exercise": "ptbxl-00282", "method": "rr_range", "expect": "irregular",
+      "text": {"ar": "فترات RR من ⁦{rr_min}⁩ إلى ⁦{rr_max}⁩ ثانية (معامل الاختلاف ⁦{cv}⁩): غير منتظم بلا نمط.", "en": "RR intervals {rr_min} to {rr_max} s (coefficient of variation {cv}): irregular, with no pattern."}
+     }
+    ],
+    "resources": []
+   },
+   {
+    "id": "rhythms",
+    "needs_review": true,
+    "title": {"ar": "النظم الأربعة في التمارين", "en": "The four rhythms in the exercises"},
+    "lines": [
+     {"ar": "نظم جيبي طبيعي: منتظم، والمعدل من 60 إلى 100.", "en": "Normal sinus rhythm: regular, rate 60–100."},
+     {"ar": "بطء جيبي (Sinus bradycardia): منتظم، والمعدل أقل من 60.", "en": "Sinus bradycardia: regular, rate below 60."},
+     {"ar": "تسارع جيبي (Sinus tachycardia): منتظم، والمعدل أعلى من 100.", "en": "Sinus tachycardia: regular, rate above 100."},
+     {"ar": "رجفان أذيني (AF): غير منتظم بلا نمط، ولا موجات P واضحة.", "en": "Atrial fibrillation (AF): irregularly irregular, with no clear P waves."}
+    ],
+    "examples": [
+     {"exercise": "ptbxl-00003", "method": "rhythm", "expect": "NORM",
+      "text": {"ar": "{rhythm}: ⁦{true}⁩ نبضة/دقيقة، وفترات RR من ⁦{rr_min}⁩ إلى ⁦{rr_max}⁩ ثانية.", "en": "{rhythm}: {true} bpm, RR intervals {rr_min} to {rr_max} s."}},
+     {"exercise": "ptbxl-00002", "method": "rhythm", "expect": "SBRAD",
+      "text": {"ar": "{rhythm}: ⁦{true}⁩ نبضة/دقيقة، وفترات RR من ⁦{rr_min}⁩ إلى ⁦{rr_max}⁩ ثانية.", "en": "{rhythm}: {true} bpm, RR intervals {rr_min} to {rr_max} s."}},
+     {"exercise": "ptbxl-00103", "method": "rhythm", "expect": "STACH",
+      "text": {"ar": "{rhythm}: ⁦{true}⁩ نبضة/دقيقة، وفترات RR من ⁦{rr_min}⁩ إلى ⁦{rr_max}⁩ ثانية.", "en": "{rhythm}: {true} bpm, RR intervals {rr_min} to {rr_max} s."}},
+     {"exercise": "ptbxl-00282", "method": "rhythm", "expect": "AFIB",
+      "text": {"ar": "{rhythm}: ⁦{true}⁩ نبضة/دقيقة، وفترات RR من ⁦{rr_min}⁩ إلى ⁦{rr_max}⁩ ثانية.", "en": "{rhythm}: {true} bpm, RR intervals {rr_min} to {rr_max} s."}}
+    ],
+    "resources": []
+   }
+  ]
  }
 }

@@ -1,6 +1,8 @@
 {
   "case": {
-    "title": "Acute allergic reaction – Anaphylaxis",
+    "title": "Sudden breathlessness and rash – Anaphylaxis",
+    "case_key": "dana_anaphylaxis",
+    "display_title": "Sudden breathlessness and rash",
     "specialty": "Emergency",
     "difficulty": "medium"
   },
@@ -36,155 +38,133 @@
       "category": "other",
       "fact_key": "identity_name",
       "fact_value": "Name: Dana",
-      "patient_answer": "أنا دانا.",
-      "authored": true
+      "patient_answer": "أنا دانا."
     },
     {
       "category": "other",
       "fact_key": "identity_age",
       "fact_value": "Age: 20 years",
-      "patient_answer": "عمري عشرين سنة.",
-      "authored": true
+      "patient_answer": "عمري عشرين سنة."
     },
     {
       "category": "social_history",
       "fact_key": "home_family",
       "fact_value": "University student, lives with her parents",
-      "patient_answer": "طالبة جامعة، وساكنة مع أهلي.",
-      "authored": true
+      "patient_answer": "طالبة جامعة، وساكنة مع أهلي."
     },
     {
       "category": "presenting_history",
       "fact_key": "presenting_complaint",
       "fact_value": "Difficulty breathing with an itchy red rash all over, started after eating",
-      "patient_answer": "مش قادرة آخد نَفَسي… وجسمي كله بحكّني وصار أحمر.",
-      "authored": true
+      "patient_answer": "مش قادرة آخد نَفَسي… وجسمي كله بحكّني وصار أحمر."
     },
     {
       "category": "presenting_history",
       "fact_key": "onset_timing",
       "fact_value": "Started about 20 minutes ago, 10 minutes after eating, getting worse quickly",
-      "patient_answer": "بلّش قبل شي عشرين دقيقة، بعد الأكل بعشر دقايق… وعم يزيد بسرعة.",
-      "authored": true
+      "patient_answer": "بلّش قبل شي عشرين دقيقة، بعد الأكل بعشر دقايق… وعم يزيد بسرعة."
     },
     {
       "category": "presenting_history",
       "fact_key": "trigger_food",
       "fact_value": "Ate a dessert at a restaurant that turned out to contain walnuts",
-      "patient_answer": "كنت بمطعم مع صاحباتي وأكلت حلو… وطلع فيه جوز.",
-      "authored": true
+      "patient_answer": "كنت بمطعم مع صاحباتي وأكلت حلو… وطلع فيه جوز."
     },
     {
       "category": "presenting_history",
       "fact_key": "breathing_throat",
       "fact_value": "Throat feels tight, voice hoarse, hard to swallow, chest wheezy",
-      "patient_answer": "حاسّة حلقي عم يسكّر… صوتي تغيّر، وصدري بصفّر.",
-      "authored": true
+      "patient_answer": "حاسّة حلقي عم يسكّر… صوتي تغيّر، وصدري بصفّر."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "skin_symptoms",
       "fact_value": "Itchy raised red rash that started on the face and neck and spread over the body",
-      "patient_answer": "طلع لي طفح أحمر بحكّ كتير… بلّش بوجهي ورقبتي ونزل على جسمي كله.",
-      "authored": true
+      "patient_answer": "طلع لي طفح أحمر بحكّ كتير… بلّش بوجهي ورقبتي ونزل على جسمي كله."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "lip_tongue_swelling",
       "fact_value": "Lips and tongue feel swollen",
-      "patient_answer": "شفايفي ولساني حاسّة فيهم وارمين.",
-      "authored": true
+      "patient_answer": "شفايفي ولساني حاسّة فيهم وارمين."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "gi_symptoms",
       "fact_value": "Nausea, abdominal cramps, vomited once",
-      "patient_answer": "معي مغص ولعيان، واستفرغت مرة.",
-      "authored": true
+      "patient_answer": "معي مغص ولعيان، واستفرغت مرة."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "dizziness",
       "fact_value": "Feels faint and light-headed, worse when sitting up",
-      "patient_answer": "دايخة وحاسّة حالي رح يغمى عليّ… خصوصاً لما أقعد.",
-      "authored": true
+      "patient_answer": "دايخة وحاسّة حالي رح يغمى عليّ… خصوصاً لما أقعد."
     },
     {
       "category": "allergies",
       "fact_key": "food_allergy",
       "fact_value": "As a child had lip swelling and hives after walnuts; avoids nuts; never had allergy testing",
-      "patient_answer": "وأنا صغيرة أكلت جوز وورمت شفايفي وطلع لي حبوب. من يومها ما باكل مكسرات. وعمري ما عملت فحص حساسية.",
-      "authored": true
+      "patient_answer": "وأنا صغيرة أكلت جوز وورمت شفايفي وطلع لي حبوب. من يومها ما باكل مكسرات. وعمري ما عملت فحص حساسية."
     },
     {
       "category": "allergies",
       "fact_key": "drug_allergy",
       "fact_value": "No known drug allergies",
-      "patient_answer": "ما عندي حساسية من أي دوا.",
-      "authored": true
+      "patient_answer": "ما عندي حساسية من أي دوا."
     },
     {
       "category": "medical_history",
       "fact_key": "previous_reactions",
       "fact_value": "One mild reaction in childhood, never this severe, never admitted to hospital",
-      "patient_answer": "مرة وحدة وأنا صغيرة وكانت خفيفة. أول مرة بصير معي هيك، وعمري ما نمت بمستشفى عشانها.",
-      "authored": true
+      "patient_answer": "مرة وحدة وأنا صغيرة وكانت خفيفة. أول مرة بصير معي هيك، وعمري ما نمت بمستشفى عشانها."
     },
     {
       "category": "medications",
       "fact_key": "adrenaline_autoinjector",
       "fact_value": "Does not have an adrenaline auto-injector, never prescribed one",
-      "patient_answer": "لا، ما معي إبرة أدرينالين، وما حدا كتبلي إياها.",
-      "authored": true
+      "patient_answer": "لا، ما معي إبرة أدرينالين، وما حدا كتبلي إياها."
     },
     {
       "category": "medical_history",
       "fact_key": "past_medical_history",
       "fact_value": "Asthma since childhood, well controlled; eczema as a child",
-      "patient_answer": "معي ربو من وأنا صغيرة بس مسيطر عليه، وكان معي إكزيما.",
-      "authored": true
+      "patient_answer": "معي ربو من وأنا صغيرة بس مسيطر عليه، وكان معي إكزيما."
     },
     {
       "category": "medications",
       "fact_key": "current_medications",
       "fact_value": "Salbutamol inhaler as needed; no other regular medication; took nothing since symptoms began",
-      "patient_answer": "بخاخ أزرق عند اللزوم وبس. وما أخدت إشي من لما بلّش.",
-      "authored": true
+      "patient_answer": "بخاخ أزرق عند اللزوم وبس. وما أخدت إشي من لما بلّش."
     },
     {
       "category": "presenting_history",
       "fact_key": "other_triggers",
       "fact_value": "No new medication, no insect sting, no exercise around the meal",
-      "patient_answer": "لا، ما أخدت دوا جديد وما قرصني إشي.",
-      "authored": true
+      "patient_answer": "لا، ما أخدت دوا جديد وما قرصني إشي."
     },
     {
       "category": "family_history",
       "fact_key": "family_history_atopy",
       "fact_value": "Brother has hay fever and eczema",
-      "patient_answer": "أخوي عنده حساسية ربيع وإكزيما.",
-      "authored": true
+      "patient_answer": "أخوي عنده حساسية ربيع وإكزيما."
     },
     {
       "category": "social_history",
       "fact_key": "smoking_alcohol",
       "fact_value": "Does not smoke, no alcohol",
-      "patient_answer": "لا بدخّن ولا بشرب.",
-      "authored": true
+      "patient_answer": "لا بدخّن ولا بشرب."
     },
     {
       "category": "other",
       "fact_key": "pregnancy",
       "fact_value": "Not pregnant, last period 2 weeks ago",
-      "patient_answer": "لا، مش حامل. آخر دورة كانت قبل أسبوعين.",
-      "authored": true
+      "patient_answer": "لا، مش حامل. آخر دورة كانت قبل أسبوعين."
     },
     {
       "category": "other",
       "fact_key": "ideas_concerns_expectations",
       "fact_value": "Thinks it is the nut allergy again; terrified she will stop breathing; wants help fast",
-      "patient_answer": "أكيد من الجوز… خايفة أختنق. ساعدوني بسرعة.",
-      "authored": true
+      "patient_answer": "أكيد من الجوز… خايفة أختنق. ساعدوني بسرعة."
     }
   ],
   "findings": [
@@ -198,8 +178,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 1,
-      "authored": true
+      "display_order": 1
     },
     {
       "finding_key": "blood_pressure",
@@ -211,8 +190,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 2,
-      "authored": true
+      "display_order": 2
     },
     {
       "finding_key": "respiratory_rate",
@@ -224,8 +202,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 3,
-      "authored": true
+      "display_order": 3
     },
     {
       "finding_key": "oxygen_saturation",
@@ -237,8 +214,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 4,
-      "authored": true
+      "display_order": 4
     },
     {
       "finding_key": "temperature",
@@ -250,8 +226,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 5,
-      "authored": true
+      "display_order": 5
     },
     {
       "finding_key": "general_inspection",
@@ -263,8 +238,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 6,
-      "authored": true
+      "display_order": 6
     },
     {
       "finding_key": "airway_assessment",
@@ -276,8 +250,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 7,
-      "authored": true
+      "display_order": 7
     },
     {
       "finding_key": "peripheral_perfusion",
@@ -289,8 +262,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 8,
-      "authored": true
+      "display_order": 8
     },
     {
       "finding_key": "conscious_level",
@@ -302,8 +274,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 9,
-      "authored": true
+      "display_order": 9
     },
     {
       "finding_key": "skin_exposure",
@@ -315,8 +286,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 10,
-      "authored": true
+      "display_order": 10
     },
     {
       "finding_key": "abdomen",
@@ -328,8 +298,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 11,
-      "authored": true
+      "display_order": 11
     },
     {
       "finding_key": "cardiac_monitoring",
@@ -341,8 +310,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 12,
-      "authored": true
+      "display_order": 12
     },
     {
       "finding_key": "ecg_12_lead",
@@ -354,8 +322,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 13,
-      "authored": true
+      "display_order": 13
     },
     {
       "finding_key": "abg",
@@ -485,8 +452,7 @@
       "resource_url": null,
       "availability": "on_request",
       "result_delay_seconds": 0,
-      "display_order": 19,
-      "authored": true
+      "display_order": 19
     }
   ],
   "interventions": [
@@ -569,8 +535,7 @@
       "category": "medication",
       "label": "Salbutamol nebulised (persistent wheeze, after adrenaline)",
       "response_text": "تم إعطاء سالبوتامول بالتبخيرة. الصفير خفّ.",
-      "display_order": 6,
-      "authored": true
+      "display_order": 6
     },
     {
       "intervention_key": "antihistamine",

@@ -1,0 +1,207 @@
+{
+ "id": "abg-trainer-guide",
+ "version": 1,
+ "needs_review": true,
+ "_note": "All texts need a doctor's review. Numbers in the texts come from lib/abg_trainer/abg_rules.dart; their sources are in sources.json. {name} placeholders are filled by the app (pressures in the student's unit).",
+ "intro": {
+  "ar": "كل حالة تُولَّد من قواعد مكتوبة مع مصادرها، وقيمها متّسقة مع معادلة Henderson–Hasselbalch. الحالات للتدريب، والقواعد قيد المراجعة الطبية.",
+  "en": "Every case is generated from written rules with their sources, and its values agree with the Henderson–Hasselbalch equation. Cases are for practice; the rules are under medical review."
+ },
+ "labels": {
+  "acidity.acidaemia": {"ar": "حُماض الدم (Acidaemia)", "en": "Acidaemia"},
+  "acidity.alkalaemia": {"ar": "قُلاء الدم (Alkalaemia)", "en": "Alkalaemia"},
+  "acidity.normal": {"ar": "pH طبيعي", "en": "Normal pH"},
+
+  "primary.resp_acidosis": {"ar": "حُماض تنفسي (Respiratory acidosis)", "en": "Respiratory acidosis"},
+  "primary.met_acidosis": {"ar": "حُماض استقلابي (Metabolic acidosis)", "en": "Metabolic acidosis"},
+  "primary.resp_alkalosis": {"ar": "قُلاء تنفسي (Respiratory alkalosis)", "en": "Respiratory alkalosis"},
+  "primary.met_alkalosis": {"ar": "قُلاء استقلابي (Metabolic alkalosis)", "en": "Metabolic alkalosis"},
+  "primary.mixed_acidosis": {"ar": "حُماض مختلط: تنفسي واستقلابي معًا", "en": "Mixed: respiratory and metabolic acidosis together"},
+  "primary.mixed_alkalosis": {"ar": "قُلاء مختلط: تنفسي واستقلابي معًا", "en": "Mixed: respiratory and metabolic alkalosis together"},
+  "primary.none": {"ar": "لا اضطراب", "en": "No disorder"},
+
+  "comp.appropriate": {"ar": "تعويض تنفسي مناسب", "en": "Appropriate respiratory compensation"},
+  "comp.acute": {"ar": "حاد (Acute): لا تعويض كلوي يُذكر بعد", "en": "Acute: little renal compensation yet"},
+  "comp.chronic": {"ar": "مزمن (Chronic): الكلى عوّضت", "en": "Chronic: renal compensation present"},
+  "comp.plus_resp_acidosis": {"ar": "ومعه حُماض تنفسي (PaCO2 أعلى من المتوقّع)", "en": "Plus respiratory acidosis (PaCO2 higher than expected)"},
+  "comp.plus_resp_alkalosis": {"ar": "ومعه قُلاء تنفسي (PaCO2 أقل من المتوقّع)", "en": "Plus respiratory alkalosis (PaCO2 lower than expected)"},
+  "comp.plus_met_acidosis": {"ar": "ومعه حُماض استقلابي (HCO3 أقل من المتوقّع)", "en": "Plus metabolic acidosis (HCO3 lower than expected)"},
+  "comp.plus_met_alkalosis": {"ar": "ومعه قُلاء استقلابي (HCO3 أعلى من المتوقّع)", "en": "Plus metabolic alkalosis (HCO3 higher than expected)"},
+  "comp.both_primary": {"ar": "لا تعويض: الاضطرابان أوليّان", "en": "No compensation: both disorders are primary"},
+
+  "gap.normal": {"ar": "طبيعية (Normal AG)", "en": "Normal"},
+  "gap.high": {"ar": "مرتفعة (High AG)", "en": "High"},
+
+  "met.acidosis_high_ag": {"ar": "حُماض استقلابي بفجوة أنيونية مرتفعة (High AG metabolic acidosis)", "en": "High anion gap metabolic acidosis"},
+  "met.acidosis_normal_ag": {"ar": "حُماض استقلابي بفجوة أنيونية طبيعية (Normal AG metabolic acidosis)", "en": "Normal anion gap metabolic acidosis"},
+  "met.alkalosis": {"ar": "قُلاء استقلابي (Metabolic alkalosis)", "en": "Metabolic alkalosis"},
+  "resp.acidosis": {"ar": "حُماض تنفسي (Respiratory acidosis)", "en": "Respiratory acidosis"},
+  "resp.acidosis_acute": {"ar": "حُماض تنفسي حاد (Acute respiratory acidosis)", "en": "Acute respiratory acidosis"},
+  "resp.acidosis_chronic": {"ar": "حُماض تنفسي مزمن (Chronic respiratory acidosis)", "en": "Chronic respiratory acidosis"},
+  "resp.alkalosis": {"ar": "قُلاء تنفسي (Respiratory alkalosis)", "en": "Respiratory alkalosis"},
+  "resp.alkalosis_acute": {"ar": "قُلاء تنفسي حاد (Acute respiratory alkalosis)", "en": "Acute respiratory alkalosis"},
+  "resp.alkalosis_chronic": {"ar": "قُلاء تنفسي مزمن (Chronic respiratory alkalosis)", "en": "Chronic respiratory alkalosis"},
+  "dx.normal": {"ar": "غازات دم طبيعية", "en": "Normal blood gas"}
+ },
+ "patterns": {
+  "dx.met_compensated": {"ar": "{met} مع تعويض تنفسي مناسب", "en": "{met} with appropriate respiratory compensation"},
+  "dx.mixed": {"ar": "{met} + {resp}", "en": "{met} + {resp}"}
+ },
+ "hints": {
+  "_needs_review": true,
+  "acidity": {
+   "ar": "pH أقل من 7.35 يعني حُماض الدم، وأعلى من 7.45 يعني قُلاء الدم.",
+   "en": "pH below 7.35 is acidaemia; above 7.45 is alkalaemia."
+  },
+  "primary": {
+   "ar": "في الحُماض: PaCO2 مرتفع (أعلى من 45 mmHg أو 6.0 kPa) يعني سببًا تنفسيًا، وHCO3 منخفض (أقل من 22) يعني سببًا استقلابيًا. في القُلاء: PaCO2 منخفض (أقل من 35 mmHg أو 4.7 kPa) تنفسي، وHCO3 مرتفع (أعلى من 26) استقلابي. إذا دفع الاثنان pH بنفس الاتجاه فالاضطراب مختلط. وإذا كان pH طبيعيًا والقيم غير طبيعية، تُحدَّد الجهة بالمقارنة مع 7.40.",
+   "en": "In acidaemia: a high PaCO2 (above 45 mmHg or 6.0 kPa) points to a respiratory cause, a low HCO3 (below 22) to a metabolic one. In alkalaemia: a low PaCO2 (below 35 mmHg or 4.7 kPa) is respiratory, a high HCO3 (above 26) metabolic. If both push the pH the same way, the disorder is mixed. If the pH is normal but the values are not, judge the side against 7.40."
+  },
+  "compensation": {
+   "ar": "Metabolic acidosis، معادلة Winter's: ⁦PaCO2 = 1.5 × HCO3 + 8 (± 2) mmHg⁩. Metabolic alkalosis: يرتفع PaCO2 من 0.6 إلى 0.75 mmHg لكل 1 mmol/L زيادة في HCO3 فوق 24. Respiratory acidosis: يرتفع HCO3 من 1 إلى 2 (حاد) أو من 3 إلى 4 (مزمن) لكل 10 mmHg فوق 40. Respiratory alkalosis: ينخفض HCO3 من 1 إلى 2 (حاد) أو من 4 إلى 5 (مزمن) لكل 10 mmHg تحت 40. السماحية في هذا المدرّب ± 2. للتحويل: 1 kPa ≈ 7.5 mmHg.",
+   "en": "Metabolic acidosis, Winter's formula: PaCO2 = 1.5 × HCO3 + 8 (± 2) mmHg. Metabolic alkalosis: PaCO2 rises 0.6–0.75 mmHg per 1 mmol/L rise in HCO3 above 24. Respiratory acidosis: HCO3 rises 1–2 (acute) or 3–4 (chronic) per 10 mmHg above 40. Respiratory alkalosis: HCO3 falls 1–2 (acute) or 4–5 (chronic) per 10 mmHg below 40. This trainer allows ± 2. To convert: 1 kPa ≈ 7.5 mmHg."
+  },
+  "ag": {
+   "ar": "⁦AG = Na − (Cl + HCO3)⁩. إذا ظهر الألبومين: ⁦AG corrected = AG + 0.25 × (40 − albumin g/L)⁩. أعلى من 12 يعني فجوة مرتفعة. الجواب مقبول ضمن ± 1.",
+   "en": "AG = Na − (Cl + HCO3). If albumin is shown: corrected AG = AG + 0.25 × (40 − albumin in g/L). Above 12 is a high gap. Answers within ± 1 are accepted."
+  },
+  "final": {
+   "ar": "التفسير النهائي يجمع الخطوات: الاضطراب الأولي، ثم نتيجة فحص التعويض (حاد أو مزمن، أو اضطراب إضافي)، ثم نوع الفجوة الأنيونية إذا وُجد حُماض استقلابي.",
+   "en": "The final interpretation joins the steps: the primary disorder, then the compensation check (acute or chronic, or an extra disorder), then the anion-gap type if there is a metabolic acidosis."
+  }
+ },
+ "reasons": {
+  "_needs_review": true,
+  "s1.acidaemia": {"ar": "pH {ph} أقل من {phLow}، إذن حُماض الدم.", "en": "pH {ph} is below {phLow} → acidaemia."},
+  "s1.alkalaemia": {"ar": "pH {ph} أعلى من {phHigh}، إذن قُلاء الدم.", "en": "pH {ph} is above {phHigh} → alkalaemia."},
+  "s1.normal": {"ar": "pH {ph} بين {phLow} و{phHigh}، إذن pH طبيعي.", "en": "pH {ph} is between {phLow} and {phHigh} → normal pH."},
+  "s1.normal_gas_abnormal": {"ar": "لكن pH الطبيعي لا يعني غازات طبيعية: PaCO2 {paco2} وHCO3 {hco3} ليسا طبيعيين، فقد يوجد اضطرابان يلغي أحدهما أثر الآخر. التحليل يكمل.", "en": "But a normal pH does not mean a normal gas: PaCO2 {paco2} and HCO3 {hco3} are not normal, so two disorders may be cancelling out. Keep going."},
+
+  "s2.resp_acidosis": {"ar": "الدم حمضي وPaCO2 {paco2} أعلى من {paco2High}: ثاني أكسيد الكربون يفسّر الحموضة، وHCO3 {hco3} ليس منخفضًا. إذن حُماض تنفسي.", "en": "Acidaemia with PaCO2 {paco2} above {paco2High}: CO2 explains the low pH, and HCO3 {hco3} is not low → respiratory acidosis."},
+  "s2.met_acidosis": {"ar": "الدم حمضي وHCO3 {hco3} أقل من {hco3Low}، وPaCO2 {paco2} ليس مرتفعًا. إذن حُماض استقلابي.", "en": "Acidaemia with HCO3 {hco3} below {hco3Low}, and PaCO2 {paco2} is not high → metabolic acidosis."},
+  "s2.resp_alkalosis": {"ar": "الدم قلوي وPaCO2 {paco2} أقل من {paco2Low}، وHCO3 {hco3} ليس مرتفعًا. إذن قُلاء تنفسي.", "en": "Alkalaemia with PaCO2 {paco2} below {paco2Low}, and HCO3 {hco3} is not high → respiratory alkalosis."},
+  "s2.met_alkalosis": {"ar": "الدم قلوي وHCO3 {hco3} أعلى من {hco3High}، وPaCO2 {paco2} ليس منخفضًا. إذن قُلاء استقلابي.", "en": "Alkalaemia with HCO3 {hco3} above {hco3High}, and PaCO2 {paco2} is not low → metabolic alkalosis."},
+  "s2.mixed_acidosis": {"ar": "الدم حمضي، وPaCO2 {paco2} مرتفع وHCO3 {hco3} منخفض معًا: كلاهما يخفض pH. إذن حُماض مختلط، تنفسي واستقلابي.", "en": "Acidaemia with PaCO2 {paco2} high and HCO3 {hco3} low together: both lower the pH → mixed respiratory and metabolic acidosis."},
+  "s2.mixed_alkalosis": {"ar": "الدم قلوي، وPaCO2 {paco2} منخفض وHCO3 {hco3} مرتفع معًا: كلاهما يرفع pH. إذن قُلاء مختلط، تنفسي واستقلابي.", "en": "Alkalaemia with PaCO2 {paco2} low and HCO3 {hco3} high together: both raise the pH → mixed respiratory and metabolic alkalosis."},
+  "s2.borderline": {"ar": "PaCO2 {paco2} وHCO3 {hco3} قريبان من الطبيعي؛ الاضطراب الأولي هو الأبعد نسبيًا عن 40 mmHg و24 mmol/L في اتجاه pH.", "en": "PaCO2 {paco2} and HCO3 {hco3} are near normal; the primary disorder is the one furthest (relatively) from 40 mmHg and 24 mmol/L in the direction of the pH."},
+  "s2.normal_ph_side": {"ar": "pH {ph} طبيعي لكن القيم غير طبيعية: تُحدَّد الجهة بالمقارنة مع {ref}، وقد يكون الاضطراب مختلطًا.", "en": "pH {ph} is normal but the values are not: the side is judged against {ref}, and a mixed disorder is possible."},
+  "s2.none": {"ar": "pH وPaCO2 وHCO3 كلها طبيعية: لا اضطراب حمضي قاعدي.", "en": "pH, PaCO2 and HCO3 are all normal: no acid–base disorder."},
+
+  "s3.winters_ok": {"ar": "معادلة Winter's: ⁦PaCO2 = 1.5 × {hco3} + 8 = {exp}⁩، والمقبول من {lo} إلى {hi}. PaCO2 المقيس {paco2} ضمن هذا المدى، إذن التعويض التنفسي مناسب.", "en": "Winter's formula: expected PaCO2 = 1.5 × {hco3} + 8 = {exp}, accepted {lo} to {hi}. Measured PaCO2 {paco2} is within → appropriate respiratory compensation."},
+  "s3.winters_high": {"ar": "معادلة Winter's: ⁦PaCO2 = 1.5 × {hco3} + 8 = {exp}⁩، والمقبول من {lo} إلى {hi}. PaCO2 المقيس {paco2} أعلى من {hi}: CO2 لا يُطرح كما هو متوقّع، إذن معه حُماض تنفسي.", "en": "Winter's formula: expected PaCO2 = 1.5 × {hco3} + 8 = {exp}, accepted {lo} to {hi}. Measured {paco2} is above {hi}: CO2 is not cleared as expected → an additional respiratory acidosis."},
+  "s3.winters_low": {"ar": "معادلة Winter's: ⁦PaCO2 = 1.5 × {hco3} + 8 = {exp}⁩، والمقبول من {lo} إلى {hi}. PaCO2 المقيس {paco2} أقل من {lo}: CO2 يُطرح أكثر من المتوقّع، إذن معه قُلاء تنفسي.", "en": "Winter's formula: expected PaCO2 = 1.5 × {hco3} + 8 = {exp}, accepted {lo} to {hi}. Measured {paco2} is below {lo}: more CO2 is cleared than expected → an additional respiratory alkalosis."},
+  "s3.metalk_ok": {"ar": "في Metabolic alkalosis يرتفع PaCO2 من 0.6 إلى 0.75 mmHg لكل 1 mmol/L زيادة في HCO3. الزيادة هنا {dh}، فالمتوقّع من {bLo} إلى {bHi}، والمقبول (± 2) من {lo} إلى {hi}. PaCO2 المقيس {paco2} ضمنه، إذن التعويض مناسب.", "en": "In metabolic alkalosis PaCO2 rises 0.6–0.75 mmHg per 1 mmol/L rise in HCO3. The rise here is {dh}, so expected {bLo} to {bHi}, accepted (± 2) {lo} to {hi}. Measured {paco2} is within → appropriate compensation."},
+  "s3.metalk_high": {"ar": "في Metabolic alkalosis يرتفع PaCO2 من 0.6 إلى 0.75 mmHg لكل 1 mmol/L زيادة في HCO3. الزيادة هنا {dh}، فالمقبول من {lo} إلى {hi}. PaCO2 المقيس {paco2} أعلى من {hi} (والتعويض وحده لا يُتوقّع أن يتجاوز {cap})، إذن معه حُماض تنفسي.", "en": "In metabolic alkalosis PaCO2 rises 0.6–0.75 mmHg per 1 mmol/L rise in HCO3. The rise here is {dh}, accepted {lo} to {hi}. Measured {paco2} is above {hi} (compensation alone should not exceed {cap}) → an additional respiratory acidosis."},
+  "s3.metalk_low": {"ar": "في Metabolic alkalosis يرتفع PaCO2 من 0.6 إلى 0.75 mmHg لكل 1 mmol/L زيادة في HCO3. الزيادة هنا {dh}، فالمقبول من {lo} إلى {hi}. PaCO2 المقيس {paco2} أقل من {lo}، إذن معه قُلاء تنفسي.", "en": "In metabolic alkalosis PaCO2 rises 0.6–0.75 mmHg per 1 mmol/L rise in HCO3. The rise here is {dh}, accepted {lo} to {hi}. Measured {paco2} is below {lo} → an additional respiratory alkalosis."},
+
+  "s3.racid_acute": {"ar": "PaCO2 أعلى من 40 mmHg بمقدار {dp}. HCO3 المتوقّع: حاد من {aLo} إلى {aHi} (1 إلى 2 لكل 10 mmHg)، مزمن من {cLo} إلى {cHi} (3 إلى 4 لكل 10 mmHg). HCO3 المقيس {hco3} أقرب إلى الحاد (الحدّ الفاصل {mid})، إذن حُماض تنفسي حاد.", "en": "PaCO2 is {dp} above 40 mmHg. Expected HCO3: acute {aLo}–{aHi} (1–2 per 10 mmHg), chronic {cLo}–{cHi} (3–4 per 10 mmHg). Measured HCO3 {hco3} is closer to acute (cut-off {mid}) → acute respiratory acidosis."},
+  "s3.racid_chronic": {"ar": "PaCO2 أعلى من 40 mmHg بمقدار {dp}. HCO3 المتوقّع: حاد من {aLo} إلى {aHi}، مزمن من {cLo} إلى {cHi}. HCO3 المقيس {hco3} أقرب إلى المزمن (الحدّ الفاصل {mid}): الكلى احتفظت بالبيكربونات، إذن حُماض تنفسي مزمن.", "en": "PaCO2 is {dp} above 40 mmHg. Expected HCO3: acute {aLo}–{aHi}, chronic {cLo}–{cHi}. Measured HCO3 {hco3} is closer to chronic (cut-off {mid}): the kidneys have retained bicarbonate → chronic respiratory acidosis."},
+  "s3.racid_plus_met_acid": {"ar": "PaCO2 أعلى من 40 mmHg بمقدار {dp}، فأقل HCO3 متوقّع (حاد) هو {aLo}. HCO3 المقيس {hco3} أقل من {low} (مع سماحية 2): أقل مما يفسّره CO2، إذن معه حُماض استقلابي.", "en": "PaCO2 is {dp} above 40 mmHg, so the lowest expected HCO3 (acute) is {aLo}. Measured HCO3 {hco3} is below {low} (allowing 2): lower than CO2 explains → an additional metabolic acidosis."},
+  "s3.racid_plus_met_alk": {"ar": "PaCO2 أعلى من 40 mmHg بمقدار {dp}، فأعلى HCO3 متوقّع (مزمن) هو {cHi}. HCO3 المقيس {hco3} أعلى من {high} (مع سماحية 2): أكثر مما يفسّره التعويض، إذن معه قُلاء استقلابي.", "en": "PaCO2 is {dp} above 40 mmHg, so the highest expected HCO3 (chronic) is {cHi}. Measured HCO3 {hco3} is above {high} (allowing 2): more than compensation explains → an additional metabolic alkalosis."},
+  "s3.ralk_acute": {"ar": "PaCO2 أقل من 40 mmHg بمقدار {dp}. HCO3 المتوقّع: حاد من {aLo} إلى {aHi} (ينخفض 1 إلى 2 لكل 10 mmHg)، مزمن من {cLo} إلى {cHi} (4 إلى 5 لكل 10 mmHg). HCO3 المقيس {hco3} أقرب إلى الحاد (الحدّ الفاصل {mid})، إذن قُلاء تنفسي حاد.", "en": "PaCO2 is {dp} below 40 mmHg. Expected HCO3: acute {aLo}–{aHi} (falls 1–2 per 10 mmHg), chronic {cLo}–{cHi} (4–5 per 10 mmHg). Measured HCO3 {hco3} is closer to acute (cut-off {mid}) → acute respiratory alkalosis."},
+  "s3.ralk_chronic": {"ar": "PaCO2 أقل من 40 mmHg بمقدار {dp}. HCO3 المتوقّع: حاد من {aLo} إلى {aHi}، مزمن من {cLo} إلى {cHi}. HCO3 المقيس {hco3} أقرب إلى المزمن (الحدّ الفاصل {mid}): الكلى طرحت البيكربونات، إذن قُلاء تنفسي مزمن.", "en": "PaCO2 is {dp} below 40 mmHg. Expected HCO3: acute {aLo}–{aHi}, chronic {cLo}–{cHi}. Measured HCO3 {hco3} is closer to chronic (cut-off {mid}): the kidneys have excreted bicarbonate → chronic respiratory alkalosis."},
+  "s3.ralk_plus_met_acid": {"ar": "PaCO2 أقل من 40 mmHg بمقدار {dp}، فأقل HCO3 متوقّع (مزمن) هو {cLo}. HCO3 المقيس {hco3} أقل من {low} (مع سماحية 2)، إذن معه حُماض استقلابي.", "en": "PaCO2 is {dp} below 40 mmHg, so the lowest expected HCO3 (chronic) is {cLo}. Measured HCO3 {hco3} is below {low} (allowing 2) → an additional metabolic acidosis."},
+  "s3.ralk_plus_met_alk": {"ar": "PaCO2 أقل من 40 mmHg بمقدار {dp}، فأعلى HCO3 متوقّع (حاد) هو {aHi}. HCO3 المقيس {hco3} أعلى من {high} (مع سماحية 2)، إذن معه قُلاء استقلابي.", "en": "PaCO2 is {dp} below 40 mmHg, so the highest expected HCO3 (acute) is {aHi}. Measured HCO3 {hco3} is above {high} (allowing 2) → an additional metabolic alkalosis."},
+  "s3.both_primary": {"ar": "PaCO2 {paco2} وHCO3 {hco3} يدفعان pH بنفس الاتجاه: لا يوجد تعويض، فالاضطرابان أوليّان معًا.", "en": "PaCO2 {paco2} and HCO3 {hco3} push the pH the same way: there is no compensation; both disorders are primary."},
+
+  "s4.ag": {"ar": "⁦AG = Na − (Cl + HCO3) = {na} − ({cl} + {hco3}) = {ag}⁩ mmol/L.", "en": "AG = Na − (Cl + HCO3) = {na} − ({cl} + {hco3}) = {ag} mmol/L."},
+  "s4.ag_corrected": {"ar": "الألبومين {alb} g/L، فالفجوة المصحّحة: ⁦{ag} + 0.25 × (40 − {alb}) = {agc}⁩ mmol/L. كل نقص 1 g/L في الألبومين يخفض AG بمقدار 0.25.", "en": "Albumin is {alb} g/L, so the corrected gap is {ag} + 0.25 × (40 − {alb}) = {agc} mmol/L. Each 1 g/L fall in albumin lowers the AG by 0.25."},
+  "s4.high": {"ar": "{used} أعلى من {agHigh}، إذن الفجوة الأنيونية مرتفعة.", "en": "{used} is above {agHigh} → high anion gap."},
+  "s4.normal": {"ar": "{used} لا يتجاوز {agHigh}، إذن الفجوة الأنيونية طبيعية.", "en": "{used} is not above {agHigh} → normal anion gap."},
+
+  "s5.final": {"ar": "بجمع الخطوات: {dx}.", "en": "Putting the steps together: {dx}."},
+  "s5.normal_ph_mixed": {"ar": "الدرس: pH كان طبيعيًا، ومع ذلك يوجد اضطرابان متعاكسان. pH الطبيعي لا يعني غازات طبيعية؛ PaCO2 وHCO3 يُقرآن دائمًا.", "en": "The lesson: the pH was normal, yet there are two opposing disorders. A normal pH does not mean a normal gas; always read PaCO2 and HCO3."},
+  "s5.high_ag_note": {"ar": "تنبيه: الفجوة الأنيونية {used} مرتفعة دون حُماض استقلابي ظاهر؛ قد يوجد حُماض استقلابي مخفي (يحتاج delta ratio، وهو خارج هذا التمرين).", "en": "Note: the anion gap {used} is high without an obvious metabolic acidosis; a hidden metabolic acidosis is possible (needs the delta ratio, outside this exercise)."}
+ },
+ "learn": {
+  "_needs_review": true,
+  "_note": "Learn cards shown before the exercises. Each example/check is a case from our generator (level + kind + seed = always the same values); 'expect' is the answer of the card's step and the tests check it against the interpreter. Numbers in the lines come from abg_rules.dart (sources in sources.json). resources: only links the team has added and checked.",
+  "cards": [
+   {
+    "id": "acidity",
+    "needs_review": true,
+    "title": {"ar": "حموضة الدم: حُماض أم قُلاء؟", "en": "pH: acidaemia or alkalaemia?"},
+    "lines": [
+     {"ar": "نبدأ دائمًا بـ pH، ومداه الطبيعي من 7.35 إلى 7.45.", "en": "Always start with the pH; the normal range is 7.35–7.45."},
+     {"ar": "pH أقل من 7.35 يعني حُماض الدم (Acidaemia).", "en": "A pH below 7.35 is acidaemia."},
+     {"ar": "pH أعلى من 7.45 يعني قُلاء الدم (Alkalaemia).", "en": "A pH above 7.45 is alkalaemia."},
+     {"ar": "pH الطبيعي لا يعني غازات طبيعية: إذا كان PaCO2 أو HCO3 خارج المدى، فقد يوجد اضطرابان يلغي أحدهما أثر الآخر.", "en": "A normal pH does not mean a normal gas: if PaCO2 or HCO3 is out of range, two disorders may be cancelling each other out."}
+    ],
+    "example": {"level": 1, "kind": "RA_ACUTE", "seed": 2, "expect": "acidaemia"},
+    "check": {
+     "level": 3, "kind": "MIX_HAG_RALK", "seed": 1, "expect": "normal",
+     "question": {"ar": "ماذا يُظهر pH في هذه الحالة؟", "en": "What does the pH show in this case?"}
+    },
+    "resources": []
+   },
+   {
+    "id": "primary",
+    "needs_review": true,
+    "title": {"ar": "الاضطراب الأولي", "en": "The primary disorder"},
+    "lines": [
+     {"ar": "السؤال: أيّ قيمة تفسّر اتجاه pH؟", "en": "The question: which value explains the direction of the pH?"},
+     {"ar": "PaCO2 يتصرّف كحمض: مرتفع (أعلى من 45 mmHg أو 6.0 kPa) يعني حُماضًا تنفسيًا، ومنخفض (أقل من 35 mmHg أو 4.7 kPa) يعني قُلاءً تنفسيًا.", "en": "PaCO2 acts as an acid: high (above 45 mmHg or 6.0 kPa) means respiratory acidosis; low (below 35 mmHg or 4.7 kPa) means respiratory alkalosis."},
+     {"ar": "HCO3 قاعدة: منخفض (أقل من 22 mmol/L) يعني حُماضًا استقلابيًا، ومرتفع (أعلى من 26) يعني قُلاءً استقلابيًا.", "en": "HCO3 is a base: low (below 22 mmol/L) means metabolic acidosis; high (above 26) means metabolic alkalosis."},
+     {"ar": "إذا دفعت القيمتان pH بنفس الاتجاه فالاضطراب مختلط. وإذا كان pH طبيعيًا والقيم غير طبيعية، تُحدَّد الجهة بالمقارنة مع 7.40.", "en": "If both values push the pH the same way, the disorder is mixed. If the pH is normal but the values are not, judge the side against 7.40."}
+    ],
+    "example": {"level": 1, "kind": "MA_HAG", "seed": 2, "expect": "met_acidosis"},
+    "check": {
+     "level": 1, "kind": "RALK_ACUTE", "seed": 2, "expect": "resp_alkalosis",
+     "question": {"ar": "ما الاضطراب الأولي في هذه الحالة؟", "en": "What is the primary disorder in this case?"}
+    },
+    "resources": []
+   },
+   {
+    "id": "compensation",
+    "needs_review": true,
+    "title": {"ar": "التعويض: كما هو متوقّع؟", "en": "Compensation: as expected?"},
+    "lines": [
+     {"ar": "الجسم يحاول إرجاع pH نحو الطبيعي: الرئتان تعوّضان عن الاضطراب الاستقلابي، والكلى عن الاضطراب التنفسي.", "en": "The body tries to bring the pH back: the lungs compensate for a metabolic disorder, the kidneys for a respiratory one."},
+     {"ar": "حُماض استقلابي، معادلة Winter's: ⁦PaCO2 = 1.5 × HCO3 + 8 (± 2) mmHg⁩.", "en": "Metabolic acidosis, Winter's formula: PaCO2 = 1.5 × HCO3 + 8 (± 2) mmHg."},
+     {"ar": "اضطراب تنفسي: لكل 10 mmHg يتغيّرها PaCO2 عن 40، يتغيّر HCO3 من 1 إلى 2 في الحاد، ومن 3 إلى 4 (حُماض) أو من 4 إلى 5 (قُلاء) في المزمن.", "en": "Respiratory disorder: for every 10 mmHg change in PaCO2 from 40, HCO3 changes by 1–2 when acute, and by 3–4 (acidosis) or 4–5 (alkalosis) when chronic."},
+     {"ar": "إذا كانت القيمة المقيسة خارج المدى المتوقّع، فهناك اضطراب ثانٍ.", "en": "If the measured value is outside the expected range, there is a second disorder."}
+    ],
+    "example": {"level": 2, "kind": "MA_HAG", "seed": 4, "expect": "appropriate"},
+    "check": {
+     "level": 2, "kind": "RA_CHRONIC", "seed": 1, "expect": "chronic",
+     "question": {"ar": "هل التعويض حاد أم مزمن في هذه الحالة؟", "en": "Is this acute or chronic?"}
+    },
+    "resources": []
+   },
+   {
+    "id": "gap",
+    "needs_review": true,
+    "title": {"ar": "الفجوة الأنيونية (AG)", "en": "The anion gap (AG)"},
+    "lines": [
+     {"ar": "الفجوة الأنيونية تساعد في معرفة سبب الحُماض الاستقلابي.", "en": "The anion gap helps to find the cause of a metabolic acidosis."},
+     {"ar": "⁦AG = Na − (Cl + HCO3)⁩، وأعلى من 12 mmol/L يعني فجوة مرتفعة.", "en": "AG = Na − (Cl + HCO3); above 12 mmol/L is a high gap."},
+     {"ar": "الألبومين المنخفض يخفي الفجوة: ⁦AG corrected = AG + 0.25 × (40 − albumin g/L)⁩.", "en": "Low albumin hides a gap: corrected AG = AG + 0.25 × (40 − albumin in g/L)."},
+     {"ar": "في هذا المدرّب تُحسب AG في كل حالة، والجواب مقبول ضمن ± 1.", "en": "In this trainer the AG is worked out in every case; answers within ± 1 are accepted."}
+    ],
+    "example": {"level": 2, "kind": "MA_HAG", "seed": 74, "expect": "high"},
+    "check": {
+     "level": 2, "kind": "MA_NAG", "seed": 4, "expect": "normal",
+     "question": {"ar": "ما تصنيف الفجوة الأنيونية في هذه الحالة؟", "en": "What is the anion-gap class in this case?"}
+    },
+    "resources": []
+   },
+   {
+    "id": "final",
+    "needs_review": true,
+    "title": {"ar": "التفسير النهائي", "en": "The final interpretation"},
+    "lines": [
+     {"ar": "التفسير النهائي يجمع الخطوات بالترتيب.", "en": "The final interpretation joins the steps in order."},
+     {"ar": "اضطراب واحد: الاضطراب الأولي مع نتيجة التعويض (مناسب، أو حاد، أو مزمن).", "en": "One disorder: the primary disorder with the compensation result (appropriate, acute or chronic)."},
+     {"ar": "اضطرابان: نذكر الاثنين، مثلًا حُماض استقلابي بفجوة مرتفعة + حُماض تنفسي.", "en": "Two disorders: name both, for example high-AG metabolic acidosis + respiratory acidosis."},
+     {"ar": "في الحُماض الاستقلابي نذكر نوع الفجوة الأنيونية (مرتفعة أو طبيعية).", "en": "In a metabolic acidosis, name the anion-gap type (high or normal)."}
+    ],
+    "example": {"level": 3, "kind": "MIX_HAG_RA", "seed": 9, "expect": "acidosis_high_ag+acidosis"},
+    "check": {
+     "level": 2, "kind": "RALK_CHRONIC", "seed": 1, "expect": "none+alkalosis_chronic",
+     "question": {"ar": "ما التفسير النهائي لهذه الحالة؟", "en": "What is the final interpretation of this case?"}
+    },
+    "resources": []
+   }
+  ]
+ }
+}

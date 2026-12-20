@@ -257,36 +257,84 @@ body.vrmode #screen2d { display:none !important; }
 .modeOpt span { font-size: 13px; color: var(--muted); line-height: 1.5; }
 .modeOpt:hover, .modeOpt:focus-visible { border-color: var(--accent); outline: none; }
 .repMeta { font-size: 13px; color: var(--muted); }
+.repReveal .repCase { font-weight: 700; }
+.repReveal .repDx { margin-top: 4px; font-weight: 400; line-height: 1.5; }
 .repItem.tline { direction: rtl; justify-content: space-between; }
+/* التقرير النهائي المقروء: مفتاح الرموز، البنود الحرجة، وبند بثلاثة أسطر (اسم/حالة، دليل، لماذا يهم). */
+.repLegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted);
+             padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; }
+.repLegend b { color: var(--text); }
+.repCrit ul { margin: 4px 0 0; padding-inline-start: 20px; font-weight: 400; line-height: 1.5; }
+.repExaminer .repMeta, .repAutoNote { line-height: 1.5; }
+.repItem.ritem { display: block; direction: rtl; }
+.repDomains .repItem { direction: rtl; }
+.ritem .rtop { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.ritem .rlabel { overflow-wrap: anywhere; }
+.ritem .rcrit { color: #e0b15a; }
+.ritem .rev, .ritem .rwhy, .ritem .rlesson { font-size: 12px; color: var(--muted); margin-top: 3px;
+                                             line-height: 1.5; overflow-wrap: anywhere; }
+.ritem .rwhy a { color: var(--accent); }
+.ritem button.repLesson { padding: 3px 10px; font-size: 12px; margin-top: 2px; }
+.st.o-done { color: #6fcf8a; }
+.st.o-not_done { color: #ff8a80; } .st.o-examiner { color: #c9b06a; }
 .callBtn { padding: 4px 10px; font-size: 12.5px; }
 .callBtn.on { border-color: var(--crit); color: #ff8a80; }
+/* مقبض درج اللوحة السفلية: يظهر فقط في عرض الجوال أفقيًا أدناه. */
+#panelHandle { display: none; }
+
 /* ============ الجوال أفقيًا (داخل تطبيق Flutter أو متصفّح الجوال) ============
-   الشرط: شاشة لمس (pointer:coarse + hover:none) قصيرة (ارتفاع ≤ 500px) بالعرض.
-   الديسكتوب (ماوس) والنظارة (ارتفاع كبير، و?vr=1) لا يطابقانه ⇒ لا يتغيّر عليهما شيء.
-   المشكلة التي يحلّها: على 390px ارتفاع كانت اللوحة السفلية (~410px) تأخذ الصفحة
-   كلها فيصير ارتفاع المشهد 0 ويغطّي الكانفس الأزرار. هنا: المشهد يسار واللوحة عمود يمين،
-   أهداف اللمس ≥ 44px، ومراعاة الحوافّ الآمنة (notch) عبر env(safe-area-inset-*). */
-@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) and (hover: none) {
-  body:not(.vrmode) .wrap { flex-direction: row-reverse; max-width: none; }   /* RTL: المشهد يسار، اللوحة يمين */
-  body:not(.vrmode) .stage { flex: 1 1 auto; min-width: 0; height: 100%; }
+   الشرط: شاشة قصيرة بالعرض (ارتفاع ≤ 500px). لا شرط pointer/hover: محاكي أندرويد
+   وبعض أجهزة WebView (فأرة، قلم، DeX) تُبلغ hover:hover فلم يكن الشرط القديم يطابق،
+   فتبقى اللوحة السفلية بطولها (~410px) وتُقصّ خارج الشاشة.
+   الديسكتوب العادي (مثل 1440×900) والنظارة (ارتفاع كبير، و?vr=1) لا يطابقانه.
+   الحلّ: المشهد 3D يملأ الشاشة، واللوحة درج سفلي في مجرى الصفحة (لا فوق المشهد، فلا
+   يغطّي الشاشتين داخل الغرفة ولا #screen2d): مطويّ داخل الحالة (المقبض + سطر الحالة)،
+   ومفتوحًا يتمرّر داخليًا وارتفاعه ≤ 58% من الشاشة (المشهد يبقى الأكبر) ولا يصل أبدًا
+   إلى 64px العليا (زرّ الإغلاق X في التطبيق أعلى اليسار). الحوافّ الآمنة (notch) عبر
+   env(safe-area-inset-*). */
+@media (orientation: landscape) and (max-height: 500px) {
+  body:not(.vrmode) .wrap { flex-direction: column; max-width: none; height: 100%; }
+  body:not(.vrmode) .stage { flex: 1 1 auto; min-width: 0; min-height: 0; }
   body:not(.vrmode) #avatar { min-height: 0; }
   body:not(.vrmode) #panel {
-    flex: 0 0 clamp(270px, 36vw, 340px); height: 100%; min-height: 0; overflow-y: auto;
-    overscroll-behavior: contain; gap: 6px;
-    padding: calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right))
-             calc(8px + env(safe-area-inset-bottom)) 10px; }
+    flex: 0 0 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; gap: 6px;
+    max-height: min(58%, calc(100% - 64px - env(safe-area-inset-top)));
+    border-top: 1px solid var(--rule); border-radius: 14px 14px 0 0;
+    padding: 4px calc(10px + env(safe-area-inset-right))
+             calc(6px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
   body:not(.vrmode) .hint { display: none; }                 /* ملاحظة تشغيل للمطوّرين */
-  body:not(.vrmode) #vrBtn { display: none !important; }     /* لا WebXR على الجوال؛ الزرّ رابط خارجي */
+  body:not(.vrmode) #vrBtn { display: none !important; }     /* لا WebXR على الجوال */
 
-  /* المحادثة تملأ العمود: السجلّ يتمدّد، والأزرار شبكة 3 أعمدة تحته */
-  /* السجلّ وحده ينكمش؛ إن لم يكفِ الارتفاع يتمرّر العمود كله بدل أن تتراكب العناصر */
-  body:not(.vrmode) #chatArea:not([hidden]) { display: flex; flex-direction: column; flex: 1 1 auto;
+  /* المقبض: داخل الحالة فقط (قبلها: الدخول والربط ظاهران كاملين) */
+  body.in-case:not(.vrmode) #panelHandle {
+    display: flex; align-items: center; justify-content: center; gap: 8px; order: -1;
+    flex: 0 0 auto; position: sticky; top: -4px; z-index: 2; width: 100%; min-height: 44px;
+    padding: 4px 12px; background: var(--panel); color: var(--text); font-size: 14px;
+    font-weight: 600; border: 0; border-radius: 10px; }
+  #panelHandle .phGrip { width: 36px; height: 4px; border-radius: 2px; background: var(--rule); }
+  #panelHandle .phChev { font-size: 11px; color: var(--muted); transition: transform .15s; }
+  body.sheet-open #panelHandle .phChev { transform: rotate(180deg); }
+
+  /* مطويّ (افتراضي داخل الحالة): المقبض + سطر الحالة في صف واحد، والباقي مخفيّ */
+  body.in-case:not(.vrmode):not(.sheet-open) #panel {
+    flex-direction: row; align-items: center; overflow: hidden; gap: 8px; }
+  /* #caseArea و#caseLoading طبقتان fixed بملء الشاشة داخل #panel: لا تُطويان أبدًا */
+  body.in-case:not(.vrmode):not(.sheet-open)
+    #panel > :not(#panelHandle):not(#status):not(#caseArea):not(#caseLoading) {
+    display: none !important; }
+  body.in-case:not(.vrmode):not(.sheet-open) #panelHandle { width: auto; }
+  body.in-case:not(.vrmode):not(.sheet-open) #status {
+    flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* مفتوحًا: المحادثة عمود؛ السجلّ ينكمش أولًا، والأزرار شبكة 3 أعمدة تحته.
+     إن لم يكفِ الارتفاع يتمرّر الدرج نفسه بدل أن تتراكب العناصر. */
+  body:not(.vrmode) #chatArea:not([hidden]) { display: flex; flex-direction: column; flex: 0 0 auto;
                                               gap: 6px; }
   body:not(.vrmode) #chatArea > *, body:not(.vrmode) #panel > * { flex-shrink: 0; }
   body:not(.vrmode) #chatArea > .row:has(#lipMode) { display: none; }   /* مقارنة حركة الفم: أداة عرض للديسكتوب */
   body:not(.vrmode) #chatArea .shareSlot { margin-bottom: 0; padding: 4px 8px; gap: 4px 8px; font-size: 13px; }
   body:not(.vrmode) #chatArea .shareSlot .shareCode { font-size: 15px; }
-  body:not(.vrmode) #transcript { flex: 1 1 0; min-height: 72px; max-height: none; font-size: 14px;
+  body:not(.vrmode) #transcript { min-height: 48px; max-height: 22vh; font-size: 14px;
                                   line-height: 1.6; padding: 6px 10px; }
   body:not(.vrmode) #chatArea > .row:has(#chatInput) {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 0 !important; }
@@ -295,6 +343,10 @@ body.vrmode #screen2d { display:none !important; }
                                             white-space: normal; overflow-wrap: anywhere; }
   body:not(.vrmode) #status { font-size: 13px; min-height: 18px; }
   body:not(.vrmode) #chatArea .modeClock { margin-bottom: 0; padding: 3px 10px; font-size: 13px; }
+
+  /* داخل التطبيق: زرّ الإغلاق X (Flutter) أعلى اليسار ~56px؛ لا شيء قابل للنقر تحته */
+  body.in-app #caseArea { padding-left: calc(64px + env(safe-area-inset-left)); }
+  body.in-app #endOverlay { padding-left: calc(64px + env(safe-area-inset-left)); }
 
   /* أهداف اللمس ≥ 44px */
   #panel button, #panel select, #panel input,

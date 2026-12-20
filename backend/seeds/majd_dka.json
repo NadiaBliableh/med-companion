@@ -1,6 +1,8 @@
 {
   "case": {
     "title": "Vomiting, abdominal pain and thirst – Diabetic ketoacidosis",
+    "case_key": "majd_dka",
+    "display_title": "Vomiting, abdominal pain and thirst",
     "specialty": "Endocrinology",
     "difficulty": "medium"
   },

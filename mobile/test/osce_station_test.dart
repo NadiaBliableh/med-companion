@@ -4,6 +4,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mobile/l10n/app_language.dart';
 import 'package:mobile/osce/osce_models.dart';
 import 'package:mobile/osce/osce_specialty_screen.dart';
@@ -11,6 +13,9 @@ import 'package:mobile/osce/patient_station_screen.dart';
 import 'package:mobile/osce/station_system_ui.dart';
 import 'package:mobile/osce/station_url.dart';
 import 'package:mobile/osce/station_webview.dart';
+import 'package:mobile/osce_prep/prep_lesson_link.dart';
+import 'package:mobile/profile/pair_device_screen.dart';
+import 'package:mobile/profile/profile_api.dart';
 import 'package:mobile/services/auth_service.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
@@ -272,6 +277,7 @@ void main() {
       expect(find.byKey(const ValueKey('station-mode-sheet')), findsOneWidget);
       expect(find.text('Practice'), findsOneWidget);
       expect(find.text('Exam'), findsOneWidget);
+      expect(find.byKey(const ValueKey('station-open-headset')), findsNothing); // بلا api
       expect(find.byType(StationWebViewScreen), findsNothing); // لا محطة قبل الاختيار
       await tester.tap(find.byKey(const ValueKey('station-mode-exam')));
       await tester.pump();
@@ -303,6 +309,44 @@ void main() {
       expect(find.byKey(const ValueKey('station-mode-sheet')), findsNothing);
       expect(find.byType(StationWebViewScreen), findsNothing);
       expect(platform.controller, isNull);
+    });
+
+    testWidgets('mode sheet → "Open on a VR headset" shows the existing pairing screen',
+        (tester) async {
+      final requests = <http.Request>[];
+      final api = ProfileApi(
+        baseUrl: 'http://server.test',
+        readToken: () async => 't' * 43,
+        clearToken: () async {},
+        client: MockClient((r) async {
+          requests.add(r);
+          return http.Response('{}', 404);
+        }),
+      );
+      await tester.binding.setSurfaceSize(const Size(844, 390)); // جوال أفقيًا
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(MaterialApp(
+        home: OsceSpecialtyScreen(specialtyKey: 'cardiology', api: api, cases: [
+          OsceCase(id: 21, title: 'Chest pain', specialty: 'Cardiology', difficulty: 'medium',
+              patientAge: 57, patientSex: 'male'),
+        ]),
+      ));
+      await tester.tap(find.text('Chest pain'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('station-open-headset')), 120,
+          scrollable: find.byType(Scrollable).last);
+      expect(find.text('Open on a VR headset'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('station-open-headset')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('station-mode-sheet')), findsNothing);
+      expect(find.byType(PairDeviceScreen), findsOneWidget);
+      expect(find.byKey(const ValueKey('headset-steps')), findsOneWidget);
+      expect(tester.widget<SelectableText>(find.byKey(const ValueKey('headset-address'))).data,
+          _station.toString());
+      expect(find.text('Pairing code'), findsOneWidget); // نفس شاشة الربط الموجودة
+      expect(find.byType(StationWebViewScreen), findsNothing); // لا محطة على الجوال
+      expect(requests, isEmpty); // لا طلب قبل كتابة الكود
+      expect(tester.takeException(), isNull); // لا overflow على 844×390
     });
 
     /// الصفحة حمّلت ⇒ يختفي مؤشّر التحميل.
@@ -392,6 +436,56 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(StationWebViewScreen), findsNothing);
       expect((result! as StationExitResult).sessionEnded, isFalse);
+    });
+
+    test('open_lesson message: only a plain lesson id is accepted', () {
+      expect(stationLessonFromMessage('open_lesson:im.cvs.chest-pain'), 'im.cvs.chest-pain');
+      for (final bad in ['open_lesson:', 'open_lesson:../x', 'open_lesson:im cvs',
+                         'open_lesson:IM.CVS', 'im.cvs.chest-pain', 'close', 'session_ended',
+                         'open_lesson:${'a' * 101}']) {
+        expect(stationLessonFromMessage(bad), isNull, reason: bad);
+      }
+    });
+
+    testWidgets('report lesson link: ignored before the end, then replaces the station',
+        (tester) async {
+      Object? result;
+      await tester.pumpWidget(MaterialApp(
+        home: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () async {
+              result = await Navigator.of(context).push<Object?>(MaterialPageRoute<Object?>(
+                  builder: (_) => const StationWebViewScreen(caseId: 4)));
+            },
+            child: const Text('open'),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('open'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      final c = platform.controller!;
+      await finishLoading(tester);
+      c.post('open_lesson:im.cvs.chest-pain'); // الجلسة لم تنتهِ: لا شيء
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(StationWebViewScreen), findsOneWidget);
+      c.post(stationMsgSessionEnded);
+      c.post('open_lesson:../catalog'); // معرّف غير صالح: لا شيء
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(StationWebViewScreen), findsOneWidget);
+      chrome.clear();
+      c.post('open_lesson:im.cvs.chest-pain');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500)); // يبدأ الانتقال
+      await tester.pump(const Duration(milliseconds: 500)); // ينتهي (لا pumpAndSettle: مؤشّر تحميل)
+      expect(find.byType(StationWebViewScreen), findsNothing);
+      final lesson = tester.widget<PrepLessonByIdScreen>(find.byType(PrepLessonByIdScreen));
+      expect(lesson.lessonId, 'im.cvs.chest-pain');
+      expect(result, isA<StationExitResult>());
+      expect((result! as StationExitResult).sessionEnded, isTrue);
+      expect(chrome.map((m) => m.method), contains('SystemChrome.setPreferredOrientations'));
+      await tester.pumpWidget(const SizedBox()); // الدرس نفسه مختبَر في osce_prep_test
+      await tester.pump(const Duration(seconds: 5));
     });
 
     testWidgets('offline error shows retry; retry loads again', (tester) async {

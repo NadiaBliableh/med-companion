@@ -28,7 +28,7 @@
 case          title, specialty, difficulty
 version       patient_name, patient_age, patient_sex, chief_complaint,
               expected_diagnosis, student_instructions, time_limit_minutes,
-              pass_mark, avatar_settings
+              pass_mark, avatar_settings, exam_minutes (اختياري)
 facts[]       category, fact_key, fact_value (إنجليزي، للمصنّف),
               patient_answer (جواب المريض باللهجة)
 findings[]    finding_key, finding_type, finding_name, result_text, unit,
@@ -47,6 +47,11 @@ sources[]     title, source_type, url, used_for
   `escalation` ← Escalate.
 - `avatar_settings`: الأفاتار والعلامات الظاهرة، مشروحة في `docs/AVATAR_SIGNS.md`.
 - `pass_mark` في الحالات الجديدة = 60% من مجموع الدرجات (مثل أبو أحمد).
+- وضع المحطة: يختاره الطالب عند فتح الحالة. **تدريب**: نقاط الإرشاد وأسماء المواقع
+  ظاهرة، بلا حدّ زمني (عدّاد تصاعدي للمعلومة). **اختبار**: بلا إرشاد، عدّاد تنازلي
+  مدته `exam_minutes` (بلا قيمة = 8 دقائق)، وعند انتهائه ينتقل لنموذج التسليم.
+  الخادم يُغلق جلسة الاختبار تلقائيًا عند `time_limit_minutes` أو بعد `exam_minutes` + دقيقتين،
+  أيّهما أبعد؛ جلسة التدريب لا تُغلق تلقائيًا. التقييم نفسه لا يتغيّر بالوضع.
 - `review` (اختياري، لا يُزرع): `needs_review` وقائمة البنود التي تحتاج مراجعة الطبيب
   مع السبب. موجود في الحالات الأربع الأخيرة.
 

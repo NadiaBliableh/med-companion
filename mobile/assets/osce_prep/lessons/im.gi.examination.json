@@ -1,6 +1,6 @@
 {
   "id": "im.gi.examination",
-  "version": 2,
+  "version": 3,
   "title": {
     "ar": "فحص البطن الكامل",
     "en": "Full abdominal examination"
@@ -10,6 +10,24 @@
     "en": "The gastrointestinal examination from the hands to the abdomen in a fixed order: inspection, light then deep palpation, palpation of the organs, percussion and auscultation, linking the signs to a diagnosis."
   },
   "minutes": 12,
+  "scenario": {
+    "vignette": {
+      "ar": "رجل في منتصف العمر يشكو من انتفاخ البطن وانزعاج في أعلاه.",
+      "en": "A middle-aged man has abdominal swelling and discomfort in the upper abdomen."
+    },
+    "task": {
+      "ar": "فحص البطن. قد يقول الممتحن «البطن فقط دون اليدين»، ثم يسأل عن الأعضاء المجسوسة وكيف يُفرَّق الطحال عن الكلية.",
+      "en": "An abdominal examination. The examiner may say \"abdomen only, without the hands\", then asks about the organs felt and how a spleen is told from a kidney."
+    },
+    "minutes": 7,
+    "note": {
+      "ar": "حوالي 7 دقائق للغرفة. العلامة كما وردت في تقرير إحدى الدفعات: 7.5 للفحص و2.5 للنقاش.",
+      "en": "About 7 minutes per room. Marks as reported by one batch: 7.5 for the examination and 2.5 for the discussion."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Room timing (about 7 minutes) and the 7.5/2.5 mark split come from students' reports (batch 121), not from the department; confirm before the exam season."
+  },
   "pre_question": {
     "id": "pre",
     "question": {
@@ -385,6 +403,237 @@
       "en": "Forgetting hand hygiene and covering the patient afterwards."
     }
   ],
+  "checkpoints": [
+    {
+      "id": "c-history",
+      "section": "history",
+      "question": {
+        "ar": "براز أسود لزج كريه الرائحة. على ماذا يدل؟",
+        "en": "Black, sticky, foul-smelling stool: what does it point to?"
+      },
+      "options": [
+        {
+          "ar": "نزيف من الجهاز الهضمي العلوي",
+          "en": "Bleeding from the upper gastrointestinal tract"
+        },
+        {
+          "ar": "انسداد القنوات الصفراوية",
+          "en": "Obstruction of the bile ducts"
+        },
+        {
+          "ar": "التهاب الزائدة",
+          "en": "Appendicitis"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "البراز الأسود يدل على نزيف علوي، والبراز الفاتح مع بول غامق يدل على انسداد صفراوي.",
+        "en": "Black stool points to an upper bleed; pale stool with dark urine points to biliary obstruction."
+      }
+    },
+    {
+      "id": "c-examination",
+      "section": "examination",
+      "question": {
+        "ar": "المريض يشير إلى منطقة مؤلمة في البطن. متى تُجسّ؟",
+        "en": "The patient points to a painful area of the abdomen. When is it palpated?"
+      },
+      "options": [
+        {
+          "ar": "أولاً، لتحديد المشكلة بسرعة",
+          "en": "First, to find the problem quickly"
+        },
+        {
+          "ar": "لا تُجسّ أبداً",
+          "en": "Never"
+        },
+        {
+          "ar": "آخراً، مع مراقبة وجه المريض",
+          "en": "Last, while watching the patient's face"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "الجسّ يبدأ من أبعد منطقة عن الألم. جسّ منطقة الألم أولاً خطأ حقيقي تكرر في تقارير النجاح.",
+        "en": "Palpation starts furthest from the pain. Palpating the painful area first is a real mistake repeated in the An-Najah reports."
+      }
+    },
+    {
+      "id": "c-investigations",
+      "section": "investigations",
+      "question": {
+        "ar": "ما أول تصوير للكبد والمرارة والطحال والاستسقاء؟",
+        "en": "What is the first imaging test for the liver, gallbladder, spleen and ascites?"
+      },
+      "options": [
+        {
+          "ar": "التصوير المقطعي",
+          "en": "CT"
+        },
+        {
+          "ar": "الأمواج فوق الصوتية للبطن",
+          "en": "Abdominal ultrasound"
+        },
+        {
+          "ar": "صورة بطن بسيطة",
+          "en": "A plain abdominal X-ray"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الأمواج فوق الصوتية هي التصوير الأول، وبها يُؤكَّد تضخّم الكبد.",
+        "en": "Ultrasound is the first imaging test, and it confirms an enlarged liver."
+      }
+    },
+    {
+      "id": "c-pitfalls",
+      "section": "pitfalls",
+      "question": {
+        "ar": "لماذا يبدأ جسّ الكبد والطحال من الحفرة الحرقفية اليمنى؟",
+        "en": "Why does palpation for the liver and spleen start in the right iliac fossa?"
+      },
+      "options": [
+        {
+          "ar": "لأنها أقل ألماً دائماً",
+          "en": "Because it is always the least painful"
+        },
+        {
+          "ar": "لأن الأمعاء هناك",
+          "en": "Because the bowel is there"
+        },
+        {
+          "ar": "حتى لا يفوت عضو متضخم جداً",
+          "en": "So that a very enlarged organ is not missed"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "البدء من تحت الأضلاع مباشرة يفوّت حافة عضو متضخم نزل إلى الأسفل.",
+        "en": "Starting just under the ribs misses the edge of an enlarged organ that has come down low."
+      }
+    }
+  ],
+  "examiner": {
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Questions and mistakes are students' recollections of their rooms, not a medical reference. The short answers were written from the lesson's sources and standard teaching; a doctor reviews every answer before release. e7 (borders of Traube's area) is worded loosely on purpose: the reports say students could not give the borders, and no exact borders were verified here.",
+    "seconds": 150,
+    "questions": [
+      {
+        "id": "e1",
+        "asked": true,
+        "question": {
+          "ar": "ما ثلاث طرق للتفريق بين الطحال والكلية؟",
+          "en": "Give three ways to tell a spleen from a kidney."
+        },
+        "answer": {
+          "ar": "الطحال: لا يمكن الوصول إلى حافته العليا، له ثلمة، وأصمّ بالقرع. الكلية: تُجسّ بين اليدين (ballotable) ويمكن الوصول فوقها.",
+          "en": "The spleen: its upper border cannot be reached, it has a notch, and it is dull to percussion. The kidney: it is ballotable and one can get above it."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e2",
+        "asked": true,
+        "question": {
+          "ar": "أين يُتسمّع في البطن وماذا يُسمع؟",
+          "en": "Where is the abdomen auscultated, and for what?"
+        },
+        "answer": {
+          "ar": "أصوات الأمعاء، لغط الشريان الكلوي على جانبي السرّة وفوقها قليلاً، لغط الأبهر فوق السرّة، ولغط كبدي فوق الكبد.",
+          "en": "Bowel sounds, a renal bruit to each side of and just above the umbilicus, an aortic bruit above the umbilicus, and a hepatic bruit over the liver."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e3",
+        "asked": true,
+        "question": {
+          "ar": "كيف يُفرَّق الاستسقاء الكبير عن البسيط بالفحص؟",
+          "en": "How is massive ascites told from mild ascites on examination?"
+        },
+        "answer": {
+          "ar": "البسيط والمتوسط: الأصمّية المتنقلة. الكبير المتوتر: رعشة السائل (fluid thrill).",
+          "en": "Mild to moderate: shifting dullness. Massive and tense: a fluid thrill."
+        },
+        "source": "OSCE Stop: Abdominal_Exam.pdf, p. 2"
+      },
+      {
+        "id": "e4",
+        "asked": true,
+        "question": {
+          "ar": "ما أسباب تضخّم الكبد وتضخّم الطحال؟",
+          "en": "What are the causes of an enlarged liver and of an enlarged spleen?"
+        },
+        "answer": {
+          "ar": "الكبد: التهاب الكبد، الكبد الدهني، قصور القلب الأيمن، والأورام. الطحال: ارتفاع ضغط الوريد البابي، أمراض الدم، والعدوى.",
+          "en": "Liver: hepatitis, fatty liver, right heart failure and tumours. Spleen: portal hypertension, blood diseases and infection."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e5",
+        "asked": true,
+        "question": {
+          "ar": "كيف يُؤكَّد تضخّم الكبد؟",
+          "en": "How is an enlarged liver confirmed?"
+        },
+        "answer": {
+          "ar": "بالأمواج فوق الصوتية للبطن.",
+          "en": "By abdominal ultrasound."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e6",
+        "asked": true,
+        "question": {
+          "ar": "كيف يُقاس امتداد الكبد؟",
+          "en": "How is the liver span measured?"
+        },
+        "answer": {
+          "ar": "بالقرع على خط منتصف الترقوة: الحد العلوي بالقرع نزولاً على الصدر، والسفلي بالجسّ أو القرع صعوداً من البطن.",
+          "en": "By percussion in the midclavicular line: the upper border by percussing down the chest, the lower border by palpating or percussing up from the abdomen."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e7",
+        "asked": true,
+        "question": {
+          "ar": "أين تقع منطقة Traube وما دلالتها؟",
+          "en": "Where is Traube's area and what does it show?"
+        },
+        "answer": {
+          "ar": "فوق الحافة الضلعية اليسرى في أسفل الصدر الأيسر. رنينها طبيعي، وأصمّيتها تدل على تضخّم الطحال.",
+          "en": "Just above the left costal margin, over the lower left chest. It is normally resonant; dullness there suggests an enlarged spleen."
+        },
+        "source": "An-Najah past OSCE reports"
+      }
+    ],
+    "mistakes": [
+      {
+        "ar": "جسّ منطقة الألم في البداية. تُترك للآخر مع مراقبة وجه المريض.",
+        "en": "Palpating the painful area first. It is left to the end, watching the patient's face."
+      },
+      {
+        "ar": "نسيان القرع.",
+        "en": "Forgetting percussion."
+      },
+      {
+        "ar": "تحديد امتداد الكبد من تحت الأضلاع بدل خط منتصف الترقوة.",
+        "en": "Measuring the liver span from below the ribs instead of in the midclavicular line."
+      },
+      {
+        "ar": "عدم معرفة حدود منطقة Traube، وطريقة جسّ الكلية بين اليدين.",
+        "en": "Not knowing the borders of Traube's area, or the technique for balloting a kidney."
+      },
+      {
+        "ar": "عدم التعليق على أنبوب أو تحويلة في البطن (غسيل بريتوني).",
+        "en": "Not commenting on a tube or shunt in the abdomen (peritoneal dialysis)."
+      }
+    ]
+  },
   "key_points": [
     {
       "ar": "الترتيب: اليدان، الوجه، الرقبة، الصدر، ثم البطن: معاينة، جسّ، قرع، تسمّع.",
@@ -407,9 +656,189 @@
       "en": "Shifting dullness detects ascites."
     }
   ],
+  "spot": {
+    "intro": {
+      "ar": "هذا وصف كتبه طالب عن أدائه في الغرفة. المطلوب: تحديد الجمل التي فيها خطأ، ثم «تحقق».",
+      "en": "A student wrote this account of their own performance in the room. The task: pick the sentences that contain a mistake, then check."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "All four mistakes come from the An-Najah reports; a doctor confirms the wording.",
+    "segments": [
+      {
+        "id": "s1",
+        "text": {
+          "ar": "عقّمت يديّ، عرّفت بنفسي، كشفت البطن وسألت عن الألم.",
+          "en": "I cleaned my hands, introduced myself, exposed the abdomen and asked about pain."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s2",
+        "text": {
+          "ar": "أشار المريض إلى ألم في أعلى البطن الأيمن، فبدأت الجسّ من هناك.",
+          "en": "The patient pointed to pain in the right upper abdomen, so I started palpating there."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: منطقة الألم تُترك للآخر مع مراقبة الوجه.",
+          "en": "A real mistake from the reports: the painful area is left to the end, watching the face."
+        }
+      },
+      {
+        "id": "s3",
+        "text": {
+          "ar": "جسست الكبد والطحال بدءاً من الحفرة الحرقفية اليمنى صعوداً مع كل شهيق.",
+          "en": "I palpated for the liver and spleen starting in the right iliac fossa, moving up with each breath in."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s4",
+        "text": {
+          "ar": "انتقلت من الجسّ إلى التسمّع مباشرة.",
+          "en": "I went from palpation straight to auscultation."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: نسيان القرع.",
+          "en": "A real mistake from the reports: percussion was forgotten."
+        }
+      },
+      {
+        "id": "s5",
+        "text": {
+          "ar": "رأيت أنبوباً يخرج من البطن ولم أذكره.",
+          "en": "I saw a tube coming out of the abdomen and did not mention it."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: الأنبوب أو التحويلة (غسيل بريتوني) يُذكر في المعاينة.",
+          "en": "A real mistake from the reports: a tube or shunt (peritoneal dialysis) is mentioned on inspection."
+        }
+      },
+      {
+        "id": "s6",
+        "text": {
+          "ar": "قست امتداد الكبد بدءاً من تحت الأضلاع، لا على خط منتصف الترقوة.",
+          "en": "I measured the liver span starting below the ribs, not in the midclavicular line."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: الامتداد يُقاس على خط منتصف الترقوة.",
+          "en": "A real mistake from the reports: the span is measured in the midclavicular line."
+        }
+      },
+      {
+        "id": "s7",
+        "text": {
+          "ar": "شكرت المريض وغطّيت بطنه.",
+          "en": "I thanked the patient and covered the abdomen."
+        },
+        "mistake": false
+      }
+    ]
+  },
+  "order": {
+    "steps": [
+      "hands",
+      "face_neck",
+      "abdo_inspection",
+      "palpation",
+      "percussion",
+      "auscultation"
+    ],
+    "source": "Geeky Medics: Abdominal examination (OSCE guide); OSCE Stop: Abdominal_Exam.pdf, p. 1–2",
+    "needs_review": true,
+    "review_note": "The sequence matches the lesson and the local OSCE Stop sheet; confirm it is the order taught at An-Najah."
+  },
+  "resources": {
+    "history": [
+      {
+        "type": "article",
+        "title": "Abdominal Pain History Taking – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/abdominal-pain-history-taking-osce-guide/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Jaundice",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/jaundice/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "examination": [
+      {
+        "type": "video",
+        "title": "Abdominal Examination - OSCE Guide (Latest)",
+        "source": "Geeky Medics (YouTube)",
+        "url": "https://www.youtube.com/watch?v=PYAnF6GJY2I",
+        "lang": "en",
+        "minutes": 8,
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Abdominal Examination – OSCE Guide",
+        "source": "Geeky Medics",
+        "url": "https://geekymedics.com/abdominal-examination/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Examination of the Liver",
+        "source": "Stanford Medicine 25",
+        "url": "https://stanfordmedicine25.stanford.edu/the25/liver.html",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Examination of the Spleen",
+        "source": "Stanford Medicine 25",
+        "url": "https://stanfordmedicine25.stanford.edu/the25/spleen.html",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "investigations": [
+      {
+        "type": "book",
+        "title": "23.6 Accessory Organs in Digestion: The Liver, Pancreas, and Gallbladder",
+        "source": "OpenStax Anatomy and Physiology 2e",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "pitfalls": [
+      {
+        "type": "article",
+        "title": "Abdominal Examination",
+        "source": "Oxford Medical Education",
+        "url": "https://oxfordmedicaleducation.com/clinical-examinations/abdominal-examination/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Abdominal Examination",
+        "source": "Patient.info (professional)",
+        "url": "https://patient.info/doctor/history-examination/abdominal-examination",
+        "lang": "en",
+        "needs_review": true
+      }
+    ]
+  },
   "quiz": [
     {
       "id": "q1",
+      "section": "examination",
       "question": {
         "ar": "من أين يبدأ جسّ الطحال؟",
         "en": "Where does palpation for the spleen start?"
@@ -441,6 +870,7 @@
     },
     {
       "id": "q2",
+      "section": "examination",
       "question": {
         "ar": "أي مجموعة علامات تدل على مرض كبدي مزمن؟",
         "en": "Which group of signs points to chronic liver disease?"
@@ -472,6 +902,7 @@
     },
     {
       "id": "q3",
+      "section": "examination",
       "question": {
         "ar": "بطن منتفخ، والقرع أصمّ في الخاصرتين ويصبح رنّاناً عندما يستدير المريض على جنبه. ما التفسير؟",
         "en": "The abdomen is distended, with dullness in the flanks that becomes resonant when the patient rolls onto the side. What is the explanation?"
@@ -503,6 +934,7 @@
     },
     {
       "id": "q4",
+      "section": "examination",
       "question": {
         "ar": "ما معنى علامة Murphy الإيجابية؟",
         "en": "What does a positive Murphy's sign mean?"
