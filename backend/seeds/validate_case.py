@@ -22,6 +22,9 @@ import re
 import sys
 
 SEEDS_DIR = os.path.dirname(os.path.abspath(__file__))
+# app.osce.probe is pure (no database): the examiner-question checks reuse its matcher.
+sys.path.insert(0, os.path.dirname(SEEDS_DIR))
+from app.osce import probe  # noqa: E402
 # The avatars folder: in the repository, or next to the app in the api image.
 _AVATAR_DIRS = [
     os.path.join(SEEDS_DIR, "..", "..", "mobile", "web", "patient_station",
@@ -365,6 +368,142 @@ def _check_review(review, errors):
             errors.append(f"review.items[{i}]: needs a key and a why")
 
 
+PROBE_SHAPES = ("synonyms", "any", "groups")
+MIN_KEY_POINTS, MAX_KEY_POINTS = 2, 6
+
+
+def _probe_words(kp):
+    """Every word a key point can match, whatever its rule shape."""
+    words = []
+    for name in ("synonyms", "any", "and_any"):
+        if isinstance(kp.get(name), list):
+            words += kp[name]
+    if isinstance(kp.get("groups"), dict):
+        for group in kp["groups"].values():
+            if isinstance(group, list):
+                words += group
+    return [w for w in words if isinstance(w, str)]
+
+
+def _check_key_point(kp, where, errors):
+    """One key point = one submission-style rule without "field". Returns True if usable."""
+    before = len(errors)
+    if not str(kp.get("label") or "").strip():
+        errors.append(f"{where}: label is empty")
+    shapes = [s for s in PROBE_SHAPES if s in kp]
+    if len(shapes) != 1:
+        errors.append(f"{where}: needs exactly one of synonyms, any, groups")
+        return False
+    if "and_any" in kp and shapes[0] != "any":
+        errors.append(f"{where}: and_any goes with any only")
+    if shapes[0] == "synonyms":
+        _check_words(kp["synonyms"], f"{where} synonyms", errors)
+    elif shapes[0] == "any":
+        _check_words(kp["any"], f"{where} any", errors)
+        if "and_any" in kp:
+            _check_words(kp["and_any"], f"{where} and_any", errors)
+    else:
+        groups = kp["groups"]
+        if not isinstance(groups, dict) or not groups:
+            errors.append(f"{where}: groups must be a non-empty object")
+        else:
+            for name, words in groups.items():
+                _check_words(words, f"{where} group '{name}'", errors)
+            need = kp.get("min_groups", 1)
+            if not (isinstance(need, int) and 1 <= need <= len(groups)):
+                errors.append(f"{where}: min_groups {need} does not fit "
+                              f"{len(groups)} groups")
+    for w in _probe_words(kp):
+        if probe.word_size(w) < probe.MIN_WORD_CHARS:
+            errors.append(f"{where}: '{w}' is shorter than {probe.MIN_WORD_CHARS} "
+                          f"letters (it would match inside other words)")
+    return len(errors) == before
+
+
+def _check_post_encounter(block, settings, avatars_dir, errors):
+    """post_encounter = the examiner's oral questions after submit (optional block).
+
+    {examiner_avatar?, seconds_per_question?, questions: [3 x {question_key, domain,
+     prompt{ar,en}, key_points[2..6], model_answer, source, needs_review}]}
+    One question on diagnosis, one on investigations, one on management or safety.
+    A question must not be leading: its own wording may not hit any of its key points.
+    """
+    where = "post_encounter"
+    if not isinstance(block, dict):
+        errors.append(f"{where} must be an object")
+        return
+    for k in block:
+        if k not in ("examiner_avatar", "seconds_per_question", "questions"):
+            errors.append(f"{where}: unknown field '{k}'")
+    examiner = block.get("examiner_avatar")
+    if examiner is not None:
+        if not isinstance(examiner, str) or not examiner.strip():
+            errors.append(f"{where}.examiner_avatar must be a file name without .glb")
+        else:
+            if examiner == settings.get("avatar"):
+                errors.append(f"{where}.examiner_avatar must differ from the "
+                              f"patient's avatar '{examiner}'")
+            if os.path.isdir(avatars_dir) and not os.path.isfile(
+                    os.path.join(avatars_dir, examiner + ".glb")):
+                errors.append(f"{where}.examiner_avatar '{examiner}' has no "
+                              f"{examiner}.glb in the avatars folder")
+    seconds = block.get("seconds_per_question")
+    if seconds is not None and not (
+            isinstance(seconds, int) and not isinstance(seconds, bool)
+            and probe.MIN_SECONDS <= seconds <= probe.MAX_SECONDS):
+        errors.append(f"{where}.seconds_per_question must be a whole number "
+                      f"{probe.MIN_SECONDS}-{probe.MAX_SECONDS}")
+
+    questions = block.get("questions")
+    if not isinstance(questions, list) or len(questions) != probe.QUESTION_COUNT \
+            or not all(isinstance(q, dict) for q in questions):
+        errors.append(f"{where}.questions must be a list of exactly "
+                      f"{probe.QUESTION_COUNT} questions")
+        return
+    _keys(questions, "question_key", f"{where}.questions", errors)
+    domains = [q.get("domain") for q in questions]
+    if "diagnosis" not in domains or "investigations" not in domains \
+            or not ({"management", "safety"} & set(domains)):
+        errors.append(f"{where}.questions: needs one diagnosis, one investigations "
+                      f"and one management or safety question")
+    for q in questions:
+        k = q.get("question_key")
+        qw = f"{where} '{k}'"
+        if not isinstance(k, str) or not CASE_KEY_RE.match(k) or len(k) > 100:
+            errors.append(f"{qw}: question_key must be lower_snake_case")
+        if q.get("domain") not in probe.DOMAINS:
+            errors.append(f"{qw}: domain '{q.get('domain')}' is not allowed")
+        prompt = q.get("prompt")
+        if not isinstance(prompt, dict) or not str(prompt.get("ar") or "").strip() \
+                or not str(prompt.get("en") or "").strip():
+            errors.append(f"{qw}: prompt needs both ar and en")
+            prompt = {}
+        if not str(q.get("model_answer") or "").strip():
+            errors.append(f"{qw}: model_answer is empty")
+        if not isinstance(q.get("needs_review"), bool):
+            errors.append(f"{qw}: needs_review must be true or false")
+        if q.get("source") is None:
+            errors.append(f"{qw}: needs a source (url, title, section, quote)")
+        else:
+            _check_source(q, qw, errors, strict=True)
+
+        points = q.get("key_points")
+        if not isinstance(points, list) \
+                or not MIN_KEY_POINTS <= len(points) <= MAX_KEY_POINTS \
+                or not all(isinstance(p, dict) for p in points):
+            errors.append(f"{qw}: key_points must be a list of "
+                          f"{MIN_KEY_POINTS}-{MAX_KEY_POINTS} key points")
+            continue
+        _keys(points, "key", f"{qw} key_points", errors)
+        usable = [p for p in points
+                  if _check_key_point(p, f"{qw} key point '{p.get('key')}'", errors)]
+        asked = f"{prompt.get('ar') or ''} {prompt.get('en') or ''}"
+        for hit in probe.score_answer(asked, usable)["hits"]:
+            if hit["hit"]:
+                errors.append(f"{qw}: the question is leading - its own wording "
+                              f"already gives key point '{hit['key']}'")
+
+
 CASE_KEY_RE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")
 PREP_LESSON_RE = re.compile(r"^[a-z0-9]+(?:[.\-][a-z0-9]+)*$")
 # دروس OSCE Prep (في المستودع؛ غير موجودة في صورة الـapi ⇒ الفحص بالملف يُتخطّى هناك).
@@ -465,6 +604,8 @@ def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
 
     if "review" in data:
         _check_review(data["review"], errors)
+    if "post_encounter" in data:
+        _check_post_encounter(data["post_encounter"], settings, avatars_dir, errors)
 
     # ---- facts ----
     facts = _keys(data["facts"], "fact_key", "facts", errors)

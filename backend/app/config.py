@@ -58,6 +58,11 @@ class Settings(BaseSettings):
     # POST /students/me/activity. 0 = بلا حدّ.
     activity_max_per_hour: int = Field(default=120, ge=0)
 
+    # أسئلة الفاحص بعد التسليم (Post-Encounter Probe): أقصى عدد تفريغات صوتية للطالب
+    # في الساعة (PROBE_TRANSCRIBE_MAX_PER_HOUR)، POST /osce/sessions/{id}/probe/transcribe.
+    # 0 = بلا حدّ.
+    probe_transcribe_max_per_hour: int = Field(default=30, ge=0)
+
     # ---------------- الحسابات (التسجيل والدخول) ----------------
     # نطاقات الإيميل المسموحة للتسجيل، مفصولة بفواصل (ALLOWED_EMAIL_DOMAINS).
     # فارغ = أي إيميل مسموح.

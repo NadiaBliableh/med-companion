@@ -25,7 +25,11 @@
     import { immersiveVrSupported, createOnceInit } from "./lib/xr-init.mjs";
     import { LEGEND, OUTCOME_AR, OUTCOME_MARK, resultText, fmtPoints, sectionLabel, itemLabel,
              itemOutcome, evidenceParts, safeUrl, lessonIdOk, domainTotals,
-             criticalMissed, examinerItems, autoScoreNote } from "./lib/report-view.mjs";
+             criticalMissed, examinerItems, autoScoreNote, PROBE_TITLE, probeItems, probeSummary,
+             probeHitRows, probeInputLabel, probeSources } from "./lib/report-view.mjs";
+    import { PROBE_TEXT, PROBE_DEFAULT_SECONDS, PROBE_MAX_CHARS, probeOfferable, nextQuestion,
+             questionCounter, probeSeconds, secondsLeft, examinerAvatarEntry,
+             examinerPlacement } from "./lib/probe-flow.mjs";
 
     // سياق WebGL متوافق مع XR من لحظة إنشائه.
     // بدون هذا، three.js ينادي gl.makeXRCompatible() عند دخول VR، فيعيد Chrome
@@ -706,7 +710,7 @@
           setStatus("الجلسة انتهت أصلاً — جارٍ جلب التقرير."); await fetchReport(); return;
         }
         if (!r.ok) { setStatus("تعذّر التسليم (" + r.status + ").", true); return; }
-        showReport(await r.json());
+        offerProbeOrReport(await r.json());             // تدريب: أسئلة الفاحص قبل التقرير
         endSessionLocally();                            // انتهت الجلسة
       } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
     }
@@ -860,6 +864,15 @@
         });
         m.appendChild(sc);
       }
+      // أسئلة الفاحص بعد التسليم: قسم مستقل، تدريبي، خارج الدرجة وحد النجاح.
+      const pItems = probeItems(rep);
+      if (pItems.length) {
+        const sc = el('div', 'repSection repProbe');
+        sc.appendChild(el('h3', '', PROBE_TITLE));
+        sc.appendChild(el('div', 'repMeta', probeSummary(rep.probe)));
+        pItems.forEach(it => sc.appendChild(probeItemBlock(it, true)));
+        m.appendChild(sc);
+      }
       // توقيت الأفعال المهمة: معلومة فقط، لا تدخل في الدرجة.
       const tl = rep.timeline || [];
       if (tl.length) {
@@ -904,10 +917,415 @@
       const close = el('button', 'alt', 'إغلاق');
       close.addEventListener('click', () => overlay().hidden = true);
       btns.appendChild(lib); btns.appendChild(close); m.appendChild(btns);
+      if (probeOfferable(rep) && _lastSessionId && !_probe) {   // لمن تخطّى الأسئلة أو لم يكملها
+        const pb = el('button', 'alt repProbeBtn', PROBE_TEXT.fromReport);
+        pb.addEventListener('click', () => startProbe(rep));
+        m.appendChild(pb);
+      }
       overlay().hidden = false;
       setStatus('انتهت المحطة — ' + resultText(rep.passed)
         + ' — ' + fmtPoints(rep.current_score) + '/' + fmtPoints(rep.total));
       notifyApp('session_ended');
+    }
+
+    // =====================================================================
+    // أسئلة الفاحص بعد التسليم (Post-Encounter Probe) — وضع التدريب فقط.
+    // تدريبية: لا تدخل في الدرجة ولا في حد النجاح (الخادم لا يمسّ التقييم).
+    // بعد التسليم وقبل التقرير (التقرير يكشف التشخيص): نافذة «بدء / تخطّي».
+    // يُزال المريض ويظهر فاحص (أفاتار آخر) واقفًا بجانب السرير، يطرح 3 أسئلة بصوته.
+    // لكل سؤال: عدّاد، إجابة بالصوت أو بالكتابة، تعديل النص قبل التقييم، ثم النتيجة.
+    // كل مشارك يجيب وحده (لا بثّ للزملاء). على الصفحة 2D في كل الأجهزة: نموذج
+    // التسليم يُخرج من VR أصلًا. الدوال النقية في lib/probe-flow.mjs.
+    // =====================================================================
+    let _probe = null;
+    const probePanel = () => document.getElementById('probePanel');
+
+    /** بعد التسليم (أو وصول تقرير الزميل): نافذة أسئلة الفاحص إن كانت متاحة، وإلا التقرير. */
+    function offerProbeOrReport(rep) {
+      if (_probe) return;
+      if (!probeOfferable(rep) || !_lastSessionId) { showReport(rep); return; }
+      const m = modal(); m.innerHTML = '';
+      m.appendChild(el('h2', '', PROBE_TEXT.title));
+      m.appendChild(el('div', 'probeLead', PROBE_TEXT.offerLead));
+      m.appendChild(el('div', 'banner info', PROBE_TEXT.formative));
+      const btns = el('div', 'modalBtns');
+      const go = el('button', '', PROBE_TEXT.start);
+      go.addEventListener('click', () => startProbe(rep));
+      const skip = el('button', 'alt', PROBE_TEXT.skip);
+      skip.addEventListener('click', () => showReport(rep));
+      btns.appendChild(go); btns.appendChild(skip); m.appendChild(btns);
+      overlay().hidden = false;
+      setStatus('انتهت المحطة — ' + PROBE_TEXT.title + ' أو التقرير.');
+      notifyApp('session_ended');                      // الجلسة انتهت فعلًا عند التسليم
+    }
+
+    function probeNote(text, isErr) {
+      const p = _probe; if (!p || !p.ui) return;
+      p.ui.note.textContent = text || '';
+      p.ui.note.classList.toggle('err', !!isErr);
+    }
+
+    /** يبني لوحة الأسئلة ويُخفي واجهة المحطة (تُعاد كما كانت عند الانتهاء). */
+    function probeShell(p) {
+      p.restore = ['chatArea', 'invPanel'].map(id => {
+        const e = document.getElementById(id), h = e.hidden; e.hidden = true; return [e, h];
+      });
+      const vl = document.getElementById('vrLaunch');
+      p.vrOn = vl.classList.contains('on'); vl.classList.remove('on');
+      try { close2d(); } catch (e) {}
+      const root = probePanel(); root.innerHTML = '';
+      const headRow = el('div', 'ppHead');
+      const title = el('span', 'ppTitle', PROBE_TEXT.title);
+      const counter = el('span', 'ppCount', '');
+      const clock = el('span', 'ppClock', ''); clock.dir = 'ltr'; clock.setAttribute('role', 'timer');
+      headRow.appendChild(title); headRow.appendChild(counter); headRow.appendChild(clock);
+      const formative = el('div', 'ppFormative', PROBE_TEXT.formative);
+      const q = el('div', 'ppQ', '');
+      const qEn = el('div', 'ppQen', ''); qEn.dir = 'ltr';
+      const note = el('div', 'ppNote', PROBE_TEXT.loading);
+      const input = el('textarea', 'ppInput'); input.maxLength = PROBE_MAX_CHARS;
+      input.placeholder = PROBE_TEXT.placeholder; input.dir = 'auto'; input.hidden = true;
+      const btns = el('div', 'ppBtns');
+      const mic = el('button', 'alt', PROBE_TEXT.mic); mic.type = 'button'; mic.hidden = true;
+      const score = el('button', '', PROBE_TEXT.score); score.type = 'button'; score.hidden = true;
+      btns.appendChild(mic); btns.appendChild(score);
+      const result = el('div', 'ppResult'); result.hidden = true;
+      const next = el('button', '', PROBE_TEXT.next); next.type = 'button'; next.hidden = true;
+      const quit = el('button', 'ghost ppQuit', PROBE_TEXT.quit); quit.type = 'button';
+      mic.addEventListener('click', probeMicClicked);
+      score.addEventListener('click', probeScore);
+      next.addEventListener('click', probeAsk);
+      quit.addEventListener('click', endProbe);
+      [headRow, formative, q, qEn, note, input, btns, result, next, quit].forEach(n => root.appendChild(n));
+      p.ui = { counter, clock, q, qEn, note, input, mic, score, result, next };
+      root.hidden = false;
+      document.body.classList.add('probe-on');
+    }
+
+    async function startProbe(rep) {
+      if (_probe) return;
+      const p = _probe = { sid: _lastSessionId, rep, data: null, q: null, phase: 'load',
+        seconds: PROBE_DEFAULT_SECONDS, msLeft: 0, elapsedMs: 0, lastTick: 0, timer: null,
+        paused: false, timedOut: false, rec: null, raw: null, usedSpeech: false,
+        swapped: false, stopVoice: null, ui: null };
+      overlay().hidden = true;
+      probeShell(p);
+      let data = null;
+      try {
+        const r = await apiFetch(API_BASE + `/osce/sessions/${p.sid}/probe`, { headers: authHeader() });
+        if (r.ok) data = await r.json();
+      } catch (e) { console.warn('[probe] questions:', e); }
+      if (_probe !== p) return;
+      if (!data || !nextQuestion(data.questions)) { await endProbe(); return; }
+      p.data = data; p.seconds = probeSeconds(data.seconds_per_question);
+      await probeShowExaminer(p, data.examiner_avatar);
+      if (_probe !== p) return;
+      probeAsk();
+    }
+
+    /** يحرّر ذاكرة الرسم لأفاتار المريض قبل تحميل الفاحص: مكتبة TalkingHead تحمّل
+     *  الأفاتار الجديد أولًا ثم تمسح القديم، فبدون هذا يجتمع أفاتاران في ذاكرة
+     *  النظارة لحظة التبديل. الكائنات تبقى (مخفية) حتى تمسحها المكتبة. */
+    function releaseAvatarGpu() {
+      const arm = head && head.armature, scene = head && head.scene;
+      if (!arm || !scene) return;
+      let root = arm;
+      while (root.parent && root.parent !== scene) root = root.parent;
+      root.visible = false;
+      root.traverse(o => {
+        if (!o.isMesh) return;
+        try { if (o.geometry) o.geometry.dispose(); } catch (e) {}
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach(mat => {
+          if (!mat) return;
+          for (const k in mat) { const v = mat[k]; if (v && v.isTexture) { try { v.dispose(); } catch (e) {} } }
+          try { mat.dispose(); } catch (e) {}
+        });
+      });
+    }
+
+    /** يبدّل المريض بالفاحص: بلا علامات سريرية ولا ألم، واقفًا في موضع
+     *  LAYOUT.examiner (بجانب السرير) ومواجهًا للطالب. فشل التحميل ⇒ الأسئلة تكمل نصًّا وصوتًا. */
+    async function probeShowExaminer(p, stem) {
+      const entry = examinerAvatarEntry(AVATARS, stem, currentAvatarId);
+      if (!entry || !head) return;
+      const before = head.armature;
+      presentation = {};                                 // لا شحوب ولا تعرّق ولا ألم للفاحص
+      try { stopBreathing(); } catch (e) {}
+      try {
+        releaseAvatarGpu();
+        p.swapped = true;
+        await loadAvatarById(entry.id);
+        const a = head.armature;
+        if (a && a !== before) {
+          const THREE = _THREE || await import('three');
+          const pl = examinerPlacement(LAYOUT);
+          a.position.set(a.position.x + pl.x, a.position.y + pl.y, a.position.z + pl.z);
+          a.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), pl.rotationY);
+          if (head.controls) {                           // الكاميرا تبقى مكان الطالب وتنظر للفاحص
+            head.cameraClock = null;
+            head.controls.target.set(pl.x, LAYOUT.student.targetHeight, pl.z);
+            head.controls.update();
+          }
+          applyPresentation();                           // تنفّس هادئ، بلا علامات
+        }
+      } catch (e) { console.warn('[probe] examiner avatar:', e); }
+    }
+
+    function probeRenderClock() {
+      const p = _probe; if (!p || !p.ui) return;
+      const on = p.phase === 'answer' || p.phase === 'rec' || p.phase === 'stt';
+      p.ui.clock.textContent = on ? fmtClock(secondsLeft(p.msLeft)) : '';
+      p.ui.clock.classList.toggle('low', on && p.msLeft <= 10000);
+    }
+
+    function probeButtons() {
+      const p = _probe; if (!p || !p.ui) return;
+      const u = p.ui, ph = p.phase;
+      const answering = ph === 'answer' || ph === 'rec' || ph === 'stt' || ph === 'review' || ph === 'scoring';
+      u.input.hidden = !answering;
+      u.input.readOnly = ph === 'rec' || ph === 'stt' || ph === 'scoring';
+      u.mic.hidden = !(ph === 'answer' || ph === 'rec');
+      u.mic.textContent = ph === 'rec' ? PROBE_TEXT.stopRec : PROBE_TEXT.mic;
+      u.score.hidden = !answering;
+      u.score.disabled = !(ph === 'answer' || ph === 'review');
+      u.result.hidden = ph !== 'result';
+      u.next.hidden = ph !== 'result';
+      probeRenderClock();
+    }
+
+    /** السؤال التالي غير المجاب: يظهر نصّه، يقوله الفاحص، ثم يبدأ العدّاد. */
+    async function probeAsk() {
+      const p = _probe; if (!p || !p.data) return;
+      const q = nextQuestion(p.data.questions);
+      if (!q) { await endProbe(); return; }
+      clearInterval(p.timer); p.timer = null;
+      Object.assign(p, { q, phase: 'ask', msLeft: p.seconds * 1000, elapsedMs: 0, paused: false,
+                         timedOut: false, raw: null, usedSpeech: false });
+      const u = p.ui;
+      u.counter.textContent = questionCounter(q, p.data.questions);
+      u.q.textContent = q.prompt_ar;
+      u.qEn.textContent = q.prompt_en || ''; u.qEn.hidden = !q.prompt_en;
+      u.input.value = ''; u.result.innerHTML = '';
+      probeNote(PROBE_TEXT.asking); probeButtons();
+      await probeSpeak(p, q);
+      if (_probe !== p || p.q !== q || p.phase !== 'ask') return;
+      p.phase = 'answer'; p.lastTick = performance.now();
+      probeNote(PROBE_TEXT.answerNow); probeButtons();
+      try { u.input.focus({ preventScroll: true }); } catch (e) {}
+      p.timer = setInterval(() => {
+        const now = performance.now(), dt = now - p.lastTick; p.lastTick = now;
+        if (_probe !== p || p.paused || !(p.phase === 'answer' || p.phase === 'rec')) return;
+        p.msLeft -= dt; p.elapsedMs += dt;
+        probeRenderClock();
+        if (p.msLeft <= 0) probeTimeUp();
+      }, 200);
+    }
+
+    /** صوت الفاحص للسؤال (نفس مشغّل ومزامنة شفاه المريض). فشل الصوت لا يوقف السؤال. */
+    async function probeSpeak(p, q) {
+      let finish; const done = new Promise(res => { finish = res; });
+      const quiet = () => { isSpeaking = false; cancelLipLoop(); cancelArLipLoop(); };
+      try {
+        ensureAudio();
+        const r = await apiFetch(API_BASE + `/osce/sessions/${p.sid}/probe/questions/`
+          + encodeURIComponent(q.key) + '/audio', { headers: authHeader() });
+        if (_probe !== p || p.q !== q) return;
+        if (!r.ok) { probeNote(PROBE_TEXT.voiceDown); return; }
+        const blob = await r.blob();
+        if (_probe !== p || p.q !== q) return;
+        const url = URL.createObjectURL(blob);
+        player.src = url;
+        await new Promise(res => { player.onloadedmetadata = res; setTimeout(res, 600); });
+        let timeline = null;
+        if (lipMode === 'arabic') {
+          const durMs = (player.duration && isFinite(player.duration))
+            ? player.duration * 1000 : Math.max(800, q.prompt_ar.length * 90);
+          timeline = await buildArTimeline(q.prompt_ar, durMs, blob);
+        }
+        const stop = () => { quiet(); try { URL.revokeObjectURL(url); } catch (e) {} finish(); };
+        player.onplay = () => {
+          isSpeaking = true;
+          if (lipMode === 'arabic' && timeline) startArLipLoop(timeline); else startLipLoop();
+        };
+        player.onended = stop; player.onerror = stop;
+        p.stopVoice = () => { try { player.pause(); } catch (e) {} stop(); };
+        await player.play();
+        const capMs = ((player.duration && isFinite(player.duration)) ? player.duration : 20) * 1000 + 4000;
+        await Promise.race([done, new Promise(res => setTimeout(res, capMs))]);
+      } catch (e) {
+        console.warn('[probe] voice:', e); quiet();
+        if (_probe === p && p.q === q) probeNote(PROBE_TEXT.voiceDown);
+      } finally { p.stopVoice = null; }
+    }
+
+    function probeTimeUp() {
+      const p = _probe; if (!p) return;
+      p.timedOut = true; p.msLeft = 0;
+      if (p.phase === 'rec') { probeStopRec(); return; }   // يُفرَّغ ما سُجّل ثم مرحلة المراجعة
+      if (p.phase === 'answer') { p.phase = 'review'; probeNote(PROBE_TEXT.timeUp); probeButtons(); }
+    }
+
+    function probeMicClicked() {
+      const p = _probe; if (!p) return;
+      if (p.phase === 'rec') probeStopRec();
+      else if (p.phase === 'answer') probeStartRec();
+    }
+
+    /** تسجيل خاص بأسئلة الفاحص (بلا دور الكلام مع المريض ولا إرسال للمريض). */
+    async function probeStartRec() {
+      const p = _probe, q = p && p.q;
+      if (!p || p.rec || p.phase !== 'answer') return;
+      p.paused = true;                                   // نافذة إذن المايك لا تأكل وقت الإجابة
+      const stream = await ensureMic();
+      if (_probe !== p || p.q !== q || p.phase !== 'answer') return;
+      p.paused = false; p.lastTick = performance.now();
+      if (!stream) { probeNote(PROBE_TEXT.micDenied, true); return; }
+      const mime = micMime();
+      let rec;
+      try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+      catch (e) { console.warn('[probe] recorder:', e); probeNote(PROBE_TEXT.micDenied, true); return; }
+      const chunks = [];
+      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      rec._chunks = chunks;
+      rec._done = new Promise(res => { rec.onstop = res; });
+      rec.start();
+      p.rec = rec; p.phase = 'rec';
+      probeNote(PROBE_TEXT.recording); probeButtons();
+    }
+
+    async function probeStopRec() {
+      const p = _probe, q = p && p.q, rec = p && p.rec;
+      if (!p || !rec) return;
+      p.rec = null; p.phase = 'stt'; p.paused = true;    // العدّاد يتوقف أثناء التفريغ
+      probeNote(PROBE_TEXT.transcribing); probeButtons();
+      try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {}
+      try { await rec._done; } catch (e) {}
+      const type = (rec.mimeType || 'audio/webm').split(';')[0];
+      const blob = new Blob(rec._chunks, { type });
+      let transcript = null, why = PROBE_TEXT.typeInstead;
+      if (blob.size >= 2000) {
+        const ext = type.includes('mp4') ? 'mp4' : (type.includes('ogg') ? 'ogg' : 'webm');
+        const fd = new FormData(); fd.append('file', blob, 'answer.' + ext);
+        try {
+          const r = await apiFetch(API_BASE + `/osce/sessions/${p.sid}/probe/transcribe`,
+            { method: 'POST', headers: authHeader(), body: fd });
+          if (r.ok) transcript = String((await r.json()).transcript || '').trim();
+          else if (r.status === 429) why = PROBE_TEXT.rateLimited;
+        } catch (e) { console.warn('[probe] transcribe:', e); }
+      }
+      if (_probe !== p || p.q !== q || p.phase !== 'stt') return;
+      p.paused = false; p.lastTick = performance.now();
+      if (transcript) {
+        p.raw = p.raw ? p.raw + ' ' + transcript : transcript; p.usedSpeech = true;
+        const typed = p.ui.input.value.trim();
+        p.ui.input.value = ((typed ? typed + ' ' : '') + transcript).slice(0, PROBE_MAX_CHARS);
+        p.phase = 'review';                              // أُعطيت الإجابة: مراجعة بلا عدّاد
+        probeNote(p.timedOut ? PROBE_TEXT.timeUp : PROBE_TEXT.review);
+      } else {
+        p.phase = p.timedOut ? 'review' : 'answer';
+        probeNote(p.timedOut ? PROBE_TEXT.timeUp : why, !p.timedOut);
+      }
+      probeButtons();
+      try { p.ui.input.focus({ preventScroll: true }); } catch (e) {}
+    }
+
+    /** يرسل الإجابة (بعد تعديلها إن لزم) للتقييم ويعرض النقاط الأساسية والإجابة النموذجية. */
+    async function probeScore() {
+      const p = _probe, q = p && p.q;
+      if (!p || !q || !(p.phase === 'answer' || p.phase === 'review')) return;
+      const back = p.phase;
+      p.phase = 'scoring'; probeNote(PROBE_TEXT.scoring); probeButtons();
+      const body = {
+        question_key: q.key,
+        answer_text: p.ui.input.value.trim().slice(0, PROBE_MAX_CHARS),
+        input_method: p.usedSpeech ? 'speech' : 'text',
+        answer_seconds: Math.min(p.seconds, Math.round(p.elapsedMs / 1000)),
+        timed_out: p.timedOut,
+      };
+      if (p.usedSpeech && p.raw) body.transcript_raw = p.raw.slice(0, 4000);
+      try { if (crypto && crypto.randomUUID) body.client_answer_id = crypto.randomUUID(); } catch (e) {}
+      let out = null;
+      try {
+        const r = await apiFetch(API_BASE + `/osce/sessions/${p.sid}/probe/answers`, {
+          method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+          body: JSON.stringify(body) });
+        if (r.ok) out = await r.json();
+      } catch (e) { console.warn('[probe] score:', e); }
+      if (_probe !== p || p.q !== q) return;
+      if (!out) {
+        p.phase = back; p.lastTick = performance.now();
+        probeNote(PROBE_TEXT.scoreFailed, true); probeButtons(); return;
+      }
+      clearInterval(p.timer); p.timer = null;
+      q.answered = true; p.phase = 'result';
+      p.ui.result.innerHTML = '';
+      p.ui.result.appendChild(probeItemBlock(out, false));
+      p.ui.next.textContent = nextQuestion(p.data.questions) ? PROBE_TEXT.next : PROBE_TEXT.finish;
+      probeNote(''); probeButtons();
+    }
+
+    /** نتيجة سؤال واحد: النقاط الأساسية ✓/✗، الإجابة النموذجية، المصدر. في التقرير
+     *  يسبقها السؤال وإجابة الطالب (withAnswer). */
+    function probeItemBlock(it, withAnswer) {
+      const b = el('div', 'probeItem'); b.dir = 'rtl';
+      if (withAnswer) {
+        const q = el('div', 'pq'); q.appendChild(el('bdi', '', it.prompt_ar)); b.appendChild(q);
+        if (it.prompt_en) { const e = el('div', 'pqEn', it.prompt_en); e.dir = 'ltr'; b.appendChild(e); }
+        const a = el('div', 'pAns', probeInputLabel(it) + ': ');
+        a.appendChild(el('bdi', '', it.answer_text || '—')); b.appendChild(a);
+      }
+      b.appendChild(el('div', 'pSum', probeSummary(it)));
+      probeHitRows(it).forEach(h => {
+        const r = el('div', 'pHit ' + (h.hit ? 'hit' : 'miss'), h.mark + ' ');
+        r.appendChild(el('bdi', '', h.label)); b.appendChild(r);
+      });
+      const mdl = el('div', 'pModel');
+      mdl.appendChild(el('b', '', PROBE_TEXT.modelAnswer + ': '));
+      mdl.appendChild(el('bdi', '', it.model_answer || ''));
+      b.appendChild(mdl);
+      probeSources(it).forEach(s => {
+        const sd = el('div', 'rsrc pSrc', PROBE_TEXT.source);
+        const node = s.href ? el('a', '', s.title || s.href) : el('bdi', '', s.title);
+        if (s.href) { node.href = s.href; node.target = '_blank'; node.rel = 'noopener noreferrer'; }
+        const iso = el('bdi', ''); iso.appendChild(node); sd.appendChild(iso);
+        if (s.quote) {
+          sd.appendChild(document.createTextNode(' — '));
+          sd.appendChild(el('bdi', '', '«' + s.quote + '»'));
+        }
+        b.appendChild(sd);
+      });
+      return b;
+    }
+
+    /** يوقف كل ما يخص الأسئلة ويعيد واجهة المحطة كما كانت. يُرجع حالة الأسئلة أو null. */
+    function probeTeardown() {
+      const p = _probe; if (!p) return null;
+      _probe = null;
+      clearInterval(p.timer);
+      try { if (p.stopVoice) p.stopVoice(); } catch (e) {}
+      try { if (p.rec && p.rec.state !== 'inactive') p.rec.stop(); } catch (e) {}
+      const root = probePanel(); root.hidden = true; root.innerHTML = '';
+      document.body.classList.remove('probe-on');
+      (p.restore || []).forEach(([e, h]) => { e.hidden = h; });
+      if (p.vrOn) document.getElementById('vrLaunch').classList.add('on');
+      if (p.swapped) {
+        currentAvatarId = null;      // الحالة التالية تحمّل مريضها من جديد (حتى لو كان نفس أفاتار الفاحص)
+        try { resetView(); } catch (e) {}
+      }
+      return p;
+    }
+
+    /** نهاية الأسئلة (آخر سؤال أو زر الإنهاء): التقرير من الخادم وفيه قسم أسئلة
+     *  الفاحص؛ عند تعذّر جلبه يُعرض التقرير المحفوظ من لحظة التسليم. */
+    async function endProbe() {
+      const p = probeTeardown(); if (!p) return;
+      let rep = null;
+      setStatus('جارٍ جلب التقرير…');
+      try {
+        const r = await apiFetch(API_BASE + `/osce/sessions/${p.sid}/report`, { headers: authHeader() });
+        if (r.ok) rep = await r.json();
+      } catch (e) { console.warn('[probe] report:', e); }
+      showReport(rep || p.rep);
     }
 
     // ----------------------------- عناصر المحادثة -----------------------------
@@ -1368,6 +1786,7 @@
     }
 
     function backToCases() {
+      probeTeardown();                    // أسئلة الفاحص (إن كانت مفتوحة) تُغلق مع الحالة
       endSessionLocally();
       // داخل التطبيق: مكتبة الحالات هي شاشات Flutter، فنرجع إليها بدل مكتبة الصفحة.
       if (_tokenFromApp && notifyApp('close')) return;
@@ -1579,7 +1998,7 @@
       try {
         const r = await apiFetch(API_BASE + `/osce/sessions/${sid}/report`, { headers: authHeader() });
         if (!r.ok) { setStatus("تعذّر جلب التقرير (" + r.status + ").", true); return; }
-        showReport(await r.json());
+        offerProbeOrReport(await r.json());
         endSessionLocally();
       } catch (e) { console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); }
     }
@@ -1905,7 +2324,7 @@
           break;
         case 'ended':                                     // زميل سلّم: نفس التقرير الجماعي للكل
           overlay().hidden = true;
-          showReport(m.report);
+          offerProbeOrReport(m.report);
           setStatus('تم تسليم الإجابة (' + whoLabel(m.from) + ') — انتهت المحطة للجميع.');
           endSessionLocally();
           break;
@@ -2556,6 +2975,7 @@
       lighting: { ambient: 0.7, hemisphere: 0.55, directIntensity: 1.8, directColor: '#fff1e0',
                   ceilingLights: 2.6, ceilingColor: '#fff6ea' },
       patient: { position: [0, 0, 0] },
+      examiner: { position: [0.9, 0, -0.15], faceStudent: true },   // أسئلة الفاحص: بجانب السرير
       monitor: { position: [-0.64, 1.42, -0.45], rotationY: 18, width: 0.52 },
       stand: { frameColor: '#f1eee8', poleColor: '#9c9c9c', poleRadius: 0.018, baseRadius: 0.20 },
       stethoscope: { position: [0.45, 1.0, 0.35], grabDistance: 0.18 },
@@ -4560,6 +4980,9 @@
 
   <!-- إنهاء المحطة: نموذج التسليم ثم التقرير النهائي -->
   <div id="endOverlay" hidden><div class="modal" id="endModal"></div></div>
+
+  <!-- أسئلة الفاحص بعد التسليم (وضع التدريب): لوحة سفلية فوق المشهد، الفاحص ظاهر فوقها -->
+  <div id="probePanel" hidden dir="rtl"></div>
 
   <!-- نسخة اللوحة عالية الدقة التي تُرسَم على شاشة المونيتور 3D (HTMLMesh) -->
   <div id="panel3d"></div>

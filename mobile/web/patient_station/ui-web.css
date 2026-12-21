@@ -387,3 +387,51 @@ body.vrmode #screen2d { display:none !important; }
   .repItem { font-size: 13px; flex-wrap: wrap; row-gap: 2px; padding: 6px 0; }
   .repItem > span:first-child { overflow-wrap: anywhere; }
 }
+
+/* ============ أسئلة الفاحص بعد التسليم (Post-Encounter Probe) ============ */
+/* لوحة سفلية فوق المشهد: الفاحص يبقى ظاهرًا فوقها. تدريبية، خارج الدرجة. */
+#probePanel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; margin: 0 auto;
+  max-width: 720px; max-height: 62vh; overflow: auto; direction: rtl;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--panel); color: var(--text); border: 1px solid var(--rule); border-bottom: 0;
+  border-radius: 12px 12px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.35); }
+#probePanel[hidden] { display: none; }
+body.xr-on #probePanel { visibility: hidden !important; }
+#probePanel .ppHead { display: flex; align-items: baseline; gap: 10px; }
+#probePanel .ppTitle { font-weight: 700; font-size: 1.05rem; }
+#probePanel .ppCount { color: var(--muted); font-size: 13px; }
+#probePanel .ppClock { margin-inline-start: auto; font-family: var(--f-mono, monospace);
+  font-weight: 700; font-size: 1.15rem; min-width: 3.2em; text-align: end; }
+#probePanel .ppClock.low { color: #ff8a80; }
+#probePanel .ppFormative { font-size: 12px; color: var(--muted); }
+#probePanel .ppQ { font-size: 1.02rem; font-weight: 600; line-height: 1.6; }
+#probePanel .ppQen { font-size: 13px; color: var(--muted); text-align: left; }
+#probePanel .ppNote { font-size: 13px; color: var(--accent); min-height: 1.3em; }
+#probePanel .ppNote.err { color: #ff8a80; }
+#probePanel .ppInput { width: 100%; min-height: 84px; padding: 8px 10px; border-radius: 8px;
+  border: 1px solid var(--rule); background: var(--surface); color: var(--text);
+  font-family: inherit; font-size: 15px; resize: vertical; }
+#probePanel .ppInput[readonly] { opacity: .7; }
+#probePanel .ppBtns { display: flex; gap: 8px; flex-wrap: wrap; }
+#probePanel .ppBtns button, #probePanel > button { min-height: 44px; }
+#probePanel .ppBtns button { flex: 1 1 0; }
+#probePanel .ppQuit { align-self: flex-start; font-size: 12.5px; }
+.probeLead { font-size: 14px; line-height: 1.7; }
+.probeItem { padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: 12.5px; line-height: 1.6; }
+.probeItem .pq { font-weight: 600; font-size: 13px; }
+.probeItem .pqEn { color: var(--muted); text-align: left; }
+.probeItem .pAns { margin-top: 4px; color: var(--muted); }
+.probeItem .pAns bdi { color: var(--text); }
+.probeItem .pSum { margin-top: 4px; font-weight: 600; }
+.probeItem .pHit.hit { color: #6fcf8a; }
+.probeItem .pHit.miss { color: #ff8a80; }
+.probeItem .pModel { margin-top: 6px; }
+.probeItem .pSrc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.probeItem .pSrc a { color: var(--accent); }
+.repProbeBtn { align-self: stretch; min-height: 44px; }
+@media (max-height: 520px) {
+  #probePanel { max-height: 78vh; padding-top: 8px; gap: 5px; }
+  #probePanel .ppInput { min-height: 52px; }
+  body.in-app #probePanel { margin-left: calc(64px + env(safe-area-inset-left)); }
+}

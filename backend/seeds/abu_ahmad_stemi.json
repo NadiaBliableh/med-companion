@@ -1579,9 +1579,179 @@
       "used_for": "Why ask about cocaine"
     }
   ],
+  "post_encounter": {
+    "examiner_avatar": "female_mid",
+    "seconds_per_question": 45,
+    "questions": [
+      {
+        "question_key": "pep_dx_evidence",
+        "domain": "diagnosis",
+        "prompt": {
+          "ar": "ما التشخيص الأرجح لهذا المريض، وما أهم دليل يدعمه من الفحوصات؟",
+          "en": "What is the most likely diagnosis, and what is the key supporting evidence from the investigations?"
+        },
+        "key_points": [
+          {
+            "key": "kp_mi",
+            "label": "Names myocardial infarction / STEMI",
+            "synonyms": ["stemi", "myocardial infarction", "heart attack", "احتشاء", "جلطة قلبية", "جلطة بالقلب", "جلطة في القلب"]
+          },
+          {
+            "key": "kp_st_anterior",
+            "label": "ST elevation in the anterior leads (V1–V4)",
+            "any": ["anterior", "precordial", "chest leads", "v1 v4", "v1 to v4", "v1 through v4", "v1 v2", "v2 v3", "v3 v4", "أمامي", "الصدرية"],
+            "and_any": ["elevation", "elevated", "ارتفاع", "مرتفع"]
+          },
+          {
+            "key": "kp_reciprocal",
+            "label": "Reciprocal ST depression (III, aVF)",
+            "synonyms": ["reciprocal", "st depression", "تبادلي", "انخفاض st", "انخفاض ال st", "انخفاض في st", "انخفاض اس تي"]
+          },
+          {
+            "key": "kp_lad",
+            "label": "Territory of the left anterior descending artery (LAD)",
+            "synonyms": ["lad", "left anterior descending", "الأمامي النازل"]
+          }
+        ],
+        "model_answer": "Anterior ST-elevation myocardial infarction: ST elevation in V1–V4 with reciprocal ST depression in III and aVF, in a patient with typical ischaemic chest pain. The territory is the left anterior descending artery (LAD).",
+        "source": [
+          {
+            "url": "https://litfl.com/anterior-myocardial-infarction-ecg-library/",
+            "title": "LITFL: Anterior myocardial infarction",
+            "section": "Clinical Relevance of Anterior Myocardial Infarction",
+            "quote": "Anterior STEMI usually results from occlusion of the left anterior descending artery (LAD)."
+          },
+          {
+            "url": "https://litfl.com/anterior-myocardial-infarction-ecg-library/",
+            "title": "LITFL: Anterior myocardial infarction",
+            "section": "ECG Features of Anterior STEMI",
+            "quote": "Reciprocal ST depression in inferior leads (mainly III and aVF)"
+          }
+        ],
+        "needs_review": true
+      },
+      {
+        "question_key": "pep_inv_priority",
+        "domain": "investigations",
+        "prompt": {
+          "ar": "ما الفحوصات ذات الأولوية لهذا المريض، وما دور التروبونين في القرار العلاجي الآن؟",
+          "en": "Which investigations take priority, and what role does troponin play in the treatment decision right now?"
+        },
+        "key_points": [
+          {
+            "key": "kp_ecg_first",
+            "label": "12-lead ECG first, without delay",
+            "synonyms": ["ecg", "ekg", "electrocardiogram", "تخطيط"]
+          },
+          {
+            "key": "kp_no_wait_troponin",
+            "label": "The reperfusion decision does not wait for the troponin result",
+            "synonyms": ["not wait", "without waiting", "no need to wait", "not delay", "no delay", "not required", "لا ننتظر", "بدون انتظار", "دون انتظار", "ما بنستنى", "لا يؤخر", "بدون تأخير", "دون تأخير", "لا يلزم"]
+          },
+          {
+            "key": "kp_monitoring",
+            "label": "Continuous cardiac monitoring",
+            "synonyms": ["monitor", "telemetry", "مراقبة", "مونيتور"]
+          },
+          {
+            "key": "kp_bloods",
+            "label": "Baseline bloods (at least two named)",
+            "groups": {
+              "fbc": ["fbc", "cbc", "full blood count", "تعداد الدم"],
+              "renal": ["urea", "electrolytes", "creatinine", "renal function", "kidney function", "وظائف الكلى", "كرياتينين"],
+              "glucose": ["glucose", "blood sugar", "سكر الدم"],
+              "lipids": ["lipid", "cholesterol", "دهون", "كوليسترول"],
+              "coagulation": ["coag", "inr", "تخثر"]
+            },
+            "min_groups": 2
+          }
+        ],
+        "model_answer": "A 12-lead ECG comes first and is interpreted straight away. Troponin is sent, but the reperfusion decision is made on the ECG and the clinical picture and is not delayed for the troponin result. Continuous cardiac monitoring and baseline bloods (FBC, U&E, glucose, lipids, coagulation) run in parallel.",
+        "source": [
+          {
+            "url": "https://academic.oup.com/eurheartj/article/44/38/3720/7243210",
+            "title": "2023 ESC Guidelines for the management of acute coronary syndromes (Eur Heart J 2023;44:3720-3826)",
+            "section": "Figure 5 (A.C.S. assessment)",
+            "quote": "an ECG should be performed within 10 min of FMC"
+          },
+          {
+            "url": "https://academic.oup.com/eurheartj/article/44/38/3720/7243210",
+            "title": "2023 ESC Guidelines for the management of acute coronary syndromes (Eur Heart J 2023;44:3720-3826)",
+            "section": "Figure 4 footnote (3.1.1 Clinical presentation)",
+            "quote": "Results of hs-cTn measurements are not required for the initial stratification of ACS"
+          }
+        ],
+        "needs_review": true
+      },
+      {
+        "question_key": "pep_mx_immediate",
+        "domain": "management",
+        "prompt": {
+          "ar": "ما خطوات العلاج الفورية لهذا المريض، وما احتياطات السلامة المرتبطة بها؟",
+          "en": "What are the immediate management steps, and which safety precautions go with them?"
+        },
+        "key_points": [
+          {
+            "key": "kp_aspirin",
+            "label": "Aspirin loading dose",
+            "synonyms": ["aspirin", "أسبرين"]
+          },
+          {
+            "key": "kp_ppci",
+            "label": "Urgent primary PCI / cath lab activation",
+            "synonyms": ["pci", "cath lab", "catheter", "angioplasty", "reperfusion", "قسطرة", "إعادة التروية"]
+          },
+          {
+            "key": "kp_allergy",
+            "label": "Checks drug allergy before giving medication",
+            "synonyms": ["allerg", "حساسية", "تحسس"]
+          },
+          {
+            "key": "kp_oxygen_if_hypoxic",
+            "label": "Oxygen only if hypoxaemic",
+            "any": ["oxygen", "أكسجين", "أوكسجين"],
+            "and_any": ["only if", "if hypox", "below 90", "less than 90", "under 90", "not needed", "not indicated", "أقل من 90", "تحت 90", "إذا نزل", "إذا كان التشبع", "لا حاجة", "مش لازم", "فقط إذا"]
+          },
+          {
+            "key": "kp_analgesia",
+            "label": "Analgesia (GTN or morphine with an antiemetic)",
+            "synonyms": ["morphine", "gtn", "nitroglycerin", "nitrate", "analgesi", "مورفين", "نيتروغليسرين", "مسكن"]
+          }
+        ],
+        "model_answer": "After checking for drug allergy: aspirin 300 mg chewed, a second antiplatelet per local protocol, and urgent activation of the cath lab for primary PCI. Analgesia with sublingual GTN or IV morphine plus an antiemetic. Oxygen only if saturations are below 90%; this patient is at 96% on room air.",
+        "source": [
+          {
+            "url": "https://academic.oup.com/eurheartj/article/44/38/3720/7243210",
+            "title": "2023 ESC Guidelines for the management of acute coronary syndromes (Eur Heart J 2023;44:3720-3826)",
+            "section": "4.2.2.1 Oxygen",
+            "quote": "Oxygen supplementation is recommended in ACS patients with hypoxaemia (oxygen saturations <90%)."
+          },
+          {
+            "url": "https://www.medicines.org.uk/emc/product/1910/pil",
+            "title": "Boots Aspirin 300mg Dispersible Tablets: Patient Information Leaflet (emc)",
+            "section": "2. Check before you take",
+            "quote": "Do not take these tablets if you: Are allergic to Aspirin"
+          }
+        ],
+        "needs_review": true
+      }
+    ]
+  },
   "review": {
     "needs_review": true,
     "items": [
+      {
+        "key": "pep_dx_evidence",
+        "why": "Examiner question (formative, not in the score). Both quotes were read from the LITFL page on 2026-12-21 through an automated fetch (HTTP 200); please confirm them by eye. The leads V1–V4 and III/aVF in the model answer are this case's own ECG result. Doctor to review the key points and the Arabic synonyms."
+      },
+      {
+        "key": "pep_inv_priority",
+        "why": "Examiner question (formative). Both quotes are ESC 2023 quotes already used in this case (Figure 5; Figure 4 footnote). The baseline blood list is this case's own panel; it has no guideline quote."
+      },
+      {
+        "key": "pep_mx_immediate",
+        "why": "Examiner question (formative). Oxygen <90% (ESC 2023 §4.2.2.1) and the aspirin allergy check (emc leaflet) are sourced. Aspirin 300 mg loading, the second antiplatelet and primary PCI have NO opened quote: NICE NG185 refused automated access again on 2026-12-21 (HTTP 403). Doctor: ESC <90% vs BTS 94–98% applies here too. Known limit: matching does not understand negation (an answer saying a drug is NOT given still hits its key point)."
+      },
       {
         "key": "hs_troponin_0h",
         "why": "Qualitative result kept (no assay named); the 99th-percentile principle is sourced (ESC 2023 §3.3.1). Doctor may prefer a number with the local assay's cut-off."

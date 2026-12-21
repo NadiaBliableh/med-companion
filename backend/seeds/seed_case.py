@@ -283,6 +283,78 @@ def _retire_rubric(conn, vid, rubric):
             print(f"  removed rubric item '{row['criterion_key']}'")
 
 
+def _source_list(item):
+    """"source" of a case-file item (one object or a list) as a clean list, or None."""
+    src = item.get("source")
+    if isinstance(src, dict):
+        src = [src]
+    if not isinstance(src, list):
+        return None
+    keep = [{k: s.get(k) for k in ("title", "section", "quote", "url")}
+            for s in src if isinstance(s, dict) and (s.get("quote") or s.get("title"))]
+    return keep or None
+
+
+def _upsert_probe(conn, vid, block):
+    """Post-Encounter Probe (migration 019): settings on the version + its questions.
+    No block in the file => probe_settings NULL and no questions (button hidden)."""
+    block = block if isinstance(block, dict) else {}
+    settings = {k: block[k] for k in ("examiner_avatar", "seconds_per_question")
+                if block.get(k) is not None}
+    conn.execute(
+        "UPDATE public.case_versions SET probe_settings=%s WHERE id=%s;",
+        (Json(settings) if block else None, vid))
+    for order, q in enumerate(block.get("questions") or [], start=1):
+        sources = _source_list(q)
+        conn.execute(
+            """
+            INSERT INTO public.case_probe_questions
+                (case_version_id, question_key, domain, display_order, prompt_ar,
+                 prompt_en, key_points, model_answer, sources, needs_review)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+            ON CONFLICT (case_version_id, question_key) DO UPDATE SET
+                domain=EXCLUDED.domain,
+                display_order=EXCLUDED.display_order,
+                prompt_ar=EXCLUDED.prompt_ar,
+                prompt_en=EXCLUDED.prompt_en,
+                key_points=EXCLUDED.key_points,
+                model_answer=EXCLUDED.model_answer,
+                sources=EXCLUDED.sources,
+                needs_review=EXCLUDED.needs_review,
+                retired_at=NULL;
+            """,
+            (vid, q["question_key"], q["domain"], order, q["prompt"]["ar"],
+             q["prompt"].get("en"), Json(q["key_points"]), q["model_answer"],
+             Json(sources) if sources else None, q.get("needs_review", True)),
+        )
+
+
+def _retire_probe(conn, vid, block):
+    """Questions in the database for this version that are no longer in the file:
+    deleted if nobody answered them, otherwise retired_at is set (old reports stay)."""
+    block = block if isinstance(block, dict) else {}
+    keep = [q["question_key"] for q in block.get("questions") or []]
+    rows = conn.execute(
+        "SELECT id, question_key FROM public.case_probe_questions "
+        "WHERE case_version_id=%s AND retired_at IS NULL "
+        "AND NOT (question_key = ANY(%s));",
+        (vid, keep)).fetchall()
+    for row in rows:
+        used = conn.execute(
+            "SELECT 1 FROM public.session_probe_answers WHERE question_id=%s LIMIT 1;",
+            (row["id"],)).fetchone()
+        if used:
+            conn.execute(
+                "UPDATE public.case_probe_questions SET retired_at=now() WHERE id=%s;",
+                (row["id"],))
+            print(f"  retired examiner question '{row['question_key']}' (kept for "
+                  f"old answers, no longer asked)")
+        else:
+            conn.execute(
+                "DELETE FROM public.case_probe_questions WHERE id=%s;", (row["id"],))
+            print(f"  removed examiner question '{row['question_key']}'")
+
+
 def _map_source_type(raw):
     """يطابق source_type من الملف إلى القيم المسموحة في القاعدة."""
     mapped = SOURCE_TYPE_MAP.get(raw)
@@ -353,6 +425,8 @@ def seed_case(path=DEFAULT_SEED):
         _upsert_rubric(conn, version_id, data.get("rubric", []))
         _retire_rubric(conn, version_id, data.get("rubric", []))
         _upsert_sources(conn, version_id, data.get("sources", []))
+        _upsert_probe(conn, version_id, data.get("post_encounter"))
+        _retire_probe(conn, version_id, data.get("post_encounter"))
         print(f"seeded case_id={case_id} version_id={version_id} "
               f"from {os.path.basename(path)}")
         return case_id, version_id

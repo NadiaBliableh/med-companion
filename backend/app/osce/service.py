@@ -30,7 +30,7 @@ from app.config import settings
 from app.database import get_connection
 from psycopg.types.json import Json
 
-from app.osce import auscultation, protocol, voices
+from app.osce import auscultation, probe, protocol, voices
 from app.osce.scoring import evaluate, final_result
 
 # تحت uvicorn.error حتى يظهر في سجلات الخادم (docker compose logs api) بمستوى
@@ -1484,11 +1484,13 @@ def get_report(session_id, student_id):
         items = [{**dict(r), "max_score": float(r["max_score"]),
                   "points": float(r["points"])} for r in rows]
         summary = _final_summary(conn, sess["case_version_id"], items)
-        return _present_report(conn, session_id, {
+        report = _present_report(conn, session_id, {
             **summary,
             "evaluation_id": ev["id"],
             "contributions": _contributions(conn, session_id, items),
             **_report_info(conn, session_id)})
+        report["probe"] = probe.report_block(conn, session_id, student_id)
+        return report
 
 
 # ---------------------------------------------------------------------------
@@ -1626,6 +1628,9 @@ def _present_report(conn, session_id, report):
     report["examiner"] = {"count": len(examiner_items),
                           "points": sum(float(i["max_score"]) for i in examiner_items)}
     report["prep_lesson_id"] = head["prep_lesson_id"]
+    # أسئلة الفاحص: تدريبية وخارج الدرجة. الإجابات تُضاف في get_report لصاحب الطلب.
+    report["probe_available"] = probe.available(conn, session_id)
+    report["probe"] = None
     return report
 
 

@@ -743,6 +743,56 @@ def run_pure():
     errs = vc._check_prep_lesson_file("im.cvs.no-such-lesson", "abu_ahmad_stemi")
     check("detects: prep_lesson file missing", any("no lesson file" in e for e in errs), errs)
 
+    # ---- post_encounter (examiner questions after submit; optional block) ----
+    base = _load("abu_ahmad_stemi.json")
+    check("abu_ahmad has a valid post_encounter block",
+          "post_encounter" in base and not validate_case(base), validate_case(base))
+    with_block = [n for n in ALL_FILES if "post_encounter" in _load(n)]
+    check("only abu_ahmad has the block for now", with_block == ["abu_ahmad_stemi.json"],
+          with_block)
+
+    def pe(change, needle, label):
+        bad = copy.deepcopy(base)
+        change(bad["post_encounter"])
+        errs = [e for e in validate_case(bad) if "post_encounter" in e]
+        check(f"detects: {label}", any(needle in e for e in errs), errs)
+
+    pe(lambda b: b["questions"].pop(), "exactly 3 questions", "two questions only")
+    pe(lambda b: b["questions"][0]["key_points"][0]["synonyms"].append("mi"),
+       "shorter than 3 letters", "a two-letter synonym")
+    pe(lambda b: b["questions"][0]["key_points"][0]["synonyms"].append("U&E"),
+       "shorter than 3 letters", "a synonym that is two letters after punctuation")
+    pe(lambda b: b["questions"][1]["prompt"].update(
+           ar="هل يجب عمل تخطيط القلب أولًا لهذا المريض؟"),
+       "leading", "a leading question (its wording gives a key point)")
+    pe(lambda b: b["questions"][2]["prompt"].update(en="Would you give aspirin?"),
+       "leading", "a leading English wording")
+    pe(lambda b: b["questions"][0]["source"][0].update(
+           quote=" ".join(["word"] * 16)),
+       "longer than 15 words", "a quote longer than 15 words")
+    pe(lambda b: b["questions"][0].pop("source"), "needs a source", "a question without a source")
+    pe(lambda b: b["questions"][0]["source"][0].update(quote=""),
+       "source quote is empty", "an empty quote")
+    pe(lambda b: b.update(examiner_avatar="male_mid"),
+       "must differ from the patient's avatar", "examiner avatar = patient avatar")
+    pe(lambda b: b.update(examiner_avatar="no_such_avatar"),
+       "in the avatars folder", "examiner avatar without a .glb")
+    pe(lambda b: b.update(seconds_per_question=5), "seconds_per_question", "5 seconds per question")
+    pe(lambda b: b["questions"][2].update(domain="diagnosis"),
+       "one diagnosis, one investigations", "no management or safety question")
+    pe(lambda b: b["questions"][1].update(question_key="pep_dx_evidence"),
+       "duplicate question_key", "a repeated question key")
+    pe(lambda b: b["questions"][0].update(key_points=b["questions"][0]["key_points"][:1]),
+       "2-6 key points", "one key point only")
+    pe(lambda b: b["questions"][0]["key_points"][1].update(synonyms=["anterior"]),
+       "exactly one of synonyms, any, groups", "two rule shapes in one key point")
+    pe(lambda b: b["questions"][1]["key_points"][3].update(min_groups=9),
+       "min_groups 9", "min_groups larger than the groups")
+    pe(lambda b: b["questions"][0].pop("needs_review"), "needs_review", "missing needs_review")
+    pe(lambda b: b["questions"][0].pop("model_answer"), "model_answer is empty",
+       "missing model answer")
+    pe(lambda b: b["questions"][0]["prompt"].pop("en"), "both ar and en", "prompt without English")
+
 
 def run_prompt():
     """تعليمات المصنّف عامة: لا مفاتيح حالة بعينها إلا إذا كانت في الحالة."""

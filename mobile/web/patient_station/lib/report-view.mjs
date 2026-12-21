@@ -160,3 +160,47 @@ export function examinerItems(rep) {
   }));
   return out;
 }
+
+// ----------------------------------------------------------------------------
+// أسئلة الفاحص بعد التسليم (rep.probe): قسم مستقل في التقرير، تدريبي وخارج الدرجة.
+// ----------------------------------------------------------------------------
+
+/** عنوان القسم: يقول صراحةً إنه لا يدخل في الدرجة. */
+export const PROBE_TITLE = 'أسئلة الفاحص (تدريبي — لا يدخل في الدرجة)';
+
+export const PROBE_INPUT_AR = { speech: 'إجابة صوتية', text: 'إجابة مكتوبة' };
+
+/** إجابات الطالب على أسئلة الفاحص؛ قائمة فارغة لتقرير بلا قسم (قديم أو لم يُجَب). */
+export function probeItems(rep) {
+  const p = rep && rep.probe;
+  return p && Array.isArray(p.items) ? p.items : [];
+}
+
+/** «النقاط الأساسية المذكورة: 7 من 12» لمجموعة أو لسؤال واحد. */
+export function probeSummary(x) {
+  const hit = Number(x && x.points_hit) || 0, total = Number(x && x.points_total) || 0;
+  return 'النقاط الأساسية المذكورة: ' + hit + ' من ' + total;
+}
+
+/** صفوف النقاط الأساسية لسؤال: ✓ ذُكرت / ✗ لم تُذكر، باسمها. */
+export function probeHitRows(item) {
+  return ((item && item.hits) || []).map(h => ({
+    mark: h && h.hit ? '✓' : '✗',
+    hit: !!(h && h.hit),
+    label: (h && typeof h.label === 'string' && h.label.trim()) || humanize(h && h.key),
+  }));
+}
+
+/** وصف طريقة الإجابة (وانتهاء الوقت إن حصل). */
+export function probeInputLabel(item) {
+  const base = PROBE_INPUT_AR[item && item.input_method] || PROBE_INPUT_AR.text;
+  return item && item.timed_out ? base + ' · انتهى الوقت' : base;
+}
+
+/** مصادر السؤال الصالحة للعرض: [{quote, title, href}] (الرابط http(s) فقط). */
+export function probeSources(item) {
+  return ((item && item.sources) || [])
+    .filter(s => s && (s.quote || s.title))
+    .map(s => ({ quote: s.quote || '', title: s.title || '', href: safeUrl(s.url) }));
+}
+

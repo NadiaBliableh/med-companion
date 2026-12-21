@@ -23,6 +23,10 @@ from app.osce.schemas import (
     PanelResponse,
     PostMessageRequest,
     PostMessageResponse,
+    ProbeAnswerRequest,
+    ProbeAnswerResponse,
+    ProbeResponse,
+    ProbeTranscribeResponse,
     ResultResponse,
     SessionStateResponse,
     SubmitRequest,
@@ -51,6 +55,7 @@ _ALLOWED_AUDIO = {
     "audio/webm", "audio/ogg", "audio/wav", "audio/x-wav", "audio/wave",
     "audio/mp4", "video/mp4", "audio/mpeg", "audio/x-m4a", "audio/m4a",
 }
+from app.osce import probe_service
 from app.students.router import get_student_session
 
 
@@ -407,5 +412,95 @@ def submit(
     hub.publish(session_id, {
         "type": "ended", "from": session["id"], "report": result,
     }, exclude=session["id"])
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+# ---------------------------------------------------------------------------
+# أسئلة الفاحص بعد التسليم (Post-Encounter Probe): وضع التدريب فقط، تدريبية ولا
+# تدخل في الدرجة. كل مشارك يجيب وحده (لا بثّ للزملاء).
+# ---------------------------------------------------------------------------
+_PROBE_ERRORS = {
+    404: {"description": "Session not found, or the case has no examiner questions"},
+    409: {"description": "Session not submitted yet, or not in practice mode"},
+}
+
+
+@router.get(
+    "/sessions/{session_id}/probe",
+    response_model=ProbeResponse,
+    responses=_PROBE_ERRORS,
+)
+def read_probe(
+    session_id: int,
+    response: Response,
+    session=Depends(get_student_session),
+):
+    result = probe_service.get_probe(session_id, session["id"])
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.get(
+    "/sessions/{session_id}/probe/questions/{question_key}/audio",
+    responses={
+        200: {"content": {"audio/wav": {}}, "description": "Examiner voice (WAV)"},
+        **_PROBE_ERRORS,
+        503: {"description": "Examiner voice unavailable"},
+    },
+)
+def read_probe_audio(
+    session_id: int,
+    question_key: str,
+    session=Depends(get_student_session),
+):
+    audio = probe_service.question_audio(session_id, session["id"], question_key)
+    return Response(content=audio, media_type="audio/wav",
+                    headers={"Cache-Control": "no-store"})
+
+
+@router.post(
+    "/sessions/{session_id}/probe/transcribe",
+    response_model=ProbeTranscribeResponse,
+    responses={
+        **_PROBE_ERRORS,
+        413: {"description": "Audio too large (max 25 MB)"},
+        415: {"description": "Unsupported audio type"},
+        422: {"description": "Empty transcript"},
+        429: {"description": "Too many recordings this hour"},
+        503: {"description": "Speech service unavailable"},
+    },
+)
+async def post_probe_transcribe(
+    session_id: int,
+    response: Response,
+    file: UploadFile = File(...),
+    session=Depends(get_student_session),
+):
+    ctype = (file.content_type or "").split(";")[0].strip().lower()
+    if ctype and ctype not in _ALLOWED_AUDIO:
+        raise HTTPException(status_code=415, detail="Unsupported audio type.")
+    data = await file.read()
+    if len(data) > _MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="Audio too large (max 25 MB).")
+    result = await run_in_threadpool(
+        probe_service.transcribe,
+        session_id, session["id"], data, file.filename or "audio", ctype)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
+    "/sessions/{session_id}/probe/answers",
+    response_model=ProbeAnswerResponse,
+    responses=_PROBE_ERRORS,
+)
+def post_probe_answer(
+    session_id: int,
+    body: ProbeAnswerRequest,
+    response: Response,
+    session=Depends(get_student_session),
+):
+    result = probe_service.submit_answer(session_id, session["id"], body.model_dump())
     response.headers["Cache-Control"] = "no-store"
     return result

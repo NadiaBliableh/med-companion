@@ -20,6 +20,12 @@
     "position": [0, 0, 0]
   },
 
+  "examiner": {
+    "_note": "Post-Encounter Probe. Standing on the floor beside the foot end of the bed (bed: x 1.29..1.91, z -2.14..-0.54), in front of the two screens' plane (z -0.45). faceStudent turns the examiner toward student.position.",
+    "position": [0.9, 0, -0.15],
+    "faceStudent": true
+  },
+
   "room": {
     "file": "environments/doctors_office.glb",
     "scale": 2.0,

@@ -291,6 +291,85 @@ class ExaminerSummary(BaseModel):
     points: float = 0.0
 
 
+# ---------------------------------------------------------------------------
+# أسئلة الفاحص بعد التسليم (Post-Encounter Probe) — تدريبي، لا يدخل في الدرجة.
+# ---------------------------------------------------------------------------
+ProbeDomain = Literal["diagnosis", "investigations", "management", "safety"]
+ProbeInput = Literal["speech", "text"]
+
+
+class ProbeQuestion(BaseModel):
+    """سؤال كما يراه الطالب قبل الإجابة: بلا نقاط أساسية وبلا إجابة نموذجية."""
+    key: str
+    order: int
+    domain: ProbeDomain
+    prompt_ar: str
+    prompt_en: str | None = None
+    answered: bool = False
+
+
+class ProbeResponse(BaseModel):
+    examiner_avatar: str             # اسم ملف الأفاتار بلا امتداد (غير أفاتار المريض)
+    seconds_per_question: int
+    questions: list[ProbeQuestion]
+
+
+class ProbeTranscribeResponse(BaseModel):
+    transcript: str
+
+
+class ProbeAnswerRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question_key: str = Field(min_length=1, max_length=100, pattern=r"^[a-z0-9_]+$")
+    answer_text: str = Field(default="", max_length=1500)
+    input_method: ProbeInput = "text"
+    # ما أرجعه التفريغ قبل تعديل الطالب (للإجابة الصوتية فقط).
+    transcript_raw: str | None = Field(default=None, max_length=4000)
+    answer_seconds: int | None = Field(default=None, ge=0, le=3600)
+    timed_out: bool = False
+    client_answer_id: str | None = Field(
+        default=None,
+        pattern=r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+
+
+class ProbeHit(BaseModel):
+    key: str | None = None
+    label: str | None = None
+    hit: bool
+
+
+class ProbeSource(BaseModel):
+    title: str | None = None
+    section: str | None = None
+    quote: str | None = None
+    url: str | None = None
+
+
+class ProbeAnswerView(BaseModel):
+    question_key: str
+    domain: ProbeDomain
+    prompt_ar: str
+    prompt_en: str | None = None
+    answer_text: str
+    input_method: ProbeInput
+    timed_out: bool = False
+    hits: list[ProbeHit]
+    points_hit: int
+    points_total: int
+    model_answer: str
+    sources: list[ProbeSource] = []
+
+
+class ProbeAnswerResponse(ProbeAnswerView):
+    created: bool                    # False = إجابة سابقة لنفس السؤال (لم تتغيّر)
+
+
+class ProbeReport(BaseModel):
+    points_hit: int
+    points_total: int
+    items: list[ProbeAnswerView]
+
+
 class FinalReportResponse(BaseModel):
     # الدرجة الآلية: البنود الآلية فقط (بنود الممتحن خارجها حتى يوجد مصحّح لها).
     current_score: float
@@ -318,6 +397,10 @@ class FinalReportResponse(BaseModel):
     critical_missed: list[CriticalMissed] = []
     examiner: ExaminerSummary = ExaminerSummary()
     prep_lesson_id: str | None = None
+    # أسئلة الفاحص (تدريبي، خارج الدرجة): هل هي متاحة لهذه الجلسة، وإجابات
+    # الطالب صاحب الطلب إن وُجدت (GET /report فقط).
+    probe_available: bool = False
+    probe: ProbeReport | None = None
 
 
 class IceServer(BaseModel):
