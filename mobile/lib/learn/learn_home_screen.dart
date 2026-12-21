@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../curriculum/spiral_screens.dart';
 import '../ecg_trainer/ecg_screens.dart';
 import '../l10n/app_language.dart';
 import '../osce/osce_service.dart';
@@ -167,6 +168,18 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
             subtitle: tr('ECG وABG خطوة بخطوة', 'ECG and ABG, step by step'),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => const InterpretationHubScreen(),
+            )),
+          ),
+          const SizedBox(height: 12),
+          // مدخل «المنهج الحلزوني»: خريطة تنقّل (سنة × نظام) فوق المحتوى الموجود.
+          PrepCard(
+            key: const ValueKey('spiral-entry'),
+            icon: Icons.all_inclusive,
+            title: tr('المنهج الحلزوني', 'Spiral curriculum'),
+            subtitle: tr('المحتوى حسب السنة والنظام', 'Content by year and system'),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => SpiralCurriculumScreen(
+                  api: widget.api, onSignedOut: widget.onSignedOut),
             )),
           ),
           const SizedBox(height: 28),

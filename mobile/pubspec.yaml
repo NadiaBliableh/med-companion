@@ -94,6 +94,8 @@ flutter:
   - assets/ecg_trainer/ptbxl-00337/
   # ABG Trainer: نصوص الدليل والمصادر (الحالات تُولَّد في الكود)
   - assets/abg_trainer/
+  # المنهج الحلزوني: خريطة تنقّل (سنة × نظام) تربط بمحتوى موجود فقط
+  - assets/curriculum/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

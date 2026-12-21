@@ -1,0 +1,838 @@
+{
+  "version": 1,
+  "needs_review": true,
+  "review_note": "Navigation scaffold only. The year-to-level mapping is a working assumption and must be checked against the An-Najah curriculum. Plans describe intended content; nothing here is medical teaching content.",
+  "legend": {
+    "ar": "المنهج الحلزوني: النظام نفسه يتكرر كل سنة بعمق أكبر.",
+    "en": "Spiral curriculum: the same system is revisited each year at greater depth."
+  },
+  "years": [
+    {
+      "id": "y1",
+      "short": "Y1",
+      "label": {
+        "ar": "السنة الأولى",
+        "en": "Year 1"
+      },
+      "level": {
+        "ar": "أساسيات العلوم الطبية",
+        "en": "Foundations of medical science"
+      }
+    },
+    {
+      "id": "y2",
+      "short": "Y2",
+      "label": {
+        "ar": "السنة الثانية",
+        "en": "Year 2"
+      },
+      "level": {
+        "ar": "التشريح وعلم وظائف الأعضاء",
+        "en": "Anatomy & physiology"
+      }
+    },
+    {
+      "id": "y3",
+      "short": "Y3",
+      "label": {
+        "ar": "السنة الثالثة",
+        "en": "Year 3"
+      },
+      "level": {
+        "ar": "علم الأمراض وعلم الأدوية",
+        "en": "Pathology & pharmacology"
+      }
+    },
+    {
+      "id": "y4",
+      "short": "Y4",
+      "label": {
+        "ar": "السنة الرابعة",
+        "en": "Year 4"
+      },
+      "level": {
+        "ar": "الطب السريري (المرحلة الأولى)",
+        "en": "Clinical medicine (junior)"
+      }
+    },
+    {
+      "id": "y5",
+      "short": "Y5",
+      "label": {
+        "ar": "السنة الخامسة",
+        "en": "Year 5"
+      },
+      "level": {
+        "ar": "تفسير الفحوصات والبيانات",
+        "en": "Data interpretation"
+      }
+    },
+    {
+      "id": "y6",
+      "short": "Y6",
+      "label": {
+        "ar": "السنة السادسة",
+        "en": "Year 6"
+      },
+      "level": {
+        "ar": "OSCE والمهارات السريرية",
+        "en": "OSCE & clinical skills"
+      }
+    }
+  ],
+  "systems": [
+    {
+      "id": "cardiovascular",
+      "icon": "favorite",
+      "title": {
+        "ar": "القلب والأوعية",
+        "en": "Cardiovascular"
+      }
+    },
+    {
+      "id": "respiratory",
+      "icon": "air",
+      "title": {
+        "ar": "الجهاز التنفسي",
+        "en": "Respiratory"
+      }
+    },
+    {
+      "id": "gastrointestinal",
+      "icon": "restaurant",
+      "title": {
+        "ar": "الجهاز الهضمي",
+        "en": "Gastrointestinal"
+      }
+    },
+    {
+      "id": "renal",
+      "icon": "water_drop",
+      "title": {
+        "ar": "الكلى",
+        "en": "Renal"
+      }
+    },
+    {
+      "id": "neurology",
+      "icon": "psychology",
+      "title": {
+        "ar": "الجهاز العصبي",
+        "en": "Neurology"
+      }
+    },
+    {
+      "id": "endocrine",
+      "icon": "science",
+      "title": {
+        "ar": "الغدد الصماء",
+        "en": "Endocrine"
+      }
+    },
+    {
+      "id": "haematology",
+      "icon": "bloodtype",
+      "title": {
+        "ar": "أمراض الدم",
+        "en": "Haematology"
+      }
+    }
+  ],
+  "cells": [
+    {
+      "year": "y1",
+      "system": "cardiovascular",
+      "title": {
+        "ar": "القلب والأوعية: أساسيات العلوم الطبية",
+        "en": "Cardiovascular: Foundations of medical science"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "مدخل إلى القلب والدورة الدموية ضمن العلوم الأساسية.",
+        "en": "An introduction to the heart and circulation within the basic sciences."
+      }
+    },
+    {
+      "year": "y2",
+      "system": "cardiovascular",
+      "title": {
+        "ar": "القلب: التشريح وعلم وظائف الأعضاء",
+        "en": "The heart: anatomy & physiology"
+      },
+      "status": "available",
+      "links": [
+        {
+          "kind": "lesson",
+          "lesson_key": "cv_heart_chambers",
+          "title": {
+            "ar": "Heart Chambers",
+            "en": "Heart Chambers"
+          }
+        },
+        {
+          "kind": "lesson",
+          "lesson_key": "cv_valves_great_vessels",
+          "title": {
+            "ar": "Heart Valves & Great Vessels",
+            "en": "Heart Valves & Great Vessels"
+          }
+        },
+        {
+          "kind": "lesson",
+          "lesson_key": "cv_blood_flow",
+          "title": {
+            "ar": "Blood Flow Through the Heart",
+            "en": "Blood Flow Through the Heart"
+          }
+        },
+        {
+          "kind": "lesson",
+          "lesson_key": "cv_cardiac_cycle",
+          "title": {
+            "ar": "Cardiac Cycle",
+            "en": "Cardiac Cycle"
+          }
+        },
+        {
+          "kind": "lesson",
+          "lesson_key": "cv_conduction_system",
+          "title": {
+            "ar": "Cardiac Conduction System",
+            "en": "Cardiac Conduction System"
+          }
+        },
+        {
+          "kind": "heart_explorer",
+          "title": {
+            "ar": "مستكشف القلب ثلاثي الأبعاد",
+            "en": "3D heart explorer"
+          }
+        }
+      ]
+    },
+    {
+      "year": "y3",
+      "system": "cardiovascular",
+      "title": {
+        "ar": "القلب والأوعية: علم الأمراض وعلم الأدوية",
+        "en": "Cardiovascular: Pathology & pharmacology"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "أمراض القلب الشائعة وأدوية القلب والأوعية.",
+        "en": "Pathology of common heart disease and cardiovascular pharmacology."
+      }
+    },
+    {
+      "year": "y4",
+      "system": "cardiovascular",
+      "title": {
+        "ar": "القلب والأوعية: الطب السريري (المرحلة الأولى)",
+        "en": "Cardiovascular: Clinical medicine (junior)"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "حالات القلب السريرية: من الشكوى إلى خطة العلاج.",
+        "en": "Clinical cardiology cases: from the complaint to a management plan."
+      }
+    },
+    {
+      "year": "y5",
+      "system": "cardiovascular",
+      "title": {
+        "ar": "تفسير تخطيط القلب (ECG)",
+        "en": "ECG interpretation"
+      },
+      "status": "available",
+      "links": [
+        {
+          "kind": "ecg_trainer",
+          "title": {
+            "ar": "مدرّب ECG: المعدل والنظم",
+            "en": "ECG trainer: rate and rhythm"
+          }
+        }
+      ]
+    },
+    {
+      "year": "y6",
+      "system": "cardiovascular",
+      "title": {
+        "ar": "القلب: تحضير OSCE والمحطات",
+        "en": "Cardiovascular: OSCE prep & stations"
+      },
+      "status": "available",
+      "links": [
+        {
+          "kind": "osce_prep_lesson",
+          "lesson_id": "im.cvs.chest-pain"
+        },
+        {
+          "kind": "osce_prep_lesson",
+          "lesson_id": "im.cvs.aortic-stenosis"
+        },
+        {
+          "kind": "osce_prep_lesson",
+          "lesson_id": "im.cvs.atrial-fibrillation"
+        },
+        {
+          "kind": "osce_cases",
+          "specialties": [
+            "cardiology"
+          ],
+          "title": {
+            "ar": "محطات OSCE: القلب",
+            "en": "OSCE stations: cardiology"
+          }
+        }
+      ]
+    },
+    {
+      "year": "y1",
+      "system": "respiratory",
+      "title": {
+        "ar": "الجهاز التنفسي: أساسيات العلوم الطبية",
+        "en": "Respiratory: Foundations of medical science"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "مدخل إلى الجهاز التنفسي ضمن العلوم الأساسية.",
+        "en": "An introduction to the respiratory system within the basic sciences."
+      }
+    },
+    {
+      "year": "y2",
+      "system": "respiratory",
+      "title": {
+        "ar": "الجهاز التنفسي: التشريح وعلم وظائف الأعضاء",
+        "en": "Respiratory: Anatomy & physiology"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "تشريح الرئتين والمجاري التنفسية وفسيولوجيا التنفس.",
+        "en": "Anatomy of the lungs and airways, and the physiology of breathing."
+      }
+    },
+    {
+      "year": "y3",
+      "system": "respiratory",
+      "title": {
+        "ar": "الجهاز التنفسي: علم الأمراض وعلم الأدوية",
+        "en": "Respiratory: Pathology & pharmacology"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "أمراض الرئة الشائعة وأدوية الجهاز التنفسي.",
+        "en": "Pathology of common lung disease and respiratory pharmacology."
+      }
+    },
+    {
+      "year": "y4",
+      "system": "respiratory",
+      "title": {
+        "ar": "الجهاز التنفسي: الطب السريري (المرحلة الأولى)",
+        "en": "Respiratory: Clinical medicine (junior)"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "حالات الصدر السريرية: من الشكوى إلى خطة العلاج.",
+        "en": "Clinical respiratory cases: from the complaint to a management plan."
+      }
+    },
+    {
+      "year": "y5",
+      "system": "respiratory",
+      "title": {
+        "ar": "تفسير غازات الدم (ABG)",
+        "en": "Blood gas (ABG) interpretation"
+      },
+      "status": "available",
+      "links": [
+        {
+          "kind": "abg_trainer",
+          "title": {
+            "ar": "مدرّب ABG: حالات خطوة بخطوة",
+            "en": "ABG trainer: step-by-step cases"
+          }
+        }
+      ]
+    },
+    {
+      "year": "y6",
+      "system": "respiratory",
+      "title": {
+        "ar": "التنفسي: تحضير OSCE والمحطات",
+        "en": "Respiratory: OSCE prep & stations"
+      },
+      "status": "available",
+      "links": [
+        {
+          "kind": "osce_prep_lesson",
+          "lesson_id": "im.resp.examination"
+        },
+        {
+          "kind": "osce_prep_lesson",
+          "lesson_id": "im.resp.copd-exacerbation"
+        },
+        {
+          "kind": "osce_prep_lesson",
+          "lesson_id": "im.resp.acute-asthma"
+        },
+        {
+          "kind": "osce_prep_lesson",
+          "lesson_id": "im.minor.osa"
+        },
+        {
+          "kind": "osce_cases",
+          "specialties": [
+            "respiratory",
+            "pulmonology"
+          ],
+          "title": {
+            "ar": "محطات OSCE: الرئة",
+            "en": "OSCE stations: respiratory"
+          }
+        }
+      ]
+    },
+    {
+      "year": "y1",
+      "system": "gastrointestinal",
+      "title": {
+        "ar": "الجهاز الهضمي: أساسيات العلوم الطبية",
+        "en": "Gastrointestinal: Foundations of medical science"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "مدخل إلى الجهاز الهضمي ضمن العلوم الأساسية.",
+        "en": "An introduction to the gastrointestinal system within the basic sciences."
+      }
+    },
+    {
+      "year": "y2",
+      "system": "gastrointestinal",
+      "title": {
+        "ar": "الجهاز الهضمي: التشريح وعلم وظائف الأعضاء",
+        "en": "Gastrointestinal: Anatomy & physiology"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "تشريح الجهاز الهضمي والكبد وفسيولوجيا الهضم.",
+        "en": "Anatomy of the gut and liver, and the physiology of digestion."
+      }
+    },
+    {
+      "year": "y3",
+      "system": "gastrointestinal",
+      "title": {
+        "ar": "الجهاز الهضمي: علم الأمراض وعلم الأدوية",
+        "en": "Gastrointestinal: Pathology & pharmacology"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "أمراض الجهاز الهضمي والكبد الشائعة وأدويتها.",
+        "en": "Pathology of common gut and liver disease, and the related pharmacology."
+      }
+    },
+    {
+      "year": "y4",
+      "system": "gastrointestinal",
+      "title": {
+        "ar": "الجهاز الهضمي: الطب السريري (المرحلة الأولى)",
+        "en": "Gastrointestinal: Clinical medicine (junior)"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "حالات الجهاز الهضمي السريرية: من الشكوى إلى خطة العلاج.",
+        "en": "Clinical gastrointestinal cases: from the complaint to a management plan."
+      }
+    },
+    {
+      "year": "y5",
+      "system": "gastrointestinal",
+      "title": {
+        "ar": "الجهاز الهضمي: تفسير الفحوصات والبيانات",
+        "en": "Gastrointestinal: Data interpretation"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "تفسير فحوصات الجهاز الهضمي والكبد خطوة بخطوة.",
+        "en": "Step-by-step interpretation of gut and liver investigations."
+      }
+    },
+    {
+      "year": "y6",
+      "system": "gastrointestinal",
+      "title": {
+        "ar": "الهضمي: تحضير OSCE والمحطات",
+        "en": "Gastrointestinal: OSCE prep & stations"
+      },
+      "status": "available",
+      "links": [
+        {
+          "kind": "osce_prep_lesson",
+          "lesson_id": "im.gi.examination"
+        },
+        {
+          "kind": "osce_prep_lesson",
+          "lesson_id": "im.gi.cirrhosis-ascites"
+        },
+        {
+          "kind": "osce_prep_lesson",
+          "lesson_id": "im.gi.upper-gi-bleed"
+        },
+        {
+          "kind": "osce_cases",
+          "specialties": [
+            "gastroenterology"
+          ],
+          "title": {
+            "ar": "محطات OSCE: الجهاز الهضمي",
+            "en": "OSCE stations: gastrointestinal"
+          }
+        }
+      ]
+    },
+    {
+      "year": "y1",
+      "system": "renal",
+      "title": {
+        "ar": "الكلى: أساسيات العلوم الطبية",
+        "en": "Renal: Foundations of medical science"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "مدخل إلى الكلى وسوائل الجسم ضمن العلوم الأساسية.",
+        "en": "An introduction to the kidneys and body fluids within the basic sciences."
+      }
+    },
+    {
+      "year": "y2",
+      "system": "renal",
+      "title": {
+        "ar": "الكلى: التشريح وعلم وظائف الأعضاء",
+        "en": "Renal: Anatomy & physiology"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "تشريح الكلى والمسالك البولية وفسيولوجيا الكلى.",
+        "en": "Anatomy of the kidneys and urinary tract, and renal physiology."
+      }
+    },
+    {
+      "year": "y3",
+      "system": "renal",
+      "title": {
+        "ar": "الكلى: علم الأمراض وعلم الأدوية",
+        "en": "Renal: Pathology & pharmacology"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "أمراض الكلى الشائعة وأدويتها.",
+        "en": "Pathology of common kidney disease and the related pharmacology."
+      }
+    },
+    {
+      "year": "y4",
+      "system": "renal",
+      "title": {
+        "ar": "الكلى: الطب السريري (المرحلة الأولى)",
+        "en": "Renal: Clinical medicine (junior)"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "حالات الكلى السريرية: من الشكوى إلى خطة العلاج.",
+        "en": "Clinical renal cases: from the complaint to a management plan."
+      }
+    },
+    {
+      "year": "y5",
+      "system": "renal",
+      "title": {
+        "ar": "التوازن الحمضي القاعدي (ABG)",
+        "en": "Acid–base balance (ABG)"
+      },
+      "status": "available",
+      "links": [
+        {
+          "kind": "abg_trainer",
+          "title": {
+            "ar": "مدرّب ABG: حالات خطوة بخطوة",
+            "en": "ABG trainer: step-by-step cases"
+          }
+        }
+      ]
+    },
+    {
+      "year": "y6",
+      "system": "renal",
+      "title": {
+        "ar": "الكلى: OSCE والمهارات السريرية",
+        "en": "Renal: OSCE & clinical skills"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "دروس تحضير OSCE ومحطات مريض افتراضي للكلى.",
+        "en": "OSCE Prep lessons and virtual-patient stations for renal medicine."
+      }
+    },
+    {
+      "year": "y1",
+      "system": "neurology",
+      "title": {
+        "ar": "الجهاز العصبي: أساسيات العلوم الطبية",
+        "en": "Neurology: Foundations of medical science"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "مدخل إلى الجهاز العصبي ضمن العلوم الأساسية.",
+        "en": "An introduction to the nervous system within the basic sciences."
+      }
+    },
+    {
+      "year": "y2",
+      "system": "neurology",
+      "title": {
+        "ar": "الجهاز العصبي: التشريح وعلم وظائف الأعضاء",
+        "en": "Neurology: Anatomy & physiology"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "التشريح العصبي وفسيولوجيا الجهاز العصبي.",
+        "en": "Neuroanatomy and the physiology of the nervous system."
+      }
+    },
+    {
+      "year": "y3",
+      "system": "neurology",
+      "title": {
+        "ar": "الجهاز العصبي: علم الأمراض وعلم الأدوية",
+        "en": "Neurology: Pathology & pharmacology"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "أمراض الجهاز العصبي الشائعة وأدويتها.",
+        "en": "Pathology of common neurological disease and the related pharmacology."
+      }
+    },
+    {
+      "year": "y4",
+      "system": "neurology",
+      "title": {
+        "ar": "الجهاز العصبي: الطب السريري (المرحلة الأولى)",
+        "en": "Neurology: Clinical medicine (junior)"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "حالات الأعصاب السريرية: من الشكوى إلى خطة العلاج.",
+        "en": "Clinical neurology cases: from the complaint to a management plan."
+      }
+    },
+    {
+      "year": "y5",
+      "system": "neurology",
+      "title": {
+        "ar": "الجهاز العصبي: تفسير الفحوصات والبيانات",
+        "en": "Neurology: Data interpretation"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "تفسير فحوصات الجهاز العصبي خطوة بخطوة.",
+        "en": "Step-by-step interpretation of neurological investigations."
+      }
+    },
+    {
+      "year": "y6",
+      "system": "neurology",
+      "title": {
+        "ar": "الأعصاب: تحضير OSCE والمحطات",
+        "en": "Neurology: OSCE prep & stations"
+      },
+      "status": "available",
+      "links": [
+        {
+          "kind": "osce_prep_lesson",
+          "lesson_id": "im.minor.lower-limb-neuro"
+        },
+        {
+          "kind": "osce_cases",
+          "specialties": [
+            "neurology"
+          ],
+          "title": {
+            "ar": "محطات OSCE: الأعصاب",
+            "en": "OSCE stations: neurology"
+          }
+        }
+      ]
+    },
+    {
+      "year": "y1",
+      "system": "endocrine",
+      "title": {
+        "ar": "الغدد الصماء: أساسيات العلوم الطبية",
+        "en": "Endocrine: Foundations of medical science"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "مدخل إلى الغدد والهرمونات ضمن العلوم الأساسية.",
+        "en": "An introduction to glands and hormones within the basic sciences."
+      }
+    },
+    {
+      "year": "y2",
+      "system": "endocrine",
+      "title": {
+        "ar": "الغدد الصماء: التشريح وعلم وظائف الأعضاء",
+        "en": "Endocrine: Anatomy & physiology"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "تشريح الغدد الصماء وفسيولوجيا الهرمونات.",
+        "en": "Anatomy of the endocrine glands and the physiology of hormones."
+      }
+    },
+    {
+      "year": "y3",
+      "system": "endocrine",
+      "title": {
+        "ar": "الغدد الصماء: علم الأمراض وعلم الأدوية",
+        "en": "Endocrine: Pathology & pharmacology"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "أمراض الغدد الصماء الشائعة وأدويتها.",
+        "en": "Pathology of common endocrine disease and the related pharmacology."
+      }
+    },
+    {
+      "year": "y4",
+      "system": "endocrine",
+      "title": {
+        "ar": "الغدد الصماء: الطب السريري (المرحلة الأولى)",
+        "en": "Endocrine: Clinical medicine (junior)"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "حالات الغدد الصماء السريرية: من الشكوى إلى خطة العلاج.",
+        "en": "Clinical endocrine cases: from the complaint to a management plan."
+      }
+    },
+    {
+      "year": "y5",
+      "system": "endocrine",
+      "title": {
+        "ar": "الغدد الصماء: تفسير الفحوصات والبيانات",
+        "en": "Endocrine: Data interpretation"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "تفسير فحوصات الغدد الصماء خطوة بخطوة.",
+        "en": "Step-by-step interpretation of endocrine investigations."
+      }
+    },
+    {
+      "year": "y6",
+      "system": "endocrine",
+      "title": {
+        "ar": "الغدد: تحضير OSCE والمحطات",
+        "en": "Endocrine: OSCE prep & stations"
+      },
+      "status": "available",
+      "links": [
+        {
+          "kind": "osce_prep_lesson",
+          "lesson_id": "im.minor.thyroid"
+        },
+        {
+          "kind": "osce_cases",
+          "specialties": [
+            "endocrinology"
+          ],
+          "title": {
+            "ar": "محطات OSCE: الغدد",
+            "en": "OSCE stations: endocrinology"
+          }
+        }
+      ]
+    },
+    {
+      "year": "y1",
+      "system": "haematology",
+      "title": {
+        "ar": "أمراض الدم: أساسيات العلوم الطبية",
+        "en": "Haematology: Foundations of medical science"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "مدخل إلى الدم ومكوّناته ضمن العلوم الأساسية.",
+        "en": "An introduction to blood and its components within the basic sciences."
+      }
+    },
+    {
+      "year": "y2",
+      "system": "haematology",
+      "title": {
+        "ar": "أمراض الدم: التشريح وعلم وظائف الأعضاء",
+        "en": "Haematology: Anatomy & physiology"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "فسيولوجيا الدم وتكوّن خلاياه.",
+        "en": "The physiology of blood and how its cells are formed."
+      }
+    },
+    {
+      "year": "y3",
+      "system": "haematology",
+      "title": {
+        "ar": "أمراض الدم: علم الأمراض وعلم الأدوية",
+        "en": "Haematology: Pathology & pharmacology"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "أمراض الدم الشائعة وأدويتها.",
+        "en": "Pathology of common blood disorders and the related pharmacology."
+      }
+    },
+    {
+      "year": "y4",
+      "system": "haematology",
+      "title": {
+        "ar": "أمراض الدم: الطب السريري (المرحلة الأولى)",
+        "en": "Haematology: Clinical medicine (junior)"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "حالات أمراض الدم السريرية: من الشكوى إلى خطة العلاج.",
+        "en": "Clinical haematology cases: from the complaint to a management plan."
+      }
+    },
+    {
+      "year": "y5",
+      "system": "haematology",
+      "title": {
+        "ar": "أمراض الدم: تفسير الفحوصات والبيانات",
+        "en": "Haematology: Data interpretation"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "تفسير فحوصات الدم خطوة بخطوة.",
+        "en": "Step-by-step interpretation of blood tests."
+      }
+    },
+    {
+      "year": "y6",
+      "system": "haematology",
+      "title": {
+        "ar": "أمراض الدم: OSCE والمهارات السريرية",
+        "en": "Haematology: OSCE & clinical skills"
+      },
+      "status": "coming_soon",
+      "plan": {
+        "ar": "دروس تحضير OSCE ومحطات مريض افتراضي لأمراض الدم.",
+        "en": "OSCE Prep lessons and virtual-patient stations for haematology."
+      }
+    }
+  ]
+}
