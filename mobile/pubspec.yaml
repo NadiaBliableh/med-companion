@@ -43,6 +43,9 @@ dependencies:
   webview_flutter_wkwebview: ^3.26.2
   url_launcher: ^6.3.3
   permission_handler: 12.0.3
+  # قفل التطبيق بالبصمة / Face ID (محلي فقط). local_auth_android لنصوص نافذة أندرويد بلغة التطبيق.
+  local_auth: ^3.0.4
+  local_auth_android: ^2.4.0
 
 dev_dependencies:
   flutter_test:
@@ -55,6 +58,8 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   webview_flutter_platform_interface: ^2.15.1
+  # للاختبارات فقط: local_auth وهمي (LocalAuthPlatform).
+  local_auth_platform_interface: ^1.1.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

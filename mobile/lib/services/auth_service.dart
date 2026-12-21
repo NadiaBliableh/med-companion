@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../l10n/app_language.dart';
+import 'app_lock.dart';
 import 'device_identity.dart';
 
 /// خطأ من الخادم برسالة جاهزة للعرض + رمز ثابت (X-Error-Code) لتمييز الحالات.
@@ -139,6 +140,7 @@ class AuthService {
     if (response.statusCode == 201) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       accessToken = data['access_token'] as String?;
+      await AppLock.onSignedIn(accessToken);
       return data;
     }
 
@@ -192,6 +194,7 @@ class AuthService {
 
     if (response.statusCode == 200) {
       accessToken = null;
+      await AppLock.onSignedOut();
       return;
     }
 
@@ -212,6 +215,8 @@ class AuthService {
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       accessToken = data['access_token'] as String?;
+      // القفل بالبصمة مفعّل على هذا الجهاز ⇒ التوكن الجديد يُحفَظ خلف القفل.
+      await AppLock.onSignedIn(accessToken);
       return data;
     }
 

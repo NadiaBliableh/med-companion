@@ -8,6 +8,7 @@ import '../profile/profile_api.dart';
 import '../profile/profile_screen.dart';
 import '../profile/profile_theme.dart';
 import '../services/activity_reporter.dart';
+import '../services/app_lock.dart';
 import '../services/auth_service.dart';
 
 /// الإطار الرئيسي بعد تسجيل الدخول: تابات Learn و Profile.
@@ -32,7 +33,11 @@ class _MainShellState extends State<MainShell> {
     _api = ProfileApi(
       baseUrl: AuthService.baseUrl,
       readToken: () async => AuthService.accessToken,
-      clearToken: () async => AuthService.accessToken = null,
+      // خروج أو جلسة منتهية: يُمسَح أيضًا التوكن المحفوظ خلف قفل البصمة.
+      clearToken: () async {
+        AuthService.accessToken = null;
+        await AppLock.onSignedOut();
+      },
     );
     // أحداث النشاط للـstreak: نفس التوكن، وما بقي في الطابور يُعاد إرساله الآن (لا ننتظره).
     final reporter = ActivityReporter(send: ActivityReporter.apiSender(_api));

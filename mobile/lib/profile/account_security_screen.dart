@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_language.dart';
+import '../services/app_lock.dart';
 import 'account_forms.dart';
 import 'account_service.dart';
 import 'account_widgets.dart';
@@ -50,10 +51,64 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
   String? _error;
   bool _changed = false;
 
+  // قفل التطبيق بالبصمة / Face ID: الصف يظهر فقط إن كان الجهاز يدعمه.
+  bool _lockSupported = false;
+  bool _lockEnabled = false;
+  bool _lockBusy = false;
+
   @override
   void initState() {
     super.initState();
     _load();
+    _loadLock();
+  }
+
+  Future<void> _loadLock() async {
+    final supported = await AppLock.isSupported();
+    final enabled = supported && await AppLock.isEnabled();
+    if (!mounted) return;
+    setState(() {
+      _lockSupported = supported;
+      _lockEnabled = enabled;
+    });
+  }
+
+  /// التفعيل يحتاج تحققًا ناجحًا واحدًا بالبصمة؛ الإيقاف يمسح التوكن المحفوظ.
+  Future<void> _setLock(bool on) async {
+    if (_lockBusy) return;
+    setState(() => _lockBusy = true);
+    String message;
+    if (!on) {
+      await AppLock.disable();
+      _lockEnabled = false;
+      message = tr('تم إيقاف قفل التطبيق', 'App lock turned off');
+    } else {
+      switch (await AppLock.authenticate()) {
+        case AppLockResult.success:
+          final token = await widget.api.readToken();
+          _lockEnabled =
+              token != null && token.isNotEmpty && await AppLock.enable(token);
+          message = _lockEnabled
+              ? tr('تم تفعيل قفل التطبيق', 'App lock turned on')
+              : tr('تعذّر تفعيل القفل على هذا الجهاز',
+                  'Could not turn on the lock on this device');
+        case AppLockResult.unavailable:
+          message = tr(
+              'لا توجد بصمة أو وجه مسجَّل على هذا الجهاز. يمكن إضافتها من إعدادات الجهاز.',
+              'No fingerprint or face is set up on this device. You can add one in the device settings.');
+        case AppLockResult.lockedOut:
+          message = tr('محاولات كثيرة. يمكن المحاولة بعد قليل.',
+              'Too many attempts. Try again shortly.');
+        case AppLockResult.failed:
+          message = tr('لم يتم التحقق، فلم يُفعَّل القفل.',
+              'Not verified, so the lock was not turned on.');
+      }
+    }
+    if (!mounted) return;
+    setState(() => _lockBusy = false);
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _load() async {
@@ -184,9 +239,61 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
                     if (i > 0) const Divider(height: 1, color: pCardBorder),
                     _RowTile(row: rows[i], onTap: () => _open(rows[i])),
                   ],
+                  if (_lockSupported) ...[
+                    const Divider(height: 1, color: pCardBorder),
+                    _LockTile(
+                      enabled: _lockEnabled,
+                      onChanged: _lockBusy ? null : _setLock,
+                    ),
+                  ],
                 ],
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// صف «قفل التطبيق بالبصمة / Face ID»: مفتاح تشغيل بدل السهم.
+class _LockTile extends StatelessWidget {
+  const _LockTile({required this.enabled, required this.onChanged});
+  final bool enabled;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        children: [
+          const Icon(Icons.fingerprint, color: pMuted, size: 24),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr('قفل التطبيق بالبصمة / Face ID',
+                      'App lock with fingerprint / Face ID'),
+                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  tr('يُطلَب الفتح عند تشغيل التطبيق وبعد دقيقتين في الخلفية',
+                      'Asked when the app opens and after 2 minutes in the background'),
+                  style: const TextStyle(color: pMuted, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Switch(
+            key: const ValueKey('app-lock-switch'),
+            value: enabled,
+            onChanged: onChanged,
+            activeThumbColor: pTeal,
+          ),
         ],
       ),
     );

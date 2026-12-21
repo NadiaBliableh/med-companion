@@ -53,6 +53,8 @@
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>يستخدم التطبيق Face ID لفتح قفل التطبيق على هذا الجهاز. / The app uses Face ID to unlock the app on this device.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>يستخدم التطبيق الميكروفون للتحدّث مع المريض الافتراضي في محطة OSCE. / The app uses the microphone to talk with the virtual patient in the OSCE station.</string>
 	<key>UISupportedInterfaceOrientations</key>

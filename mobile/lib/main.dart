@@ -6,11 +6,15 @@ import 'l10n/app_language.dart';
 import 'shell/main_shell.dart';
 import 'auth/verify_code_screen.dart';
 import 'auth/forgot_password_screen.dart';
+import 'auth/app_lock_screen.dart';
 import 'profile/profile_theme.dart' show studyYearLabel, studyYearValues;
 
 void main() {
   runApp(const MedCompanionApp());
 }
+
+/// لقفل التطبيق بالبصمة: شاشة القفل تُعرَض فوق أي شاشة مفتوحة عند العودة للتطبيق.
+final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
 const Color backgroundColor = Color(0xFF050608);
 const Color fieldColor = Color(0xFF031725);
@@ -30,6 +34,7 @@ class MedCompanionApp extends StatelessWidget {
 
         return MaterialApp(
           debugShowCheckedModeBanner: false,
+          navigatorKey: _navigatorKey,
           title: 'Med Companion',
           theme: ThemeData(
             brightness: Brightness.dark,
@@ -40,10 +45,20 @@ class MedCompanionApp extends StatelessWidget {
             return Directionality(
               textDirection:
                   isEnglish ? TextDirection.ltr : TextDirection.rtl,
-              child: child ?? const SizedBox.shrink(),
+              child: AppLockGuard(
+                navigatorKey: _navigatorKey,
+                loginBuilder: (_) => const LoginScreen(),
+                child: child ?? const SizedBox.shrink(),
+              ),
             );
           },
-          home: const LoginScreen(),
+          // القفل بالبصمة مفعّل ⇒ شاشة القفل أولًا، وإلا شاشة الدخول كما كانت.
+          home: AppStartScreen(
+            loginBuilder: (_) => const LoginScreen(),
+            homeBuilder: (_) => MainShell(
+              loginBuilder: () => const LoginScreen(),
+            ),
+          ),
         );
       },
     );

@@ -27,6 +27,8 @@ Interactive route list with request and response bodies: `/docs` on the API.
 - A headset or station can sign in without typing a password on it: it shows
   a short code, and the student approves it from the app (RFC 8628).
 - Text messages are switched off. Phone numbers are stored but not verified.
+- The app can be locked with a fingerprint or Face ID. This is local to the
+  device; the server is not involved (section 8).
 
 ---
 
@@ -358,12 +360,71 @@ python tests/test_auth_pwned.py
 python tests/test_notifications.py
 ```
 
-App: `flutter test` in `mobile/`.
+App: `flutter test` in `mobile/`. The app lock is covered by
+`mobile/test/app_lock_test.dart`, with a fake `local_auth` platform.
 
 ---
 
-## 8. Not built yet
+## 8. App lock with fingerprint / Face ID
+
+Code: `mobile/lib/services/app_lock.dart` (state and the biometric check) and
+`mobile/lib/auth/app_lock_screen.dart` (lock screen, start screen, background
+watcher). Package: `local_auth`.
+
+A **local** lock. The server does not know about it: no route, no column, no
+request. The operating system does the biometric check and answers only
+"yes" or "no"; the app never sees a fingerprint or a face, and nothing
+biometric is stored or sent.
+
+### How it works
+
+- The student turns it on in **Account & security**. The row is shown only on
+  a device with biometric hardware (`canCheckBiometrics` and
+  `isDeviceSupported`). Turning it on needs one successful biometric check.
+- While it is on, the app keeps the session token in `flutter_secure_storage`
+  (Android Keystore / iOS Keychain). Without the lock the token is held in
+  memory only, as before.
+- On start, if the lock is on and a token is saved, the app shows the lock
+  screen before anything else. The token is read into memory only after a
+  successful check, so no request can be made while locked.
+- When the app comes back after more than 2 minutes in the background, the
+  lock screen covers whatever was open until the check succeeds.
+- A failed or cancelled check stays on the lock screen, with a retry.
+- "Log in with password" on the lock screen deletes the saved token and opens
+  the normal sign-in screen. The lock stays on and protects the next session.
+- If the device no longer has a fingerprint or a face enrolled, the lock is
+  switched off without a message and the app opens the normal sign-in screen.
+  The saved token is left in place and is removed at the next sign-in.
+- Sign-out, an expired session and a password reset delete the saved token.
+- The system prompt is biometric only (no device PIN). The fallback is the
+  account password.
+
+Stored on the device, in secure storage: `mc_app_lock_enabled` (the switch)
+and `mc_app_lock_token` (the session token). Both are per device.
+
+### Platform setup
+
+| Platform | What |
+|---|---|
+| Android | `USE_BIOMETRIC` permission. `MainActivity` extends `FlutterFragmentActivity`, which the system biometric prompt needs. |
+| iOS | `NSFaceIDUsageDescription` in `Info.plist`. |
+
+### What it protects against
+
+| Decision | Why |
+|---|---|
+| It protects against a person who picks up the phone while it is unlocked, or who knows the phone's PIN but is not enrolled | They cannot open the app or reach the token without the owner's fingerprint or face, or the account password. |
+| It does not protect against a compromised device (root, malware, a forensic copy) | The check is a yes/no answer from the system that gates the app's own screen. The token is protected by the platform's secure storage, not by a key bound to the biometric. |
+| The token is saved only while the lock is on | A token that survives a restart with nothing in front of it would be a weaker default than today's. |
+| The session on the server is unchanged: 30 days, listed under connected devices, revocable from another device | The lock is an extra door on this device, not a new credential. |
+| A newly added fingerprint is not detected | `local_auth` only reports whether any biometric is enrolled. Detecting a change of enrolment needs a Keystore / Keychain key that the system invalidates, which is not built. Adding a fingerprint already needs the phone's PIN. |
+| The app preview in the recent-apps list is not hidden | Not built. The lock covers the app once it is opened again. |
+
+---
+
+## 9. Not built yet
 
 - Verifying the phone number by text message (needs an SMS provider).
-- Keeping the app signed in across restarts (the app holds its token in memory).
-- Face ID / fingerprint, and "Continue with Google".
+- Keeping the app signed in across restarts without the app lock (the app
+  then holds its token in memory).
+- "Continue with Google".
