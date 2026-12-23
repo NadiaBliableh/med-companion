@@ -1,5 +1,5 @@
-// شاشة «المنهج الحلزوني»: عرض حسب السنة أو حسب النظام. الخلية المتاحة تفتح وجهتها،
-// وخلية «قريبًا» تفتح ورقة قصيرة تشرح المحتوى المخطَّط.
+// شاشة «المنهج الحلزوني»: حسب السنة (السنة ← موادها) أو حسب النظام (مواد النظام عبر
+// السنين). المادة المتاحة تفتح وجهتها، ومادة «قريبًا» تفتح ورقة قصيرة تشرح المحتوى المخطَّط.
 import 'package:flutter/material.dart';
 
 import '../abg_trainer/abg_repository.dart';
@@ -97,18 +97,18 @@ class _SpiralCurriculumScreenState extends State<SpiralCurriculumScreen> {
     await _reloadProgress();
   }
 
-  Future<void> _openCell(_Loaded d, SpiralCell cell) async {
-    if (!cell.available) {
-      await showSpiralComingSoonSheet(context, cell);
+  Future<void> _openSubject(_Loaded d, SpiralSubject subject) async {
+    if (!subject.available) {
+      await showSpiralComingSoonSheet(context, subject);
       return;
     }
-    if (cell.links.length == 1) {
-      await _openLink(context, cell.links.single, spiralLinkTitle(cell.links.single, d.catalog));
+    if (subject.links.length == 1) {
+      await _openLink(context, subject.links.single, spiralLinkTitle(subject.links.single, d.catalog));
       return;
     }
     await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SpiralCellScreen(
-        cell: cell,
+      builder: (_) => SpiralSubjectScreen(
+        subject: subject,
         catalog: d.catalog,
         openLink: _openLink,
         loadProgress: () => SpiralLocalProgress.load(
@@ -122,7 +122,7 @@ class _SpiralCurriculumScreenState extends State<SpiralCurriculumScreen> {
   Widget build(BuildContext context) {
     return PrepScaffold(
       title: tr('المنهج الحلزوني', 'Spiral curriculum'),
-      subtitle: tr('خريطة المحتوى حسب السنة والنظام.', 'A map of the content by year and system.'),
+      subtitle: tr('مواد كل سنة، وكل نظام عبر السنين.', 'The subjects of each year, and each system across the years.'),
       child: FutureBuilder<_Loaded>(
         future: _future,
         builder: (context, snap) {
@@ -161,9 +161,7 @@ class _SpiralCurriculumScreenState extends State<SpiralCurriculumScreen> {
     final byYear = _mode == SpiralMode.byYear;
     final year = c.years[_year.clamp(0, c.years.length - 1)];
     final system = c.systems[_system.clamp(0, c.systems.length - 1)];
-    final cells = byYear
-        ? [for (final s in c.systems) c.cell(year, s)]
-        : [for (final y in c.years) c.cell(y, system)];
+    final subjects = byYear ? c.subjectsOf(year) : c.subjectsFor(system);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
@@ -236,20 +234,61 @@ class _SpiralCurriculumScreenState extends State<SpiralCurriculumScreen> {
               : tr('من السنة الأولى إلى السادسة، بعمق أكبر كل سنة.', 'From Year 1 to Year 6, deeper every year.'),
           style: const TextStyle(color: pMuted, fontSize: 13.5),
         ),
+        if (byYear && year.needsReview) ...[
+          const SizedBox(height: 8),
+          SpiralConfirmBadge(key: ValueKey('spiral-confirm-${year.id}')),
+        ],
         const SizedBox(height: 12),
-        for (final cell in cells) ...[
-          _SpiralCellCard(
-            key: ValueKey('spiral-cell-${cell.id}'),
-            cell: cell,
+        for (final subject in subjects) ...[
+          _SpiralSubjectCard(
+            key: ValueKey('spiral-subject-${subject.id}'),
+            subject: subject,
             byYear: byYear,
-            done: _progress.hasCell(cell),
-            onTap: () => _openCell(d, cell),
+            done: _progress.hasSubject(subject),
+            onTap: () => _openSubject(d, subject),
           ),
           const SizedBox(height: 10),
         ],
+        const SizedBox(height: 6),
+        // المرجع: من أين جاءت قائمة المواد، وأن الترتيب قد يختلف بين الجامعات.
+        Row(
+          key: const ValueKey('spiral-reference'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.info_outline, color: pMuted, size: 16),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(c.reference.text, style: const TextStyle(color: pMuted, fontSize: 12.5, height: 1.45)),
+            ),
+          ],
+        ),
       ],
     );
   }
+}
+
+/// شارة «بحاجة إلى تأكيد»: سنة غير موجودة في المرجع (الرابعة والسادسة).
+class SpiralConfirmBadge extends StatelessWidget {
+  const SpiralConfirmBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: pTrack,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: pCardBorder),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.help_outline, color: pMuted, size: 14),
+            const SizedBox(width: 4),
+            Text(tr('بحاجة إلى تأكيد', 'To be confirmed'),
+                style: const TextStyle(color: pMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      );
 }
 
 /// شارة «قريبًا».
@@ -272,17 +311,17 @@ class SpiralSoonBadge extends StatelessWidget {
       );
 }
 
-/// بطاقة خلية بنفس شكل بطاقات Learn: مربّع (السنة أو أيقونة النظام) + عنوان + سطر فرعي،
-/// ثم سهم (متاحة، مع ✓ إن وُجد تقدّم) أو شارة «قريبًا».
-class _SpiralCellCard extends StatelessWidget {
-  const _SpiralCellCard({
+/// بطاقة مادة بنفس شكل بطاقات Learn: مربّع (أيقونة أول نظام، أو السنة في عرض النظام)
+/// + عنوان + سطر فرعي، ثم سهم (متاحة، مع ✓ إن وُجد تقدّم) أو شارة «قريبًا».
+class _SpiralSubjectCard extends StatelessWidget {
+  const _SpiralSubjectCard({
     super.key,
-    required this.cell,
+    required this.subject,
     required this.byYear,
     required this.done,
     required this.onTap,
   });
-  final SpiralCell cell;
+  final SpiralSubject subject;
   final bool byYear;
   final bool done;
   final VoidCallback onTap;
@@ -290,7 +329,8 @@ class _SpiralCellCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final on = cell.available;
+    final on = subject.available;
+    final id = subject.id;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -320,8 +360,8 @@ class _SpiralCellCard extends StatelessWidget {
                   border: Border.all(color: pCardBorder),
                 ),
                 child: byYear
-                    ? Icon(cell.system.icon, color: on ? pTeal : pMuted, size: 26)
-                    : Text(cell.year.short,
+                    ? Icon(subject.systems.first.icon, color: on ? pTeal : pMuted, size: 26)
+                    : Text(subject.year.short,
                         textDirection: TextDirection.ltr,
                         style: TextStyle(
                             color: on ? pTeal : pMuted, fontSize: 16, fontWeight: FontWeight.w800)),
@@ -331,17 +371,17 @@ class _SpiralCellCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(cell.title.text,
+                    Text(subject.title.text,
                         style: TextStyle(
                             color: on ? Colors.white : pMuted, fontSize: 16, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 3),
                     Text(
-                      byYear ? cell.system.title.text : '${cell.year.label.text} · ${cell.level.text}',
+                      byYear ? subject.systemsText : '${subject.year.label.text} · ${subject.year.level.text}',
                       style: const TextStyle(color: pMuted, fontSize: 13),
                     ),
                     if (!on) ...[
                       const SizedBox(height: 8),
-                      SpiralSoonBadge(key: ValueKey('spiral-soon-${cell.id}')),
+                      SpiralSoonBadge(key: ValueKey('spiral-soon-$id')),
                     ],
                   ],
                 ),
@@ -350,7 +390,7 @@ class _SpiralCellCard extends StatelessWidget {
               if (on && done) ...[
                 Tooltip(
                   message: tr('لديك تقدّم هنا', 'You have progress here'),
-                  child: Icon(Icons.check_circle, key: ValueKey('spiral-done-${cell.id}'), color: _good, size: 20),
+                  child: Icon(Icons.check_circle, key: ValueKey('spiral-done-$id'), color: _good, size: 20),
                 ),
                 const SizedBox(width: 4),
               ],
@@ -365,8 +405,8 @@ class _SpiralCellCard extends StatelessWidget {
   }
 }
 
-/// ورقة «قريبًا»: ما المخطَّط لهذه الخلية، بوضوح أنه غير متاح بعد.
-Future<void> showSpiralComingSoonSheet(BuildContext context, SpiralCell cell) {
+/// ورقة «قريبًا»: ما المخطَّط لهذه المادة، بوضوح أنه غير متاح بعد.
+Future<void> showSpiralComingSoonSheet(BuildContext context, SpiralSubject subject) {
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: pCard,
@@ -386,16 +426,17 @@ Future<void> showSpiralComingSoonSheet(BuildContext context, SpiralCell cell) {
             children: [
               const SpiralSoonBadge(),
               const SizedBox(height: 10),
-              Text(cell.title.text,
+              Text(subject.title.text,
                   style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
               const SizedBox(height: 2),
-              Text('${cell.year.label.text} · ${cell.system.title.text}',
+              Text('${subject.year.label.text} · ${subject.systemsText}',
+                  key: const ValueKey('spiral-soon-where'),
                   style: const TextStyle(color: pMuted, fontSize: 13.5)),
               const SizedBox(height: 14),
               Text(tr('المحتوى المخطَّط', 'Planned content'),
                   style: const TextStyle(color: pTeal, fontSize: 14, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
-              Text(cell.plan?.text ?? '',
+              Text(subject.plan?.text ?? '',
                   key: const ValueKey('spiral-soon-plan'),
                   style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.5)),
               const SizedBox(height: 10),
@@ -422,25 +463,25 @@ Future<void> showSpiralComingSoonSheet(BuildContext context, SpiralCell cell) {
   );
 }
 
-/// خلية فيها أكثر من وجهة: قائمة الوجهات ببطاقات Learn نفسها.
-class SpiralCellScreen extends StatefulWidget {
-  const SpiralCellScreen({
+/// مادة فيها أكثر من وجهة: قائمة الوجهات ببطاقات Learn نفسها.
+class SpiralSubjectScreen extends StatefulWidget {
+  const SpiralSubjectScreen({
     super.key,
-    required this.cell,
+    required this.subject,
     required this.catalog,
     required this.openLink,
     required this.loadProgress,
   });
-  final SpiralCell cell;
+  final SpiralSubject subject;
   final PrepCatalog catalog;
   final SpiralLinkOpener openLink;
   final Future<SpiralLocalProgress> Function() loadProgress;
 
   @override
-  State<SpiralCellScreen> createState() => _SpiralCellScreenState();
+  State<SpiralSubjectScreen> createState() => _SpiralSubjectScreenState();
 }
 
-class _SpiralCellScreenState extends State<SpiralCellScreen> {
+class _SpiralSubjectScreenState extends State<SpiralSubjectScreen> {
   SpiralLocalProgress _progress = const SpiralLocalProgress();
 
   @override
@@ -461,11 +502,11 @@ class _SpiralCellScreenState extends State<SpiralCellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cell = widget.cell;
-    final links = cell.links;
+    final subject = widget.subject;
+    final links = subject.links;
     return PrepScaffold(
-      title: cell.title.text,
-      subtitle: '${cell.year.label.text} · ${cell.level.text}',
+      title: subject.title.text,
+      subtitle: '${subject.year.label.text} · ${subject.systemsText}',
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
         itemCount: links.length,

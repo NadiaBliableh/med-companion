@@ -1,5 +1,6 @@
-// المنهج الحلزوني: سلامة spiral.json (كل رابط يصل لوجهة موجودة فعلًا: درس، مدرّب، درس
-// OSCE Prep، تخصّص له حالات)، ثم الشاشة: العرضان، ورقة «قريبًا»، علامة التقدّم، والعربية.
+// المنهج الحلزوني (v2: السنة ← المواد، بلا فصول): سلامة spiral.json (المواد كما في المرجع،
+// كل مادة لها سنة وأجهزة، كل رابط يصل لوجهة موجودة فعلًا)، ثم الشاشة: العرضان، ورقة «قريبًا»،
+// شارة «بحاجة إلى تأكيد»، سطر المرجع، علامة التقدّم، والعربية.
 import 'dart:convert';
 import 'dart:io';
 
@@ -41,31 +42,72 @@ Map<String, dynamic> _raw() => _json(SpiralRepository.asset);
 SpiralCurriculum _curriculum() => SpiralCurriculum.fromJson(_raw());
 PrepCatalog _catalog() => PrepCatalog.fromJson(_json(PrepRepository.catalogAsset));
 
-/// حالات OSCE في backend/seeds: (case_key, العنوان الكامل بالتشخيص، التخصّص بأحرف صغيرة).
-List<(String key, String title, String specialty)> _seedCases() => [
+typedef _SeedCase = ({String key, String title, String display, String specialty});
+
+/// حالات OSCE في backend/seeds: المفتاح، العنوان الكامل بالتشخيص، عنوان الشكوى، التخصّص.
+List<_SeedCase> _seedCases() => [
       for (final f in Directory('../backend/seeds').listSync().whereType<File>())
         if (f.path.endsWith('.json'))
           () {
             final c = _json(f.path)['case'] as Map;
-            return (c['case_key'] as String, c['title'] as String, (c['specialty'] as String).trim().toLowerCase());
+            return (
+              key: c['case_key'] as String,
+              title: c['title'] as String,
+              display: c['display_title'] as String,
+              specialty: (c['specialty'] as String).trim().toLowerCase(),
+            );
           }(),
     ];
 
 /// مفاتيح الدروس الثابتة كما يزرعها الخادم (migration 015).
 final String _lessonKeySql = File('../backend/sql/015_ai_tutor_advanced.sql').readAsStringSync();
 
-/// الخلايا المتاحة الآن. أي خلية تُفتح أو تُغلق تُعدَّل هنا عن قصد.
-const Set<String> _availableCells = {
-  'y2-cardiovascular',
-  'y5-cardiovascular',
-  'y6-cardiovascular',
-  'y5-respiratory',
-  'y6-respiratory',
-  'y6-gastrointestinal',
-  'y5-renal',
-  'y6-neurology',
-  'y6-endocrine',
+/// المواد كما في المرجع (خطة النجاح، قناة الطلاب الرسمية)، بالترتيب.
+/// السنة الرابعة والسادسة ليستا في المرجع: needs_review.
+const Map<String, List<String>> _referenceSubjects = {
+  'y1': [
+    'Introduction to Anatomy', 'General Biology', 'Cell Biology', 'Biophysics', 'General Chemistry',
+    'First Aid', 'Biostatistics', 'Anatomy of the Back and Limbs', 'Histology', 'Organic Chemistry',
+    'Biochemistry', 'Introduction to Clinical Medicine (1)', 'Philosophy in Medicine', //
+  ],
+  'y2': [
+    'Anatomy (Thorax, Abdomen, Pelvis)', 'Microbiology', 'Physiology (1)', 'Molecular Biology', 'Public Health',
+    'Medical Behavior', 'Introduction to Clinical Medicine (2)', 'Anatomy of the Head and Neck',
+    'Medical Microbiology', 'Genetics', 'Pharmacology', 'Physiology (2)', //
+  ],
+  'y3': [
+    'Pharmacology (2)', 'Pathology (1)', 'Hematology', 'Neuroanatomy', 'Nutrition Science', 'Immunology',
+    'Histology (2)', 'Pathology (2)', 'Laboratory Methods', 'Psychology', 'Hospital', //
+  ],
+  'y4': ['Internal Medicine', 'Surgery', 'Paediatrics', 'Obstetrics & Gynaecology'],
+  'y5': [
+    'Radiology', 'Anesthesia', 'Dermatology', 'Family Medicine', 'Orthopedics', 'Trauma', 'Neurosurgery', 'ENT',
+    'Ophthalmology', 'Neurology', //
+  ],
+  'y6': [
+    'Internal Medicine', 'Surgery', 'Paediatrics', 'Obstetrics & Gynaecology',
+    'Internal Medicine OSCE: CVS room', 'Internal Medicine OSCE: Respiratory room',
+    'Internal Medicine OSCE: GI room', 'Internal Medicine OSCE: Minor room', //
+  ],
 };
+
+/// المواد المتاحة الآن. أي مادة تُفتح أو تُغلق تُعدَّل هنا عن قصد.
+const Set<String> _availableSubjects = {
+  'y2-anatomy-thorax-abdomen-pelvis',
+  'y2-physiology-1',
+  'y4-internal-medicine',
+  'y5-anesthesia',
+  'y5-trauma',
+  'y5-neurology',
+  'y6-internal-medicine',
+  'y6-osce-cvs',
+  'y6-osce-respiratory',
+  'y6-osce-gi',
+  'y6-osce-minor',
+};
+
+const String _referenceEn = 'Reference: An-Najah MD study plan; other universities may order subjects differently. '
+    'Years 4 and 6 to be confirmed.';
 
 ProfileApi _api([http.Client? client]) => ProfileApi(
       baseUrl: 'http://test.invalid',
@@ -82,52 +124,96 @@ void main() {
   group('spiral.json', () {
     final c = _curriculum();
     final catalog = _catalog();
+    SpiralSubject subject(String id) => c.subject(id)!;
+    List<SpiralLink> linksOf(SpiralLinkKind k) => [
+          for (final s in c.subjects)
+            for (final l in s.links)
+              if (l.kind == k) l,
+        ];
+    Set<String> subjectsWith(bool Function(SpiralLink) f) => {
+          for (final s in c.subjects)
+            if (s.links.any(f)) s.id,
+        };
 
-    test('Y1–Y6 × 7 systems, one cell each, Arabic + English everywhere', () {
+    test('years Y1–Y6 hold the reference subjects, in order; Arabic + English everywhere', () {
       expect([for (final y in c.years) y.id], ['y1', 'y2', 'y3', 'y4', 'y5', 'y6']);
       expect([for (final y in c.years) y.short], ['Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6']);
-      expect([for (final s in c.systems) s.id],
-          ['cardiovascular', 'respiratory', 'gastrointestinal', 'renal', 'neurology', 'endocrine', 'haematology']);
-      expect(c.cells, hasLength(42));
+      expect({for (final y in c.years) y.id: [for (final s in c.subjectsOf(y)) s.title.en]}, _referenceSubjects);
+      expect(c.subjects, hasLength(58));
+      expect({for (final y in c.years) if (y.needsReview) y.id}, {'y4', 'y6'});
+      // Year 4 and the Year 6 rotations are not in the source; the four OSCE rooms come from the
+      // An-Najah OSCE reports summary
+      for (final s in c.subjects) {
+        if (s.year.needsReview) {
+          expect(s.needsReview, !s.id.startsWith('y6-osce-'), reason: '${s.id}: is it to be confirmed?');
+        }
+      }
       expect(_raw()['needs_review'], isTrue);
-      expect([for (final y in c.years) y.level.en].sublist(1), [
-        'Anatomy & physiology',
-        'Pathology & pharmacology',
-        'Clinical medicine (junior)',
-        'Data interpretation',
-        'OSCE & clinical skills',
+      expect(_raw()['version'], 2);
+      expect(c.reference.en, _referenceEn);
+      expect([for (final s in c.systems) s.id], [
+        'cardiovascular', 'respiratory', 'gastrointestinal', 'renal', 'neurology', 'endocrine', 'haematology',
+        'musculoskeletal', 'general', //
       ]);
       for (final t in [
         c.legend,
+        c.reference,
         for (final y in c.years) ...[y.label, y.level],
         for (final s in c.systems) s.title,
-        for (final cell in c.cells) ...[cell.title, ?cell.plan],
+        for (final s in c.subjects) ...[s.title, ?s.plan],
       ]) {
         expect(t.ar, isNot(t.en), reason: 'Arabic text missing: ${t.en}');
         expect(t.ar, matches(RegExp('[\u0600-\u06FF]')), reason: t.en);
       }
     });
 
-    test('status is honest: the available cells are exactly the ones with real content', () {
-      expect({for (final cell in c.cells) if (cell.available) cell.id}, _availableCells);
-      for (final cell in c.cells) {
-        if (cell.available) {
-          expect(cell.links, isNotEmpty, reason: cell.id);
-          expect(cell.plan, isNull, reason: cell.id);
+    test('no semesters: by year only', () {
+      expect(File(SpiralRepository.asset).readAsStringSync().toLowerCase(), isNot(contains('semester')));
+      expect(_raw().containsKey('cells'), isFalse);
+      final j = _raw();
+      ((j['years'] as List).first as Map)['semesters'] = [];
+      expect(() => SpiralCurriculum.fromJson(j), throwsFormatException);
+      final k = _raw();
+      (((k['years'] as List)[1] as Map)['subjects'] as List).first['semester'] = 1;
+      expect(() => SpiralCurriculum.fromJson(k), throwsFormatException);
+    });
+
+    test('every subject has its year, at least one known system, and an honest status', () {
+      final systemIds = {for (final s in c.systems) s.id};
+      for (final s in c.subjects) {
+        expect(s.id, startsWith('${s.year.id}-'), reason: s.id);
+        expect(s.systems, isNotEmpty, reason: s.id);
+        expect(s.systems.every((x) => systemIds.contains(x.id)), isTrue, reason: s.id);
+        expect(s.systems.toSet(), hasLength(s.systems.length), reason: '${s.id}: system twice');
+        if (s.available) {
+          expect(s.links, isNotEmpty, reason: s.id);
+          expect(s.plan, isNull, reason: s.id);
         } else {
-          expect(cell.links, isEmpty, reason: cell.id);
-          expect(cell.plan!.en.trim(), isNotEmpty, reason: cell.id);
-          expect(cell.plan!.en, isNot(contains('\n')), reason: '${cell.id}: one line');
+          expect(s.links, isEmpty, reason: s.id);
+          expect(s.plan!.en.trim(), isNotEmpty, reason: s.id);
+          expect(s.plan!.en, isNot(contains('\n')), reason: '${s.id}: one line');
         }
+      }
+      expect({for (final s in c.subjects) if (s.available) s.id}, _availableSubjects);
+      // the user's example tag, and the obvious single-system subjects
+      expect([for (final x in subject('y2-anatomy-thorax-abdomen-pelvis').systems) x.id],
+          ['cardiovascular', 'respiratory', 'gastrointestinal', 'renal']);
+      expect([for (final x in subject('y3-hematology').systems) x.id], ['haematology']);
+      expect([for (final x in subject('y3-neuroanatomy').systems) x.id], ['neurology']);
+      // every system is revisited across several years (the spiral idea)
+      for (final sys in c.systems) {
+        expect({for (final s in c.subjectsFor(sys)) s.year.id}.length, greaterThanOrEqualTo(3), reason: sys.id);
       }
     });
 
-    test('every link resolves to a known lesson, trainer, OSCE Prep lesson or OSCE specialty', () {
-      final seedSpecialties = {for (final s in _seedCases()) s.$3};
+    test('every link resolves to a known lesson, trainer, OSCE Prep lesson, OSCE specialty or case', () {
+      final seeds = _seedCases();
+      final seedSpecialties = {for (final s in seeds) s.specialty};
+      final seedKeys = {for (final s in seeds) s.key};
       final api = _api();
-      for (final cell in c.cells) {
-        for (final link in cell.links) {
-          final where = '${cell.id} ${link.kind.code}';
+      for (final s in c.subjects) {
+        for (final link in s.links) {
+          final where = '${s.id} ${link.kind.code}';
           final screen = spiralDestination(link, title: 'T', api: api);
           switch (link.kind) {
             case SpiralLinkKind.lesson:
@@ -152,11 +238,17 @@ void main() {
               expect(spiralLinkTitle(link, catalog), ref.title.text);
               expect(screen, isA<PrepLessonByIdScreen>());
             case SpiralLinkKind.osceCases:
-              for (final s in link.specialties) {
-                expect(specialtyMeta(s).order, lessThan(99), reason: '$where: "$s" unknown to the OSCE library');
+              expect(link.specialties.isEmpty, isNot(link.caseKeys.isEmpty), reason: '$where: one of the two');
+              for (final sp in link.specialties) {
+                expect(specialtyMeta(sp).order, lessThan(99), reason: '$where: "$sp" unknown to the OSCE library');
               }
-              expect(link.specialties.any(seedSpecialties.contains), isTrue,
-                  reason: '$where: no seeded case for ${link.specialties}');
+              if (link.specialties.isNotEmpty) {
+                expect(link.specialties.any(seedSpecialties.contains), isTrue,
+                    reason: '$where: no seeded case for ${link.specialties}');
+              }
+              for (final key in link.caseKeys) {
+                expect(seedKeys, contains(key), reason: where);
+              }
               expect(screen, isA<SpiralOsceCasesScreen>());
           }
           if (link.kind != SpiralLinkKind.prepLesson) expect(link.title, isNotNull, reason: where);
@@ -164,93 +256,153 @@ void main() {
       }
     });
 
-    test('existing content is all mapped: 5 lessons, both trainers, every OSCE Prep lesson once', () {
-      final links = [for (final cell in c.cells) ...cell.links];
-      expect([for (final l in c.cell(c.years[1], c.systems[0]).links) ?l.lessonKey], [
-        'cv_heart_chambers',
-        'cv_valves_great_vessels',
-        'cv_blood_flow',
-        'cv_cardiac_cycle',
-        'cv_conduction_system',
-      ]);
-      expect(links.where((l) => l.kind == SpiralLinkKind.heartExplorer), hasLength(1));
-      expect(links.where((l) => l.kind == SpiralLinkKind.ecgTrainer), hasLength(1));
-      expect(links.where((l) => l.kind == SpiralLinkKind.abgTrainer), hasLength(2)); // respiratory + renal
-      final prep = [for (final l in links) ?l.lessonId]..sort();
-      final all = [for (final l in catalog.allLessons) if (l.available) l.id]..sort();
-      expect(prep, all);
-      // each OSCE Prep lesson sits in Year 6 of its own system
-      for (final cell in c.cells) {
-        for (final l in cell.links.where((l) => l.kind == SpiralLinkKind.prepLesson)) {
-          expect(cell.year.id, 'y6', reason: l.lessonId);
-          final prefix = switch (cell.system.id) {
-            'cardiovascular' => 'im.cvs.',
-            'gastrointestinal' => 'im.gi.',
-            'respiratory' => l.lessonId == 'im.minor.osa' ? 'im.minor.' : 'im.resp.',
-            _ => 'im.minor.',
+    test('existing content goes where the plan says', () {
+      final anatomy = subject('y2-anatomy-thorax-abdomen-pelvis'), physio = subject('y2-physiology-1');
+      // the five heart lessons and the 3D explorer: Year 2 anatomy + physiology, both cardiovascular
+      expect([for (final l in anatomy.links) l.lessonKey ?? l.kind.code],
+          ['cv_heart_chambers', 'cv_valves_great_vessels', 'heart_explorer']);
+      expect([for (final l in physio.links) ?l.lessonKey], ['cv_blood_flow', 'cv_cardiac_cycle', 'cv_conduction_system']);
+      for (final s in [anatomy, physio]) {
+        expect(s.systems.map((x) => x.id), contains('cardiovascular'));
+      }
+      expect(linksOf(SpiralLinkKind.lesson), hasLength(5));
+      expect(linksOf(SpiralLinkKind.heartExplorer), hasLength(1));
+
+      // ECG: Year 4 Internal Medicine + Year 6 OSCE CVS room
+      expect(subjectsWith((l) => l.kind == SpiralLinkKind.ecgTrainer), {'y4-internal-medicine', 'y6-osce-cvs'});
+      // ABG: Year 5 Anesthesia + Years 4 and 6 Internal Medicine, each tagged respiratory and renal
+      final abg = subjectsWith((l) => l.kind == SpiralLinkKind.abgTrainer);
+      expect(abg, {'y5-anesthesia', 'y4-internal-medicine', 'y6-internal-medicine'});
+      for (final id in abg) {
+        expect(subject(id).systems.map((x) => x.id), containsAll(['respiratory', 'renal']), reason: id);
+      }
+
+      // every OSCE Prep lesson once, in the Year 6 OSCE room of its own system
+      final prep = [for (final l in linksOf(SpiralLinkKind.prepLesson)) l.lessonId!]..sort();
+      expect(prep, [for (final l in catalog.allLessons) if (l.available) l.id]..sort());
+      for (final s in c.subjects) {
+        for (final l in s.links.where((l) => l.kind == SpiralLinkKind.prepLesson)) {
+          final room = switch (l.lessonId!.split('.')[1]) {
+            'cvs' => 'y6-osce-cvs',
+            'resp' => 'y6-osce-respiratory',
+            'gi' => 'y6-osce-gi',
+            _ => 'y6-osce-minor',
           };
-          expect(l.lessonId, startsWith(prefix), reason: cell.id);
+          expect(s.id, room, reason: l.lessonId);
+        }
+      }
+
+      // OSCE stations: Year 6 rooms by specialty; Year 5 Trauma and Neurology
+      Set<String> casesBy(String sp) => subjectsWith((l) => l.specialties.contains(sp));
+      expect(casesBy('cardiology'), {'y6-osce-cvs'});
+      expect(casesBy('respiratory'), {'y6-osce-respiratory'});
+      expect(casesBy('gastroenterology'), {'y6-osce-gi'});
+      expect(casesBy('endocrinology'), {'y6-osce-minor'});
+      expect(casesBy('neurology'), {'y5-neurology', 'y6-osce-minor'});
+      expect(casesBy('emergency'), {'y5-trauma'});
+      expect(subjectsWith((l) => l.caseKeys.contains('qusai_pneumothorax')), {'y5-trauma'});
+      // seeded specialties that no subject links yet (no matching subject or library label): known on purpose
+      final linked = {for (final l in linksOf(SpiralLinkKind.osceCases)) ...l.specialties};
+      expect({for (final s in _seedCases()) s.specialty}.difference(linked), {'general surgery'});
+    });
+
+    test('no diagnosis leaks: no full case title; case keys only inside case_keys', () {
+      final text = File(SpiralRepository.asset).readAsStringSync();
+      final j = _raw();
+      for (final y in j['years'] as List) {
+        for (final s in (y as Map)['subjects'] as List) {
+          for (final l in ((s as Map)['links'] as List?) ?? const []) {
+            (l as Map).remove('case_keys');
+          }
+        }
+      }
+      final withoutKeys = jsonEncode(j);
+      for (final seed in _seedCases()) {
+        expect(text, isNot(contains(seed.title)), reason: seed.title);
+        expect(withoutKeys, isNot(contains(seed.key)), reason: seed.key);
+      }
+      // titles of case links never name the diagnosis (the part of the full title after the complaint)
+      for (final seed in _seedCases()) {
+        expect(seed.title, startsWith(seed.display), reason: seed.key);
+        final dx = seed.title.substring(seed.display.length).replaceFirst(RegExp(r'^\W+'), '').toLowerCase();
+        expect(dx, isNotEmpty, reason: seed.key);
+        for (final l in linksOf(SpiralLinkKind.osceCases)) {
+          expect(l.title!.en.toLowerCase(), isNot(contains(dx)), reason: '${l.title!.en} / $dx');
         }
       }
     });
 
-    test('no diagnosis leaks: OSCE cases are linked by specialty only', () {
-      final text = File(SpiralRepository.asset).readAsStringSync();
-      expect(text, isNot(contains('case_key')));
-      for (final (key, title, _) in _seedCases()) {
-        expect(text, isNot(contains(key)), reason: key);
-        expect(text, isNot(contains(title)), reason: title);
-      }
-    });
-
     test('bad files are rejected', () {
-      Map<String, dynamic> edit(void Function(List<dynamic> cells) f) {
+      Map<String, dynamic> edit(void Function(Map<String, dynamic> j) f) {
         final j = _raw();
-        f(j['cells'] as List);
+        f(j);
         return j;
       }
 
-      Map<String, dynamic> cell(List<dynamic> cells, String year, String system) =>
-          cells.firstWhere((x) => x['year'] == year && x['system'] == system) as Map<String, dynamic>;
+      Map<String, dynamic> sub(Map<String, dynamic> j, String id) => [
+            for (final y in j['years'] as List)
+              for (final s in (y as Map)['subjects'] as List) s as Map<String, dynamic>,
+          ].firstWhere((s) => s['id'] == id);
 
-      expect(() => SpiralCurriculum.fromJson(edit((cs) => cs.removeLast())), throwsFormatException);
-      expect(() => SpiralCurriculum.fromJson(edit((cs) => cs.add(cs.first))), throwsFormatException);
-      expect(() => SpiralCurriculum.fromJson(edit((cs) => cell(cs, 'y5', 'cardiovascular')['links'] = [])),
-          throwsFormatException);
-      expect(() => SpiralCurriculum.fromJson(edit((cs) => cell(cs, 'y1', 'renal').remove('plan'))),
-          throwsFormatException);
-      expect(() => SpiralCurriculum.fromJson(edit((cs) => cell(cs, 'y1', 'renal')['status'] = 'done')),
-          throwsFormatException);
-      expect(
-          () => SpiralCurriculum.fromJson(edit((cs) => cell(cs, 'y1', 'renal')['links'] = [
+      void bad(void Function(Map<String, dynamic> j) f, String why) =>
+          expect(() => SpiralCurriculum.fromJson(edit(f)), throwsFormatException, reason: why);
+
+      bad((j) => (j['years'] as List).removeAt(2), 'year missing');
+      bad((j) => (j['years'] as List).add((j['years'] as List).first), 'duplicate year');
+      bad((j) => j.remove('reference'), 'no reference line');
+      bad((j) => sub(j, 'y1-histology')['systems'] = [], 'no system');
+      bad((j) => sub(j, 'y1-histology').remove('systems'), 'no systems key');
+      bad((j) => sub(j, 'y1-histology')['systems'] = ['skin'], 'unknown system');
+      bad((j) => sub(j, 'y1-histology')['systems'] = ['general', 'general'], 'system twice');
+      bad((j) => sub(j, 'y1-histology')['id'] = 'y2-histology', 'id from another year');
+      bad((j) => sub(j, 'y1-histology')['id'] = 'y1-biophysics', 'duplicate id');
+      bad((j) => sub(j, 'y1-histology').remove('plan'), 'coming_soon without plan');
+      bad((j) => sub(j, 'y1-histology')['status'] = 'done', 'unknown status');
+      bad((j) => sub(j, 'y5-anesthesia')['links'] = [], 'available without links');
+      bad(
+          (j) => sub(j, 'y1-histology')['links'] = [
                 {'kind': 'ecg_trainer', 'title': {'ar': 'ا', 'en': 'a'}}
-              ])),
-          throwsFormatException);
-      for (final bad in [
+              ],
+          'coming_soon with links');
+      for (final link in [
         {'kind': 'web_page', 'title': {'ar': 'ا', 'en': 'a'}},
         {'kind': 'ecg_trainer'},
         {'kind': 'lesson', 'lesson_key': 'Bad Key', 'title': {'ar': 'ا', 'en': 'a'}},
         {'kind': 'osce_prep_lesson', 'lesson_id': '../x'},
         {'kind': 'osce_cases', 'specialties': [], 'title': {'ar': 'ا', 'en': 'a'}},
+        {'kind': 'osce_cases', 'case_keys': ['Bad Key'], 'title': {'ar': 'ا', 'en': 'a'}},
+        {'kind': 'osce_cases', 'title': {'ar': 'ا', 'en': 'a'}},
+        {
+          'kind': 'osce_cases',
+          'specialties': ['neurology'],
+          'case_keys': ['rana_sah'],
+          'title': {'ar': 'ا', 'en': 'a'}
+        },
       ]) {
-        expect(() => SpiralCurriculum.fromJson(edit((cs) => cell(cs, 'y5', 'cardiovascular')['links'] = [bad])),
-            throwsFormatException,
-            reason: '$bad');
+        bad((j) => sub(j, 'y5-anesthesia')['links'] = [link], '$link');
       }
     });
 
     test('the asset folder is declared in pubspec.yaml', () {
       expect(File('pubspec.yaml').readAsStringSync(), contains('- assets/curriculum/'));
     });
+
+    test('lessons.suggested_year script agrees with the years here', () {
+      final script = File('../backend/scripts/set_lesson_suggested_year.py').readAsStringSync();
+      for (final s in c.subjects) {
+        for (final l in s.links.where((l) => l.kind == SpiralLinkKind.lesson)) {
+          expect(script, contains('"${l.lessonKey}": ${s.year.id.substring(1)},'), reason: l.lessonKey);
+        }
+      }
+    });
   });
 
   group('local progress', () {
     test('✓ only where a local store has progress', () async {
       final c = _curriculum();
-      SpiralCell cell(String id) => c.cells.firstWhere((x) => x.id == id);
       final none = await SpiralLocalProgress.load(
           ecgStore: MemoryEcgProgressStore(), abgStore: MemoryAbgProgressStore(), prepStore: MemoryPrepProgressStore());
-      expect(c.cells.where(none.hasCell), isEmpty);
+      expect(c.subjects.where(none.hasSubject), isEmpty);
 
       final abg = AbgProgress()..levels[AbgLevel.simple]!.cases = 1;
       final prep = PrepProgress()
@@ -264,10 +416,59 @@ void main() {
         abgStore: MemoryAbgProgressStore(abg),
         prepStore: MemoryPrepProgressStore(prep),
       );
-      expect({for (final x in c.cells) if (some.hasCell(x)) x.id},
-          {'y5-cardiovascular', 'y5-respiratory', 'y5-renal', 'y6-gastrointestinal'});
-      expect(some.hasCell(cell('y6-cardiovascular')), isFalse);
-      expect(some.hasCell(cell('y2-cardiovascular')), isFalse); // server lessons are not read here
+      expect({for (final s in c.subjects) if (some.hasSubject(s)) s.id}, {
+        'y4-internal-medicine', // ECG + ABG
+        'y5-anesthesia', // ABG
+        'y6-internal-medicine', // ABG
+        'y6-osce-cvs', // ECG
+        'y6-osce-gi', // OSCE Prep started
+      });
+      expect(some.hasSubject(c.subject('y2-physiology-1')!), isFalse); // server lessons are not read here
+    });
+  });
+
+  group('OSCE stations by case key', () {
+    testWidgets('one case by its key: shows the complaint title, never the key', (tester) async {
+      final seed = _seedCases().firstWhere((s) => s.key == 'qusai_pneumothorax');
+      final asked = <String>[];
+      final api = _api(MockClient((req) async {
+        asked.add(req.url.query);
+        return http.Response(
+            jsonEncode({
+              'cases': [
+                {
+                  'id': 7,
+                  'title': seed.display,
+                  'specialty': 'Respiratory',
+                  'difficulty': 'medium',
+                  'case_key': seed.key,
+                }
+              ]
+            }),
+            200);
+      }));
+      await tester.pumpWidget(MaterialApp(
+          home: SpiralOsceCasesScreen(api: api, caseKeys: [seed.key], title: 'OSCE station: respiratory')));
+      await tester.pumpAndSettle();
+      expect(asked, ['case_key=${seed.key}']);
+      expect(find.text(seed.display), findsOneWidget);
+      expect(find.textContaining(seed.key), findsNothing);
+      expect(find.textContaining('neumothorax'), findsNothing);
+    });
+
+    testWidgets('an older server that ignores ?case_key= shows "no stations", not other cases', (tester) async {
+      final api = _api(MockClient((_) async => http.Response(
+          jsonEncode({
+            'cases': [
+              {'id': 1, 'title': 'Breathlessness', 'specialty': 'Respiratory', 'difficulty': 'medium'}
+            ]
+          }),
+          200)));
+      await tester.pumpWidget(
+          MaterialApp(home: SpiralOsceCasesScreen(api: api, caseKeys: const ['qusai_pneumothorax'], title: 'T')));
+      await tester.pumpAndSettle();
+      expect(_k('spiral-cases-empty'), findsOneWidget);
+      expect(find.text('Breathlessness'), findsNothing);
     });
   });
 
@@ -295,11 +496,18 @@ void main() {
     }
 
     Future<void> tap(WidgetTester tester, String key) async {
+      await tester.ensureVisible(_k(key));
+      await tester.pumpAndSettle();
       await tester.tap(_k(key));
       await tester.pumpAndSettle();
     }
 
-    testWidgets('by system: one system across Y1–Y6; available cells open their destination', (tester) async {
+    Future<void> back(WidgetTester tester) async {
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('by system: the system across Y1–Y6, in year order; available subjects open', (tester) async {
       await pump(tester);
       expect(find.text('Spiral curriculum'), findsOneWidget);
       expect(
@@ -307,86 +515,110 @@ void main() {
               of: _k('spiral-legend'),
               matching: find.text('Spiral curriculum: the same system is revisited each year at greater depth.')),
           findsOneWidget);
-      // starts on the first system, six year cells
       expect(tester.widget<Text>(_k('spiral-heading')).data, 'Cardiovascular');
-      for (final y in ['y1', 'y2', 'y3', 'y4', 'y5', 'y6']) {
-        expect(_k('spiral-cell-$y-cardiovascular'), findsOneWidget);
+      final c = _curriculum();
+      final ids = [for (final s in c.subjectsFor(c.systems.first)) s.id];
+      expect(ids, [
+        'y1-first-aid',
+        'y2-anatomy-thorax-abdomen-pelvis',
+        'y2-physiology-1',
+        'y3-pharmacology-2',
+        'y3-pathology-2',
+        'y4-internal-medicine',
+        'y6-internal-medicine',
+        'y6-osce-cvs',
+      ]);
+      double top(String id) => tester.getTopLeft(_k('spiral-subject-$id')).dy;
+      for (var i = 1; i < ids.length; i++) {
+        expect(top(ids[i]), greaterThan(top(ids[i - 1])), reason: ids[i]);
       }
-      expect(_k('spiral-cell-y2-respiratory'), findsNothing);
-      expect(find.text('Year 2 · Anatomy & physiology'), findsOneWidget);
-      expect(_k('spiral-soon-y1-cardiovascular'), findsOneWidget);
-      expect(_k('spiral-soon-y5-cardiovascular'), findsNothing);
+      expect(_k('spiral-subject-y5-neurology'), findsNothing);
+      expect(find.text('Year 2 · Anatomy, physiology and microbiology'), findsNWidgets(2));
+      expect(_k('spiral-soon-y1-first-aid'), findsOneWidget);
+      expect(_k('spiral-soon-y2-physiology-1'), findsNothing);
       expect(find.byIcon(Icons.check_circle), findsNothing);
-
-      // one destination: opens it directly
-      await tap(tester, 'spiral-cell-y5-cardiovascular');
-      expect(opened.single.kind, SpiralLinkKind.ecgTrainer);
+      expect(find.text(_referenceEn), findsOneWidget);
 
       // several destinations: a list, each opens its own
-      await tap(tester, 'spiral-cell-y2-cardiovascular');
-      expect(find.text('The heart: anatomy & physiology'), findsOneWidget);
+      await tap(tester, 'spiral-subject-y2-anatomy-thorax-abdomen-pelvis');
+      expect(find.text('Anatomy (Thorax, Abdomen, Pelvis)'), findsOneWidget);
       expect(find.text('Heart Chambers'), findsOneWidget);
       expect(find.text('3D heart explorer'), findsOneWidget);
-      expect(_k('spiral-link-5'), findsOneWidget);
-      expect(_k('spiral-link-6'), findsNothing);
-      await tap(tester, 'spiral-link-3');
+      expect(_k('spiral-link-2'), findsOneWidget);
+      expect(_k('spiral-link-3'), findsNothing);
+      await tap(tester, 'spiral-link-0');
+      expect(opened.last.lessonKey, 'cv_heart_chambers');
+      await back(tester);
+      await tap(tester, 'spiral-subject-y2-physiology-1');
+      await tap(tester, 'spiral-link-1');
       expect(opened.last.lessonKey, 'cv_cardiac_cycle');
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
+      await back(tester);
 
-      // another system
+      // one destination: opens it directly
       await tap(tester, 'spiral-pick-renal');
       expect(tester.widget<Text>(_k('spiral-heading')).data, 'Renal');
-      await tap(tester, 'spiral-cell-y5-renal');
+      await tap(tester, 'spiral-subject-y5-anesthesia');
       expect(opened.last.kind, SpiralLinkKind.abgTrainer);
 
-      // OSCE Prep titles come from the catalog; stations show the specialty, never a diagnosis
-      await tap(tester, 'spiral-pick-gastrointestinal');
-      await tap(tester, 'spiral-cell-y6-gastrointestinal');
-      expect(find.text('Full abdominal examination'), findsOneWidget);
-      expect(find.text('OSCE stations: gastrointestinal'), findsOneWidget);
-      await tap(tester, 'spiral-link-3');
-      expect(opened.last.specialties, ['gastroenterology']);
+      // the general subjects have their own entry
+      await tap(tester, 'spiral-pick-general');
+      expect(_k('spiral-subject-y1-biostatistics'), findsOneWidget);
     });
 
-    testWidgets('by year: one year across the seven systems', (tester) async {
+    testWidgets('by year: the year and its subjects; Years 4 and 6 to be confirmed', (tester) async {
       await pump(tester);
       await tap(tester, 'spiral-mode-year');
       expect(tester.widget<Text>(_k('spiral-heading')).data, 'Year 1');
-      expect(find.text('Foundations of medical science'), findsOneWidget);
-      expect(find.byType(SpiralSoonBadge), findsNWidgets(7)); // Year 1: nothing yet
+      expect(find.text('Basic sciences'), findsOneWidget);
+      expect(find.byType(SpiralSoonBadge), findsNWidgets(13)); // Year 1: nothing yet
+      expect(find.byType(SpiralConfirmBadge), findsNothing);
+      expect(find.text('Anatomy of the Back and Limbs'), findsOneWidget);
+      expect(find.text('Musculoskeletal · Neurology'), findsOneWidget); // its systems
+
+      await tap(tester, 'spiral-pick-y4');
+      expect(_k('spiral-confirm-y4'), findsOneWidget);
+      expect(find.text('To be confirmed'), findsOneWidget);
+      expect(find.byType(SpiralSoonBadge), findsNWidgets(3)); // surgery, paediatrics, O&G
+
+      await tap(tester, 'spiral-pick-y5');
+      expect(find.byType(SpiralConfirmBadge), findsNothing);
+      await tap(tester, 'spiral-subject-y5-trauma');
+      expect(find.text('OSCE station: respiratory'), findsOneWidget);
+      expect(find.text('OSCE stations: general emergencies'), findsOneWidget);
+      await tap(tester, 'spiral-link-0');
+      expect(opened.last.caseKeys, ['qusai_pneumothorax']);
+      expect(find.textContaining('qusai'), findsNothing);
+      await back(tester);
 
       await tap(tester, 'spiral-pick-y6');
       expect(tester.widget<Text>(_k('spiral-heading')).data, 'Year 6');
-      expect(find.text('OSCE & clinical skills'), findsOneWidget);
-      for (final s in _curriculum().systems) {
-        expect(_k('spiral-cell-y6-${s.id}'), findsOneWidget);
-      }
-      expect(_k('spiral-cell-y5-cardiovascular'), findsNothing);
-      expect(find.byType(SpiralSoonBadge), findsNWidgets(2)); // renal + haematology
-      expect(_k('spiral-soon-y6-renal'), findsOneWidget);
-      expect(_k('spiral-soon-y6-haematology'), findsOneWidget);
-
-      await tap(tester, 'spiral-cell-y6-neurology');
+      expect(_k('spiral-confirm-y6'), findsOneWidget);
+      await tap(tester, 'spiral-subject-y6-osce-minor');
       expect(find.text('Lower limb neurological examination (UMNL)'), findsOneWidget);
+      expect(find.text('OSCE stations: neurology'), findsOneWidget);
+      expect(find.text('OSCE stations: endocrinology'), findsOneWidget);
+      await tap(tester, 'spiral-link-4');
+      expect(opened.last.specialties, ['endocrinology']);
 
       // back, then to the system view: the choice is kept
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
+      await back(tester);
       await tap(tester, 'spiral-mode-system');
       expect(tester.widget<Text>(_k('spiral-heading')).data, 'Cardiovascular');
+      await tap(tester, 'spiral-mode-year');
+      expect(tester.widget<Text>(_k('spiral-heading')).data, 'Year 6');
     });
 
-    testWidgets('coming soon: badge on the cell, sheet with the plan, nothing opens', (tester) async {
+    testWidgets('coming soon: badge on the subject, sheet with the plan, nothing opens', (tester) async {
       await pump(tester);
       await tap(tester, 'spiral-pick-haematology');
-      expect(find.byType(SpiralSoonBadge), findsNWidgets(6));
-      await tap(tester, 'spiral-cell-y3-haematology');
+      expect(_k('spiral-soon-y3-hematology'), findsOneWidget);
+      await tap(tester, 'spiral-subject-y3-hematology');
       expect(_k('spiral-soon-sheet'), findsOneWidget);
       expect(find.descendant(of: _k('spiral-soon-sheet'), matching: find.text('Coming soon')), findsOneWidget);
+      expect(tester.widget<Text>(_k('spiral-soon-where')).data, 'Year 3 · Haematology');
       expect(find.text('Planned content'), findsOneWidget);
       expect(tester.widget<Text>(_k('spiral-soon-plan')).data,
-          'Pathology of common blood disorders and the related pharmacology.');
+          'Blood cells, anaemia, and bleeding and clotting disorders.');
       expect(find.textContaining('not available yet'), findsOneWidget);
       expect(opened, isEmpty);
       await tap(tester, 'spiral-soon-close');
@@ -394,25 +626,24 @@ void main() {
       expect(opened, isEmpty);
     });
 
-    testWidgets('✓ on cells with local progress, refreshed after coming back', (tester) async {
+    testWidgets('✓ on subjects with local progress, refreshed after coming back', (tester) async {
       final prep = MemoryPrepProgressStore();
       await pump(tester, prep: prep);
       await tap(tester, 'spiral-mode-year');
       await tap(tester, 'spiral-pick-y6');
-      expect(_k('spiral-done-y6-respiratory'), findsNothing);
+      expect(_k('spiral-done-y6-osce-respiratory'), findsNothing);
 
       // progress saved while the destination was open
       await prep.save(PrepProgress()..of('im.resp.acute-asthma').completed = true);
-      await tap(tester, 'spiral-cell-y6-respiratory');
+      await tap(tester, 'spiral-subject-y6-osce-respiratory');
       expect(find.textContaining('started'), findsOneWidget);
       await tap(tester, 'spiral-link-0');
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
-      expect(_k('spiral-done-y6-respiratory'), findsOneWidget);
-      expect(_k('spiral-done-y6-cardiovascular'), findsNothing);
+      await back(tester);
+      expect(_k('spiral-done-y6-osce-respiratory'), findsOneWidget);
+      expect(_k('spiral-done-y6-osce-cvs'), findsNothing);
     });
 
-    testWidgets('Arabic: RTL, Arabic labels, lesson titles stay English', (tester) async {
+    testWidgets('Arabic: RTL, Arabic labels and reference, lesson titles stay English', (tester) async {
       appLanguage.value = 'ar';
       await pump(tester);
       expect(find.text('المنهج الحلزوني'), findsOneWidget);
@@ -420,16 +651,25 @@ void main() {
       expect(find.text('حسب النظام'), findsOneWidget);
       expect(tester.widget<Text>(_k('spiral-heading')).data, 'القلب والأوعية');
       expect(Directionality.of(tester.element(_k('spiral-legend'))), TextDirection.rtl);
-      expect(find.descendant(of: _k('spiral-soon-y1-cardiovascular'), matching: find.text('قريبًا')), findsOneWidget);
+      expect(Directionality.of(tester.element(_k('spiral-reference'))), TextDirection.rtl);
+      expect(find.text(_curriculum().reference.ar), findsOneWidget);
+      expect(find.descendant(of: _k('spiral-soon-y1-first-aid'), matching: find.text('قريبًا')), findsOneWidget);
+      expect(find.text('التشريح (الصدر والبطن والحوض)'), findsOneWidget);
 
-      await tap(tester, 'spiral-cell-y3-cardiovascular');
+      await tap(tester, 'spiral-subject-y3-pathology-2');
       expect(find.text('المحتوى المخطَّط'), findsOneWidget);
-      expect(tester.widget<Text>(_k('spiral-soon-plan')).data, 'أمراض القلب الشائعة وأدوية القلب والأوعية.');
+      expect(tester.widget<Text>(_k('spiral-soon-plan')).data, 'أمراض كل جهاز من أجهزة الجسم.');
       await tap(tester, 'spiral-soon-close');
 
-      await tap(tester, 'spiral-cell-y6-cardiovascular');
+      await tap(tester, 'spiral-subject-y6-osce-cvs');
       expect(find.text('Chest pain assessment'), findsOneWidget); // medical lesson content stays English
       expect(find.text('محطات OSCE: القلب'), findsOneWidget);
+      await back(tester);
+
+      await tap(tester, 'spiral-mode-year');
+      await tap(tester, 'spiral-pick-y6');
+      expect(find.text('بحاجة إلى تأكيد'), findsOneWidget);
+      expect(find.text('الدورات المتقدمة وامتحان OSCE النهائي'), findsOneWidget);
     });
   });
 

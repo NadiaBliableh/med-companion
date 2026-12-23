@@ -45,7 +45,11 @@ Widget spiralDestination(
     case SpiralLinkKind.osceCases:
       if (api == null) return _SpiralMessageScreen(title: title);
       return SpiralOsceCasesScreen(
-          api: api, specialties: link.specialties, title: title, onSignedOut: onSignedOut);
+          api: api,
+          specialties: link.specialties,
+          caseKeys: link.caseKeys,
+          title: title,
+          onSignedOut: onSignedOut);
   }
 }
 
@@ -171,18 +175,21 @@ class _SpiralLessonByKeyScreenState extends State<SpiralLessonByKeyScreen> {
   }
 }
 
-/// محطات OSCE لتخصّص واحد: نفس قائمة مكتبة OSCE (العناوين المعروضة هي الشكوى فقط،
-/// بلا تشخيص)، مفلترة بالتخصّص.
+/// محطات OSCE: نفس قائمة مكتبة OSCE (العناوين المعروضة هي الشكوى فقط، بلا تشخيص)،
+/// مفلترة بالتخصّص، أو حالات محدّدة بمفاتيحها الثابتة (GET /osce/cases?case_key=...،
+/// كما يفعل OSCE Prep). المفتاح لا يُعرض في الواجهة.
 class SpiralOsceCasesScreen extends StatefulWidget {
   const SpiralOsceCasesScreen({
     super.key,
     required this.api,
-    required this.specialties,
+    this.specialties = const [],
+    this.caseKeys = const [],
     required this.title,
     this.onSignedOut,
   });
   final ProfileApi api;
   final List<String> specialties; // أحرف صغيرة
+  final List<String> caseKeys; // بدل التخصّص: حالات بعينها
   final String title;
   final VoidCallback? onSignedOut;
 
@@ -193,10 +200,21 @@ class SpiralOsceCasesScreen extends StatefulWidget {
 class _SpiralOsceCasesScreenState extends State<SpiralOsceCasesScreen> {
   late Future<List<OsceCase>> _future = _load();
 
-  Future<List<OsceCase>> _load() async => [
-        for (final c in await OsceService(widget.api).getCases())
-          if (widget.specialties.contains(c.specialtyKey)) c,
+  Future<List<OsceCase>> _load() async {
+    final service = OsceService(widget.api);
+    if (widget.caseKeys.isNotEmpty) {
+      // خادم أقدم يتجاهل ?case_key= ويُرجع القائمة بلا مفاتيح ⇒ لا تطابق ⇒ رسالة «لا محطات».
+      return [
+        for (final key in widget.caseKeys)
+          for (final c in await service.getCases(caseKey: key))
+            if (c.caseKey == key) c,
       ];
+    }
+    return [
+      for (final c in await service.getCases())
+        if (widget.specialties.contains(c.specialtyKey)) c,
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
