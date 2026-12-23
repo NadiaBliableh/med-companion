@@ -25,8 +25,11 @@ COPY --chown=app:app backend/app ./app
 COPY --chown=app:app backend/seeds ./seeds
 COPY --chown=app:app backend/scripts ./scripts
 COPY --chown=app:app mobile/web/patient_station ./station
+# 3D heart explorer (public static pages), served at /heart for the app WebView.
+COPY --chown=app:app mobile/web/heart_explorer ./heart
 
-ENV STATION_DIR=/app/station
+ENV STATION_DIR=/app/station \
+    HEART_DIR=/app/heart
 
 USER app
 EXPOSE 8001

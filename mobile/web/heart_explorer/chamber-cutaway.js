@@ -11,9 +11,18 @@ const chambers = new Map([
 const colors = new Map([
   ['explore', '#37dada'], ['correct', '#34d399'], ['incorrect', '#f87171'],
 ]);
-const send = (type, fields = {}) => window.parent.postMessage(
-  JSON.stringify({channel, type, ...fields}), location.origin,
-);
+// App WebView (Android/iOS): this page is the top window, so messages go through
+// the injected MedCompanionHeart channel instead of window.parent.
+const appChannel = () => {
+  const ch = window.parent === window ? window.MedCompanionHeart : null;
+  return ch && typeof ch.postMessage === 'function' ? ch : null;
+};
+const send = (type, fields = {}) => {
+  const data = JSON.stringify({channel, type, ...fields});
+  const app = appChannel();
+  if (app) app.postMessage(data);
+  else window.parent.postMessage(data, location.origin);
+};
 
 function init() {
   const rendererWindow = rendererFrame.contentWindow;
@@ -97,15 +106,20 @@ function init() {
     send('select', {chamber: hit ? chamberId(hit.object) : null});
   });
 
-  window.addEventListener('message', event => {
-    if (event.source !== window.parent || event.origin !== location.origin ||
-      typeof event.data !== 'string' || event.data.length > 1024) return;
+  const receive = data => {
+    if (typeof data !== 'string' || data.length > 1024) return;
     let message;
-    try { message = JSON.parse(event.data); } catch { return; }
+    try { message = JSON.parse(data); } catch { return; }
     if (message?.channel === channel && message.type === 'highlight') {
       highlight(message.chamber, message.tone);
     }
+  };
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent || event.origin !== location.origin) return;
+    receive(event.data);
   });
+  // App WebView commands arrive via runJavaScript, same validation as above.
+  if (window.parent === window) window.mcCutawayFromApp = receive;
   send('ready');
 }
 

@@ -8,6 +8,7 @@
 !backend/seeds/**
 !backend/scripts/**
 !mobile/web/patient_station/**
+!mobile/web/heart_explorer/**
 
 **/__pycache__
 **/*.pyc

@@ -1,4 +1,5 @@
 import mimetypes
+import os
 from pathlib import Path
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -56,6 +57,7 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("model/gltf-binary", ".glb")
 mimetypes.add_type("application/json", ".json")
 mimetypes.add_type("text/css", ".css")
+mimetypes.add_type("text/html", ".html")
 
 _station_dir = (
     Path(settings.station_dir)
@@ -68,4 +70,36 @@ if _station_dir.is_dir():
         "/station",
         StaticFiles(directory=_station_dir, html=True),
         name="station",
+    )
+
+
+# ---- مستكشف القلب 3D من نفس الأصل (/heart) ----
+# ملفات ثابتة عامة للقراءة فقط (لا توكن ولا API): يفتحها التطبيق داخل WebView
+# على أندرويد و iOS، بنفس نمط /station. المسار من HEART_DIR (داخل Docker:
+# /app/heart)، وإن غاب يُستعمل mobile/web/heart_explorer من المستودع.
+class _HeartStaticFiles(StaticFiles):
+    """StaticFiles مع Cache-Control: النموذج (.glb) ثقيل ونادر التغيّر فيُخزَّن
+    يومًا؛ الصفحات والسكربتات تُراجَع عند كل فتح (ETag ⇒ 304) فلا تبقى نسخة
+    قديمة من الصفحة مع سكربت جديد بعد أي نشر."""
+
+    def file_response(self, full_path, *args, **kwargs):
+        response = super().file_response(full_path, *args, **kwargs)
+        is_model = str(full_path).lower().endswith(".glb")
+        response.headers["Cache-Control"] = (
+            "public, max-age=86400" if is_model else "no-cache"
+        )
+        return response
+
+
+_heart_env = os.environ.get("HEART_DIR", "").strip()
+_heart_dir = (
+    Path(_heart_env)
+    if _heart_env
+    else BASE_DIR.parent / "mobile" / "web" / "heart_explorer"
+)
+if _heart_dir.is_dir():
+    app.mount(
+        "/heart",
+        _HeartStaticFiles(directory=_heart_dir, html=True),
+        name="heart",
     )

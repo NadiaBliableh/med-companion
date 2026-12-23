@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -15,6 +14,8 @@ import 'cardiac_cycle_lesson.dart';
 import 'cardiac_review.dart';
 import 'valve_lesson_lab.dart';
 import 'chamber_cutaway.dart';
+import 'heart_url.dart';
+import 'heart_webview.dart';
 import 'learn_service.dart';
 import 'learn_widgets.dart';
 import 'lesson_models.dart';
@@ -373,8 +374,11 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         widget.interactiveLessonNumber != null ||
         _kChamberPins.every((p) => chamberByKey.containsKey(p[0] as String));
 
-    // 3D Lab: مستكشف ويب داخل iframe — متاح على نسخة الويب فقط حاليًا.
-    final threeDReady = kIsWeb || widget.interactiveLessonNumber != null;
+    // 3D Lab: المستكشف داخل iframe على الويب، وداخل WebView (/heart/) على أندرويد/iOS.
+    final threeDReady = threeDLabReady(
+      heart3DAvailable: heart3DAvailable,
+      interactiveLessonNumber: widget.interactiveLessonNumber,
+    );
 
     final valveLesson = widget.interactiveLessonNumber == 2;
     final flowLesson = widget.interactiveLessonNumber == 3;
@@ -984,7 +988,7 @@ class _ChamberCard extends StatelessWidget {
           LayoutBuilder(
             builder: (context, c) {
               final show3D =
-                  kIsWeb &&
+                  heart3DAvailable &&
                   _kChamberPins.any((pin) => pin.first == block.structureKey);
               final titleRow = Row(
                 crossAxisAlignment: CrossAxisAlignment.start,

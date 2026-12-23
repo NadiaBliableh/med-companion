@@ -414,15 +414,27 @@
       move.control.update();
       if(t===1)viewer._valveCameraMove=null;
     }
+    // App WebView (Android/iOS): the page is the top window, so the same envelopes
+    // go through the injected MedCompanionHeart channel instead of window.parent.
+    function appHeartChannel(){
+      const ch=window.parent===window?window.MedCompanionHeart:null;
+      return ch&&typeof ch.postMessage==='function'?ch:null;
+    }
     function bridgeSend(type,payload={}){
-      if(window.parent!==window)window.parent.postMessage(JSON.stringify({
+      const data=JSON.stringify({
         channel:'med-companion-heart',version:1,attempt:viewerQuery.get('attempt'),type,payload
-      }),location.origin);
+      });
+      if(window.parent!==window)window.parent.postMessage(data,location.origin);
+      else{const ch=appHeartChannel();if(ch)ch.postMessage(data);}
     }
     function validEnvelope(e){
-      if(e.origin!==location.origin||e.source!==window.parent||typeof e.data!=='string'||e.data.length>12000)return null;
+      if(e.origin!==location.origin||e.source!==window.parent)return null;
+      return validEnvelopeData(e.data);
+    }
+    function validEnvelopeData(data){
+      if(typeof data!=='string'||data.length>12000)return null;
       try{
-        const message=JSON.parse(e.data);
+        const message=JSON.parse(data);
         if(!message||message.channel!=='med-companion-heart'||message.version!==1||
           message.attempt!==viewerQuery.get('attempt')||typeof message.type!=='string'||
           !message.payload||typeof message.payload!=='object'||Array.isArray(message.payload))return null;
@@ -631,6 +643,8 @@
     }
     const bridgeListener=e=>{const m=validEnvelope(e);if(m)applyFlutterMessage(m);};
     window.addEventListener('message',bridgeListener);
+    // App WebView commands arrive via runJavaScript, same validation as above.
+    if(window.parent===window)window.mcHeartFromApp=data=>{const m=validEnvelopeData(data);if(m)applyFlutterMessage(m);};
     if(viewerQuery.get('embed')==='1')document.body.classList.add('embed-mode');
     if(viewerQuery.get('valveLab')==='1')document.body.classList.add('valve-lab');
     if(viewerQuery.get('circulationLab')==='1')document.body.classList.add('circulation-lab');
