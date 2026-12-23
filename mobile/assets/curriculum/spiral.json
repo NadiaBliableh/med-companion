@@ -789,6 +789,26 @@
                 "ar": "مدرّب ABG: حالات خطوة بخطوة",
                 "en": "ABG trainer: step-by-step cases"
               }
+            },
+            {
+              "kind": "osce_cases",
+              "case_keys": [
+                "qusai_pneumothorax"
+              ],
+              "title": {
+                "ar": "محطة OSCE: الجهاز التنفسي",
+                "en": "OSCE station: respiratory"
+              }
+            },
+            {
+              "kind": "osce_cases",
+              "specialties": [
+                "emergency"
+              ],
+              "title": {
+                "ar": "محطات OSCE: طوارئ عامة",
+                "en": "OSCE stations: general emergencies"
+              }
             }
           ],
           "needs_review": true
@@ -804,11 +824,19 @@
             "musculoskeletal",
             "general"
           ],
-          "status": "coming_soon",
-          "plan": {
-            "ar": "دورة الجراحة الأولى: الحالات الجراحية الشائعة، من التاريخ المرضي إلى الخطة.",
-            "en": "Junior surgical rotation: common surgical presentations, from history to a plan."
-          },
+          "status": "available",
+          "links": [
+            {
+              "kind": "osce_cases",
+              "specialties": [
+                "general surgery"
+              ],
+              "title": {
+                "ar": "محطات OSCE: الجراحة العامة",
+                "en": "OSCE stations: general surgery"
+              }
+            }
+          ],
           "needs_review": true
         },
         {
@@ -950,29 +978,11 @@
             "respiratory",
             "general"
           ],
-          "status": "available",
-          "links": [
-            {
-              "kind": "osce_cases",
-              "case_keys": [
-                "qusai_pneumothorax"
-              ],
-              "title": {
-                "ar": "محطة OSCE: الجهاز التنفسي",
-                "en": "OSCE station: respiratory"
-              }
-            },
-            {
-              "kind": "osce_cases",
-              "specialties": [
-                "emergency"
-              ],
-              "title": {
-                "ar": "محطات OSCE: طوارئ عامة",
-                "en": "OSCE stations: general emergencies"
-              }
-            }
-          ]
+          "status": "coming_soon",
+          "plan": {
+            "ar": "الإصابات: التقييم الأولي للمصاب (ABCDE) ومحطات إصابات شائعة.",
+            "en": "Trauma: the primary survey of an injured patient (ABCDE) and common trauma stations."
+          }
         },
         {
           "id": "y5-neurosurgery",
@@ -1080,6 +1090,26 @@
                 "ar": "مدرّب ABG: حالات خطوة بخطوة",
                 "en": "ABG trainer: step-by-step cases"
               }
+            },
+            {
+              "kind": "osce_cases",
+              "case_keys": [
+                "qusai_pneumothorax"
+              ],
+              "title": {
+                "ar": "محطة OSCE: الجهاز التنفسي",
+                "en": "OSCE station: respiratory"
+              }
+            },
+            {
+              "kind": "osce_cases",
+              "specialties": [
+                "emergency"
+              ],
+              "title": {
+                "ar": "محطات OSCE: طوارئ عامة",
+                "en": "OSCE stations: general emergencies"
+              }
             }
           ],
           "needs_review": true
@@ -1095,11 +1125,19 @@
             "musculoskeletal",
             "general"
           ],
-          "status": "coming_soon",
-          "plan": {
-            "ar": "دورة الجراحة المتقدمة: التعامل مع الحالات الجراحية الشائعة.",
-            "en": "Senior surgical rotation: managing common surgical cases."
-          },
+          "status": "available",
+          "links": [
+            {
+              "kind": "osce_cases",
+              "specialties": [
+                "general surgery"
+              ],
+              "title": {
+                "ar": "محطات OSCE: الجراحة العامة",
+                "en": "OSCE stations: general surgery"
+              }
+            }
+          ],
           "needs_review": true
         },
         {

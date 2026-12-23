@@ -96,10 +96,11 @@ const Set<String> _availableSubjects = {
   'y2-anatomy-thorax-abdomen-pelvis',
   'y2-physiology-1',
   'y4-internal-medicine',
+  'y4-surgery',
   'y5-anesthesia',
-  'y5-trauma',
   'y5-neurology',
   'y6-internal-medicine',
+  'y6-surgery',
   'y6-osce-cvs',
   'y6-osce-respiratory',
   'y6-osce-gi',
@@ -292,18 +293,30 @@ void main() {
         }
       }
 
-      // OSCE stations: Year 6 rooms by specialty; Year 5 Trauma and Neurology
+      // OSCE stations: Year 6 rooms by specialty; Year 5 Neurology; acute medical stations
+      // (pneumothorax, anaphylaxis) under Internal Medicine; general surgery under Surgery
       Set<String> casesBy(String sp) => subjectsWith((l) => l.specialties.contains(sp));
       expect(casesBy('cardiology'), {'y6-osce-cvs'});
       expect(casesBy('respiratory'), {'y6-osce-respiratory'});
       expect(casesBy('gastroenterology'), {'y6-osce-gi'});
       expect(casesBy('endocrinology'), {'y6-osce-minor'});
       expect(casesBy('neurology'), {'y5-neurology', 'y6-osce-minor'});
-      expect(casesBy('emergency'), {'y5-trauma'});
-      expect(subjectsWith((l) => l.caseKeys.contains('qusai_pneumothorax')), {'y5-trauma'});
-      // seeded specialties that no subject links yet (no matching subject or library label): known on purpose
+      expect(casesBy('emergency'), {'y4-internal-medicine', 'y6-internal-medicine'});
+      expect(subjectsWith((l) => l.caseKeys.contains('qusai_pneumothorax')),
+          {'y4-internal-medicine', 'y6-internal-medicine'});
+      expect(casesBy('general surgery'), {'y4-surgery', 'y6-surgery'});
+      // Trauma: no station is a trauma case yet
+      expect(subject('y5-trauma').available, isFalse);
+      expect(subject('y5-trauma').links, isEmpty);
+      expect(subject('y5-trauma').plan, isNotNull);
+      // every seeded specialty is linked somewhere and known to the OSCE library
       final linked = {for (final l in linksOf(SpiralLinkKind.osceCases)) ...l.specialties};
-      expect({for (final s in _seedCases()) s.specialty}.difference(linked), {'general surgery'});
+      expect({for (final s in _seedCases()) s.specialty}.difference(linked), isEmpty);
+      for (final s in _seedCases()) {
+        expect(specialtyMeta(s.specialty).order, lessThan(99), reason: s.specialty);
+      }
+      expect(specialtyMeta('general surgery').en, 'General Surgery');
+      expect(specialtyMeta('general surgery').ar, 'الجراحة العامة');
     });
 
     test('no diagnosis leaks: no full case title; case keys only inside case_keys', () {
@@ -578,17 +591,27 @@ void main() {
       await tap(tester, 'spiral-pick-y4');
       expect(_k('spiral-confirm-y4'), findsOneWidget);
       expect(find.text('To be confirmed'), findsOneWidget);
-      expect(find.byType(SpiralSoonBadge), findsNWidgets(3)); // surgery, paediatrics, O&G
-
-      await tap(tester, 'spiral-pick-y5');
-      expect(find.byType(SpiralConfirmBadge), findsNothing);
-      await tap(tester, 'spiral-subject-y5-trauma');
+      expect(find.byType(SpiralSoonBadge), findsNWidgets(2)); // paediatrics, O&G
+      await tap(tester, 'spiral-subject-y4-surgery');          // one destination: opens directly
+      expect(opened.last.specialties, ['general surgery']);
+      expect(opened.last.title!.en, 'OSCE stations: general surgery');
+      await tap(tester, 'spiral-subject-y4-internal-medicine');
       expect(find.text('OSCE station: respiratory'), findsOneWidget);
       expect(find.text('OSCE stations: general emergencies'), findsOneWidget);
-      await tap(tester, 'spiral-link-0');
+      await tap(tester, 'spiral-link-2');
       expect(opened.last.caseKeys, ['qusai_pneumothorax']);
       expect(find.textContaining('qusai'), findsNothing);
       await back(tester);
+
+      await tap(tester, 'spiral-pick-y5');
+      expect(find.byType(SpiralConfirmBadge), findsNothing);
+      final before = opened.length;
+      await tap(tester, 'spiral-subject-y5-trauma');            // coming soon: plan only, nothing opens
+      expect(_k('spiral-soon-sheet'), findsOneWidget);
+      expect(tester.widget<Text>(_k('spiral-soon-plan')).data,
+          'Trauma: the primary survey of an injured patient (ABCDE) and common trauma stations.');
+      await tap(tester, 'spiral-soon-close');
+      expect(opened.length, before);
 
       await tap(tester, 'spiral-pick-y6');
       expect(tester.widget<Text>(_k('spiral-heading')).data, 'Year 6');

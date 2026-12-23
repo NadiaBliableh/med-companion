@@ -23,6 +23,8 @@ const Map<String, SpecialtyMeta> _kSpecialties = {
       SpecialtyMeta('طوارئ عامة', 'General emergencies', Icons.emergency_outlined, 4),
   'endocrinology': SpecialtyMeta('الغدد', 'Endocrinology', Icons.science_outlined, 5),
   'neurology': SpecialtyMeta('الأعصاب', 'Neurology', Icons.psychology_outlined, 6),
+  'general surgery':
+      SpecialtyMeta('الجراحة العامة', 'General Surgery', Icons.healing_outlined, 7),
 };
 
 /// بيانات التخصّص بمفتاحه (صغير الأحرف)، مع بديل افتراضي لأي قيمة غير معروفة.
