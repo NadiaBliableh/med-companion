@@ -124,12 +124,90 @@ def test_stemi_content():
               for q in qs.values()))
 
 
+def test_transliteration():
+    """Whisper often writes English terms in Arabic letters: each one now hits its key
+    point, alone, on the real abu_ahmad questions."""
+    with open(SEED, "r", encoding="utf-8") as f:
+        qs = {q["question_key"]: q["key_points"]
+              for q in json.load(f)["post_encounter"]["questions"]}
+    cases = [
+        ("pep_dx_evidence", "التشخيص ستيمي", "kp_mi"),
+        ("pep_dx_evidence", "الشريان ال اي دي", "kp_lad"),
+        ("pep_inv_priority", "أول شي اي سي جي", "kp_ecg_first"),
+        ("pep_inv_priority", "نعمل إي سي جي فورًا", "kp_ecg_first"),
+        ("pep_mx_immediate", "نعطي اسبرين ٣٠٠", "kp_aspirin"),
+        ("pep_mx_immediate", "نعطي اسبيرين", "kp_aspirin"),
+        ("pep_mx_immediate", "نحوله على بي سي آي", "kp_ppci"),
+        ("pep_mx_immediate", "بي سي اي فورية", "kp_ppci"),
+        ("pep_mx_immediate", "مورفين للألم", "kp_analgesia"),
+        ("pep_mx_immediate", "جي تي إن تحت اللسان", "kp_analgesia"),
+        ("pep_mx_immediate", "جي تي ان", "kp_analgesia"),
+    ]
+    for qk, text, kp in cases:
+        got = hit_keys(text, qs[qk])
+        check(f"transliteration '{text}' -> {kp} only", got == [kp], got)
+    spoken = "ستيمي أمامي، ارتفاع في الصدرية، انخفاض اس تي تبادلي، ال اي دي"
+    check("all-Arabic-letters diagnosis answer: 4 of 4",
+          probe.score_answer(spoken, qs["pep_dx_evidence"])["points_hit"] == 4,
+          hit_keys(spoken, qs["pep_dx_evidence"]))
+    check("every transliteration has at least 3 letters",
+          all(probe.word_size(w) >= probe.MIN_WORD_CHARS for w in
+              ["ستيمي", "ال اي دي", "اي سي جي", "إي سي جي", "اسبرين", "اسبيرين",
+               "بي سي آي", "جي تي إن"]))
+
+
+def test_stt_prompt():
+    """The Whisper prompt of a question: its English terms (from labels and word
+    lists), acronyms in capitals, stems completed, no connector phrases, no secrets."""
+    with open(SEED, "r", encoding="utf-8") as f:
+        qs = {q["question_key"]: q["key_points"]
+              for q in json.load(f)["post_encounter"]["questions"]}
+    dx = probe.stt_prompt(qs["pep_dx_evidence"])
+    inv = probe.stt_prompt(qs["pep_inv_priority"])
+    mx = probe.stt_prompt(qs["pep_mx_immediate"])
+    check("prompt starts with the Arabic lead",
+          all(p.startswith(probe.STT_PROMPT_LEAD) for p in (dx, inv, mx)))
+    check("diagnosis prompt: STEMI, LAD, reciprocal",
+          all(t in dx for t in ("STEMI", "LAD", "reciprocal")), dx)
+    check("investigations prompt: ECG, troponin (from the label), creatinine",
+          all(t in inv for t in ("ECG", "troponin", "creatinine")), inv)
+    check("management prompt: aspirin, PCI, GTN, morphine",
+          all(t in mx for t in ("aspirin", "PCI", "GTN", "morphine")), mx)
+    check("word stems completed from the label (allerg -> allergy, analgesi -> analgesia)",
+          "allergy" in mx and "analgesia" in mx and "allerg," not in mx, mx)
+    check("connector phrases and lead ranges left out",
+          "not wait" not in inv and "no delay" not in inv and "v1 to v4" not in dx, inv)
+    check("no Arabic-letter words from the lists in the term part",
+          all(ord(ch) < 128 for p in (dx, inv, mx)
+              for ch in p[len(probe.STT_PROMPT_LEAD):]))
+    check("prompt length capped",
+          all(len(p) <= probe.STT_PROMPT_MAX_CHARS for p in (dx, inv, mx)))
+    long_kps = [{"key": f"k{i}", "label": f"Term{i:03d}word", "synonyms": [f"medicalterm{i:03d}"]}
+                for i in range(100)]
+    check("very long term list is cut at a term boundary",
+          len(probe.stt_prompt(long_kps)) <= probe.STT_PROMPT_MAX_CHARS
+          and probe.stt_prompt(long_kps).endswith("."))
+    check("Arabic-only key points: no prompt (default is used)",
+          probe.stt_prompt([{"key": "a", "label": "حساسية", "synonyms": ["حساسية"]}]) is None)
+    check("no key points: no prompt", probe.stt_prompt([]) is None)
+
+
+def test_flagged_keys():
+    check("flagged keys: in order, unique, junk ignored",
+          probe.flagged_keys([{"key": "kp_a", "text": "x"}, {"key": "kp_b"}, {"key": "kp_a"},
+                              "junk", {"text": "no key"}]) == ["kp_a", "kp_b"])
+    check("flagged keys: none", probe.flagged_keys(None) == [] and probe.flagged_keys([]) == [])
+
+
 def run():
     test_rule_shapes()
     test_arabic_and_digits()
     test_edge_cases()
     test_examiner_avatar()
     test_stemi_content()
+    test_transliteration()
+    test_stt_prompt()
+    test_flagged_keys()
     passed = sum(1 for ok, _ in _results if ok)
     print(f"\nALL_PASS {passed == len(_results)} ({passed}/{len(_results)})")
     assert passed == len(_results), "some checks failed"

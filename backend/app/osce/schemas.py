@@ -358,10 +358,24 @@ class ProbeAnswerView(BaseModel):
     points_total: int
     model_answer: str
     sources: list[ProbeSource] = []
+    # «قلتها بصياغة ثانية»: نقاط لم تُحتسب أرسلها الطالب للمراجعة (لا تغيّر الدرجة).
+    flagged_keys: list[str] = []
 
 
 class ProbeAnswerResponse(ProbeAnswerView):
     created: bool                    # False = إجابة سابقة لنفس السؤال (لم تتغيّر)
+
+
+class ProbeFlagRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    key_point: str = Field(min_length=1, max_length=100, pattern=r"^[a-z0-9_]+$")
+
+
+class ProbeFlagResponse(BaseModel):
+    question_key: str
+    key_point: str
+    created: bool                    # False = أُرسلت سابقًا (لا تكرار)
+    flagged_keys: list[str]
 
 
 class ProbeReport(BaseModel):

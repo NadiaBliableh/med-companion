@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
 
 from app.osce.realtime import hub
@@ -25,6 +27,8 @@ from app.osce.schemas import (
     PostMessageResponse,
     ProbeAnswerRequest,
     ProbeAnswerResponse,
+    ProbeFlagRequest,
+    ProbeFlagResponse,
     ProbeResponse,
     ProbeTranscribeResponse,
     ResultResponse,
@@ -475,6 +479,9 @@ async def post_probe_transcribe(
     session_id: int,
     response: Response,
     file: UploadFile = File(...),
+    # اختياري: مفتاح السؤال، ليأخذ Whisper تلميحًا بمصطلحاته الإنجليزية.
+    question_key: Annotated[str | None,
+                            Form(max_length=100, pattern=r"^[a-z0-9_]+$")] = None,
     session=Depends(get_student_session),
 ):
     ctype = (file.content_type or "").split(";")[0].strip().lower()
@@ -485,7 +492,7 @@ async def post_probe_transcribe(
         raise HTTPException(status_code=413, detail="Audio too large (max 25 MB).")
     result = await run_in_threadpool(
         probe_service.transcribe,
-        session_id, session["id"], data, file.filename or "audio", ctype)
+        session_id, session["id"], data, file.filename or "audio", ctype, question_key)
     response.headers["Cache-Control"] = "no-store"
     return result
 
@@ -502,5 +509,25 @@ def post_probe_answer(
     session=Depends(get_student_session),
 ):
     result = probe_service.submit_answer(session_id, session["id"], body.model_dump())
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
+    "/sessions/{session_id}/probe/answers/{question_key}/flags",
+    response_model=ProbeFlagResponse,
+    responses={**_PROBE_ERRORS,
+               409: {"description": "Not submitted / not practice / key point already counted"}},
+)
+def post_probe_flag(
+    session_id: int,
+    question_key: str,
+    body: ProbeFlagRequest,
+    response: Response,
+    session=Depends(get_student_session),
+):
+    """«قلتها بصياغة ثانية»: يرسل نقطة لم تُحتسب للمراجعة لاحقًا. لا يغيّر الدرجة."""
+    result = probe_service.flag_key_point(
+        session_id, session["id"], question_key, body.key_point)
     response.headers["Cache-Control"] = "no-store"
     return result

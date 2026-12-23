@@ -30,7 +30,7 @@
              probeHitRows, probeInputLabel, probeSources } from "./lib/report-view.mjs";
     import { PROBE_TEXT, PROBE_DEFAULT_SECONDS, PROBE_MAX_CHARS, probeOfferable, nextQuestion,
              questionCounter, probeSeconds, secondsLeft, examinerAvatarEntry,
-             examinerPlacement } from "./lib/probe-flow.mjs";
+             examinerPlacement, probeFlagRows, probeFlagRequest } from "./lib/probe-flow.mjs";
 
     // سياق WebGL متوافق مع XR من لحظة إنشائه.
     // بدون هذا، three.js ينادي gl.makeXRCompatible() عند دخول VR، فيعيد Chrome
@@ -983,6 +983,7 @@
       const formative = el('div', 'ppFormative', PROBE_TEXT.formative);
       const q = el('div', 'ppQ', '');
       const qEn = el('div', 'ppQen', ''); qEn.dir = 'ltr';
+      const hint = el('div', 'ppHint', PROBE_TEXT.answerHint);
       const note = el('div', 'ppNote', PROBE_TEXT.loading);
       const input = el('textarea', 'ppInput'); input.maxLength = PROBE_MAX_CHARS;
       input.placeholder = PROBE_TEXT.placeholder; input.dir = 'auto'; input.hidden = true;
@@ -997,7 +998,7 @@
       score.addEventListener('click', probeScore);
       next.addEventListener('click', probeAsk);
       quit.addEventListener('click', endProbe);
-      [headRow, formative, q, qEn, note, input, btns, result, next, quit].forEach(n => root.appendChild(n));
+      [headRow, formative, q, qEn, hint, note, input, btns, result, next, quit].forEach(n => root.appendChild(n));
       p.ui = { counter, clock, q, qEn, note, input, mic, score, result, next };
       root.hidden = false;
       document.body.classList.add('probe-on');
@@ -1209,6 +1210,7 @@
       if (blob.size >= 2000) {
         const ext = type.includes('mp4') ? 'mp4' : (type.includes('ogg') ? 'ogg' : 'webm');
         const fd = new FormData(); fd.append('file', blob, 'answer.' + ext);
+        fd.append('question_key', q.key);                // تلميح Whisper بمصطلحات السؤال
         try {
           const r = await apiFetch(API_BASE + `/osce/sessions/${p.sid}/probe/transcribe`,
             { method: 'POST', headers: authHeader(), body: fd });
@@ -1278,9 +1280,12 @@
         a.appendChild(el('bdi', '', it.answer_text || '—')); b.appendChild(a);
       }
       b.appendChild(el('div', 'pSum', probeSummary(it)));
-      probeHitRows(it).forEach(h => {
+      const flags = probeFlagRows(it);
+      probeHitRows(it).forEach((h, i) => {
         const r = el('div', 'pHit ' + (h.hit ? 'hit' : 'miss'), h.mark + ' ');
-        r.appendChild(el('bdi', '', h.label)); b.appendChild(r);
+        r.appendChild(el('bdi', '', h.label));
+        if (flags[i] && flags[i].canFlag) r.appendChild(probeFlagControl(it, flags[i]));
+        b.appendChild(r);
       });
       const mdl = el('div', 'pModel');
       mdl.appendChild(el('b', '', PROBE_TEXT.modelAnswer + ': '));
@@ -1298,6 +1303,31 @@
         b.appendChild(sd);
       });
       return b;
+    }
+
+    /** «قلتها بصياغة ثانية» بجانب نقطة ✗: يرسلها للمراجعة (لا تغيّر الدرجة)، ثم
+     *  «تم الإرسال للمراجعة». الجلسة: جلسة الأسئلة الجارية، وإلا جلسة التقرير. */
+    function probeFlagControl(it, row) {
+      if (row.sent) return el('span', 'pFlagSent', PROBE_TEXT.flagSent);
+      const btn = el('button', 'ghost pFlag', PROBE_TEXT.flag); btn.type = 'button';
+      btn.addEventListener('click', async () => {
+        const sid = (_probe && _probe.sid) || _lastSessionId;
+        if (!sid || btn.disabled) return;
+        btn.disabled = true; btn.title = '';
+        const req = probeFlagRequest(sid, it.question_key, row.key);
+        let ok = false;
+        try {
+          const r = await apiFetch(API_BASE + req.path, {
+            method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+            body: JSON.stringify(req.body) });
+          ok = r.ok;
+        } catch (e) { console.warn('[probe] flag:', e); }
+        if (ok) {
+          it.flagged_keys = [...(it.flagged_keys || []), row.key];
+          btn.replaceWith(el('span', 'pFlagSent', PROBE_TEXT.flagSent));
+        } else { btn.disabled = false; btn.title = PROBE_TEXT.flagFailed; btn.classList.add('err'); }
+      });
+      return btn;
     }
 
     /** يوقف كل ما يخص الأسئلة ويعيد واجهة المحطة كما كانت. يُرجع حالة الأسئلة أو null. */

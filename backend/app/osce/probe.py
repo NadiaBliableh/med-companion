@@ -68,6 +68,95 @@ def score_answer(answer_text, key_points):
             "points_total": len(hits)}
 
 
+# --------------------------------------------------------------------------
+# Speech-to-text prompt for one question (biases Whisper's spelling only)
+# --------------------------------------------------------------------------
+STT_PROMPT_LEAD = "إجابة طالب طب بالعربي، والمصطلحات الطبية بالإنجليزي: "
+STT_PROMPT_MAX_CHARS = 400      # Whisper reads only the last ~224 tokens of a prompt
+_STT_LIST_NAMES = ("synonyms", "any")   # and_any is connectors ("only if", "below 90")
+_LABEL_STOP = {"without", "decision", "result", "before", "giving", "checks", "activation",
+               "continuous", "baseline", "territory", "loading", "primary", "urgent",
+               "least", "named", "first", "delay", "leads", "names", "their", "within"}
+# Phrases made only of these words are wording, not terms ("not wait", "no delay").
+_FUNCTION_WORDS = {"not", "no", "need", "to", "wait", "waiting", "without", "delay",
+                   "required", "only", "if", "below", "less", "than", "under", "through"}
+
+
+def _ascii(word):
+    return bool(word) and all(ord(ch) < 128 for ch in word)
+
+
+def _label_words(label):
+    """ASCII words of a key point label: (acronyms, other words)."""
+    cleaned = "".join(ch if (ch.isascii() and (ch.isalnum() or ch == "-")) else " "
+                      for ch in str(label or ""))
+    acronyms, words = [], []
+    for w in cleaned.split():
+        w = w.strip("-")
+        if len(w) >= 2 and w[0].isalpha() and w.upper() == w and any(c.isalpha() for c in w):
+            acronyms.append(w)
+        elif w.isalpha() and len(w) >= 5 and w.lower() not in _LABEL_STOP:
+            words.append(w.lower())
+    return acronyms, words
+
+
+def stt_terms(key_points):
+    """English terms a question expects, from its key point labels and word lists.
+    Word stems ("allerg") are completed from the label ("allergy") when it has them;
+    three-letter terms are written as acronyms (ECG, PCI)."""
+    terms, seen = [], set()
+
+    def add(term):
+        term = " ".join(str(term).split())
+        if term and term.lower() not in seen:
+            seen.add(term.lower())
+            terms.append(term)
+
+    for kp in key_points or []:
+        acronyms, label_words = _label_words(kp.get("label"))
+        upper = {a.upper() for a in acronyms}
+        for a in acronyms:
+            add(a)
+        entries = [w for name in _STT_LIST_NAMES for w in (kp.get(name) or [])]
+        for g in (kp.get("groups") or {}).values():
+            entries += list(g or [])
+        for e in entries:
+            if not isinstance(e, str) or not _ascii(e):
+                continue
+            e = " ".join(e.split())
+            words = e.lower().split()
+            if len(words) > 1 and (all(w in _FUNCTION_WORDS for w in words)
+                                   or any(c.isdigit() for c in e)):
+                continue                        # "no delay", "v1 to v4": not a term
+            if " " not in e:
+                longer = next((w for w in label_words
+                               if w.startswith(e.lower()) and w != e.lower()), None)
+                if longer:
+                    e = longer
+                elif e.upper() in upper or (len(e) <= 3 and e.isalpha()):
+                    e = e.upper()
+            add(e)
+        for w in label_words:
+            if not any(w in t.lower().split() for t in terms):
+                add(w)
+    return terms
+
+
+def stt_prompt(key_points):
+    """The Whisper prompt for one question: a short Arabic lead and its English terms.
+    Falls back to None when the question has no English terms."""
+    terms = stt_terms(key_points)
+    if not terms:
+        return None
+    out = STT_PROMPT_LEAD
+    for i, t in enumerate(terms):
+        piece = (", " if i else "") + t
+        if len(out) + len(piece) + 1 > STT_PROMPT_MAX_CHARS:
+            break
+        out += piece
+    return out + "."
+
+
 def examiner_avatar(probe_settings, avatar_settings, patient_sex):
     """The examiner's avatar (file name without .glb): the case's choice, else the
     mid-age avatar of the other sex. Never the patient's own avatar."""
@@ -117,6 +206,16 @@ def available(conn, session_id):
     return row is not None
 
 
+def flagged_keys(review_flags):
+    """Key points the student marked "I said it in other words" (no score effect)."""
+    out = []
+    for f in review_flags or []:
+        k = f.get("key") if isinstance(f, dict) else None
+        if isinstance(k, str) and k not in out:
+            out.append(k)
+    return out
+
+
 def answer_view(row):
     """One stored answer with its question, as the report and the API return it."""
     return {
@@ -132,13 +231,14 @@ def answer_view(row):
         "points_total": int(row["points_total"]),
         "model_answer": row["model_answer"],
         "sources": row["sources"] or [],
+        "flagged_keys": flagged_keys(row.get("review_flags")),
     }
 
 
 ANSWER_SELECT = (
     "SELECT q.question_key, q.domain, q.prompt_ar, q.prompt_en, q.model_answer, "
     "q.sources, a.answer_text, a.input_method, a.timed_out, a.hits, "
-    "a.points_hit, a.points_total "
+    "a.points_hit, a.points_total, a.review_flags "
     "FROM public.session_probe_answers AS a "
     "JOIN public.case_probe_questions AS q ON q.id = a.question_id ")
 

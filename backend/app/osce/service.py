@@ -256,13 +256,14 @@ def _multipart_body(fields, file_field, filename, content_type, file_bytes):
     return bytes(buf), boundary
 
 
-def _groq_transcribe(audio_bytes, filename, content_type):
-    """يفرّغ الصوت العربي إلى نص عبر Groq Whisper. يُرجِع النصّ (قد يكون فارغًا)."""
+def _groq_transcribe(audio_bytes, filename, content_type, prompt=None):
+    """يفرّغ الصوت العربي إلى نص عبر Groq Whisper. يُرجِع النصّ (قد يكون فارغًا).
+    prompt: تلميح إملائي اختياري (أسئلة الفاحص)؛ بدونه STT_PROMPT كما كان."""
     key = settings.groq_api_key
     if key is None:
         raise GroqUnavailable("GROQ_API_KEY not configured")
     fields = {"model": settings.groq_stt_model, "language": "ar",
-              "prompt": STT_PROMPT, "response_format": "json", "temperature": "0"}
+              "prompt": prompt or STT_PROMPT, "response_format": "json", "temperature": "0"}
     body, boundary = _multipart_body(
         fields, "file", filename or "audio.webm", content_type, audio_bytes)
     req = urllib.request.Request(

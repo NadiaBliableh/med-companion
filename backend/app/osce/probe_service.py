@@ -138,14 +138,20 @@ def _reserve_transcription(student_id):
                      {"Retry-After": str(max(1, int(blocked_for)))})
 
 
-def transcribe(session_id, student_id, audio_bytes, filename, content_type):
+def transcribe(session_id, student_id, audio_bytes, filename, content_type,
+               question_key=None):
     """Speech to text for an answer. Returns the transcript only; stores nothing
-    (the student may correct it before it is scored)."""
+    (the student may correct it before it is scored).
+    question_key (optional): Whisper gets a prompt with that question's English terms
+    (probe.stt_prompt) so medical words come back in Latin letters; language stays ar."""
+    prompt = None
     with svc.get_connection() as conn:
-        _context(conn, session_id, student_id)      # fail before spending a transcription
+        _sess, questions = _context(conn, session_id, student_id)   # fail before spending
+        if question_key:
+            prompt = probe.stt_prompt(_question(questions, question_key)["key_points"])
     _reserve_transcription(student_id)
     try:
-        transcript = svc._groq_transcribe(audio_bytes, filename, content_type)
+        transcript = svc._groq_transcribe(audio_bytes, filename, content_type, prompt=prompt)
     except svc.GroqUnavailable:
         raise HTTPException(status_code=503, detail="Speech service unavailable.")
     transcript = (transcript or "").strip()
@@ -185,3 +191,42 @@ def submit_answer(session_id, student_id, fields):
             (session_id, student_id, q["id"]),
         ).fetchone()
     return {**probe.answer_view(row), "created": inserted is not None}
+
+
+def flag_key_point(session_id, student_id, question_key, key_point):
+    """"I said it in other words": the student marks a missed key point of an answer
+    for a later synonym review. Stored on the answer (review_flags) as
+    {key, text (the answer as scored), flagged_at}. One flag per key point: a second
+    call returns created=False. Changes no hit, no points and no score."""
+    with svc.get_connection() as conn:
+        _sess, questions = _context(conn, session_id, student_id)
+        q = _question(questions, question_key)
+        row = conn.execute(
+            "SELECT id, hits FROM public.session_probe_answers "
+            "WHERE session_id = %s AND student_id = %s AND question_id = %s;",
+            (session_id, student_id, q["id"])).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail="Answer not found.")
+        hit = next((h for h in (row["hits"] or []) if h.get("key") == key_point), None)
+        if hit is None:
+            raise HTTPException(status_code=404, detail="Key point not found.")
+        if hit.get("hit"):
+            raise HTTPException(status_code=409, detail="Key point already counted.")
+        updated = conn.execute(
+            """
+            UPDATE public.session_probe_answers
+               SET review_flags = review_flags || jsonb_build_array(jsonb_build_object(
+                       'key', %s::text, 'text', answer_text,
+                       'flagged_at', to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC',
+                                             'YYYY-MM-DD"T"HH24:MI:SS"Z"')))
+             WHERE id = %s
+               AND NOT review_flags @> jsonb_build_array(jsonb_build_object('key', %s::text))
+            RETURNING id;
+            """,
+            (key_point, row["id"], key_point)).fetchone()
+        flags = conn.execute(
+            "SELECT review_flags FROM public.session_probe_answers WHERE id = %s;",
+            (row["id"],)).fetchone()["review_flags"]
+    return {"question_key": question_key, "key_point": key_point,
+            "created": updated is not None,
+            "flagged_keys": probe.flagged_keys(flags)}

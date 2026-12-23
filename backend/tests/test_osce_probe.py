@@ -2,7 +2,7 @@
 
 Test database only (MED_TEST_DB, default med_companion_test); every test runs in one
 transaction that is rolled back. Groq (speech-to-text, text-to-speech) is replaced.
-Needs migration 019 on the test database.
+Needs migrations 019 and 020 on the test database.
 
 Run:  .\\.venv\\Scripts\\python.exe tests\\test_osce_probe.py
 """
@@ -23,11 +23,12 @@ except Exception:  # noqa: BLE001
     pass
 
 from app.config import settings  # noqa: E402
-from app.osce import probe_service  # noqa: E402
+from app.osce import probe, probe_service  # noqa: E402
 from app.osce import router as osce_router  # noqa: E402
 from app.osce import service as osce  # noqa: E402
 from app.osce.schemas import (FinalReportResponse, ProbeAnswerRequest,  # noqa: E402
-                              ProbeAnswerResponse, ProbeResponse)
+                              ProbeAnswerResponse, ProbeFlagRequest, ProbeFlagResponse,
+                              ProbeResponse)
 from pydantic import ValidationError  # noqa: E402
 from seeds import seed_case as seed_mod  # noqa: E402
 
@@ -66,10 +67,11 @@ class FakeTTS:
 
 class FakeSTT:
     def __init__(self, text="احتشاء أمامي", fail=False):
-        self.text, self.fail, self.calls = text, fail, 0
+        self.text, self.fail, self.calls, self.prompts = text, fail, 0, []
 
-    def __call__(self, audio, filename, content_type):
+    def __call__(self, audio, filename, content_type, prompt=None):
         self.calls += 1
+        self.prompts.append(prompt)
         if self.fail:
             raise osce.GroqUnavailable("mock stt failure")
         return self.text
@@ -382,6 +384,121 @@ def test_transcribe():
               route(FakeUpload(b"x", "application/pdf")) == 415)
         check("router: good upload -> 200", route(FakeUpload(b"xxxx")) == 200)
 
+    stt3 = FakeSTT(text="ستيمي")
+    with ctx(stt=stt3) as conn:
+        a = _mk_student(conn, "pt_e")
+        sid, _ = _submitted(conn, a)
+        probe_service.transcribe(sid, a, b"xxxx", "a.webm", "audio/webm")
+        probe_service.transcribe(sid, a, b"xxxx", "a.webm", "audio/webm", "pep_mx_immediate")
+        check("no question key: Whisper keeps the default prompt (None passed)",
+              stt3.prompts[0] is None, stt3.prompts[0])
+        p = stt3.prompts[1] or ""
+        check("question key: Whisper prompt has that question's English terms",
+              p.startswith(probe.STT_PROMPT_LEAD)
+              and all(t in p for t in ("aspirin", "PCI", "GTN", "morphine")), p)
+        check("Whisper prompt holds no key or token",
+              not any(x in p for x in ("gsk_", "Bearer", "api_key")))
+        code = _code(probe_service.transcribe, sid, a, b"x", "a.webm", "audio/webm", "nope")[0]
+        check("unknown question key -> 404, speech service not called",
+              code == 404 and stt3.calls == 2, (code, stt3.calls))
+
+        def route_q(qk):
+            try:
+                asyncio.run(osce_router.post_probe_transcribe(
+                    session_id=sid, response=Response(), file=FakeUpload(b"xxxx"),
+                    question_key=qk, session={"id": a}))
+            except HTTPException as e:
+                return e.status_code
+            return 200
+        check("router passes the question key on to Whisper",
+              route_q("pep_dx_evidence") == 200 and "STEMI" in (stt3.prompts[-1] or ""),
+              stt3.prompts[-1])
+
+
+def test_flag_said_otherwise():
+    with ctx() as conn:
+        a = _mk_student(conn, "pf_a")
+        b = _mk_student(conn, "pf_b")
+        sid, rep = _submitted(conn, a)
+        out = _answer(sid, a, KEYS[0], "STEMI with LAD involvement")
+        missed = [h["key"] for h in out["hits"] if not h["hit"]]
+        got = [h["key"] for h in out["hits"] if h["hit"]]
+        check("setup: some key points missed", missed and got, out["hits"])
+        check("fresh answer has no flags", out["flagged_keys"] == [])
+        before = (out["points_hit"], out["hits"])
+
+        f = probe_service.flag_key_point(sid, a, KEYS[0], missed[0])
+        ProbeFlagResponse(**f)
+        check("flag stored (created, listed)",
+              f["created"] is True and f["flagged_keys"] == [missed[0]], f)
+        row = conn.execute(
+            "SELECT a.review_flags, a.points_hit, a.hits FROM public.session_probe_answers a "
+            "JOIN public.case_probe_questions q ON q.id=a.question_id "
+            "WHERE a.session_id=%s AND a.student_id=%s AND q.question_key=%s;",
+            (sid, a, KEYS[0])).fetchone()
+        flag = row["review_flags"][0]
+        check("flag row holds key point key + the student's text + time",
+              flag["key"] == missed[0] and flag["text"] == "STEMI with LAD involvement"
+              and flag["flagged_at"].endswith("Z") and len(row["review_flags"]) == 1, flag)
+        check("no score change on the answer (points and hits unchanged)",
+              (row["points_hit"], row["hits"]) == before)
+
+        again = probe_service.flag_key_point(sid, a, KEYS[0], missed[0])
+        n = len(conn.execute(
+            "SELECT a.review_flags FROM public.session_probe_answers a WHERE a.session_id=%s "
+            "AND a.student_id=%s AND jsonb_array_length(a.review_flags) > 0;",
+            (sid, a)).fetchone()["review_flags"])
+        check("idempotent: second flag of the same point -> created False, one entry",
+              again["created"] is False and again["flagged_keys"] == [missed[0]] and n == 1,
+              (again, n))
+        if len(missed) > 1:
+            two = probe_service.flag_key_point(sid, a, KEYS[0], missed[1])
+            check("a second missed point is added beside the first",
+                  two["created"] and two["flagged_keys"] == missed[:2], two)
+
+        check("flag on a counted (✓) key point -> 409",
+              _code(probe_service.flag_key_point, sid, a, KEYS[0], got[0])[0] == 409)
+        check("unknown key point -> 404",
+              _code(probe_service.flag_key_point, sid, a, KEYS[0], "kp_nope")[0] == 404)
+        check("question not answered yet -> 404",
+              _code(probe_service.flag_key_point, sid, a, KEYS[1], "kp_ecg_first")[0] == 404)
+        check("owner only: another student -> 404",
+              _code(probe_service.flag_key_point, sid, b, KEYS[0], missed[0])[0] == 404)
+
+        final = osce.get_report(sid, a)
+        FinalReportResponse(**final)
+        check("report shows the flag on the item",
+              final["probe"]["items"][0]["flagged_keys"][0] == missed[0])
+        check("automatic score unchanged by flags",
+              (final["current_score"], final["passed"], final["pass_mark"])
+              == (rep["current_score"], rep["passed"], rep["pass_mark"]))
+        resubmit = _answer(sid, a, KEYS[0], "other")
+        check("answer view after flagging still carries the flags",
+              resubmit["created"] is False and resubmit["flagged_keys"][0] == missed[0])
+
+        r = Response()
+        via = osce_router.post_probe_flag(
+            session_id=sid, question_key=KEYS[0],
+            body=ProbeFlagRequest(key_point=missed[0]), response=r, session={"id": a})
+        check("router: flag endpoint works, no-store",
+              via["created"] is False and r.headers.get("Cache-Control") == "no-store")
+
+    with ctx() as conn:
+        a = _mk_student(conn, "pf_c")
+        live = osce.create_session(a, _case_id(conn))["session_id"]
+        check("flag on an active (not submitted) session -> 409",
+              _code(probe_service.flag_key_point, live, a, KEYS[0], "kp_mi")[0] == 409)
+
+    def bad(**kw):
+        try:
+            ProbeFlagRequest(**kw)
+        except ValidationError:
+            return True
+        return False
+    check("flag request: bad key point rejected",
+          bad(key_point="KP-MI!") and bad(key_point="") and bad(key_point="kp_mi", extra=1))
+    check("flag request: good key point accepted", not bad(key_point="kp_mi"))
+
 
 def test_request_schema():
     def bad(**kw):
@@ -461,6 +578,7 @@ def run():
     test_shared_session_each_alone()
     test_examiner_voice()
     test_transcribe()
+    test_flag_said_otherwise()
     test_request_schema()
     test_reseed_retires_answered_question()
     passed = sum(1 for ok, _ in _results if ok)

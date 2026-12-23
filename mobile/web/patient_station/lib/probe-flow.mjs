@@ -43,6 +43,12 @@ export const PROBE_TEXT = {
   quit: 'إنهاء الأسئلة والانتقال للتقرير',
   modelAnswer: 'الإجابة النموذجية',
   source: 'المصدر: ',
+  // تحت كل سؤال: لغة الإجابة (التفريغ الصوتي يفهم الخلط بين اللغتين).
+  answerHint: 'الإجابة بالعربي، والمصطلحات الطبية بالإنجليزي.',
+  // بجانب كل نقطة ✗: إرسالها لمراجعة المرادفات لاحقًا (لا تغيّر الدرجة).
+  flag: 'قلتها بصياغة ثانية',
+  flagSent: 'تم الإرسال للمراجعة',
+  flagFailed: 'تعذّر الإرسال. يمكن المحاولة مرة أخرى.',
 };
 
 /** هل تُعرض أسئلة الفاحص لهذا التقرير؟ تدريب فقط، والحالة فيها أسئلة، وبقي سؤال
@@ -56,6 +62,28 @@ export function probeOfferable(rep) {
 /** أول سؤال لم يُجَب (بترتيب الخادم)، أو null إذا انتهت كلها. */
 export function nextQuestion(questions) {
   return (Array.isArray(questions) ? questions : []).find(q => q && !q.answered) || null;
+}
+
+/** صفوف زر «قلتها بصياغة ثانية» لنتيجة سؤال، بترتيب hits نفسه:
+ *  canFlag = نقطة لم تُحتسب (✗) لها مفتاح، والإجابة لها مفتاح سؤال؛
+ *  sent = أُرسلت سابقًا (item.flagged_keys من الخادم). لا تغيّر أي درجة. */
+export function probeFlagRows(item) {
+  const sent = new Set(Array.isArray(item && item.flagged_keys) ? item.flagged_keys : []);
+  const qk = item && typeof item.question_key === 'string' && item.question_key;
+  return ((item && item.hits) || []).map(h => {
+    const key = h && typeof h.key === 'string' && h.key ? h.key : null;
+    const can = !!(qk && key && !(h && h.hit));
+    return { key, canFlag: can, sent: can && sent.has(key) };
+  });
+}
+
+/** طلب الإرسال: المسار (بعد API_BASE) والجسم. */
+export function probeFlagRequest(sid, questionKey, keyPoint) {
+  return {
+    path: `/osce/sessions/${encodeURIComponent(sid)}/probe/answers/`
+      + `${encodeURIComponent(questionKey)}/flags`,
+    body: { key_point: keyPoint },
+  };
 }
 
 /** «السؤال 2 من 3». */

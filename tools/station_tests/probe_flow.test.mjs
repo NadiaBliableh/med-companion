@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   PROBE_TEXT, PROBE_QUESTIONS, EXAMINER_DEFAULT, probeOfferable, nextQuestion, questionCounter,
-  probeSeconds, secondsLeft, examinerAvatarEntry, examinerPlacement,
+  probeSeconds, secondsLeft, examinerAvatarEntry, examinerPlacement, probeFlagRows, probeFlagRequest,
 } from '../../mobile/web/patient_station/lib/probe-flow.mjs';
 import {
   PROBE_TITLE, probeItems, probeSummary, probeHitRows, probeInputLabel, probeSources,
@@ -190,6 +190,65 @@ test('index.html: report renders the probe section and the button for skipped qu
   assert.ok(HTML.includes("sc.appendChild(el('h3', '', PROBE_TITLE))"));
   assert.ok(HTML.includes('pItems.forEach(it => sc.appendChild(probeItemBlock(it, true)))'));
   assert.ok(HTML.includes('if (probeOfferable(rep) && _lastSessionId && !_probe)'));
+});
+
+test('answer-language hint under each question: gender-neutral wording, shown in the panel', () => {
+  assert.equal(PROBE_TEXT.answerHint, 'الإجابة بالعربي، والمصطلحات الطبية بالإنجليزي.');
+  for (const w of ['جاوب', 'جاوبي', 'اكتب', 'اكتبي']) assert.ok(!PROBE_TEXT.answerHint.includes(w));
+  assert.ok(HTML.includes("const hint = el('div', 'ppHint', PROBE_TEXT.answerHint);"));
+  assert.ok(HTML.includes('[headRow, formative, q, qEn, hint, note,'));   // تحت السؤال مباشرة
+  assert.ok(CSS.includes('#probePanel .ppHint'));
+});
+
+test('transcription sends the question key so Whisper gets the question terms', () => {
+  const i = HTML.indexOf("fd.append('file', blob, 'answer.' + ext);");
+  assert.ok(i > 0);
+  assert.ok(HTML.slice(i, i + 200).includes("fd.append('question_key', q.key);"));
+});
+
+test('flag button rows: only for missed key points with a key; sent state from the server', () => {
+  const it = { ...ITEM, hits: [...ITEM.hits, { key: 'kp_x', label: 'X', hit: false }],
+               flagged_keys: ['kp_x'] };
+  assert.deepEqual(probeFlagRows(it), [
+    { key: 'kp_mi', canFlag: false, sent: false },            // ✓ ⇒ لا زر
+    { key: 'kp_lad', canFlag: true, sent: false },            // ✗ ⇒ زر
+    { key: 'kp_x', canFlag: true, sent: true },               // أُرسلت ⇒ «تم الإرسال»
+  ]);
+  assert.deepEqual(probeFlagRows({ hits: [{ key: 'kp_a', hit: false }] }),
+    [{ key: 'kp_a', canFlag: false, sent: false }]);          // بلا مفتاح سؤال ⇒ لا زر
+  assert.deepEqual(probeFlagRows({ question_key: 'q', hits: [{ hit: false }] }),
+    [{ key: null, canFlag: false, sent: false }]);            // بلا مفتاح نقطة ⇒ لا زر
+  assert.deepEqual(probeFlagRows({}), []);
+  // صف لكل صف ✓/✗ وبنفس الترتيب.
+  assert.equal(probeFlagRows(ITEM).length, probeHitRows(ITEM).length);
+});
+
+test('flag request: endpoint path and body', () => {
+  assert.deepEqual(probeFlagRequest(42, 'pep_dx_evidence', 'kp_lad'), {
+    path: '/osce/sessions/42/probe/answers/pep_dx_evidence/flags',
+    body: { key_point: 'kp_lad' },
+  });
+});
+
+test('flag button texts: gender-neutral, and no score wording changed', () => {
+  assert.equal(PROBE_TEXT.flag, 'قلتها بصياغة ثانية');
+  assert.equal(PROBE_TEXT.flagSent, 'تم الإرسال للمراجعة');
+  assert.ok(PROBE_TEXT.flagFailed.includes('يمكن'));
+});
+
+test('index.html: flag button next to every ✗ row, posts the flag, then shows the sent text', () => {
+  const blk = HTML.slice(HTML.indexOf('function probeItemBlock('), HTML.indexOf('function probeTeardown('));
+  assert.ok(blk.includes('const flags = probeFlagRows(it);'));
+  assert.ok(blk.includes('if (flags[i] && flags[i].canFlag) r.appendChild(probeFlagControl(it, flags[i]));'));
+  assert.ok(blk.includes("el('button', 'ghost pFlag', PROBE_TEXT.flag)"));
+  assert.ok(blk.includes("if (row.sent) return el('span', 'pFlagSent', PROBE_TEXT.flagSent);"));
+  assert.ok(blk.includes("btn.replaceWith(el('span', 'pFlagSent', PROBE_TEXT.flagSent));"));
+  assert.ok(blk.includes('probeFlagRequest(sid, it.question_key, row.key)'));
+  assert.ok(blk.includes("method: 'POST'") && blk.includes('JSON.stringify(req.body)'));
+  assert.ok(blk.includes('const sid = (_probe && _probe.sid) || _lastSessionId;'));
+  // الزر لا يلمس الدرجة ولا النقاط المعروضة.
+  assert.ok(!/points_hit\s*=|current_score|\.hit\s*=/.test(blk));
+  assert.ok(CSS.includes('.probeItem .pFlag') && CSS.includes('.probeItem .pFlagSent'));
 });
 
 test('no secrets or keys in the probe code', () => {

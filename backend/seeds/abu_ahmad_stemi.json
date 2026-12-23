@@ -1594,7 +1594,7 @@
           {
             "key": "kp_mi",
             "label": "Names myocardial infarction / STEMI",
-            "synonyms": ["stemi", "myocardial infarction", "heart attack", "احتشاء", "جلطة قلبية", "جلطة بالقلب", "جلطة في القلب"]
+            "synonyms": ["stemi", "myocardial infarction", "heart attack", "احتشاء", "جلطة قلبية", "جلطة بالقلب", "جلطة في القلب", "ستيمي"]
           },
           {
             "key": "kp_st_anterior",
@@ -1610,7 +1610,7 @@
           {
             "key": "kp_lad",
             "label": "Territory of the left anterior descending artery (LAD)",
-            "synonyms": ["lad", "left anterior descending", "الأمامي النازل"]
+            "synonyms": ["lad", "left anterior descending", "الأمامي النازل", "ال اي دي"]
           }
         ],
         "model_answer": "Anterior ST-elevation myocardial infarction: ST elevation in V1–V4 with reciprocal ST depression in III and aVF, in a patient with typical ischaemic chest pain. The territory is the left anterior descending artery (LAD).",
@@ -1641,7 +1641,7 @@
           {
             "key": "kp_ecg_first",
             "label": "12-lead ECG first, without delay",
-            "synonyms": ["ecg", "ekg", "electrocardiogram", "تخطيط"]
+            "synonyms": ["ecg", "ekg", "electrocardiogram", "تخطيط", "اي سي جي", "إي سي جي"]
           },
           {
             "key": "kp_no_wait_troponin",
@@ -1694,12 +1694,12 @@
           {
             "key": "kp_aspirin",
             "label": "Aspirin loading dose",
-            "synonyms": ["aspirin", "أسبرين"]
+            "synonyms": ["aspirin", "أسبرين", "اسبرين", "اسبيرين"]
           },
           {
             "key": "kp_ppci",
             "label": "Urgent primary PCI / cath lab activation",
-            "synonyms": ["pci", "cath lab", "catheter", "angioplasty", "reperfusion", "قسطرة", "إعادة التروية"]
+            "synonyms": ["pci", "cath lab", "catheter", "angioplasty", "reperfusion", "قسطرة", "إعادة التروية", "بي سي آي"]
           },
           {
             "key": "kp_allergy",
@@ -1715,7 +1715,7 @@
           {
             "key": "kp_analgesia",
             "label": "Analgesia (GTN or morphine with an antiemetic)",
-            "synonyms": ["morphine", "gtn", "nitroglycerin", "nitrate", "analgesi", "مورفين", "نيتروغليسرين", "مسكن"]
+            "synonyms": ["morphine", "gtn", "nitroglycerin", "nitrate", "analgesi", "مورفين", "نيتروغليسرين", "مسكن", "جي تي إن"]
           }
         ],
         "model_answer": "After checking for drug allergy: aspirin 300 mg chewed, a second antiplatelet per local protocol, and urgent activation of the cath lab for primary PCI. Analgesia with sublingual GTN or IV morphine plus an antiemetic. Oxygen only if saturations are below 90%; this patient is at 96% on room air.",
