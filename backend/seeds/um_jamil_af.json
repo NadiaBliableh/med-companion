@@ -1527,6 +1527,337 @@
       "used_for": "Potassium and creatinine ranges"
     }
   ],
+  "post_encounter": {
+    "examiner_avatar": "male_mid",
+    "seconds_per_question": 45,
+    "questions": [
+      {
+        "question_key": "pep_dx_ecg",
+        "domain": "diagnosis",
+        "prompt": {
+          "ar": "ما التشخيص الأرجح لهذه المريضة، وما الذي يدعمه في النبض وتخطيط القلب، ولماذا تهمّ مدة الأعراض هنا؟",
+          "en": "What is the most likely diagnosis, what supports it in the pulse and the ECG, and why does the duration of symptoms matter here?"
+        },
+        "key_points": [
+          {
+            "key": "kp_af",
+            "label": "Names atrial fibrillation",
+            "synonyms": [
+              "atrial fibrillation",
+              "fibrillation",
+              "رجفان أذيني",
+              "رجفان اذيني",
+              "رجفان",
+              "فيبريليشن",
+              "ايه اف"
+            ]
+          },
+          {
+            "key": "kp_irregular",
+            "label": "Irregularly irregular pulse and rhythm",
+            "synonyms": [
+              "irregularly irregular",
+              "irregular",
+              "غير منتظم",
+              "عدم انتظام",
+              "مش منتظم"
+            ]
+          },
+          {
+            "key": "kp_no_p",
+            "label": "ECG: no P waves, fibrillatory baseline",
+            "synonyms": [
+              "no p wave",
+              "absent p",
+              "without p",
+              "p waves are absent",
+              "p wave absent",
+              "fibrillatory",
+              "غياب p",
+              "غياب موجة p",
+              "بدون p",
+              "ما في p",
+              "لا يوجد p",
+              "بدون موجة p"
+            ]
+          },
+          {
+            "key": "kp_rate",
+            "label": "Fast ventricular rate (tachycardia), haemodynamically stable",
+            "synonyms": [
+              "fast ventricular",
+              "rapid ventricular",
+              "fast rate",
+              "rapid rate",
+              "tachycardi",
+              "stable",
+              "سريع",
+              "تسرع",
+              "مستقرة",
+              "مستقر",
+              "تاكيكارديا"
+            ]
+          },
+          {
+            "key": "kp_over_48h",
+            "label": "Onset more than 48 hours ago (3 days): not safe to cardiovert now",
+            "synonyms": [
+              "48 hours",
+              "48 hour",
+              "48h",
+              "48 ساعة",
+              "3 days",
+              "three days",
+              "3 ايام",
+              "ثلاث أيام",
+              "ثلاثة أيام",
+              "يومين",
+              "two days"
+            ]
+          }
+        ],
+        "model_answer": "Atrial fibrillation with a fast ventricular rate, haemodynamically stable (BP 138/86, alert, no chest pain). Pulse: irregularly irregular at about 124/min, with an apical rate of about 136/min (pulse deficit). ECG: irregularly irregular narrow-complex tachycardia at about 130/min with no P waves and a fibrillatory baseline. The palpitations started 3 days ago, more than 48 hours, so cardioversion now is not safe without anticoagulation first.",
+        "source": [
+          {
+            "url": "https://litfl.com/atrial-fibrillation-ecg-library/",
+            "title": "LITFL ECG Library: Atrial fibrillation",
+            "section": "ECG Features of Atrial Fibrillation",
+            "quote": "Irregularly irregular ventricular rate without visible P waves"
+          },
+          {
+            "url": "https://patient.info/doctor/atrial-fibrillation-pro",
+            "title": "Patient.info professional reference: Atrial fibrillation (last updated 28 Feb 2025)",
+            "section": "Management of acute atrial fibrillation > Rate and rhythm control",
+            "quote": "delay cardioversion until they have been maintained on therapeutic anticoagulation"
+          }
+        ],
+        "needs_review": true
+      },
+      {
+        "question_key": "pep_inv_workup",
+        "domain": "investigations",
+        "prompt": {
+          "ar": "ما الفحوصات المطلوبة لهذه المريضة للبحث عن سبب، وما الذي يُحسب أو يُفحص قبل البدء بمضاد التخثر؟",
+          "en": "Which investigations does she need to look for a cause, and what is calculated or checked before starting an anticoagulant?"
+        },
+        "key_points": [
+          {
+            "key": "kp_tft",
+            "label": "Thyroid function tests",
+            "synonyms": [
+              "thyroid",
+              "tft",
+              "tsh",
+              "الغدة",
+              "الدرقية",
+              "درقية",
+              "تي اس اتش",
+              "ثايرويد"
+            ]
+          },
+          {
+            "key": "kp_renal",
+            "label": "Renal function and electrolytes (also for the DOAC dose)",
+            "synonyms": [
+              "renal",
+              "kidney",
+              "creatinine",
+              "egfr",
+              "urea",
+              "electrolytes",
+              "وظائف الكلى",
+              "الكلى",
+              "كرياتينين",
+              "كرياتنين",
+              "يوريا"
+            ]
+          },
+          {
+            "key": "kp_stroke_score",
+            "label": "Stroke risk score: CHA₂DS₂-VASc (4 here)",
+            "synonyms": [
+              "chads",
+              "cha2ds2",
+              "vasc",
+              "stroke risk",
+              "تشادز",
+              "خطر الجلطة",
+              "خطر السكتة",
+              "فاسك"
+            ]
+          },
+          {
+            "key": "kp_bleeding_score",
+            "label": "Bleeding risk: ORBIT (0 here)",
+            "synonyms": [
+              "orbit",
+              "bleeding risk",
+              "has bled",
+              "hasbled",
+              "risk of bleeding",
+              "خطر النزيف",
+              "نزيف",
+              "أوربت"
+            ]
+          },
+          {
+            "key": "kp_echo",
+            "label": "Echocardiogram (valves, LV function, atrial size)",
+            "synonyms": [
+              "echo",
+              "cardiac ultrasound",
+              "ultrasound of the heart",
+              "تصوير القلب",
+              "صدى القلب",
+              "ايكو",
+              "إيكو",
+              "الموجات فوق الصوتية"
+            ]
+          }
+        ],
+        "model_answer": "To look for a cause and for a baseline: thyroid function tests (TSH 1.8, free T4 14: normal), FBC, renal function and electrolytes (creatinine 78, eGFR 66), glucose, and an echocardiogram (LVEF 58%, mildly dilated left atrium, no mitral stenosis). Before anticoagulation: the stroke risk score CHA₂DS₂-VASc (4 here: female, age 65–74, hypertension, diabetes), the bleeding risk with ORBIT (0 here), and kidney function, age and weight for the DOAC dose.",
+        "source": [
+          {
+            "url": "https://patient.info/doctor/atrial-fibrillation-pro",
+            "title": "Patient.info professional reference: Atrial fibrillation (last updated 28 Feb 2025)",
+            "section": "Investigations",
+            "quote": "Blood tests: TFTs, FBC (anaemia may precipitate heart failure), renal function and electrolytes"
+          },
+          {
+            "url": "https://patient.info/doctor/atrial-fibrillation-pro",
+            "title": "Patient.info professional reference: Atrial fibrillation (last updated 28 Feb 2025)",
+            "section": "Thromboprophylaxis > Anticoagulation",
+            "quote": "Offer anticoagulation to people with a CHA2DS2-VASc score of 2 or above"
+          },
+          {
+            "url": "https://patient.info/doctor/atrial-fibrillation-pro",
+            "title": "Patient.info professional reference: Atrial fibrillation (last updated 28 Feb 2025)",
+            "section": "Thromboprophylaxis > Bleeding risk",
+            "quote": "NICE advises using the ORBIT risk score"
+          },
+          {
+            "url": "https://www.medicines.org.uk/emc/product/2878/smpc",
+            "title": "Eliquis 5 mg film-coated tablets: SmPC (emc)",
+            "section": "4.2 Posology: dose reduction",
+            "quote": "age ≥ 80 years, body weight ≤ 60 kg, or serum creatinine ≥ 1.5 mg/dL"
+          }
+        ],
+        "needs_review": true
+      },
+      {
+        "question_key": "pep_mx_now",
+        "domain": "management",
+        "prompt": {
+          "ar": "ما خطة العلاج الآن لهذه المريضة المستقرة، وما الذي لا يُعمل لها الآن، ولماذا؟",
+          "en": "What is the treatment plan now for this stable patient, what is not done now, and why?"
+        },
+        "key_points": [
+          {
+            "key": "kp_rate_control",
+            "label": "Rate control: beta-blocker (e.g. bisoprolol) or rate-limiting calcium-channel blocker (diltiazem)",
+            "synonyms": [
+              "rate control",
+              "beta blocker",
+              "bisoprolol",
+              "metoprolol",
+              "diltiazem",
+              "verapamil",
+              "calcium channel",
+              "بيتا",
+              "بيسوبرولول",
+              "بيزوبرولول",
+              "ديلتيازيم",
+              "التحكم بالنبض",
+              "ضبط النبض",
+              "ريت كونترول"
+            ]
+          },
+          {
+            "key": "kp_anticoag",
+            "label": "Anticoagulation: a DOAC such as apixaban 5 mg twice daily",
+            "synonyms": [
+              "anticoag",
+              "doac",
+              "noac",
+              "apixaban",
+              "rivaroxaban",
+              "edoxaban",
+              "dabigatran",
+              "warfarin",
+              "مضاد تخثر",
+              "التخثر",
+              "مميع",
+              "سيولة",
+              "ابيكسابان",
+              "اليكويس",
+              "وارفارين",
+              "دواك"
+            ]
+          },
+          {
+            "key": "kp_no_cardioversion",
+            "label": "No cardioversion now (electrical or drug, e.g. amiodarone): AF over 48 hours without anticoagulation",
+            "any": [
+              "cardiover",
+              "shock",
+              "amiodarone",
+              "rhythm control",
+              "صدمة",
+              "صعق",
+              "كهرباء",
+              "تقليب النظم",
+              "ارجاع النظم",
+              "كارديوفيرجن",
+              "كارديوفيرجين",
+              "اميودارون"
+            ],
+            "and_any": [
+              "not",
+              "avoid",
+              "delay",
+              "until",
+              "without",
+              "after",
+              "48 hours",
+              "three weeks",
+              "3 weeks",
+              "ممنوع",
+              "لا نعمل",
+              "ما بنعمل",
+              "بعد",
+              "تأجيل",
+              "نأجل",
+              "تجنب",
+              "خطر",
+              "بدون"
+            ]
+          }
+        ],
+        "model_answer": "Rate control first: a beta-blocker such as bisoprolol (or a rate-limiting calcium-channel blocker such as diltiazem). Anticoagulation because CHA₂DS₂-VASc is 4: a DOAC such as apixaban 5 mg twice daily (no dose-reduction criterion is met: age 72, creatinine 78). No cardioversion now, electrical or with amiodarone: the AF has lasted more than 48 hours, so cardioversion is delayed until she has had at least three weeks of therapeutic anticoagulation.",
+        "source": [
+          {
+            "url": "https://academic.oup.com/eurheartj/article/45/36/3314/7738779",
+            "title": "2024 ESC Guidelines for the management of atrial fibrillation (Eur Heart J 2024;45:3314-3414)",
+            "section": "Recommendation Table 14 (p. 3351)",
+            "quote": "Beta-blockers, diltiazem, verapamil, or digoxin are recommended as first-choice drugs"
+          },
+          {
+            "url": "https://www.medicines.org.uk/emc/product/2878/smpc",
+            "title": "Eliquis 5 mg film-coated tablets: SmPC (emc)",
+            "section": "4.2 Posology: NVAF",
+            "quote": "The recommended dose of apixaban is 5 mg taken orally twice daily."
+          },
+          {
+            "url": "https://patient.info/doctor/atrial-fibrillation-pro",
+            "title": "Patient.info professional reference: Atrial fibrillation (last updated 28 Feb 2025)",
+            "section": "Management of acute atrial fibrillation > Rate and rhythm control",
+            "quote": "delay cardioversion until they have been maintained on therapeutic anticoagulation"
+          }
+        ],
+        "needs_review": true
+      }
+    ]
+  },
   "review": {
     "needs_review": true,
     "items": [
@@ -1545,6 +1876,18 @@
       {
         "key": "inv_echo",
         "why": "NICE NG196 offers TTE when it will guide management; scored here as good practice."
+      },
+      {
+        "key": "pep_dx_ecg",
+        "why": "Examiner question (formative, not in the score). New sources opened on 2026-12-23 by automated fetch (HTTP 200): LITFL AF ECG page (ECG quote) and patient.info professional 'Atrial fibrillation' (48-hour cardioversion rule; the full sentence on the page starts with 'duration ... greater than 48 hours or uncertain' and ends 'for a minimum of three weeks', cut here to the 15-word limit). Patient.info is a secondary summary of NICE NG196; NICE NG196 refused automated access (HTTP 403) and the Resuscitation Council UK ALS page also returned 403, so neither is quoted. Doctor to confirm the quotes by eye."
+      },
+      {
+        "key": "pep_inv_workup",
+        "why": "Examiner question (formative). TFTs and renal function, CHA2DS2-VASc ≥ 2 and ORBIT are quoted from patient.info (secondary to NICE NG196, opened 2026-12-23); the SmPC dose-reduction quote is reused from this case. ESC 2024 uses CHA2DS2-VA (see the cha2ds2_vasc item). Echo has no opened quote (NICE NG196 offers TTE when it guides management; NICE 403)."
+      },
+      {
+        "key": "pep_mx_now",
+        "why": "Examiner question (formative). Reused quotes: ESC 2024 (first-choice rate control drugs) and the apixaban SmPC; the cardioversion delay is the patient.info quote above. The 'three weeks' in the model answer is on the same patient.info sentence, outside the quoted part. Known limit: matching does not understand negation."
       }
     ]
   }

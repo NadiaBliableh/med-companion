@@ -748,8 +748,20 @@ def run_pure():
     check("abu_ahmad has a valid post_encounter block",
           "post_encounter" in base and not validate_case(base), validate_case(base))
     with_block = [n for n in ALL_FILES if "post_encounter" in _load(n)]
-    check("only abu_ahmad has the block for now", with_block == ["abu_ahmad_stemi.json"],
-          with_block)
+    probe_cases = {"abu_ahmad_stemi.json", "abu_salim_as.json", "um_jamil_af.json",
+                   "abu_jihad_copd.json", "saja_asthma.json", "abu_yousef_cirrhosis.json",
+                   "um_omar_ugib.json"}
+    check("these seven cases have the block", set(with_block) == probe_cases, with_block)
+    for n in sorted(probe_cases):
+        blk = _load(n)["post_encounter"]
+        patient = _load(n)["version"]["avatar_settings"].get("avatar")
+        check(f"{n}: examiner differs from the patient, 45 s, 3 questions, needs_review",
+              blk["examiner_avatar"] != patient and blk["seconds_per_question"] == 45
+              and len(blk["questions"]) == 3
+              and all(q["needs_review"] is True for q in blk["questions"]))
+        review_keys = {it["key"] for it in _load(n)["review"]["items"]}
+        check(f"{n}: one review item per question",
+              {q["question_key"] for q in blk["questions"]} <= review_keys)
 
     def pe(change, needle, label):
         bad = copy.deepcopy(base)

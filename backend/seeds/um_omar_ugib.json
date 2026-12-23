@@ -1451,6 +1451,382 @@
       "used_for": "Hb and white cell ranges"
     }
   ],
+  "post_encounter": {
+    "examiner_avatar": "male_mid",
+    "seconds_per_question": 45,
+    "questions": [
+      {
+        "question_key": "pep_dx_state",
+        "domain": "diagnosis",
+        "prompt": {
+          "ar": "ما التشخيص الأرجح لهذه المريضة، وما السبب المرجّح، وكيف تبدو حالة الدورة الدموية عندها؟",
+          "en": "What is the most likely diagnosis, what is the likely cause, and what is the state of her circulation?"
+        },
+        "key_points": [
+          {
+            "key": "kp_ugib",
+            "label": "Acute upper GI bleed (haematemesis and melaena)",
+            "synonyms": [
+              "upper gi",
+              "upper gastro",
+              "gi bleed",
+              "gastrointestinal bleed",
+              "haematemesis",
+              "hematemesis",
+              "melaena",
+              "melena",
+              "نزيف علوي",
+              "نزيف هضمي",
+              "نزيف بالجهاز الهضمي",
+              "نزيف في الجهاز الهضمي",
+              "نزيف المعدة",
+              "نزيف من المعدة",
+              "تقيؤ دم",
+              "استفراغ دم",
+              "قيء دموي",
+              "براز أسود",
+              "ميلينا"
+            ]
+          },
+          {
+            "key": "kp_ulcer_nsaid",
+            "label": "Likely NSAID-related peptic ulcer (diclofenac)",
+            "any": [
+              "ulcer",
+              "قرحة",
+              "peptic",
+              "اولسر"
+            ],
+            "and_any": [
+              "nsaid",
+              "diclofenac",
+              "voltaren",
+              "anti inflammatory",
+              "painkiller",
+              "فولتارين",
+              "ديكلوفيناك",
+              "مسكن",
+              "مضادات الالتهاب",
+              "مضاد التهاب",
+              "ان سيد"
+            ]
+          },
+          {
+            "key": "kp_shock",
+            "label": "Hypovolaemic shock",
+            "synonyms": [
+              "shock",
+              "hypovolaem",
+              "hypovolem",
+              "hypotension",
+              "hypotensive",
+              "unstable",
+              "صدمة",
+              "نقص الحجم",
+              "هبوط الضغط",
+              "هبوط ضغط",
+              "ضغط واطي",
+              "شوك",
+              "هايبوفوليميك",
+              "غير مستقرة"
+            ]
+          },
+          {
+            "key": "kp_perfusion",
+            "label": "Evidence: tachycardia, postural drop, cool peripheries, CRT 4 s, lactate 3.4",
+            "synonyms": [
+              "postural",
+              "capillary refill",
+              "crt",
+              "lactate",
+              "cool",
+              "cold peripher",
+              "clammy",
+              "تعبئة الشعيرات",
+              "لاكتات",
+              "اللاكتيت",
+              "بارد",
+              "باردة",
+              "تعرق",
+              "تسرع القلب",
+              "تسرع النبض"
+            ]
+          },
+          {
+            "key": "kp_hb_urea",
+            "label": "Haemoglobin 82 g/L and urea 14.2 mmol/L",
+            "synonyms": [
+              "haemoglobin",
+              "hemoglobin",
+              "anaemi",
+              "anemi",
+              "hb 82",
+              "urea",
+              "هيموغلوبين",
+              "هيموجلوبين",
+              "فقر دم",
+              "فقر الدم",
+              "يوريا",
+              "البولة"
+            ]
+          }
+        ],
+        "model_answer": "Acute upper GI bleed (haematemesis, and melaena on rectal examination), most likely from an NSAID-related peptic ulcer (she takes diclofenac). She is in hypovolaemic shock: heart rate 118 and weak, BP 92/58 falling to 78/50 on sitting, cool peripheries with a capillary refill time of 4 seconds, pale and clammy, lactate 3.4 mmol/L. Haemoglobin 82 g/L and urea 14.2 mmol/L; Glasgow-Blatchford score 14.",
+        "source": [
+          {
+            "url": "https://patient.info/doctor/upper-gastrointestinal-bleeding",
+            "title": "Patient.info professional reference: Upper gastrointestinal bleeding (last updated 10 Feb 2022)",
+            "section": "Assessment (Bleeding)",
+            "quote": "Melaena: black tarry stools, usually due to acute UGIB"
+          },
+          {
+            "url": "https://patient.info/doctor/upper-gastrointestinal-bleeding",
+            "title": "Patient.info professional reference: Upper gastrointestinal bleeding (last updated 10 Feb 2022)",
+            "section": "Assessment (Risk factors)",
+            "quote": "Drugs such as NSAIDs, aspirin and corticosteroids are an important cause of bleeding."
+          }
+        ],
+        "needs_review": true
+      },
+      {
+        "question_key": "pep_inv_risk",
+        "domain": "investigations",
+        "prompt": {
+          "ar": "ما الفحوصات المطلوبة لهذه المريضة الآن، وكيف تُقدَّر خطورة النزيف قبل التنظير؟",
+          "en": "Which investigations does she need now, and how is the bleeding risk assessed before endoscopy?"
+        },
+        "key_points": [
+          {
+            "key": "kp_blatchford",
+            "label": "Glasgow-Blatchford score (14 here)",
+            "synonyms": [
+              "blatchford",
+              "gbs",
+              "rockall",
+              "بلاتشفورد",
+              "بلاتشفرد",
+              "غلاسكو",
+              "جلاسكو"
+            ]
+          },
+          {
+            "key": "kp_crossmatch",
+            "label": "Group and crossmatch",
+            "synonyms": [
+              "crossmatch",
+              "cross match",
+              "group and save",
+              "group and screen",
+              "blood group",
+              "فصيلة",
+              "كروس ماتش",
+              "كروسماتش",
+              "مطابقة الدم",
+              "حجز دم",
+              "تحضير دم"
+            ]
+          },
+          {
+            "key": "kp_fbc",
+            "label": "Full blood count (haemoglobin)",
+            "synonyms": [
+              "fbc",
+              "cbc",
+              "blood count",
+              "haemoglobin",
+              "hemoglobin",
+              "صورة دم",
+              "تعداد الدم",
+              "هيموغلوبين",
+              "هيموجلوبين",
+              "سي بي سي"
+            ]
+          },
+          {
+            "key": "kp_urea_coag",
+            "label": "Urea and electrolytes, and coagulation (INR)",
+            "synonyms": [
+              "urea",
+              "renal",
+              "kidney",
+              "creatinine",
+              "inr",
+              "coag",
+              "clotting",
+              "يوريا",
+              "وظائف الكلى",
+              "كرياتينين",
+              "تخثر",
+              "سيولة"
+            ]
+          },
+          {
+            "key": "kp_lactate",
+            "label": "Venous gas with lactate",
+            "synonyms": [
+              "lactate",
+              "blood gas",
+              "vbg",
+              "venous gas",
+              "لاكتات",
+              "غازات",
+              "غاز وريدي"
+            ]
+          }
+        ],
+        "model_answer": "Bloods: FBC (haemoglobin 82 g/L), urea and electrolytes (urea 14.2 mmol/L), coagulation (INR 1.0), liver function, glucose, a venous gas with lactate (3.4 mmol/L), and group and crossmatch. ECG (sinus tachycardia) and an erect chest X-ray (no free air). Bleeding risk before endoscopy: the Glasgow-Blatchford score at first assessment, 14 here.",
+        "source": [
+          {
+            "url": "https://patient.info/doctor/upper-gastrointestinal-bleeding",
+            "title": "Patient.info professional reference: Upper gastrointestinal bleeding (last updated 10 Feb 2022)",
+            "section": "Upper gastrointestinal bleeding management > Risk assessment",
+            "quote": "The Blatchford risk assessment is designed to be used pre-endoscopy"
+          }
+        ],
+        "needs_review": true
+      },
+      {
+        "question_key": "pep_mx_resus",
+        "domain": "management",
+        "prompt": {
+          "ar": "ما خطوات العلاج الفورية لهذه المريضة بالترتيب، وأي دواء من أدويتها يجب إيقافه؟",
+          "en": "What are the immediate management steps for her, in order, and which of her medicines must be stopped?"
+        },
+        "key_points": [
+          {
+            "key": "kp_iv_access",
+            "label": "Two large-bore IV cannulae",
+            "synonyms": [
+              "large bore",
+              "wide bore",
+              "two cannula",
+              "2 cannula",
+              "two iv",
+              "two lines",
+              "كانيولا",
+              "كانيولتين",
+              "كانيولات",
+              "خطين",
+              "وريدين",
+              "ابرتين"
+            ]
+          },
+          {
+            "key": "kp_fluids",
+            "label": "Volume replacement: IV crystalloid bolus, reassess; blood as needed",
+            "synonyms": [
+              "fluid",
+              "crystalloid",
+              "saline",
+              "hartmann",
+              "bolus",
+              "transfus",
+              "red cells",
+              "سوائل",
+              "محلول",
+              "ملحي",
+              "نقل دم",
+              "وحدات دم",
+              "سلاين",
+              "رينغر",
+              "هارتمان"
+            ]
+          },
+          {
+            "key": "kp_senior_blood",
+            "label": "Senior and blood bank (major haemorrhage protocol if she deteriorates)",
+            "synonyms": [
+              "senior",
+              "blood bank",
+              "major haemorrhage",
+              "major hemorrhage",
+              "massive transfusion",
+              "registrar",
+              "بنك الدم",
+              "الأخصائي",
+              "سينيور",
+              "بروتوكول النزيف"
+            ]
+          },
+          {
+            "key": "kp_nbm",
+            "label": "Nil by mouth",
+            "synonyms": [
+              "nil by mouth",
+              "npo",
+              "nothing by mouth",
+              "صيام",
+              "صايمة",
+              "ما تاكل",
+              "لا شيء بالفم",
+              "بدون أكل"
+            ]
+          },
+          {
+            "key": "kp_stop_nsaid",
+            "label": "Stop diclofenac (NSAID)",
+            "synonyms": [
+              "diclofenac",
+              "voltaren",
+              "nsaid",
+              "ديكلوفيناك",
+              "فولتارين",
+              "مضادات الالتهاب",
+              "مضاد الالتهاب",
+              "ان سيد"
+            ]
+          },
+          {
+            "key": "kp_endoscopy",
+            "label": "Urgent endoscopy immediately after resuscitation (unstable)",
+            "synonyms": [
+              "endoscop",
+              "ogd",
+              "gastroscop",
+              "scope",
+              "تنظير",
+              "منظار",
+              "اندوسكوبي"
+            ]
+          }
+        ],
+        "model_answer": "Resuscitation first: two large-bore IV cannulae with bloods; an IV crystalloid bolus of 500 mL, then reassess, and blood transfusion as needed; call the senior and the blood bank (major haemorrhage protocol if she deteriorates); nil by mouth. Stop diclofenac: NSAIDs are stopped during the acute bleed. Urgent endoscopy immediately after resuscitation, because she is unstable. Terlipressin is for suspected variceal bleeding; there are no signs of liver disease here.",
+        "source": [
+          {
+            "url": "https://www.mdcalc.com/calc/518/glasgow-blatchford-bleeding-score-gbs",
+            "title": "MDCalc: Glasgow-Blatchford Bleeding Score (GBS)",
+            "section": "Management",
+            "quote": "Initial management should always focus on hemodynamic resuscitation prior to risk stratification."
+          },
+          {
+            "url": "https://patient.info/doctor/upper-gastrointestinal-bleeding",
+            "title": "Patient.info professional reference: Upper gastrointestinal bleeding (last updated 10 Feb 2022)",
+            "section": "Upper gastrointestinal bleeding management > Resuscitation and initial management",
+            "quote": "Shocked patients should receive prompt volume replacement."
+          },
+          {
+            "url": "https://patient.info/doctor/upper-gastrointestinal-bleeding",
+            "title": "Patient.info professional reference: Upper gastrointestinal bleeding (last updated 10 Feb 2022)",
+            "section": "Investigations",
+            "quote": "Endoscopy should be undertaken immediately after resuscitation for unstable patients with severe acute UGIB."
+          },
+          {
+            "url": "https://patient.info/doctor/upper-gastrointestinal-bleeding",
+            "title": "Patient.info professional reference: Upper gastrointestinal bleeding (last updated 10 Feb 2022)",
+            "section": "Continuing other medication",
+            "quote": "NSAIDs (including COX-2 inhibitors) should be stopped during the acute phase of bleeding."
+          },
+          {
+            "url": "https://patient.info/doctor/upper-gastrointestinal-bleeding",
+            "title": "Patient.info professional reference: Upper gastrointestinal bleeding (last updated 10 Feb 2022)",
+            "section": "Management of variceal bleeding",
+            "quote": "Terlipressin should be offered to patients with suspected variceal bleeding at presentation."
+          }
+        ],
+        "needs_review": true
+      }
+    ]
+  },
   "review": {
     "needs_review": true,
     "items": [
@@ -1529,6 +1905,18 @@
       {
         "key": "smoking",
         "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "pep_dx_state",
+        "why": "Examiner question (formative, not in the score). New source opened on 2026-12-23 by automated fetch (HTTP 200): patient.info professional 'Upper gastrointestinal bleeding' (melaena; NSAIDs as a cause of bleeding; the page does not name peptic ulcer in that sentence). The shock values are this case's own findings; no opened quote defines shock. Doctor to review the key points and the Arabic synonyms."
+      },
+      {
+        "key": "pep_inv_risk",
+        "why": "Examiner question (formative). Blatchford before endoscopy: patient.info (opened 2026-12-23), secondary to NICE CG141; NICE CG141 refused automated access (HTTP 403) and the Geeky Medics acute UGIB page also returned 403, so neither is quoted. The blood panel has no opened quote."
+      },
+      {
+        "key": "pep_mx_resus",
+        "why": "Examiner question (formative). New quotes: patient.info (volume replacement in shock, endoscopy immediately after resuscitation when unstable, stop NSAIDs, terlipressin for suspected variceal bleeding) and MDCalc GBS (resuscitation before risk scoring), opened 2026-12-23. Large-bore access, nil by mouth and the 500 mL bolus are this case's own content, not quoted. The page does not say terlipressin is 'only' for varices; the model answer avoids that word. Known limit: matching does not understand negation."
       }
     ]
   }

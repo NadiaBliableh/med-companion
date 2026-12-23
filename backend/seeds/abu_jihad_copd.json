@@ -1566,6 +1566,409 @@
       "used_for": "Hb and white cell ranges"
     }
   ],
+  "post_encounter": {
+    "examiner_avatar": "female_mid",
+    "seconds_per_question": 45,
+    "questions": [
+      {
+        "question_key": "pep_dx_abg",
+        "domain": "diagnosis",
+        "prompt": {
+          "ar": "ما التشخيص الأرجح لهذا المريض، وكيف تُفسَّر غازات الدم الشرياني، وما الذي أثار الحالة؟",
+          "en": "What is the most likely diagnosis, how is the arterial blood gas interpreted, and what triggered it?"
+        },
+        "key_points": [
+          {
+            "key": "kp_copd_exac",
+            "label": "Names an exacerbation of COPD",
+            "any": [
+              "copd",
+              "chronic obstructive",
+              "emphysema",
+              "bronchitis",
+              "الانسداد الرئوي",
+              "انسداد رئوي",
+              "الانسدادي",
+              "سي او بي دي",
+              "كوبد"
+            ],
+            "and_any": [
+              "exacerbation",
+              "flare",
+              "acute",
+              "worsening",
+              "هجمة",
+              "نوبة",
+              "تفاقم",
+              "تهيج",
+              "حادة",
+              "اكزاسيربيشن"
+            ]
+          },
+          {
+            "key": "kp_type2",
+            "label": "Type 2 (hypercapnic) respiratory failure",
+            "synonyms": [
+              "type 2",
+              "type ii",
+              "type two",
+              "hypercapni",
+              "hypercarbi",
+              "co2 retention",
+              "retaining co2",
+              "high co2",
+              "النوع الثاني",
+              "النوع 2",
+              "احتباس ثاني",
+              "ارتفاع ثاني",
+              "ارتفاع co2",
+              "تايب تو",
+              "هايبركابنيا"
+            ]
+          },
+          {
+            "key": "kp_acidosis",
+            "label": "Respiratory acidosis (pH 7.33 with PaCO2 7.3 kPa)",
+            "synonyms": [
+              "acidosis",
+              "acidaemia",
+              "acidemia",
+              "acidotic",
+              "حماض",
+              "حمضية",
+              "الحموضة",
+              "اسيدوزس",
+              "اسيدوسس"
+            ]
+          },
+          {
+            "key": "kp_hypoxaemia",
+            "label": "Hypoxaemia (PaO2 6.9 kPa, SpO2 84% on air)",
+            "synonyms": [
+              "hypox",
+              "low oxygen",
+              "low po2",
+              "low pao2",
+              "نقص الأكسجين",
+              "نقص أكسجة",
+              "هايبوكسيا",
+              "هايبوكسيميا"
+            ]
+          },
+          {
+            "key": "kp_infection",
+            "label": "Infective trigger (fever, purulent sputum, raised WCC and CRP)",
+            "synonyms": [
+              "infect",
+              "purulent",
+              "fever",
+              "pyrexi",
+              "sputum",
+              "crp",
+              "neutrophil",
+              "wcc",
+              "التهاب",
+              "عدوى",
+              "حرارة",
+              "حمى",
+              "بلغم",
+              "قشع",
+              "صديدي",
+              "انفكشن",
+              "بكتيري"
+            ]
+          }
+        ],
+        "model_answer": "Acute infective exacerbation of COPD with type 2 (hypercapnic) respiratory failure. ABG on air: pH 7.33 (acidaemia) with PaCO2 7.3 kPa (raised), so a respiratory acidosis; HCO3 28 mmol/L; PaO2 6.9 kPa (hypoxaemia). Trigger: infection, with fever 38.1 °C, purulent sputum, WCC 15.8 and CRP 86.",
+        "source": [
+          {
+            "url": "https://www.nbt.nhs.uk/severn-pathology/requesting/test-information/blood-gases",
+            "title": "Severn Pathology (North Bristol NHS Trust): Blood gases",
+            "section": "Reference range (arterial, Radiometer ABL90)",
+            "quote": "pH: 7.35 – 7.45, pCO2: 4.6 – 6.4 kPa, pO2: 11.0 – 14.4 kPa"
+          }
+        ],
+        "needs_review": true
+      },
+      {
+        "question_key": "pep_inv_priority",
+        "domain": "investigations",
+        "prompt": {
+          "ar": "ما الفحوصات المهمة لهذا المريض الآن، وأيّها يُعاد ومتى؟",
+          "en": "Which investigations matter now for this patient, and which one is repeated, and when?"
+        },
+        "key_points": [
+          {
+            "key": "kp_abg",
+            "label": "Arterial blood gas",
+            "synonyms": [
+              "blood gas",
+              "abg",
+              "arterial gas",
+              "غازات الدم",
+              "غازات",
+              "اي بي جي",
+              "ايه بي جي"
+            ]
+          },
+          {
+            "key": "kp_abg_repeat",
+            "label": "Repeat the blood gas 30–60 minutes after starting oxygen",
+            "any": [
+              "repeat",
+              "recheck",
+              "again",
+              "after an hour",
+              "اعادة",
+              "نعيد",
+              "نكرر",
+              "تكرار",
+              "مرة ثانية",
+              "بعد ساعة",
+              "بعد نص ساعة"
+            ],
+            "and_any": [
+              "gas",
+              "abg",
+              "غاز",
+              "اي بي جي",
+              "ايه بي جي"
+            ]
+          },
+          {
+            "key": "kp_cxr",
+            "label": "Chest X-ray",
+            "synonyms": [
+              "chest x ray",
+              "chest xray",
+              "x ray",
+              "xray",
+              "cxr",
+              "radiograph",
+              "صورة صدر",
+              "صورة الصدر",
+              "أشعة",
+              "اشعة",
+              "اكس راي"
+            ]
+          },
+          {
+            "key": "kp_cultures",
+            "label": "Sputum culture and blood cultures",
+            "synonyms": [
+              "culture",
+              "مزرعة",
+              "زراعة",
+              "كلتشر",
+              "كالتشر"
+            ]
+          },
+          {
+            "key": "kp_bloods",
+            "label": "FBC and CRP",
+            "synonyms": [
+              "fbc",
+              "cbc",
+              "blood count",
+              "crp",
+              "white cell",
+              "wcc",
+              "صورة دم",
+              "تعداد الدم",
+              "سي ار بي"
+            ]
+          },
+          {
+            "key": "kp_ecg",
+            "label": "12-lead ECG",
+            "synonyms": [
+              "ecg",
+              "ekg",
+              "electrocardiogram",
+              "تخطيط القلب",
+              "تخطيط قلب",
+              "تخطيط للقلب",
+              "اي سي جي",
+              "إي سي جي"
+            ]
+          }
+        ],
+        "model_answer": "Arterial blood gas first (on air: pH 7.33, PaCO2 7.3 kPa, PaO2 6.9 kPa), repeated 30–60 minutes after starting controlled oxygen (here on a 28% Venturi mask: pH 7.34, PaCO2 7.1, PaO2 8.4). Chest X-ray (hyperinflation, no consolidation or pneumothorax), ECG (sinus tachycardia), FBC and CRP (WCC 15.8, CRP 86), U&E, sputum culture and blood cultures (fever).",
+        "source": [
+          {
+            "url": "https://patient.info/doctor/infectious-disease/acute-exacerbations-of-copd",
+            "title": "Patient.info professional reference: Acute exacerbations of COPD (last updated 12 Oct 2023)",
+            "section": "Investigations (In hospital)",
+            "quote": "Arterial blood gases."
+          },
+          {
+            "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+            "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+            "section": "PDF p. 12",
+            "quote": "recheck blood gases after 30–60 min"
+          }
+        ],
+        "needs_review": true
+      },
+      {
+        "question_key": "pep_mx_immediate",
+        "domain": "management",
+        "prompt": {
+          "ar": "ما خطوات العلاج الفورية لهذا المريض، وما الخطأ الذي يجب تجنّبه عند إعطاء الأكسجين؟",
+          "en": "What are the immediate management steps for this patient, and which mistake must be avoided when giving oxygen?"
+        },
+        "key_points": [
+          {
+            "key": "kp_controlled_o2",
+            "label": "Controlled oxygen (24–28% Venturi), target SpO2 88–92%",
+            "synonyms": [
+              "venturi",
+              "controlled oxygen",
+              "controlled o2",
+              "88 92",
+              "88 to 92",
+              "88 الى 92",
+              "88 إلى 92",
+              "فنتوري",
+              "فينتوري"
+            ]
+          },
+          {
+            "key": "kp_no_high_flow",
+            "label": "Avoid uncontrolled high-flow oxygen (it can worsen hypercapnia)",
+            "any": [
+              "high flow",
+              "high concentration",
+              "15 l",
+              "15 litre",
+              "non rebreath",
+              "تدفق عالي",
+              "تركيز عالي",
+              "عالي التركيز",
+              "عالي التدفق",
+              "كمية عالية",
+              "ثاني أكسيد",
+              "co2",
+              "هايبركابنيا"
+            ],
+            "and_any": [
+              "avoid",
+              "not",
+              "danger",
+              "worsen",
+              "risk",
+              "تجنب",
+              "ممنوع",
+              "خطر",
+              "يرفع",
+              "تزيد",
+              "يزيد",
+              "لا نعطي",
+              "ما بنعطي",
+              "احتباس"
+            ]
+          },
+          {
+            "key": "kp_bronchodilators",
+            "label": "Nebulised bronchodilators (salbutamol, ipratropium), air-driven",
+            "synonyms": [
+              "salbutamol",
+              "ventolin",
+              "ipratropium",
+              "atrovent",
+              "bronchodilat",
+              "nebuli",
+              "سالبوتامول",
+              "فنتولين",
+              "فينتولين",
+              "اتروفنت",
+              "موسع",
+              "بخار"
+            ]
+          },
+          {
+            "key": "kp_steroid",
+            "label": "Oral prednisolone 30 mg",
+            "synonyms": [
+              "prednisolone",
+              "steroid",
+              "hydrocortisone",
+              "بريدنيزولون",
+              "بردنيزولون",
+              "ستيرويد",
+              "كورتيزون"
+            ]
+          },
+          {
+            "key": "kp_antibiotic",
+            "label": "Antibiotic for purulent sputum (after checking allergy)",
+            "synonyms": [
+              "antibiotic",
+              "amoxicillin",
+              "doxycycline",
+              "clarithromycin",
+              "مضاد حيوي",
+              "مضادات حيوية",
+              "انتيبيوتك",
+              "اموكسيسيلين"
+            ]
+          },
+          {
+            "key": "kp_niv",
+            "label": "Escalation: senior / respiratory team, NIV if the acidosis persists",
+            "synonyms": [
+              "niv",
+              "non invasive",
+              "bipap",
+              "senior",
+              "respiratory team",
+              "intensive care",
+              "تنفس غير",
+              "غير جراحي",
+              "بايباب",
+              "بي باب",
+              "ان اي في",
+              "العناية"
+            ]
+          }
+        ],
+        "model_answer": "Controlled oxygen through a 24–28% Venturi mask with a target SpO2 of 88–92%; uncontrolled high-flow oxygen is avoided because it can worsen hypercapnia and acidosis. Nebulised salbutamol and ipratropium (driven by air), oral prednisolone 30 mg, and an antibiotic per local guideline for purulent sputum, after checking drug allergy. Senior and respiratory team review, with NIV if the respiratory acidosis persists on the repeat gas.",
+        "source": [
+          {
+            "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+            "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+            "section": "PDF p. 12",
+            "quote": "aim at a saturation of 88–92% pending blood gas results"
+          },
+          {
+            "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
+            "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
+            "section": "PDF p. 13",
+            "quote": "use a 24% Venturi mask at 2–3 L/min or 28% Venturi mask at 4 L/min"
+          },
+          {
+            "url": "https://patient.info/doctor/infectious-disease/acute-exacerbations-of-copd",
+            "title": "Patient.info professional reference: Acute exacerbations of COPD (last updated 12 Oct 2023)",
+            "section": "Management > Management in general practice > Oral steroids",
+            "quote": "Prednisolone 30 mg daily for 5 days"
+          },
+          {
+            "url": "https://patient.info/doctor/infectious-disease/acute-exacerbations-of-copd",
+            "title": "Patient.info professional reference: Acute exacerbations of COPD (last updated 12 Oct 2023)",
+            "section": "Management > Management in general practice > Antibiotics",
+            "quote": "Consider antibiotic treatment if the sputum is purulent or there are signs of consolidation."
+          },
+          {
+            "url": "https://patient.info/doctor/infectious-disease/acute-exacerbations-of-copd",
+            "title": "Patient.info professional reference: Acute exacerbations of COPD (last updated 12 Oct 2023)",
+            "section": "Management > Hospital management",
+            "quote": "Use NIV for persistent hypercapnic ventilatory failure despite optimal medical therapy."
+          }
+        ],
+        "needs_review": true
+      }
+    ]
+  },
   "review": {
     "needs_review": true,
     "items": [
@@ -1672,6 +2075,18 @@
       {
         "key": "sf_allergy_before_antibiotic",
         "why": "No reliable source opened for this item (allergy check before the antibiotic); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "pep_dx_abg",
+        "why": "Examiner question (formative, not in the score). The ABG reference ranges are the Severn Pathology quote already used in this case; the interpretation (type 2 failure, respiratory acidosis) has no opened guideline quote. HCO3 28 is inside the reference range (see the abg item), so the model answer does not claim compensation."
+      },
+      {
+        "key": "pep_inv_priority",
+        "why": "Examiner question (formative). Reused: BTS 2017 'recheck blood gases after 30–60 min'. New (opened 2026-12-23, HTTP 200): patient.info professional 'Acute exacerbations of COPD' lists arterial blood gases (and CXR) under in-hospital investigations. Cultures, FBC, CRP and ECG have no opened quote."
+      },
+      {
+        "key": "pep_mx_immediate",
+        "why": "Examiner question (formative). Reused BTS 2017 quotes (target 88–92%, Venturi mask). New (patient.info, opened 2026-12-23): prednisolone 30 mg for 5 days, antibiotic if the sputum is purulent, NIV for persistent hypercapnic failure. Patient.info is secondary: NICE NG115 and NG114 refused automated access (HTTP 403) and the BTS/ICS NIV guideline page returned 403, so the NIV pH/PaCO2 thresholds are NOT sourced and are not in the model answer. Salbutamol and ipratropium have no opened quote. Known limit: matching does not understand negation."
       }
     ]
   }

@@ -1469,6 +1469,360 @@
       "used_for": "Potassium and creatinine ranges"
     }
   ],
+  "post_encounter": {
+    "examiner_avatar": "female_mid",
+    "seconds_per_question": 45,
+    "questions": [
+      {
+        "question_key": "pep_dx_severity",
+        "domain": "diagnosis",
+        "prompt": {
+          "ar": "ما التشخيص الأرجح لهذا المريض، وما العلامات في الفحص السريري والنتائج في الفحوصات التي تدل على شدّته؟",
+          "en": "What is the most likely diagnosis, and which examination signs and investigation results show how severe it is?"
+        },
+        "key_points": [
+          {
+            "key": "kp_as",
+            "label": "Names aortic stenosis",
+            "any": [
+              "stenosis",
+              "تضيق",
+              "ستينوسس",
+              "ستنوسس"
+            ],
+            "and_any": [
+              "aortic",
+              "aorta",
+              "ابهر",
+              "أبهر",
+              "الابهري",
+              "اورطي",
+              "أورطي",
+              "ايورتك",
+              "أورتك"
+            ]
+          },
+          {
+            "key": "kp_symptoms",
+            "label": "Symptomatic: exertional syncope, angina or breathlessness",
+            "synonyms": [
+              "syncope",
+              "angina",
+              "exertion",
+              "breathless",
+              "dyspnoea",
+              "dyspnea",
+              "إغماء",
+              "اغماء",
+              "ذبحة",
+              "مع الجهد",
+              "ضيق نفس",
+              "ضيق النفس",
+              "سينكوبي",
+              "انجاينا"
+            ]
+          },
+          {
+            "key": "kp_signs",
+            "label": "Severity signs: slow-rising low-volume pulse, narrow pulse pressure, heaving apex or aortic thrill",
+            "synonyms": [
+              "slow rising",
+              "plateau",
+              "low volume",
+              "pulse pressure",
+              "heaving",
+              "thrill",
+              "بطيء الصعود",
+              "بطيء الارتفاع",
+              "ضغط نبضي",
+              "الضغط النبضي",
+              "رعشة",
+              "ضربة القمة قوية"
+            ]
+          },
+          {
+            "key": "kp_lvh",
+            "label": "ECG: left ventricular hypertrophy with strain",
+            "synonyms": [
+              "lvh",
+              "left ventricular hypertrophy",
+              "ventricular hypertrophy",
+              "strain",
+              "تضخم البطين",
+              "ضخامة البطين",
+              "ال في اتش"
+            ]
+          },
+          {
+            "key": "kp_echo_severe",
+            "label": "Echo: severe (peak velocity 4.6 m/s, mean gradient 52 mmHg, valve area 0.7 cm²)",
+            "synonyms": [
+              "velocity",
+              "gradient",
+              "valve area",
+              "مساحة الصمام",
+              "فرق الضغط",
+              "سرعة",
+              "فيلوسيتي",
+              "قريدينت",
+              "جريدينت",
+              "غريدينت"
+            ]
+          }
+        ],
+        "model_answer": "Severe symptomatic calcific aortic stenosis. Symptoms: exertional syncope, angina and breathlessness. Signs: a slow-rising, low-volume carotid pulse, a narrow pulse pressure (112/88), a heaving undisplaced apex and a systolic thrill in the aortic area. ECG: left ventricular hypertrophy with strain. Echo: peak velocity 4.6 m/s, mean gradient 52 mmHg and valve area 0.7 cm² (severe: ≥4.0 m/s, ≥40 mmHg, ≤1.0 cm²).",
+        "source": [
+          {
+            "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
+            "title": "2021 ESC/EACTS Guidelines for the management of valvular heart disease",
+            "section": "PDF p. 51, 5.1 Aortic stenosis: indications for intervention",
+            "quote": "mean gradient ≥40 mmHg, peak velocity ≥4.0 m/s, and valve area ≤1.0 cm2"
+          }
+        ],
+        "needs_review": true
+      },
+      {
+        "question_key": "pep_inv_workup",
+        "domain": "investigations",
+        "prompt": {
+          "ar": "ما الفحص الذي يؤكد التشخيص ويحدد درجته، وما الفحوصات الأخرى المطلوبة قبل قرار العلاج، وأي فحص يُتجنّب هنا؟",
+          "en": "Which test confirms the diagnosis and grades it, what else is needed before a treatment decision, and which test is avoided here?"
+        },
+        "key_points": [
+          {
+            "key": "kp_echo",
+            "label": "Transthoracic echocardiogram (confirms and grades)",
+            "synonyms": [
+              "echo",
+              "cardiac ultrasound",
+              "ultrasound of the heart",
+              "تصوير القلب",
+              "صدى القلب",
+              "ايكو",
+              "إيكو",
+              "الموجات فوق الصوتية"
+            ]
+          },
+          {
+            "key": "kp_ecg",
+            "label": "12-lead ECG",
+            "synonyms": [
+              "ecg",
+              "ekg",
+              "electrocardiogram",
+              "تخطيط القلب",
+              "تخطيط قلب",
+              "تخطيط للقلب",
+              "اي سي جي",
+              "إي سي جي"
+            ]
+          },
+          {
+            "key": "kp_angio",
+            "label": "Coronary angiography before valve intervention",
+            "synonyms": [
+              "angiogra",
+              "coronary",
+              "cath",
+              "قسطرة",
+              "تصوير الشرايين",
+              "انجيو",
+              "أنجيو"
+            ]
+          },
+          {
+            "key": "kp_no_exercise_test",
+            "label": "No exercise (stress) testing in symptomatic severe aortic stenosis",
+            "any": [
+              "exercise test",
+              "stress test",
+              "treadmill",
+              "اختبار الجهد",
+              "فحص الجهد",
+              "تخطيط الجهد",
+              "جهاز المشي",
+              "ستريس"
+            ],
+            "and_any": [
+              "not",
+              "avoid",
+              "never",
+              "contraindicat",
+              "harm",
+              "danger",
+              "ممنوع",
+              "خطر",
+              "خطير",
+              "تجنب",
+              "نتجنب",
+              "بدون",
+              "لا نعمل",
+              "ما بنعمل",
+              "لا نعطي",
+              "ما بنعطي",
+              "مضاد استطباب",
+              "لا يجرى",
+              "ما بيعمل"
+            ]
+          }
+        ],
+        "model_answer": "Transthoracic echocardiography confirms aortic stenosis and grades it (here peak velocity 4.6 m/s, mean gradient 52 mmHg, valve area 0.7 cm², LVEF 55%). A 12-lead ECG shows left ventricular hypertrophy with strain. Before valve intervention, coronary angiography is recommended. Exercise (stress) testing is avoided: it should not be done in symptomatic severe aortic stenosis because of the risk of severe haemodynamic compromise.",
+        "source": [
+          {
+            "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
+            "title": "2021 ESC/EACTS Guidelines for the management of valvular heart disease",
+            "section": "PDF p. 16, Diagnosis of coronary artery disease",
+            "quote": "Coronary angiography is recommended before valve surgery in patients with severe VHD"
+          },
+          {
+            "url": "https://sts.org/sites/default/files/Endorsed%20Guidelines/2020%20Guideline%20Valvular%20Heart%20Disease.pdf",
+            "title": "2020 ACC/AHA Guideline for the Management of Patients With Valvular Heart Disease (Circulation 2021;143:e72-e227)",
+            "section": "PDF p. 22 (e93), 3.2.1.5 Exercise testing, recommendation 2 (Class 3: Harm)",
+            "quote": "exercise testing should not be performed because of the risk of severe hemodynamic compromise"
+          }
+        ],
+        "needs_review": true
+      },
+      {
+        "question_key": "pep_mx_plan",
+        "domain": "management",
+        "prompt": {
+          "ar": "ما خطة العلاج لهذا المريض، وما النصائح التي يحتاجها حتى موعد العلاج؟",
+          "en": "What is the treatment plan for this patient, and what advice does he need until treatment?"
+        },
+        "key_points": [
+          {
+            "key": "kp_avr",
+            "label": "Aortic valve replacement (surgical AVR or TAVI)",
+            "synonyms": [
+              "valve replacement",
+              "replace the valve",
+              "replacing the valve",
+              "tavi",
+              "tavr",
+              "savr",
+              "avr",
+              "تبديل الصمام",
+              "استبدال الصمام",
+              "تغيير الصمام",
+              "زراعة صمام",
+              "تافي"
+            ]
+          },
+          {
+            "key": "kp_heart_team",
+            "label": "Urgent cardiology / Heart Team referral",
+            "synonyms": [
+              "heart team",
+              "cardiolog",
+              "referral",
+              "refer to",
+              "فريق القلب",
+              "طبيب القلب",
+              "أخصائي القلب",
+              "اختصاصي القلب",
+              "قسم القلب",
+              "كارديولوجي",
+              "هارت تيم"
+            ]
+          },
+          {
+            "key": "kp_driving",
+            "label": "No driving (UK DVLA: must not drive and must notify DVLA)",
+            "synonyms": [
+              "driv",
+              "dvla",
+              "سواقة",
+              "السواقة",
+              "السياقة",
+              "القيادة",
+              "يسوق"
+            ]
+          },
+          {
+            "key": "kp_avoid_exertion",
+            "label": "Avoid strenuous exertion",
+            "any": [
+              "exertion",
+              "strenuous",
+              "exercise",
+              "heavy lifting",
+              "sport",
+              "مجهود",
+              "الجهد",
+              "رياضة",
+              "ثقيل"
+            ],
+            "and_any": [
+              "avoid",
+              "not",
+              "stop",
+              "limit",
+              "تجنب",
+              "يتجنب",
+              "ممنوع",
+              "بلاش",
+              "يوقف",
+              "يقلل",
+              "يخفف",
+              "بدون"
+            ]
+          },
+          {
+            "key": "kp_red_flags",
+            "label": "Seek urgent help for chest pain, another blackout or worsening breathlessness",
+            "any": [
+              "chest pain",
+              "faint",
+              "blackout",
+              "syncope",
+              "collapse",
+              "breathless",
+              "ألم",
+              "إغماء",
+              "اغماء",
+              "دوخة",
+              "ضيق نفس",
+              "ضيق النفس",
+              "وجع صدر"
+            ],
+            "and_any": [
+              "urgent",
+              "emergency",
+              "immediately",
+              "straight away",
+              "seek help",
+              "طوارئ",
+              "فورا",
+              "فوري",
+              "حالا",
+              "يرجع",
+              "يراجع",
+              "مباشرة",
+              "إسعاف",
+              "اسعاف"
+            ]
+          }
+        ],
+        "model_answer": "Urgent referral to cardiology for Heart Team assessment for aortic valve replacement (surgical AVR or TAVI), which is recommended in symptomatic severe high-gradient aortic stenosis; coronary angiography is part of the work-up. Until then: avoid strenuous exertion, do not drive (UK DVLA: must not drive and must notify DVLA; the local rule needs checking), and seek urgent help for chest pain, another blackout or worsening breathlessness.",
+        "source": [
+          {
+            "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
+            "title": "2021 ESC/EACTS Guidelines for the management of valvular heart disease",
+            "section": "PDF p. 26, 5.1 Aortic stenosis: indications for intervention",
+            "quote": "Intervention is recommended in symptomatic patients with severe, high-gradient aortic stenosis"
+          },
+          {
+            "url": "https://www.gov.uk/guidance/cardiovascular-disorders-assessing-fitness-to-drive",
+            "title": "DVLA: Cardiovascular disorders, assessing fitness to drive",
+            "section": "Aortic stenosis, Group 1, with syncope or presyncope",
+            "quote": "Must not drive and must notify DVLA."
+          }
+        ],
+        "needs_review": true
+      }
+    ]
+  },
   "review": {
     "needs_review": true,
     "items": [
@@ -1523,6 +1877,18 @@
       {
         "key": "inv_cxr",
         "why": "No reliable source opened for this item (CXR scored); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "pep_dx_severity",
+        "why": "Examiner question (formative, not in the score). The echo thresholds are the ESC/EACTS 2021 quote already used in this case; the symptoms, signs, ECG and echo values in the model answer are this case's own findings. The bedside signs of severity (slow-rising pulse, narrow pulse pressure, heaving apex, thrill) have no opened quote (Geeky Medics is listed in the case without a quote). Doctor to review the key points and the Arabic and Arabic-letter synonyms."
+      },
+      {
+        "key": "pep_inv_workup",
+        "why": "Examiner question (formative). Reused quotes: ESC/EACTS 2021 (coronary angiography before valve surgery) and ACC/AHA 2020 (no exercise testing in symptomatic severe AS). Echo as the confirming test and the ECG have no opened quote here (NICE NG208 and CG109 are listed without quotes)."
+      },
+      {
+        "key": "pep_mx_plan",
+        "why": "Examiner question (formative). Reused quotes: ESC/EACTS 2021 (intervention in symptomatic severe high-gradient AS) and DVLA (UK driving rule; the local Palestinian rule is not sourced). Avoiding exertion and the red flags follow the case's own safety advice; no quote. Known limit: matching does not understand negation (an answer saying something is NOT done still hits a key point that has no negation rule)."
       }
     ]
   }

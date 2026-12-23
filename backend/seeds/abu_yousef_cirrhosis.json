@@ -1684,6 +1684,381 @@
       "used_for": "Potassium and creatinine ranges"
     }
   ],
+  "post_encounter": {
+    "examiner_avatar": "female_mid",
+    "seconds_per_question": 45,
+    "questions": [
+      {
+        "question_key": "pep_dx_sbp",
+        "domain": "diagnosis",
+        "prompt": {
+          "ar": "ما التشخيص الأرجح لهذا المريض، وما المضاعفة الحادة التي يجب تشخيصها الآن، وعلى ماذا يعتمد تشخيصها؟",
+          "en": "What is the most likely diagnosis, which acute complication must be diagnosed now, and what is its diagnosis based on?"
+        },
+        "key_points": [
+          {
+            "key": "kp_cirrhosis",
+            "label": "Decompensated cirrhosis",
+            "synonyms": [
+              "cirrho",
+              "decompensat",
+              "liver failure",
+              "تشمع",
+              "تليف الكبد",
+              "تليف كبدي",
+              "سيروسس",
+              "سيروزس"
+            ]
+          },
+          {
+            "key": "kp_ascites",
+            "label": "Ascites from portal hypertension (shifting dullness, high SAAG)",
+            "synonyms": [
+              "ascites",
+              "shifting dullness",
+              "portal hypertension",
+              "saag",
+              "استسقاء",
+              "سوائل في البطن",
+              "ماء في البطن",
+              "مي بالبطن",
+              "اسايتس",
+              "البابي"
+            ]
+          },
+          {
+            "key": "kp_sbp",
+            "label": "Spontaneous bacterial peritonitis",
+            "synonyms": [
+              "sbp",
+              "spontaneous bacterial",
+              "peritonitis",
+              "التهاب الصفاق",
+              "التهاب البريتون",
+              "التهاب بريتوني",
+              "الغشاء البريتوني",
+              "اس بي بي",
+              "بريتونايتس"
+            ]
+          },
+          {
+            "key": "kp_neutrophils",
+            "label": "Ascitic neutrophils 420/mm³ (above 250)",
+            "synonyms": [
+              "neutrophil",
+              "250",
+              "420",
+              "pmn",
+              "polymorph",
+              "العدلات",
+              "عدلات",
+              "خلايا بيضاء",
+              "نيوتروفيل"
+            ]
+          },
+          {
+            "key": "kp_hbv",
+            "label": "Cause: chronic hepatitis B",
+            "synonyms": [
+              "hepatitis b",
+              "hbv",
+              "hbsag",
+              "hep b",
+              "التهاب الكبد ب",
+              "التهاب الكبد الوبائي ب",
+              "فيروس ب",
+              "كبد ب",
+              "هيباتايتس بي",
+              "هيباتيتس بي"
+            ]
+          }
+        ],
+        "model_answer": "Decompensated cirrhosis due to chronic hepatitis B (HBsAg positive, HBV DNA 18,000 IU/mL), with ascites (shifting dullness; SAAG 25 − 8 = 17 g/L, a high gradient from portal hypertension) and jaundice, complicated by spontaneous bacterial peritonitis: ascitic neutrophils 420 cells/mm³, above the 250 cells/mm³ needed for the diagnosis, with a temperature of 37.9 °C and abdominal tenderness.",
+        "source": [
+          {
+            "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+            "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+            "section": "PDF p. 4, Ascites: diagnosis",
+            "quote": "A neutrophil count above 250 cells/µl is required to diagnose SBP"
+          },
+          {
+            "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+            "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+            "section": "PDF p. 4, Ascites: diagnosis",
+            "quote": "The SAAG should be calculated when the cause of ascites is not immediately evident"
+          }
+        ],
+        "needs_review": true
+      },
+      {
+        "question_key": "pep_inv_tap",
+        "domain": "investigations",
+        "prompt": {
+          "ar": "ما الفحوصات المطلوبة لهذا المريض، وما الذي يجب أخذه قبل أول جرعة من المضاد الحيوي؟",
+          "en": "Which investigations does this patient need, and what must be taken before the first antibiotic dose?"
+        },
+        "key_points": [
+          {
+            "key": "kp_tap",
+            "label": "Diagnostic ascitic tap: cell count, albumin and protein, Gram stain, culture",
+            "synonyms": [
+              "ascitic tap",
+              "paracentesis",
+              "diagnostic tap",
+              "tap",
+              "ascitic fluid",
+              "سحب سائل",
+              "بزل",
+              "سائل الاستسقاء",
+              "سحب عينة",
+              "سحب ماء"
+            ]
+          },
+          {
+            "key": "kp_cultures",
+            "label": "Cultures before the antibiotic (blood, and ascitic fluid in blood-culture bottles)",
+            "synonyms": [
+              "culture",
+              "مزرعة",
+              "زراعة",
+              "كلتشر",
+              "كالتشر"
+            ]
+          },
+          {
+            "key": "kp_ultrasound",
+            "label": "Abdominal ultrasound (liver, spleen, portal vein)",
+            "synonyms": [
+              "ultrasound",
+              "sonograph",
+              "doppler",
+              "الترا",
+              "سونار",
+              "تلفزيون",
+              "موجات فوق صوتية",
+              "دوبلر"
+            ]
+          },
+          {
+            "key": "kp_bloods",
+            "label": "Liver function, INR, U&E, FBC (at least two)",
+            "min_groups": 2,
+            "groups": {
+              "liver": [
+                "lft",
+                "liver function",
+                "bilirubin",
+                "وظائف الكبد",
+                "بيليروبين"
+              ],
+              "coag": [
+                "inr",
+                "coag",
+                "prothrombin",
+                "التخثر",
+                "تخثر",
+                "بروثرومبين"
+              ],
+              "renal": [
+                "renal",
+                "kidney",
+                "creatinine",
+                "urea",
+                "sodium",
+                "وظائف الكلى",
+                "كرياتينين",
+                "صوديوم"
+              ],
+              "fbc": [
+                "fbc",
+                "cbc",
+                "blood count",
+                "platelet",
+                "صورة دم",
+                "تعداد الدم",
+                "صفائح"
+              ]
+            }
+          },
+          {
+            "key": "kp_serology",
+            "label": "Hepatitis serology (HBsAg, HBV DNA, anti-HCV) and AFP",
+            "synonyms": [
+              "serology",
+              "hepatitis",
+              "hbsag",
+              "hbv",
+              "hcv",
+              "afp",
+              "alpha fetoprotein",
+              "فيروسات الكبد",
+              "التهاب الكبد",
+              "فيروس الكبد",
+              "ألفا فيتو"
+            ]
+          }
+        ],
+        "model_answer": "A diagnostic ascitic tap before the first antibiotic dose: cell count (neutrophils 420/mm³), albumin and total protein (for the SAAG), Gram stain, and culture inoculated into blood-culture bottles; blood cultures before antibiotics too. Bloods: FBC, liver function, INR, U&E (sodium 129, creatinine 104), CRP and glucose. Abdominal ultrasound (small nodular liver, large ascites, splenomegaly, patent portal vein, no focal lesion). Hepatitis serology (HBsAg positive, HBV DNA 18,000 IU/mL) and AFP.",
+        "source": [
+          {
+            "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+            "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+            "section": "PDF p. 4, Ascites: diagnosis",
+            "quote": "with new onset grade 2 or 3 ascites, or in those hospitalised"
+          },
+          {
+            "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+            "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+            "section": "PDF p. 19, Spontaneous bacterial peritonitis",
+            "quote": "Blood cultures should be performed in all patients with suspected SBP before starting antibiotic treatment"
+          },
+          {
+            "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+            "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+            "section": "PDF p. 4, Ascites: diagnosis",
+            "quote": "history, physical examination, abdominal ultrasound, and laboratory"
+          }
+        ],
+        "needs_review": true
+      },
+      {
+        "question_key": "pep_mx_sbp",
+        "domain": "management",
+        "prompt": {
+          "ar": "ما خطة العلاج الفورية لهذا المريض، وأي أدوية يجب إيقافها أو تجنّبها؟",
+          "en": "What is the immediate treatment plan for this patient, and which drugs must be stopped or avoided?"
+        },
+        "key_points": [
+          {
+            "key": "kp_antibiotic",
+            "label": "IV antibiotic for SBP (third-generation cephalosporin, per local guideline)",
+            "synonyms": [
+              "antibiotic",
+              "cephalosporin",
+              "ceftriaxone",
+              "cefotaxime",
+              "مضاد حيوي",
+              "مضادات حيوية",
+              "سيفترياكسون",
+              "سفترياكسون",
+              "روسيفين",
+              "سيفالوسبورين",
+              "انتيبيوتك"
+            ]
+          },
+          {
+            "key": "kp_albumin",
+            "label": "IV albumin 1.5 g/kg today and 1 g/kg on day 3",
+            "synonyms": [
+              "albumin",
+              "البومين"
+            ]
+          },
+          {
+            "key": "kp_stop_nsaid",
+            "label": "Stop ibuprofen and the herbal mixture; no NSAIDs (no diclofenac)",
+            "synonyms": [
+              "nsaid",
+              "ibuprofen",
+              "diclofenac",
+              "brufen",
+              "voltaren",
+              "herbal",
+              "مضادات الالتهاب",
+              "ايبوبروفين",
+              "بروفين",
+              "ديكلوفيناك",
+              "فولتارين",
+              "أعشاب",
+              "الخلطة",
+              "ان سيد"
+            ]
+          },
+          {
+            "key": "kp_paracetamol",
+            "label": "Paracetamol for pain, maximum 3 g in 24 hours",
+            "synonyms": [
+              "paracetamol",
+              "acetaminophen",
+              "باراسيتامول",
+              "بنادول",
+              "اكامول"
+            ]
+          },
+          {
+            "key": "kp_hepatology",
+            "label": "Inform gastroenterology / hepatology",
+            "synonyms": [
+              "hepatolog",
+              "gastroenterolog",
+              "gastro",
+              "أخصائي الكبد",
+              "طبيب الكبد",
+              "قسم الهضمي",
+              "هضمية",
+              "هيباتولوجي",
+              "جاسترو",
+              "غاسترو"
+            ]
+          },
+          {
+            "key": "kp_ascites_plan",
+            "label": "Longer term: no-added-salt diet and spironolactone",
+            "synonyms": [
+              "spironolactone",
+              "aldactone",
+              "diuretic",
+              "salt",
+              "سبيرونولاكتون",
+              "الداكتون",
+              "مدر",
+              "ملح"
+            ]
+          }
+        ],
+        "model_answer": "IV antibiotic for SBP per local guideline (a third-generation cephalosporin is first line for community-acquired SBP), started after the diagnostic tap and blood cultures. IV human albumin 1.5 g/kg today and 1 g/kg on day 3. Stop ibuprofen and the herbal mixture and avoid all NSAIDs (no diclofenac); paracetamol for pain, maximum 3 g in 24 hours. Inform the gastroenterology / hepatology team. Longer term, as the team decides: a no-added-salt diet and spironolactone 100 mg daily for the ascites, and antiviral treatment for hepatitis B.",
+        "source": [
+          {
+            "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+            "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+            "section": "PDF p. 21, Spontaneous bacterial peritonitis",
+            "quote": "Third-generation cephalosporins are recommended as first-line antibiotic treatment for community-acquired SBP"
+          },
+          {
+            "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+            "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+            "section": "PDF p. 29, Spontaneous bacterial peritonitis",
+            "quote": "Albumin (1.5 g/kg at diagnosis and 1 g/kg on day three)"
+          },
+          {
+            "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+            "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+            "section": "PDF p. 26, Acute kidney injury: recommendations",
+            "quote": "vasodilators, NSAIDs and nephrotoxic drugs should be immediately stopped"
+          },
+          {
+            "url": "https://basl.org.uk/uploads/BHPG/Paracetamol%20Position%20Statement_Mar%202022.pdf",
+            "title": "British Hepatology Pharmacy Group: Prescribing weight-adjusted oral paracetamol in adults (position statement, March 2022)",
+            "section": "PDF p. 2",
+            "quote": "A reduction of the maximum dose of oral paracetamol to 3g in 24 hours"
+          },
+          {
+            "url": "https://basl.org.uk/uploads/BHPG/Paracetamol%20Position%20Statement_Mar%202022.pdf",
+            "title": "British Hepatology Pharmacy Group: Prescribing weight-adjusted oral paracetamol in adults (position statement, March 2022)",
+            "section": "PDF p. 2",
+            "quote": "This reduction should also be considered for patients with decompensated cirrhosis"
+          },
+          {
+            "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
+            "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
+            "section": "PDF p. 6, Moderate ascites",
+            "quote": "anti-mineralocorticoid drug alone, starting at 100 mg/day"
+          }
+        ],
+        "needs_review": true
+      }
+    ]
+  },
   "review": {
     "needs_review": true,
     "items": [
@@ -1726,6 +2101,18 @@
       {
         "key": "inv_hepatitis_serology",
         "why": "No reliable source opened for this item (viral serology); kept as authored. Doctor to confirm."
+      },
+      {
+        "key": "pep_dx_sbp",
+        "why": "Examiner question (formative, not in the score). Reused EASL 2018 quotes (neutrophils > 250 for SBP; SAAG). The SAAG of 17 g/L is computed from this case's serum albumin 25 and ascitic albumin 8; the ≥ 11 g/L threshold has no stored quote, so the model answer says 'high gradient' without the number. Doctor to review the key points and the Arabic synonyms."
+      },
+      {
+        "key": "pep_inv_tap",
+        "why": "Examiner question (formative). Reused EASL 2018 quotes (tap when hospitalised, blood cultures before antibiotics, ultrasound in the work-up). Serology and AFP have no quote here (the HBV quotes in the case are about phase and treatment)."
+      },
+      {
+        "key": "pep_mx_sbp",
+        "why": "Examiner question (formative). Reused quotes: EASL 2018 (cephalosporin, albumin doses, stop NSAIDs, spironolactone 100 mg/day) and BHPG 2022 (paracetamol maximum 3 g in decompensated cirrhosis). Doctor: timing of spironolactone during SBP with Na 129 and the start of HBV antiviral treatment are left to the team in the model answer; please confirm. Known limit: naming ibuprofen at all hits the stop-NSAID key point (no negation)."
       }
     ]
   }

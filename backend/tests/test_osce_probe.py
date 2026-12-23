@@ -35,7 +35,7 @@ from seeds import seed_case as seed_mod  # noqa: E402
 TEST_DB = os.environ.get("MED_TEST_DB", "med_companion_test")
 SEEDS_DIR = os.path.dirname(seed_mod.DEFAULT_SEED)
 SEED_FILE = seed_mod.DEFAULT_SEED
-NO_PROBE_FILE = os.path.join(SEEDS_DIR, "saja_asthma.json")   # a case without the block
+NO_PROBE_FILE = os.path.join(SEEDS_DIR, "dana_anaphylaxis.json")   # a case without the block
 WAV = b"RIFF\x00\x00\x00\x00WAVEfake-audio"
 KEYS = ["pep_dx_evidence", "pep_inv_priority", "pep_mx_immediate"]
 GOOD_DX = "Anterior STEMI: ST elevation in V1-V4, reciprocal changes, LAD territory"

@@ -199,7 +199,36 @@ def test_flagged_keys():
     check("flagged keys: none", probe.flagged_keys(None) == [] and probe.flagged_keys([]) == [])
 
 
+def test_all_probe_cases():
+    """Every case with a post_encounter block: model answers hit every key point, the
+    question's own wording hits none, an unrelated answer hits none, and every
+    question has its English terms for the Whisper prompt."""
+    seeds = os.path.dirname(SEED)
+    names = sorted(n for n in os.listdir(seeds) if n.endswith(".json"))
+    seen = 0
+    for name in names:
+        with open(os.path.join(seeds, name), "r", encoding="utf-8") as f:
+            block = json.load(f).get("post_encounter")
+        if not block:
+            continue
+        seen += 1
+        for q in block["questions"]:
+            where = f"{name} {q['question_key']}"
+            kps = q["key_points"]
+            missed = [h["key"] for h in probe.score_answer(q["model_answer"], kps)["hits"]
+                      if not h["hit"]]
+            check(f"{where}: model answer hits every key point", not missed, missed)
+            asked = q["prompt"]["ar"] + " " + q["prompt"]["en"]
+            check(f"{where}: not leading", probe.score_answer(asked, kps)["points_hit"] == 0,
+                  hit_keys(asked, kps))
+            check(f"{where}: unrelated answer hits nothing",
+                  probe.score_answer("لا أعرف، ممكن أعيد السؤال؟", kps)["points_hit"] == 0)
+            check(f"{where}: Whisper prompt has English terms", probe.stt_prompt(kps) is not None)
+    check("seven cases have examiner questions", seen == 7, seen)
+
+
 def run():
+    test_all_probe_cases()
     test_rule_shapes()
     test_arabic_and_digits()
     test_edge_cases()
