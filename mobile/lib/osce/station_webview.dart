@@ -23,6 +23,14 @@ class StationExitResult {
   final bool sessionEnded;
 }
 
+/// سكربت إيقاف كل أصوات المحطة (window.mcStopAllAudio في index.html): السماعة، صوت
+/// المريض والفاحص، المايك. [closing] = الـWebView سيُغلق (يُحرَّر المايك أيضًا).
+/// محمي: صفحة بلا الدالة (تحميل لم يكتمل، صفحة خطأ) لا ترمي خطأ.
+@visibleForTesting
+String stationStopAudioScript({required bool closing}) =>
+    "try{if(window.mcStopAllAudio)window.mcStopAllAudio('${closing ? 'app-close' : 'app-background'}',"
+    "${closing ? 'true' : 'false'});}catch(e){}";
+
 /// نوع فشل تحميل صفحة المحطة.
 enum StationLoadFailure { offline, server }
 
@@ -62,7 +70,7 @@ class StationWebViewScreen extends StatefulWidget {
   State<StationWebViewScreen> createState() => _StationWebViewScreenState();
 }
 
-class _StationWebViewScreenState extends State<StationWebViewScreen> {
+class _StationWebViewScreenState extends State<StationWebViewScreen> with WidgetsBindingObserver {
   final StationSystemUi _systemUi = StationSystemUi();
   late final Uri _base = stationBaseUri();
   WebViewController? _controller;
@@ -71,10 +79,12 @@ class _StationWebViewScreenState extends State<StationWebViewScreen> {
   int _progress = 0;
   bool _sessionEnded = false;
   bool _exiting = false;
+  bool _silenced = false; // الصفحة أُوقفت وحُمّل about:blank (مرة واحدة)
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     unawaited(_systemUi.enter());
     _controller = _createController();
     _load();
@@ -82,8 +92,41 @@ class _StationWebViewScreenState extends State<StationWebViewScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_silencePage()); // خروج لم يمرّ من _exit (احتياط)
     unawaited(_systemUi.exit()); // لا يفعل شيئًا إن خرجنا قبلها
     super.dispose();
+  }
+
+  /// التطبيق للخلفية: لا صوت من المحطة (السماعة تُشال، صوت المريض يقف). الصفحة تبقى.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+      unawaited(_runStopScript(closing: false));
+    }
+  }
+
+  Future<void> _runStopScript({required bool closing}) async {
+    final c = _controller;
+    if (c == null) return;
+    try {
+      await c
+          .runJavaScript(stationStopAudioScript(closing: closing))
+          .timeout(const Duration(milliseconds: 800));
+    } catch (_) {
+      // صفحة لم تحمّل بعد، أو منصّة بلا JavaScript: لا شيء نوقفه.
+    }
+  }
+
+  /// قبل إغلاق الـWebView: الصفحة توقف كل أصواتها، ثم about:blank يهدم الصفحة نفسها.
+  /// الـWebView في أندرويد لا يُهدم فور خروج الشاشة، فبدون هذا يكمل صوت السماعة.
+  Future<void> _silencePage() async {
+    if (_silenced) return;
+    _silenced = true;
+    await _runStopScript(closing: true);
+    try {
+      await _controller?.loadRequest(Uri.parse('about:blank'));
+    } catch (_) {}
   }
 
   /// العنوان يُبنى عند كل تحميل من التوكن الحالي (قد يكون تجدّد). لا يُطبع ولا يُسجَّل.
@@ -119,6 +162,7 @@ class _StationWebViewScreenState extends State<StationWebViewScreen> {
       ..setNavigationDelegate(NavigationDelegate(
         onNavigationRequest: _onNavigationRequest,
         onPageStarted: (_) {
+          if (_silenced) return; // about:blank عند الخروج: لا شاشة تحميل
           if (mounted && _phase != _Phase.failed) setState(() => _phase = _Phase.loading);
         },
         onProgress: (p) {
@@ -128,6 +172,7 @@ class _StationWebViewScreenState extends State<StationWebViewScreen> {
           if (mounted && _phase == _Phase.loading) setState(() => _phase = _Phase.ready);
         },
         onWebResourceError: (e) {
+          if (_silenced) return;
           final kind = classifyStationLoadError(e);
           if (kind != null) _fail(kind);
         },
@@ -215,6 +260,7 @@ class _StationWebViewScreenState extends State<StationWebViewScreen> {
   Future<void> _openLesson(String lessonId) async {
     if (_exiting) return;
     _exiting = true;
+    await _silencePage();
     await _systemUi.exit();
     if (!mounted) return;
     unawaited(Navigator.of(context).pushReplacement(
@@ -231,6 +277,7 @@ class _StationWebViewScreenState extends State<StationWebViewScreen> {
       if (ok != true || !mounted) return;
     }
     _exiting = true;
+    await _silencePage();
     await _systemUi.exit();
     if (mounted) Navigator.of(context).pop(StationExitResult(sessionEnded: _sessionEnded));
   }

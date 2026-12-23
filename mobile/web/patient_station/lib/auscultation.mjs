@@ -151,6 +151,7 @@ export class Auscultation {
     this._buffers = new Map();       // name -> Promise<AudioBuffer|null>
     this._missing = new Set();
     this._voices = new Set();        // المصادر الحيّة (واحد في الوضع الطبيعي)
+    this._dying = new Set();         // مصادر تخفت الآن (وقفها مجدول): hardStop يوقفها فورًا
     this._voice = null; this._want = null; this._token = 0; this._alive = 0;
     this._gain = null; this._filter = null;
     this._cur = null;                // { site, t0 } الاستماع الجاري
@@ -304,6 +305,24 @@ export class Auscultation {
   stop() { this._track(null); this._silence(); }
 
   /**
+   * إيقاف فوري لكل صوت السماعة (الخروج من المحطة، إخفاء الصفحة، إغلاق التطبيق):
+   * بلا خفوت، يشمل المصادر التي كانت تخفت، ولا تحميل جارٍ يعيد الصوت بعده.
+   * آمن للتكرار. الاستماع بعده (جلسة جديدة) يبني الصوت من جديد كالعادة.
+   */
+  hardStop() {
+    this._track(null);
+    this._want = null; this._token++; this._voice = null;
+    const t = this._ctx ? this._ctx.currentTime : 0;
+    for (const v of [...this._voices, ...this._dying]) {
+      try { v.g.gain.cancelScheduledValues(t); v.g.gain.value = 0; } catch (e) {}
+      try { v.src.stop(); } catch (e) {}
+      try { v.src.disconnect(); v.g.disconnect(); } catch (e) {}
+    }
+    this._voices.clear(); this._dying.clear();
+    if (this._gain) { try { this._gain.gain.cancelScheduledValues(t); this._gain.gain.value = 0; } catch (e) {} }
+  }
+
+  /**
    * يبلّغ مدة الاستماع الجاري الآن (قبل التسليم مثلًا) ويكمل العدّ من جديد،
    * بلا إيقاف الصوت. أقصر من MIN_REPORT: لا تبليغ، ويستمر العدّ.
    */
@@ -335,10 +354,12 @@ export class Auscultation {
   //   - قبل تشغيل أي صوت تُطفأ كل المصادر الحيّة (خفوت قصير)، فلا يجتمع صوتان.
   //   - كل المصادر الحيّة مسجّلة في _voices حتى لا يبقى مصدر شغّالًا بلا مرجع.
   _graph() {
-    if (this._gain) return true;
+    // كل مرة: الصفحة توقظ سياقًا موقوفًا (بعد stopAllAudio)، وسياق جديد يعني بناء جديد.
     let ctx = null;
     try { ctx = this.getAudioContext(); } catch (e) { ctx = null; }
     if (!ctx) return false;
+    if (this._gain && ctx === this._ctx) return true;
+    if (this._gain) { this.hardStop(); this._gain = null; this._filter = null; }
     this._ctx = ctx;
     this._filter = ctx.createBiquadFilter();
     this._filter.type = 'lowpass'; this._filter.frequency.value = CUTOFF_FAR; this._filter.Q.value = 0.7;
@@ -410,7 +431,10 @@ export class Auscultation {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + fade);
     src.connect(g); g.connect(this._filter);
     const v = { src, g, name };
-    src.onended = () => { this._alive--; try { src.disconnect(); g.disconnect(); } catch (e) {} };
+    src.onended = () => {
+      this._alive--; this._voices.delete(v); this._dying.delete(v);
+      try { src.disconnect(); g.disconnect(); } catch (e) {}
+    };
     this._alive++;
     src.start(t);
     this._voices.add(v); this._voice = v;
@@ -427,6 +451,7 @@ export class Auscultation {
         v.g.gain.setTargetAtTime(0, t, fade / 4);
         v.src.stop(t + fade + 0.02);
       } catch (e) {}
+      this._dying.add(v);
     }
     this._voices.clear();
   }
@@ -443,7 +468,7 @@ export class Auscultation {
   debugState() {
     return {
       playing: this._voice ? this._voice.name : null, wanted: this._want,
-      alive: this._alive, voices: this._voices.size,
+      alive: this._alive, voices: this._voices.size, dying: this._dying.size,
       gain: this._gain ? this._gain.gain.value : 0,
       cutoff: this._filter ? this._filter.frequency.value : 0,
       current: this._cur ? this._cur.site : null,

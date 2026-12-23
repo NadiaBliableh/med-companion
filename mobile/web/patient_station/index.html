@@ -22,6 +22,7 @@
     import { parseMode, guidesAllowed, createModeClock, MODE_LABELS, TIME_UP_MSG,
              timelineParts, fmtClock } from "./lib/station-modes.mjs";
     import { createPending, createLatest } from "./lib/request-guards.mjs";
+    import { createAudioStopper } from "./lib/audio-stop.mjs";
     import { immersiveVrSupported, createOnceInit } from "./lib/xr-init.mjs";
     import { LEGEND, OUTCOME_AR, OUTCOME_MARK, resultText, fmtPoints, sectionLabel, itemLabel,
              itemOutcome, evidenceParts, safeUrl, lessonIdOk, domainTotals,
@@ -1125,6 +1126,7 @@
     async function probeSpeak(p, q) {
       let finish; const done = new Promise(res => { finish = res; });
       const quiet = () => { isSpeaking = false; cancelLipLoop(); cancelArLipLoop(); };
+      const ep = audioEpoch();                         // stopAllAudio أثناء التحميل ⇒ لا تشغيل
       try {
         ensureAudio();
         const r = await apiFetch(API_BASE + `/osce/sessions/${p.sid}/probe/questions/`
@@ -1142,6 +1144,7 @@
             ? player.duration * 1000 : Math.max(800, q.prompt_ar.length * 90);
           timeline = await buildArTimeline(q.prompt_ar, durMs, blob);
         }
+        if (ep !== audioEpoch()) { try { URL.revokeObjectURL(url); } catch (e) {} return; }
         const stop = () => { quiet(); try { URL.revokeObjectURL(url); } catch (e) {} finish(); };
         player.onplay = () => {
           isSpeaking = true;
@@ -1446,6 +1449,7 @@
       _sessionExpired = true;
       clearStationToken(); authToken = null;
       try { sessionStorage.setItem(STATION_EXPIRED_KEY, '1'); } catch (e) {}
+      try { stopAllAudio('session-expired', { final: true }); } catch (e) {}
       setStatus(SESSION_EXPIRED_MSG, true);
       location.reload();
     }
@@ -1866,6 +1870,7 @@
       const sid = sessionId;
       if (!sid) return;
       let finish; const done = new Promise(res => { finish = res; });
+      const ep = audioEpoch();                         // stopAllAudio أثناء التحميل ⇒ لا تشغيل
       try {
         ensureAudio();
         setStatus("يجهّز الصوت...");
@@ -1886,6 +1891,7 @@
             ? player.duration * 1000 : Math.max(800, (replyText || '').length * 90);
           timeline = await buildArTimeline(replyText || '', durMs, blob);
         }
+        if (ep !== audioEpoch()) { URL.revokeObjectURL(url); return; }
 
         player.onplay = () => {
           isSpeaking = true; setStatus("يتكلّم المريض.");
@@ -2110,6 +2116,7 @@
     function onExamTimeUp() {
       if (!sessionId) return;
       _timeUp = true;
+      stopAllAudio('time-up');
       setStatus(TIME_UP_MSG);
       try { close2d(); } catch (e) {}
       endStationFlow();                                 // يخرج من VR ثم يفتح النموذج (بما كُتب فيه)
@@ -2140,8 +2147,70 @@
       callCloseAll();
       presenceStop();
       try { close2d(); } catch (e) {}
+      stopAllAudio('session-end');                       // صوت المريض، المايك، سياق الصوت
       renderShare(); updateTalkUi();
     }
+
+    // ------------------------------ إيقاف كل الأصوات ------------------------------
+    // نقطة واحدة لكل طرق الخروج (lib/audio-stop.mjs): السماعة، صوت المريض وشفاهه، صوت
+    // الفاحص، تسجيل المايك وكشف السكوت، وتعليق سياق الصوت. آمنة للتكرار. التطبيق
+    // (station_webview.dart) يستدعي window.mcStopAllAudio قبل إغلاق الـWebView وعند
+    // ذهابه للخلفية. الاستماع/الكلام التالي يوقظ السياق (ensureAudio) فتبدأ الجلسة
+    // الجديدة بصوت طبيعي.
+    function stethSilence() {
+      try { setStethMode(false); } catch (e) {}           // يشيل سماعة الويب ويوقف مؤقّت التتبّع
+      try { stethVrRelease(); } catch (e) {}              // سماعة VR ترجع للحامل
+      if (ausc) ausc.hardStop();                          // فورًا، بما فيها المصادر التي تخفت
+    }
+    /** يوقف مشغّل صوت المريض/الفاحص ويحرّر من ينتظر نهايته (دور الكلام). */
+    function stopPlayer() {
+      isSpeaking = false;
+      try { cancelLipLoop(); } catch (e) {}
+      try { cancelArLipLoop(); } catch (e) {}
+      if (!player) return;
+      const release = player.onerror;
+      player.onplay = null; player.onended = null; player.onerror = null;
+      try { player.pause(); } catch (e) {}
+      try { player.currentTime = 0; } catch (e) {}
+      if (release) { try { release(); } catch (e) {} }
+    }
+    const _audioStopper = createAudioStopper([
+      { name: 'stethoscope', run: stethSilence },
+      { name: 'examiner', run: () => { const p = _probe; if (p && p.stopVoice) p.stopVoice(); } },
+      { name: 'patient', run: stopPlayer },
+      { name: 'mic', run: () => {
+          if (_rec) cancelRec();
+          stopVad();
+          const p = _probe;
+          if (p && p.phase === 'rec') probeStopRec();      // ما قيل يُفرَّغ، ثم المراجعة
+        } },
+      { name: 'context', run: () => {
+          if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+        } },
+      // الصفحة ذاهبة نهائيًا: المكالمة مع الزملاء، المايك نفسه، وسياقات الصوت الأخرى.
+      { name: 'call', final: true, run: () => { callCloseAll(); } },
+      { name: 'mic-release', final: true, run: () => {
+          const p = _probe;
+          if (p && p.rec && p.rec.state !== 'inactive') { try { p.rec.stop(); } catch (e) {} }
+          if (_micStream) { _micStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); _micStream = null; }
+          if (_micCtx) { try { _micCtx.close(); } catch (e) {} _micCtx = null; _micAnalyser = null; _micSrc = null; }
+        } },
+      { name: 'head-context', final: true, run: () => {
+          const c = head && head.audioCtx;
+          if (c && c.state === 'running') c.suspend().catch(() => {});
+        } },
+    ], { onError: (name, e) => console.warn('[audio] stop ' + name + ':', e) });
+    /** يوقف كل صوت في المحطة فورًا. final = الصفحة ذاهبة (يُحرَّر المايك أيضًا). */
+    function stopAllAudio(reason, opts) { return _audioStopper.run(reason || 'stop', opts || {}); }
+    /** رقم آخر إيقاف: صوت حُمِّل قبل الإيقاف لا يُشغَّل بعده. */
+    const audioEpoch = () => _audioStopper.epoch;
+    window.mcStopAllAudio = (reason, final) => { stopAllAudio(String(reason || 'app'), { final: !!final }); return true; };
+    document.addEventListener('visibilitychange', () => {
+      // أثناء XR قد تُحجَب نافذة المتصفّح (Link) والطالب ما زال يفحص: لا إيقاف هناك.
+      if (document.visibilityState === 'hidden' && !_presenting()) stopAllAudio('hidden');
+    });
+    window.addEventListener('pagehide', () => stopAllAudio('pagehide', { final: true }));
+    window.addEventListener('beforeunload', () => stopAllAudio('beforeunload', { final: true }));
 
     // ------------------------------ دور الكلام مع المريض ------------------------------
     // مشارك واحد يكلّم المريض في كل لحظة. الخادم هو الحكم (floor)، وهذه الواجهة
@@ -3944,6 +4013,7 @@
     }
     /** يخرج من VR (إن كنّا داخله) ثم يفتح نموذج التسليم على الصفحة. */
     function endStationFlow() {
+      stopAllAudio('end-station');                       // نموذج التسليم: لا سماعة ولا صوت تحته
       const r = head && head.renderer;
       const ses = (r && r.xr && r.xr.getSession) ? r.xr.getSession() : null;
       if (ses && r.xr.isPresenting) {
@@ -4537,6 +4607,7 @@
           _pttOn = false; _gripHeld = false; _exitHoldT = 0;
           stethVrEnd();
           try { if (_rec) cancelRec(); } catch (e) {}         // لا تسجيل معلّق بعد الخروج
+          stopAllAudio('xr-end');                             // لا صوت يكمل بعد الخروج من VR
           try { resetView(); } catch (e) {}                   // كاميرا سطح المكتب لمكانها
           try { if (!head._raf) head.animate(performance.now()); } catch (e) {}
           _pumpWin();                                         // أعد حلقات الشفاه لـrAF العادي

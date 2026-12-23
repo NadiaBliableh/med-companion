@@ -438,6 +438,66 @@ void main() {
       expect((result! as StationExitResult).sessionEnded, isFalse);
     });
 
+    testWidgets('closing the station stops all its audio, then unloads the page',
+        (tester) async {
+      await openStation(tester);
+      await finishLoading(tester);
+      final c = platform.controller!;
+      expect(c.scripts, isEmpty);
+
+      await tester.tap(find.byKey(const ValueKey('station-close')));
+      await tester.pumpAndSettle();
+      expect(c.scripts, isEmpty); // الحوار فقط: لا إيقاف قبل التأكيد
+      await tester.tap(find.byKey(const ValueKey('station-exit-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byType(StationWebViewScreen), findsNothing);
+      expect(c.scripts, [stationStopAudioScript(closing: true)]);
+      expect(c.loaded.last, Uri.parse('about:blank'));
+      expect(c.calls.sublist(c.calls.length - 2), ['js', 'load:about:blank']); // الإيقاف أولًا
+      expect(find.byKey(const ValueKey('station-loading')), findsNothing);
+    });
+
+    testWidgets('station "close" message and the Android back button also stop the audio',
+        (tester) async {
+      await openStation(tester);
+      await finishLoading(tester);
+      platform.controller!.post(stationMsgClose);
+      await tester.pumpAndSettle();
+      expect(platform.controller!.scripts, [stationStopAudioScript(closing: true)]);
+      expect(platform.controller!.loaded.last, Uri.parse('about:blank'));
+
+      await openStation(tester);
+      await finishLoading(tester);
+      platform.controller!.post(stationMsgSessionEnded);
+      await tester.binding.handlePopRoute(); // بعد التقرير: بلا حوار
+      await tester.pumpAndSettle();
+      expect(find.byType(StationWebViewScreen), findsNothing);
+      expect(platform.controller!.scripts, [stationStopAudioScript(closing: true)]);
+    });
+
+    testWidgets('app to background: the page stops its audio but stays loaded', (tester) async {
+      await openStation(tester);
+      await finishLoading(tester);
+      final c = platform.controller!;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      expect(c.scripts.toSet(), {stationStopAudioScript(closing: false)});
+      expect(c.loaded.where((u) => u.toString() == 'about:blank'), isEmpty);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.byType(StationWebViewScreen), findsOneWidget);
+    });
+
+    test('stop script is guarded and asks for a full stop only when closing', () {
+      final close = stationStopAudioScript(closing: true);
+      final bg = stationStopAudioScript(closing: false);
+      expect(close, startsWith('try{'));
+      expect(close, contains("window.mcStopAllAudio('app-close',true)"));
+      expect(bg, contains("window.mcStopAllAudio('app-background',false)"));
+    });
+
     test('open_lesson message: only a plain lesson id is accepted', () {
       expect(stationLessonFromMessage('open_lesson:im.cvs.chest-pain'), 'im.cvs.chest-pain');
       for (final bad in ['open_lesson:', 'open_lesson:../x', 'open_lesson:im cvs',
@@ -571,6 +631,8 @@ class _FakeController extends PlatformWebViewController {
   _FakeController(super.params) : super.implementation();
 
   final List<Uri> loaded = [];
+  final List<String> scripts = [];
+  final List<String> calls = []; // ترتيب: 'js' (سكربت) و'load' (تحميل)
   final Map<String, void Function(JavaScriptMessage)> _channels = {};
   Iterable<String> get channels => _channels.keys;
   JavaScriptMode? javaScriptMode;
@@ -582,7 +644,15 @@ class _FakeController extends PlatformWebViewController {
   void post(String message) => _channels[stationChannelName]!(JavaScriptMessage(message: message));
 
   @override
-  Future<void> loadRequest(LoadRequestParams params) async => loaded.add(params.uri);
+  Future<void> loadRequest(LoadRequestParams params) async {
+    loaded.add(params.uri);
+    calls.add('load:${params.uri}');
+  }
+  @override
+  Future<void> runJavaScript(String javaScript) async {
+    scripts.add(javaScript);
+    calls.add('js');
+  }
   @override
   Future<String?> currentUrl() async => url;
   @override
