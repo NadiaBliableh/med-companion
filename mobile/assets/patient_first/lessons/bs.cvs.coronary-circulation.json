@@ -1,0 +1,673 @@
+{
+  "format": "patient_first",
+  "version": 1,
+  "id": "bs.cvs.coronary-circulation",
+  "title": "Coronary circulation",
+  "summary": "Start with a patient whose coronary artery is blocked, find the coronary arteries on the 3D heart, then work out which part of the heart each one keeps alive.",
+  "minutes": 15,
+  "needs_review": true,
+  "puzzle": {
+    "needs_review": true,
+    "vignette": "A 56-year-old patient develops sudden, heavy pain in the centre of the chest while resting. An emergency coronary angiogram (an X-ray taken while dye flows through the coronary arteries) shows that one coronary artery is completely blocked. The other coronary arteries are wide open.",
+    "question": "What do you expect to happen to the heart muscle beyond the blockage?",
+    "options": [
+      {
+        "id": "neighbours",
+        "text": "Very little. The open arteries next to it will feed that muscle through their connections.",
+        "feedback": "You expected the neighbouring arteries to take over. Connections between coronary branches do exist, but in the heart they are very small, so they usually cannot carry enough blood to rescue the muscle."
+      },
+      {
+        "id": "chamber-blood",
+        "text": "Very little. The muscle can take what it needs from the blood inside the heart chambers.",
+        "feedback": "You expected the muscle to use the blood inside the chambers. Only a very thin inner layer of the wall can be fed that way. The rest of the muscle depends on its own supply, the coronary circulation.",
+        "source_status": "no_opened_source"
+      },
+      {
+        "id": "regional-death",
+        "text": "The muscle supplied by that artery starts to die unless blood flow is restored.",
+        "feedback": "You expected the muscle supplied by that artery to start dying. That is what the anatomy predicts: each artery has its own region, and the connections to its neighbours are too small to replace it."
+      },
+      {
+        "id": "whole-heart",
+        "text": "The whole heart muscle is affected equally, because all the coronary arteries share one supply.",
+        "feedback": "You expected the whole heart to suffer equally. The damage is regional: the cells that die are the ones supplied by the blocked vessel, while muscle fed by the open arteries keeps its supply."
+      }
+    ],
+    "evidence": [
+      "ev-anastomoses",
+      "ev-dedicated",
+      "ev-mi-region"
+    ]
+  },
+  "explore": {
+    "needs_review": true,
+    "intro": "Open the 3D heart and find the four vessels below. Rotate the model: two of them are easiest to see from the front, and the grooves between the chambers show you where to look.",
+    "structures": [
+      {
+        "id": "left_coronary_artery",
+        "label": "Left coronary artery",
+        "hint": "A short trunk leaving the root of the aorta on the left, just above the aortic valve.",
+        "fact": "It supplies the left side of the heart: the left atrium, the left ventricle and the interventricular septum.",
+        "evidence": [
+          "ev-first-branches",
+          "ev-lca-territory"
+        ]
+      },
+      {
+        "id": "anterior_interventricular_artery",
+        "label": "Anterior interventricular artery (LAD)",
+        "hint": "Runs down the front of the heart in the groove between the two ventricles.",
+        "fact": "Also called the left anterior descending artery. It is the larger of the two branches of the left coronary artery.",
+        "evidence": [
+          "ev-lad"
+        ]
+      },
+      {
+        "id": "circumflex_artery",
+        "label": "Circumflex artery",
+        "hint": "Curves to the left in the groove between the atria and the ventricles (the coronary sulcus).",
+        "fact": "The other branch of the left coronary artery. It follows the coronary sulcus around the left side of the heart.",
+        "evidence": [
+          "ev-circumflex"
+        ]
+      },
+      {
+        "id": "right_coronary_artery",
+        "label": "Right coronary artery",
+        "hint": "Leaves the root of the aorta at the front and runs to the right in the coronary sulcus.",
+        "fact": "It supplies the right atrium, parts of both ventricles and, in most people, the SA and AV nodes.",
+        "evidence": [
+          "ev-rca-territory",
+          "ev-rca-nodes"
+        ]
+      }
+    ],
+    "fallback": {
+      "figure": "coronary-arteries-labelled.svg",
+      "alt": "Schematic front view of the heart with the left coronary artery, anterior interventricular artery (LAD), circumflex artery and right coronary artery labelled.",
+      "note": "The 3D heart could not be opened. Use this labelled diagram instead: find each of the four vessels and read where it runs."
+    }
+  },
+  "explain": {
+    "needs_review": true,
+    "cards": [
+      {
+        "id": "first-branches",
+        "title": "The heart feeds itself first",
+        "body": "The coronary arteries are the first branches of the aorta. They leave from two of the three small pouches (aortic sinuses) just above the aortic valve: one gives the left coronary artery, one gives the right.",
+        "patient_link": "For the patient: the blocked vessel is one of these first branches of the aorta.",
+        "evidence": [
+          "ev-first-branches",
+          "ev-sinuses"
+        ]
+      },
+      {
+        "id": "left-two-branches",
+        "title": "Left coronary artery: two branches",
+        "body": "The left coronary artery divides into the circumflex artery, which follows the coronary sulcus to the left, and the larger anterior interventricular artery (LAD), which runs down the front in the anterior interventricular sulcus. Together they supply the left atrium, the left ventricle and the interventricular septum.",
+        "evidence": [
+          "ev-lca-territory",
+          "ev-circumflex",
+          "ev-lad"
+        ]
+      },
+      {
+        "id": "right-coronary",
+        "title": "Right coronary artery: round the right and underneath",
+        "body": "The right coronary artery follows the coronary sulcus to the right and supplies the right atrium and parts of both ventricles. On the back of the heart it gives the posterior interventricular artery, which runs toward the apex and supplies the septum and parts of both ventricles.",
+        "evidence": [
+          "ev-rca-territory",
+          "ev-pda-origin",
+          "ev-pda-territory"
+        ]
+      },
+      {
+        "id": "nodes",
+        "title": "The pacemaker depends on it too",
+        "body": "In most people, branches of the right coronary artery also supply the sinoatrial (SA) node and the atrioventricular (AV) node. That is why a blocked right coronary artery can disturb the heart's rhythm as well as its muscle. In some people the artery to the SA node comes from the circumflex artery instead.",
+        "evidence": [
+          "ev-rca-nodes",
+          "ev-sna-origin"
+        ]
+      },
+      {
+        "id": "squeezed-in-systole",
+        "title": "Squeezed in systole: the inner layer is most at risk",
+        "body": "Coronary flow peaks while the heart muscle is relaxed (diastole) and almost stops while it contracts, because the contracting muscle squeezes the vessels inside its own wall. The inner layer of the thick left ventricle (the subendocardium) is squeezed hardest, so it is the most vulnerable part of the heart when blood supply falls short.",
+        "evidence": [
+          "ev-flow-cycles",
+          "ev-diastole",
+          "ev-compression"
+        ],
+        "source_status": "partly_sourced"
+      },
+      {
+        "id": "venous-return",
+        "title": "The way back: the coronary sinus",
+        "body": "After passing through the capillaries of the heart muscle, most of the venous blood is collected by the cardiac veins into the coronary sinus, a large vein on the back of the heart. The coronary sinus empties into the right atrium.",
+        "evidence": [
+          "ev-veins-sinus",
+          "ev-sinus-ra"
+        ]
+      },
+      {
+        "id": "small-connections",
+        "title": "Small connections, big consequences",
+        "body": "Branches of the coronary arteries do join each other (anastomoses), but in the heart these joins are very small. When one artery is blocked, its neighbours usually cannot take over, and the muscle supplied by that artery dies. This is a myocardial infarction.",
+        "returns_to_puzzle": true,
+        "patient_link": "Back to your first answer about the patient.",
+        "evidence": [
+          "ev-anastomoses",
+          "ev-mi-region"
+        ]
+      }
+    ]
+  },
+  "why": {
+    "needs_review": true,
+    "prompt": "In your own words: why does blocking one coronary artery kill one region of the heart muscle, while the rest of the heart keeps its blood supply?",
+    "key_points": [
+      {
+        "id": "own-region",
+        "text": "Each coronary artery supplies its own region of the heart muscle."
+      },
+      {
+        "id": "small-anastomoses",
+        "text": "The connections (anastomoses) between coronary branches are very small, so neighbouring arteries cannot replace the blocked one."
+      },
+      {
+        "id": "constant-demand",
+        "text": "Heart muscle works without rest and needs a reliable supply of oxygen, so muscle without flow dies (infarction)."
+      },
+      {
+        "id": "artery-predicts-region",
+        "text": "Which region is lost depends on which artery is blocked."
+      }
+    ],
+    "evidence": [
+      "ev-anastomoses",
+      "ev-dedicated",
+      "ev-mi-region"
+    ]
+  },
+  "compare": {
+    "needs_review": true,
+    "intro": "Two patients, two different blocked arteries. Fill in the empty cells first, then check.",
+    "columns": [
+      {
+        "id": "lad",
+        "title": "LAD occlusion",
+        "figure": "coronary-occlusion-lad.svg",
+        "alt": "Schematic front view of the heart with the anterior interventricular artery blocked and the region beyond it shaded."
+      },
+      {
+        "id": "rca",
+        "title": "Right coronary occlusion",
+        "figure": "coronary-occlusion-rca.svg",
+        "alt": "Schematic front view of the heart with the right coronary artery blocked near its origin and the lower border shaded, where the region at risk continues onto the underside of the heart."
+      }
+    ],
+    "rows": [
+      {
+        "id": "artery",
+        "label": "Blocked artery",
+        "fill": false,
+        "cells": {
+          "lad": "Anterior interventricular artery (LAD), a branch of the left coronary artery",
+          "rca": "Right coronary artery"
+        },
+        "evidence": [
+          "ev-lad",
+          "ev-rca-territory"
+        ]
+      },
+      {
+        "id": "course",
+        "label": "Where it runs",
+        "fill": false,
+        "cells": {
+          "lad": "Down the front of the heart, in the anterior interventricular sulcus",
+          "rca": "To the right in the coronary sulcus, then onto the back of the heart, where it gives the posterior interventricular artery"
+        },
+        "evidence": [
+          "ev-lad",
+          "ev-rca-territory",
+          "ev-pda-origin"
+        ]
+      },
+      {
+        "id": "wall",
+        "label": "Wall most at risk",
+        "fill": true,
+        "cells": {
+          "lad": "Front (anterior) wall of the left ventricle and the interventricular septum",
+          "rca": "Underside (inferior wall) of the left ventricle, and the right ventricle"
+        },
+        "distractors": [
+          "Side (lateral) wall of the left ventricle only"
+        ],
+        "evidence": [
+          "ev-lca-territory",
+          "ev-lad",
+          "ev-marginal",
+          "ev-pda-territory",
+          "ev-litfl-walls",
+          "ev-litfl-inferior-wall"
+        ],
+        "note": "The right ventricle is often involved too when the right coronary artery is blocked near its origin."
+      },
+      {
+        "id": "ecg-leads",
+        "label": "Typical ECG leads with ST elevation",
+        "fill": true,
+        "cells": {
+          "lad": "Chest (precordial) leads V1 to V4, and as far as V6 in a larger infarct",
+          "rca": "II, III and aVF (the leads that face the underside of the heart)"
+        },
+        "distractors": [
+          "I and aVL only (the high lateral leads)"
+        ],
+        "evidence": [
+          "ev-litfl-anterior-leads",
+          "ev-litfl-anteroseptal",
+          "ev-litfl-lad",
+          "ev-litfl-inferior-leads",
+          "ev-litfl-culprit",
+          "ev-litfl-rca-usual"
+        ],
+        "note": "Usually, not always. ST elevation in II, III and aVF most often comes from a blocked right coronary artery, but in some people the circumflex artery supplies this wall and gives the same picture."
+      }
+    ]
+  },
+  "finish": {
+    "needs_review": true,
+    "quiz": [
+      {
+        "id": "q-origin",
+        "question": "Where do the coronary arteries arise?",
+        "options": [
+          "From the pulmonary trunk, just above the pulmonary valve",
+          "From the first part of the aorta, just above the aortic valve",
+          "From the arch of the aorta, beside the arteries to the head and arms",
+          "Directly from the cavity of the left ventricle"
+        ],
+        "answer": 1,
+        "explanation": "The coronary arteries are the first branches of the aorta. They leave from two of the three aortic sinuses, just above the aortic valve.",
+        "source": "OpenStax Anatomy and Physiology 2e, 19.1 Heart Anatomy",
+        "evidence": [
+          "ev-first-branches",
+          "ev-sinuses"
+        ]
+      },
+      {
+        "id": "q-left-branches",
+        "question": "Which two arteries are the major branches of the left coronary artery?",
+        "options": [
+          "Circumflex artery and posterior interventricular artery",
+          "Marginal artery and anterior interventricular artery (LAD)",
+          "Circumflex artery and anterior interventricular artery (LAD)",
+          "Marginal artery and posterior interventricular artery"
+        ],
+        "answer": 2,
+        "explanation": "The left coronary artery gives the circumflex artery, which follows the coronary sulcus to the left, and the larger anterior interventricular artery (LAD), which follows the anterior interventricular sulcus.",
+        "source": "OpenStax Anatomy and Physiology 2e, 19.1 Heart Anatomy",
+        "evidence": [
+          "ev-circumflex",
+          "ev-lad"
+        ]
+      },
+      {
+        "id": "q-flow-timing",
+        "question": "When is blood flow through the coronary arteries greatest?",
+        "options": [
+          "While the heart muscle is contracting",
+          "While the heart muscle is relaxed",
+          "It is the same throughout the heartbeat",
+          "Only at the moment the aortic valve opens"
+        ],
+        "answer": 1,
+        "explanation": "Coronary flow cycles with the heartbeat: it peaks while the heart muscle is relaxed (diastole) and almost stops while the muscle is contracting.",
+        "source": "OpenStax Anatomy and Physiology 2e, 19.1 Heart Anatomy and 19.3 Cardiac Cycle",
+        "evidence": [
+          "ev-flow-cycles",
+          "ev-diastole"
+        ]
+      },
+      {
+        "id": "q-anastomoses",
+        "question": "The branches of the coronary arteries are joined by anastomoses. Why does a blocked coronary artery still often cause a myocardial infarction?",
+        "options": [
+          "The anastomoses in the heart are very small",
+          "The anastomoses only open while the muscle is contracting",
+          "The anastomoses carry blood away from the heart muscle",
+          "The anastomoses connect the coronary arteries only to veins"
+        ],
+        "answer": 0,
+        "explanation": "Anastomoses let blood reach a region by another route, but in the heart they are very small. The neighbouring arteries usually cannot replace a blocked one, so the cells supplied by that vessel die.",
+        "source": "OpenStax Anatomy and Physiology 2e, 19.1 Heart Anatomy",
+        "evidence": [
+          "ev-anastomoses"
+        ]
+      },
+      {
+        "id": "q-pda",
+        "question": "On the back of the heart, which artery normally gives rise to the posterior interventricular (posterior descending) artery?",
+        "options": [
+          "Anterior interventricular artery (LAD)",
+          "Left coronary artery, before it divides",
+          "Right coronary artery",
+          "Pulmonary trunk"
+        ],
+        "answer": 2,
+        "explanation": "The right coronary artery follows the coronary sulcus to the back of the heart, where it gives the posterior interventricular artery. That artery runs toward the apex and supplies the septum and parts of both ventricles.",
+        "source": "OpenStax Anatomy and Physiology 2e, 19.1 Heart Anatomy",
+        "evidence": [
+          "ev-pda-origin",
+          "ev-pda-territory"
+        ]
+      }
+    ],
+    "key_points": [
+      "The coronary arteries are the first branches of the aorta, and their flow peaks while the heart muscle is relaxed.",
+      "Left coronary artery: circumflex and anterior interventricular (LAD). Right coronary artery: marginal branches and the posterior interventricular artery.",
+      "The connections between coronary arteries are very small, so a blocked artery means infarction of the region it supplies. Know the artery and you can predict the wall."
+    ],
+    "station_library": {
+      "title": "OSCE station library",
+      "invite": "Ready to meet a virtual patient? Choose a station from the library and take the history yourself."
+    }
+  },
+  "sources": [
+    {
+      "id": "openstax-ap2e-19-1",
+      "title": "OpenStax Anatomy and Physiology 2e, 19.1 Heart Anatomy",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-28",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-19-3",
+      "title": "OpenStax Anatomy and Physiology 2e, 19.3 Cardiac Cycle",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-3-cardiac-cycle",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-28",
+      "status": "opened"
+    },
+    {
+      "id": "litfl-anterior",
+      "title": "LITFL ECG Library: Anterior Myocardial Infarction",
+      "url": "https://litfl.com/anterior-myocardial-infarction-ecg-library/",
+      "source_type": "educational_website",
+      "opened": "2026-12-28",
+      "status": "opened",
+      "licence": "CC BY-NC-SA 4.0"
+    },
+    {
+      "id": "litfl-inferior",
+      "title": "LITFL ECG Library: Inferior STEMI",
+      "url": "https://litfl.com/inferior-stemi-ecg-library/",
+      "source_type": "educational_website",
+      "opened": "2026-12-28",
+      "status": "opened",
+      "licence": "CC BY-NC-SA 4.0"
+    },
+    {
+      "id": "vhlab-rca",
+      "title": "Atlas of Human Cardiac Anatomy (University of Minnesota): Right Coronary Artery",
+      "url": "https://www.vhlab.umn.edu/atlas/coronary-arteries/right-coronary-artery/index.shtml",
+      "source_type": "atlas",
+      "opened": "2026-12-28",
+      "status": "opened"
+    },
+    {
+      "id": "vhlab-cardiac-veins",
+      "title": "Atlas of Human Cardiac Anatomy (University of Minnesota): Cardiac Veins",
+      "url": "https://www.vhlab.umn.edu/atlas/cardiac-veins/index.shtml",
+      "source_type": "atlas",
+      "opened": "2026-12-28",
+      "status": "opened"
+    },
+    {
+      "id": "pmc5153018",
+      "title": "Atrial Coronary Arteries: Anatomy And Atrial Perfusion Territories (Journal of Atrial Fibrillation, 2011)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5153018/",
+      "source_type": "journal_article",
+      "opened": "2026-12-28",
+      "status": "opened"
+    },
+    {
+      "id": "cvphysiology-bf001",
+      "title": "CV Physiology (R. E. Klabunde): Coronary Anatomy and Blood Flow",
+      "url": "https://cvphysiology.com/blood-flow/bf001",
+      "source_type": "educational_website",
+      "opened": "2026-12-28",
+      "status": "opened"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-dedicated",
+      "source": "openstax-ap2e-19-1",
+      "section": "Coronary Circulation",
+      "quote": "Like all other cells, a cardiomyocyte requires a reliable supply of oxygen and nutrients, and a way to remove wastes, so it needs a dedicated, complex, and extensive coronary circulation."
+    },
+    {
+      "id": "ev-flow-cycles",
+      "source": "openstax-ap2e-19-1",
+      "section": "Coronary Circulation",
+      "quote": "coronary circulation is not continuous; rather, it cycles, reaching a peak when the heart muscle is relaxed and nearly ceasing while it is contracting."
+    },
+    {
+      "id": "ev-first-branches",
+      "source": "openstax-ap2e-19-1",
+      "section": "Coronary Arteries",
+      "quote": "The first portion of the aorta after it arises from the left ventricle gives rise to the coronary arteries."
+    },
+    {
+      "id": "ev-sinuses",
+      "source": "openstax-ap2e-19-1",
+      "section": "Coronary Arteries",
+      "quote": "There are three dilations in the wall of the aorta just superior to the aortic semilunar valve. Two of these, the left posterior aortic sinus and anterior aortic sinus, give rise to the left and right coronary arteries, respectively."
+    },
+    {
+      "id": "ev-lca-territory",
+      "source": "openstax-ap2e-19-1",
+      "section": "Coronary Arteries",
+      "quote": "The left coronary artery distributes blood to the left side of the heart, the left atrium and ventricle, and the interventricular septum."
+    },
+    {
+      "id": "ev-circumflex",
+      "source": "openstax-ap2e-19-1",
+      "section": "Coronary Arteries",
+      "quote": "The circumflex artery arises from the left coronary artery and follows the coronary sulcus to the left."
+    },
+    {
+      "id": "ev-lad",
+      "source": "openstax-ap2e-19-1",
+      "section": "Coronary Arteries",
+      "quote": "The larger anterior interventricular artery, also known as the left anterior descending artery (LAD), is the second major branch arising from the left coronary artery. It follows the anterior interventricular sulcus around the pulmonary trunk."
+    },
+    {
+      "id": "ev-anastomoses",
+      "source": "openstax-ap2e-19-1",
+      "section": "Coronary Arteries",
+      "quote": "The anastomoses in the heart are very small. Therefore, this ability is somewhat restricted in the heart so a coronary artery blockage often results in death of the cells (myocardial infarction) supplied by the particular vessel."
+    },
+    {
+      "id": "ev-rca-territory",
+      "source": "openstax-ap2e-19-1",
+      "section": "Coronary Arteries",
+      "quote": "The right coronary artery proceeds along the coronary sulcus and distributes blood to the right atrium, portions of both ventricles, and the heart conduction system."
+    },
+    {
+      "id": "ev-marginal",
+      "source": "openstax-ap2e-19-1",
+      "section": "Coronary Arteries",
+      "quote": "The marginal arteries supply blood to the superficial portions of the right ventricle."
+    },
+    {
+      "id": "ev-pda-origin",
+      "source": "openstax-ap2e-19-1",
+      "section": "Coronary Arteries",
+      "quote": "On the posterior surface of the heart, the right coronary artery gives rise to the posterior interventricular artery, also known as the posterior descending artery."
+    },
+    {
+      "id": "ev-pda-territory",
+      "source": "openstax-ap2e-19-1",
+      "section": "Coronary Arteries",
+      "quote": "It runs along the posterior portion of the interventricular sulcus toward the apex of the heart, giving rise to branches that supply the interventricular septum and portions of both ventricles."
+    },
+    {
+      "id": "ev-mi-region",
+      "source": "openstax-ap2e-19-1",
+      "section": "Diseases of the Heart: Myocardial Infarction",
+      "quote": "It normally results from a lack of blood flow (ischemia) and oxygen (hypoxia) to a region of the heart, resulting in death of the cardiac muscle cells."
+    },
+    {
+      "id": "ev-diastole",
+      "source": "openstax-ap2e-19-3",
+      "section": "Cardiac Cycle (introduction)",
+      "quote": "The period of relaxation that occurs as the chambers fill with blood is called diastole."
+    },
+    {
+      "id": "ev-sinus-ra",
+      "source": "openstax-ap2e-19-1",
+      "section": "Coronary Veins",
+      "quote": "The coronary sinus is a large, thin-walled vein on the posterior surface of the heart lying within the atrioventricular sulcus and emptying directly into the right atrium."
+    },
+    {
+      "id": "ev-veins-sinus",
+      "source": "vhlab-cardiac-veins",
+      "section": "Cardiac Veins",
+      "quote": "Most cardiac veins collect and return blood to the right atrium through the coronary sinus"
+    },
+    {
+      "id": "ev-rca-nodes",
+      "source": "vhlab-rca",
+      "section": "Importance in cardiovascular diseases",
+      "quote": "the right coronary artery branches supply the sinus and atrioventricular nodes; hence, blockage in these vessels can lead to conduction abnormalities."
+    },
+    {
+      "id": "ev-sna-origin",
+      "source": "pmc5153018",
+      "section": "Sinus node artery",
+      "quote": "It arises either from the RCA or LCX."
+    },
+    {
+      "id": "ev-compression",
+      "source": "cvphysiology-bf001",
+      "section": "Features of coronary blood flow",
+      "quote": "Because of extravascular compression, the endocardium is more susceptible to ischemia, especially at lower perfusion pressures."
+    },
+    {
+      "id": "ev-litfl-anterior-leads",
+      "source": "litfl-anterior",
+      "section": "ECG Features of Anterior STEMI",
+      "quote": "ST segment elevation with subsequent Q wave formation in precordial leads (V1-6) +/- high lateral leads."
+    },
+    {
+      "id": "ev-litfl-anteroseptal",
+      "source": "litfl-anterior",
+      "section": "Patterns of anterior infarction",
+      "quote": "Anteroseptal = V1-4"
+    },
+    {
+      "id": "ev-litfl-lad",
+      "source": "litfl-anterior",
+      "section": "Clinical Relevance of Anterior Myocardial Infarction",
+      "quote": "Anterior STEMI usually results from occlusion of the left anterior descending artery (LAD)."
+    },
+    {
+      "id": "ev-litfl-walls",
+      "source": "litfl-anterior",
+      "section": "Other important ECG patterns",
+      "quote": "to supply both the anterior and inferior walls of the left ventricle"
+    },
+    {
+      "id": "ev-litfl-inferior-leads",
+      "source": "litfl-inferior",
+      "section": "ECG features of inferior STEMI",
+      "quote": "ST elevation in leads II, III, aVF"
+    },
+    {
+      "id": "ev-litfl-culprit",
+      "source": "litfl-inferior",
+      "section": "Which Artery is the Culprit?",
+      "quote": "Inferior STEMI can result from occlusion of any of the three main coronary arteries:"
+    },
+    {
+      "id": "ev-litfl-rca-usual",
+      "source": "litfl-inferior",
+      "section": "Which Artery is the Culprit?",
+      "quote": "Dominant right coronary artery (RCA) in 80% of cases"
+    },
+    {
+      "id": "ev-litfl-inferior-wall",
+      "source": "litfl-inferior",
+      "section": "Which Artery is the Culprit?",
+      "quote": "While both RCA and LCx occlusion may cause infarction of the inferior wall"
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "puzzle.chamber-blood",
+        "why": "UNSOURCED. The feedback says only a very thin inner layer of the wall can be fed from the blood in the chambers. No opened open-access page states this (searched 2026-12-28: OpenStax, Visible Heart atlas, CV Physiology, one web search). Doctor to confirm or give a source."
+      },
+      {
+        "key": "explain.squeezed-in-systole",
+        "why": "Partly sourced. Flow peaking in relaxation is OpenStax 19.1. Systolic compression and the greater susceptibility of the inner layer are from CV Physiology (Klabunde), a source added by the developer's assistant and not on the original list; that page says 'endocardium' and does not name the left ventricle. 'Subendocardium of the left ventricle' follows the Year 2 scope and needs a doctor's check."
+      },
+      {
+        "key": "explain.nodes",
+        "why": "Wording 'in most people' on purpose, with no percentages: opened sources disagree (Visible Heart atlas: SA nodal artery from the right coronary in about 50 to 73% and AV nodal artery in 50 to 60%; PMC5153018: sinus node artery from the right coronary in 55%)."
+      },
+      {
+        "key": "explain.venous-return",
+        "why": "'Most' with no percentage. Sourced: Visible Heart atlas (cardiac veins) and OpenStax 19.1 (coronary sinus empties into the right atrium). Anterior cardiac veins and smallest veins are left out to keep one idea per card."
+      },
+      {
+        "key": "compare.ecg-leads",
+        "why": "Now sourced from LITFL (anterior MI and inferior STEMI pages, opened 2026-12-28, HTTP 200, no bot check). The note says inferior ST elevation is usually, not always, the right coronary artery; LITFL's percentages are kept only in the evidence quotes, not in lesson text. Doctor to confirm the simplification 'V1 to V4, as far as V6'."
+      },
+      {
+        "key": "compare.wall",
+        "why": "Territories from OpenStax 19.1; the wall names 'anterior' and 'inferior' from LITFL. The note on right ventricular involvement rests on OpenStax (marginal arteries supply the right ventricle) and is a simplification."
+      },
+      {
+        "key": "coronary-dominance",
+        "why": "Dominance is not named and no proportions are given. The lesson only says that in some people the circumflex supplies the inferior wall or the SA node. Doctor to decide whether the word 'dominance' should be taught here."
+      },
+      {
+        "key": "explain.first-branches",
+        "why": "OpenStax names the sinuses 'left posterior aortic sinus' and 'anterior aortic sinus'. The lesson says 'two of the three aortic sinuses'. Doctor to say whether the sinus names should be taught."
+      },
+      {
+        "key": "puzzle",
+        "why": "Vignette authored for this lesson (no real patient, no name). Not graded: options have no correct flag; the feedback is shown later, on the last explain card."
+      },
+      {
+        "key": "finish.station_library",
+        "why": "Neutral link to the OSCE station library, not to one case, so no station's diagnosis is hinted at."
+      },
+      {
+        "key": "figures",
+        "why": "Three schematic figures (coronary-arteries-labelled.svg, coronary-occlusion-lad.svg, coronary-occlusion-rca.svg) are simple original drawings made for this lesson, not copied from any source and not to scale. Doctor to check that vessels and shaded regions are placed acceptably."
+      },
+      {
+        "key": "licence",
+        "why": "OpenStax pages state CC BY-NC-SA 4.0; the attribution line is shown on the lesson's sources screen. Lesson text is in our own words. Quotes are provenance for the reviewer and are not shown to students. LITFL, the Visible Heart atlas, PMC5153018 and CV Physiology are cited by title and link only."
+      },
+      {
+        "key": "lectures",
+        "why": "The An-Najah Year 2 lectures were read for scope only (which topics belong in Year 2). No lecture text, figure or number was copied into this lesson."
+      }
+    ]
+  }
+}

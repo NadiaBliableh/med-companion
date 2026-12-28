@@ -28,6 +28,8 @@ import 'package:mobile/osce_prep/prep_lesson_link.dart';
 import 'package:mobile/osce_prep/prep_models.dart';
 import 'package:mobile/osce_prep/prep_progress.dart';
 import 'package:mobile/osce_prep/prep_repository.dart';
+import 'package:mobile/patient_first/pf_lesson_screen.dart';
+import 'package:mobile/patient_first/pf_models.dart';
 import 'package:mobile/profile/profile_api.dart';
 
 /// يقرأ ملفات assets الحقيقية من القرص.
@@ -125,6 +127,8 @@ void main() {
   group('spiral.json', () {
     final c = _curriculum();
     final catalog = _catalog();
+    final pfCatalog = PfCatalog.fromJson(
+        jsonDecode(File(PfRepository.catalogAsset).readAsStringSync()) as Map<String, dynamic>);
     SpiralSubject subject(String id) => c.subject(id)!;
     List<SpiralLink> linksOf(SpiralLinkKind k) => [
           for (final s in c.subjects)
@@ -238,6 +242,14 @@ void main() {
               expect(File(ref.asset!).existsSync(), isTrue, reason: ref.asset);
               expect(spiralLinkTitle(link, catalog), ref.title.text);
               expect(screen, isA<PrepLessonByIdScreen>());
+            case SpiralLinkKind.patientFirstLesson:
+              // a "patient first" lesson: listed in its own catalog, file on disk, same title
+              final ref = pfCatalog.byId(link.lessonId!);
+              expect(ref, isNotNull, reason: where);
+              expect(ref!.available, isTrue, reason: '$where ${link.lessonId}');
+              expect(File(ref.asset!).existsSync(), isTrue, reason: ref.asset);
+              expect(link.title!.en, ref.title, reason: where);
+              expect(screen, isA<PatientFirstLessonByIdScreen>());
             case SpiralLinkKind.osceCases:
               expect(link.specialties.isEmpty, isNot(link.caseKeys.isEmpty), reason: '$where: one of the two');
               for (final sp in link.specialties) {
@@ -261,7 +273,8 @@ void main() {
       final anatomy = subject('y2-anatomy-thorax-abdomen-pelvis'), physio = subject('y2-physiology-1');
       // the five heart lessons and the 3D explorer: Year 2 anatomy + physiology, both cardiovascular
       expect([for (final l in anatomy.links) l.lessonKey ?? l.kind.code],
-          ['cv_heart_chambers', 'cv_valves_great_vessels', 'heart_explorer']);
+          ['cv_heart_chambers', 'cv_valves_great_vessels', 'patient_first_lesson', 'heart_explorer']);
+      expect(linksOf(SpiralLinkKind.patientFirstLesson).map((l) => l.lessonId), ['bs.cvs.coronary-circulation']);
       expect([for (final l in physio.links) ?l.lessonKey], ['cv_blood_flow', 'cv_cardiac_cycle', 'cv_conduction_system']);
       for (final s in [anatomy, physio]) {
         expect(s.systems.map((x) => x.id), contains('cardiovascular'));
@@ -557,8 +570,10 @@ void main() {
       expect(find.text('Anatomy (Thorax, Abdomen, Pelvis)'), findsOneWidget);
       expect(find.text('Heart Chambers'), findsOneWidget);
       expect(find.text('3D heart explorer'), findsOneWidget);
-      expect(_k('spiral-link-2'), findsOneWidget);
-      expect(_k('spiral-link-3'), findsNothing);
+      expect(find.text('Coronary circulation'), findsOneWidget); // the "patient first" lesson
+      expect(find.text('Patient-first lesson'), findsOneWidget);
+      expect(_k('spiral-link-3'), findsOneWidget);
+      expect(_k('spiral-link-4'), findsNothing);
       await tap(tester, 'spiral-link-0');
       expect(opened.last.lessonKey, 'cv_heart_chambers');
       await back(tester);

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "format": "patient_first",
+  "lessons": [
+    {
+      "id": "bs.test.fixture-lesson",
+      "title": "Fixture lesson",
+      "minutes": 3,
+      "status": "available",
+      "asset": "test/patient_first/fixtures/bs.test.fixture-lesson.json"
+    },
+    {
+      "id": "bs.test.not-ready",
+      "title": "Not ready",
+      "status": "coming_soon"
+    }
+  ]
+}

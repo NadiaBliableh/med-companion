@@ -340,6 +340,14 @@
               }
             },
             {
+              "kind": "patient_first_lesson",
+              "lesson_id": "bs.cvs.coronary-circulation",
+              "title": {
+                "ar": "Coronary circulation",
+                "en": "Coronary circulation"
+              }
+            },
+            {
               "kind": "heart_explorer",
               "title": {
                 "ar": "مستكشف القلب ثلاثي الأبعاد",

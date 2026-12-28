@@ -1,0 +1,207 @@
+{
+  "format": "patient_first",
+  "version": 1,
+  "id": "bs.test.fixture-lesson",
+  "title": "Fixture lesson",
+  "summary": "Placeholder text for tests. Not medical content.",
+  "minutes": 3,
+  "needs_review": true,
+  "puzzle": {
+    "needs_review": true,
+    "vignette": "Fixture vignette: a test patient with a test complaint.",
+    "question": "Fixture puzzle question?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fixture option A",
+        "feedback": "Fixture feedback A"
+      },
+      {
+        "id": "b",
+        "text": "Fixture option B",
+        "feedback": "Fixture feedback B"
+      }
+    ],
+    "evidence": [
+      "fx-ev"
+    ]
+  },
+  "explore": {
+    "needs_review": true,
+    "model": "figure",
+    "intro": "Fixture explore intro.",
+    "structures": [
+      {
+        "id": "part_one",
+        "label": "Fixture part one",
+        "hint": "Fixture hint one",
+        "fact": "Fixture fact one",
+        "evidence": [
+          "fx-ev"
+        ]
+      },
+      {
+        "id": "part_two",
+        "label": "Fixture part two",
+        "hint": "Fixture hint two",
+        "fact": "Fixture fact two"
+      }
+    ],
+    "fallback": {
+      "figure": "fixture-parts.svg",
+      "alt": "Fixture diagram alt text.",
+      "note": "Fixture diagram note."
+    }
+  },
+  "explain": {
+    "needs_review": true,
+    "cards": [
+      {
+        "id": "one",
+        "title": "Fixture card one",
+        "body": "Fixture body one.",
+        "evidence": [
+          "fx-ev"
+        ]
+      },
+      {
+        "id": "two",
+        "title": "Fixture card two",
+        "body": "Fixture body two.",
+        "patient_link": "Fixture patient link."
+      },
+      {
+        "id": "three",
+        "title": "Fixture card three",
+        "body": "Fixture body three."
+      },
+      {
+        "id": "four",
+        "title": "Fixture card four",
+        "body": "Fixture body four.",
+        "returns_to_puzzle": true
+      }
+    ]
+  },
+  "why": {
+    "needs_review": true,
+    "prompt": "Fixture why prompt?",
+    "key_points": [
+      {
+        "id": "k1",
+        "text": "Fixture key idea one"
+      },
+      {
+        "id": "k2",
+        "text": "Fixture key idea two"
+      }
+    ]
+  },
+  "compare": {
+    "needs_review": true,
+    "intro": "Fixture compare intro.",
+    "columns": [
+      {
+        "id": "left",
+        "title": "Fixture left",
+        "figure": "fixture-left.svg",
+        "alt": "Fixture left alt."
+      },
+      {
+        "id": "right",
+        "title": "Fixture right",
+        "figure": "fixture-right.svg",
+        "alt": "Fixture right alt."
+      }
+    ],
+    "rows": [
+      {
+        "id": "shown",
+        "label": "Fixture shown row",
+        "fill": false,
+        "cells": {
+          "left": "Shown left",
+          "right": "Shown right"
+        }
+      },
+      {
+        "id": "filled",
+        "label": "Fixture fill row",
+        "fill": true,
+        "cells": {
+          "left": "Fill left",
+          "right": "Fill right"
+        },
+        "distractors": [
+          "Fill wrong"
+        ],
+        "note": "Fixture row note.",
+        "evidence": [
+          "fx-ev"
+        ]
+      }
+    ]
+  },
+  "finish": {
+    "needs_review": true,
+    "quiz": [
+      {
+        "id": "q-one",
+        "question": "Fixture question one?",
+        "options": [
+          "One A",
+          "One B"
+        ],
+        "answer": 0,
+        "explanation": "Fixture explanation one."
+      },
+      {
+        "id": "q-two",
+        "question": "Fixture question two?",
+        "options": [
+          "Two A",
+          "Two B",
+          "Two C"
+        ],
+        "answer": 2,
+        "explanation": "Fixture explanation two."
+      },
+      {
+        "id": "q-three",
+        "question": "Fixture question three?",
+        "options": [
+          "Three A",
+          "Three B"
+        ],
+        "answer": 1,
+        "explanation": "Fixture explanation three."
+      }
+    ],
+    "key_points": [
+      "Fixture point one",
+      "Fixture point two",
+      "Fixture point three"
+    ],
+    "station_library": {
+      "title": "OSCE station library",
+      "invite": "Fixture invite."
+    }
+  },
+  "sources": [
+    {
+      "id": "fx-source",
+      "title": "Fixture source",
+      "url": "https://example.org/fixture",
+      "licence": "CC BY 4.0",
+      "attribution": "Fixture attribution line."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "fx-ev",
+      "source": "fx-source",
+      "section": "Fixture",
+      "quote": "Fixture quote."
+    }
+  ]
+}

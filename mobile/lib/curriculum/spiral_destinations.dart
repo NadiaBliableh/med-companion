@@ -9,11 +9,13 @@ import '../learn/learn_models.dart';
 import '../learn/learn_service.dart';
 import '../learn/learn_widgets.dart';
 import '../learn/lesson_detail_screen.dart';
+import '../osce/osce_library_screen.dart';
 import '../osce/osce_models.dart';
 import '../osce/osce_service.dart';
 import '../osce/osce_specialty_screen.dart';
 import '../osce_prep/prep_lesson_link.dart';
 import '../osce_prep/prep_screens.dart';
+import '../patient_first/pf_lesson_screen.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
 import 'spiral_models.dart';
@@ -37,6 +39,13 @@ Widget spiralDestination(
       return PrepLessonByIdScreen(
         lessonId: link.lessonId!,
         loadCases: api == null ? null : OsceService(api).getCases,
+      );
+    case SpiralLinkKind.patientFirstLesson:
+      // الدرس نفسه لا يحتاج الخادم؛ رابط مكتبة المحطات في خاتمته يحتاج جلسة.
+      return PatientFirstLessonByIdScreen(
+        lessonId: link.lessonId!,
+        stationLibraryBuilder:
+            api == null ? null : (_) => OsceLibraryScreen(api: api, onSignedOut: onSignedOut),
       );
     case SpiralLinkKind.lesson:
       if (api == null) return _SpiralMessageScreen(title: title);

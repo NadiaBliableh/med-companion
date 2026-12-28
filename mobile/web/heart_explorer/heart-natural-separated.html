@@ -384,6 +384,15 @@
       pulmonary_valve:['anterior semilunar leaflet of pulmonary valve','left semilunar leaflet of pulmonary valve','right semilunar leaflet of pulmonary valve'],
       aortic_valve:['left coronary leaflet','right coronary leaflet','non-coronary leaflet']
     };
+    // Coronary arteries (names verified in heart-natural.glb). Off by default, so
+    // existing lessons and labs keep their tap and highlight behaviour: a lesson
+    // turns them on by sending simulation.update with coronary:true.
+    const CORONARY_NODES={
+      left_coronary_artery:['left coronary artery'],
+      anterior_interventricular_artery:['anterior interventricular artery'],
+      circumflex_artery:['circumflex artery of heart'],
+      right_coronary_artery:['right coronary artery']
+    };
     const INTERNAL_VALVE_IDS=['tricuspid','pulmonary_valve','mitral','aortic_valve'];
     const PRACTICE_PICK_IDS=new Set([...INTERNAL_VALVE_IDS,'aorta','pulmonary_veins','pulmonary_arteries']);
 
@@ -613,6 +622,7 @@
     }
     function applyFlutterMessage(m){const c=document.getElementById('heart').components['heart-explorer'];if(!c||!c.root)return;const p=m.payload||{};
       if(m.type==='simulation.update'){
+        if(p.coronary===true&&!Object.hasOwn(STRUCTURE_NODES,'left_coronary_artery'))Object.assign(STRUCTURE_NODES,CORONARY_NODES);
         if(p.lessonId===2&&viewerQuery.get('valveLab')==='1'){updateValveLab(c,p);return;}
         if(p.lessonId===3&&p.journey===true&&viewerQuery.get('circulationLab')==='1'){updateCirculationLab(c,p);return;}
         if(p.lessonId===4&&p.cardiac===true&&viewerQuery.get('cardiacLab')==='1'){

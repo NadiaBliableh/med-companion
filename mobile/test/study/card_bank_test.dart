@@ -25,13 +25,14 @@ void main() {
     topicMap = TopicMap.fromJson(_json(TopicMap.asset));
   });
 
-  test('golden counts from existing assets (114 MCQ, 85 viva, 12 ECG, 26 ABG)', () {
-    expect(bank.count(CardSource.prep), 114);
+  test('golden counts from existing assets (119 MCQ, 85 viva, 12 ECG, 26 ABG)', () {
+    // 114 من دروس OSCE Prep + 5 من كويز درس «المريض أولًا» (bs.cvs.coronary-circulation).
+    expect(bank.count(CardSource.prep), 119);
     expect(bank.count(CardSource.viva), 85);
     expect(bank.count(CardSource.ecg), 12);
     expect(bank.count(CardSource.abg), 26); // 7 + 7 + 12 (MIX_NAG_RALK is never generated)
     expect(bank.count(CardSource.spot), 0); // phase 2
-    expect(bank.cards.length, 237);
+    expect(bank.cards.length, 242);
     expect(bank.problems, isEmpty);
   });
 

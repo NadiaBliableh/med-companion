@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "format": "patient_first",
+  "lessons": [
+    {
+      "id": "bs.cvs.coronary-circulation",
+      "title": "Coronary circulation",
+      "minutes": 15,
+      "status": "available",
+      "asset": "assets/patient_first/lessons/bs.cvs.coronary-circulation.json"
+    }
+  ]
+}

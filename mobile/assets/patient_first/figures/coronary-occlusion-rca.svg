@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original schematic drawn for Med Companion (not traced from any source). Needs a doctor's review. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <path d="M 150 96 C 112 100 98 142 110 190 C 122 236 172 276 222 296 C 254 276 292 228 296 172 C 298 128 274 100 240 96 C 208 92 180 92 150 96 Z" fill="#16283a" stroke="#8fa6bd" stroke-width="2"/>
+  <path d="M 196 100 L 196 64 C 196 34 252 34 252 66" fill="none" stroke="#7a2e3a" stroke-width="26" stroke-linecap="round"/>
+  <path d="M 196 100 L 196 64 C 196 34 252 34 252 66" fill="none" stroke="#a8404f" stroke-width="20" stroke-linecap="round"/>
+  <path d="M 226 104 L 246 72" fill="none" stroke="#2f5f96" stroke-width="20" stroke-linecap="round"/>
+  <path d="M 116 176 C 160 150 240 136 294 150" fill="none" stroke="#8fa6bd" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <path d="M 112 186 C 118 232 170 274 222 296 C 196 262 160 236 146 190 C 136 180 122 180 112 186 Z" fill="#ffa94d" fill-opacity="0.40" stroke="#ffa94d" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M 186 104 C 176 107 168 111 160 117" fill="none" stroke="#ffa94d" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 150 128 C 134 146 124 162 120 176 C 114 204 124 226 140 244" fill="none" stroke="#9aa7b4" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 5"/>
+  <path d="M 140 244 C 160 262 190 280 214 290" fill="none" stroke="#9aa7b4" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 5"/>
+  <path d="M 208 104 L 234 114" fill="none" stroke="#ff6b6b" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 234 114 C 240 160 236 232 226 288" fill="none" stroke="#ff6b6b" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 234 114 C 262 118 284 134 292 160" fill="none" stroke="#f783ac" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 292 160 C 296 176 294 192 288 206" fill="none" stroke="#f783ac" stroke-width="4" stroke-linecap="round" stroke-dasharray="5 5"/>
+  <circle cx="155" cy="122" r="9" fill="#0b1622" stroke="#ffd166" stroke-width="2"/>
+  <line x1="150" y1="117" x2="160" y2="127" stroke="#ffd166" stroke-width="2.5"/>
+  <line x1="150" y1="127" x2="160" y2="117" stroke="#ffd166" stroke-width="2.5"/>
+  <line x1="92" y1="100" x2="146" y2="120" stroke="#8fa6bd" stroke-width="1"/>
+  <circle cx="146" cy="120" r="2.5" fill="#e6edf3"/>
+  <text x="6" y="88" font-size="12" fill="#ffd166" text-anchor="start" font-weight="bold">Blocked</text>
+  <text x="6" y="102" font-size="12" fill="#ffd166" text-anchor="start" font-weight="bold">here</text>
+  <line x1="92" y1="236" x2="134" y2="228" stroke="#8fa6bd" stroke-width="1"/>
+  <circle cx="134" cy="228" r="2.5" fill="#e6edf3"/>
+  <text x="6" y="222" font-size="12" fill="#e6edf3" text-anchor="start">Muscle at risk:</text>
+  <text x="6" y="236" font-size="12" fill="#e6edf3" text-anchor="start">underside of</text>
+  <text x="6" y="250" font-size="12" fill="#e6edf3" text-anchor="start">the heart</text>
+  <text x="6" y="264" font-size="12" fill="#e6edf3" text-anchor="start">(continues</text>
+  <text x="6" y="278" font-size="12" fill="#e6edf3" text-anchor="start">behind)</text>
+  <text x="304" y="232" font-size="11" fill="#c9d4df" text-anchor="start">LAD: open</text>
+  <text x="196" y="22" font-size="11" fill="#c9d4df" text-anchor="middle">Front view</text>
+</svg>

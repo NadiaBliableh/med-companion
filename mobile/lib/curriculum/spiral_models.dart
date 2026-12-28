@@ -39,6 +39,7 @@ enum SpiralLinkKind {
   ecgTrainer('ecg_trainer'),
   abgTrainer('abg_trainer'),
   prepLesson('osce_prep_lesson'), // درس OSCE Prep بمعرّفه في catalog.json
+  patientFirstLesson('patient_first_lesson'), // درس «المريض أولًا» بمعرّفه في patient_first/catalog.json
   // محطات OSCE: بالتخصّص، أو بمفتاح الحالة الثابت (كما في OSCE Prep). الواجهة تعرض
   // عنوان الشكوى فقط من الخادم، لا المفتاح ولا التشخيص.
   osceCases('osce_cases');
@@ -72,7 +73,7 @@ class SpiralLink {
   /// عنوان الوجهة. دروس OSCE Prep بلا عنوان هنا: يؤخذ من الفهرس (لا تكرار).
   final SpiralText? title;
   final String? lessonKey; // lesson
-  final String? lessonId; // osce_prep_lesson
+  final String? lessonId; // osce_prep_lesson و patient_first_lesson
   final List<String> specialties; // osce_cases بالتخصّص (أحرف صغيرة)
   final List<String> caseKeys; // osce_cases بمفاتيح حالات محدّدة (أحدهما فقط)
 
@@ -94,6 +95,7 @@ class SpiralLink {
         if (k is! String || !_lessonKey.hasMatch(k)) throw FormatException('$where: bad lesson_key');
         lessonKey = k;
       case SpiralLinkKind.prepLesson:
+      case SpiralLinkKind.patientFirstLesson:
         final id = j['lesson_id'];
         if (id is! String || !isPrepLessonId(id)) throw FormatException('$where: bad lesson_id');
         lessonId = id;
@@ -125,6 +127,7 @@ class SpiralLink {
         SpiralLinkKind.ecgTrainer => Icons.monitor_heart_outlined,
         SpiralLinkKind.abgTrainer => Icons.science_outlined,
         SpiralLinkKind.prepLesson => Icons.fact_check_outlined,
+        SpiralLinkKind.patientFirstLesson => Icons.psychology_alt_outlined,
         SpiralLinkKind.osceCases => Icons.assignment_outlined,
       };
 
@@ -134,6 +137,7 @@ class SpiralLink {
         SpiralLinkKind.heartExplorer => tr('نموذج ثلاثي الأبعاد', '3D model'),
         SpiralLinkKind.ecgTrainer || SpiralLinkKind.abgTrainer => tr('تمارين تفسير', 'Interpretation practice'),
         SpiralLinkKind.prepLesson => tr('درس تحضير OSCE', 'OSCE Prep lesson'),
+        SpiralLinkKind.patientFirstLesson => tr('درس يبدأ بمريض', 'Patient-first lesson'),
         SpiralLinkKind.osceCases => tr('محطات مريض افتراضي', 'Virtual-patient stations'),
       };
 }
@@ -382,7 +386,8 @@ class SpiralLocalProgress {
   bool hasLink(SpiralLink l) => switch (l.kind) {
         SpiralLinkKind.ecgTrainer => ecg,
         SpiralLinkKind.abgTrainer => abg,
-        SpiralLinkKind.prepLesson => prepLessons.contains(l.lessonId),
+        // دروس «المريض أولًا» تحفظ تقدّمها في مخزن OSCE Prep نفسه.
+        SpiralLinkKind.prepLesson || SpiralLinkKind.patientFirstLesson => prepLessons.contains(l.lessonId),
         _ => false,
       };
 

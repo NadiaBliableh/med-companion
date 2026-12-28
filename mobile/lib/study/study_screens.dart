@@ -23,6 +23,7 @@ import '../ecg_trainer/ecg_scoring.dart';
 import '../l10n/app_language.dart';
 import '../learn/learn_cards.dart' show learnBad, learnGood;
 import '../learn/learn_widgets.dart';
+import '../osce/osce_library_screen.dart' show OsceLibraryScreen;
 import '../osce/osce_service.dart';
 import '../osce_prep/prep_activities.dart' show VivaRating;
 import '../osce_prep/prep_activity_widgets.dart' show PrepRateButton;
@@ -32,6 +33,8 @@ import '../osce_prep/prep_lesson_screen.dart' show PrepQuestionBlock;
 import '../osce_prep/prep_models.dart';
 import '../osce_prep/prep_progress.dart';
 import '../osce_prep/prep_screens.dart' show PrepCard, PrepScaffold;
+import '../patient_first/pf_lesson_screen.dart' show PatientFirstLessonByIdScreen;
+import '../patient_first/pf_models.dart' show PfCatalog;
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
 import '../services/activity_reporter.dart';
@@ -184,6 +187,7 @@ class StudyServices {
       bank: bank,
       topicMap: bankLoader.topicMap ?? const TopicMap(),
       catalog: bankLoader.catalog,
+      pfCatalog: bankLoader.pfCatalog,
       spiral: bankLoader.spiral,
       state: state,
       prep: prep,
@@ -203,6 +207,7 @@ class StudyContext {
     required this.state,
     required this.ecg,
     this.catalog,
+    this.pfCatalog,
     this.spiral,
     this.prep,
     this.abg,
@@ -214,6 +219,7 @@ class StudyContext {
   final CardBank bank;
   final TopicMap topicMap;
   final PrepCatalog? catalog;
+  final PfCatalog? pfCatalog; // دروس «المريض أولًا» (بطاقاتها في البنك نفسه)
   final SpiralCurriculum? spiral;
   final StudyState state;
   final PrepProgress? prep;
@@ -252,7 +258,23 @@ class StudyContext {
   }
 
   /// اسم الدرس (محتوى ⇒ إنجليزي دائمًا).
-  String lessonTitle(String? id) => id == null ? '' : (catalog?.lessonById(id)?.title.text ?? id);
+  String lessonTitle(String? id) =>
+      id == null ? '' : (catalog?.lessonById(id)?.title.text ?? pfCatalog?.byId(id)?.title ?? id);
+
+  bool isPatientFirst(String? id) => id != null && pfCatalog?.byId(id) != null;
+
+  /// شاشة الدرس بمعرّفه: درس «المريض أولًا» أو درس OSCE Prep.
+  Widget lessonScreen(String id) {
+    final api = services.api;
+    return isPatientFirst(id)
+        ? PatientFirstLessonByIdScreen(
+            lessonId: id,
+            progressStore: services.prepStore,
+            stationLibraryBuilder:
+                api == null ? null : (_) => OsceLibraryScreen(api: api, onSignedOut: services.onSignedOut),
+          )
+        : PrepLessonByIdScreen(lessonId: id, loadCases: api == null ? null : OsceService(api).getCases);
+  }
 
   /// سطر مصدر البطاقة.
   String cardOrigin(StudyCard c) => switch (c.source) {
@@ -619,15 +641,14 @@ class _StudyPlanScreenState extends State<StudyPlanScreen> {
             key: const ValueKey('study-weak-lesson'),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => PrepLessonByIdScreen(
-                  lessonId: w.lessonId!,
-                  loadCases: api == null ? null : OsceService(api).getCases,
-                ),
+                builder: (_) => ctx.lessonScreen(w.lessonId!),
               ),
             ),
             style: _outline,
             child: Text(
-              tr('درس OSCE Prep: ${ctx.lessonTitle(w.lessonId)}', 'OSCE Prep lesson: ${ctx.lessonTitle(w.lessonId)}'),
+              ctx.isPatientFirst(w.lessonId)
+                  ? tr('الدرس: ${ctx.lessonTitle(w.lessonId)}', 'Lesson: ${ctx.lessonTitle(w.lessonId)}')
+                  : tr('درس OSCE Prep: ${ctx.lessonTitle(w.lessonId)}', 'OSCE Prep lesson: ${ctx.lessonTitle(w.lessonId)}'),
             ),
           ),
         ],
@@ -656,12 +677,11 @@ class _StudyPlanScreenState extends State<StudyPlanScreen> {
   Widget _newBlock(StudyContext ctx) {
     final p = ctx.plan;
     final c = p.newTopic;
-    final api = widget.services.api;
     String title() => c == null ? '' : ctx.cardOrigin(c);
     Widget destination() => switch (c?.source) {
       CardSource.ecg => const EcgExerciseListScreen(),
       CardSource.abg => const AbgHomeScreen(),
-      _ => PrepLessonByIdScreen(lessonId: c!.lessonId!, loadCases: api == null ? null : OsceService(api).getCases),
+      _ => ctx.lessonScreen(c!.lessonId!),
     };
     return _block(
       key: 'study-block-new',

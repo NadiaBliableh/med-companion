@@ -16,9 +16,11 @@ class PrepLessonProgress {
     Set<String>? reviewLater,
     this.quizCorrect,
     this.quizTotal,
+    Map<String, String>? texts,
   })  : answers = answers ?? {},
         checked = checked ?? {},
-        reviewLater = reviewLater ?? {};
+        reviewLater = reviewLater ?? {},
+        texts = texts ?? {};
 
   int furthest; // أبعد شاشة وصلها (من صفر)
   int total; // عدد شاشات الدرس وقت الحفظ
@@ -29,6 +31,9 @@ class PrepLessonProgress {
   final Set<String> reviewLater; // أسئلة الممتحن التي قيّمها المتعلّم بـ«لم أعرفها»
   int? quizCorrect;
   int? quizTotal;
+
+  /// نصوص كتبها المتعلّم بكلماته (دروس «المريض أولًا»: خطوة «لماذا؟»). id الخطوة -> النص.
+  final Map<String, String> texts;
 
   /// نسبة التقدّم 0–1. الدرس المكتمل = 1 حتى لو أعيد من أوله.
   double get fraction {
@@ -43,6 +48,7 @@ class PrepLessonProgress {
   void restart() {
     answers.clear();
     checked.clear();
+    texts.clear();
     lastStep = null;
     furthest = 0;
   }
@@ -57,6 +63,7 @@ class PrepLessonProgress {
         'review_later': reviewLater.toList()..sort(),
         if (quizCorrect != null) 'quiz_correct': quizCorrect,
         if (quizTotal != null) 'quiz_total': quizTotal,
+        if (texts.isNotEmpty) 'texts': texts,
       };
 
   factory PrepLessonProgress.fromJson(Map<String, dynamic> j) => PrepLessonProgress(
@@ -72,6 +79,10 @@ class PrepLessonProgress {
         reviewLater: {for (final v in (j['review_later'] as List?) ?? const []) v as String},
         quizCorrect: (j['quiz_correct'] as num?)?.toInt(),
         quizTotal: (j['quiz_total'] as num?)?.toInt(),
+        texts: {
+          for (final e in ((j['texts'] as Map?) ?? const {}).entries)
+            if (e.value is String) e.key as String: e.value as String,
+        },
       );
 }
 

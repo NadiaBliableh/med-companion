@@ -33,6 +33,18 @@ class HeartStructureCatalog {
     'venae_cavae': ['Superior vena cava'],
     'aorta': ['Ascending aorta', 'Aortic arch', 'Thoracic aorta'],
     'coronary_sinus': ['Coronary sinus'],
+    // Coronary arteries: the viewer maps these only after a lesson sends
+    // `coronary: true` (CORONARY_NODES in the page), so other lessons are unchanged.
+    'left_coronary_artery': ['Left coronary artery'],
+    'anterior_interventricular_artery': [
+      'Anterior interventricular artery',
+      'Septal branches of anterior interventricular artery',
+    ],
+    'circumflex_artery': ['Circumflex artery of heart'],
+    'right_coronary_artery': [
+      'Right coronary artery',
+      'Right inferolateral branch of right coronary artery',
+    ],
   };
 
   static const Set<String> schematicOnly = {

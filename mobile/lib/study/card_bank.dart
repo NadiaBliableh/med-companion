@@ -15,6 +15,7 @@ import '../ecg_trainer/ecg_models.dart';
 import '../ecg_trainer/ecg_repository.dart';
 import '../osce_prep/prep_models.dart';
 import '../osce_prep/prep_repository.dart';
+import '../patient_first/pf_models.dart';
 
 /// مصدر البطاقة. [code] ثابت (يُحفظ في السجل وفي الـid).
 enum CardSource {
@@ -345,7 +346,7 @@ class CardBank {
     for (final s in spiral?.subjects ?? const <SpiralSubject>[]) {
       for (final l in s.links) {
         final key = switch (l.kind) {
-          SpiralLinkKind.prepLesson => 'lesson:${l.lessonId}',
+          SpiralLinkKind.prepLesson || SpiralLinkKind.patientFirstLesson => 'lesson:${l.lessonId}',
           SpiralLinkKind.ecgTrainer => 'ecg',
           SpiralLinkKind.abgTrainer => 'abg',
           _ => null,
@@ -398,7 +399,8 @@ class CardBank {
   }
 }
 
-/// يحمّل البنك من assets: فهرس OSCE Prep ← كل درس متاح، تمارين ECG، topic_map، المنهج.
+/// يحمّل البنك من assets: فهرس OSCE Prep ← كل درس متاح، دروس «المريض أولًا» (كويز الخاتمة
+/// عبر المزوّدين أنفسهم)، تمارين ECG، topic_map، المنهج.
 class CardBankLoader {
   CardBankLoader({AssetBundle? bundle, this.providers = defaultLessonProviders})
       : _bundle = bundle ?? rootBundle;
@@ -408,11 +410,13 @@ class CardBankLoader {
   CardBank? _bank;
   TopicMap? _topicMap;
   PrepCatalog? _catalog;
+  PfCatalog? _pfCatalog;
   SpiralCurriculum? _spiral;
 
   /// متاحة بعد [load].
   TopicMap? get topicMap => _topicMap;
   PrepCatalog? get catalog => _catalog;
+  PfCatalog? get pfCatalog => _pfCatalog; // null إن لم يوجد فهرس «المريض أولًا»
   SpiralCurriculum? get spiral => _spiral;
 
   Future<CardBank> load() async {
@@ -429,6 +433,17 @@ class CardBankLoader {
         lessons.add(await prep.lesson(ref));
       } catch (_) {} // درس تالف لا يُسقط البنك كله
     }
+    // دروس «المريض أولًا»: فهرس غائب أو درس تالف لا يُسقط البنك.
+    try {
+      final pf = PfRepository(bundle: _bundle);
+      final pfCatalog = _pfCatalog = await pf.catalog();
+      for (final ref in pfCatalog.lessons) {
+        if (!ref.available) continue;
+        try {
+          lessons.add((await pf.lesson(ref)).asPrepLesson());
+        } catch (_) {}
+      }
+    } catch (_) {}
     List<EcgExercise> ecg;
     try {
       ecg = await EcgRepository(bundle: _bundle).exercises();

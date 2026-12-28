@@ -4,6 +4,7 @@
   "review_note": "Navigation tags only (no medical content): which spiral system each OSCE Prep lesson, trainer and OSCE case belongs to, for the study plan's scope chips, interleaving and weak areas. A doctor checks the system tags. A new lesson JSON gets cards with no code change: add it to osce_prep/catalog.json, then give it a system here (an exact id, or a prefix that already covers it). A lesson that matches nothing is tagged 'general'.",
   "lessons": [
     {"prefix": "im.cvs.", "systems": ["cardiovascular"]},
+    {"prefix": "bs.cvs.", "systems": ["cardiovascular"]},
     {"prefix": "im.resp.", "systems": ["respiratory"]},
     {"prefix": "im.gi.", "systems": ["gastrointestinal"]},
     {"prefix": "im.renal.", "systems": ["renal"]},

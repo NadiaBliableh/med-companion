@@ -38,6 +38,11 @@ ecg:ptbxl-00263
 ecg:ptbxl-00282
 ecg:ptbxl-00330
 ecg:ptbxl-00337
+prep:bs.cvs.coronary-circulation:q-anastomoses
+prep:bs.cvs.coronary-circulation:q-flow-timing
+prep:bs.cvs.coronary-circulation:q-left-branches
+prep:bs.cvs.coronary-circulation:q-origin
+prep:bs.cvs.coronary-circulation:q-pda
 prep:im.cvs.aortic-stenosis:c-examination
 prep:im.cvs.aortic-stenosis:c-history
 prep:im.cvs.aortic-stenosis:c-investigations

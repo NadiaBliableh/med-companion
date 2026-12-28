@@ -21,11 +21,13 @@ Widget heartExplorerView({
   int? lessonId,
   Map<String, Object?>? simulationState,
   ValueChanged<String>? onStructureSelected,
+  VoidCallback? onLoadFailed,
 }) => _HeartExplorerFrame(
   view: view,
   lessonId: lessonId,
   simulationState: simulationState,
   onStructureSelected: onStructureSelected,
+  onLoadFailed: onLoadFailed,
 );
 
 class _HeartExplorerFrame extends StatefulWidget {
@@ -34,11 +36,16 @@ class _HeartExplorerFrame extends StatefulWidget {
     this.lessonId,
     this.simulationState,
     this.onStructureSelected,
+    this.onLoadFailed,
   });
   final String? view;
   final int? lessonId;
   final Map<String, Object?>? simulationState;
   final ValueChanged<String>? onStructureSelected;
+
+  /// Optional: called once when the viewer fails to load, so the host can show
+  /// its own fallback. Without it the viewer shows its error and Retry as before.
+  final VoidCallback? onLoadFailed;
 
   @override
   State<_HeartExplorerFrame> createState() => _HeartExplorerFrameState();
@@ -99,6 +106,7 @@ class _HeartExplorerFrameState extends State<_HeartExplorerFrame> {
       _status = _ViewerStatus.error;
       _error = code;
     });
+    widget.onLoadFailed?.call();
   }
 
   void _retry() {

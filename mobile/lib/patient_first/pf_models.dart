@@ -1,0 +1,522 @@
+// دروس «المريض أولًا» (patient first): قالب واحد يُقرأ من JSON في assets/patient_first/.
+// ست خطوات ثابتة: لغز ← استكشاف ثلاثي الأبعاد ← بطاقات شرح ← «لماذا؟» ← مقارنة ← خاتمة.
+// درس جديد = ملف JSON + سطر في catalog.json (بلا تعديل كود). لا محتوى طبي هنا.
+// المحتوى إنجليزي دائمًا ولا يُترجم؛ عناوين الواجهة وحدها تتبع لغة التطبيق.
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+
+import '../learn/anatomy/heart_structure_catalog.dart';
+import '../osce_prep/prep_lesson_link.dart' show isPrepLessonId;
+import '../osce_prep/prep_models.dart';
+
+const String pfFormat = 'patient_first';
+const int pfVersion = 1;
+
+/// مجلد الرسوم التوضيحية (SVG) لهذه الدروس.
+const String pfFigureDir = 'assets/patient_first/figures/';
+
+/// حدود القالب (يفرضها [PfLesson.fromJson]).
+const int pfMinCards = 4;
+const int pfMaxCards = 7;
+const int pfKeyPoints = 3;
+const int pfMinQuiz = 3;
+
+final RegExp _figureName = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_.-]*\.svg$');
+final RegExp _itemId = RegExp(r'^[a-z0-9]+(?:[-_][a-z0-9]+)*$');
+
+Never _bad(String where, String why) => throw FormatException('$where: $why');
+
+String _text(Object? v, String where) {
+  if (v is! String || v.trim().isEmpty) _bad(where, 'needs text');
+  return v;
+}
+
+String? _optText(Object? v, String where) => v == null ? null : _text(v, where);
+
+Map<String, dynamic> _map(Object? v, String where) {
+  if (v is! Map) _bad(where, 'needs an object');
+  return v.cast<String, dynamic>();
+}
+
+List<Map<String, dynamic>> _maps(Object? v, String where) {
+  if (v is! List) _bad(where, 'needs a list');
+  return [for (var i = 0; i < v.length; i++) _map(v[i], '$where[$i]')];
+}
+
+String _id(Object? v, String where) {
+  if (v is! String || !_itemId.hasMatch(v)) _bad(where, 'bad id "$v"');
+  return v;
+}
+
+String _figure(Object? v, String where) {
+  if (v is! String || !_figureName.hasMatch(v)) _bad(where, 'figure must be an .svg file name');
+  return v;
+}
+
+/// كل قسم طبي يحمل needs_review صريحًا (true إلى أن يوقّع عليه طبيب).
+bool _review(Map<String, dynamic> j, String where) {
+  final v = j['needs_review'];
+  if (v is! bool) _bad(where, 'needs "needs_review": true or false');
+  return v;
+}
+
+/// مراجع الأدلة (ids في قائمة evidence). مرجع غير معروف ⇒ خطأ: لا مصدر بلا اقتباس مفتوح.
+void _evidence(Map<String, dynamic> j, String where, Set<String> known) {
+  final v = j['evidence'];
+  if (v == null) return;
+  if (v is! List) _bad(where, '"evidence" must be a list of ids');
+  for (final e in v) {
+    if (e is! String || !known.contains(e)) _bad(where, 'unknown evidence "$e"');
+  }
+}
+
+void _unique(Iterable<String> ids, String where) {
+  final seen = <String>{};
+  for (final id in ids) {
+    if (!seen.add(id)) _bad(where, 'duplicate id "$id"');
+  }
+}
+
+/// خيار في اللغز. بلا علامة «صحيح»: اللغز لا يُصحَّح، و[feedback] يظهر لاحقًا في بطاقة الشرح.
+class PfOption {
+  const PfOption({required this.id, required this.text, required this.feedback});
+  final String id;
+  final String text;
+  final String feedback;
+}
+
+class PfPuzzle {
+  const PfPuzzle({required this.vignette, required this.question, required this.options});
+  final String vignette; // مريض بلا اسم
+  final String question;
+  final List<PfOption> options;
+}
+
+/// بنية يبحث عنها الطالب في النموذج. [id] من [HeartStructureCatalog] عند model = heart.
+class PfStructure {
+  const PfStructure({required this.id, required this.label, required this.hint, required this.fact});
+  final String id;
+  final String label;
+  final String hint;
+  final String fact;
+}
+
+class PfExplore {
+  const PfExplore({
+    required this.intro,
+    required this.structures,
+    required this.heart,
+    required this.fallbackFigure,
+    required this.fallbackAlt,
+    required this.fallbackNote,
+  });
+  final String intro;
+  final List<PfStructure> structures;
+
+  /// model = "heart" (الافتراضي): نموذج القلب ثلاثي الأبعاد. "figure": الرسم فقط.
+  final bool heart;
+  final String fallbackFigure;
+  final String fallbackAlt;
+  final String fallbackNote;
+}
+
+class PfCard {
+  const PfCard({
+    required this.id,
+    required this.title,
+    required this.body,
+    this.patientLink,
+    this.returnsToPuzzle = false,
+  });
+  final String id;
+  final String title;
+  final String body; // فكرة واحدة
+  final String? patientLink;
+  final bool returnsToPuzzle; // هنا يُعرض جواب الطالب الأول وتعليقه
+}
+
+class PfKeyPoint {
+  const PfKeyPoint(this.id, this.text);
+  final String id;
+  final String text;
+}
+
+class PfWhy {
+  const PfWhy({required this.prompt, required this.keyPoints});
+  final String prompt;
+  final List<PfKeyPoint> keyPoints;
+}
+
+class PfColumn {
+  const PfColumn({required this.id, required this.title, required this.figure, required this.alt});
+  final String id;
+  final String title;
+  final String figure;
+  final String alt;
+}
+
+class PfRow {
+  PfRow({
+    required this.id,
+    required this.label,
+    required this.fill,
+    required this.cells,
+    this.distractors = const [],
+    this.note,
+  });
+  final String id;
+  final String label;
+  final bool fill; // الطالب يملأ خلايا هذا الصف أولًا
+  final Map<String, String> cells; // id العمود ⇒ النص الصحيح
+  final List<String> distractors;
+  final String? note; // يظهر بعد «تحقق»
+
+  /// خيارات صف يُملأ: الإجابات والمشتتات بترتيب أبجدي ثابت (لا يكشف ترتيب الأعمدة).
+  late final List<String> choices = ({...cells.values, ...distractors}.toList()..sort());
+
+  int answerFor(String column) => choices.indexOf(cells[column]!);
+}
+
+class PfCompare {
+  const PfCompare({required this.intro, required this.columns, required this.rows});
+  final String intro;
+  final List<PfColumn> columns; // اثنان دائمًا
+  final List<PfRow> rows;
+
+  Iterable<PfRow> get fillRows => rows.where((r) => r.fill);
+}
+
+class PfSource {
+  const PfSource({required this.id, required this.title, required this.url, this.licence, this.attribution});
+  final String id;
+  final String title;
+  final Uri url;
+  final String? licence; // مثل CC BY-NC-SA 4.0: يُعرض في شاشة المصادر
+  final String? attribution; // سطر النسبة الذي يطلبه المصدر
+}
+
+/// رابط محايد لمكتبة المحطات (لا حالة بعينها، فلا تلميح لتشخيص).
+class PfStationLibrary {
+  const PfStationLibrary({required this.title, required this.invite});
+  final String title;
+  final String invite;
+}
+
+class PfLesson {
+  PfLesson({
+    required this.id,
+    required this.title,
+    required this.summary,
+    required this.needsReview,
+    required this.puzzle,
+    required this.explore,
+    required this.cards,
+    required this.why,
+    required this.compare,
+    required this.quiz,
+    required this.keyPoints,
+    required this.sources,
+    this.minutes,
+    this.stationLibrary,
+  });
+
+  final String id;
+  final String title;
+  final String summary;
+  final int? minutes;
+  final bool needsReview;
+  final PfPuzzle puzzle;
+  final PfExplore explore;
+  final List<PfCard> cards;
+  final PfWhy why;
+  final PfCompare compare;
+
+  /// أسئلة الخاتمة بنفس شكل [PrepQuestion] حتى يقرأها مزوّد بطاقات خطة الدراسة كما هي.
+  final List<PrepQuestion> quiz;
+  final List<String> keyPoints;
+  final PfStationLibrary? stationLibrary;
+  final List<PfSource> sources;
+
+  /// كل الرسوم التي يحتاجها الدرس (للتحقق من وجودها).
+  List<String> get figures => [explore.fallbackFigure, for (final c in compare.columns) c.figure];
+
+  /// الدرس كما يراه سجلّ مزوّدي البطاقات (LessonCardProvider): المعرّف والعنوان والكويز فقط.
+  PrepLesson asPrepLesson() => PrepLesson(
+        id: id,
+        title: PrepText(title, title),
+        summary: PrepText(summary, summary),
+        objectives: const [],
+        history: const [],
+        examination: const [],
+        investigations: const [],
+        pitfalls: const [],
+        quiz: quiz,
+        keyPoints: [for (final k in keyPoints) PrepText(k, k)],
+        sources: [for (final s in sources) s.title],
+      );
+
+  /// يقرأ الدرس ويتحقق من المخطّط كاملًا. أي خلل ⇒ [FormatException] يذكر مكانه.
+  factory PfLesson.fromJson(Map<String, dynamic> j) {
+    if (j['format'] != pfFormat) _bad('lesson', 'format must be "$pfFormat"');
+    if (j['version'] != pfVersion) _bad('lesson', 'version must be $pfVersion');
+    final id = j['id'];
+    if (id is! String || !isPrepLessonId(id)) _bad('lesson', 'bad id "$id"');
+    final needsReview = _review(j, 'lesson');
+
+    // المصادر والأدلة أولًا: بقية الأقسام تشير إليها.
+    final sources = <PfSource>[];
+    for (final s in _maps(j['sources'], 'sources')) {
+      final sid = _id(s['id'], 'sources');
+      final url = Uri.tryParse(_text(s['url'], 'source $sid url'));
+      if (url == null || url.scheme != 'https' || url.host.isEmpty) _bad('source $sid', 'url must be https');
+      sources.add(PfSource(
+        id: sid,
+        title: _text(s['title'], 'source $sid title'),
+        url: url,
+        licence: _optText(s['licence'], 'source $sid licence'),
+        attribution: _optText(s['attribution'], 'source $sid attribution'),
+      ));
+    }
+    if (sources.isEmpty) _bad('sources', 'at least one source');
+    _unique(sources.map((s) => s.id), 'sources');
+    final sourceIds = {for (final s in sources) s.id};
+    final evidence = <String>{};
+    for (final e in _maps(j['evidence'] ?? const [], 'evidence')) {
+      final eid = _id(e['id'], 'evidence');
+      if (!sourceIds.contains(e['source'])) _bad('evidence $eid', 'unknown source "${e['source']}"');
+      _text(e['quote'], 'evidence $eid quote');
+      if (!evidence.add(eid)) _bad('evidence', 'duplicate id "$eid"');
+    }
+
+    // ① اللغز
+    final pz = _map(j['puzzle'], 'puzzle');
+    _review(pz, 'puzzle');
+    _evidence(pz, 'puzzle', evidence);
+    final options = <PfOption>[];
+    for (final o in _maps(pz['options'], 'puzzle.options')) {
+      if (o.containsKey('answer') || o.containsKey('correct')) {
+        _bad('puzzle', 'options are not graded: remove "answer"/"correct"');
+      }
+      final oid = _id(o['id'], 'puzzle.options');
+      options.add(PfOption(
+          id: oid,
+          text: _text(o['text'], 'puzzle option $oid'),
+          feedback: _text(o['feedback'], 'puzzle option $oid feedback')));
+    }
+    if (pz.containsKey('answer')) _bad('puzzle', 'the puzzle is not graded: remove "answer"');
+    if (options.length < 2 || options.length > 5) _bad('puzzle', '2 to 5 options');
+    _unique(options.map((o) => o.id), 'puzzle.options');
+    final puzzle = PfPuzzle(
+        vignette: _text(pz['vignette'], 'puzzle.vignette'),
+        question: _text(pz['question'], 'puzzle.question'),
+        options: List.unmodifiable(options));
+
+    // ② الاستكشاف
+    final ex = _map(j['explore'], 'explore');
+    _review(ex, 'explore');
+    final model = ex['model'] ?? 'heart';
+    if (model != 'heart' && model != 'figure') _bad('explore', 'model must be "heart" or "figure"');
+    final structures = <PfStructure>[];
+    for (final s in _maps(ex['structures'], 'explore.structures')) {
+      final sid = _id(s['id'], 'explore.structures');
+      if (model == 'heart' && !HeartStructureCatalog.supports(sid)) {
+        _bad('explore', 'structure "$sid" is not in the 3D heart catalog');
+      }
+      _evidence(s, 'explore structure $sid', evidence);
+      structures.add(PfStructure(
+          id: sid,
+          label: _text(s['label'], 'explore $sid label'),
+          hint: _text(s['hint'], 'explore $sid hint'),
+          fact: _text(s['fact'], 'explore $sid fact')));
+    }
+    if (structures.isEmpty) _bad('explore', 'at least one structure');
+    _unique(structures.map((s) => s.id), 'explore.structures');
+    final fb = _map(ex['fallback'], 'explore.fallback');
+    final explore = PfExplore(
+        intro: _text(ex['intro'], 'explore.intro'),
+        structures: List.unmodifiable(structures),
+        heart: model == 'heart',
+        fallbackFigure: _figure(fb['figure'], 'explore.fallback'),
+        fallbackAlt: _text(fb['alt'], 'explore.fallback.alt'),
+        fallbackNote: _text(fb['note'], 'explore.fallback.note'));
+
+    // ③ الشرح
+    final xp = _map(j['explain'], 'explain');
+    _review(xp, 'explain');
+    final cards = <PfCard>[];
+    for (final c in _maps(xp['cards'], 'explain.cards')) {
+      final cid = _id(c['id'], 'explain.cards');
+      _evidence(c, 'card $cid', evidence);
+      cards.add(PfCard(
+          id: cid,
+          title: _text(c['title'], 'card $cid title'),
+          body: _text(c['body'], 'card $cid body'),
+          patientLink: _optText(c['patient_link'], 'card $cid patient_link'),
+          returnsToPuzzle: c['returns_to_puzzle'] == true));
+    }
+    if (cards.length < pfMinCards || cards.length > pfMaxCards) {
+      _bad('explain', '$pfMinCards to $pfMaxCards cards (found ${cards.length})');
+    }
+    _unique(cards.map((c) => c.id), 'explain.cards');
+    if (cards.where((c) => c.returnsToPuzzle).length != 1) {
+      _bad('explain', 'exactly one card must have "returns_to_puzzle": true');
+    }
+
+    // ④ لماذا؟
+    final wy = _map(j['why'], 'why');
+    _review(wy, 'why');
+    _evidence(wy, 'why', evidence);
+    final points = [
+      for (final k in _maps(wy['key_points'], 'why.key_points'))
+        PfKeyPoint(_id(k['id'], 'why.key_points'), _text(k['text'], 'why key point')),
+    ];
+    if (points.length < 2) _bad('why', 'at least two key points');
+    _unique(points.map((k) => k.id), 'why.key_points');
+    final why = PfWhy(prompt: _text(wy['prompt'], 'why.prompt'), keyPoints: List.unmodifiable(points));
+
+    // ⑤ المقارنة
+    final cp = _map(j['compare'], 'compare');
+    _review(cp, 'compare');
+    final columns = [
+      for (final c in _maps(cp['columns'], 'compare.columns'))
+        PfColumn(
+            id: _id(c['id'], 'compare.columns'),
+            title: _text(c['title'], 'compare column title'),
+            figure: _figure(c['figure'], 'compare column'),
+            alt: _text(c['alt'], 'compare column alt')),
+    ];
+    if (columns.length != 2 || columns[0].id == columns[1].id) _bad('compare', 'exactly two different columns');
+    final rows = <PfRow>[];
+    for (final r in _maps(cp['rows'], 'compare.rows')) {
+      final rid = _id(r['id'], 'compare.rows');
+      _evidence(r, 'compare row $rid', evidence);
+      final cells = _map(r['cells'], 'compare row $rid cells');
+      if (cells.length != 2) _bad('compare row $rid', 'one cell per column');
+      final texts = {for (final c in columns) c.id: _text(cells[c.id], 'compare row $rid cell ${c.id}')};
+      final fill = r['fill'] == true;
+      final distractors = [
+        for (final d in (r['distractors'] as List?) ?? const []) _text(d, 'compare row $rid distractor'),
+      ];
+      if (fill && (texts.values.toSet().length != 2 || distractors.any(texts.values.contains))) {
+        _bad('compare row $rid', 'fill cells and distractors must all differ');
+      }
+      rows.add(PfRow(
+          id: rid,
+          label: _text(r['label'], 'compare row $rid label'),
+          fill: fill,
+          cells: Map.unmodifiable(texts),
+          distractors: List.unmodifiable(distractors),
+          note: _optText(r['note'], 'compare row $rid note')));
+    }
+    _unique(rows.map((r) => r.id), 'compare.rows');
+    if (!rows.any((r) => r.fill)) _bad('compare', 'at least one row with "fill": true');
+    final compare = PfCompare(
+        intro: _text(cp['intro'], 'compare.intro'), columns: List.unmodifiable(columns), rows: List.unmodifiable(rows));
+
+    // ⑥ الخاتمة
+    final fn = _map(j['finish'], 'finish');
+    _review(fn, 'finish');
+    final quiz = <PrepQuestion>[];
+    for (final q in _maps(fn['quiz'], 'finish.quiz')) {
+      final qid = _id(q['id'], 'finish.quiz');
+      _evidence(q, 'quiz $qid', evidence);
+      _text(q['question'], 'quiz $qid question');
+      _text(q['explanation'], 'quiz $qid explanation');
+      final opts = q['options'];
+      if (opts is! List || opts.length < 2) _bad('quiz $qid', 'at least two options');
+      for (final o in opts) {
+        _text(o, 'quiz $qid option');
+      }
+      final answer = q['answer'];
+      if (answer is! int || answer < 0 || answer >= opts.length) _bad('quiz $qid', 'answer index out of range');
+      quiz.add(PrepQuestion.fromJson(q));
+    }
+    if (quiz.length < pfMinQuiz) _bad('finish', 'at least $pfMinQuiz quiz questions');
+    _unique(quiz.map((q) => q.id), 'finish.quiz');
+    final keyPoints = [for (final k in (fn['key_points'] as List?) ?? const []) _text(k, 'finish.key_points')];
+    if (keyPoints.length != pfKeyPoints) _bad('finish', 'exactly $pfKeyPoints key points');
+    PfStationLibrary? library;
+    if (fn['station_library'] != null) {
+      final sl = _map(fn['station_library'], 'finish.station_library');
+      // رابط محايد فقط: مفتاح حالة هنا يلمّح لتشخيصها.
+      if (sl.containsKey('case_key')) _bad('finish.station_library', 'link to the library, not to one case');
+      library = PfStationLibrary(
+          title: _text(sl['title'], 'station_library.title'), invite: _text(sl['invite'], 'station_library.invite'));
+    }
+    if (fn.containsKey('related_station')) _bad('finish', 'use "station_library" (a neutral link)');
+
+    return PfLesson(
+      id: id,
+      title: _text(j['title'], 'title'),
+      summary: _text(j['summary'], 'summary'),
+      minutes: (j['minutes'] as num?)?.toInt(),
+      needsReview: needsReview,
+      puzzle: puzzle,
+      explore: explore,
+      cards: List.unmodifiable(cards),
+      why: why,
+      compare: compare,
+      quiz: List.unmodifiable(quiz),
+      keyPoints: List.unmodifiable(keyPoints),
+      stationLibrary: library,
+      sources: List.unmodifiable(sources),
+    );
+  }
+}
+
+/// درس في الفهرس. [id] ثابت: به تُربط بطاقات المراجعة والتقدّم والمنهج الحلزوني.
+class PfLessonRef {
+  const PfLessonRef({required this.id, required this.title, required this.available, this.minutes, this.asset});
+  final String id;
+  final String title;
+  final bool available;
+  final int? minutes;
+  final String? asset;
+
+  factory PfLessonRef.fromJson(Map<String, dynamic> j) => PfLessonRef(
+        id: j['id'] as String,
+        title: _text(j['title'], 'catalog lesson title'),
+        available: j['status'] == 'available' && j['asset'] is String,
+        minutes: (j['minutes'] as num?)?.toInt(),
+        asset: j['asset'] as String?,
+      );
+}
+
+class PfCatalog {
+  const PfCatalog(this.lessons);
+  final List<PfLessonRef> lessons;
+
+  factory PfCatalog.fromJson(Map<String, dynamic> j) =>
+      PfCatalog([for (final l in _maps(j['lessons'], 'catalog.lessons')) PfLessonRef.fromJson(l)]);
+
+  PfLessonRef? byId(String id) {
+    for (final l in lessons) {
+      if (l.id == id) return l;
+    }
+    return null;
+  }
+}
+
+/// يقرأ الفهرس والدروس من assets.
+class PfRepository {
+  PfRepository({AssetBundle? bundle}) : _bundle = bundle ?? rootBundle;
+
+  static const String catalogAsset = 'assets/patient_first/catalog.json';
+
+  final AssetBundle _bundle;
+  PfCatalog? _catalog;
+
+  AssetBundle get bundle => _bundle;
+
+  Future<PfCatalog> catalog() async => _catalog ??=
+      PfCatalog.fromJson(jsonDecode(await _bundle.loadString(catalogAsset)) as Map<String, dynamic>);
+
+  Future<PfLesson> lesson(PfLessonRef ref) async {
+    final asset = ref.asset;
+    if (asset == null) throw StateError('lesson ${ref.id} has no content file');
+    final lesson = PfLesson.fromJson(jsonDecode(await _bundle.loadString(asset)) as Map<String, dynamic>);
+    if (lesson.id != ref.id) throw StateError('lesson file id "${lesson.id}" does not match "${ref.id}"');
+    return lesson;
+  }
+}

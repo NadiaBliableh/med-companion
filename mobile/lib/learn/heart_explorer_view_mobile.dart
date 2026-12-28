@@ -21,11 +21,16 @@ class HeartExplorerWebView extends StatefulWidget {
     this.lessonId,
     this.simulationState,
     this.onStructureSelected,
+    this.onLoadFailed,
   });
   final String? view;
   final int? lessonId;
   final Map<String, Object?>? simulationState;
   final ValueChanged<String>? onStructureSelected;
+
+  /// اختياري: يُستدعى مرة عند فشل تحميل العارض ليعرض المستضيف بديله.
+  /// بدونه يعرض العارض رسالته وزر «إعادة المحاولة» كما كان.
+  final VoidCallback? onLoadFailed;
 
   @override
   State<HeartExplorerWebView> createState() => _HeartExplorerWebViewState();
@@ -76,6 +81,7 @@ class _HeartExplorerWebViewState extends State<HeartExplorerWebView> {
       _status = _ViewerStatus.error;
       _error = code;
     });
+    widget.onLoadFailed?.call();
   }
 
   void _retry() {

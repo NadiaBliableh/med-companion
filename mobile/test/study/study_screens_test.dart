@@ -111,9 +111,12 @@ void main() {
     await tester.pumpAndSettle();
     final label = tester.widget<Text>(find.text('Asks about the onset of the pain'));
     expect(label.textDirection, TextDirection.ltr);
-    // navigation text (the trainer title of the new topic) follows the app language
+    // the new topic is the first unseen card in curriculum order: since the Year 2 "patient first"
+    // lesson was linked, that is a lesson (before, it was the ECG trainer). A lesson title is content,
+    // so it stays English and left-to-right, like the label above.
     final newTitle = tester.widget<Text>(find.byKey(const ValueKey('study-new-title')));
-    expect(newTitle.textDirection, isNot(TextDirection.ltr));
+    expect(newTitle.data, 'Coronary circulation');
+    expect(newTitle.textDirection, TextDirection.ltr);
     await tester.scrollUntilVisible(find.byKey(const ValueKey('study-settings')), 300);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

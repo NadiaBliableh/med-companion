@@ -12,12 +12,14 @@ Widget heartExplorerView({
   int? lessonId,
   Map<String, Object?>? simulationState,
   ValueChanged<String>? onStructureSelected,
+  VoidCallback? onLoadFailed,
 }) => heartWebViewAvailable
     ? HeartExplorerWebView(
         view: view,
         lessonId: lessonId,
         simulationState: simulationState,
         onStructureSelected: onStructureSelected,
+        onLoadFailed: onLoadFailed,
       )
     : Container(
         alignment: Alignment.center,
