@@ -10,6 +10,7 @@
 !mobile/web/patient_station/**
 !mobile/web/heart_explorer/**
 !mobile/web/body_explorer/**
+!mobile/web/city_journey/**
 
 **/__pycache__
 **/*.pyc

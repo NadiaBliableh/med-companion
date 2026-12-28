@@ -1,0 +1,1644 @@
+{
+ "hours_per_city": 40,
+ "max_items_per_city": 80,
+ "grid": {
+  "x_min": -12,
+  "x_max": 12,
+  "z_min": -1,
+  "z_max": 10,
+  "road_z": [
+   4,
+   5
+  ]
+ },
+ "categories": [
+  {
+   "id": "special",
+   "ar": "المدينة",
+   "en": "Local"
+  },
+  {
+   "id": "build",
+   "ar": "بنايات",
+   "en": "Buildings"
+  },
+  {
+   "id": "people",
+   "ar": "أطباء وناس",
+   "en": "People"
+  },
+  {
+   "id": "move",
+   "ar": "مركبات",
+   "en": "Vehicles"
+  },
+  {
+   "id": "nature",
+   "ar": "حديقة",
+   "en": "Garden"
+  }
+ ],
+ "cities": [
+  {
+   "id": "nablus",
+   "ar": "نابلس",
+   "en": "Nablus",
+   "lon": 35.26,
+   "lat": 32.22,
+   "land": "hills",
+   "keepsake_ar": "صابون نابلسي",
+   "keepsake_en": "Nablus soap",
+   "label": "r",
+   "project_ar": "مجمع المستشفى",
+   "project_en": "Hospital complex"
+  },
+  {
+   "id": "jenin",
+   "ar": "جنين",
+   "en": "Jenin",
+   "lon": 35.3,
+   "lat": 32.46,
+   "land": "plain",
+   "keepsake_ar": "بطيخ المرج",
+   "keepsake_en": "Marj watermelon",
+   "label": "r",
+   "project_ar": "كلية الطب",
+   "project_en": "Medical school"
+  },
+  {
+   "id": "tulkarm",
+   "ar": "طولكرم",
+   "en": "Tulkarm",
+   "lon": 35.03,
+   "lat": 32.31,
+   "land": "plain",
+   "keepsake_ar": "غصن زيتون",
+   "keepsake_en": "Olive branch",
+   "label": "l",
+   "project_ar": "مجمع الأدوية",
+   "project_en": "Pharma complex"
+  },
+  {
+   "id": "ramallah",
+   "ar": "رام الله",
+   "en": "Ramallah",
+   "lon": 35.2,
+   "lat": 31.95,
+   "land": "hills",
+   "keepsake_ar": "ثوب مطرّز",
+   "keepsake_en": "Embroidered thobe",
+   "label": "l",
+   "project_ar": "مجمع القلب",
+   "project_en": "Heart complex"
+  },
+  {
+   "id": "jerusalem",
+   "ar": "القدس",
+   "en": "Jerusalem",
+   "lon": 35.23,
+   "lat": 31.78,
+   "land": "plain",
+   "keepsake_ar": "كعك القدس",
+   "keepsake_en": "Jerusalem kaak",
+   "label": "r",
+   "project_ar": "مجمع العيون",
+   "project_en": "Eye complex"
+  },
+  {
+   "id": "bethlehem",
+   "ar": "بيت لحم",
+   "en": "Bethlehem",
+   "lon": 35.18,
+   "lat": 31.64,
+   "land": "hills",
+   "keepsake_ar": "خشب الزيتون",
+   "keepsake_en": "Olive wood carving",
+   "label": "r",
+   "project_ar": "مجمع الأم والطفل",
+   "project_en": "Mother and child complex"
+  },
+  {
+   "id": "hebron",
+   "ar": "الخليل",
+   "en": "Hebron",
+   "lon": 35.1,
+   "lat": 31.45,
+   "land": "hills",
+   "keepsake_ar": "زجاج الخليل",
+   "keepsake_en": "Hebron glass",
+   "label": "l",
+   "project_ar": "مجمع العظام",
+   "project_en": "Bone and joint complex"
+  },
+  {
+   "id": "gaza",
+   "ar": "غزة",
+   "en": "Gaza",
+   "lon": 34.46,
+   "lat": 31.5,
+   "land": "sea",
+   "keepsake_ar": "فخار غزة",
+   "keepsake_en": "Gaza pottery",
+   "label": "l",
+   "project_ar": "مجمع الطوارئ",
+   "project_en": "Emergency complex"
+  },
+  {
+   "id": "beersheba",
+   "ar": "بئر السبع",
+   "en": "Beersheba",
+   "lon": 34.79,
+   "lat": 31.25,
+   "land": "desert",
+   "keepsake_ar": "نسيج بدوي",
+   "keepsake_en": "Bedouin weaving",
+   "label": "r",
+   "project_ar": "مجمع طب الصحراء",
+   "project_en": "Desert medicine complex"
+  },
+  {
+   "id": "jaffa",
+   "ar": "يافا",
+   "en": "Jaffa",
+   "lon": 34.77,
+   "lat": 32.05,
+   "land": "sea",
+   "keepsake_ar": "برتقال يافا",
+   "keepsake_en": "Jaffa oranges",
+   "label": "l",
+   "project_ar": "مجمع التنفس",
+   "project_en": "Lung complex"
+  },
+  {
+   "id": "haifa",
+   "ar": "حيفا",
+   "en": "Haifa",
+   "lon": 35.0,
+   "lat": 32.79,
+   "land": "sea",
+   "keepsake_ar": "مرساة الميناء",
+   "keepsake_en": "Harbour anchor",
+   "label": "l",
+   "project_ar": "مجمع الأعصاب",
+   "project_en": "Brain complex"
+  },
+  {
+   "id": "acre",
+   "ar": "عكا",
+   "en": "Acre",
+   "lon": 35.09,
+   "lat": 32.95,
+   "land": "sea",
+   "keepsake_ar": "سور عكا",
+   "keepsake_en": "Acre sea wall",
+   "label": "r",
+   "project_ar": "مدينة الأبحاث",
+   "project_en": "Research city"
+  }
+ ],
+ "items": [
+  {
+   "id": "tent",
+   "ar": "خيمة طبية",
+   "en": "Medical tent",
+   "cat": "build",
+   "hours": 0,
+   "w": 2,
+   "d": 2
+  },
+  {
+   "id": "clinic",
+   "ar": "عيادة",
+   "en": "Clinic",
+   "cat": "build",
+   "hours": 2,
+   "w": 3,
+   "d": 2
+  },
+  {
+   "id": "pharmacy",
+   "ar": "صيدلية",
+   "en": "Pharmacy",
+   "cat": "build",
+   "hours": 5,
+   "w": 2,
+   "d": 2
+  },
+  {
+   "id": "emergency",
+   "ar": "طوارئ",
+   "en": "Emergency",
+   "cat": "build",
+   "hours": 10,
+   "w": 4,
+   "d": 3
+  },
+  {
+   "id": "lab",
+   "ar": "مختبر",
+   "en": "Laboratory",
+   "cat": "build",
+   "hours": 16,
+   "w": 3,
+   "d": 2
+  },
+  {
+   "id": "dental",
+   "ar": "عيادة أسنان",
+   "en": "Dental clinic",
+   "cat": "build",
+   "hours": 24,
+   "w": 2,
+   "d": 2
+  },
+  {
+   "id": "heart",
+   "ar": "مركز القلب",
+   "en": "Heart centre",
+   "cat": "build",
+   "hours": 32,
+   "w": 3,
+   "d": 3
+  },
+  {
+   "id": "kids",
+   "ar": "مستشفى أطفال",
+   "en": "Children's hospital",
+   "cat": "build",
+   "hours": 45,
+   "w": 4,
+   "d": 3
+  },
+  {
+   "id": "imaging",
+   "ar": "مركز أشعة",
+   "en": "Imaging centre",
+   "cat": "build",
+   "hours": 60,
+   "w": 3,
+   "d": 3
+  },
+  {
+   "id": "hospital",
+   "ar": "مستشفى",
+   "en": "Hospital",
+   "cat": "build",
+   "hours": 80,
+   "w": 4,
+   "d": 3
+  },
+  {
+   "id": "research",
+   "ar": "مركز أبحاث",
+   "en": "Research centre",
+   "cat": "build",
+   "hours": 180,
+   "w": 3,
+   "d": 3
+  },
+  {
+   "id": "tower",
+   "ar": "برج طبي",
+   "en": "Medical tower",
+   "cat": "build",
+   "hours": 260,
+   "w": 3,
+   "d": 3
+  },
+  {
+   "id": "campus",
+   "ar": "مستشفى جامعي",
+   "en": "University hospital",
+   "cat": "build",
+   "hours": 400,
+   "w": 6,
+   "d": 4
+  },
+  {
+   "id": "student_f",
+   "ar": "طالبة طب",
+   "en": "Medical student",
+   "cat": "people",
+   "hours": 0,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "student_m",
+   "ar": "طالب طب",
+   "en": "Medical student",
+   "cat": "people",
+   "hours": 1,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "nurse",
+   "ar": "ممرضة",
+   "en": "Nurse",
+   "cat": "people",
+   "hours": 4,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "doctor_f",
+   "ar": "طبيبة عامة",
+   "en": "General doctor",
+   "cat": "people",
+   "hours": 7,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "doctor_m",
+   "ar": "طبيب عام",
+   "en": "General doctor",
+   "cat": "people",
+   "hours": 9,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "paramedic",
+   "ar": "مسعف",
+   "en": "Paramedic",
+   "cat": "people",
+   "hours": 13,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "pharmacist",
+   "ar": "صيدلانية",
+   "en": "Pharmacist",
+   "cat": "people",
+   "hours": 18,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "labtech",
+   "ar": "فني مختبر",
+   "en": "Lab technician",
+   "cat": "people",
+   "hours": 22,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "pediatric",
+   "ar": "طبيبة أطفال",
+   "en": "Paediatrician",
+   "cat": "people",
+   "hours": 36,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "surgeon",
+   "ar": "جرّاح",
+   "en": "Surgeon",
+   "cat": "people",
+   "hours": 50,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "cardio",
+   "ar": "طبيبة قلب",
+   "en": "Cardiologist",
+   "cat": "people",
+   "hours": 70,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "elder",
+   "ar": "جد بالكوفية",
+   "en": "Grandfather",
+   "cat": "people",
+   "hours": 28,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "wheelchair",
+   "ar": "مريض بكرسي",
+   "en": "Patient in wheelchair",
+   "cat": "people",
+   "hours": 42,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "consultant",
+   "ar": "استشاري",
+   "en": "Consultant",
+   "cat": "people",
+   "hours": 100,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "professor",
+   "ar": "بروفيسورة",
+   "en": "Professor",
+   "cat": "people",
+   "hours": 200,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "ambulance",
+   "ar": "سيارة إسعاف",
+   "en": "Ambulance",
+   "cat": "move",
+   "hours": 8,
+   "w": 2,
+   "d": 1
+  },
+  {
+   "id": "moto",
+   "ar": "دراجة إسعاف",
+   "en": "Ambulance motorbike",
+   "cat": "move",
+   "hours": 26,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "bus",
+   "ar": "عيادة متنقلة",
+   "en": "Mobile clinic",
+   "cat": "move",
+   "hours": 55,
+   "w": 3,
+   "d": 1
+  },
+  {
+   "id": "heli",
+   "ar": "طائرة إسعاف",
+   "en": "Air ambulance",
+   "cat": "move",
+   "hours": 150,
+   "w": 3,
+   "d": 3
+  },
+  {
+   "id": "tree",
+   "ar": "شجرة",
+   "en": "Tree",
+   "cat": "nature",
+   "hours": 0,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "flowers",
+   "ar": "ورد",
+   "en": "Flowers",
+   "cat": "nature",
+   "hours": 0,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "path",
+   "ar": "ممر حجر",
+   "en": "Stone path",
+   "cat": "nature",
+   "hours": 1,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "bench",
+   "ar": "مقعد",
+   "en": "Bench",
+   "cat": "nature",
+   "hours": 3,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "olive",
+   "ar": "زيتونة",
+   "en": "Olive tree",
+   "cat": "nature",
+   "hours": 6,
+   "w": 2,
+   "d": 2
+  },
+  {
+   "id": "lamp",
+   "ar": "عمود إنارة",
+   "en": "Street lamp",
+   "cat": "nature",
+   "hours": 11,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "cart",
+   "ar": "عربة كعك",
+   "en": "Kaak cart",
+   "cat": "nature",
+   "hours": 14,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "orange",
+   "ar": "شجرة برتقال",
+   "en": "Orange tree",
+   "cat": "nature",
+   "hours": 20,
+   "w": 1,
+   "d": 1
+  },
+  {
+   "id": "fountain",
+   "ar": "نافورة",
+   "en": "Fountain",
+   "cat": "nature",
+   "hours": 30,
+   "w": 2,
+   "d": 2
+  },
+  {
+   "id": "play",
+   "ar": "ملعب أطفال",
+   "en": "Playground",
+   "cat": "nature",
+   "hours": 65,
+   "w": 3,
+   "d": 2
+  },
+  {
+   "id": "monument",
+   "ar": "نصب القلب",
+   "en": "Heart monument",
+   "cat": "nature",
+   "hours": 90,
+   "w": 2,
+   "d": 2
+  },
+  {
+   "id": "soap",
+   "ar": "برج صابون نابلسي",
+   "en": "Nablus soap tower",
+   "cat": "special",
+   "hours": 3,
+   "w": 1,
+   "d": 1,
+   "city": "nablus"
+  },
+  {
+   "id": "kunafa",
+   "ar": "صينية كنافة",
+   "en": "Kunafa tray",
+   "cat": "special",
+   "hours": 20,
+   "w": 1,
+   "d": 1,
+   "city": "nablus"
+  },
+  {
+   "id": "melon",
+   "ar": "عربة بطيخ",
+   "en": "Watermelon cart",
+   "cat": "special",
+   "hours": 40,
+   "w": 2,
+   "d": 1,
+   "city": "jenin"
+  },
+  {
+   "id": "tractor",
+   "ar": "تراكتور المرج",
+   "en": "Tractor",
+   "cat": "special",
+   "hours": 60,
+   "w": 2,
+   "d": 1,
+   "city": "jenin"
+  },
+  {
+   "id": "press",
+   "ar": "معصرة زيتون",
+   "en": "Olive press",
+   "cat": "special",
+   "hours": 80,
+   "w": 2,
+   "d": 2,
+   "city": "tulkarm"
+  },
+  {
+   "id": "green",
+   "ar": "بيت بلاستيكي",
+   "en": "Greenhouse",
+   "cat": "special",
+   "hours": 100,
+   "w": 3,
+   "d": 2,
+   "city": "tulkarm"
+  },
+  {
+   "id": "lions",
+   "ar": "دوار الأسود",
+   "en": "Lions square",
+   "cat": "special",
+   "hours": 120,
+   "w": 3,
+   "d": 3,
+   "city": "ramallah"
+  },
+  {
+   "id": "cafe",
+   "ar": "مقهى",
+   "en": "Café",
+   "cat": "special",
+   "hours": 140,
+   "w": 2,
+   "d": 2,
+   "city": "ramallah"
+  },
+  {
+   "id": "gate",
+   "ar": "بوابة حجر",
+   "en": "Stone gate",
+   "cat": "special",
+   "hours": 160,
+   "w": 3,
+   "d": 1,
+   "city": "jerusalem"
+  },
+  {
+   "id": "lantern",
+   "ar": "فانوس كبير",
+   "en": "Big lantern",
+   "cat": "special",
+   "hours": 180,
+   "w": 1,
+   "d": 1,
+   "city": "jerusalem"
+  },
+  {
+   "id": "star",
+   "ar": "نجمة بيت لحم",
+   "en": "Bethlehem star",
+   "cat": "special",
+   "hours": 200,
+   "w": 1,
+   "d": 1,
+   "city": "bethlehem"
+  },
+  {
+   "id": "wood",
+   "ar": "ورشة خشب الزيتون",
+   "en": "Olive wood workshop",
+   "cat": "special",
+   "hours": 220,
+   "w": 2,
+   "d": 2,
+   "city": "bethlehem"
+  },
+  {
+   "id": "vases",
+   "ar": "مزهريات زجاج",
+   "en": "Glass vases",
+   "cat": "special",
+   "hours": 240,
+   "w": 1,
+   "d": 1,
+   "city": "hebron"
+  },
+  {
+   "id": "vine",
+   "ar": "عريشة عنب",
+   "en": "Grape trellis",
+   "cat": "special",
+   "hours": 260,
+   "w": 2,
+   "d": 2,
+   "city": "hebron"
+  },
+  {
+   "id": "pots",
+   "ar": "جرار فخار",
+   "en": "Clay pots",
+   "cat": "special",
+   "hours": 280,
+   "w": 1,
+   "d": 1,
+   "city": "gaza"
+  },
+  {
+   "id": "boat",
+   "ar": "قارب صيد",
+   "en": "Fishing boat",
+   "cat": "special",
+   "hours": 300,
+   "w": 3,
+   "d": 1,
+   "city": "gaza"
+  },
+  {
+   "id": "camel",
+   "ar": "جمل",
+   "en": "Camel",
+   "cat": "special",
+   "hours": 320,
+   "w": 2,
+   "d": 1,
+   "city": "beersheba"
+  },
+  {
+   "id": "bedouin",
+   "ar": "خيمة بدوية",
+   "en": "Bedouin tent",
+   "cat": "special",
+   "hours": 340,
+   "w": 3,
+   "d": 2,
+   "city": "beersheba"
+  },
+  {
+   "id": "crates",
+   "ar": "صناديق برتقال",
+   "en": "Orange crates",
+   "cat": "special",
+   "hours": 360,
+   "w": 1,
+   "d": 1,
+   "city": "jaffa"
+  },
+  {
+   "id": "clock",
+   "ar": "برج الساعة",
+   "en": "Clock tower",
+   "cat": "special",
+   "hours": 380,
+   "w": 2,
+   "d": 2,
+   "city": "jaffa"
+  },
+  {
+   "id": "anchor",
+   "ar": "مرساة الميناء",
+   "en": "Harbour anchor",
+   "cat": "special",
+   "hours": 400,
+   "w": 1,
+   "d": 1,
+   "city": "haifa"
+  },
+  {
+   "id": "light",
+   "ar": "منارة",
+   "en": "Lighthouse",
+   "cat": "special",
+   "hours": 420,
+   "w": 2,
+   "d": 2,
+   "city": "haifa"
+  },
+  {
+   "id": "cannon",
+   "ar": "مدفع السور",
+   "en": "Wall cannon",
+   "cat": "special",
+   "hours": 440,
+   "w": 2,
+   "d": 1,
+   "city": "acre"
+  },
+  {
+   "id": "market",
+   "ar": "سوق قديم",
+   "en": "Old market",
+   "cat": "special",
+   "hours": 460,
+   "w": 3,
+   "d": 2,
+   "city": "acre"
+  },
+  {
+   "id": "nablus_p1",
+   "ar": "عيادات خارجية",
+   "en": "Outpatient clinics",
+   "cat": "special",
+   "hours": 6,
+   "w": 3,
+   "d": 2,
+   "city": "nablus",
+   "project": true,
+   "model": {
+    "style": "step",
+    "wall": "#d6d3f8",
+    "roof": "#534AB7",
+    "top": "cross"
+   }
+  },
+  {
+   "id": "nablus_p2",
+   "ar": "بنك الدم",
+   "en": "Blood bank",
+   "cat": "special",
+   "hours": 15,
+   "w": 3,
+   "d": 3,
+   "city": "nablus",
+   "project": true,
+   "model": {
+    "style": "dome",
+    "wall": "#e9e7fd",
+    "roof": "#7F77DD",
+    "top": "drop"
+   }
+  },
+  {
+   "id": "nablus_p3",
+   "ar": "غرف العمليات",
+   "en": "Operating theatres",
+   "cat": "special",
+   "hours": 25,
+   "w": 4,
+   "d": 3,
+   "city": "nablus",
+   "project": true,
+   "model": {
+    "style": "twin",
+    "wall": "#d6d3f8",
+    "roof": "#534AB7",
+    "top": "cross"
+   }
+  },
+  {
+   "id": "nablus_p4",
+   "ar": "العناية المركزة",
+   "en": "Intensive care",
+   "cat": "special",
+   "hours": 35,
+   "w": 3,
+   "d": 3,
+   "city": "nablus",
+   "project": true,
+   "model": {
+    "style": "tall",
+    "wall": "#e9e7fd",
+    "roof": "#7F77DD",
+    "top": "heart"
+   }
+  },
+  {
+   "id": "jenin_p1",
+   "ar": "المبنى الرئيسي",
+   "en": "Main building",
+   "cat": "special",
+   "hours": 40,
+   "w": 5,
+   "d": 3,
+   "city": "jenin",
+   "project": true,
+   "model": {
+    "style": "college",
+    "wall": "#efe2c6",
+    "roof": "#b5764b",
+    "top": ""
+   }
+  },
+  {
+   "id": "jenin_p2",
+   "ar": "المكتبة",
+   "en": "Library",
+   "cat": "special",
+   "hours": 50,
+   "w": 3,
+   "d": 2,
+   "city": "jenin",
+   "project": true,
+   "model": {
+    "style": "step",
+    "wall": "#f7efdc",
+    "roof": "#1D9E75",
+    "top": "book"
+   }
+  },
+  {
+   "id": "jenin_p3",
+   "ar": "مختبر التشريح",
+   "en": "Anatomy lab",
+   "cat": "special",
+   "hours": 60,
+   "w": 3,
+   "d": 3,
+   "city": "jenin",
+   "project": true,
+   "model": {
+    "style": "dome",
+    "wall": "#efe2c6",
+    "roof": "#b5764b",
+    "top": "bone"
+   }
+  },
+  {
+   "id": "jenin_p4",
+   "ar": "سكن الطلبة",
+   "en": "Student housing",
+   "cat": "special",
+   "hours": 70,
+   "w": 4,
+   "d": 3,
+   "city": "jenin",
+   "project": true,
+   "model": {
+    "style": "twin",
+    "wall": "#f7efdc",
+    "roof": "#1D9E75",
+    "top": "cap"
+   }
+  },
+  {
+   "id": "tulkarm_p1",
+   "ar": "صيدلية مركزية",
+   "en": "Central pharmacy",
+   "cat": "special",
+   "hours": 80,
+   "w": 3,
+   "d": 2,
+   "city": "tulkarm",
+   "project": true,
+   "model": {
+    "style": "step",
+    "wall": "#eaf3de",
+    "roof": "#3B6D11",
+    "top": "pill"
+   }
+  },
+  {
+   "id": "tulkarm_p2",
+   "ar": "مختبر الجودة",
+   "en": "Quality lab",
+   "cat": "special",
+   "hours": 90,
+   "w": 3,
+   "d": 3,
+   "city": "tulkarm",
+   "project": true,
+   "model": {
+    "style": "dome",
+    "wall": "#f4f9ec",
+    "roof": "#639922",
+    "top": "flask"
+   }
+  },
+  {
+   "id": "tulkarm_p3",
+   "ar": "مصنع الأدوية",
+   "en": "Medicine factory",
+   "cat": "special",
+   "hours": 100,
+   "w": 4,
+   "d": 3,
+   "city": "tulkarm",
+   "project": true,
+   "model": {
+    "style": "plant",
+    "wall": "#eaf3de",
+    "roof": "#3B6D11",
+    "top": "pill"
+   }
+  },
+  {
+   "id": "tulkarm_p4",
+   "ar": "مركز الأعشاب الطبية",
+   "en": "Herbal medicine centre",
+   "cat": "special",
+   "hours": 110,
+   "w": 3,
+   "d": 2,
+   "city": "tulkarm",
+   "project": true,
+   "model": {
+    "style": "barrel",
+    "wall": "#f4f9ec",
+    "roof": "#639922",
+    "top": "leaf"
+   }
+  },
+  {
+   "id": "ramallah_p1",
+   "ar": "عيادة القلب",
+   "en": "Heart clinic",
+   "cat": "special",
+   "hours": 120,
+   "w": 3,
+   "d": 2,
+   "city": "ramallah",
+   "project": true,
+   "model": {
+    "style": "step",
+    "wall": "#fbeaf0",
+    "roof": "#A32D2D",
+    "top": "heart"
+   }
+  },
+  {
+   "id": "ramallah_p2",
+   "ar": "قسطرة القلب",
+   "en": "Cath lab",
+   "cat": "special",
+   "hours": 130,
+   "w": 3,
+   "d": 3,
+   "city": "ramallah",
+   "project": true,
+   "model": {
+    "style": "dome",
+    "wall": "#fdf4f7",
+    "roof": "#D4537E",
+    "top": "heart"
+   }
+  },
+  {
+   "id": "ramallah_p3",
+   "ar": "جراحة القلب",
+   "en": "Heart surgery",
+   "cat": "special",
+   "hours": 140,
+   "w": 3,
+   "d": 3,
+   "city": "ramallah",
+   "project": true,
+   "model": {
+    "style": "tall",
+    "wall": "#fbeaf0",
+    "roof": "#A32D2D",
+    "top": "heart"
+   }
+  },
+  {
+   "id": "ramallah_p4",
+   "ar": "تأهيل القلب",
+   "en": "Cardiac rehab",
+   "cat": "special",
+   "hours": 150,
+   "w": 3,
+   "d": 2,
+   "city": "ramallah",
+   "project": true,
+   "model": {
+    "style": "barrel",
+    "wall": "#fdf4f7",
+    "roof": "#D4537E",
+    "top": "heart"
+   }
+  },
+  {
+   "id": "jerusalem_p1",
+   "ar": "عيادة العيون",
+   "en": "Eye clinic",
+   "cat": "special",
+   "hours": 160,
+   "w": 3,
+   "d": 2,
+   "city": "jerusalem",
+   "project": true,
+   "model": {
+    "style": "step",
+    "wall": "#f3e9d0",
+    "roof": "#185FA5",
+    "top": "eye"
+   }
+  },
+  {
+   "id": "jerusalem_p2",
+   "ar": "مركز النظارات",
+   "en": "Optical centre",
+   "cat": "special",
+   "hours": 170,
+   "w": 3,
+   "d": 2,
+   "city": "jerusalem",
+   "project": true,
+   "model": {
+    "style": "barrel",
+    "wall": "#faf4e4",
+    "roof": "#378ADD",
+    "top": "eye"
+   }
+  },
+  {
+   "id": "jerusalem_p3",
+   "ar": "جراحة العيون",
+   "en": "Eye surgery",
+   "cat": "special",
+   "hours": 180,
+   "w": 4,
+   "d": 3,
+   "city": "jerusalem",
+   "project": true,
+   "model": {
+    "style": "twin",
+    "wall": "#f3e9d0",
+    "roof": "#185FA5",
+    "top": "eye"
+   }
+  },
+  {
+   "id": "jerusalem_p4",
+   "ar": "بنك القرنية",
+   "en": "Cornea bank",
+   "cat": "special",
+   "hours": 190,
+   "w": 3,
+   "d": 3,
+   "city": "jerusalem",
+   "project": true,
+   "model": {
+    "style": "dome",
+    "wall": "#faf4e4",
+    "roof": "#378ADD",
+    "top": "eye"
+   }
+  },
+  {
+   "id": "bethlehem_p1",
+   "ar": "عيادة الأم",
+   "en": "Mothers clinic",
+   "cat": "special",
+   "hours": 200,
+   "w": 3,
+   "d": 2,
+   "city": "bethlehem",
+   "project": true,
+   "model": {
+    "style": "step",
+    "wall": "#fff3c9",
+    "roof": "#EF9F27",
+    "top": "bear"
+   }
+  },
+  {
+   "id": "bethlehem_p2",
+   "ar": "التطعيم",
+   "en": "Vaccination centre",
+   "cat": "special",
+   "hours": 210,
+   "w": 3,
+   "d": 2,
+   "city": "bethlehem",
+   "project": true,
+   "model": {
+    "style": "barrel",
+    "wall": "#ffe9ef",
+    "roof": "#D4537E",
+    "top": "drop"
+   }
+  },
+  {
+   "id": "bethlehem_p3",
+   "ar": "قسم الولادة",
+   "en": "Maternity ward",
+   "cat": "special",
+   "hours": 220,
+   "w": 4,
+   "d": 3,
+   "city": "bethlehem",
+   "project": true,
+   "model": {
+    "style": "twin",
+    "wall": "#fff3c9",
+    "roof": "#EF9F27",
+    "top": "bear"
+   }
+  },
+  {
+   "id": "bethlehem_p4",
+   "ar": "حديثو الولادة",
+   "en": "Newborn unit",
+   "cat": "special",
+   "hours": 230,
+   "w": 3,
+   "d": 3,
+   "city": "bethlehem",
+   "project": true,
+   "model": {
+    "style": "dome",
+    "wall": "#ffe9ef",
+    "roof": "#D4537E",
+    "top": "heart"
+   }
+  },
+  {
+   "id": "hebron_p1",
+   "ar": "عيادة العظام",
+   "en": "Orthopaedic clinic",
+   "cat": "special",
+   "hours": 240,
+   "w": 3,
+   "d": 2,
+   "city": "hebron",
+   "project": true,
+   "model": {
+    "style": "step",
+    "wall": "#e6eef2",
+    "roof": "#2c4a73",
+    "top": "bone"
+   }
+  },
+  {
+   "id": "hebron_p2",
+   "ar": "العلاج الطبيعي",
+   "en": "Physiotherapy",
+   "cat": "special",
+   "hours": 250,
+   "w": 3,
+   "d": 2,
+   "city": "hebron",
+   "project": true,
+   "model": {
+    "style": "barrel",
+    "wall": "#f3f7f9",
+    "roof": "#5aa7d0",
+    "top": "bone"
+   }
+  },
+  {
+   "id": "hebron_p3",
+   "ar": "الأطراف الصناعية",
+   "en": "Prosthetics workshop",
+   "cat": "special",
+   "hours": 260,
+   "w": 4,
+   "d": 3,
+   "city": "hebron",
+   "project": true,
+   "model": {
+    "style": "plant",
+    "wall": "#e6eef2",
+    "roof": "#2c4a73",
+    "top": "gear"
+   }
+  },
+  {
+   "id": "hebron_p4",
+   "ar": "الطب الرياضي",
+   "en": "Sports medicine",
+   "cat": "special",
+   "hours": 270,
+   "w": 3,
+   "d": 3,
+   "city": "hebron",
+   "project": true,
+   "model": {
+    "style": "dome",
+    "wall": "#f3f7f9",
+    "roof": "#5aa7d0",
+    "top": "bone"
+   }
+  },
+  {
+   "id": "gaza_p1",
+   "ar": "استقبال الطوارئ",
+   "en": "Emergency reception",
+   "cat": "special",
+   "hours": 280,
+   "w": 3,
+   "d": 2,
+   "city": "gaza",
+   "project": true,
+   "model": {
+    "style": "step",
+    "wall": "#fdeeee",
+    "roof": "#E24B4A",
+    "top": "cross"
+   }
+  },
+  {
+   "id": "gaza_p2",
+   "ar": "مركز الإسعاف",
+   "en": "Ambulance centre",
+   "cat": "special",
+   "hours": 290,
+   "w": 3,
+   "d": 2,
+   "city": "gaza",
+   "project": true,
+   "model": {
+    "style": "barrel",
+    "wall": "#fff6f0",
+    "roof": "#EF9F27",
+    "top": "cross"
+   }
+  },
+  {
+   "id": "gaza_p3",
+   "ar": "جراحة الإصابات",
+   "en": "Trauma surgery",
+   "cat": "special",
+   "hours": 300,
+   "w": 3,
+   "d": 3,
+   "city": "gaza",
+   "project": true,
+   "model": {
+    "style": "tall",
+    "wall": "#fdeeee",
+    "roof": "#E24B4A",
+    "top": "cross"
+   }
+  },
+  {
+   "id": "gaza_p4",
+   "ar": "مركز الحروق",
+   "en": "Burns centre",
+   "cat": "special",
+   "hours": 310,
+   "w": 4,
+   "d": 3,
+   "city": "gaza",
+   "project": true,
+   "model": {
+    "style": "twin",
+    "wall": "#fff6f0",
+    "roof": "#EF9F27",
+    "top": "drop"
+   }
+  },
+  {
+   "id": "beersheba_p1",
+   "ar": "مستشفى ميداني",
+   "en": "Field hospital",
+   "cat": "special",
+   "hours": 320,
+   "w": 3,
+   "d": 2,
+   "city": "beersheba",
+   "project": true,
+   "model": {
+    "style": "barrel",
+    "wall": "#f6e7c4",
+    "roof": "#c0583a",
+    "top": "cross"
+   }
+  },
+  {
+   "id": "beersheba_p2",
+   "ar": "مركز السموم",
+   "en": "Poison centre",
+   "cat": "special",
+   "hours": 330,
+   "w": 3,
+   "d": 3,
+   "city": "beersheba",
+   "project": true,
+   "model": {
+    "style": "dome",
+    "wall": "#fbf2dc",
+    "roof": "#d9a441",
+    "top": "flask"
+   }
+  },
+  {
+   "id": "beersheba_p3",
+   "ar": "مستودع اللقاحات",
+   "en": "Vaccine store",
+   "cat": "special",
+   "hours": 340,
+   "w": 4,
+   "d": 3,
+   "city": "beersheba",
+   "project": true,
+   "model": {
+    "style": "plant",
+    "wall": "#f6e7c4",
+    "roof": "#c0583a",
+    "top": "drop"
+   }
+  },
+  {
+   "id": "beersheba_p4",
+   "ar": "مركز الإنقاذ",
+   "en": "Rescue centre",
+   "cat": "special",
+   "hours": 350,
+   "w": 3,
+   "d": 3,
+   "city": "beersheba",
+   "project": true,
+   "model": {
+    "style": "tall",
+    "wall": "#fbf2dc",
+    "roof": "#d9a441",
+    "top": "cross"
+   }
+  },
+  {
+   "id": "jaffa_p1",
+   "ar": "عيادة الصدر",
+   "en": "Chest clinic",
+   "cat": "special",
+   "hours": 360,
+   "w": 3,
+   "d": 2,
+   "city": "jaffa",
+   "project": true,
+   "model": {
+    "style": "step",
+    "wall": "#e1f5ee",
+    "roof": "#0F6E56",
+    "top": "lungs"
+   }
+  },
+  {
+   "id": "jaffa_p2",
+   "ar": "وظائف الرئة",
+   "en": "Lung function lab",
+   "cat": "special",
+   "hours": 370,
+   "w": 3,
+   "d": 3,
+   "city": "jaffa",
+   "project": true,
+   "model": {
+    "style": "dome",
+    "wall": "#f0faf6",
+    "roof": "#EF9F27",
+    "top": "lungs"
+   }
+  },
+  {
+   "id": "jaffa_p3",
+   "ar": "مركز الربو",
+   "en": "Asthma centre",
+   "cat": "special",
+   "hours": 380,
+   "w": 3,
+   "d": 2,
+   "city": "jaffa",
+   "project": true,
+   "model": {
+    "style": "barrel",
+    "wall": "#e1f5ee",
+    "roof": "#0F6E56",
+    "top": "lungs"
+   }
+  },
+  {
+   "id": "jaffa_p4",
+   "ar": "جراحة الصدر",
+   "en": "Chest surgery",
+   "cat": "special",
+   "hours": 390,
+   "w": 4,
+   "d": 3,
+   "city": "jaffa",
+   "project": true,
+   "model": {
+    "style": "twin",
+    "wall": "#f0faf6",
+    "roof": "#EF9F27",
+    "top": "lungs"
+   }
+  },
+  {
+   "id": "haifa_p1",
+   "ar": "عيادة الأعصاب",
+   "en": "Neurology clinic",
+   "cat": "special",
+   "hours": 400,
+   "w": 3,
+   "d": 2,
+   "city": "haifa",
+   "project": true,
+   "model": {
+    "style": "step",
+    "wall": "#eeedfe",
+    "roof": "#3C3489",
+    "top": "brain"
+   }
+  },
+  {
+   "id": "haifa_p2",
+   "ar": "مختبر النوم",
+   "en": "Sleep lab",
+   "cat": "special",
+   "hours": 410,
+   "w": 3,
+   "d": 2,
+   "city": "haifa",
+   "project": true,
+   "model": {
+    "style": "barrel",
+    "wall": "#f6f5ff",
+    "roof": "#ED93B1",
+    "top": "brain"
+   }
+  },
+  {
+   "id": "haifa_p3",
+   "ar": "مركز الصحة النفسية",
+   "en": "Mental health centre",
+   "cat": "special",
+   "hours": 420,
+   "w": 3,
+   "d": 3,
+   "city": "haifa",
+   "project": true,
+   "model": {
+    "style": "dome",
+    "wall": "#eeedfe",
+    "roof": "#3C3489",
+    "top": "brain"
+   }
+  },
+  {
+   "id": "haifa_p4",
+   "ar": "جراحة الدماغ",
+   "en": "Brain surgery",
+   "cat": "special",
+   "hours": 430,
+   "w": 3,
+   "d": 3,
+   "city": "haifa",
+   "project": true,
+   "model": {
+    "style": "tall",
+    "wall": "#f6f5ff",
+    "roof": "#ED93B1",
+    "top": "brain"
+   }
+  },
+  {
+   "id": "acre_p1",
+   "ar": "مركز المحاكاة",
+   "en": "Simulation centre",
+   "cat": "special",
+   "hours": 440,
+   "w": 3,
+   "d": 2,
+   "city": "acre",
+   "project": true,
+   "model": {
+    "style": "step",
+    "wall": "#e8f4f8",
+    "roof": "#2c4a73",
+    "top": "cap"
+   }
+  },
+  {
+   "id": "acre_p2",
+   "ar": "مختبر الجينات",
+   "en": "Genetics lab",
+   "cat": "special",
+   "hours": 450,
+   "w": 3,
+   "d": 3,
+   "city": "acre",
+   "project": true,
+   "model": {
+    "style": "dome",
+    "wall": "#f3fafc",
+    "roof": "#1D9E75",
+    "top": "dna"
+   }
+  },
+  {
+   "id": "acre_p3",
+   "ar": "مركز اللقاحات",
+   "en": "Vaccine centre",
+   "cat": "special",
+   "hours": 460,
+   "w": 4,
+   "d": 3,
+   "city": "acre",
+   "project": true,
+   "model": {
+    "style": "plant",
+    "wall": "#e8f4f8",
+    "roof": "#2c4a73",
+    "top": "flask"
+   }
+  },
+  {
+   "id": "acre_p4",
+   "ar": "معهد الذكاء الاصطناعي",
+   "en": "AI institute",
+   "cat": "special",
+   "hours": 470,
+   "w": 3,
+   "d": 3,
+   "city": "acre",
+   "project": true,
+   "model": {
+    "style": "tall",
+    "wall": "#f3fafc",
+    "roof": "#1D9E75",
+    "top": "gear"
+   }
+  }
+ ]
+}

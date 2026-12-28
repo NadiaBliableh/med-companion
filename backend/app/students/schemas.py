@@ -6,6 +6,8 @@ from uuid import UUID
 from pydantic import (
     BaseModel,
     ConfigDict,
+    Field,
+    StrictInt,
     field_validator,
     model_validator,
 )
@@ -217,3 +219,103 @@ class WeakAreasResponse(BaseModel):
     days: int
     items: list[WeakAreaEvidence]
     truncated: bool
+
+
+# ---------------------------------------------------------------------------
+# POST /students/me/focus-sessions — جلسة تركيز منتهية (migration 022).
+# ---------------------------------------------------------------------------
+
+FOCUS_MIN_SECONDS = 60              # أقل من دقيقة لا يُحفَظ
+FOCUS_MIN_PLANNED_SECONDS = 5 * 60
+FOCUS_MAX_PLANNED_SECONDS = 3 * 60 * 60  # مع الدقائق المضافة
+
+FocusActivity = Literal["plan", "lesson", "cards", "quiz", "body", "outside"]
+
+
+class FocusSessionCreate(BaseModel):
+    # student_id وأي حقل آخر مرفوض: الطالب من الجلسة فقط.
+    model_config = ConfigDict(extra="forbid")
+
+    client_id: UUID
+    kind: Literal["in_app", "outside"]
+    activity: FocusActivity
+    # الطول النهائي: المختار عند البدء + الدقائق المضافة.
+    planned_seconds: StrictInt = Field(
+        ge=FOCUS_MIN_PLANNED_SECONDS, le=FOCUS_MAX_PLANNED_SECONDS)
+    active_seconds: StrictInt = Field(
+        ge=FOCUS_MIN_SECONDS, le=FOCUS_MAX_PLANNED_SECONDS)
+    started_at: datetime
+    ended_at: datetime
+
+    @field_validator("started_at", "ended_at")
+    @classmethod
+    def require_timezone(cls, value):
+        if value.utcoffset() is None:
+            raise ValueError("The time must include a timezone offset.")
+        return value
+
+    @model_validator(mode="after")
+    def check_activity_matches_kind(self):
+        if (self.kind == "outside") != (self.activity == "outside"):
+            raise ValueError("activity does not match kind.")
+        return self
+
+
+class JourneyName(BaseModel):
+    id: str
+    name_ar: str
+    name_en: str
+
+
+class JourneyNewItem(JourneyName):
+    city: str | None = None  # عنصر خاص بمدينة، أو null = لكل المدن
+
+
+class JourneyNext(JourneyName):
+    seconds_left: int
+
+
+class FocusSessionResponse(BaseModel):
+    # duplicate: نفس client_id أُرسل من قبل (بلا تغيير).
+    status: Literal["recorded", "duplicate"]
+    active_seconds: int
+    total_study_seconds: int
+    new_items: list[JourneyNewItem]
+    new_cities: list[JourneyName]
+
+
+# ---------------------------------------------------------------------------
+# رحلة المدن: GET /students/me/journey و POST /students/me/journey/cities/{id}
+# (القواعد كلها من data.json، انظر journey_rules.py).
+# ---------------------------------------------------------------------------
+
+class PlacedItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    item: str = Field(min_length=1, max_length=40)
+    x: StrictInt = Field(ge=-1000, le=1000)
+    z: StrictInt = Field(ge=-1000, le=1000)
+    r: StrictInt = Field(ge=0, le=3)
+
+
+class CityLayoutSave(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # الحدّ الفعلي (80) من data.json؛ هذا سقف لحجم الطلب فقط.
+    items: list[PlacedItem] = Field(max_length=500)
+
+
+class CityLayoutResponse(BaseModel):
+    city: str
+    items: list[PlacedItem]
+    updated_at: datetime
+
+
+class JourneyResponse(BaseModel):
+    total_study_seconds: int
+    hours: float
+    current_city: JourneyName
+    open_cities: list[str]
+    next_city: JourneyNext | None
+    next_item: JourneyNext | None
+    cities: dict[str, list[PlacedItem]]

@@ -9,7 +9,7 @@ A study day is an `Asia/Hebron` local date on which the student did **any** of:
 
 | Source | Day taken from | Needs a client call |
 |---|---|---|
-| Focus session, `phase='study'`, `completed`, ≥ 300 s | `started_at` | no (existing) |
+| In-app focus session, `phase='study'`, `completed`, ≥ 300 s (`kind='outside'` does not count; rows with no `kind` count) | `started_at` | no (existing) |
 | Lesson completed (`lesson_progress`) | `completed_at` | no (existing) |
 | OSCE station session `status='completed'`, as owner or participant | `ended_at` (submit time)¹ | no |
 | Row in `student_activity_events` (ECG, ABG, OSCE Prep) | `occurred_at` | yes, `POST /students/me/activity` |

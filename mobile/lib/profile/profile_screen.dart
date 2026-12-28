@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../focus/focus_controller.dart';
+import '../focus/focus_sheet.dart';
 import '../l10n/app_language.dart';
 import '../services/activity_reporter.dart';
 import 'account_security_screen.dart';
@@ -128,7 +130,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _flushActivity() async {
     try {
-      await ActivityReporter.instance?.flush().timeout(const Duration(seconds: 3));
+      await Future.wait([
+        ?ActivityReporter.instance?.flush(),
+        FocusController.of(widget.api).flush(),
+      ]).timeout(const Duration(seconds: 3));
     } catch (_) {}
   }
 
@@ -136,9 +141,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _loggingOut = true);
     // ما لم يصل من أحداث هذا الحساب يُحذف بعد محاولة أخيرة (لا يُرسل باسم حساب آخر).
     await _flushActivity();
+    final focus = FocusController.of(widget.api);
+    if (focus.pendingCount > 0 && !await _confirmLosingFocus()) {
+      if (mounted) setState(() => _loggingOut = false);
+      return;
+    }
+    await focus.clearForSignOut();
     await ActivityReporter.instance?.clearPending();
     await widget.api.logout();
     if (mounted) widget.onSignedOut();
+  }
+
+  /// دقائق دراسة لم تصل الخادم (بلا اتصال): لا تُحذف بلا سؤال.
+  Future<bool> _confirmLosingFocus() async {
+    if (!mounted) return false;
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => Directionality(
+        textDirection: appTextDirection,
+        child: AlertDialog(
+          key: const ValueKey('focus-logout-warning'),
+          backgroundColor: pCard,
+          content: Text(
+            tr('جلسات تركيز لم تُرسل بعد بسبب انقطاع الاتصال. تسجيل الخروج الآن يحذفها من هذا الجهاز.',
+                'Some focus sessions have not been sent yet because you are offline. Logging out now removes them from this device.'),
+            style: const TextStyle(color: Colors.white, fontSize: 15),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(true),
+              child: Text(tr('تسجيل الخروج', 'Log out'), style: const TextStyle(color: Colors.redAccent)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(false),
+              child: Text(tr('البقاء', 'Stay'), style: const TextStyle(color: pTeal)),
+            ),
+          ],
+        ),
+      ),
+    );
+    return leave ?? false;
   }
 
   @override
@@ -206,6 +248,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _TopBar(),
           const SizedBox(height: 12),
           _Header(overview: o, onEdit: _edit),
+          const SizedBox(height: 16),
+          FocusEntryButton(api: widget.api, onSignedOut: widget.onSignedOut, onClosed: _load),
           const SizedBox(height: 16),
           if (wide)
             Row(
@@ -404,8 +448,8 @@ class _StatsCard extends StatelessWidget {
 
 /// شرح الـstreak (يظهر بالضغط على أيقونة المعلومات بجانبه).
 String streakInfoText() => tr(
-    'يُحتسب أيّ نشاط دراسي: الدروس، جلسات التركيز، محطات OSCE، تمارين ECG وABG، ودروس وأنشطة OSCE Prep.',
-    'Counts any study activity: lessons, focus sessions, OSCE stations, ECG and ABG practice, and OSCE Prep lessons and activities.');
+    'يُحتسب أيّ نشاط دراسي: الدروس، جلسات التركيز داخل التطبيق، محطات OSCE، تمارين ECG وABG، ودروس وأنشطة OSCE Prep.',
+    'Counts any study activity: lessons, in-app focus sessions, OSCE stations, ECG and ABG practice, and OSCE Prep lessons and activities.');
 
 class _Stat extends StatelessWidget {
   const _Stat({

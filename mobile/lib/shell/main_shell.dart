@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../ai_tutor/ai_tutor.dart';
 import '../body_explorer/body_explorer_screen.dart';
+import '../focus/focus_controller.dart';
+import '../focus/focus_screen.dart';
 import '../l10n/app_language.dart';
 import '../learn/learn_home_screen.dart';
 import '../osce/osce_library_screen.dart';
@@ -48,7 +50,16 @@ class _MainShellState extends State<MainShell> {
     final reporter = ActivityReporter(send: ActivityReporter.apiSender(_api));
     ActivityReporter.instance = reporter;
     reporter.flush().ignore();
+    _restoreFocus();
     appLanguage.addListener(_onLanguageChanged);
+  }
+
+  /// جلسة تركيز لم تنتهِ قبل إغلاق التطبيق، أو انتهت وهو مغلق: تُفتح شاشتها.
+  Future<void> _restoreFocus() async {
+    final focus = FocusController.of(_api);
+    await focus.ready;
+    if (!mounted || focus.phase == FocusPhase.idle) return;
+    await openFocusScreen(context, controller: focus, api: _api, onSignedOut: _signedOut);
   }
 
   @override

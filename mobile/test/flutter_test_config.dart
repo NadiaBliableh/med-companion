@@ -6,6 +6,8 @@ import 'dart:async';
 import 'package:local_auth_platform_interface/local_auth_platform_interface.dart';
 import 'package:mobile/abg_trainer/abg_repository.dart';
 import 'package:mobile/ecg_trainer/ecg_repository.dart';
+import 'package:mobile/focus/focus_controller.dart';
+import 'package:mobile/focus/focus_store.dart';
 import 'package:mobile/osce_prep/prep_progress.dart';
 import 'package:mobile/services/app_lock.dart';
 import 'package:mobile/services/device_identity.dart';
@@ -68,6 +70,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   StudyServices.defaultPrepStore = MemoryPrepProgressStore.new;
   StudyServices.defaultEcgStore = MemoryEcgProgressStore.new;
   StudyServices.defaultAbgStore = MemoryAbgProgressStore.new;
+  FocusController.defaultStore = MemoryFocusStore.new;
   LocalAuthPlatform.instance = _NoBiometrics();
   await testMain();
 }

@@ -126,8 +126,31 @@ def _compute_streak(study_days, today):
     return streak
 
 
+# مجموع وقت الدراسة: مصدر واحد لـ«وقت الدراسة» في الملف الشخصي ولساعات المدينة
+# (app/students/journey.py)، فالرقمان متساويان دائمًا.
+_TOTAL_STUDY_SECONDS_SQL = """
+    COALESCE((
+        SELECT SUM(fs.accumulated_active_seconds)
+        FROM public.focus_sessions AS fs
+        WHERE fs.student_id = %(sid)s
+          AND fs.status = 'completed'
+          AND fs.phase = 'study'
+    ), 0)
+"""
+
+
+def total_study_seconds(connection, student_id):
+    row = connection.execute(
+        "SELECT " + _TOTAL_STUDY_SECONDS_SQL + " AS total;",
+        {"sid": student_id},
+    ).fetchone()
+    return int(row["total"])
+
+
 # يوم دراسة (تاريخ محلي Asia/Hebron) = أيّ واحد من:
-#   1) جلسة تركيز study مكتملة >= 300 ثانية (يوم started_at).
+#   1) جلسة تركيز study مكتملة >= 300 ثانية (يوم started_at)، داخل التطبيق فقط:
+#      kind='outside' (دراسة خارج التطبيق) لا تُحتسب، و kind الفارغ (صفوف أقدم من
+#      migration 022) يُحتسب كما كان.
 #   2) درس أكمله الطالب (يوم completed_at).
 #   3) جلسة محطة OSCE مسلَّمة (status='completed') هو صاحبها أو مشارك فيها،
 #      بيوم ended_at (وقت التسليم). جلسة اختبار انتهى وقتها تُغلَق تلقائيًا عند
@@ -142,6 +165,7 @@ _STUDY_DAYS_SQL = """
           AND fs.status = 'completed'
           AND fs.phase = 'study'
           AND fs.accumulated_active_seconds >= %(min_sec)s
+          AND fs.kind IS DISTINCT FROM 'outside'
         UNION
         SELECT (lp.completed_at AT TIME ZONE %(tz)s)::date AS day
         FROM public.lesson_progress AS lp
@@ -445,13 +469,7 @@ def get_profile_overview(user_id):
             """
             SELECT
                 (CURRENT_TIMESTAMP AT TIME ZONE %(tz)s)::date AS today,
-                COALESCE((
-                    SELECT SUM(fs.accumulated_active_seconds)
-                    FROM public.focus_sessions AS fs
-                    WHERE fs.student_id = %(sid)s
-                      AND fs.status = 'completed'
-                      AND fs.phase = 'study'
-                ), 0) AS total_study_seconds,
+                """ + _TOTAL_STUDY_SECONDS_SQL + """ AS total_study_seconds,
                 (
                     SELECT count(*)
                     FROM public.lesson_progress AS lp

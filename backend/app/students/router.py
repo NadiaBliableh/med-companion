@@ -2,9 +2,16 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from app.dependencies import get_current_session
 from app.i18n import request_language
+from app.students.focus import save_focus_session
+from app.students.journey import get_journey, save_city_layout
 from app.students.schemas import (
     ActivityEventCreate,
     ActivityEventResponse,
+    CityLayoutResponse,
+    CityLayoutSave,
+    FocusSessionCreate,
+    FocusSessionResponse,
+    JourneyResponse,
     ProfileOverviewResponse,
     StudentProfileResponse,
     StudentProfileUpdate,
@@ -88,6 +95,46 @@ def post_my_activity(
         "status": "recorded" if created else "duplicate",
         "occurred_at": occurred_at,
     }
+
+
+@router.post("/me/focus-sessions", response_model=FocusSessionResponse,
+             status_code=201)
+def post_my_focus_session(
+    body: FocusSessionCreate,
+    response: Response,
+    session=Depends(get_student_session),
+    lang: str = Depends(request_language),
+):
+    # 201 = جلسة جديدة؛ 200 = نفس client_id من قبل (إعادة إرسال، بلا تغيير).
+    created, result = save_focus_session(session["id"], body, lang=lang)
+    response.headers["Cache-Control"] = "no-store"
+    if not created:
+        response.status_code = 200
+    return result
+
+
+@router.get("/me/journey", response_model=JourneyResponse)
+def read_my_journey(
+    response: Response,
+    session=Depends(get_student_session),
+):
+    result = get_journey(session["id"])
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post("/me/journey/cities/{city_id}", response_model=CityLayoutResponse)
+def post_my_city_layout(
+    city_id: str,
+    body: CityLayoutSave,
+    response: Response,
+    session=Depends(get_student_session),
+    lang: str = Depends(request_language),
+):
+    # يستبدل تخطيط المدينة كله. POST لا PUT: قائمة CORS بلا PUT.
+    result = save_city_layout(session["id"], city_id, body.items, lang=lang)
+    response.headers["Cache-Control"] = "no-store"
+    return result
 
 
 @router.get("/me/weak-areas", response_model=WeakAreasResponse)

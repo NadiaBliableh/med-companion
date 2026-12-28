@@ -20,6 +20,7 @@ import '../ecg_trainer/ecg_models.dart';
 import '../ecg_trainer/ecg_repository.dart';
 import '../ecg_trainer/ecg_screens.dart' show EcgExerciseListScreen;
 import '../ecg_trainer/ecg_scoring.dart';
+import '../focus/focus_sheet.dart';
 import '../l10n/app_language.dart';
 import '../learn/learn_cards.dart' show learnBad, learnGood;
 import '../learn/learn_widgets.dart';
@@ -452,6 +453,16 @@ class _StudyPlanScreenState extends State<StudyPlanScreen> {
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
         ),
+        // بلا api = الخطة مفتوحة داخل جلسة تركيز أصلًا.
+        if (widget.services.api case final api?) ...[
+          const SizedBox(height: 10),
+          FocusEntryButton(
+            api: api,
+            onSignedOut: widget.services.onSignedOut ?? () {},
+            // الجلسة تراجع بطاقات من نفس المخزن: قراءة جديدة، فلا تُحفظ نسخة قديمة فوقها.
+            onClosed: () => setState(() => _future = widget.services.load()),
+          ),
+        ],
         if (p.finalDays) ...[
           const SizedBox(height: 10),
           _note(
