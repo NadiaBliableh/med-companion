@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from app.dependencies import get_current_session
 from app.i18n import request_language
@@ -8,12 +8,18 @@ from app.students.schemas import (
     ProfileOverviewResponse,
     StudentProfileResponse,
     StudentProfileUpdate,
+    WeakAreasResponse,
 )
 from app.students.service import (
     get_profile_overview,
     record_activity,
     get_student_profile,
     update_student_profile,
+)
+from app.students.weak_areas import (
+    WEAK_AREAS_DEFAULT_DAYS,
+    WEAK_AREAS_MAX_DAYS,
+    get_weak_areas,
 )
 
 
@@ -82,3 +88,15 @@ def post_my_activity(
         "status": "recorded" if created else "duplicate",
         "occurred_at": occurred_at,
     }
+
+
+@router.get("/me/weak-areas", response_model=WeakAreasResponse)
+def read_my_weak_areas(
+    response: Response,
+    days: int = Query(WEAK_AREAS_DEFAULT_DAYS, ge=1, le=WEAK_AREAS_MAX_DAYS),
+    session=Depends(get_student_session),
+):
+    # Read-only evidence for the study plan (missed rubric items / probe key points).
+    result = get_weak_areas(session["id"], days)
+    response.headers["Cache-Control"] = "no-store"
+    return result

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "needs_review": true,
+  "review_note": "Navigation tags only (no medical content): which spiral system each OSCE Prep lesson, trainer and OSCE case belongs to, for the study plan's scope chips, interleaving and weak areas. A doctor checks the system tags. A new lesson JSON gets cards with no code change: add it to osce_prep/catalog.json, then give it a system here (an exact id, or a prefix that already covers it). A lesson that matches nothing is tagged 'general'.",
+  "lessons": [
+    {"prefix": "im.cvs.", "systems": ["cardiovascular"]},
+    {"prefix": "im.resp.", "systems": ["respiratory"]},
+    {"prefix": "im.gi.", "systems": ["gastrointestinal"]},
+    {"prefix": "im.renal.", "systems": ["renal"]},
+    {"prefix": "im.neuro.", "systems": ["neurology"]},
+    {"prefix": "im.endo.", "systems": ["endocrine"]},
+    {"prefix": "im.haem.", "systems": ["haematology"]},
+    {"id": "im.minor.thyroid", "systems": ["endocrine"]},
+    {"id": "im.minor.osa", "systems": ["respiratory"]},
+    {"id": "im.minor.lower-limb-neuro", "systems": ["neurology"]}
+  ],
+  "trainers": {
+    "ecg": ["cardiovascular"],
+    "abg": ["respiratory", "renal"]
+  },
+  "cases": {
+    "abu_mahmoud_cap": "respiratory",
+    "qusai_pneumothorax": "respiratory",
+    "um_yazan_pe": "respiratory",
+    "abu_nidal_sbo": "gastrointestinal",
+    "nisreen_appendicitis": "gastrointestinal",
+    "um_rami_cholecystitis": "gastrointestinal",
+    "majd_dka": "endocrine",
+    "rana_sah": "neurology",
+    "dana_anaphylaxis": "general"
+  },
+  "specialties": {
+    "cardiology": "cardiovascular",
+    "respiratory": "respiratory",
+    "pulmonology": "respiratory",
+    "gastroenterology": "gastrointestinal",
+    "general surgery": "gastrointestinal",
+    "endocrinology": "endocrine",
+    "neurology": "neurology",
+    "nephrology": "renal",
+    "haematology": "haematology",
+    "emergency": "general"
+  }
+}

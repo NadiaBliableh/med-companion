@@ -212,7 +212,7 @@ class _PrepVivaViewState extends State<PrepVivaView> {
           Row(
             children: [
               Expanded(
-                  child: _RateButton(
+                  child: PrepRateButton(
                       rating: VivaRating.knew,
                       icon: Icons.check_circle,
                       color: learnGood,
@@ -220,7 +220,7 @@ class _PrepVivaViewState extends State<PrepVivaView> {
                       onTap: _rate)),
               const SizedBox(width: 8),
               Expanded(
-                  child: _RateButton(
+                  child: PrepRateButton(
                       rating: VivaRating.unsure,
                       icon: Icons.psychology_alt_outlined,
                       color: _amber,
@@ -228,7 +228,7 @@ class _PrepVivaViewState extends State<PrepVivaView> {
                       onTap: _rate)),
               const SizedBox(width: 8),
               Expanded(
-                  child: _RateButton(
+                  child: PrepRateButton(
                       rating: VivaRating.missed,
                       icon: Icons.cancel,
                       color: learnBad,
@@ -318,8 +318,10 @@ class _PrepVivaViewState extends State<PrepVivaView> {
   }
 }
 
-class _RateButton extends StatelessWidget {
-  const _RateButton({
+/// زر التقييم الذاتي بعد كشف الإجابة. عام لتستعمله خطة الدراسة أيضًا (study_screens.dart).
+class PrepRateButton extends StatelessWidget {
+  const PrepRateButton({
+    super.key,
     required this.rating,
     required this.icon,
     required this.color,

@@ -196,3 +196,24 @@ class ActivityEventResponse(BaseModel):
     # recorded: صفّ جديد. duplicate: نفس client_event_id أُرسل من قبل (بلا تغيير).
     status: Literal["recorded", "duplicate"]
     occurred_at: datetime
+
+
+# GET /students/me/weak-areas: evidence rows only (no free text from the student).
+class WeakAreaEvidence(BaseModel):
+    source: Literal["osce_rubric", "osce_probe"]
+    session_id: int
+    case_key: str | None = None
+    prep_lesson_id: str | None = None
+    specialty: str
+    section: str  # rubric section, or probe domain
+    key: str  # criterion_key, or "<question_key>:<key point>"
+    label: str | None = None  # case-file label, never the student's answer
+    critical: bool
+    flagged: bool
+    occurred_at: datetime
+
+
+class WeakAreasResponse(BaseModel):
+    days: int
+    items: list[WeakAreaEvidence]
+    truncated: bool

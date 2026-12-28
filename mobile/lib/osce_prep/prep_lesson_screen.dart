@@ -453,7 +453,7 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
     }
   }
 
-  Widget _question(String keyPrefix, PrepJourneyStep step) => _QuestionBlock(
+  Widget _question(String keyPrefix, PrepJourneyStep step) => PrepQuestionBlock(
         keyPrefix: keyPrefix,
         question: step.question!,
         chosen: _p.answers[step.id],
@@ -1618,8 +1618,10 @@ class _CheckStep extends StatelessWidget {
 
 /// سؤال اختيار من متعدد: الخيارات، ثم التصحيح والشرح فور الاختيار.
 /// يُستعمل للسؤال الافتتاحي، أسئلة التحقق، والكويز النهائي.
-class _QuestionBlock extends StatelessWidget {
-  const _QuestionBlock({
+/// عام لتستعمله خطة الدراسة أيضًا (study_screens.dart).
+class PrepQuestionBlock extends StatelessWidget {
+  const PrepQuestionBlock({
+    super.key,
     required this.keyPrefix,
     required this.question,
     required this.chosen,

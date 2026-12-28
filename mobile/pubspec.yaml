@@ -96,6 +96,8 @@ flutter:
   - assets/abg_trainer/
   # المنهج الحلزوني: خريطة تنقّل (سنة × نظام) تربط بمحتوى موجود فقط
   - assets/curriculum/
+  # خطة الدراسة: وسم كل درس/مدرّب/حالة بجهاز من المنهج (تنقّل فقط، needs_review)
+  - assets/study/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

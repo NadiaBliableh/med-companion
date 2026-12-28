@@ -1,0 +1,38 @@
+{
+  "id": "im.renal.fixture-new",
+  "version": 3,
+  "title": {"en": "Fixture lesson (test only)", "ar": "Fixture lesson (test only)"},
+  "summary": {"en": "Placeholder text for a test.", "ar": "Placeholder text for a test."},
+  "pre_question": {
+    "id": "pre",
+    "question": {"en": "Fixture pre question?"},
+    "options": [{"en": "A"}, {"en": "B"}],
+    "answer": 0,
+    "explanation": {"en": "Fixture explanation."}
+  },
+  "checkpoints": [
+    {"id": "c-history", "section": "history", "question": {"en": "Fixture checkpoint?"},
+     "options": [{"en": "A"}, {"en": "B"}], "answer": 1, "explanation": {"en": "Fixture."}},
+    {"id": "", "section": "examination", "question": {"en": "No id: must not become a card"},
+     "options": [{"en": "A"}, {"en": "B"}], "answer": 0, "explanation": {"en": "Fixture."}}
+  ],
+  "quiz": [
+    {"id": "q1", "section": "investigations", "question": {"en": "Fixture quiz 1?"},
+     "options": [{"en": "A"}, {"en": "B"}, {"en": "C"}], "answer": 2, "explanation": {"en": "Fixture."}},
+    {"id": "q2", "section": "pitfalls", "question": {"en": "Fixture quiz 2?"},
+     "options": [{"en": "A"}, {"en": "B"}], "answer": 0, "explanation": {"en": "Fixture."}}
+  ],
+  "examiner": {
+    "questions": [
+      {"id": "e1", "question": {"en": "Fixture viva 1?"}, "answer": {"en": "Fixture answer."}},
+      {"id": "e2", "question": {"en": "Fixture viva 2?"}, "answer": {"en": "Fixture answer."}}
+    ]
+  },
+  "spot": {
+    "intro": {"en": "Fixture."},
+    "segments": [
+      {"id": "s1", "text": {"en": "Fixture sentence."}, "mistake": false},
+      {"id": "s2", "text": {"en": "Fixture mistake."}, "mistake": true, "explanation": {"en": "Fixture."}}
+    ]
+  }
+}

@@ -7,6 +7,7 @@ import '../osce/osce_service.dart';
 import '../osce_prep/prep_screens.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
+import '../study/study_screens.dart';
 import 'learn_models.dart';
 import 'learn_service.dart';
 import 'learn_widgets.dart';
@@ -26,6 +27,7 @@ class LearnHomeScreen extends StatefulWidget {
 
 class _LearnHomeScreenState extends State<LearnHomeScreen> {
   late final LearnService _service = LearnService(widget.api);
+  late final StudyServices _study = StudyServices.forApi(widget.api, onSignedOut: widget.onSignedOut);
   List<Subject>? _subjects;
   bool _loading = true;
   String? _error;
@@ -146,6 +148,9 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
             style: const TextStyle(color: pMuted, fontSize: 15),
           ),
           const SizedBox(height: 24),
+          // مدخل «مراجعة اليوم»: خطة دراسة متباعدة ومتداخلة من المحتوى الموجود (على الجهاز).
+          StudyPlanEntryCard(key: const ValueKey('study-plan-entry'), services: _study),
+          const SizedBox(height: 12),
           // مدخل قسم OSCE Prep (دروس من ملفات assets، لا تحتاج الخادم).
           PrepCard(
             key: const ValueKey('osce-prep-entry'),

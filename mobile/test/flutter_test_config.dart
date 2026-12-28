@@ -4,8 +4,13 @@
 import 'dart:async';
 
 import 'package:local_auth_platform_interface/local_auth_platform_interface.dart';
+import 'package:mobile/abg_trainer/abg_repository.dart';
+import 'package:mobile/ecg_trainer/ecg_repository.dart';
+import 'package:mobile/osce_prep/prep_progress.dart';
 import 'package:mobile/services/app_lock.dart';
 import 'package:mobile/services/device_identity.dart';
+import 'package:mobile/study/study_screens.dart';
+import 'package:mobile/study/study_store.dart';
 
 /// حالة قفل البصمة في الذاكرة (القفل معطّل ما لم يفعّله الاختبار).
 class MemoryAppLockStore implements AppLockStore {
@@ -58,6 +63,11 @@ class _NoBiometrics extends LocalAuthPlatform {
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   DeviceIdentity.store = _MemoryDeviceIdStore();
   AppLock.store = MemoryAppLockStore();
+  // خطة الدراسة (بطاقة «مراجعة اليوم» في Learn): نفس السبب، تخزين في الذاكرة.
+  StudyServices.defaultStore = MemoryStudyStore.new;
+  StudyServices.defaultPrepStore = MemoryPrepProgressStore.new;
+  StudyServices.defaultEcgStore = MemoryEcgProgressStore.new;
+  StudyServices.defaultAbgStore = MemoryAbgProgressStore.new;
   LocalAuthPlatform.instance = _NoBiometrics();
   await testMain();
 }
