@@ -63,6 +63,16 @@ class Settings(BaseSettings):
     # 0 = بلا حدّ.
     probe_transcribe_max_per_hour: int = Field(default=30, ge=0)
 
+    # اقتراح الذكاء الاصطناعي لبنود الممتحن وإجابات أسئلة الفاحص (migration 021).
+    # تدريبي وخارج الدرجة الآلية؛ وضع التدريب فقط. مطفأ افتراضيًا (AI_GRADER_ENABLED).
+    # الموديل على Groq بنفس GROQ_API_KEY (AI_GRADER_MODEL): الافتراضي
+    # openai/gpt-oss-120b، والبديل openai/gpt-oss-20b. المهلة بالثواني
+    # (AI_GRADER_TIMEOUT_SECONDS)؛ أي فشل أو تجاوز للحدّ ⇒ التقرير يبقى كما هو ويكتب
+    # «غير متاح».
+    ai_grader_enabled: bool = False
+    ai_grader_model: str = "openai/gpt-oss-120b"
+    ai_grader_timeout_seconds: int = Field(default=20, ge=5, le=60)
+
     # ---------------- الحسابات (التسجيل والدخول) ----------------
     # نطاقات الإيميل المسموحة للتسجيل، مفصولة بفواصل (ALLOWED_EMAIL_DOMAINS).
     # فارغ = أي إيميل مسموح.

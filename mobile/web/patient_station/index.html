@@ -27,7 +27,8 @@
     import { LEGEND, OUTCOME_AR, OUTCOME_MARK, resultText, fmtPoints, sectionLabel, itemLabel,
              itemOutcome, evidenceParts, safeUrl, lessonIdOk, domainTotals,
              criticalMissed, examinerItems, autoScoreNote, PROBE_TITLE, probeItems, probeSummary,
-             probeHitRows, probeInputLabel, probeSources } from "./lib/report-view.mjs";
+             probeHitRows, probeInputLabel, probeSources,
+             AI_TEXT, aiRubric, aiProbe, aiPending } from "./lib/report-view.mjs";
     import { PROBE_TEXT, PROBE_DEFAULT_SECONDS, PROBE_MAX_CHARS, probeOfferable, nextQuestion,
              questionCounter, probeSeconds, secondsLeft, examinerAvatarEntry,
              examinerPlacement, probeFlagRows, probeFlagRequest } from "./lib/probe-flow.mjs";
@@ -766,6 +767,109 @@
       return row;
     }
 
+    // ----- اقتراح الذكاء الاصطناعي (rep.ai_review): قسم مستقل خارج الدرجة وحد النجاح -----
+    /** سطور تحت الاقتراح: اقتباس مما قيل (ومن قاله في الجلسة المشتركة)، السبب، قرار الممتحن. */
+    function aiDetailLines(row, host) {
+      row.quotes.forEach(q => {
+        const line = el('div', 'aiQuote', (q.time ? q.time + ' — ' : '') + AI_TEXT.quotePrefix);
+        line.appendChild(el('bdi', '', q.text));
+        if (q.by != null && isShared() && whoLabel(q.by)) {
+          const who = el('span', 'cname', ' ' + whoLabel(q.by)); who.style.color = whoColor(q.by);
+          line.appendChild(who);
+        }
+        host.appendChild(line);
+      });
+      if (row.reason) host.appendChild(el('div', 'aiReason', row.reason));
+      if (row.examiner) {
+        const ex = el('div', 'aiExaminer', row.examiner.text);
+        if (row.examiner.note) {
+          ex.appendChild(document.createTextNode(' — '));
+          ex.appendChild(el('bdi', '', row.examiner.note));
+        }
+        host.appendChild(ex);
+      }
+    }
+
+    /** قسم «اقتراح الذكاء الاصطناعي» لبنود الممتحن، أو null حين لا يرسله الخادم. */
+    function aiSectionNode(rep) {
+      const ai = aiRubric(rep);
+      if (!ai) return null;
+      const sc = el('div', 'repSection repAi');
+      sc.appendChild(el('h3', '', AI_TEXT.title));
+      sc.appendChild(el('div', 'repMeta', AI_TEXT.note.ar));
+      const en = el('div', 'repMeta aiEn', AI_TEXT.note.en); en.dir = 'ltr'; sc.appendChild(en);
+      if (ai.statusText) {
+        const st = el('div', 'banner info aiStatus', ai.statusText); st.setAttribute('role', 'status');
+        sc.appendChild(st);
+      }
+      if (ai.skippedText) sc.appendChild(el('div', 'repMeta aiSkipped', ai.skippedText));
+      ai.rows.forEach(r => {
+        const row = el('div', 'repItem ritem aiItem');
+        const top = el('div', 'rtop');
+        const name = el('span', 'rlabel');
+        if (r.isCritical) name.appendChild(el('span', 'rcrit', '★ '));
+        name.appendChild(el('bdi', '', r.label));
+        top.appendChild(name);
+        if (r.chip) top.appendChild(el('span', 'st aiChip s-' + r.suggestion, r.chip));
+        row.appendChild(top);
+        aiDetailLines(r, row);
+        sc.appendChild(row);
+      });
+      return sc;
+    }
+
+    /** قسم أسئلة الفاحص في التقرير (تدريبي، خارج الدرجة)، ومعه اقتراح كل نقطة إن وُجد. */
+    function probeSectionNode(rep) {
+      const pItems = probeItems(rep);
+      if (!pItems.length) return null;
+      const ai = aiProbe(rep);
+      const sc = el('div', 'repSection repProbe');
+      sc.appendChild(el('h3', '', PROBE_TITLE));
+      sc.appendChild(el('div', 'repMeta', probeSummary(rep.probe)));
+      if (ai) {
+        sc.appendChild(el('div', 'repMeta aiProbeNote', AI_TEXT.ai + ' — ' + AI_TEXT.note.ar));
+        const en = el('div', 'repMeta aiEn', AI_TEXT.ai + ' — ' + AI_TEXT.note.en); en.dir = 'ltr';
+        sc.appendChild(en);
+        if (ai.statusText) {
+          const st = el('div', 'repMeta aiStatus', ai.statusText); st.setAttribute('role', 'status');
+          sc.appendChild(st);
+        }
+      }
+      pItems.forEach(it => sc.appendChild(probeItemBlock(it, true, ai)));
+      return sc;
+    }
+
+    // الاقتراح يُحضَّر بعد إرسال التقرير: نعيد جلب التقرير بضع مرات ونبدّل قسمَي الاقتراح
+    // فقط (لا إعادة رسم للتقرير ولا إشعار ثانٍ للتطبيق). يتوقف عند الجاهزية، أو إغلاق
+    // التقرير، أو بدء جلسة أخرى. فشل الجلب لا يغيّر شيئًا في التقرير المعروض.
+    const AI_POLL_MS = 6000, AI_POLL_MAX = 11;
+    let _aiPoll = null;
+    function watchAiSuggestion(rep, tries = 0) {
+      clearTimeout(_aiPoll); _aiPoll = null;
+      const sid = _lastSessionId;
+      if (!aiPending(rep) || !sid || tries >= AI_POLL_MAX) return;
+      _aiPoll = setTimeout(async () => {
+        const shown = () => sid === _lastSessionId && !overlay().hidden
+          && !!modal().querySelector('.repAi, .repProbe');
+        if (!shown()) return;
+        let fresh = null;
+        try {
+          const r = await apiFetch(API_BASE + `/osce/sessions/${sid}/report`, { headers: authHeader() });
+          if (r.ok) fresh = await r.json();
+        } catch (e) { console.warn('[ai] report:', e); }
+        if (!shown()) return;
+        if (fresh) {
+          const swap = (sel, node) => {
+            const old = modal().querySelector(sel);
+            if (old && node) old.replaceWith(node);
+          };
+          swap('.repAi', aiSectionNode(fresh));
+          swap('.repProbe', probeSectionNode(fresh));
+        }
+        watchAiSuggestion(fresh || rep, tries + 1);
+      }, AI_POLL_MS);
+    }
+
     function showReport(rep) {
       const m = modal(); m.innerHTML = '';
       m.appendChild(el('h2', '', 'التقرير النهائي'));
@@ -865,15 +969,12 @@
         });
         m.appendChild(sc);
       }
+      // اقتراح الذكاء الاصطناعي لبنود الممتحن: قسم مستقل، ليس من الدرجة (يظهر فقط إن أرسله الخادم).
+      const aiSec = aiSectionNode(rep);
+      if (aiSec) m.appendChild(aiSec);
       // أسئلة الفاحص بعد التسليم: قسم مستقل، تدريبي، خارج الدرجة وحد النجاح.
-      const pItems = probeItems(rep);
-      if (pItems.length) {
-        const sc = el('div', 'repSection repProbe');
-        sc.appendChild(el('h3', '', PROBE_TITLE));
-        sc.appendChild(el('div', 'repMeta', probeSummary(rep.probe)));
-        pItems.forEach(it => sc.appendChild(probeItemBlock(it, true)));
-        m.appendChild(sc);
-      }
+      const probeSec = probeSectionNode(rep);
+      if (probeSec) m.appendChild(probeSec);
       // توقيت الأفعال المهمة: معلومة فقط، لا تدخل في الدرجة.
       const tl = rep.timeline || [];
       if (tl.length) {
@@ -927,6 +1028,7 @@
       setStatus('انتهت المحطة — ' + resultText(rep.passed)
         + ' — ' + fmtPoints(rep.current_score) + '/' + fmtPoints(rep.total));
       notifyApp('session_ended');
+      watchAiSuggestion(rep);                          // اقتراح قيد التحضير: يُحدَّث قسمه وحده
     }
 
     // =====================================================================
@@ -1270,8 +1372,9 @@
     }
 
     /** نتيجة سؤال واحد: النقاط الأساسية ✓/✗، الإجابة النموذجية، المصدر. في التقرير
-     *  يسبقها السؤال وإجابة الطالب (withAnswer). */
-    function probeItemBlock(it, withAnswer) {
+     *  يسبقها السؤال وإجابة الطالب (withAnswer)، وبجانب كل نقطة اقتراح الذكاء
+     *  الاصطناعي إن وُجد (ai من aiProbe؛ عدّاد النقاط يبقى على مطابقة الكلمات). */
+    function probeItemBlock(it, withAnswer, ai) {
       const b = el('div', 'probeItem'); b.dir = 'rtl';
       if (withAnswer) {
         const q = el('div', 'pq'); q.appendChild(el('bdi', '', it.prompt_ar)); b.appendChild(q);
@@ -1285,6 +1388,12 @@
         const r = el('div', 'pHit ' + (h.hit ? 'hit' : 'miss'), h.mark + ' ');
         r.appendChild(el('bdi', '', h.label));
         if (flags[i] && flags[i].canFlag) r.appendChild(probeFlagControl(it, flags[i]));
+        const sug = ai ? ai.get(it.question_key, ((it.hits || [])[i] || {}).key) : null;
+        if (sug && (sug.chip || sug.examiner)) {
+          if (sug.chip) r.appendChild(el('span', 'pAi aiChip s-' + sug.suggestion, AI_TEXT.ai + ': ' + sug.chip));
+          const d = el('div', 'pAiDetail'); aiDetailLines(sug, d);
+          if (d.childNodes.length) r.appendChild(d);
+        }
         b.appendChild(r);
       });
       const mdl = el('div', 'pModel');

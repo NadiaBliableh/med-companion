@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class CaseListItem(BaseModel):
@@ -384,6 +384,103 @@ class ProbeReport(BaseModel):
     items: list[ProbeAnswerView]
 
 
+# ---------------------------------------------------------------------------
+# اقتراح الذكاء الاصطناعي (migration 021): قسم مستقل في التقرير، تدريبي وخارج
+# الدرجة الآلية وحدّ النجاح. الموديل لا يعطي علامات: حكم + اقتباس من كلام الطالب،
+# والكود يتحقق من الاقتباس ثم قاعدة ثابتة تُخرج الاقتراح. قرار الممتحن يظهر بجانبه.
+# ---------------------------------------------------------------------------
+AiSuggestion = Literal["met", "not_met", "needs_examiner"]
+ExaminerDecisionValue = Literal["met", "not_met"]
+
+
+class AiQuote(BaseModel):
+    """كلام الطالب كما قاله (مقطوع إن طال). by = من قاله في الجلسة المشتركة."""
+    text: str
+    by: int | None = None
+    t_seconds: int | None = None
+
+
+class ExaminerDecision(BaseModel):
+    decision: ExaminerDecisionValue
+    note: str | None = None
+
+
+class AiRubricItem(BaseModel):
+    key: str
+    label: str | None = None
+    max_score: float                 # علامة البند القصوى (للعرض؛ لا تُضاف لأي مجموع)
+    is_critical: bool = False
+    suggestion: AiSuggestion | None = None   # None = لا اقتراح (قيد التحضير/غير متاح)
+    reason: str | None = None
+    quotes: list[AiQuote] = []
+    examiner: ExaminerDecision | None = None
+
+
+class AiRubricReview(BaseModel):
+    status: Literal["ready", "pending", "unavailable"]
+    skipped_messages: int = 0        # رسائل لم تُرسل للموديل (موجّهة للمصحّح)
+    items: list[AiRubricItem] = []
+
+
+class AiProbeItem(BaseModel):
+    question_key: str
+    key_point: str
+    label: str | None = None
+    keyword_hit: bool                # نتيجة مطابقة الكلمات كما حُفظت (العدّاد عليها)
+    suggestion: AiSuggestion | None = None
+    reason: str | None = None
+    quotes: list[AiQuote] = []
+    examiner: ExaminerDecision | None = None
+
+
+class AiProbeReview(BaseModel):
+    # incomplete = لم تُجَب كل الأسئلة بعد (النداء بعد آخر إجابة).
+    status: Literal["ready", "pending", "unavailable", "incomplete"]
+    items: list[AiProbeItem] = []
+
+
+class AiReview(BaseModel):
+    rubric: AiRubricReview | None = None
+    probe: AiProbeReview | None = None
+
+
+class ExaminerOverrideRequest(BaseModel):
+    """قرار الممتحن (role = reviewer) على بند ممتحن أو على نقطة أساسية من إجابة طالب."""
+    model_config = ConfigDict(extra="forbid")
+    target: Literal["rubric_item", "key_point"]
+    criterion_key: str | None = Field(default=None, min_length=1, max_length=100,
+                                      pattern=r"^[a-z0-9_]+$")
+    student_id: int | None = Field(default=None, ge=1)
+    question_key: str | None = Field(default=None, min_length=1, max_length=100,
+                                     pattern=r"^[a-z0-9_]+$")
+    key_point: str | None = Field(default=None, min_length=1, max_length=100,
+                                  pattern=r"^[a-z0-9_]+$")
+    decision: ExaminerDecisionValue
+    note: str | None = Field(default=None, max_length=500)
+
+    @model_validator(mode="after")
+    def _target_fields(self):
+        probe_fields = (self.student_id, self.question_key, self.key_point)
+        if self.target == "rubric_item":
+            if self.criterion_key is None or any(v is not None for v in probe_fields):
+                raise ValueError("rubric_item needs criterion_key only")
+        elif self.criterion_key is not None or any(v is None for v in probe_fields):
+            raise ValueError("key_point needs student_id, question_key and key_point")
+        return self
+
+
+class ExaminerOverrideResponse(BaseModel):
+    override_id: int
+    target: Literal["rubric_item", "key_point"]
+    criterion_key: str | None = None
+    student_id: int | None = None
+    question_key: str | None = None
+    key_point: str | None = None
+    decision: ExaminerDecisionValue
+    note: str | None = None
+    created_at: str
+
+
 class FinalReportResponse(BaseModel):
     # الدرجة الآلية: البنود الآلية فقط (بنود الممتحن خارجها حتى يوجد مصحّح لها).
     current_score: float
@@ -415,6 +512,9 @@ class FinalReportResponse(BaseModel):
     # الطالب صاحب الطلب إن وُجدت (GET /report فقط).
     probe_available: bool = False
     probe: ProbeReport | None = None
+    # اقتراح الذكاء الاصطناعي (خارج الدرجة): None حين الخاصية مطفأة، أو الجلسة
+    # ليست تدريبًا، أو لا يوجد ما يُقترح عليه. جزء الإجابات في GET /report فقط.
+    ai_review: AiReview | None = None
 
 
 class IceServer(BaseModel):

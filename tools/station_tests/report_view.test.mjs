@@ -177,3 +177,124 @@ test('css: report classes exist', () => {
   }
   assert.ok(!STATION_CSS.includes('o-partial'));
 });
+
+// ----------------------------------------------------------------------------
+// اقتراح الذكاء الاصطناعي (rep.ai_review): قسم مستقل خارج الدرجة.
+// ----------------------------------------------------------------------------
+import { AI_TEXT, aiRubric, aiProbe, aiPending, aiStatusText,
+} from '../../mobile/web/patient_station/lib/report-view.mjs';
+
+const AI_REP = {
+  ai_review: {
+    rubric: { status: 'ready', skipped_messages: 2, items: [
+      { key: 'comm_intro_consent', label: 'Introduces self', max_score: 1, is_critical: false,
+        suggestion: 'met', reason: 'ok',
+        quotes: [{ text: 'أنا طالبة طب، ممكن أتأكد من اسمك؟', by: 7, t_seconds: 12 }], examiner: null },
+      { key: 'comm_ice', label: '', max_score: 1, is_critical: true,
+        suggestion: 'needs_examiner', reason: 'critical_item', quotes: [],
+        examiner: { decision: 'not_met', note: ' asked nothing about worries ' } },
+      { key: 'comm_summary', label: 'Summarises', max_score: 1, suggestion: null, reason: null,
+        quotes: [], examiner: null },
+    ] },
+    probe: { status: 'ready', items: [
+      { question_key: 'pep_mx', key_point: 'kp_aspirin', label: 'Aspirin', keyword_hit: true,
+        suggestion: 'not_met', reason: 'contradiction_quote',
+        quotes: [{ text: 'ما بعطي aspirin' }], examiner: null },
+    ] },
+  },
+};
+
+test('ai: no section when the server sends none (flag off, exam mode, old report)', () => {
+  assert.equal(aiRubric({}), null);
+  assert.equal(aiRubric({ ai_review: null }), null);
+  assert.equal(aiRubric({ ai_review: { rubric: { status: 'ready', items: [] } } }), null);
+  assert.equal(aiProbe({ ai_review: { rubric: null, probe: null } }), null);
+  assert.equal(aiPending({}), false);
+});
+
+test('ai: rubric rows carry a suggestion, the quote and the examiner decision, never points', () => {
+  const ai = aiRubric(AI_REP);
+  assert.equal(ai.status, 'ready');
+  assert.equal(ai.statusText, '');
+  assert.match(ai.skippedText, /: 2 · .*: 2$/);
+  const [met, crit, none] = ai.rows;
+  assert.equal(met.chip, '✓ يبدو متحققًا · Looks met');
+  assert.equal(met.reason, '');                                   // 'ok' explains nothing
+  assert.deepEqual(met.quotes, [{ text: '«أنا طالبة طب، ممكن أتأكد من اسمك؟»', by: 7, time: '0:12' }]);
+  assert.equal(crit.label, 'comm ice');                           // id never shown raw
+  assert.equal(crit.chip, '◇ يحتاج ممتحنًا · Needs an examiner');
+  assert.match(crit.reason, /بند حرج/);
+  assert.equal(crit.examiner.text, 'قرار الممتحن · Examiner: غير متحقق · not met');
+  assert.equal(crit.examiner.note, 'asked nothing about worries');
+  assert.equal(none.chip, '');
+  assert.equal(none.suggestion, null);
+  for (const r of ai.rows) assert.ok(!('points' in r) && !('score' in r));
+});
+
+test('ai: key point suggestion sits beside the keyword result', () => {
+  const ai = aiProbe(AI_REP);
+  const row = ai.get('pep_mx', 'kp_aspirin');
+  assert.equal(row.chip, '✗ يبدو غير متحقق · Looks not met');
+  assert.match(row.reason, /قيل عكس النقطة · the opposite was said/);
+  assert.deepEqual(row.quotes, [{ text: '«ما بعطي aspirin»', by: null, time: '' }]);
+  assert.equal(ai.get('pep_mx', 'kp_none'), null);
+});
+
+test('ai: pending, unavailable and incomplete say so in Arabic and English', () => {
+  for (const s of ['pending', 'unavailable', 'incomplete']) {
+    const t = aiStatusText(s);
+    assert.ok(t.includes(AI_TEXT.status[s].ar) && t.includes(AI_TEXT.status[s].en), s);
+  }
+  assert.equal(aiStatusText('ready'), '');
+  const rub = (status) => ({ ai_review: { rubric: { status, items: [{ key: 'a' }] }, probe: null } });
+  assert.equal(aiPending(rub('pending')), true);
+  assert.equal(aiPending(rub('unavailable')), false);
+  assert.equal(aiPending({ ai_review: { rubric: null, probe: { status: 'pending', items: [] } } }), true);
+  assert.equal(aiRubric(rub('unavailable')).rows[0].chip, '');    // no suggestion is invented
+});
+
+test('ai: wording is gender-neutral, bilingual, and says it is outside the score', () => {
+  const all = JSON.stringify(AI_TEXT);
+  for (const bad of ['الطالب ', 'الطالبة', 'ناجح', 'راسب', 'قال ', 'قالت']) assert.ok(!all.includes(bad), bad);
+  assert.match(AI_TEXT.title, /غير محسوب في الدرجة/);
+  assert.match(AI_TEXT.title, /AI suggestion/);
+  assert.match(AI_TEXT.note.ar, /ليس جزءًا من الدرجة ولا من حد النجاح/);
+  assert.match(AI_TEXT.note.en, /not part of the score or the pass mark/);
+  for (const group of [AI_TEXT.suggestion, AI_TEXT.status, AI_TEXT.reason]) {
+    for (const k in group) assert.ok(group[k].ar && group[k].en, k);
+  }
+});
+
+test('page: AI section is separate, after the examiner items, and only when sent', () => {
+  assert.match(STATION_HTML, /const aiSec = aiSectionNode\(rep\);\s*if \(aiSec\) m\.appendChild\(aiSec\);/);
+  assert.ok(STATION_HTML.indexOf('examinerItems(rep)') < STATION_HTML.indexOf('const aiSec = aiSectionNode(rep)'));
+  assert.match(STATION_HTML, /el\('div', 'repSection repAi'\)/);
+  assert.match(STATION_HTML, /if \(!ai\) return null;/);
+  // الاقتراح لا يدخل الدرجة المعروضة ولا مجموع الأقسام.
+  const aiFn = STATION_HTML.slice(STATION_HTML.indexOf('function aiSectionNode'),
+                                  STATION_HTML.indexOf('function probeSectionNode'));
+  assert.ok(!/current_score|pass_mark|fmtPoints|domainTotals/.test(aiFn));
+});
+
+test('page: probe counter stays keyword-based; the suggestion is beside each key point', () => {
+  assert.match(STATION_HTML, /probeItemBlock\(it, true, ai\)/);
+  assert.match(STATION_HTML, /probeItemBlock\(out, false\)/);      // أثناء الأسئلة: بلا اقتراح
+  assert.match(STATION_HTML, /sc\.appendChild\(el\('div', 'repMeta', probeSummary\(rep\.probe\)\)\)/);
+  assert.match(STATION_HTML, /ai\.get\(it\.question_key,/);
+});
+
+test('page: a pending suggestion refreshes its own section only, a few times', () => {
+  const fn = STATION_HTML.slice(STATION_HTML.indexOf('function watchAiSuggestion'),
+                                STATION_HTML.indexOf('function showReport'));
+  assert.match(fn, /if \(!aiPending\(rep\) \|\| !sid \|\| tries >= AI_POLL_MAX\) return;/);
+  assert.match(fn, /replaceWith\(node\)/);
+  assert.ok(!/showReport\(|notifyApp\(|setStatus\(/.test(fn));     // لا إعادة رسم ولا إشعار ثانٍ
+  assert.match(STATION_HTML, /notifyApp\('session_ended'\);\s*watchAiSuggestion\(rep\);/);
+});
+
+test('css: AI suggestion classes exist', () => {
+  for (const c of ['.aiChip.s-met', '.aiChip.s-not_met', '.aiChip.s-needs_examiner', '.aiQuote',
+                   '.aiExaminer', '.probeItem .pAi']) {
+    assert.ok(STATION_CSS.includes(c), c);
+  }
+});

@@ -30,7 +30,7 @@ from app.config import settings
 from app.database import get_connection
 from psycopg.types.json import Json
 
-from app.osce import auscultation, probe, protocol, voices
+from app.osce import ai_grader, auscultation, probe, protocol, voices
 from app.osce.scoring import evaluate, final_result
 
 # تحت uvicorn.error حتى يظهر في سجلات الخادم (docker compose logs api) بمستوى
@@ -1491,6 +1491,7 @@ def get_report(session_id, student_id):
             "contributions": _contributions(conn, session_id, items),
             **_report_info(conn, session_id)})
         report["probe"] = probe.report_block(conn, session_id, student_id)
+        report["ai_review"] = ai_grader.report_block(conn, session_id, student_id)
         return report
 
 
@@ -1632,6 +1633,9 @@ def _present_report(conn, session_id, report):
     # أسئلة الفاحص: تدريبية وخارج الدرجة. الإجابات تُضاف في get_report لصاحب الطلب.
     report["probe_available"] = probe.available(conn, session_id)
     report["probe"] = None
+    # اقتراح الذكاء الاصطناعي لبنود الممتحن: قسم مستقل خارج الدرجة (None والخاصية
+    # مطفأة). جزء إجابات أسئلة الفاحص يُضاف في get_report لصاحب الطلب.
+    report["ai_review"] = ai_grader.report_block(conn, session_id)
     return report
 
 

@@ -204,3 +204,109 @@ export function probeSources(item) {
     .map(s => ({ quote: s.quote || '', title: s.title || '', href: safeUrl(s.url) }));
 }
 
+// ----------------------------------------------------------------------------
+// اقتراح الذكاء الاصطناعي (rep.ai_review): قسم مستقل، تدريبي وخارج الدرجة وحد النجاح.
+// الخادم يرسل الاقتراح جاهزًا (met / not_met / needs_examiner) مع اقتباس من كلام
+// الجلسة وقرار الممتحن إن وُجد؛ هنا نصوص العرض فقط (عربي وإنجليزي، محايدة للجنسين).
+// ----------------------------------------------------------------------------
+
+export const AI_TEXT = {
+  title: 'اقتراح الذكاء الاصطناعي (AI suggestion) — غير محسوب في الدرجة',
+  note: {
+    ar: 'اقتراح فقط، مبني على اقتباس مما قيل في الجلسة. ليس جزءًا من الدرجة ولا من حد النجاح، والقرار للممتحن.',
+    en: 'A suggestion only, based on a quote from what was said in the session. It is not part of the score or the pass mark; the examiner decides.',
+  },
+  suggestion: {
+    met:            { mark: '✓', ar: 'يبدو متحققًا', en: 'Looks met' },
+    not_met:        { mark: '✗', ar: 'يبدو غير متحقق', en: 'Looks not met' },
+    needs_examiner: { mark: '◇', ar: 'يحتاج ممتحنًا', en: 'Needs an examiner' },
+  },
+  status: {
+    pending:     { ar: 'جارٍ تحضير الاقتراح…', en: 'Preparing the suggestion…' },
+    unavailable: { ar: 'الاقتراح غير متاح الآن. التقرير كامل بدونه.',
+                   en: 'The suggestion is not available now. The report is complete without it.' },
+    incomplete:  { ar: 'يظهر اقتراح الإجابات بعد الإجابة عن كل الأسئلة.',
+                   en: 'Suggestions for the answers appear after every question is answered.' },
+  },
+  skipped: { ar: 'رسائل لم تُرسل للذكاء الاصطناعي لأنها تبدو موجّهة للمصحّح: ',
+             en: 'Messages not sent to the AI because they seem written for the grader: ' },
+  reason: {
+    quote_not_found:     { ar: 'الاقتباس غير موجود في ما قيل', en: 'the quote was not found in what was said' },
+    quote_too_short:     { ar: 'الاقتباس أقصر من أن يكون دليلًا', en: 'the quote is too short to be evidence' },
+    no_quote:            { ar: 'لا اقتباس يدعم الحكم', en: 'no quote supports the verdict' },
+    model_unclear:       { ar: 'غير واضح مما قيل', en: 'not clear from what was said' },
+    missing:             { ar: 'لم يصل حكم لهذا البند', en: 'no verdict came back for this item' },
+    bad_verdict:         { ar: 'لم يصل حكم لهذا البند', en: 'no verdict came back for this item' },
+    critical_item:       { ar: 'بند حرج: القرار للممتحن دائمًا', en: 'critical item: always decided by the examiner' },
+    truncated_input:     { ar: 'الجلسة طويلة ولم تُقرأ كاملة', en: 'the session was too long to read in full' },
+    keyword_conflict:    { ar: 'الكلمات موجودة لكن المعنى غير مؤكد', en: 'the words are there but the meaning is not certain' },
+    flagged_message:     { ar: 'النص يبدو موجّهًا للمصحّح', en: 'the text seems written for the grader' },
+    contradiction_quote: { ar: 'قيل عكس النقطة', en: 'the opposite was said' },
+    other_words:         { ar: 'قيلت بصياغة أخرى', en: 'said in other words' },
+    no_student_text:     { ar: 'لا يوجد كلام مسجَّل', en: 'nothing was said' },
+  },
+  quotePrefix: 'ما قيل: ',
+  examiner: { label: { ar: 'قرار الممتحن', en: 'Examiner' },
+              met: { ar: 'متحقق', en: 'met' }, not_met: { ar: 'غير متحقق', en: 'not met' } },
+  ai: 'AI',
+};
+
+const both = (t) => (t ? t.ar + ' · ' + t.en : '');
+
+/** صف عرض واحد لاقتراح (بند ممتحن أو نقطة أساسية): نصوص جاهزة بلا DOM.
+ *  suggestion = null حين لا اقتراح (قيد التحضير / غير متاح)؛ قرار الممتحن يظهر وحده. */
+function aiRow(x) {
+  const s = AI_TEXT.suggestion[x && x.suggestion] || null;
+  const reason = AI_TEXT.reason[x && x.reason] || null;
+  const ex = x && x.examiner && AI_TEXT.examiner[x.examiner.decision]
+    ? { decision: x.examiner.decision,
+        text: both(AI_TEXT.examiner.label) + ': ' + both(AI_TEXT.examiner[x.examiner.decision]),
+        note: typeof x.examiner.note === 'string' ? x.examiner.note.trim() : '' }
+    : null;
+  return {
+    suggestion: s ? x.suggestion : null,
+    chip: s ? s.mark + ' ' + both(s) : '',
+    // السبب يظهر حين يشرح شيئًا: يحتاج ممتحنًا، نفي، أو صياغة أخرى.
+    reason: s && reason && x.reason !== 'ok' ? both(reason) : '',
+    quotes: ((x && x.quotes) || []).filter(q => q && typeof q.text === 'string' && q.text.trim())
+      .map(q => ({ text: '«' + q.text.trim() + '»', by: q.by == null ? null : q.by,
+                   time: q.t_seconds == null ? '' : fmtClock(q.t_seconds) })),
+    examiner: ex,
+  };
+}
+
+/** نص حالة القسم (قيد التحضير / غير متاح / لم تكتمل الإجابات) أو '' حين الاقتراح جاهز. */
+export function aiStatusText(status) {
+  return both(AI_TEXT.status[status]);
+}
+
+/** قسم بنود الممتحن: {status, statusText, skippedText, rows} أو null (لا قسم). */
+export function aiRubric(rep) {
+  const r = rep && rep.ai_review && rep.ai_review.rubric;
+  if (!r || !Array.isArray(r.items) || !r.items.length) return null;
+  const skipped = Number(r.skipped_messages) || 0;
+  return {
+    status: r.status,
+    statusText: aiStatusText(r.status),
+    skippedText: skipped > 0 ? AI_TEXT.skipped.ar + skipped + ' · ' + AI_TEXT.skipped.en + skipped : '',
+    rows: r.items.map(it => ({ key: it.key, label: itemLabel(it), isCritical: !!it.is_critical,
+                               maxScore: Number(it.max_score) || 0, ...aiRow(it) })),
+  };
+}
+
+/** اقتراحات النقاط الأساسية: {status, statusText, get(questionKey, keyPoint)} أو null. */
+export function aiProbe(rep) {
+  const p = rep && rep.ai_review && rep.ai_review.probe;
+  if (!p || !Array.isArray(p.items)) return null;
+  const rows = new Map();
+  p.items.forEach(it => rows.set(it.question_key + '|' + it.key_point, aiRow(it)));
+  return { status: p.status, statusText: aiStatusText(p.status),
+           get: (questionKey, keyPoint) => rows.get(questionKey + '|' + keyPoint) || null };
+}
+
+/** هل ما زال اقتراح قيد التحضير؟ (الصفحة تعيد جلب التقرير بضع مرات ثم تتوقف). */
+export function aiPending(rep) {
+  const a = rep && rep.ai_review;
+  return !!(a && ((a.rubric && a.rubric.status === 'pending')
+               || (a.probe && a.probe.status === 'pending')));
+}

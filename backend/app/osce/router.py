@@ -1,6 +1,7 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
+from fastapi import (APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query,
+                     Response, UploadFile)
 from fastapi.concurrency import run_in_threadpool
 
 from app.osce.realtime import hub
@@ -18,6 +19,8 @@ from app.osce.schemas import (
     CaseListResponse,
     CreateSessionRequest,
     CreateSessionResponse,
+    ExaminerOverrideRequest,
+    ExaminerOverrideResponse,
     FinalReportResponse,
     IceServersResponse,
     JoinSessionRequest,
@@ -59,7 +62,8 @@ _ALLOWED_AUDIO = {
     "audio/webm", "audio/ogg", "audio/wav", "audio/x-wav", "audio/wave",
     "audio/mp4", "video/mp4", "audio/mpeg", "audio/x-m4a", "audio/m4a",
 }
-from app.osce import probe_service
+from app.dependencies import get_current_session
+from app.osce import ai_grader_service, probe_service
 from app.students.router import get_student_session
 
 
@@ -409,9 +413,14 @@ def submit(
     session_id: int,
     body: SubmitRequest,
     response: Response,
+    background_tasks: BackgroundTasks = None,
     session=Depends(get_student_session),
 ):
     result = submit_session(session_id, session["id"], body.model_dump())
+    # اقتراح الذكاء الاصطناعي لبنود الممتحن: بعد إرسال الردّ، خارج التقييم، ولا يفعل
+    # شيئًا والخاصية مطفأة (AI_GRADER_ENABLED). التقرير أعلاه لا ينتظره.
+    if background_tasks is not None:
+        background_tasks.add_task(ai_grader_service.run_rubric, session_id)
     # التقييم جماعي: التقرير نفسه يصل لكل المشاركين، والجلسة تنتهي عند الجميع.
     hub.publish(session_id, {
         "type": "ended", "from": session["id"], "report": result,
@@ -506,9 +515,14 @@ def post_probe_answer(
     session_id: int,
     body: ProbeAnswerRequest,
     response: Response,
+    background_tasks: BackgroundTasks = None,
     session=Depends(get_student_session),
 ):
     result = probe_service.submit_answer(session_id, session["id"], body.model_dump())
+    # اقتراح الذكاء الاصطناعي لإجابات هذا الطالب: نداء واحد بعد آخر سؤال، بعد إرسال
+    # الردّ. لا يغيّر ما حُفظ أعلاه (hits وعدّاد الكلمات).
+    if background_tasks is not None:
+        background_tasks.add_task(ai_grader_service.run_probe, session_id, session["id"])
     response.headers["Cache-Control"] = "no-store"
     return result
 
@@ -529,5 +543,36 @@ def post_probe_flag(
     """«قلتها بصياغة ثانية»: يرسل نقطة لم تُحتسب للمراجعة لاحقًا. لا يغيّر الدرجة."""
     result = probe_service.flag_key_point(
         session_id, session["id"], question_key, body.key_point)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+# ---------------------------------------------------------------------------
+# قرار الممتحن على بنود الممتحن ونقاط إجابات أسئلة الفاحص (migration 021).
+# للممتحن فقط (users.role = reviewer). تخزين فقط: لا يغيّر الدرجة الآلية ولا حدّ
+# النجاح ولا عدّاد الكلمات. يعمل مع AI_GRADER_ENABLED فقط، ولجلسات التدريب المسلَّمة.
+# ---------------------------------------------------------------------------
+def get_reviewer_session(session=Depends(get_current_session)):
+    if session["role"] != "reviewer":
+        raise HTTPException(status_code=403, detail="Only examiners can do this.")
+    return session
+
+
+@router.post(
+    "/sessions/{session_id}/ai-review/overrides",
+    response_model=ExaminerOverrideResponse,
+    responses={
+        403: {"description": "Not an examiner"},
+        404: {"description": "Feature off, session, examiner item or key point not found"},
+        409: {"description": "Session not submitted yet, or not in practice mode"},
+    },
+)
+def post_examiner_override(
+    session_id: int,
+    body: ExaminerOverrideRequest,
+    response: Response,
+    session=Depends(get_reviewer_session),
+):
+    result = ai_grader_service.add_override(session_id, session["id"], body.model_dump())
     response.headers["Cache-Control"] = "no-store"
     return result

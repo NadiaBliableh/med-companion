@@ -188,7 +188,8 @@ test('index.html: patient is released before the examiner loads; signs off; stat
 test('index.html: report renders the probe section and the button for skipped questions', () => {
   assert.ok(HTML.includes("el('div', 'repSection repProbe')"));
   assert.ok(HTML.includes("sc.appendChild(el('h3', '', PROBE_TITLE))"));
-  assert.ok(HTML.includes('pItems.forEach(it => sc.appendChild(probeItemBlock(it, true)))'));
+  // الوسيط الثالث: اقتراح الذكاء الاصطناعي لكل نقطة إن وُجد (العدّاد يبقى على مطابقة الكلمات).
+  assert.ok(HTML.includes('pItems.forEach(it => sc.appendChild(probeItemBlock(it, true, ai)))'));
   assert.ok(HTML.includes('if (probeOfferable(rep) && _lastSessionId && !_probe)'));
 });
 
