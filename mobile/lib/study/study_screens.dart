@@ -37,6 +37,7 @@ import '../patient_first/pf_lesson_screen.dart' show PatientFirstLessonByIdScree
 import '../patient_first/pf_models.dart' show PfCatalog;
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
+import '../ui/adaptive.dart';
 import '../services/activity_reporter.dart';
 import 'card_bank.dart';
 import 'leitner.dart';
@@ -344,6 +345,7 @@ class StudyPlanScreen extends StatefulWidget {
 
 class _StudyPlanScreenState extends State<StudyPlanScreen> {
   late Future<StudyContext> _future = widget.services.load(sync: true);
+  bool _whyOpen = false; // «سبب الاختيار» يبقى مفتوحًا عند الدوران
 
   @override
   void initState() {
@@ -406,6 +408,7 @@ class _StudyPlanScreenState extends State<StudyPlanScreen> {
     builder: (context, snap) {
       final ctx = snap.data;
       return PrepScaffold(
+        maxWidth: PageWidth.panes,
         title: tr('خطة الدراسة', 'Study plan'),
         subtitle: ctx == null ? null : _examLine(ctx),
         child: snap.connectionState == ConnectionState.waiting
@@ -430,6 +433,9 @@ class _StudyPlanScreenState extends State<StudyPlanScreen> {
 
   Widget _content(StudyContext ctx) {
     final p = ctx.plan;
+    final blocks = [_dueBlock(ctx), _weakBlock(ctx), _newBlock(ctx)];
+    // expanded: ما يُدرس اليوم في عمود، والإعدادات بجانبه.
+    final wide = WindowSize.of(context) == WindowSize.expanded;
     return ListView(
       key: const ValueKey('study-plan-list'),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -458,15 +464,37 @@ class _StudyPlanScreenState extends State<StudyPlanScreen> {
           ),
         ],
         const SizedBox(height: 16),
-        _dueBlock(ctx),
-        const SizedBox(height: 12),
-        _weakBlock(ctx),
-        const SizedBox(height: 12),
-        _newBlock(ctx),
-        const SizedBox(height: 20),
-        _settings(ctx),
-        const SizedBox(height: 16),
-        _footer(ctx),
+        if (wide)
+          Row(
+            key: const ValueKey('study-two-columns'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, b) in blocks.indexed) ...[if (i > 0) const SizedBox(height: 12), b],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [_settings(ctx), const SizedBox(height: 16), _footer(ctx)],
+                ),
+              ),
+            ],
+          )
+        else ...[
+          for (final (i, b) in blocks.indexed) ...[if (i > 0) const SizedBox(height: 12), b],
+          const SizedBox(height: 20),
+          _settings(ctx),
+          const SizedBox(height: 16),
+          _footer(ctx),
+        ],
       ],
     );
   }
@@ -589,6 +617,8 @@ class _StudyPlanScreenState extends State<StudyPlanScreen> {
             type: MaterialType.transparency,
             child: ExpansionTile(
               key: const ValueKey('study-weak-why'),
+              initiallyExpanded: _whyOpen,
+              onExpansionChanged: (open) => _whyOpen = open,
               tilePadding: EdgeInsets.zero,
               iconColor: pTeal,
               collapsedIconColor: pMuted,
@@ -1000,6 +1030,8 @@ class _StudyQuizScreenState extends State<StudyQuizScreen> {
 
   @override
   Widget build(BuildContext context) => PrepScaffold(
+    // شريط ECG يحتاج عرضًا أكبر من النص حتى تُقرأ مربعاته.
+    maxWidth: !_finished && _card.source == CardSource.ecg ? 960 : PageWidth.text,
     title: widget.retry ? tr('إعادة الأخطاء', 'Retry missed') : tr('مراجعة اليوم', "Today's review"),
     subtitle: _finished ? null : '${_index + 1} / ${widget.cards.length}',
     child: _finished ? _result() : _question(),

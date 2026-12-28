@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_language.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
+import '../ui/adaptive.dart';
 import 'osce_models.dart';
 import 'osce_service.dart';
 import 'osce_specialty.dart';
@@ -35,7 +36,7 @@ class _OsceLibraryScreenState extends State<OsceLibraryScreen> {
           child: SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
+                constraints: const BoxConstraints(maxWidth: PageWidth.grid),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -87,26 +88,26 @@ class _OsceLibraryScreenState extends State<OsceLibraryScreen> {
         final keys = groups.keys.toList()
           ..sort((a, b) => specialtyMeta(a).order.compareTo(specialtyMeta(b).order));
 
-        return ListView.separated(
+        return ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-          itemCount: keys.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
-          itemBuilder: (_, i) {
-            final key = keys[i];
-            return _FolderCard(
-              meta: specialtyMeta(key),
-              count: groups[key]!.length,
-              highlight: i == 0,
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => OsceSpecialtyScreen(
-                  specialtyKey: key,
-                  cases: groups[key]!,
-                  api: widget.api,
-                  onSignedOut: widget.onSignedOut,
+          children: [
+            AdaptiveGrid(children: [
+              for (final key in keys)
+                _FolderCard(
+                  meta: specialtyMeta(key),
+                  count: groups[key]!.length,
+                  highlight: key == keys.first,
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => OsceSpecialtyScreen(
+                      specialtyKey: key,
+                      cases: groups[key]!,
+                      api: widget.api,
+                      onSignedOut: widget.onSignedOut,
+                    ),
+                  )),
                 ),
-              )),
-            );
-          },
+            ]),
+          ],
         );
       },
     );

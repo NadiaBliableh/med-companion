@@ -28,6 +28,7 @@ class _BodyCreditsScreenState extends State<BodyCreditsScreen> {
 
   @override
   Widget build(BuildContext context) => PrepScaffold(
+    maxWidth: 560,
     title: tr('المصادر والتراخيص', 'Credits and licences'),
     subtitle: tr('نموذج الجسم ثلاثي الأبعاد', '3D body model'),
     child: FutureBuilder<Map<String, dynamic>>(

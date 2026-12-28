@@ -8,6 +8,7 @@ import '../osce_prep/prep_screens.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
 import '../study/study_screens.dart';
+import '../ui/adaptive.dart';
 import 'learn_models.dart';
 import 'learn_service.dart';
 import 'learn_widgets.dart';
@@ -107,7 +108,7 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
           child: SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
+                constraints: const BoxConstraints(maxWidth: PageWidth.grid),
                 child: _body(),
               ),
             ),
@@ -149,44 +150,43 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
           ),
           const SizedBox(height: 24),
           // مدخل «مراجعة اليوم»: خطة دراسة متباعدة ومتداخلة من المحتوى الموجود (على الجهاز).
-          StudyPlanEntryCard(key: const ValueKey('study-plan-entry'), services: _study),
-          const SizedBox(height: 12),
-          // مدخل قسم OSCE Prep (دروس من ملفات assets، لا تحتاج الخادم).
-          PrepCard(
-            key: const ValueKey('osce-prep-entry'),
-            icon: Icons.fact_check_outlined,
-            title: tr('التحضير لـOSCE', 'OSCE Prep'),
-            subtitle: tr('تحضير غرفة الامتحان، أسئلة الممتحنين، وviva',
-                'Exam-room prep, examiner questions and a viva'),
-            highlight: true,
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => PrepSpecialtiesScreen(
-                  loadCases: OsceService(widget.api).getCases),
-            )),
-          ),
-          const SizedBox(height: 12),
-          // مدخل «تفسير الفحوصات»: تمارين ECG من assets، وحالات ABG مولَّدة.
-          PrepCard(
-            key: const ValueKey('interpretation-entry'),
-            icon: Icons.monitor_heart_outlined,
-            title: tr('تفسير الفحوصات', 'Test interpretation'),
-            subtitle: tr('ECG وABG خطوة بخطوة', 'ECG and ABG, step by step'),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => const InterpretationHubScreen(),
-            )),
-          ),
-          const SizedBox(height: 12),
-          // مدخل «المنهج الحلزوني»: خريطة تنقّل (سنة × نظام) فوق المحتوى الموجود.
-          PrepCard(
-            key: const ValueKey('spiral-entry'),
-            icon: Icons.all_inclusive,
-            title: tr('المنهج الحلزوني', 'Spiral curriculum'),
-            subtitle: tr('المحتوى حسب السنة والنظام', 'Content by year and system'),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => SpiralCurriculumScreen(
-                  api: widget.api, onSignedOut: widget.onSignedOut),
-            )),
-          ),
+          AdaptiveGrid(maxColumns: 2, children: [
+            StudyPlanEntryCard(key: const ValueKey('study-plan-entry'), services: _study),
+            // مدخل قسم OSCE Prep (دروس من ملفات assets، لا تحتاج الخادم).
+            PrepCard(
+              key: const ValueKey('osce-prep-entry'),
+              icon: Icons.fact_check_outlined,
+              title: tr('التحضير لـOSCE', 'OSCE Prep'),
+              subtitle: tr('تحضير غرفة الامتحان، أسئلة الممتحنين، وviva',
+                  'Exam-room prep, examiner questions and a viva'),
+              highlight: true,
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => PrepSpecialtiesScreen(
+                    loadCases: OsceService(widget.api).getCases),
+              )),
+            ),
+            // مدخل «تفسير الفحوصات»: تمارين ECG من assets، وحالات ABG مولَّدة.
+            PrepCard(
+              key: const ValueKey('interpretation-entry'),
+              icon: Icons.monitor_heart_outlined,
+              title: tr('تفسير الفحوصات', 'Test interpretation'),
+              subtitle: tr('ECG وABG خطوة بخطوة', 'ECG and ABG, step by step'),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const InterpretationHubScreen(),
+              )),
+            ),
+            // مدخل «المنهج الحلزوني»: خريطة تنقّل (سنة × نظام) فوق المحتوى الموجود.
+            PrepCard(
+              key: const ValueKey('spiral-entry'),
+              icon: Icons.all_inclusive,
+              title: tr('المنهج الحلزوني', 'Spiral curriculum'),
+              subtitle: tr('المحتوى حسب السنة والنظام', 'Content by year and system'),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => SpiralCurriculumScreen(
+                    api: widget.api, onSignedOut: widget.onSignedOut),
+              )),
+            ),
+          ]),
           const SizedBox(height: 28),
           Text(tr('المواد', 'Your subjects'),
               style: const TextStyle(
@@ -202,10 +202,18 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
               ),
             )
           else
-            for (final s in subjects) ...[
-              _SubjectCard(subject: s, onOpen: () => _open(s)),
-              const SizedBox(height: 16),
-            ],
+            LayoutBuilder(builder: (context, box) {
+              final columns = gridColumns(box.maxWidth,
+                  count: subjects.length, spacing: 16, textScale: textScaleOf(context));
+              return AdaptiveGrid(spacing: 16, children: [
+                for (final s in subjects)
+                  _SubjectCard(
+                      subject: s,
+                      onOpen: () => _open(s),
+                      // مادة واحدة في صف عريض: الصورة بجانب النص بدل بطاقة ممطوطة.
+                      wide: columns == 1 && box.maxWidth >= 560),
+              ]);
+            }),
         ],
       ),
     );
@@ -213,21 +221,16 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
 }
 
 class _SubjectCard extends StatelessWidget {
-  const _SubjectCard({required this.subject, required this.onOpen});
+  const _SubjectCard({required this.subject, required this.onOpen, this.wide = false});
   final Subject subject;
   final VoidCallback onOpen;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
     final hasDescription = (subject.description ?? '').trim().isNotEmpty;
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: cardDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // thumbnail_url دائمًا null حاليًا: خلفية بديلة
-          Container(
+    // thumbnail_url دائمًا null حاليًا: خلفية بديلة
+    final cover = Container(
             height: 140,
             width: double.infinity,
             decoration: const BoxDecoration(
@@ -246,8 +249,8 @@ class _SubjectCard extends StatelessWidget {
                 child: Icon(Icons.favorite, size: 64, color: pTeal.withValues(alpha: 0.85)),
               ),
             ),
-          ),
-          Padding(
+          );
+    final details = Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -295,8 +298,10 @@ InfoChip(label: tr('الدروس: ${subject.lessonsCount}',
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(tr('تصفّح الوحدات', 'Browse units'),
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                        Flexible(
+                          child: Text(tr('تصفّح الوحدات', 'Browse units'),
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                        ),
                         const SizedBox(width: 8),
                         const Icon(Icons.arrow_forward, size: 20),
                       ],
@@ -306,9 +311,18 @@ InfoChip(label: tr('الدروس: ${subject.lessonsCount}',
                 ),
               ],
             ),
-          ),
-        ],
-      ),
+          );
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: cardDecoration(),
+      child: wide
+          ? IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [Expanded(flex: 2, child: cover), Expanded(flex: 3, child: details)],
+              ),
+            )
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [cover, details]),
     );
   }
 }

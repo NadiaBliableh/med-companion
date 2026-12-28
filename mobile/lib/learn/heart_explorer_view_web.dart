@@ -8,6 +8,7 @@ import 'package:web/web.dart' as web;
 
 import '../l10n/app_language.dart';
 import 'anatomy/heart_structure_catalog.dart';
+import 'heart_bridge.dart' show HeartPartTapped, heartPartName;
 
 int _nextViewId = 0;
 
@@ -22,12 +23,18 @@ Widget heartExplorerView({
   Map<String, Object?>? simulationState,
   ValueChanged<String>? onStructureSelected,
   VoidCallback? onLoadFailed,
+  bool lesson = false,
+  bool visible = true,
+  HeartPartTapped? onPartTapped,
 }) => _HeartExplorerFrame(
   view: view,
   lessonId: lessonId,
   simulationState: simulationState,
   onStructureSelected: onStructureSelected,
   onLoadFailed: onLoadFailed,
+  lesson: lesson,
+  visible: visible,
+  onPartTapped: onPartTapped,
 );
 
 class _HeartExplorerFrame extends StatefulWidget {
@@ -37,6 +44,9 @@ class _HeartExplorerFrame extends StatefulWidget {
     this.simulationState,
     this.onStructureSelected,
     this.onLoadFailed,
+    this.lesson = false,
+    this.visible = true,
+    this.onPartTapped,
   });
   final String? view;
   final int? lessonId;
@@ -46,6 +56,15 @@ class _HeartExplorerFrame extends StatefulWidget {
   /// Optional: called once when the viewer fails to load, so the host can show
   /// its own fallback. Without it the viewer shows its error and Retry as before.
   final VoidCallback? onLoadFailed;
+
+  /// درس «المريض أولًا»: الصفحة تُبلغ عن كل ضغطة (حتى ما لا معرّف له) والدرس يملك التظليل.
+  final bool lesson;
+
+  /// false: الخطوة الحالية بلا نموذج. يبقى محمَّلًا لكنه لا يُرسم ولا يستقبل اللمس.
+  final bool visible;
+
+  /// اسم الجزء المضغوط في الملف، ومعرّفه إن كان في القاموس.
+  final HeartPartTapped? onPartTapped;
 
   @override
   State<_HeartExplorerFrame> createState() => _HeartExplorerFrameState();
@@ -76,7 +95,16 @@ class _HeartExplorerFrameState extends State<_HeartExplorerFrame> {
       ..height = '100%';
     ui_web.platformViewRegistry.registerViewFactory(_viewType, (_) => _frame);
     _messages = web.window.onMessage.listen(_onMessage);
+    _syncVisible();
     _loadViewer();
+  }
+
+  // An iframe reloads when Flutter stops painting it, so on steps without the model
+  // it stays painted but hidden and deaf to touch.
+  void _syncVisible() {
+    final shown = widget.visible && _status != _ViewerStatus.error;
+    _frame.style.visibility = shown ? 'visible' : 'hidden';
+    _frame.style.pointerEvents = shown ? 'auto' : 'none';
   }
 
   void _loadViewer() {
@@ -88,6 +116,7 @@ class _HeartExplorerFrameState extends State<_HeartExplorerFrame> {
       if (widget.lessonId == 3) 'circulationLab': '1',
       if (widget.lessonId == 4 && widget.simulationState?['cardiac'] == true)
         'cardiacLab': '1',
+      if (widget.lesson) 'lesson': '1',
       'view': ?widget.view,
       'attempt': '$_attempt',
     };
@@ -101,11 +130,11 @@ class _HeartExplorerFrameState extends State<_HeartExplorerFrame> {
   void _fail(String code) {
     if (!mounted || _status == _ViewerStatus.error) return;
     _loadTimeout?.cancel();
-    _frame.style.visibility = 'hidden';
     setState(() {
       _status = _ViewerStatus.error;
       _error = code;
     });
+    _syncVisible();
     widget.onLoadFailed?.call();
   }
 
@@ -115,7 +144,7 @@ class _HeartExplorerFrameState extends State<_HeartExplorerFrame> {
       _error = null;
       _selected = null;
     });
-    _frame.style.visibility = 'visible';
+    _syncVisible();
     _loadViewer();
   }
 
@@ -144,6 +173,10 @@ class _HeartExplorerFrameState extends State<_HeartExplorerFrame> {
         'lessonId': widget.lessonId,
         ...?widget.simulationState,
       });
+    }
+    if (widget.visible != oldWidget.visible) {
+      _syncVisible();
+      _send('viewer.active', {'active': widget.visible});
     }
   }
 
@@ -180,6 +213,7 @@ class _HeartExplorerFrameState extends State<_HeartExplorerFrame> {
               ...?widget.simulationState,
             });
           }
+          if (!widget.visible) _send('viewer.active', {'active': false});
         case 'viewer.error':
           _fail(
             payload['code'] == 'model_load_failed'
@@ -188,6 +222,13 @@ class _HeartExplorerFrameState extends State<_HeartExplorerFrame> {
           );
         case 'anatomy.selected':
           final id = payload['structureId'];
+          final part = heartPartName(payload);
+          if (_status == _ViewerStatus.ready && part != null) {
+            widget.onPartTapped?.call(
+              id is String && HeartStructureCatalog.supports(id) ? id : null,
+              part,
+            );
+          }
           if (_status == _ViewerStatus.ready &&
               id is String &&
               HeartStructureCatalog.supports(id)) {
@@ -228,12 +269,12 @@ class _HeartExplorerFrameState extends State<_HeartExplorerFrame> {
     fit: StackFit.expand,
     children: [
       HtmlElementView(viewType: _viewType),
-      if (_status == _ViewerStatus.loading)
+      if (_status == _ViewerStatus.loading && widget.visible)
         const ColoredBox(
           color: Color(0xff050608),
           child: Center(child: CircularProgressIndicator()),
         ),
-      if (_status == _ViewerStatus.error)
+      if (_status == _ViewerStatus.error && widget.visible)
         ColoredBox(
           color: const Color(0xff050608),
           child: Center(
@@ -262,6 +303,7 @@ class _HeartExplorerFrameState extends State<_HeartExplorerFrame> {
           ),
         ),
       if (_status == _ViewerStatus.ready &&
+          !widget.lesson &&
           widget.lessonId != null &&
           widget.lessonId != 3 &&
           widget.onStructureSelected != null)

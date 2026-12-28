@@ -66,6 +66,12 @@ class MedCompanionApp extends StatelessWidget {
 }
 
 
+/// رابط نصي بمساحة لمس 44×44 على الأقل (الشكل نفسه).
+Widget _linkTarget(Widget text) => ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      child: Align(widthFactor: 1, heightFactor: 1, child: text),
+    );
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -377,14 +383,12 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                         },
                       ),
 
-                      const SizedBox(height: 12),
-
-                      // Forgot password
+                      // Forgot password (مساحة لمس 44، ضمن المسافة نفسها)
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: TextButton(
                           style: TextButton.styleFrom(
-                            minimumSize: Size.zero,
+                            minimumSize: const Size(44, 44),
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
@@ -407,7 +411,7 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                         ),
                       ),
 
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 5),
 
                       // Login button
                       SizedBox(
@@ -504,11 +508,12 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                           ),
                         ),
                       ),
-                      const SizedBox(height: 30),
+                      const SizedBox(height: 16),
 
                       // Navigate to Create Account
                       Wrap(
                         alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             tr('ليس لديك حساب؟ ', 'Don’t have an account? '),
@@ -518,6 +523,7 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                             ),
                           ),
                           GestureDetector(
+                            behavior: HitTestBehavior.opaque,
                             onTap: () {
                               Navigator.push(
                                 context,
@@ -527,14 +533,14 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                                 ),
                               );
                             },
-                            child: Text(
+                            child: _linkTarget(Text(
                               tr('إنشاء حساب', 'Sign up'),
                               style: const TextStyle(
                                 color: neonCyan,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                               ),
-                            ),
+                            )),
                           ),
                         ],
                       ),
@@ -1132,9 +1138,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                         ),
                       ),
 
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 10),
                       Wrap(
                         alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           const Text(
                             'Already have an account? ',
@@ -1144,6 +1151,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             ),
                           ),
                          GestureDetector(
+  behavior: HitTestBehavior.opaque,
   onTap: () {
     Navigator.pushReplacement(
       context,
@@ -1152,14 +1160,14 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       ),
     );
   },
-  child: const Text(
+  child: _linkTarget(const Text(
     'Log in here',
     style: TextStyle(
       color: neonCyan,
       fontSize: 13,
       fontWeight: FontWeight.w600,
     ),
-  ),
+  )),
 ),
                         ],
                       ),

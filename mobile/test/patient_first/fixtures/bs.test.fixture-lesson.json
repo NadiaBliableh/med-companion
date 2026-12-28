@@ -4,6 +4,7 @@
   "id": "bs.test.fixture-lesson",
   "title": "Fixture lesson",
   "summary": "Placeholder text for tests. Not medical content.",
+  "year": 4,
   "minutes": 3,
   "needs_review": true,
   "puzzle": {
@@ -182,6 +183,10 @@
       "Fixture point two",
       "Fixture point three"
     ],
+    "puzzle_review": {
+      "best_option": "b",
+      "why": "Fixture review sentence."
+    },
     "station_library": {
       "title": "OSCE station library",
       "invite": "Fixture invite."

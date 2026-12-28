@@ -5,6 +5,17 @@ import 'dart:convert';
 /// (heart_explorer_view_web.dart و chamber_cutaway_web.dart)، والفرق الوحيد هو
 /// الناقل: قناة JavaScript للصفحة→التطبيق، و runJavaScript للتطبيق→الصفحة.
 
+/// ضغطة على النموذج في درس: معرّف القاموس (أو null) واسم الجزء كما في ملف الـGLB.
+typedef HeartPartTapped = void Function(String? structureId, String partName);
+
+/// اسم الجزء من رسالة anatomy.selected (صفحة أقدم أو رسالة ناقصة ⇒ المعرّف نفسه).
+String? heartPartName(Map<String, dynamic> payload) {
+  final name = payload['nodeName'];
+  if (name is String && name.trim().isNotEmpty) return name.trim();
+  final id = payload['structureId'];
+  return id is String && id.isNotEmpty ? id.replaceAll('_', ' ') : null;
+}
+
 const String heartBridgeChannel = 'med-companion-heart';
 const int heartBridgeVersion = 1;
 const String cutawayBridgeChannel = 'med-companion-chamber-cutaway';

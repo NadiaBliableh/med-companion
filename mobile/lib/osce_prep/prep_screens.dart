@@ -4,6 +4,7 @@ import '../l10n/app_language.dart';
 import '../learn/learn_widgets.dart';
 import '../osce/osce_models.dart';
 import '../profile/profile_theme.dart';
+import '../ui/adaptive.dart';
 import 'prep_lesson_screen.dart';
 import 'prep_models.dart';
 import 'prep_progress.dart';
@@ -17,10 +18,19 @@ String get _soon => tr('قريبًا', 'Coming soon');
 
 /// هيكل شاشات OSCE Prep: خلفية التطبيق + زر رجوع + عنوان.
 class PrepScaffold extends StatelessWidget {
-  const PrepScaffold({super.key, required this.title, required this.child, this.subtitle});
+  const PrepScaffold({
+    super.key,
+    required this.title,
+    required this.child,
+    this.subtitle,
+    this.maxWidth = PageWidth.text,
+  });
   final String title;
   final String? subtitle;
   final Widget child;
+
+  /// أقصى عرض للمحتوى: نص (الافتراضي) أو شبكة بطاقات أو لوحتان ([PageWidth]).
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +42,7 @@ class PrepScaffold extends StatelessWidget {
           child: SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
+                constraints: BoxConstraints(maxWidth: maxWidth),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -196,11 +206,9 @@ class PrepCard extends StatelessWidget {
   }
 }
 
-Widget _list(List<Widget> cards) => ListView.separated(
+Widget _list(List<Widget> cards) => ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-      itemCount: cards.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (_, i) => cards[i],
+      children: [AdaptiveGrid(children: cards)],
     );
 
 String _lessonsLabel(int n) =>
@@ -225,6 +233,7 @@ class _PrepSpecialtiesScreenState extends State<PrepSpecialtiesScreen> {
   @override
   Widget build(BuildContext context) {
     return PrepScaffold(
+      maxWidth: PageWidth.grid,
       title: tr('التحضير لـOSCE', 'OSCE Prep'),
       subtitle: tr('دروس قصيرة قبل الدخول للمحطة.', 'Short lessons before the station.'),
       child: FutureBuilder<PrepCatalog>(
@@ -290,6 +299,7 @@ class PrepSystemsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PrepScaffold(
+      maxWidth: PageWidth.grid,
       title: specialty.title.text,
       subtitle: tr('اختيار النظام', 'Choose a system'),
       child: _list([
@@ -367,6 +377,7 @@ class _PrepLessonsScreenState extends State<PrepLessonsScreen> {
   Widget build(BuildContext context) {
     final system = widget.system;
     return PrepScaffold(
+      maxWidth: PageWidth.grid,
       title: system.title.text,
       subtitle: tr('الدروس', 'Lessons'),
       child: _list([

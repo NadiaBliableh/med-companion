@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_language.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
+import '../ui/adaptive.dart';
 import 'osce_models.dart';
 import 'osce_specialty.dart';
 import 'patient_station_screen.dart';
@@ -34,21 +35,24 @@ class OsceSpecialtyScreen extends StatelessWidget {
           child: SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
+                constraints: const BoxConstraints(maxWidth: PageWidth.grid),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _Header(title: meta.label),
                     Expanded(
-                      child: ListView.separated(
+                      child: ListView(
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                        itemCount: cases.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 12),
-                        itemBuilder: (_, i) => _CaseCard(
-                          osceCase: cases[i],
-                          onTap: () => _openCase(context, cases[i],
-                              api: api, onSignedOut: onSignedOut),
-                        ),
+                        children: [
+                          AdaptiveGrid(children: [
+                            for (final c in cases)
+                              _CaseCard(
+                                osceCase: c,
+                                onTap: () => _openCase(context, c,
+                                    api: api, onSignedOut: onSignedOut),
+                              ),
+                          ]),
+                        ],
                       ),
                     ),
                   ],

@@ -7,6 +7,7 @@ import '../learn/learn_cards.dart';
 import '../learn/learn_widgets.dart';
 import '../osce_prep/prep_screens.dart';
 import '../profile/profile_theme.dart';
+import '../ui/adaptive.dart';
 import 'abg_generator.dart';
 import 'abg_interpreter.dart';
 import 'abg_learn.dart';
@@ -109,6 +110,7 @@ class _AbgHomeScreenState extends State<AbgHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return PrepScaffold(
+      maxWidth: PageWidth.grid,
       title: tr('تمارين ABG', 'ABG exercises'),
       subtitle: tr('تفسير غازات الدم الشرياني خطوة بخطوة.', 'Arterial blood gas interpretation, step by step.'),
       child: FutureBuilder<AbgSession>(
@@ -170,18 +172,18 @@ class _AbgHomeScreenState extends State<AbgHomeScreen> {
                   ),
                 ),
               const SizedBox(height: 12),
-              for (final l in AbgLevel.values) ...[
-                PrepCard(
-                  key: ValueKey('abg-level-${l.number}'),
-                  icon: Icons.science_outlined,
-                  title: abgLevelTitle(l),
-                  subtitle: '${abgLevelSubtitle(l)}\n${_levelStatus(p.levels[l]!)}',
-                  highlight: !fresh && p.level == l,
-                  onTap: () => _open(s, l),
-                ),
-                const SizedBox(height: 12),
-              ],
-              const SizedBox(height: 4),
+              AdaptiveGrid(children: [
+                for (final l in AbgLevel.values)
+                  PrepCard(
+                    key: ValueKey('abg-level-${l.number}'),
+                    icon: Icons.science_outlined,
+                    title: abgLevelTitle(l),
+                    subtitle: '${abgLevelSubtitle(l)}\n${_levelStatus(p.levels[l]!)}',
+                    highlight: !fresh && p.level == l,
+                    onTap: () => _open(s, l),
+                  ),
+              ]),
+              const SizedBox(height: 16),
               Text(tr('الدقة حسب الخطوة', 'Accuracy by step'),
                   style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),

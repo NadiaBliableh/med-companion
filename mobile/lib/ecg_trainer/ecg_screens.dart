@@ -5,6 +5,7 @@ import '../l10n/app_language.dart';
 import '../learn/learn_widgets.dart';
 import '../osce_prep/prep_screens.dart';
 import '../profile/profile_theme.dart';
+import '../ui/adaptive.dart';
 import 'ecg_exercise_screen.dart';
 import 'ecg_learn.dart';
 import 'ecg_models.dart';
@@ -28,33 +29,35 @@ class InterpretationHubScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PrepScaffold(
+      maxWidth: PageWidth.grid,
       title: tr('تفسير الفحوصات', 'Test interpretation'),
       subtitle: tr('قراءة التخطيط والفحوصات خطوة بخطوة.', 'Read tracings and results step by step.'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
         children: [
-          PrepCard(
-            key: const ValueKey('interp-ecg'),
-            icon: Icons.monitor_heart_outlined,
-            title: 'ECG',
-            subtitle: tr('12 تمرينًا: المعدل والنظم من شريط حقيقي',
-                '12 exercises: rate and rhythm from a real strip'),
-            highlight: true,
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => EcgExerciseListScreen(repository: repository, store: store),
-            )),
-          ),
-          const SizedBox(height: 12),
-          PrepCard(
-            key: const ValueKey('interp-abg'),
-            icon: Icons.science_outlined,
-            title: 'ABG',
-            subtitle: tr('حالات غير محدودة: pH، الاضطراب، التعويض، الفجوة الأنيونية',
-                'Unlimited cases: pH, disorder, compensation, anion gap'),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => const AbgHomeScreen(),
-            )),
-          ),
+          AdaptiveGrid(children: [
+            PrepCard(
+              key: const ValueKey('interp-ecg'),
+              icon: Icons.monitor_heart_outlined,
+              title: 'ECG',
+              subtitle: tr('12 تمرينًا: المعدل والنظم من شريط حقيقي',
+                  '12 exercises: rate and rhythm from a real strip'),
+              highlight: true,
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => EcgExerciseListScreen(repository: repository, store: store),
+              )),
+            ),
+            PrepCard(
+              key: const ValueKey('interp-abg'),
+              icon: Icons.science_outlined,
+              title: 'ABG',
+              subtitle: tr('حالات غير محدودة: pH، الاضطراب، التعويض، الفجوة الأنيونية',
+                  'Unlimited cases: pH, disorder, compensation, anion gap'),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const AbgHomeScreen(),
+              )),
+            ),
+          ]),
         ],
       ),
     );
@@ -131,6 +134,7 @@ class _EcgExerciseListScreenState extends State<EcgExerciseListScreen> {
   @override
   Widget build(BuildContext context) {
     return PrepScaffold(
+      maxWidth: PageWidth.grid,
       title: tr('تمارين ECG', 'ECG exercises'),
       subtitle: tr('معدل القلب والنظم من شريط القناة II.', 'Heart rate and rhythm from a lead II strip.'),
       child: FutureBuilder<EcgSession>(
@@ -186,10 +190,7 @@ class _EcgExerciseListScreenState extends State<EcgExerciseListScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              for (var i = 0; i < s.exercises.length; i++) ...[
-                _card(s, i),
-                const SizedBox(height: 12),
-              ],
+              AdaptiveGrid(children: [for (var i = 0; i < s.exercises.length; i++) _card(s, i)]),
             ],
           );
         },

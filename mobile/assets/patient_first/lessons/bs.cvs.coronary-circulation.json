@@ -4,6 +4,7 @@
   "id": "bs.cvs.coronary-circulation",
   "title": "Coronary circulation",
   "summary": "Start with a patient whose coronary artery is blocked, find the coronary arteries on the 3D heart, then work out which part of the heart each one keeps alive.",
+  "year": 2,
   "minutes": 15,
   "needs_review": true,
   "puzzle": {
@@ -41,13 +42,14 @@
   },
   "explore": {
     "needs_review": true,
-    "intro": "Open the 3D heart and find the four vessels below. Rotate the model: two of them are easiest to see from the front, and the grooves between the chambers show you where to look.",
+    "intro": "Find four vessels, one at a time. Rotate the model: two of them are easiest to see from the front, and the grooves between the chambers show you where to look.",
     "structures": [
       {
         "id": "left_coronary_artery",
         "label": "Left coronary artery",
         "hint": "A short trunk leaving the root of the aorta on the left, just above the aortic valve.",
         "fact": "It supplies the left side of the heart: the left atrium, the left ventricle and the interventricular septum.",
+        "see_through": ["pulmonary_arteries", "left_atrium"],
         "evidence": [
           "ev-first-branches",
           "ev-lca-territory"
@@ -95,7 +97,8 @@
         "id": "first-branches",
         "title": "The heart feeds itself first",
         "body": "The coronary arteries are the first branches of the aorta. They leave from two of the three small pouches (aortic sinuses) just above the aortic valve: one gives the left coronary artery, one gives the right.",
-        "patient_link": "For the patient: the blocked vessel is one of these first branches of the aorta.",
+        "patient_link": "The blocked vessel gets its blood from one of these two arteries. Which one? Keep going.",
+        "highlight": ["left_coronary_artery", "right_coronary_artery"],
         "evidence": [
           "ev-first-branches",
           "ev-sinuses"
@@ -105,6 +108,7 @@
         "id": "left-two-branches",
         "title": "Left coronary artery: two branches",
         "body": "The left coronary artery divides into the circumflex artery, which follows the coronary sulcus to the left, and the larger anterior interventricular artery (LAD), which runs down the front in the anterior interventricular sulcus. Together they supply the left atrium, the left ventricle and the interventricular septum.",
+        "highlight": ["circumflex_artery", "anterior_interventricular_artery"],
         "evidence": [
           "ev-lca-territory",
           "ev-circumflex",
@@ -115,6 +119,7 @@
         "id": "right-coronary",
         "title": "Right coronary artery: round the right and underneath",
         "body": "The right coronary artery follows the coronary sulcus to the right and supplies the right atrium and parts of both ventricles. On the back of the heart it gives the posterior interventricular artery, which runs toward the apex and supplies the septum and parts of both ventricles.",
+        "highlight": "right_coronary_artery",
         "evidence": [
           "ev-rca-territory",
           "ev-pda-origin",
@@ -125,6 +130,7 @@
         "id": "nodes",
         "title": "The pacemaker depends on it too",
         "body": "In most people, branches of the right coronary artery also supply the sinoatrial (SA) node and the atrioventricular (AV) node. That is why a blocked right coronary artery can disturb the heart's rhythm as well as its muscle. In some people the artery to the SA node comes from the circumflex artery instead.",
+        "highlight": "right_coronary_artery",
         "evidence": [
           "ev-rca-nodes",
           "ev-sna-origin"
@@ -134,6 +140,7 @@
         "id": "squeezed-in-systole",
         "title": "Squeezed in systole: the inner layer is most at risk",
         "body": "Coronary flow peaks while the heart muscle is relaxed (diastole) and almost stops while it contracts, because the contracting muscle squeezes the vessels inside its own wall. The inner layer of the thick left ventricle (the subendocardium) is squeezed hardest, so it is the most vulnerable part of the heart when blood supply falls short.",
+        "highlight": "left_ventricle",
         "evidence": [
           "ev-flow-cycles",
           "ev-diastole",
@@ -147,6 +154,7 @@
         "id": "venous-return",
         "title": "The way back: the coronary sinus",
         "body": "After passing through the capillaries of the heart muscle, most of the venous blood is collected by the cardiac veins into the coronary sinus, a large vein on the back of the heart. The coronary sinus empties into the right atrium.",
+        "highlight": "coronary_sinus",
         "evidence": [
           "ev-veins-sinus",
           "ev-sinus-ra"
@@ -157,7 +165,8 @@
         "title": "Small connections, big consequences",
         "body": "Branches of the coronary arteries do join each other (anastomoses), but in the heart these joins are very small. When one artery is blocked, its neighbours usually cannot take over, and the muscle supplied by that artery dies. This is a myocardial infarction.",
         "returns_to_puzzle": true,
-        "patient_link": "Back to your first answer about the patient.",
+        "patient_link": "The patient's open arteries usually cannot feed the muscle beyond the blockage, so that muscle starts to die.",
+        "highlight": ["left_coronary_artery", "anterior_interventricular_artery", "circumflex_artery", "right_coronary_artery"],
         "evidence": [
           "ev-anastomoses",
           "ev-mi-region"
@@ -374,6 +383,14 @@
       "Left coronary artery: circumflex and anterior interventricular (LAD). Right coronary artery: marginal branches and the posterior interventricular artery.",
       "The connections between coronary arteries are very small, so a blocked artery means infarction of the region it supplies. Know the artery and you can predict the wall."
     ],
+    "puzzle_review": {
+      "best_option": "regional-death",
+      "why": "Each coronary artery supplies its own region, and the connections to its neighbours are usually too small to replace it.",
+      "evidence": [
+        "ev-anastomoses",
+        "ev-mi-region"
+      ]
+    },
     "station_library": {
       "title": "OSCE station library",
       "invite": "Ready to meet a virtual patient? Choose a station from the library and take the history yourself."
@@ -655,6 +672,14 @@
       {
         "key": "puzzle",
         "why": "Vignette authored for this lesson (no real patient, no name). Not graded: options have no correct flag; the feedback is shown later, on the last explain card."
+      },
+      {
+        "key": "finish.puzzle_review",
+        "why": "The summary shows the first answer next to option 'regional-death' as the best answer, with one sentence. Doctor to confirm the option and the sentence."
+      },
+      {
+        "key": "explain.patient_link",
+        "why": "Two lines rewritten on 2026-12-28. Card 1 no longer says the blocked vessel is a first branch of the aorta (wrong if it is the LAD). The last card's line rests on ev-anastomoses."
       },
       {
         "key": "finish.station_library",

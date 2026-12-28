@@ -39,7 +39,8 @@
   #viewbar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:14;display:none;flex-direction:column;gap:8px;align-items:center;background:rgba(13,21,32,.93);border:1px solid #1C2A38;border-radius:14px;padding:10px 12px;width:min(94vw,540px)}
   body.view-mode #viewbar{display:flex}
   body.embed-mode #scenarios,body.embed-mode #references,body.embed-mode #hint,body.embed-mode #fsBtn,body.embed-mode #viewbar{display:none!important}
-  body.embed-mode #info{top:8px;right:8px;width:min(250px,45vw);max-height:58vh;padding:11px 13px}
+  /* In lessons the lesson explains the structure; the card would cover it. The normal explorer keeps it. */
+  body.embed-mode #info{display:none!important}
   body.valve-lab #info,body.valve-lab .a-enter-vr{display:none!important}
   body.valve-lab.embed-mode #fsBtn{display:block!important}
   body.circulation-lab #info,body.circulation-lab .a-enter-vr{display:none!important}
@@ -179,7 +180,12 @@
           });
           this.el.sceneEl.renderer.toneMapping=THREE.ACESFilmicToneMapping;
           this.el.sceneEl.renderer.toneMappingExposure=1.05;
-          if(viewerQuery.get('valveLab')==='1'||viewerQuery.get('circulationLab')==='1'){
+          if(LESSON_MODE){
+            this.root=root;
+            // Frame the heart for the real shape of the pane, again after a rotation or split view.
+            const frame=()=>fitValveLab(this,[],true);
+            setTimeout(frame,0);window.addEventListener('resize',()=>setTimeout(frame,60));
+          }else if(viewerQuery.get('valveLab')==='1'||viewerQuery.get('circulationLab')==='1'){
             this.el.sceneEl.object3D.background=new THREE.Color('#101e29');
             this.el.sceneEl.renderer.toneMappingExposure=.96;
           }else{
@@ -225,7 +231,15 @@
           const r=cv.getBoundingClientRect();
           m.x=((e.clientX-r.left)/r.width)*2-1;m.y=-((e.clientY-r.top)/r.height)*2+1;
           rc.setFromCamera(m,cam);
-          const h=rc.intersectObject(root,true).filter(x=>x.object.visible);if(!h.length)return;
+          const h=rc.intersectObject(root,true).filter(x=>x.object.visible&&!this._seeThrough?.has(x.object));
+          if(LESSON_MODE){
+            const hit=h[0]?.object,near=this._coronaryNear(hit,e,r,root,cam);
+            const mesh=near||hit;if(!mesh)return;
+            const nodeName=this._name(mesh);
+            // The lesson decides what to highlight, so nothing is coloured here.
+            bridgeSend('anatomy.selected',{structureId:this._bridgeId(nodeName),nodeName});return;
+          }
+          if(!h.length)return;
           if(viewerQuery.get('valveLab')==='1'||viewerQuery.get('circulationLab')==='1'){
             if(this._pressureLab)return;
             const candidates=this._valvePractice&&!this._valveInternalView?h.slice(0,1):h;
@@ -242,6 +256,21 @@
           const me=h[0].object;
           this.clearSelection();this.selected=me;this.selectedBase=me.material;me.material=me.material.clone();me.material.color.set('#2ec4ff');
           this._show(this._name(me));const structureId=this._bridgeId(this._name(me));if(structureId)bridgeSend('anatomy.selected',{structureId,nodeName:this._name(me)});});},
+      // Coronary arteries are a few pixels wide: a fingertip that lands just beside
+      // one counts as that artery (lesson mode only).
+      _coronaryNear(hit,e,r,root,cam){
+        const vessel=o=>o&&CORONARY_IDS.has(this._bridgeId(this._name(o)));
+        if(vessel(hit))return hit;
+        const rc=new THREE.Raycaster(),m=new THREE.Vector2();
+        for(const radius of [7,14])for(let i=0;i<8;i++){
+          const a=i*Math.PI/4;
+          m.set(((e.clientX+radius*Math.cos(a)-r.left)/r.width)*2-1,-((e.clientY+radius*Math.sin(a)-r.top)/r.height)*2+1);
+          rc.setFromCamera(m,cam);
+          const first=rc.intersectObject(root,true).find(x=>x.object.visible&&!this._seeThrough?.has(x.object));
+          if(vessel(first?.object))return first.object;
+        }
+        return null;
+      },
       clearSelection(){if(this.selected&&this.selectedBase){this.selected.material.dispose();this.selected.material=this.selectedBase;}this.selected=null;this.selectedBase=null;},
       togglePalette(){this.clearSelection();this.natural=!this.natural;this.all.forEach(o=>o.material=this.natural?o.userData.tissueMaterial:o.userData.sourceMaterial);const b=document.getElementById('paletteBtn');b.textContent=this.natural?'Colors: red & blue':'Colors: original';b.setAttribute('aria-pressed',String(this.natural));},
       hideSel(){if(this.selected){this.selected.visible=false;this.clearSelection();infoContent.innerHTML='<p class="placeholder">Part hidden — tap another part, or “Show full heart”.</p>'; }},
@@ -393,6 +422,10 @@
       circumflex_artery:['circumflex artery of heart'],
       right_coronary_artery:['right coronary artery']
     };
+    const CORONARY_IDS=new Set(Object.keys(CORONARY_NODES));
+    // Patient-first lessons (?lesson=1): every tap is reported by name and the lesson
+    // owns the highlight. Other lessons and the normal explorer are unchanged.
+    const LESSON_MODE=viewerQuery.get('lesson')==='1';
     const INTERNAL_VALVE_IDS=['tricuspid','pulmonary_valve','mitral','aortic_valve'];
     const PRACTICE_PICK_IDS=new Set([...INTERNAL_VALVE_IDS,'aorta','pulmonary_veins','pulmonary_arteries']);
 
@@ -637,7 +670,24 @@
         c.clearSelection();
         if(c._bridgeHighlighted){c._bridgeHighlighted.forEach(o=>{if(o.material!==o.userData.tissueMaterial)o.material.dispose();});c._bridgeHighlighted=null;}
         c.all.forEach(o=>{if(o.userData.tissueMaterial){o.material=o.userData.tissueMaterial;o.material.transparent=false;o.material.opacity=1;o.material.depthWrite=true;}});
-        if(active){const meshes=c._meshesFor(STRUCTURE_NODES[active]);if(meshes.length){const set=new Set(meshes);c.all.forEach(o=>{o.material.transparent=true;o.material.opacity=set.has(o)?1:.28;o.material.depthWrite=set.has(o);});meshes.forEach(o=>{const mat=o.material.clone();mat.color.set('#2ec4ff');if(mat.emissive)mat.emissive.set('#13465f');o.material=mat;});c._bridgeHighlighted=meshes;}}
+        // A lesson card can light up more than one structure (structureIds).
+        const group=Array.isArray(p.structureIds)?p.structureIds.filter(id=>typeof id==='string'&&Object.hasOwn(STRUCTURE_NODES,id)):[];
+        if(group.length>1||active){const meshes=group.length>1?[...new Set(group.flatMap(id=>c._meshesFor(STRUCTURE_NODES[id])))]:c._meshesFor(STRUCTURE_NODES[active]);if(meshes.length){const set=new Set(meshes);c.all.forEach(o=>{o.material.transparent=true;o.material.opacity=set.has(o)?1:.28;o.material.depthWrite=set.has(o);});meshes.forEach(o=>{const mat=o.material.clone();mat.color.set('#2ec4ff');if(mat.emissive)mat.emissive.set('#13465f');o.material=mat;});c._bridgeHighlighted=meshes;}}
+        // Parts that cover the structure being looked for: see-through, and taps pass them.
+        c._seeThrough=null;
+        if(LESSON_MODE&&Array.isArray(p.seeThrough)){
+          const ids=p.seeThrough.filter(id=>typeof id==='string'&&Object.hasOwn(STRUCTURE_NODES,id));
+          c._seeThrough=new Set(ids.flatMap(id=>c._meshesFor(STRUCTURE_NODES[id])));
+          c._seeThrough.forEach(o=>{o.material.transparent=true;o.material.opacity=.2;o.material.depthWrite=false;});
+        }
+        // The part tapped by mistake, in amber, so the name in the lesson has a place on the model.
+        if(LESSON_MODE&&typeof p.markedNode==='string'){
+          const mesh=c.all.find(o=>c._name(o)===p.markedNode);
+          if(mesh){c.selected=mesh;c.selectedBase=mesh.material;mesh.material=mesh.material.clone();mesh.material.color.set('#ffc857');}
+        }
+      } else if(m.type==='viewer.active'&&typeof p.active==='boolean'){
+        // Steps without the model keep it loaded but stop drawing it.
+        const scene=c.el.sceneEl;scene.renderer.setAnimationLoop(p.active?scene.render:null);
       } else if(m.type==='structure.highlight'){
         if(typeof p.structureId==='string'&&STRUCTURE_NODES[p.structureId])applyFlutterMessage({type:'simulation.update',payload:{structureId:p.structureId}});
       } else if(m.type==='structure.clear'){

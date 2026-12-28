@@ -6,6 +6,7 @@ import 'account_security_screen.dart';
 import 'edit_profile_screen.dart';
 import 'profile_api.dart';
 import 'profile_overview.dart';
+import '../ui/adaptive.dart';
 import 'profile_theme.dart';
 import 'student_profile.dart';
 
@@ -149,7 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
+                constraints: const BoxConstraints(maxWidth: PageWidth.grid),
                 child: _body(),
               ),
             ),
@@ -181,32 +182,56 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       );
     }
+    final stats = _StatsCard(overview: o);
+    final next = _ContinueCard(data: o.continueLearning, onContinue: _openLesson);
+    final week = _WeekCard(days: o.weekly);
+    final links = _LinksCard(
+      language: o.preferredLanguage,
+      savedCount: o.savedLessonsCount,
+      onLanguageTap: _edit,
+      onAccountTap: _openAccount,
+    );
+    // expanded: عمودان. دونه: نفس ترتيب الهاتف، في عمود لا يتجاوز عرض القراءة.
+    final wide = WindowSize.of(context) == WindowSize.expanded;
+    final side = wide
+        ? 0.0
+        : ((MediaQuery.sizeOf(context).width - PageWidth.text) / 2).clamp(0.0, double.infinity);
     return RefreshIndicator(
       color: pTeal,
       onRefresh: _load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: EdgeInsets.fromLTRB(16 + side, 8, 16 + side, 32),
         children: [
           _TopBar(),
           const SizedBox(height: 12),
           _Header(overview: o, onEdit: _edit),
           const SizedBox(height: 16),
-          _StatsCard(overview: o),
-          const SizedBox(height: 16),
-          _ContinueCard(data: o.continueLearning, onContinue: _openLesson),
-          const SizedBox(height: 16),
-          _WeekCard(days: o.weekly),
-          const SizedBox(height: 16),
-          _LinksCard(
-            language: o.preferredLanguage,
-            savedCount: o.savedLessonsCount,
-            onLanguageTap: _edit,
-            onAccountTap: _openAccount,
-          ),
+          if (wide)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [stats, const SizedBox(height: 16), links])),
+                const SizedBox(width: 16),
+                Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [next, const SizedBox(height: 16), week])),
+              ],
+            )
+          else
+            for (final (i, card) in [stats, next, week, links].indexed) ...[
+              if (i > 0) const SizedBox(height: 16),
+              card,
+            ],
           const SizedBox(height: 24),
-          SizedBox(
+          Center(
+            child: SizedBox(
             height: 52,
+            width: PageWidth.form,
             child: OutlinedButton.icon(
               onPressed: _loggingOut ? null : _logout,
               icon: _loggingOut
@@ -223,6 +248,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
               ),
             ),
+          ),
           ),
         ],
       ),
@@ -315,7 +341,7 @@ class _Header extends StatelessWidget {
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: pTeal),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  minimumSize: Size.zero,
+                  minimumSize: const Size(0, 44),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),

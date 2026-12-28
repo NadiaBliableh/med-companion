@@ -1,12 +1,17 @@
 // شاشة درس «المريض أولًا»: لغز ← استكشاف ← شرح ← «لماذا؟» ← مقارنة ← كويز ← خاتمة.
+// النموذج ثلاثي الأبعاد يُحمَّل مرة واحدة ويبقى في مكانه من الشجرة طوال الدرس: بجانب النص على
+// العرض الكبير، وفوقه على الهاتف، ومخفيًا في الخطوات التي لا تحتاجه.
 // فكرة واحدة في كل شاشة، «السابق»/«التالي»، و«التالي» مقفل حتى تكتمل الخطوة.
 // نفس تصميم دروس OSCE Prep (PrepScaffold، بطاقات Learn، PrepQuestionBlock، أزرار التقييم الذاتي).
 // المحتوى إنجليزي (PrepContentText)؛ عناوين الواجهة tr() بصياغة محايدة.
 // لا تصحيح آلي للنص الحر ولا وقت: اللغز لا يُصحَّح، و«لماذا؟» تقييم ذاتي.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../l10n/app_language.dart';
+import '../learn/heart_bridge.dart' show HeartPartTapped;
 import '../learn/heart_explorer_view.dart';
 import '../learn/heart_webview.dart' show heart3DAvailable;
 import '../learn/learn_cards.dart' show LinkOpener, learnBad, learnGood, openInExternalBrowser;
@@ -20,6 +25,7 @@ import '../osce_prep/prep_progress.dart';
 import '../osce_prep/prep_screens.dart' show PrepScaffold;
 import '../profile/profile_theme.dart';
 import '../services/activity_reporter.dart';
+import '../ui/adaptive.dart';
 import 'pf_journey.dart';
 import 'pf_models.dart';
 
@@ -56,23 +62,27 @@ BoxDecoration _box({Color border = pCardBorder, Color? fill}) => BoxDecoration(
       border: Border.all(color: border),
     );
 
-/// يبني عارض القلب ثلاثي الأبعاد لخطوة الاستكشاف (يُستبدَل في الاختبارات).
+/// يبني عارض القلب ثلاثي الأبعاد للدرس (يُستبدَل في الاختبارات).
 typedef PfHeartBuilder = Widget Function({
   required Map<String, Object?> simulationState,
-  required ValueChanged<String> onStructureSelected,
+  required HeartPartTapped onPartTapped,
   required VoidCallback onLoadFailed,
+  required bool visible,
 });
 
 // lessonId: 0 ⇒ وضع التضمين (embed) بلا أي مختبر من مختبرات الدروس 2–4.
 Widget _defaultHeart({
   required Map<String, Object?> simulationState,
-  required ValueChanged<String> onStructureSelected,
+  required HeartPartTapped onPartTapped,
   required VoidCallback onLoadFailed,
+  required bool visible,
 }) =>
     heartExplorerView(
       lessonId: 0,
+      lesson: true,
+      visible: visible,
       simulationState: simulationState,
-      onStructureSelected: onStructureSelected,
+      onPartTapped: onPartTapped,
       onLoadFailed: onLoadFailed,
     );
 
@@ -111,9 +121,17 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
   List<PfStep> _steps = const [];
   int _index = 0;
   int? _pick; // خيار اللغز قبل تثبيته
-  String? _selected; // البنية المظلَّلة في النموذج
-  bool _heartDown = false; // فشل تحميل النموذج ⇒ الرسم البديل
+  bool _heartDown = false; // فشل تحميل النموذج (أو اختيار الرسم) ⇒ الرسم البديل
+  bool _heartMounted = false; // حُمّل النموذج في خطوة سابقة ⇒ يبقى حتى نهاية الدرس
   int _heartRound = 0;
+
+  // الاستكشاف: مهمة واحدة في كل مرة. الحالة هنا لا في ودجت الخطوة، فلا تضيع عند الدوران.
+  String? _selected; // البنية المظلَّلة في النموذج
+  String? _justFound; // وُجدت الآن: يظهر شرحها قبل المهمة التالية
+  bool _shown = false; // ظهرت بزر «إظهار» لا بضغطة
+  String? _wrongName; // اسم ما ضُغط خطأً (محتوى إنجليزي)
+  String? _wrongNode; // اسمه في الملف، لتعليمه في النموذج
+  int _tries = 0;
 
   Future<PfLesson> _load() async {
     final lesson = await widget.repository.lesson(widget.lessonRef);
@@ -141,6 +159,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
     final i = to.clamp(0, _steps.length - 1);
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
+      if (i != _index) _resetExplore();
       _index = i;
       _p.total = _steps.length;
       if (i > _p.furthest) _p.furthest = i;
@@ -160,14 +179,28 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
       _p.restart();
       _why.clear();
       _pick = null;
-      _selected = null;
+      _resetExplore();
     });
     _go(lesson, 0);
+  }
+
+  void _resetExplore() {
+    _selected = null;
+    _justFound = null;
+    _shown = false;
+    _clearWrong();
+  }
+
+  void _clearWrong() {
+    _wrongName = null;
+    _wrongNode = null;
+    _tries = 0;
   }
 
   @override
   Widget build(BuildContext context) {
     return PrepScaffold(
+      maxWidth: PageWidth.panes,
       title: widget.lessonRef.title,
       child: FutureBuilder<PfLesson>(
         future: _future,
@@ -198,46 +231,105 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          child: Row(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _Bar((i + 1) / _steps.length, height: 6)),
-              const SizedBox(width: 10),
-              if (_p.completed) ...[
-                const Icon(Icons.check_circle, key: ValueKey('pf-progress-done'), color: learnGood, size: 18),
-                const SizedBox(width: 6),
-              ],
-              _Badge('${i + 1}/${_steps.length}', key: const ValueKey('pf-progress'), lit: true),
+              Row(
+                children: [
+                  // بعرض النص نفسه، فيمتد الشريط إلى نهاية السطر على العريض.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: math.min(MediaQuery.sizeOf(context).width * .4, 240)),
+                    child: Text(_stageLabel(step.kind.stage),
+                        key: const ValueKey('pf-stage'),
+                        style: const TextStyle(color: pTeal, fontSize: 15, fontWeight: FontWeight.w800)),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: _Bar((i + 1) / _steps.length, height: 6)),
+                  const SizedBox(width: 10),
+                  if (_p.completed) ...[
+                    const Icon(Icons.check_circle, key: ValueKey('pf-progress-done'), color: learnGood, size: 18),
+                    const SizedBox(width: 6),
+                  ],
+                  _Badge('${i + 1}/${_steps.length}', key: const ValueKey('pf-progress'), lit: true),
+                ],
+              ),
+              if (!_short) ...[const SizedBox(height: 4), _hintLine(lesson, step)],
             ],
           ),
         ),
-        Expanded(
-          child: SingleChildScrollView(
-            key: ValueKey('pf-step-${step.id}'),
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: SizedBox(width: double.infinity, child: _body(lesson, step)),
+        Expanded(child: _stepArea(lesson, step)),
+        ReadingWidth(
+          child: _NavBar(
+            first: i == 0,
+            locked: locked,
+            lockedHint: locked && !_short ? _lockedLine(step) : null,
+            nextLabel: last ? tr('إنهاء', 'Finish') : tr('التالي', 'Next'),
+            // خاتمة درس سريري: لقاء مريض هو الزر الأساسي، و«إنهاء» ثانوي.
+            quiet: last && _stationFirst(lesson),
+            onPrevious: () => _go(lesson, i - 1),
+            onNext: last ? () => Navigator.of(context).maybePop() : () => _go(lesson, i + 1),
           ),
-        ),
-        _NavBar(
-          first: i == 0,
-          lockedHint: locked ? _lockedHint(step.kind) : null,
-          nextLabel: last ? tr('إنهاء', 'Finish') : tr('التالي', 'Next'),
-          onPrevious: () => _go(lesson, i - 1),
-          onNext: last ? () => Navigator.of(context).maybePop() : () => _go(lesson, i + 1),
         ),
       ],
     );
   }
 
-  String _lockedHint(PfStepKind kind) => switch (kind) {
+  /// نافذة قصيرة (هاتف صغير أو أفقي): سطر التوجيه يُمرَّر مع النص بدل أن يأخذ من مكانه.
+  bool get _short => MediaQuery.sizeOf(context).height < 600;
+
+  Widget? _lockedLine(PfStep step) {
+    final hint = _lockedHint(step.kind);
+    return hint == null
+        ? null
+        : Text(hint,
+            key: const ValueKey('pf-locked-hint'),
+            textAlign: _short ? TextAlign.start : TextAlign.center,
+            style: const TextStyle(color: pMuted, fontSize: 13));
+  }
+
+  Widget _hintLine(PfLesson lesson, PfStep step) =>
+      Text(_stageHint(lesson, step), key: const ValueKey('pf-stage-hint'), style: _hintStyle);
+
+  String _stageLabel(PfStage stage) => switch (stage) {
+        PfStage.puzzle => tr('اللغز', 'Puzzle'),
+        PfStage.explore => tr('الاستكشاف', 'Explore'),
+        PfStage.learn => tr('التعلّم', 'Learn'),
+        PfStage.explain => tr('الشرح', 'Explain'),
+        PfStage.compare => tr('المقارنة', 'Compare'),
+        PfStage.practice => tr('التدريب', 'Practice'),
+        PfStage.summary => tr('الخلاصة', 'Summary'),
+      };
+
+  /// سطر واحد يقول ما المطلوب في هذه الشاشة.
+  String _stageHint(PfLesson lesson, PfStep step) => switch (step.kind) {
+        PfStepKind.puzzle => tr('قراءة الحالة، ثم اختيار إجابة واحدة وتثبيتها.',
+            'Read the case, then pick one answer and lock it in.'),
+        PfStepKind.explore => _live(lesson)
+            ? tr('إيجاد كل بنية بالضغط عليها في القلب ثلاثي الأبعاد.', 'Tap each structure on the 3D heart.')
+            : tr('إيجاد كل بنية في الرسم.', 'Find each structure on the diagram.'),
+        PfStepKind.card => _modelFor(lesson, step) == null
+            ? tr('قراءة الفكرة، ثم الانتقال إلى التالية.', 'Read the idea, then go to the next one.')
+            : tr('قراءة الفكرة. الجزء الأزرق في القلب هو المقصود في النص.',
+                'Read the idea. The blue part of the heart is the one in the text.'),
+        PfStepKind.why => tr('كتابة السبب بكلمات خاصة، ثم مقارنته بالنقاط الأساسية.',
+            'Write the reason in your own words, then compare it with the key points.'),
+        PfStepKind.compare => tr('ملء الخانات الفارغة، ثم التحقق.', 'Fill the empty cells, then check them.'),
+        PfStepKind.quiz =>
+          tr('اختيار إجابة. الشرح يظهر بعدها مباشرة.', 'Pick an answer. The explanation follows right away.'),
+        PfStepKind.finish =>
+          tr('العودة إلى اللغز بما تعلّمه الدرس، ثم الإنهاء.', 'Look back at the puzzle, then finish.'),
+      };
+
+  String? _lockedHint(PfStepKind kind) => switch (kind) {
         PfStepKind.puzzle => tr('تثبيت إجابة يفتح الخطوة التالية.', 'Lock in an answer to continue.'),
-        PfStepKind.explore =>
-          tr('تحديد كل البنى في القائمة يفتح الخطوة التالية.', 'Mark every structure in the list to continue.'),
+        PfStepKind.explore => tr('إيجاد كل البنى يفتح الخطوة التالية.', 'Find every structure to continue.'),
         PfStepKind.why => tr('كتابة الشرح ثم مقارنته وتقييمه يفتح الخطوة التالية.',
             'Write your explanation, compare it, then rate it to continue.'),
         PfStepKind.compare =>
           tr('ملء الخانات الفارغة ثم التحقق يفتح الخطوة التالية.', 'Fill the empty cells, then check, to continue.'),
-        _ => tr('الإجابة على السؤال تفتح الخطوة التالية.', 'Answer the question to continue.'),
+        PfStepKind.quiz => tr('الإجابة على السؤال تفتح الخطوة التالية.', 'Answer the question to continue.'),
+        PfStepKind.card || PfStepKind.finish => null, // لا تُقفل
       };
 
   Widget _body(PfLesson lesson, PfStep step) => switch (step.kind) {
@@ -249,6 +341,137 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
         PfStepKind.quiz => _quiz(lesson, step),
         PfStepKind.finish => _finish(lesson),
       };
+
+  /// عرض النص في خطوة بلا نموذج. المقارنة والخاتمة فيهما أعمدة.
+  double _stepWidth(PfStepKind kind) => switch (kind) {
+        PfStepKind.compare => 960,
+        PfStepKind.finish => PageWidth.panes,
+        PfStepKind.puzzle ||
+        PfStepKind.explore ||
+        PfStepKind.card ||
+        PfStepKind.why ||
+        PfStepKind.quiz =>
+          PageWidth.text + 32,
+      };
+
+  // ── النموذج ثلاثي الأبعاد ──
+
+  /// النموذج يعمل في هذا الدرس على هذا الجهاز (وإلا الرسم المعنون في الاستكشاف).
+  bool _live(PfLesson lesson) =>
+      lesson.explore.heart && (widget.heartAvailable ?? heart3DAvailable) && !_heartDown;
+
+  /// ما يعرضه النموذج في هذه الخطوة. null = خطوة بلا نموذج.
+  Map<String, Object?>? _modelFor(PfLesson lesson, PfStep step) {
+    if (!_live(lesson)) return null;
+    final lit = switch (step.kind) {
+      PfStepKind.explore => [?_selected],
+      PfStepKind.card when lesson.cards[step.index].highlight.isNotEmpty => lesson.cards[step.index].highlight,
+      PfStepKind.puzzle ||
+      PfStepKind.card ||
+      PfStepKind.why ||
+      PfStepKind.compare ||
+      PfStepKind.quiz ||
+      PfStepKind.finish =>
+        null,
+    };
+    if (lit == null) return null;
+    final covering = step.kind == PfStepKind.explore && _selected == null
+        ? pfExploreTask(lesson, _p)?.seeThrough ?? const <String>[]
+        : const <String>[];
+    return {
+      'coronary': true, // يفعّل معرّفات الشرايين التاجية في الصفحة
+      'structureId': lit.firstOrNull,
+      if (lit.length > 1) 'structureIds': lit,
+      if (step.kind == PfStepKind.explore) 'markedNode': ?_wrongNode,
+      if (covering.isNotEmpty) 'seeThrough': covering,
+    };
+  }
+
+  /// النص، ومعه لوحة (النموذج أو الرسم البديل) إن احتاجتها الخطوة: بجانبه على expanded وعلى
+  /// هاتف أفقي قصير، وفوقه على ما دون ذلك. مواضع ثابتة في Stack: الدوران يغيّر المستطيلات
+  /// فقط، فلا يُعاد تحميل النموذج ولا تضيع حالة الخطوة.
+  Widget _stepArea(PfLesson lesson, PfStep step) => LayoutBuilder(builder: (context, box) {
+        final state = _modelFor(lesson, step);
+        final figure = step.kind == PfStepKind.explore && !_live(lesson);
+        final pane = state != null || figure;
+        if (state != null) _heartMounted = true;
+        final heart = _live(lesson) && _heartMounted;
+
+        final size = box.biggest;
+        final side = WindowSize.forWidth(size.width) == WindowSize.expanded ||
+            (size.width >= 560 && size.height < 420);
+        final paneWidth = side ? (size.width - 48) * .52 : size.width - 32;
+        final paneHeight =
+            side ? math.max(0.0, size.height - 12) : math.min(math.max(size.height * .46, math.min(110.0, size.height)), 460.0);
+        Widget atPane({Key? key, required Widget child}) => PositionedDirectional(
+              key: key,
+              top: 0,
+              end: 16,
+              width: paneWidth,
+              height: paneHeight,
+              child: child,
+            );
+
+        return Stack(
+          children: [
+            // تحت النص: في خطوة بلا نموذج يبقى محمَّلًا ومخفيًا، ولا يأخذ اللمس ولا قارئ الشاشة.
+            if (heart)
+              atPane(
+                key: ValueKey('pf-heart-$_heartRound'),
+                child: IgnorePointer(
+                  ignoring: state == null,
+                  child: ExcludeSemantics(
+                    excluding: state == null,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: (widget.heartBuilder ?? _defaultHeart)(
+                        simulationState: state ?? const {'coronary': true, 'structureId': null},
+                        onPartTapped: (id, name) => _tapped(lesson, id, name),
+                        onLoadFailed: _heartFailed,
+                        visible: state != null,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            if (figure)
+              atPane(
+                key: const ValueKey('pf-figure-pane'),
+                child: _PfFigure(
+                  key: const ValueKey('pf-fallback-figure'),
+                  asset: '$pfFigureDir${lesson.explore.fallbackFigure}',
+                  alt: lesson.explore.fallbackAlt,
+                  bundle: widget.repository.bundle,
+                ),
+              ),
+            PositionedDirectional(
+              key: const ValueKey('pf-text'),
+              top: pane && !side ? paneHeight + 10 : 0,
+              bottom: 0,
+              start: 0,
+              end: pane && side ? paneWidth + 16 : 0,
+              child: SingleChildScrollView(
+                key: ValueKey('pf-step-${step.id}'),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: ReadingWidth(
+                  maxWidth: pane ? double.infinity : _stepWidth(step.kind),
+                  child: _short
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _hintLine(lesson, step),
+                            if (!pfStepDone(lesson, step, _p)) ?_lockedLine(step),
+                            const SizedBox(height: 8),
+                            _body(lesson, step),
+                          ],
+                        )
+                      : _body(lesson, step),
+                ),
+              ),
+            ),
+          ],
+        );
+      });
 
   // ① اللغز: مريض بلا اسم وسؤال واحد. الإجابة تُثبَّت قبل المتابعة ولا تُصحَّح.
   Widget _puzzle(PfLesson lesson) {
@@ -319,105 +542,229 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
     );
   }
 
-  // ② الاستكشاف: النموذج ثلاثي الأبعاد، أو رسم معنون إن تعذّر تحميله.
+  // ② الاستكشاف: مهمة واحدة في كل مرة، بلا درجات. النموذج (أو الرسم) في اللوحة المجاورة.
   Widget _explore(PfLesson lesson) {
-    final explore = lesson.explore;
+    final structures = lesson.explore.structures;
     final found = pfFoundCount(lesson, _p);
-    final live = explore.heart && (widget.heartAvailable ?? heart3DAvailable) && !_heartDown;
-    final height = (MediaQuery.sizeOf(context).height * .42).clamp(200.0, 340.0);
+    final task = pfExploreTask(lesson, _p);
+    final just = structures.where((s) => s.id == _justFound).firstOrNull;
     return _StepCard(
       key: const ValueKey('pf-explore'),
       icon: Icons.view_in_ar,
-      title: tr('الاستكشاف', 'Explore'),
+      title: just == null && task != null ? _taskTitle(task, found, structures.length) : tr('الاستكشاف', 'Explore'),
       glow: true,
-      trailing: _Badge('$found/${explore.structures.length}',
-          key: const ValueKey('pf-explore-count'), lit: found > 0),
+      trailing: _Badge('$found/${structures.length}', key: const ValueKey('pf-explore-count'), lit: found > 0),
       children: [
-        PrepContentText(explore.intro, style: _bodyStyle),
-        const SizedBox(height: 12),
-        if (live)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: SizedBox(
-              key: ValueKey('pf-heart-$_heartRound'),
-              height: height,
-              child: (widget.heartBuilder ?? _defaultHeart)(
-                simulationState: {'coronary': true, 'structureId': _selected},
-                onStructureSelected: (id) => _found(lesson, id),
-                onLoadFailed: _heartFailed,
-              ),
-            ),
-          )
-        else ...[
-          _Note(
-            key: const ValueKey('pf-fallback-note'),
-            icon: Icons.image_outlined,
-            text: explore.fallbackNote,
-            content: true,
-          ),
-          const SizedBox(height: 10),
-          _PfFigure(
-            key: const ValueKey('pf-fallback-figure'),
-            asset: '$pfFigureDir${explore.fallbackFigure}',
-            alt: explore.fallbackAlt,
-            bundle: widget.repository.bundle,
-            height: 260,
-          ),
-          if (_heartDown)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                key: const ValueKey('pf-heart-retry'),
-                onPressed: () => setState(() {
-                  _heartDown = false;
-                  _heartRound++;
-                }),
-                style: TextButton.styleFrom(foregroundColor: pTeal),
-                icon: const Icon(Icons.refresh, size: 18),
-                label: Text(tr('إعادة محاولة النموذج ثلاثي الأبعاد', 'Try the 3D model again')),
-              ),
-            ),
-        ],
-        const SizedBox(height: 12),
-        Text(
-          live
-              ? tr('الضغط على البنية في النموذج، أو على اسمها هنا لإظهارها، يحدّدها.',
-                  'Tap a structure in the model, or tap its name here to show it. Either marks it.')
-              : tr('بعد إيجاد كل بنية في الرسم، الضغط على اسمها يحدّدها.',
-                  'Find each structure on the diagram, then tap its name to mark it.'),
-          style: _hintStyle,
-        ),
-        const SizedBox(height: 10),
-        for (final s in explore.structures)
-          _StructureTile(
-            structure: s,
-            found: _p.checked.contains(pfExploreKey(s.id)),
-            selected: _selected == s.id,
-            onTap: () => _found(lesson, s.id),
-          ),
+        if (just != null)
+          ..._foundPart(just, last: task == null)
+        else if (task != null)
+          ..._task(lesson, task, first: found == 0),
+        if (task == null) ..._allFound(lesson, just),
       ],
     );
+  }
+
+  /// "Find the circumflex artery (3 of 4)". في العربية يأتي اسم البنية (إنجليزي) في سطره.
+  String _taskTitle(PfStructure s, int found, int total) {
+    final name = s.label.length > 1 && s.label[1] == s.label[1].toUpperCase()
+        ? s.label
+        : s.label[0].toLowerCase() + s.label.substring(1);
+    return tr('المطلوب إيجاده (${found + 1} من $total)', 'Find the $name (${found + 1} of $total)');
+  }
+
+  List<Widget> _task(PfLesson lesson, PfStructure task, {required bool first}) {
+    final live = _live(lesson);
+    final wrong = _wrongName;
+    return [
+      if (appTextDirection == TextDirection.rtl) ...[
+        PrepContentText(task.label, style: _titleStyle),
+        const SizedBox(height: 6),
+      ],
+      PrepContentText(task.hint, textKey: const ValueKey('pf-task-hint'), style: _bodyStyle),
+      if (live && task.seeThrough.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Text(
+            tr('الأجزاء التي تغطّيه شفافة في هذه المهمة.', 'The parts that cover it are see-through for this task.'),
+            key: const ValueKey('pf-see-through'),
+            style: _hintStyle),
+      ],
+      if (wrong != null) ...[
+        const SizedBox(height: 12),
+        Semantics(
+          liveRegion: true,
+          child: Container(
+            key: const ValueKey('pf-explore-wrong'),
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: _box(border: _amber.withValues(alpha: 0.6), fill: pField),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(tr('الجزء المضغوط:', 'You tapped:'), style: _hintStyle),
+                PrepContentText(wrong,
+                    textKey: const ValueKey('pf-wrong-name'),
+                    style: const TextStyle(color: _amber, fontSize: 15.5, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text(tr('ليس المطلوب. محاولة أخرى؟', 'Not this one. Try again.'), style: _hintStyle),
+              ],
+            ),
+          ),
+        ),
+      ],
+      if (live && _tries >= pfTriesBeforeShow) ...[
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          key: const ValueKey('pf-show-me'),
+          onPressed: () => _markFound(task.id, shown: true),
+          style: _outlineButton,
+          icon: const Icon(Icons.visibility_outlined, size: 18),
+          label: Text(tr('إظهار المكان', 'Show me')),
+        ),
+      ],
+      if (live) ...[
+        if (first) ...[
+          const SizedBox(height: 12),
+          PrepContentText(lesson.explore.intro, style: _hintStyle),
+        ],
+        // مخرج دائم: من لا يستطيع الضغط على النموذج (أو صفحة قديمة لا تردّ) لا يعلق هنا.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            key: const ValueKey('pf-use-figure'),
+            onPressed: _heartFailed,
+            style: TextButton.styleFrom(foregroundColor: pMuted, padding: EdgeInsets.zero),
+            child: Text(tr('استعمال رسم معنون بدل النموذج', 'Use a labelled diagram instead')),
+          ),
+        ),
+      ] else ...[
+        const SizedBox(height: 12),
+        ElevatedButton.icon(
+          key: const ValueKey('pf-figure-found'),
+          onPressed: () => _markFound(task.id),
+          style: _primaryButton,
+          icon: const Icon(Icons.check, size: 18),
+          label: Text(tr('وُجدت في الرسم', 'Found it on the diagram'),
+              style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+        ),
+        const SizedBox(height: 12),
+        _Note(
+          key: const ValueKey('pf-fallback-note'),
+          icon: Icons.image_outlined,
+          text: lesson.explore.fallbackNote,
+          content: true,
+        ),
+        if (_heartDown)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const ValueKey('pf-heart-retry'),
+              onPressed: () => setState(() {
+                _heartDown = false;
+                _heartRound++;
+              }),
+              style: TextButton.styleFrom(foregroundColor: pTeal),
+              icon: const Icon(Icons.refresh, size: 18),
+              label: Text(tr('إعادة محاولة النموذج ثلاثي الأبعاد', 'Try the 3D model again')),
+            ),
+          ),
+      ],
+    ];
+  }
+
+  List<Widget> _foundPart(PfStructure s, {required bool last}) => [
+        Semantics(
+          liveRegion: true,
+          child: _Panel(
+            key: const ValueKey('pf-found'),
+            label: _shown ? tr('هذا مكانها', 'Here it is') : tr('صحيح', 'That is it'),
+            icon: _shown ? Icons.visibility_outlined : Icons.check_circle,
+            lit: true,
+            children: [
+              PrepContentText(s.label, style: _titleStyle),
+              const SizedBox(height: 6),
+              PrepContentText(s.fact, textKey: ValueKey('pf-fact-${s.id}'), style: _bodyStyle),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (!last)
+          ElevatedButton.icon(
+            key: const ValueKey('pf-explore-next'),
+            onPressed: () => setState(_resetExplore),
+            style: _primaryButton,
+            iconAlignment: IconAlignment.end,
+            icon: const Icon(Icons.arrow_forward, size: 18),
+            label: Text(tr('البنية التالية', 'Next structure'),
+                style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+          ),
+      ];
+
+  List<Widget> _allFound(PfLesson lesson, PfStructure? just) {
+    final structures = lesson.explore.structures;
+    return [
+      _Note(
+        key: const ValueKey('pf-explore-done'),
+        icon: Icons.check_circle_outline,
+        text: _live(lesson)
+            ? tr('وُجدت كل البنى (${structures.length}). الضغط على اسم يُظهر مكانه مرة أخرى.',
+                'All ${structures.length} found. Tap a name to see it again.')
+            : tr('وُجدت كل البنى (${structures.length}).', 'All ${structures.length} found.'),
+      ),
+      const SizedBox(height: 10),
+      for (final s in structures)
+        if (s.id != just?.id)
+          _StructureTile(
+            structure: s,
+            selected: _selected == s.id,
+            onTap: _live(lesson)
+                ? () => setState(() {
+                      _selected = s.id;
+                      _justFound = null;
+                    })
+                : null,
+          ),
+    ];
   }
 
   void _heartFailed() {
     if (!mounted || _heartDown) return;
     setState(() {
       _heartDown = true;
+      _heartMounted = false;
       _selected = null;
+      _clearWrong();
     });
   }
 
-  /// ضغطة على بنية (في النموذج أو في القائمة). ما ليس في قائمة الدرس يُتجاهل.
-  void _found(PfLesson lesson, String id) {
-    if (!mounted || !lesson.explore.structures.any((s) => s.id == id)) return;
+  /// ضغطة على النموذج. لا أثر لها خارج مهمة مفتوحة (بين مهمتين، أو في بطاقة شرح).
+  void _tapped(PfLesson lesson, String? id, String name) {
+    if (!mounted || _steps[_index].kind != PfStepKind.explore || _justFound != null) return;
+    final task = pfExploreTask(lesson, _p);
+    if (task == null) return;
+    if (id == task.id) {
+      _markFound(task.id);
+      return;
+    }
+    final known = lesson.explore.structures.where((s) => s.id == id).firstOrNull;
     setState(() {
+      _wrongName = known?.label ?? name[0].toUpperCase() + name.substring(1);
+      _wrongNode = name;
+      _tries++;
+    });
+  }
+
+  void _markFound(String id, {bool shown = false}) {
+    setState(() {
+      _clearWrong();
       _selected = id;
+      _justFound = id;
+      _shown = shown;
       _p.checked.add(pfExploreKey(id));
     });
     _save();
   }
 
-  // ③ الشرح: بطاقة قصيرة بفكرة واحدة. بطاقة «العودة إلى اللغز» تعرض الجواب الأول.
+  // ③ التعلّم: بطاقة قصيرة بفكرة واحدة. بطاقة «العودة إلى اللغز» تعرض الجواب الأول.
   Widget _card(PfLesson lesson, int index) {
     final card = lesson.cards[index];
     final first = _p.answers[pfPuzzleKey];
@@ -427,7 +774,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
     return _StepCard(
       key: ValueKey('pf-card-${card.id}'),
       icon: Icons.lightbulb_outline,
-      title: tr('الشرح', 'Explain'),
+      title: tr('التعلّم', 'Learn'),
       trailing: _Badge('${index + 1}/${lesson.cards.length}'),
       children: [
         PrepContentText(card.title,
@@ -438,7 +785,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
           const SizedBox(height: 14),
           _Panel(
             key: const ValueKey('pf-patient-link'),
-            label: tr('عودة إلى المريض', 'Back to the patient'),
+            label: tr('أهمية هذا للمريض', 'Why this matters for the patient'),
             icon: Icons.person_outline,
             children: [PrepContentText(card.patientLink!, style: _detailStyle)],
           ),
@@ -475,7 +822,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
     return _StepCard(
       key: const ValueKey('pf-why'),
       icon: Icons.edit_note,
-      title: tr('لماذا؟', 'Why?'),
+      title: tr('الشرح: لماذا؟', 'Explain: why?'),
       glow: true,
       children: [
         PrepContentText(lesson.why.prompt,
@@ -626,7 +973,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
                             asset: '$pfFigureDir${compare.columns[c].figure}',
                             alt: compare.columns[c].alt,
                             bundle: widget.repository.bundle,
-                            height: 130,
+                            height: modelHeight(context, 130, share: 0.24, max: 260),
                           ),
                           const SizedBox(height: 6),
                           Text(compare.columns[c].title,
@@ -781,7 +1128,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
     return _StepCard(
       key: ValueKey('pf-quiz-${q.id}'),
       icon: Icons.fact_check_outlined,
-      title: tr('الكويز النهائي', 'Final quiz'),
+      title: tr('التدريب', 'Practice'),
       glow: true,
       trailing: _Badge('${step.index + 1}/${lesson.quiz.length}'),
       children: [
@@ -798,7 +1145,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
     );
   }
 
-  // الخاتمة: النتيجة، أهم ثلاث نقاط، رابط محايد لمكتبة المحطات، والمصادر مع رخصها.
+  // الخاتمة: العودة إلى اللغز، النتيجة، أهم ثلاث نقاط، رابط محايد لمكتبة المحطات، والمصادر.
   Widget _finish(PfLesson lesson) {
     final correct = pfQuizCorrect(lesson, _p);
     final rating = _p.answers[pfWhyRatingKey];
@@ -807,82 +1154,96 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _StepCard(
-          key: const ValueKey('pf-result'),
-          icon: Icons.emoji_events_outlined,
-          title: tr('الخاتمة', 'Finish'),
-          lit: true,
-          trailing: _Badge(tr('مكتمل', 'Completed'), lit: true, ltr: false, icon: Icons.check_circle),
-          children: [
-            Text(
-              tr('الكويز النهائي: $correct من ${lesson.quiz.length}', 'Final quiz: $correct of ${lesson.quiz.length}'),
-              key: const ValueKey('pf-result-score'),
-              style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 10),
-            _Bar(lesson.quiz.isEmpty ? 0 : correct / lesson.quiz.length),
-            const SizedBox(height: 14),
-            for (var i = 0; i < lesson.quiz.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _NumberDot(i + 1),
-                    const SizedBox(width: 10),
-                    Expanded(child: PrepContentText(lesson.quiz[i].question.text, style: _detailStyle)),
-                    const SizedBox(width: 8),
-                    Icon(
-                      _p.answers[pfQuizKey(lesson.quiz[i].id)] == lesson.quiz[i].answer
-                          ? Icons.check_circle
-                          : Icons.cancel,
-                      color: _p.answers[pfQuizKey(lesson.quiz[i].id)] == lesson.quiz[i].answer ? learnGood : learnBad,
-                      size: 20,
-                    ),
-                  ],
-                ),
-              ),
-            if (rating != null)
-              _Note(
-                icon: Icons.edit_note,
-                text: tr('«لماذا؟» تقييم ذاتي: ${_ratingLabel(rating)}', '"Why?" self-rating: ${_ratingLabel(rating)}'),
-              ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              key: const ValueKey('pf-restart'),
-              onPressed: () => _restart(lesson),
-              style: _outlineButton,
-              icon: const Icon(Icons.refresh, size: 18),
-              label: Text(tr('إعادة الدرس', 'Restart the lesson')),
-            ),
-          ],
-        ),
+        _puzzleReview(lesson),
         const SizedBox(height: 12),
-        _StepCard(
-          key: const ValueKey('pf-key-points'),
-          icon: Icons.star_outline,
-          title: tr('أهم النقاط', 'Key points'),
-          children: [
-            for (var k = 0; k < lesson.keyPoints.length; k++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _NumberDot(k + 1),
-                    const SizedBox(width: 10),
-                    Expanded(child: PrepContentText(lesson.keyPoints[k], style: _bodyStyle)),
-                  ],
-                ),
+        AdaptiveGrid(maxColumns: 2, minItemWidth: 380, children: [
+          _StepCard(
+            key: const ValueKey('pf-result'),
+            icon: Icons.emoji_events_outlined,
+            title: tr('النتيجة', 'Your result'),
+            trailing: _Badge(tr('مكتمل', 'Completed'), lit: true, ltr: false, icon: Icons.check_circle),
+            children: [
+              Text(
+                tr('الكويز النهائي: $correct من ${lesson.quiz.length}', 'Final quiz: $correct of ${lesson.quiz.length}'),
+                key: const ValueKey('pf-result-score'),
+                style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
               ),
-          ],
-        ),
-        if (library != null) ...[
+              const SizedBox(height: 10),
+              _Bar(lesson.quiz.isEmpty ? 0 : correct / lesson.quiz.length),
+              const SizedBox(height: 14),
+              for (var i = 0; i < lesson.quiz.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _NumberDot(i + 1),
+                      const SizedBox(width: 10),
+                      Expanded(child: PrepContentText(lesson.quiz[i].question.text, style: _detailStyle)),
+                      const SizedBox(width: 8),
+                      Icon(
+                        _p.answers[pfQuizKey(lesson.quiz[i].id)] == lesson.quiz[i].answer
+                            ? Icons.check_circle
+                            : Icons.cancel,
+                        color: _p.answers[pfQuizKey(lesson.quiz[i].id)] == lesson.quiz[i].answer ? learnGood : learnBad,
+                        size: 20,
+                      ),
+                    ],
+                  ),
+                ),
+              if (rating != null)
+                _Note(
+                  icon: Icons.edit_note,
+                  text: tr('«لماذا؟» تقييم ذاتي: ${_ratingLabel(rating)}', '"Why?" self-rating: ${_ratingLabel(rating)}'),
+                ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                key: const ValueKey('pf-restart'),
+                onPressed: () => _restart(lesson),
+                style: _outlineButton,
+                icon: const Icon(Icons.refresh, size: 18),
+                label: Text(tr('إعادة الدرس', 'Restart the lesson')),
+              ),
+            ],
+          ),
+          _StepCard(
+            key: const ValueKey('pf-key-points'),
+            icon: Icons.star_outline,
+            title: tr('أهم النقاط', 'Key points'),
+            children: [
+              for (var k = 0; k < lesson.keyPoints.length; k++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _NumberDot(k + 1),
+                      const SizedBox(width: 10),
+                      Expanded(child: PrepContentText(lesson.keyPoints[k], style: _bodyStyle)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ]),
+        if (library != null && !lesson.clinical && openLibrary != null)
+          // سنة قبل سريرية: «إنهاء» هو الزر الأساسي، وهذا رابط صغير.
+          Center(
+            child: TextButton(
+              key: const ValueKey('pf-station-optional'),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: openLibrary)),
+              style: TextButton.styleFrom(foregroundColor: pTeal),
+              child: Text(tr('اختياري: لقاء مريض (وضع التدريب)', 'Optional: meet a patient (practice mode)'),
+                  textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5)),
+            ),
+          ),
+        if (library != null && lesson.clinical) ...[
           const SizedBox(height: 12),
           _StepCard(
             key: const ValueKey('pf-station-card'),
             icon: Icons.assignment_outlined,
-            title: tr('مكتبة محطات OSCE', 'OSCE station library'),
+            title: tr('الخطوة التالية: لقاء مريض', 'Next step: meet a patient'),
+            lit: openLibrary != null,
             children: [
               PrepContentText(library.invite, style: _bodyStyle),
               const SizedBox(height: 12),
@@ -914,6 +1275,50 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
             if (lesson.needsReview) const _ReviewLine(),
           ],
         ),
+      ],
+    );
+  }
+
+  /// مكتبة المحطات هي الخطوة التالية الأساسية (سنة سريرية، والمكتبة متاحة).
+  bool _stationFirst(PfLesson lesson) =>
+      lesson.clinical && lesson.stationLibrary != null && widget.stationLibraryBuilder != null;
+
+  /// اللغز مرة أخرى: الإجابة الأولى بجانب الأفضل، وجملة واحدة تقول لماذا.
+  Widget _puzzleReview(PfLesson lesson) {
+    final options = lesson.puzzle.options;
+    final review = lesson.puzzleReview;
+    final first = _p.answers[pfPuzzleKey];
+    final hasFirst = first != null && first >= 0 && first < options.length;
+    final same = first == review.bestOption;
+    Widget answer(String key, String label, IconData icon, int option, {bool good = false}) => _Panel(
+          key: ValueKey(key),
+          label: label,
+          icon: icon,
+          lit: good,
+          children: [PrepContentText(options[option].text, style: _bodyStyle)],
+        );
+    return _StepCard(
+      key: const ValueKey('pf-puzzle-review'),
+      icon: Icons.psychology_alt_outlined,
+      title: tr('عودة إلى اللغز', 'Back to the puzzle'),
+      lit: true,
+      children: [
+        PrepContentText(lesson.puzzle.question, style: _bodyStyle),
+        const SizedBox(height: 12),
+        AdaptiveGrid(maxColumns: 2, minItemWidth: 250, children: [
+          if (hasFirst && !same)
+            answer('pf-review-first', tr('الإجابة الأولى', 'Your first answer'), Icons.undo, first),
+          answer(
+              'pf-review-best',
+              same
+                  ? tr('الإجابة الأولى كانت الصحيحة', 'Your first answer was the correct one')
+                  : tr('الإجابة الصحيحة', 'The correct answer'),
+              Icons.check_circle_outline,
+              review.bestOption,
+              good: true),
+        ]),
+        const SizedBox(height: 12),
+        PrepContentText(review.why, textKey: const ValueKey('pf-review-why'), style: _bodyStyle),
       ],
     );
   }
@@ -1016,20 +1421,24 @@ class _Bar extends StatelessWidget {
       );
 }
 
-/// «السابق» و«التالي». «التالي» مقفل ما دام [lockedHint] موجودًا.
+/// «السابق» و«التالي». [lockedHint]: سطر يشرح لماذا «التالي» مقفل ([locked]).
 class _NavBar extends StatelessWidget {
   const _NavBar({
     required this.first,
     required this.nextLabel,
     required this.onPrevious,
     required this.onNext,
+    this.locked = false,
     this.lockedHint,
+    this.quiet = false,
   });
   final bool first;
+  final bool quiet; // الزر الأساسي في مكان آخر من الشاشة
   final String nextLabel;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
-  final String? lockedHint;
+  final bool locked;
+  final Widget? lockedHint;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -1040,10 +1449,7 @@ class _NavBar extends StatelessWidget {
             if (lockedHint != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(lockedHint!,
-                    key: const ValueKey('pf-locked-hint'),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: pMuted, fontSize: 13)),
+                child: lockedHint,
               ),
             Row(
               children: [
@@ -1069,8 +1475,12 @@ class _NavBar extends StatelessWidget {
                     height: 50,
                     child: ElevatedButton.icon(
                       key: const ValueKey('pf-next'),
-                      onPressed: lockedHint != null ? null : onNext,
-                      style: _primaryButton,
+                      onPressed: locked ? null : onNext,
+                      style: quiet
+                          ? _primaryButton.copyWith(
+                              backgroundColor: const WidgetStatePropertyAll(pTrack),
+                              foregroundColor: const WidgetStatePropertyAll(Colors.white))
+                          : _primaryButton,
                       iconAlignment: IconAlignment.end,
                       icon: const Icon(Icons.arrow_forward, size: 18),
                       label: Text(nextLabel, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
@@ -1249,56 +1659,46 @@ class _ChoiceTile extends StatelessWidget {
       );
 }
 
-/// بنية في خطوة الاستكشاف: الاسم والتلميح، وبعد إيجادها ✓ والمعلومة.
+/// بنية وُجدت: الاسم والمعلومة. الضغط يُظهرها مرة أخرى في النموذج (null = لا نموذج).
 class _StructureTile extends StatelessWidget {
-  const _StructureTile({required this.structure, required this.found, required this.selected, required this.onTap});
+  const _StructureTile({required this.structure, required this.selected, required this.onTap});
   final PfStructure structure;
-  final bool found;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Semantics(
-          checked: found,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              key: ValueKey('pf-structure-${structure.id}'),
-              borderRadius: BorderRadius.circular(12),
-              onTap: onTap,
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: _box(
-                    border: selected ? pTeal : (found ? pTeal.withValues(alpha: 0.55) : pCardBorder),
-                    fill: found ? pTeal.withValues(alpha: 0.08) : null),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(found ? Icons.check_circle : Icons.radio_button_unchecked,
-                        color: found ? pTeal : pMuted, size: 22),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          PrepContentText(structure.label,
-                              style: TextStyle(
-                                  color: found ? pTeal : Colors.white, fontSize: 15.5, fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 2),
-                          PrepContentText(structure.hint, style: _detailStyle),
-                          if (found) ...[
-                            const SizedBox(height: 6),
-                            PrepContentText(structure.fact,
-                                textKey: ValueKey('pf-fact-${structure.id}'),
-                                style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.45)),
-                          ],
-                        ],
-                      ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: ValueKey('pf-structure-${structure.id}'),
+            borderRadius: BorderRadius.circular(12),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: _box(
+                  border: selected ? pTeal : pTeal.withValues(alpha: 0.4),
+                  fill: pTeal.withValues(alpha: selected ? 0.12 : 0.05)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.check_circle, color: pTeal, size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        PrepContentText(structure.label,
+                            style: const TextStyle(color: pTeal, fontSize: 15.5, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 4),
+                        PrepContentText(structure.fact,
+                            textKey: ValueKey('pf-fact-${structure.id}'),
+                            style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.45)),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1409,7 +1809,8 @@ class _SourceRow extends StatelessWidget {
             key: ValueKey('pf-source-${source.id}'),
             borderRadius: BorderRadius.circular(10),
             onTap: onOpen,
-            child: Padding(
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 44),
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Directionality(
                 textDirection: prepContentDirection,
@@ -1446,11 +1847,11 @@ class _SourceRow extends StatelessWidget {
 
 /// رسم توضيحي (SVG من assets) مع وصف بديل. ملف غائب أو تالف ⇒ يُعرض الوصف نصًّا.
 class _PfFigure extends StatefulWidget {
-  const _PfFigure({super.key, required this.asset, required this.alt, required this.bundle, required this.height});
+  const _PfFigure({super.key, required this.asset, required this.alt, required this.bundle, this.height});
   final String asset;
   final String alt;
   final AssetBundle bundle;
-  final double height;
+  final double? height; // null = يملأ المكان المتاح
 
   @override
   State<_PfFigure> createState() => _PfFigureState();

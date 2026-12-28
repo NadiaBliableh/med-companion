@@ -22,6 +22,9 @@ class HeartExplorerWebView extends StatefulWidget {
     this.simulationState,
     this.onStructureSelected,
     this.onLoadFailed,
+    this.lesson = false,
+    this.visible = true,
+    this.onPartTapped,
   });
   final String? view;
   final int? lessonId;
@@ -31,6 +34,15 @@ class HeartExplorerWebView extends StatefulWidget {
   /// اختياري: يُستدعى مرة عند فشل تحميل العارض ليعرض المستضيف بديله.
   /// بدونه يعرض العارض رسالته وزر «إعادة المحاولة» كما كان.
   final VoidCallback? onLoadFailed;
+
+  /// درس «المريض أولًا»: الصفحة تُبلغ عن كل ضغطة (حتى ما لا معرّف له) والدرس يملك التظليل.
+  final bool lesson;
+
+  /// false: الخطوة الحالية بلا نموذج. يبقى محمَّلًا لكنه لا يُرسم ولا يستقبل اللمس.
+  final bool visible;
+
+  /// اسم الجزء المضغوط في الملف، ومعرّفه إن كان في القاموس.
+  final HeartPartTapped? onPartTapped;
 
   @override
   State<HeartExplorerWebView> createState() => _HeartExplorerWebViewState();
@@ -67,6 +79,7 @@ class _HeartExplorerWebViewState extends State<HeartExplorerWebView> {
           view: widget.view,
           lessonId: widget.lessonId,
           simulationState: widget.simulationState,
+          lesson: widget.lesson,
           attempt: _attempt,
         ),
       ),
@@ -123,6 +136,9 @@ class _HeartExplorerWebViewState extends State<HeartExplorerWebView> {
         ...?widget.simulationState,
       });
     }
+    if (widget.visible != oldWidget.visible) {
+      _send('viewer.active', {'active': widget.visible});
+    }
   }
 
   void _onMessage(String raw) {
@@ -141,6 +157,7 @@ class _HeartExplorerWebViewState extends State<HeartExplorerWebView> {
             ...?widget.simulationState,
           });
         }
+        if (!widget.visible) _send('viewer.active', {'active': false});
       case 'viewer.error':
         _fail(
           payload['code'] == 'model_load_failed'
@@ -149,6 +166,13 @@ class _HeartExplorerWebViewState extends State<HeartExplorerWebView> {
         );
       case 'anatomy.selected':
         final id = payload['structureId'];
+        final part = heartPartName(payload);
+        if (_status == _ViewerStatus.ready && part != null) {
+          widget.onPartTapped?.call(
+            id is String && HeartStructureCatalog.supports(id) ? id : null,
+            part,
+          );
+        }
         if (_status == _ViewerStatus.ready &&
             id is String &&
             HeartStructureCatalog.supports(id)) {
@@ -177,15 +201,15 @@ class _HeartExplorerWebViewState extends State<HeartExplorerWebView> {
     fit: StackFit.expand,
     children: [
       Offstage(
-        offstage: _status == _ViewerStatus.error,
+        offstage: _status == _ViewerStatus.error || !widget.visible,
         child: HeartWebViewWidget(session: _session),
       ),
-      if (_status == _ViewerStatus.loading)
+      if (_status == _ViewerStatus.loading && widget.visible)
         const ColoredBox(
           color: Color(0xff050608),
           child: Center(child: CircularProgressIndicator()),
         ),
-      if (_status == _ViewerStatus.error)
+      if (_status == _ViewerStatus.error && widget.visible)
         ColoredBox(
           color: const Color(0xff050608),
           child: Center(
@@ -214,6 +238,7 @@ class _HeartExplorerWebViewState extends State<HeartExplorerWebView> {
           ),
         ),
       if (_status == _ViewerStatus.ready &&
+          !widget.lesson &&
           widget.lessonId != null &&
           widget.lessonId != 3 &&
           widget.onStructureSelected != null)

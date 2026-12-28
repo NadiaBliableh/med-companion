@@ -92,6 +92,7 @@ class SpiralHeartExplorerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PrepScaffold(
+        maxWidth: double.infinity, // النموذج يأخذ كل المساحة المتاحة
         title: title,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),

@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_language.dart';
 import '../profile/profile_theme.dart';
+import '../ui/adaptive.dart';
 import 'anatomy/valve_lesson_model.dart';
 import 'anatomy/valve_review_session.dart';
 import 'heart_explorer_view.dart';
@@ -367,7 +368,7 @@ class _ValveLabState extends State<ValveLab> {
       spacing: 8,
       children: [
         SizedBox(
-          height: widget.focused ? 320 : 390,
+          height: widget.focused ? 320 : modelHeight(context, 390),
           child: heartExplorerView(
             lessonId: 2,
             simulationState: state,

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/app_language.dart';
 import '../profile/profile_theme.dart';
+import 'heart_bridge.dart' show HeartPartTapped;
 import 'heart_explorer_view_mobile.dart';
 import 'heart_webview.dart';
 
@@ -13,6 +14,9 @@ Widget heartExplorerView({
   Map<String, Object?>? simulationState,
   ValueChanged<String>? onStructureSelected,
   VoidCallback? onLoadFailed,
+  bool lesson = false,
+  bool visible = true,
+  HeartPartTapped? onPartTapped,
 }) => heartWebViewAvailable
     ? HeartExplorerWebView(
         view: view,
@@ -20,6 +24,9 @@ Widget heartExplorerView({
         simulationState: simulationState,
         onStructureSelected: onStructureSelected,
         onLoadFailed: onLoadFailed,
+        lesson: lesson,
+        visible: visible,
+        onPartTapped: onPartTapped,
       )
     : Container(
         alignment: Alignment.center,

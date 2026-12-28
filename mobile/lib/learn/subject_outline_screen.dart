@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_language.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
+import '../ui/adaptive.dart';
 import 'learn_models.dart';
 import 'learn_service.dart';
 import 'learn_widgets.dart';
@@ -92,7 +93,7 @@ class _SubjectOutlineScreenState extends State<SubjectOutlineScreen> {
           child: SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
+                constraints: const BoxConstraints(maxWidth: PageWidth.grid),
                 child: _body(),
               ),
             ),
@@ -169,10 +170,9 @@ class _SubjectOutlineScreenState extends State<SubjectOutlineScreen> {
                   style: const TextStyle(color: pMuted, fontSize: 15)),
             )
           else
-            for (final t in outline.topics) ...[
-              _TopicCard(topic: t, onLesson: _openLesson),
-              const SizedBox(height: 16),
-            ],
+            AdaptiveGrid(maxColumns: 2, minItemWidth: 380, spacing: 16, children: [
+              for (final t in outline.topics) _TopicCard(topic: t, onLesson: _openLesson),
+            ]),
         ],
       ),
     );

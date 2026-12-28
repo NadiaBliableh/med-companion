@@ -6,6 +6,7 @@ import '../ai_tutor/ai_tutor.dart';
 import '../l10n/app_language.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
+import '../ui/adaptive.dart';
 import 'heart_explorer_view.dart';
 import 'interactive_cardiovascular_lesson.dart';
 import 'circulation_lesson_lab.dart';
@@ -452,7 +453,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         // محتوى التاب
         if (chamberReview && _selectedKey == 'review') ...[
           if (section != null)
-            _SectionBlocks(section: section, terms: termMap, onTapTerm: _onTapTerm),
+            ReadingWidth(child: _SectionBlocks(section: section, terms: termMap, onTapTerm: _onTapTerm)),
           const CardiacReview(questions: chamberQuestions),
         ]
         else if (cardiacLesson && _selectedKey == 'overview')
@@ -501,16 +502,20 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         else if (section.key == 'overview')
           _OverviewTab(section: section, terms: termMap, onTapTerm: _onTapTerm)
         else if (section.key == 'core_anatomy')
-          _CoreAnatomyTab(
-            section: section,
-            terms: termMap,
-            onTapTerm: _onTapTerm,
+          ReadingWidth(
+            child: _CoreAnatomyTab(
+              section: section,
+              terms: termMap,
+              onTapTerm: _onTapTerm,
+            ),
           )
         else
-          _SectionBlocks(
-            section: section,
-            terms: termMap,
-            onTapTerm: _onTapTerm,
+          ReadingWidth(
+            child: _SectionBlocks(
+              section: section,
+              terms: termMap,
+              onTapTerm: _onTapTerm,
+            ),
           ),
         if (valveLesson && _selectedKey == 'overview') ...[
           const SizedBox(height: 12),
@@ -522,14 +527,14 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         ],
         const SizedBox(height: 20),
         // المسرد الكامل (مرجع)
-        if (detail.terms.isNotEmpty) _GlossarySection(terms: detail.terms),
+        if (detail.terms.isNotEmpty) ReadingWidth(child: _GlossarySection(terms: detail.terms)),
         // المصادر
         if (detail.sources.isNotEmpty) ...[
           const SizedBox(height: 16),
-          _SourcesSection(sources: detail.sources),
+          ReadingWidth(child: _SourcesSection(sources: detail.sources)),
         ],
         const SizedBox(height: 20),
-        _markButton(detail.status),
+        ReadingWidth(maxWidth: PageWidth.form, child: _markButton(detail.status)),
       ],
     );
   }
@@ -730,14 +735,16 @@ class _OverviewTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final b in section.blocks) ...[
-          _TextBlock(block: b, terms: terms, onTapTerm: onTapTerm),
-          const SizedBox(height: 14),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: AdaptiveGrid(
+        maxColumns: 2,
+        minItemWidth: 330,
+        spacing: 14,
+        children: [
+          for (final b in section.blocks) _TextBlock(block: b, terms: terms, onTapTerm: onTapTerm),
         ],
-      ],
+      ),
     );
   }
 }
@@ -2070,7 +2077,7 @@ class _ThreeDLabTab extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: SizedBox(
-              height: 620,
+              height: modelHeight(context, 620, share: 0.65, max: 900),
               width: double.infinity,
               child: heartExplorerView(),
             ),

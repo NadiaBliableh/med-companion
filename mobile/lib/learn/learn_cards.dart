@@ -482,27 +482,31 @@ class _LearnCardsScreenState extends State<LearnCardsScreen> {
                     key: const ValueKey('learn-counter'),
                     textDirection: TextDirection.ltr,
                     style: const TextStyle(color: pMuted, fontSize: 14)),
-                const Spacer(),
-                if (!last)
-                  TextButton.icon(
-                    key: const ValueKey('learn-next'),
-                    onPressed: () => _go(_page + 1),
-                    style: TextButton.styleFrom(foregroundColor: pTeal),
-                    icon: Icon(rtl ? Icons.chevron_left : Icons.chevron_right),
-                    label: Text(tr('البطاقة التالية', 'Next card')),
-                  )
-                else
-                  ElevatedButton.icon(
-                    key: const ValueKey('learn-finish'),
-                    onPressed: widget.onFinish,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: pTeal,
-                      foregroundColor: const Color(0xFF04121A),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    icon: const Icon(Icons.play_arrow_rounded),
-                    label: Text(widget.finishLabel, style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: !last
+                        ? TextButton.icon(
+                            key: const ValueKey('learn-next'),
+                            onPressed: () => _go(_page + 1),
+                            style: TextButton.styleFrom(foregroundColor: pTeal),
+                            icon: Icon(rtl ? Icons.chevron_left : Icons.chevron_right),
+                            label: Text(tr('البطاقة التالية', 'Next card')),
+                          )
+                        : ElevatedButton.icon(
+                            key: const ValueKey('learn-finish'),
+                            onPressed: widget.onFinish,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: pTeal,
+                              foregroundColor: const Color(0xFF04121A),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            icon: const Icon(Icons.play_arrow_rounded),
+                            label: Text(widget.finishLabel, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          ),
                   ),
+                ),
               ],
             ),
           ),

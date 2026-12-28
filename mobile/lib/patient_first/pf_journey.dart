@@ -5,7 +5,24 @@
 import '../osce_prep/prep_progress.dart';
 import 'pf_models.dart';
 
-enum PfStepKind { puzzle, explore, card, why, compare, quiz, finish }
+/// نوع الشاشة. نوع جديد: أضف القيمة هنا، ومرحلتها في [stage]، وموضعها في [pfJourney]، وشرط
+/// إكمالها في [pfStepDone]، وشاشتها في pf_lesson_screen.dart (_body و _lockedHint، و_modelFor
+/// إن كان يعرض النموذج). كل الـswitch بلا فرع افتراضي، فالمحلّل يدلّ على ما نقص.
+enum PfStepKind {
+  puzzle(PfStage.puzzle),
+  explore(PfStage.explore),
+  card(PfStage.learn),
+  why(PfStage.explain),
+  compare(PfStage.compare),
+  quiz(PfStage.practice),
+  finish(PfStage.summary);
+
+  const PfStepKind(this.stage);
+  final PfStage stage;
+}
+
+/// المرحلة كما يراها الطالب بجانب شريط التقدّم.
+enum PfStage { puzzle, explore, learn, explain, compare, practice, summary }
 
 class PfStep {
   const PfStep(this.kind, this.id, [this.index = 0]);
@@ -44,6 +61,17 @@ bool pfPuzzleCommitted(PrepLessonProgress p) => p.answers.containsKey(pfPuzzleKe
 
 int pfFoundCount(PfLesson l, PrepLessonProgress p) =>
     l.explore.structures.where((s) => p.checked.contains(pfExploreKey(s.id))).length;
+
+/// المهمة الحالية في الاستكشاف: أول بنية لم تُحدَّد بعد. null = وُجدت كلها.
+PfStructure? pfExploreTask(PfLesson l, PrepLessonProgress p) {
+  for (final s in l.explore.structures) {
+    if (!p.checked.contains(pfExploreKey(s.id))) return s;
+  }
+  return null;
+}
+
+/// بعد هذا العدد من المحاولات يظهر زر «إظهار».
+const int pfTriesBeforeShow = 2;
 
 bool pfWhyRevealed(PrepLessonProgress p) => p.answers[pfWhyRevealedKey] == 1;
 

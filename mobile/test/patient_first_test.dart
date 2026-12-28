@@ -13,6 +13,8 @@ import 'package:mobile/curriculum/spiral_models.dart';
 import 'package:mobile/ecg_trainer/ecg_repository.dart';
 import 'package:mobile/l10n/app_language.dart';
 import 'package:mobile/learn/anatomy/heart_structure_catalog.dart';
+import 'package:mobile/learn/heart_bridge.dart' show HeartPartTapped;
+import 'package:mobile/learn/heart_url.dart' show heartViewerQuery;
 import 'package:mobile/osce_prep/prep_progress.dart';
 import 'package:mobile/patient_first/pf_journey.dart';
 import 'package:mobile/patient_first/pf_lesson_screen.dart';
@@ -46,6 +48,17 @@ Map<String, dynamic> _changed(void Function(Map<String, dynamic> j) change) {
   final j = _json(_asset);
   change(j);
   return j;
+}
+
+/// ملف الدرس نفسه بعد تعديل واحد (لاختبار الشاشة بحقل مختلف).
+class _EditedBundle extends _DiskBundle {
+  _EditedBundle(this.change);
+  final void Function(Map<String, dynamic> j) change;
+
+  @override
+  Future<ByteData> load(String key) async => key == _asset
+      ? ByteData.sublistView(utf8.encode(jsonEncode(_changed(change))))
+      : await super.load(key);
 }
 
 Map<String, dynamic> _m(Object? v) => (v as Map).cast<String, dynamic>();
@@ -89,8 +102,11 @@ Future<void> _complete(WidgetTester tester, PfLesson lesson, PfStep step, {int p
       await _tap(tester, _k('pf-puzzle-$puzzle'));
       await _tap(tester, _k('pf-puzzle-commit'));
     case PfStepKind.explore:
-      for (final s in lesson.explore.structures) {
-        await _tap(tester, _k('pf-structure-${s.id}'));
+      // بلا نموذج 3D: مهمة واحدة في كل مرة من الرسم المعنون.
+      for (var n = lesson.explore.structures.length; n > 0; n--) {
+        if (_k('pf-figure-found').evaluate().isEmpty) break; // وُجد بعضها قبل الآن
+        await _tap(tester, _k('pf-figure-found'));
+        if (_k('pf-explore-next').evaluate().isNotEmpty) await _tap(tester, _k('pf-explore-next'));
       }
     case PfStepKind.why:
       await tester.ensureVisible(_k('pf-why-input'));
@@ -158,22 +174,49 @@ Widget _screen(
 /// بديل عارض القلب في الاختبار: يحفظ ما وصله ليحاكي الضغط على النموذج أو فشل تحميله.
 class _FakeHeart {
   Map<String, Object?>? state;
-  ValueChanged<String>? select;
+  HeartPartTapped? tap;
   VoidCallback? fail;
+  bool? visible;
   int builds = 0;
+  int loads = 0; // كم مرة حُمّل النموذج فعلًا (initState)
 
   Widget build({
     required Map<String, Object?> simulationState,
-    required ValueChanged<String> onStructureSelected,
+    required HeartPartTapped onPartTapped,
     required VoidCallback onLoadFailed,
+    required bool visible,
   }) {
     builds++;
     state = simulationState;
-    select = onStructureSelected;
+    tap = onPartTapped;
     fail = onLoadFailed;
-    return const ColoredBox(key: ValueKey('fake-heart'), color: Color(0xFF000000));
+    this.visible = visible;
+    return _FakeHeartView(onLoad: () => loads++);
   }
 }
+
+class _FakeHeartView extends StatefulWidget {
+  const _FakeHeartView({required this.onLoad});
+  final VoidCallback onLoad;
+
+  @override
+  State<_FakeHeartView> createState() => _FakeHeartViewState();
+}
+
+class _FakeHeartViewState extends State<_FakeHeartView> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onLoad();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      const ColoredBox(key: ValueKey('fake-heart'), color: Color(0xFF000000), child: SizedBox.expand());
+}
+
+/// نص عنصر بمفتاح على Text نفسه.
+String _text(WidgetTester tester, String key) => tester.widget<Text>(_k(key)).data!;
 
 void main() {
   setUp(() => appLanguage.value = 'en');
@@ -296,6 +339,18 @@ void main() {
       expect(page, contains("p.coronary===true&&!Object.hasOwn(STRUCTURE_NODES,'left_coronary_artery')"));
     });
 
+    test('the 3D page: lesson mode, no info card in lessons, highlights and see-through parts', () {
+      final page = File('web/heart_explorer/heart-natural-separated.html').readAsStringSync();
+      expect(page, contains('body.embed-mode #info{display:none!important}'));
+      expect(page, contains('<div id="info">')); // المستكشف العادي يبقيها
+      expect(page, contains("LESSON_MODE=viewerQuery.get('lesson')==='1'"));
+      for (final field in ['structureIds', 'markedNode', 'seeThrough', 'viewer.active']) {
+        expect(page, contains(field), reason: field);
+      }
+      expect(heartViewerQuery(lesson: true, attempt: 1)['lesson'], '1');
+      expect(heartViewerQuery(attempt: 1).containsKey('lesson'), isFalse);
+    });
+
     test('bad files are rejected with a clear error', () {
       final bad = <String, void Function(Map<String, dynamic>)>{
         'format': (j) => j['format'] = 'osce_prep',
@@ -343,6 +398,22 @@ void main() {
         'two quiz questions': (j) => _m(j['finish'])['quiz'] = _l(_m(j['finish'])['quiz']).sublist(0, 2),
         'two key points': (j) => _m(j['finish'])['key_points'] = ['a', 'b'],
         'station link to one case': (j) => _m(_m(j['finish'])['station_library'])['case_key'] = 'some_case',
+        'year missing': (j) => j.remove('year'),
+        'year out of range': (j) => j['year'] = 7,
+        'highlight not in the 3D catalog': (j) =>
+            _m(_l(_m(j['explain'])['cards'])[0])['highlight'] = ['left_coronary_artery', 'sa_node'],
+        'see_through not in the 3D catalog': (j) =>
+            _m(_l(_m(j['explore'])['structures'])[0])['see_through'] = ['left_atrium', 'nose'],
+        'see_through hides the structure itself': (j) =>
+            _m(_l(_m(j['explore'])['structures'])[0])['see_through'] = ['left_coronary_artery'],
+        'empty highlight': (j) => _m(_l(_m(j['explain'])['cards'])[0])['highlight'] = <dynamic>[],
+        'highlight twice the same': (j) =>
+            _m(_l(_m(j['explain'])['cards'])[0])['highlight'] = ['aorta', 'aorta'],
+        'highlight without the 3D heart': (j) => _m(j['explore'])['model'] = 'figure',
+        'no puzzle review': (j) => _m(j['finish']).remove('puzzle_review'),
+        'puzzle review with an unknown option': (j) =>
+            _m(_m(j['finish'])['puzzle_review'])['best_option'] = 'nope',
+        'puzzle review without a reason': (j) => _m(_m(j['finish'])['puzzle_review']).remove('why'),
         'related_station': (j) => _m(j['finish'])['related_station'] = {'case_key': 'some_case'},
         'http source': (j) => _m(_l(j['sources'])[0])['url'] = 'http://openstax.org/x',
         'no sources': (j) => j['sources'] = <dynamic>[],
@@ -353,6 +424,33 @@ void main() {
         expect(() => PfLesson.fromJson(_changed(e.value)), throwsFormatException, reason: e.key);
       }
       expect(() => PfLesson.fromJson(_json(_asset)), returnsNormally);
+    });
+
+    test('highlight is optional, and one id or a list of ids', () {
+      List<String> of(Object? v) => PfLesson.fromJson(_changed((j) {
+            final card = _m(_l(_m(j['explain'])['cards'])[0]);
+            v == null ? card.remove('highlight') : card['highlight'] = v;
+          })).cards.first.highlight;
+      expect(of(null), isEmpty);
+      expect(of('aorta'), ['aorta']);
+      expect(of(['aorta', 'coronary_sinus']), ['aorta', 'coronary_sinus']);
+    });
+
+    test('the lesson year matches the curriculum year that links to it', () {
+      final spiral = SpiralCurriculum.fromJson(_json(SpiralRepository.asset));
+      final link = spiral.subject('y2-anatomy-thorax-abdomen-pelvis')!;
+      expect(link.links.any((l) => l.lessonId == _id), isTrue);
+      expect(link.year.id, 'y${_lesson().year}');
+    });
+
+    test('patient lines do not place the blocked artery before the last card', () {
+      final cards = _lesson().cards;
+      expect(cards.first.patientLink,
+          'The blocked vessel gets its blood from one of these two arteries. Which one? Keep going.');
+      for (final c in cards.where((c) => !c.returnsToPuzzle && c.patientLink != null)) {
+        expect(c.patientLink, isNot(contains(RegExp('LAD|circumflex|right coronary|aorta', caseSensitive: false))),
+            reason: c.id);
+      }
     });
 
     test('compare choices do not give the columns away', () {
@@ -475,8 +573,22 @@ void main() {
         expect(saved.answers['quiz-${q.id}'], q.answer, reason: q.id);
       }
 
-      // رابط محايد: يفتح مكتبة المحطات لا حالة بعينها.
-      await _tap(tester, _k('pf-station-library'));
+      // العودة إلى اللغز: الإجابة الأولى بجانب الصحيحة وجملة واحدة.
+      expect(find.descendant(of: _k('pf-review-first'), matching: find.text(lesson.puzzle.options[0].text)),
+          findsOneWidget);
+      expect(
+          find.descendant(
+              of: _k('pf-review-best'),
+              matching: find.text(lesson.puzzle.options[lesson.puzzleReview.bestOption].text)),
+          findsOneWidget);
+      expect(_text(tester, 'pf-review-why'), lesson.puzzleReview.why);
+
+      // السنة 2: «إنهاء» هو الأساسي، ومكتبة المحطات رابط صغير محايد (لا حالة بعينها).
+      expect(_k('pf-station-card'), findsNothing);
+      expect(_k('pf-station-library'), findsNothing);
+      expect(find.text('Optional: meet a patient (practice mode)'), findsOneWidget);
+      expect(find.descendant(of: _k('pf-next'), matching: find.text('Finish')), findsOneWidget);
+      await _tap(tester, _k('pf-station-optional'));
       expect(_k('library-screen'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -648,8 +760,11 @@ void main() {
       semantics.dispose();
       expect(find.text(lesson.explore.fallbackNote), findsOneWidget);
       expect(_k('pf-heart-retry'), findsNothing); // لا نموذج لإعادة محاولته
+      // مهمة واحدة: التالية لا تظهر قبل إكمال الحالية.
+      expect(find.text('Find the left coronary artery (1 of 4)'), findsOneWidget);
+      expect(find.text(lesson.explore.structures.first.hint), findsOneWidget);
+      expect(find.text(lesson.explore.structures[1].hint), findsNothing);
       for (final s in lesson.explore.structures) {
-        expect(find.text(s.label), findsOneWidget);
         expect(_k('pf-fact-${s.id}'), findsNothing);
       }
       await _complete(tester, lesson, const PfStep(PfStepKind.explore, 'explore'));
@@ -658,57 +773,233 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('3D available: taps in the model mark structures; names highlight them', (tester) async {
-      final lesson = _lesson();
+    Future<_FakeHeart> openWithHeart(WidgetTester tester,
+        {PrepProgressStore? store, Size size = const Size(600, 12000)}) async {
       final heart = _FakeHeart();
-      await openExplore(tester, _screen(newRepo(), ref, heartBuilder: heart.build, heartAvailable: true));
-      expect(_k('fake-heart'), findsOneWidget);
+      await _pump(tester, _screen(newRepo(), ref, store: store, heartBuilder: heart.build, heartAvailable: true),
+          size: size);
+      expect(heart.loads, 0); // لا يُحمَّل قبل الحاجة إليه
+      await _complete(tester, _lesson(), const PfStep(PfStepKind.puzzle, 'puzzle'));
+      await _next(tester);
+      expect(_stepId(tester), 'explore');
+      return heart;
+    }
+
+    testWidgets('explore: one task at a time; right shows the fact, wrong names the part', (tester) async {
+      final lesson = _lesson();
+      final structures = lesson.explore.structures;
+      final heart = await openWithHeart(tester);
       expect(_k('pf-fallback-figure'), findsNothing);
-      expect(heart.state, {'coronary': true, 'structureId': null}); // يفعّل معرّفات الشرايين في الصفحة
+      expect(heart.state,
+          {'coronary': true, 'structureId': null, 'seeThrough': structures[0].seeThrough}); // لا شيء مظلَّل قبل الإيجاد
+      expect(find.text('Find the left coronary artery (1 of 4)'), findsOneWidget);
 
-      heart.select!('right_atrium'); // بنية ليست في قائمة الدرس: تُتجاهل
+      // جزء ليس في الدرس ولا معرّف له: يُذكر اسمه، بلا تقدّم.
+      heart.tap!(null, 'anterior papillary muscle');
       await tester.pumpAndSettle();
-      expect(tester.widget<Text>(find.descendant(of: _k('pf-explore-count'), matching: find.byType(Text))).data, '0/4');
+      expect(_text(tester, 'pf-wrong-name'), 'Anterior papillary muscle');
+      expect(heart.state!['markedNode'], 'anterior papillary muscle');
+      expect(_k('pf-show-me'), findsNothing);
+      expect(_k('pf-explore-next'), findsNothing);
 
-      heart.select!('circumflex_artery'); // ضغطة في النموذج
+      heart.tap!(structures[0].id, 'Left coronary artery');
       await tester.pumpAndSettle();
-      expect(_k('pf-fact-circumflex_artery'), findsOneWidget);
-      expect(heart.state!['structureId'], 'circumflex_artery');
+      expect(_k('pf-explore-wrong'), findsNothing);
+      expect(_text(tester, 'pf-fact-${structures[0].id}'), structures[0].fact);
+      expect(heart.state, {'coronary': true, 'structureId': structures[0].id});
+      // بين مهمتين: ضغطة أخرى لا تغيّر شيئًا.
+      heart.tap!(structures[1].id, 'x');
+      await tester.pumpAndSettle();
+      expect(heart.state!['structureId'], structures[0].id);
 
-      await _tap(tester, _k('pf-structure-right_coronary_artery')); // الاسم يظلّلها في النموذج
-      expect(heart.state!['structureId'], 'right_coronary_artery');
-      expect(_nextEnabled(tester), isFalse);
-      for (final s in lesson.explore.structures) {
-        heart.select!(s.id);
+      await _tap(tester, _k('pf-explore-next'));
+      expect(find.text('Find the anterior interventricular artery (LAD) (2 of 4)'), findsOneWidget);
+      expect(heart.state!['structureId'], isNull);
+      // بنية من الدرس لكنها ليست المطلوبة: تُسمّى باسمها في الدرس.
+      heart.tap!(structures[3].id, 'Right coronary artery');
+      await tester.pumpAndSettle();
+      expect(_text(tester, 'pf-wrong-name'), structures[3].label);
+
+      for (final s in structures.skip(1)) {
+        expect(_nextEnabled(tester), isFalse);
+        heart.tap!(s.id, s.label);
+        await tester.pumpAndSettle();
+        if (s != structures.last) await _tap(tester, _k('pf-explore-next'));
       }
-      await tester.pumpAndSettle();
+      expect(find.text('All 4 found. Tap a name to see it again.'), findsOneWidget);
       expect(_nextEnabled(tester), isTrue);
+      await _tap(tester, _k('pf-structure-${structures[1].id}'));
+      expect(heart.state!['structureId'], structures[1].id);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('explore: what covers a structure is see-through only while it is the task', (tester) async {
+      // جذع الشريان الأيسر مغطّى من كل الجهات في النموذج: بلا هذا لا يمكن إيجاده.
+      final heart = await openWithHeart(tester);
+      final first = _lesson().explore.structures.first;
+      expect(first.id, 'left_coronary_artery');
+      expect(heart.state!['seeThrough'], ['pulmonary_arteries', 'left_atrium']);
+      expect(_k('pf-see-through'), findsOneWidget);
+      heart.tap!(first.id, first.label);
+      await tester.pumpAndSettle();
+      expect(heart.state!.containsKey('seeThrough'), isFalse); // وُجد: تظليل عادي
+      await _tap(tester, _k('pf-explore-next'));
+      expect(heart.state!.containsKey('seeThrough'), isFalse); // المهمة التالية ظاهرة أصلًا
+      expect(_k('pf-see-through'), findsNothing);
+    });
+
+    testWidgets('explore: "Show me" after two tries; ungraded, and the count starts again', (tester) async {
+      final structures = _lesson().explore.structures;
+      final heart = await openWithHeart(tester);
+      heart.tap!('left_ventricle', 'Left ventricle');
+      await tester.pumpAndSettle();
+      expect(_k('pf-show-me'), findsNothing);
+      heart.tap!('aorta', 'Ascending aorta');
+      await tester.pumpAndSettle();
+      await _tap(tester, _k('pf-show-me'));
+      expect(heart.state!['structureId'], structures[0].id);
+      expect(find.text('Here it is'), findsOneWidget);
+      expect(_k('pf-fact-${structures[0].id}'), findsOneWidget);
+      await _tap(tester, _k('pf-explore-next'));
+      heart.tap!('aorta', 'Ascending aorta');
+      await tester.pumpAndSettle();
+      expect(_k('pf-show-me'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the model loads once: highlighted on cards, hidden on the other steps', (tester) async {
+      final lesson = _lesson();
+      final heart = await openWithHeart(tester);
+      for (final s in lesson.explore.structures) {
+        heart.tap!(s.id, s.label);
+        await tester.pumpAndSettle();
+        if (_k('pf-explore-next').evaluate().isNotEmpty) await _tap(tester, _k('pf-explore-next'));
+      }
+      await _next(tester);
+      for (final card in lesson.cards) {
+        expect(_stepId(tester), 'card-${card.id}');
+        expect(heart.visible, card.highlight.isNotEmpty, reason: card.id);
+        expect(heart.state!['structureId'], card.highlight.firstOrNull, reason: card.id);
+        expect(heart.state!['structureIds'], card.highlight.length > 1 ? card.highlight : null, reason: card.id);
+        heart.tap!('aorta', 'Ascending aorta'); // ضغطة أثناء القراءة: بلا أثر
+        await tester.pumpAndSettle();
+        await _next(tester);
+      }
+      expect(_stepId(tester), 'why');
+      expect(heart.visible, isFalse);
+      // المخفي لا يعترض اللمس: حقل الكتابة فوق مكانه يعمل.
+      await _complete(tester, lesson, const PfStep(PfStepKind.why, 'why'));
+      await _tap(tester, _k('pf-prev'));
+      expect(heart.visible, isTrue);
+      expect(heart.loads, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a card without "highlight" is text only', (tester) async {
+      final heart = _FakeHeart();
+      final progress = PrepProgress();
+      final p = progress.of(_id)
+        ..answers[pfPuzzleKey] = 0
+        ..lastStep = 'card-first-branches';
+      for (final s in _lesson().explore.structures) {
+        p.checked.add(pfExploreKey(s.id));
+      }
+      final bundle = _EditedBundle((j) => _m(_l(_m(j['explain'])['cards'])[0]).remove('highlight'));
+      await _pump(
+          tester,
+          _screen(PfRepository(bundle: bundle), ref,
+              store: MemoryPrepProgressStore(progress), heartBuilder: heart.build, heartAvailable: true));
+      expect(_stepId(tester), 'card-first-branches');
+      expect(heart.loads, 0);
+      await _next(tester);
+      expect(heart.loads, 1); // أول بطاقة تحتاجه بعد الاستئناف
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('3D fails to load: falls back to the labelled figure, keeps progress, can retry', (tester) async {
       final lesson = _lesson();
-      final heart = _FakeHeart();
-      await openExplore(tester, _screen(newRepo(), ref, heartBuilder: heart.build, heartAvailable: true));
-      heart.select!('left_coronary_artery');
+      final heart = await openWithHeart(tester);
+      heart.tap!('left_coronary_artery', 'Left coronary artery');
       await tester.pumpAndSettle();
+      await _tap(tester, _k('pf-explore-next'));
 
       heart.fail!(); // timeout / model_load_failed / network
       await tester.pumpAndSettle();
       expect(_k('fake-heart'), findsNothing);
       expect(_k('pf-fallback-figure'), findsOneWidget);
       expect(find.text(lesson.explore.fallbackNote), findsOneWidget);
-      expect(_k('pf-fact-left_coronary_artery'), findsOneWidget); // ما وُجد يبقى
+      expect(find.text('Find the anterior interventricular artery (LAD) (2 of 4)'), findsOneWidget); // ما وُجد يبقى
 
-      // الخطوة تكتمل من الرسم.
-      await _complete(tester, lesson, const PfStep(PfStepKind.explore, 'explore'));
-      expect(_nextEnabled(tester), isTrue);
-
-      final before = heart.builds;
       await _tap(tester, _k('pf-heart-retry'));
       expect(_k('fake-heart'), findsOneWidget);
-      expect(heart.builds, greaterThan(before));
+      expect(heart.loads, 2);
+
+      // من لا يستطيع استعمال النموذج يكمل من الرسم.
+      await _tap(tester, _k('pf-use-figure'));
+      expect(_k('fake-heart'), findsNothing);
+      await _complete(tester, lesson, const PfStep(PfStepKind.explore, 'explore'));
+      expect(_nextEnabled(tester), isTrue);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('stages and lesson end', () {
+    testWidgets('the stage and one line of guidance show on every step', (tester) async {
+      final lesson = _lesson();
+      await _pump(tester, _screen(newRepo(), ref));
+      final seen = <String>[];
+      for (final step in pfJourney(lesson)) {
+        final stage = _text(tester, 'pf-stage');
+        if (seen.isEmpty || seen.last != stage) seen.add(stage);
+        expect(_text(tester, 'pf-stage-hint'), isNotEmpty);
+        await _complete(tester, lesson, step);
+        if (step.kind != PfStepKind.finish) await _next(tester);
+      }
+      expect(seen, ['Puzzle', 'Explore', 'Learn', 'Explain', 'Compare', 'Practice', 'Summary']);
+      expect(find.text('Back to the patient'), findsNothing);
+    });
+
+    /// يفتح الخاتمة مباشرة بتقدّم مكتمل (الإجابة الأولى = [first]).
+    Future<void> openFinish(WidgetTester tester, {required int year, required int first, bool session = true}) async {
+      final lesson = _lesson();
+      final progress = PrepProgress();
+      final p = progress.of(_id)
+        ..answers[pfPuzzleKey] = first
+        ..answers[pfWhyRevealedKey] = 1
+        ..answers[pfWhyRatingKey] = 1
+        ..answers[pfCompareCheckedKey] = 1
+        ..lastStep = pfQuizKey(lesson.quiz.last.id);
+      for (final s in lesson.explore.structures) {
+        p.checked.add(pfExploreKey(s.id));
+      }
+      for (final q in lesson.quiz) {
+        p.answers[pfQuizKey(q.id)] = q.answer;
+      }
+      await _pump(
+          tester,
+          _screen(PfRepository(bundle: _EditedBundle((j) => j['year'] = year)), ref,
+              store: MemoryPrepProgressStore(progress),
+              library: session ? (_) => const Scaffold(key: ValueKey('library-screen')) : null));
+      await _next(tester);
+      expect(_stepId(tester), 'finish');
+    }
+
+    testWidgets('a right first answer is shown once, not twice', (tester) async {
+      await openFinish(tester, year: 3, first: _lesson().puzzleReview.bestOption);
+      expect(_k('pf-review-first'), findsNothing);
+      expect(find.text('Your first answer was the correct one'), findsOneWidget);
+      expect(_k('pf-station-optional'), findsOneWidget); // السنة 3 كالسنة 2
+      expect(_k('pf-station-card'), findsNothing);
+    });
+
+    testWidgets('year 4 and above: the station library is the main next step', (tester) async {
+      await openFinish(tester, year: 4, first: 0);
+      expect(_k('pf-station-optional'), findsNothing);
+      Color? fill(String key) =>
+          tester.widget<ElevatedButton>(_k(key)).style!.backgroundColor!.resolve(<WidgetState>{});
+      expect(fill('pf-station-library'), isNot(fill('pf-next')));
+      await _tap(tester, _k('pf-station-library'));
+      expect(_k('library-screen'), findsOneWidget);
     });
   });
 
@@ -754,7 +1045,12 @@ void main() {
       await _complete(tester, _lesson(), const PfStep(PfStepKind.puzzle, 'puzzle'));
       await _next(tester);
       expect(_k('fake-heart'), findsOneWidget);
-      expect(tester.getSize(_k('fake-heart')).height, inInclusiveRange(200, 340));
+      // النموذج فوق النص، ويبقى للنص مكان يُمرَّر فيه.
+      final model = tester.getRect(_k('fake-heart'));
+      final text = tester.getRect(_k('pf-text'));
+      expect(model.height, greaterThanOrEqualTo(100));
+      expect(text.top, greaterThanOrEqualTo(model.bottom));
+      expect(text.height, greaterThanOrEqualTo(100));
       expect(tester.takeException(), isNull);
     });
   });

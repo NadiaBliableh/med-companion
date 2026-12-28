@@ -1,6 +1,8 @@
 // دروس «المريض أولًا» (patient first): قالب واحد يُقرأ من JSON في assets/patient_first/.
 // ست خطوات ثابتة: لغز ← استكشاف ثلاثي الأبعاد ← بطاقات شرح ← «لماذا؟» ← مقارنة ← خاتمة.
 // درس جديد = ملف JSON + سطر في catalog.json (بلا تعديل كود). لا محتوى طبي هنا.
+// حقول أضيفت بعد الدرس الأول: "year" (1–6)، و"highlight" اختياري في بطاقة الشرح (معرّف أو
+// قائمة معرّفات من نموذج القلب)، و"see_through" اختياري في بنية الاستكشاف (ما يغطّيها)، و"finish.puzzle_review" (أفضل خيار وجملة واحدة: لماذا).
 // المحتوى إنجليزي دائمًا ولا يُترجم؛ عناوين الواجهة وحدها تتبع لغة التطبيق.
 import 'dart:convert';
 
@@ -21,6 +23,10 @@ const int pfMinCards = 4;
 const int pfMaxCards = 7;
 const int pfKeyPoints = 3;
 const int pfMinQuiz = 3;
+const int pfMaxHighlight = 4;
+
+/// من هذه السنة تصبح مكتبة المحطات الخطوة التالية الأساسية في خاتمة الدرس.
+const int pfClinicalYear = 4;
 
 final RegExp _figureName = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_.-]*\.svg$');
 final RegExp _itemId = RegExp(r'^[a-z0-9]+(?:[-_][a-z0-9]+)*$');
@@ -52,6 +58,22 @@ String _id(Object? v, String where) {
 String _figure(Object? v, String where) {
   if (v is! String || !_figureName.hasMatch(v)) _bad(where, 'figure must be an .svg file name');
   return v;
+}
+
+/// حقل اختياري [field] من بنى النموذج: معرّف واحد أو قائمة، من قاموس القلب فقط.
+List<String> _heartIds(Object? v, String where, String field, {required bool heart}) {
+  if (v == null) return const [];
+  if (!heart) _bad(where, '"$field" needs the 3D heart (explore.model "heart")');
+  final ids = v is List ? v : [v];
+  if (ids.isEmpty || ids.length > pfMaxHighlight) _bad(where, '"$field" needs 1 to $pfMaxHighlight ids');
+  for (final id in ids) {
+    if (id is! String || !HeartStructureCatalog.supports(id)) {
+      _bad(where, '$field "$id" is not in the 3D heart catalog');
+    }
+  }
+  final out = ids.cast<String>();
+  _unique(out, '$where $field');
+  return List.unmodifiable(out);
 }
 
 /// كل قسم طبي يحمل needs_review صريحًا (true إلى أن يوقّع عليه طبيب).
@@ -95,11 +117,20 @@ class PfPuzzle {
 
 /// بنية يبحث عنها الطالب في النموذج. [id] من [HeartStructureCatalog] عند model = heart.
 class PfStructure {
-  const PfStructure({required this.id, required this.label, required this.hint, required this.fact});
+  const PfStructure({
+    required this.id,
+    required this.label,
+    required this.hint,
+    required this.fact,
+    this.seeThrough = const [],
+  });
   final String id;
   final String label;
   final String hint;
   final String fact;
+
+  /// ما يغطّي البنية في النموذج من كل الجهات: يصير شفافًا أثناء البحث عنها ويمرّ اللمس منه.
+  final List<String> seeThrough;
 }
 
 class PfExplore {
@@ -128,12 +159,16 @@ class PfCard {
     required this.body,
     this.patientLink,
     this.returnsToPuzzle = false,
+    this.highlight = const [],
   });
   final String id;
   final String title;
   final String body; // فكرة واحدة
   final String? patientLink;
   final bool returnsToPuzzle; // هنا يُعرض جواب الطالب الأول وتعليقه
+
+  /// بنى تُظلَّل في نموذج القلب بجانب النص. فارغة ⇒ بطاقة نص فقط.
+  final List<String> highlight;
 }
 
 class PfKeyPoint {
@@ -203,11 +238,19 @@ class PfStationLibrary {
   final String invite;
 }
 
+/// عودة الخاتمة إلى اللغز: أفضل خيار وجملة واحدة تقول لماذا. ليست درجة، ولا تظهر قبل الخاتمة.
+class PfPuzzleReview {
+  const PfPuzzleReview({required this.bestOption, required this.why});
+  final int bestOption; // فهرس في puzzle.options
+  final String why;
+}
+
 class PfLesson {
   PfLesson({
     required this.id,
     required this.title,
     required this.summary,
+    required this.year,
     required this.needsReview,
     required this.puzzle,
     required this.explore,
@@ -216,6 +259,7 @@ class PfLesson {
     required this.compare,
     required this.quiz,
     required this.keyPoints,
+    required this.puzzleReview,
     required this.sources,
     this.minutes,
     this.stationLibrary,
@@ -224,6 +268,7 @@ class PfLesson {
   final String id;
   final String title;
   final String summary;
+  final int year; // سنة الدرس في المنهج (1–6)
   final int? minutes;
   final bool needsReview;
   final PfPuzzle puzzle;
@@ -235,11 +280,15 @@ class PfLesson {
   /// أسئلة الخاتمة بنفس شكل [PrepQuestion] حتى يقرأها مزوّد بطاقات خطة الدراسة كما هي.
   final List<PrepQuestion> quiz;
   final List<String> keyPoints;
+  final PfPuzzleReview puzzleReview;
   final PfStationLibrary? stationLibrary;
   final List<PfSource> sources;
 
   /// كل الرسوم التي يحتاجها الدرس (للتحقق من وجودها).
   List<String> get figures => [explore.fallbackFigure, for (final c in compare.columns) c.figure];
+
+  /// سنة سريرية: لقاء مريض هو الخطوة التالية. قبلها: إنهاء الدرس، والمكتبة رابط اختياري.
+  bool get clinical => year >= pfClinicalYear;
 
   /// الدرس كما يراه سجلّ مزوّدي البطاقات (LessonCardProvider): المعرّف والعنوان والكويز فقط.
   PrepLesson asPrepLesson() => PrepLesson(
@@ -263,6 +312,8 @@ class PfLesson {
     final id = j['id'];
     if (id is! String || !isPrepLessonId(id)) _bad('lesson', 'bad id "$id"');
     final needsReview = _review(j, 'lesson');
+    final year = j['year'];
+    if (year is! int || year < 1 || year > 6) _bad('lesson', 'needs "year": 1 to 6');
 
     // المصادر والأدلة أولًا: بقية الأقسام تشير إليها.
     final sources = <PfSource>[];
@@ -324,11 +375,14 @@ class PfLesson {
         _bad('explore', 'structure "$sid" is not in the 3D heart catalog');
       }
       _evidence(s, 'explore structure $sid', evidence);
+      final seeThrough = _heartIds(s['see_through'], 'explore $sid', 'see_through', heart: model == 'heart');
+      if (seeThrough.contains(sid)) _bad('explore $sid', '"see_through" cannot hide the structure itself');
       structures.add(PfStructure(
           id: sid,
           label: _text(s['label'], 'explore $sid label'),
           hint: _text(s['hint'], 'explore $sid hint'),
-          fact: _text(s['fact'], 'explore $sid fact')));
+          fact: _text(s['fact'], 'explore $sid fact'),
+          seeThrough: seeThrough));
     }
     if (structures.isEmpty) _bad('explore', 'at least one structure');
     _unique(structures.map((s) => s.id), 'explore.structures');
@@ -353,7 +407,8 @@ class PfLesson {
           title: _text(c['title'], 'card $cid title'),
           body: _text(c['body'], 'card $cid body'),
           patientLink: _optText(c['patient_link'], 'card $cid patient_link'),
-          returnsToPuzzle: c['returns_to_puzzle'] == true));
+          returnsToPuzzle: c['returns_to_puzzle'] == true,
+          highlight: _heartIds(c['highlight'], 'card $cid', 'highlight', heart: model == 'heart')));
     }
     if (cards.length < pfMinCards || cards.length > pfMaxCards) {
       _bad('explain', '$pfMinCards to $pfMaxCards cards (found ${cards.length})');
@@ -436,6 +491,11 @@ class PfLesson {
     _unique(quiz.map((q) => q.id), 'finish.quiz');
     final keyPoints = [for (final k in (fn['key_points'] as List?) ?? const []) _text(k, 'finish.key_points')];
     if (keyPoints.length != pfKeyPoints) _bad('finish', 'exactly $pfKeyPoints key points');
+    final pr = _map(fn['puzzle_review'], 'finish.puzzle_review');
+    _evidence(pr, 'finish.puzzle_review', evidence);
+    final best = options.indexWhere((o) => o.id == pr['best_option']);
+    if (best < 0) _bad('finish.puzzle_review', '"best_option" must be the id of a puzzle option');
+    final puzzleReview = PfPuzzleReview(bestOption: best, why: _text(pr['why'], 'finish.puzzle_review.why'));
     PfStationLibrary? library;
     if (fn['station_library'] != null) {
       final sl = _map(fn['station_library'], 'finish.station_library');
@@ -450,6 +510,7 @@ class PfLesson {
       id: id,
       title: _text(j['title'], 'title'),
       summary: _text(j['summary'], 'summary'),
+      year: year,
       minutes: (j['minutes'] as num?)?.toInt(),
       needsReview: needsReview,
       puzzle: puzzle,
@@ -459,6 +520,7 @@ class PfLesson {
       compare: compare,
       quiz: List.unmodifiable(quiz),
       keyPoints: List.unmodifiable(keyPoints),
+      puzzleReview: puzzleReview,
       stationLibrary: library,
       sources: List.unmodifiable(sources),
     );

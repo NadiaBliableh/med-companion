@@ -6,6 +6,7 @@ import '../../ai_tutor/ai_tutor.dart';
 import '../../l10n/app_language.dart';
 import '../anatomy/interactive_heart_view.dart';
 import '../heart_explorer_view.dart';
+import '../../ui/adaptive.dart';
 import 'cardiac_cycle_model.dart';
 import 'circulation_model.dart';
 import 'conduction_model.dart';
@@ -458,7 +459,7 @@ class _SimulationLabViewState extends State<SimulationLabView>
 
   Widget _linkedHeart() => Container(
     key: ValueKey('linked-heart-${widget.lessonId}'),
-    height: 380,
+    height: modelHeight(context, 380),
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       color: const Color(0xff050608),

@@ -49,12 +49,14 @@ Map<String, String> heartViewerQuery({
   String? view,
   int? lessonId,
   Map<String, Object?>? simulationState,
+  bool lesson = false,
   required int attempt,
 }) => {
   if (lessonId != null) 'embed': '1',
   if (lessonId == 2) 'valveLab': '1',
   if (lessonId == 3) 'circulationLab': '1',
   if (lessonId == 4 && simulationState?['cardiac'] == true) 'cardiacLab': '1',
+  if (lesson) 'lesson': '1',
   'view': ?view,
   'attempt': '$attempt',
 };

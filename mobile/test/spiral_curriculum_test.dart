@@ -554,9 +554,11 @@ void main() {
         'y6-internal-medicine',
         'y6-osce-cvs',
       ]);
-      double top(String id) => tester.getTopLeft(_k('spiral-subject-$id')).dy;
+      // ترتيب القراءة: عمودان على هذا العرض (600)، فالصف ثم البداية إلى النهاية.
       for (var i = 1; i < ids.length; i++) {
-        expect(top(ids[i]), greaterThan(top(ids[i - 1])), reason: ids[i]);
+        final a = tester.getTopLeft(_k('spiral-subject-${ids[i - 1]}'));
+        final b = tester.getTopLeft(_k('spiral-subject-${ids[i]}'));
+        expect(b.dy > a.dy || (b.dy == a.dy && b.dx > a.dx), isTrue, reason: ids[i]);
       }
       expect(_k('spiral-subject-y5-neurology'), findsNothing);
       expect(find.text('Year 2 · Anatomy, physiology and microbiology'), findsNWidgets(2));
@@ -723,7 +725,10 @@ void main() {
       expect(_k('interpretation-entry'), findsOneWidget);
       expect(_k('spiral-entry'), findsOneWidget);
       expect(find.descendant(of: _k('spiral-entry'), matching: find.text('Spiral curriculum')), findsOneWidget);
-      expect(tester.getTopLeft(_k('spiral-entry')).dy, greaterThan(tester.getTopLeft(_k('interpretation-entry')).dy));
+      // بعد «تفسير الفحوص» في ترتيب القراءة: بجانبها على 600، وتحتها على الهاتف.
+      final before = tester.getTopLeft(_k('interpretation-entry'));
+      final spiral = tester.getTopLeft(_k('spiral-entry'));
+      expect(spiral.dy > before.dy || (spiral.dy == before.dy && spiral.dx > before.dx), isTrue);
     });
   });
 }

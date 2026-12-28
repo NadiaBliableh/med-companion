@@ -12,6 +12,7 @@ import '../osce_prep/prep_repository.dart';
 import '../osce_prep/prep_screens.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
+import '../ui/adaptive.dart';
 import 'spiral_destinations.dart';
 import 'spiral_models.dart';
 
@@ -121,6 +122,7 @@ class _SpiralCurriculumScreenState extends State<SpiralCurriculumScreen> {
   @override
   Widget build(BuildContext context) {
     return PrepScaffold(
+      maxWidth: PageWidth.grid,
       title: tr('المنهج الحلزوني', 'Spiral curriculum'),
       subtitle: tr('مواد كل سنة، وكل نظام عبر السنين.', 'The subjects of each year, and each system across the years.'),
       child: FutureBuilder<_Loaded>(
@@ -239,17 +241,17 @@ class _SpiralCurriculumScreenState extends State<SpiralCurriculumScreen> {
           SpiralConfirmBadge(key: ValueKey('spiral-confirm-${year.id}')),
         ],
         const SizedBox(height: 12),
-        for (final subject in subjects) ...[
-          _SpiralSubjectCard(
-            key: ValueKey('spiral-subject-${subject.id}'),
-            subject: subject,
-            byYear: byYear,
-            done: _progress.hasSubject(subject),
-            onTap: () => _openSubject(d, subject),
-          ),
-          const SizedBox(height: 10),
-        ],
-        const SizedBox(height: 6),
+        AdaptiveGrid(spacing: 10, children: [
+          for (final subject in subjects)
+            _SpiralSubjectCard(
+              key: ValueKey('spiral-subject-${subject.id}'),
+              subject: subject,
+              byYear: byYear,
+              done: _progress.hasSubject(subject),
+              onTap: () => _openSubject(d, subject),
+            ),
+        ]),
+        const SizedBox(height: 16),
         // المرجع: من أين جاءت قائمة المواد، وأن الترتيب قد يختلف بين الجامعات.
         Row(
           key: const ValueKey('spiral-reference'),
@@ -306,7 +308,10 @@ class SpiralSoonBadge extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.schedule, color: pMuted, size: 14),
           const SizedBox(width: 4),
-          Text(_soon, style: const TextStyle(color: pMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+          Flexible(
+            child: Text(_soon,
+                style: const TextStyle(color: pMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+          ),
         ]),
       );
 }
@@ -505,25 +510,27 @@ class _SpiralSubjectScreenState extends State<SpiralSubjectScreen> {
     final subject = widget.subject;
     final links = subject.links;
     return PrepScaffold(
+      maxWidth: PageWidth.grid,
       title: subject.title.text,
       subtitle: '${subject.year.label.text} · ${subject.systemsText}',
-      child: ListView.separated(
+      child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-        itemCount: links.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (_, i) {
-          final link = links[i];
-          final title = spiralLinkTitle(link, widget.catalog);
-          final started = _progress.hasLink(link);
-          return PrepCard(
-            key: ValueKey('spiral-link-$i'),
-            icon: link.icon,
-            title: title,
-            subtitle: started ? '${link.kindLabel} · ✓ ${tr('تم البدء', 'started')}' : link.kindLabel,
-            onTap: () => _open(link, title),
-          );
-        },
+        children: [
+          AdaptiveGrid(children: [for (var i = 0; i < links.length; i++) _linkCard(i, links[i])]),
+        ],
       ),
+    );
+  }
+
+  Widget _linkCard(int i, SpiralLink link) {
+    final title = spiralLinkTitle(link, widget.catalog);
+    final started = _progress.hasLink(link);
+    return PrepCard(
+      key: ValueKey('spiral-link-$i'),
+      icon: link.icon,
+      title: title,
+      subtitle: started ? '${link.kindLabel} · ✓ ${tr('تم البدء', 'started')}' : link.kindLabel,
+      onTap: () => _open(link, title),
     );
   }
 }

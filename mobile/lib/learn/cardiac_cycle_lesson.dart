@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../profile/profile_theme.dart';
+import '../ui/adaptive.dart';
 import 'cardiac_review.dart';
 import 'circulation_lesson_lab.dart';
 import 'heart_explorer_view_stub.dart'
@@ -365,7 +366,7 @@ class _CardiacCycleLessonState extends State<CardiacCycleLesson>
       ClipRRect(
         borderRadius: BorderRadius.circular(14),
         child: SizedBox(
-          height: wide ? 380 : 300,
+          height: modelHeight(context, wide ? 380 : 300),
           child: heartExplorerView(
             lessonId: 4,
             simulationState: {
