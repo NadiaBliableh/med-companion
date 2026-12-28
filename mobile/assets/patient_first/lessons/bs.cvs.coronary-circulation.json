@@ -139,7 +139,9 @@
           "ev-diastole",
           "ev-compression"
         ],
-        "source_status": "partly_sourced"
+        "source_status": "partly_sourced",
+        "needs_review": true,
+        "review_note": "The cvphysiology quote says 'endocardium' and does not name the left ventricle; the wording 'subendocardium of the left ventricle' needs a doctor's check."
       },
       {
         "id": "venous-return",
@@ -446,7 +448,9 @@
       "url": "https://cvphysiology.com/blood-flow/bf001",
       "source_type": "educational_website",
       "opened": "2026-12-28",
-      "status": "opened"
+      "status": "opened",
+      "needs_review": true,
+      "review_note": "Not on the agreed source list (OpenStax, StatPearls, NICE); kept by decision on 2026-12-28, pending doctor review."
     }
   ],
   "evidence": [

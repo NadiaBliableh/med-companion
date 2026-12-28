@@ -197,21 +197,26 @@ void main() {
         wrongGiven = true;
       } else {
         // first option: right or wrong, either is fine for the flow
-        final option = [
-          _prefix('study-mcq-'),
-          _prefix('study-ecg-NORM'),
-          _prefix('study-ecg-'),
-          _prefix('study-abg-'),
-        ].firstWhere((f) => f.evaluate().isNotEmpty);
+        // an answer option only: the ECG strip, its reason and the ABG table share the prefixes but answer nothing
+        const notOptions = {'study-ecg-strip', 'study-ecg-reason', 'study-abg-values'};
+        final option = find.byWidgetPredicate((w) {
+          final k = w.key;
+          if (k is! ValueKey<String> || notOptions.contains(k.value)) return false;
+          return ['study-mcq-', 'study-ecg-', 'study-abg-', 'study-spot-'].any(k.value.startsWith);
+        });
+        expect(option, findsWidgets);
         await tester.ensureVisible(option.first);
         await tester.pumpAndSettle();
         await tester.tap(option.first);
       }
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.byKey(const ValueKey('study-next')));
+      // the quiz is a lazy ListView: under a long card the button is not built yet, so scroll to it
+      final next = find.byKey(const ValueKey('study-next'));
+      await tester.scrollUntilVisible(next, 200, scrollable: find.descendant(of: find.byKey(ValueKey('study-quiz-$i')), matching: find.byType(Scrollable)).first);
+      await tester.ensureVisible(next);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('study-next')));
+      await tester.tap(next);
       await tester.pumpAndSettle();
     }
     expect(find.byKey(const ValueKey('study-result')), findsOneWidget);
