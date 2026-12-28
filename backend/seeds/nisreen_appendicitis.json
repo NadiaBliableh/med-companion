@@ -75,7 +75,7 @@
     "expected_diagnosis": "Acute uncomplicated appendicitis (Alvarado 10/10; urine hCG negative; ultrasound: non-compressible 9 mm appendix with echogenic fat, normal ovaries); surgical referral for laparoscopic appendicectomy within 24 h with a single preoperative antibiotic dose",
     "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصلت نسرين، ٢٦ سنة، بوجع في البطن من امبارح. المطلوب: أخذ قصة مرضية مركّزة، وفحص المريضة، وطلب الفحوصات المناسبة بالترتيب الصحيح، والبدء بالعلاج، ثم ذكر التشخيص الأرجح والتشخيصات التفريقية وخطة العلاج.",
     "time_limit_minutes": 10,
-    "pass_mark": 26,
+    "pass_mark": 27,
     "avatar_settings": {
       "pain_level": 6,
       "anxiety": true,

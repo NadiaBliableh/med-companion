@@ -15,7 +15,7 @@
     "expected_diagnosis": "Acute severe asthma (PEF 45% of best, RR 28, HR 118, unable to complete sentences; no life-threatening features) triggered by a viral infection, with poor inhaled-steroid adherence",
     "student_instructions": "أنت ضمن الفريق الطبي في قسم الطوارئ. وصلت سجى، ٢٤ سنة، بضيق نفس وصفير في الصدر. المطلوب: تقييم شدّة النوبة، وأخذ قصة مرضية مركّزة، والبدء بالعلاج المناسب، ثم ذكر التشخيص الأرجح وشدّته وخطة العلاج.",
     "time_limit_minutes": 10,
-    "pass_mark": 29,
+    "pass_mark": 30,
     "avatar_settings": {
       "pain_level": 0,
       "anxiety": true,

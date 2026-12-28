@@ -348,10 +348,11 @@ def run_pure():
         check(f"{name}: all rule types except timing (no time-based scoring)",
               types == EVIDENCE_TYPES - {"timing"},
               types ^ (EVIDENCE_TYPES - {"timing"}))
-        check(f"{name}: pass mark is 60% of the total",
-              data["version"]["pass_mark"]
-              == round(0.6 * sum(r["max_score"] for r in data["rubric"])),
-              (data["version"]["pass_mark"], sum(r["max_score"] for r in data["rubric"])))
+        # ceil(60%) بحساب صحيح: (3t + 4) // 5، بلا floats.
+        total = sum(r.get("max_score", 1) for r in data["rubric"])
+        check(f"{name}: pass mark is ceil(60% of the total)",
+              data["version"]["pass_mark"] == (3 * total + 4) // 5,
+              (data["version"]["pass_mark"], total))
         sd = _ideal_session(data)
         check(f"{name}: ideal order of actions exists (no cycle in the order rules)",
               sd is not None)

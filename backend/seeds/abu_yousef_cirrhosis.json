@@ -15,7 +15,7 @@
     "expected_diagnosis": "Decompensated cirrhosis (chronic hepatitis B) with ascites and jaundice, complicated by spontaneous bacterial peritonitis",
     "student_instructions": "أنت ضمن الفريق الطبي في قسم الباطنة. حضر أبو يوسف، ٥٥ سنة، بانتفاخ في البطن واصفرار في العينين. المطلوب: أخذ القصة المرضية، وفحص البطن وعلامات أمراض الكبد المزمنة، وطلب الفحوصات المناسبة وتفسير نتائجها، ثم ذكر التشخيص الأرجح وخطة العلاج.",
     "time_limit_minutes": 10,
-    "pass_mark": 32,
+    "pass_mark": 33,
     "avatar_settings": {
       "pain_level": 2,
       "anxiety": true,
