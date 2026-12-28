@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../ai_tutor/ai_tutor.dart';
+import '../body_explorer/body_explorer_screen.dart';
 import '../l10n/app_language.dart';
 import '../learn/learn_home_screen.dart';
 import '../osce/osce_library_screen.dart';
@@ -11,7 +12,7 @@ import '../services/activity_reporter.dart';
 import '../services/app_lock.dart';
 import '../services/auth_service.dart';
 
-/// الإطار الرئيسي بعد تسجيل الدخول: تابات Learn و Profile.
+/// الإطار الرئيسي بعد تسجيل الدخول: تابات Learn و OSCE و Anatomy و Profile.
 /// (Home وPractice وAI Tutor تنضاف لما تجهز شاشاتها.)
 class MainShell extends StatefulWidget {
   const MainShell({super.key, required this.loginBuilder});
@@ -25,7 +26,11 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   late final ProfileApi _api;
-  int _index = 0; // 0 = Learn, 1 = Patient, 2 = Profile
+  static const _anatomyTab = 2;
+  int _index = 0; // 0 = Learn, 1 = Patient, 2 = Anatomy, 3 = Profile
+
+  // تاب الجسم يُبنى عند أول فتح فقط، ثم يبقى مركَّبًا حتى لا يضيع مكان الطالب فيه.
+  bool _anatomyOpened = false;
 
   @override
   void initState() {
@@ -69,7 +74,7 @@ class _MainShellState extends State<MainShell> {
       case 1:
         return OsceLibraryScreen(
             key: const ValueKey('osce'), api: _api, onSignedOut: _signedOut);
-      case 2:
+      case 3:
         return ProfileScreen(
             key: const ValueKey('profile'), api: _api, onSignedOut: _signedOut);
       default:
@@ -83,14 +88,27 @@ class _MainShellState extends State<MainShell> {
     return Directionality(
       textDirection: appTextDirection,
       child: Scaffold(
-        body: _page(),
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (_anatomyOpened)
+              BodyExplorerScreen(
+                key: const ValueKey('anatomy'),
+                active: _index == _anatomyTab,
+              ),
+            if (_index != _anatomyTab) _page(),
+          ],
+        ),
         // المدرّس الذكي على تاب Learn فقط (لا فوق OSCE ولا Profile).
         floatingActionButton: _index == 0 ? AiTutorLauncher(api: _api) : null,
         bottomNavigationBar: NavigationBar(
           backgroundColor: pCard,
           indicatorColor: pTeal.withValues(alpha: 0.18),
           selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
+          onDestinationSelected: (i) => setState(() {
+            _index = i;
+            if (i == _anatomyTab) _anatomyOpened = true;
+          }),
           destinations: [
             NavigationDestination(
               icon: const Icon(Icons.menu_book_outlined, color: pMuted),
@@ -101,6 +119,11 @@ class _MainShellState extends State<MainShell> {
               icon: const Icon(Icons.assignment_outlined, color: pMuted),
               selectedIcon: const Icon(Icons.assignment, color: pTeal),
               label: tr('OSCE', 'OSCE'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.accessibility_new_outlined, color: pMuted),
+              selectedIcon: const Icon(Icons.accessibility_new, color: pTeal),
+              label: tr('الجسم', 'Anatomy'),
             ),
             NavigationDestination(
               icon: const Icon(Icons.person_outline, color: pMuted),

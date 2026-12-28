@@ -1,0 +1,60 @@
+# Body Explorer (version 2)
+
+Full 3D body for the Learn section and the station. Static files, no CDN, no server code.
+
+- `index.html`, `body-explorer.js`: the viewer (three.js bundled in)
+- `body-index.json`: one record per structure: `id, name, side, sys, body (m|f), path, kind, color, c, r, d`
+- `definitions.json`: short descriptions `[text, sourceUrl]`; `d` in the index points into it
+- `topics.json`: the Organs and Topics tabs. **Edit this file to add a tab. No code change.**
+- `cases.json`: the "inside the patient" views, one per `case_key`
+- `models/*.glb`: one file per system; female files start with `f-`. Loaded only when shown.
+
+## Add a topic
+```json
+{"id":"my-topic","kind":"topic","title":{"en":"...","ar":"..."},"body":"m",
+ "show":["sys:heart","re:^aortic-arch$"],
+ "steps":[[["left-ventricle"],"One short sentence.","#D2342E","left"]]}
+```
+`show`: `sys:<system>`, `re:<regex on id>`, `path:<group name>`. Optional: `not` (regex to leave out), `later`
+(regex: hidden until its step), `context` (systems drawn as a ghost). A step is
+`[ids, text, colour, view]`; view is `back`, `left`, `right` or absent. Female ids start with `f-`.
+
+## URL parameters
+`?lang=ar|en&body=m|f&systems=heart,skin&focus=<id>&isolate`, `?view=<topic id>&step=0`, `?case=<case_key>&step=0`
+`?case=` hides the side panel. Open it only AFTER the student has submitted: it reveals the diagnosis.
+
+## Theme (match the host app)
+URL parameters or the message `theme.set`, hex without `#`: `primary, onPrimary, background, surface, text, muted, border, borderStrong`, and `radius` in px.
+Example: `?lang=ar&primary=6750A4&background=FFFBFE&surface=FFFFFF&text=1D1B20&radius=16`
+
+## Messages in (window.postMessage)
+`{target:"body-explorer", type, payload}`: `structure.highlight {id}`, `structure.isolate {id}`,
+`systems.show {ids}`, `view.open {id,step}`, `case.open {case_key,step}`, `body.set {body}`, `view.reset`
+
+## Messages out
+To `window.parent`, and to a WebView channel named `BodyBridge` (JSON string):
+`{source:"body-explorer", type, payload}`: `viewer.ready`, `viewer.error`, `anatomy.selected`, `view.opened`
+
+## How the models were made
+Source FBX files: github.com/LluisV/Z-Anatomy (222 MB). In Blender: removed labels, arrows and
+muscle-attachment patches, applied transforms, fixed mirrored normals, decimated each mesh
+(quadric edge collapse, more detail kept for small and cardiac parts), split by system.
+Then gltf-transform: quantisation + EXT_meshopt_compression. In the viewer each system is one
+THREE.BatchedMesh, so a whole system is a single draw call. `source/` has the scripts.
+
+## Known gaps in the source model
+Male model (Z-Anatomy): no separate ileum, caecum or rectum.
+Female model (Human Reference Atlas): no muscles, no skull, ribs, arms or feet, no stomach or oesophagus.
+The two bodies are separate people and are never mixed. Colours are for teaching, not clinical.
+Descriptions, topics and the patient view are drafts: not medically reviewed. Most descriptions are
+the first sentences of Wikipedia articles (CC BY-SA), others were written for this project without a source.
+
+## Licence and attribution (must stay visible in the app)
+- Female body: Human Reference Atlas 3D Reference Objects, HuBMAP, from the Visible Human Project (NLM), CC BY 4.0.
+- Descriptions: Wikipedia contributors, CC BY-SA, collected by Z-Anatomy.
+- Z-Anatomy, CC BY-SA 4.0. BodyParts3D, The Database Center for Life Science, CC BY-SA 2.1 Japan.
+- Included in Z-Anatomy: kidney by lissiecowley (CC BY-NC 4.0); inner ear, University of Dundee
+  (CC BY-NC-SA 4.0); cranial nerves and foramina, University of Dundee CAHID (CC BY 4.0); Brainder and
+  white matter, University of Washington.
+- Changes: simplified, recoloured, split by system. These model files stay CC BY-SA 4.0 and
+  non-commercial because of the parts above.

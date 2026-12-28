@@ -101,6 +101,8 @@ flutter:
   - assets/curriculum/
   # خطة الدراسة: وسم كل درس/مدرّب/حالة بجهاز من المنهج (تنقّل فقط، needs_review)
   - assets/study/
+  # مصادر وتراخيص نموذج الجسم ثلاثي الأبعاد (شاشة المصادر في تاب الجسم)
+  - assets/body_explorer/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

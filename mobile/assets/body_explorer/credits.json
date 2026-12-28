@@ -1,0 +1,78 @@
+{
+  "needs_review": true,
+  "review": {
+    "ar": "الأوصاف والمواضيع مسودات ولم تتم مراجعتها طبيًا بعد. النموذج للتعلّم فقط، وليس للاستعمال السريري.",
+    "en": "Descriptions and topics are drafts and have not been medically reviewed yet. The model is for learning only, not for clinical use."
+  },
+  "credits": [
+    {
+      "id": "z-anatomy",
+      "title": "Z-Anatomy",
+      "what": {"ar": "نموذج الجسم الذكر", "en": "Male body model"},
+      "attribution": "Z-Anatomy, by Lluís Vinent Juanico",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "url": "https://github.com/LluisV/Z-Anatomy"
+    },
+    {
+      "id": "human-reference-atlas",
+      "title": "Human Reference Atlas",
+      "what": {"ar": "نموذج الجسم الأنثى", "en": "Female body model"},
+      "attribution": "Human Reference Atlas 3D Reference Objects, HuBMAP, from the Visible Human Project (NLM)",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "url": "https://humanatlas.io/3d-reference-library"
+    },
+    {
+      "id": "bodyparts3d",
+      "title": "BodyParts3D",
+      "what": {"ar": "أساس نموذج Z-Anatomy", "en": "The base of the Z-Anatomy model"},
+      "attribution": "BodyParts3D, The Database Center for Life Science",
+      "licence": "CC BY-SA 2.1 Japan",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html"
+    },
+    {
+      "id": "kidney",
+      "title": "Kidney",
+      "what": {"ar": "جزء من Z-Anatomy", "en": "Included in Z-Anatomy"},
+      "attribution": "lissiecowley",
+      "licence": "CC BY-NC 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "id": "inner-ear",
+      "title": "Inner ear",
+      "what": {"ar": "جزء من Z-Anatomy", "en": "Included in Z-Anatomy"},
+      "attribution": "University of Dundee",
+      "licence": "CC BY-NC-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+    },
+    {
+      "id": "cranial-nerves",
+      "title": "Cranial nerves and foramina",
+      "what": {"ar": "جزء من Z-Anatomy", "en": "Included in Z-Anatomy"},
+      "attribution": "University of Dundee, CAHID",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "brain",
+      "title": "Brainder and white matter",
+      "what": {"ar": "جزء من Z-Anatomy", "en": "Included in Z-Anatomy"},
+      "attribution": "Brainder; University of Washington"
+    },
+    {
+      "id": "wikipedia",
+      "title": "Wikipedia",
+      "what": {"ar": "معظم الأوصاف القصيرة", "en": "Most of the short descriptions"},
+      "attribution": "Wikipedia contributors, collected by Z-Anatomy",
+      "licence": "CC BY-SA",
+      "url": "https://en.wikipedia.org/wiki/Wikipedia:Copyrights"
+    }
+  ],
+  "changes": {
+    "ar": "التعديلات: تبسيط النماذج وإعادة تلوينها وتقسيمها حسب أجهزة الجسم. تبقى ملفات النماذج بترخيص CC BY-SA 4.0 ولغير الأغراض التجارية بسبب الأجزاء أعلاه.",
+    "en": "Changes: simplified, recoloured and split by body system. The model files stay CC BY-SA 4.0 and non-commercial because of the parts above."
+  }
+}

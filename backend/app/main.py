@@ -103,3 +103,20 @@ if _heart_dir.is_dir():
         _HeartStaticFiles(directory=_heart_dir, html=True),
         name="heart",
     )
+
+
+# ---- مستكشف الجسم 3D من نفس الأصل (/body) ----
+# نفس نمط /heart حرفيًا (ملفات عامة للقراءة فقط، ونفس التخزين المؤقت). المسار من
+# BODY_DIR (داخل Docker: /app/body)، وإن غاب يُستعمل mobile/web/body_explorer.
+_body_env = os.environ.get("BODY_DIR", "").strip()
+_body_dir = (
+    Path(_body_env)
+    if _body_env
+    else BASE_DIR.parent / "mobile" / "web" / "body_explorer"
+)
+if _body_dir.is_dir():
+    app.mount(
+        "/body",
+        _HeartStaticFiles(directory=_body_dir, html=True),
+        name="body",
+    )

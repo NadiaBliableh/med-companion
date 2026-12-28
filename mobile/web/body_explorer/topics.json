@@ -1,0 +1,502 @@
+{
+ "needs_review": true,
+ "views": [
+  {
+   "id": "organ-heart",
+   "kind": "organ",
+   "title": {
+    "en": "Heart",
+    "ar": "القلب"
+   },
+   "body": "mf",
+   "show": [
+    "sys:heart"
+   ],
+   "steps": []
+  },
+  {
+   "id": "organ-lungs",
+   "kind": "organ",
+   "title": {
+    "en": "Lungs and airways",
+    "ar": "الرئتان والمجاري التنفسية"
+   },
+   "body": "mf",
+   "show": [
+    "sys:respiratory"
+   ],
+   "steps": []
+  },
+  {
+   "id": "organ-brain",
+   "kind": "organ",
+   "title": {
+    "en": "Brain",
+    "ar": "الدماغ"
+   },
+   "body": "mf",
+   "show": [
+    "path:Brain",
+    "fre:^f-(?!.*(vertebra|horn|spinal|eye|segment-of|retina|sclera|cornea|lens|iris|cilia|vitreous|optic-disc|choroid|macula|fovea|ora-|tarsal|trabec|schlemm|suspens|corneo))",
+    "fsys:nervous"
+   ],
+   "steps": [],
+   "not": "tract|fasciculus|funicul|horn-of-spinal|spinal|cauda|central-canal|nerve|ganglia|cochlea|vestibule"
+  },
+  {
+   "id": "organ-liver",
+   "kind": "organ",
+   "title": {
+    "en": "Liver, gallbladder and pancreas",
+    "ar": "الكبد والمرارة والبنكرياس"
+   },
+   "body": "mf",
+   "show": [
+    "re:^(liver|gallbladder|bile-duct|pancreas|pancreatic-duct|accessory-pancreatic-duct|duodenum)$",
+    "re:^f-.*(lobe$|liver|gallbladder|bile-duct|hepatic-duct|cystic-duct|pancrea|-segment)",
+    "fsys:digestive"
+   ],
+   "steps": []
+  },
+  {
+   "id": "organ-stomach",
+   "kind": "organ",
+   "title": {
+    "en": "Stomach and intestines",
+    "ar": "المعدة والأمعاء"
+   },
+   "body": "m",
+   "show": [
+    "re:^(oesophagus|stomach|duodenum|jejunum|ascending-colon|transverse-colon|descending-colon|sigmoid-colon|vermiform-appendix|.*taenia)$"
+   ],
+   "steps": []
+  },
+  {
+   "id": "organ-kidney",
+   "kind": "organ",
+   "title": {
+    "en": "Kidneys and bladder",
+    "ar": "الكليتان والمثانة"
+   },
+   "body": "mf",
+   "show": [
+    "sys:urinary",
+    "re:^suprarenal-gland"
+   ],
+   "steps": []
+  },
+  {
+   "id": "organ-uterus",
+   "kind": "organ",
+   "title": {
+    "en": "Uterus and ovaries",
+    "ar": "الرحم والمبيضان"
+   },
+   "body": "f",
+   "show": [
+    "re:^f-(.*-)?(uter|ovar|cervix|vagina|fallopian)",
+    "re:^f-(ilium|pubis|ischium|sacrum|coccyx)",
+    "sys:skin"
+   ],
+   "steps": [],
+   "context": [
+    "sys:skeleton",
+    "sys:skin"
+   ]
+  },
+  {
+   "id": "organ-breast",
+   "kind": "organ",
+   "title": {
+    "en": "Breast",
+    "ar": "الثدي"
+   },
+   "body": "f",
+   "show": [
+    "re:^f-(mammary|main-lactif|suspensory-ligaments)",
+    "sys:skin"
+   ],
+   "steps": [],
+   "context": [
+    "sys:skin"
+   ]
+  },
+  {
+   "id": "organ-skull",
+   "kind": "organ",
+   "title": {
+    "en": "Skull",
+    "ar": "الجمجمة"
+   },
+   "body": "m",
+   "show": [
+    "path:Cranium",
+    "path:Extracranial bones of head",
+    "re:mandible"
+   ],
+   "steps": []
+  },
+  {
+   "id": "blood-journey",
+   "kind": "topic",
+   "title": {
+    "en": "The journey of blood",
+    "ar": "رحلة الدم"
+   },
+   "body": "m",
+   "show": [
+    "sys:heart",
+    "re:^((superior|inferior)-vena-cava.*|.*-pulmonary-vein|pulmonary-trunk|bifurcation-of-pulmonary-trunk|ascending-aorta|aortic-arch|thoracic-aorta|(superior|middle|inferior)-lobe-of-(left|right)-lung)$"
+   ],
+   "steps": [
+    [
+     [
+      "superior-vena-cava",
+      "inferior-vena-cava-thoracic-part"
+     ],
+     "Oxygen-poor blood returns from the body through the superior and inferior venae cavae.",
+     "#3E6FB0"
+    ],
+    [
+     [
+      "right-atrium"
+     ],
+     "It enters the right atrium.",
+     "#3E6FB0"
+    ],
+    [
+     [
+      "right-ventricle"
+     ],
+     "It passes the tricuspid valve into the right ventricle.",
+     "#3E6FB0"
+    ],
+    [
+     [
+      "pulmonary-trunk",
+      "bifurcation-of-pulmonary-trunk"
+     ],
+     "The right ventricle pumps it through the pulmonary valve into the pulmonary trunk.",
+     "#3E6FB0"
+    ],
+    [
+     [
+      "superior-lobe-of-left-lung",
+      "inferior-lobe-of-left-lung",
+      "superior-lobe-of-right-lung",
+      "middle-lobe-of-right-lung",
+      "inferior-lobe-of-right-lung"
+     ],
+     "In the lungs, blood takes up oxygen and gives off carbon dioxide.",
+     "#9C6BB0"
+    ],
+    [
+     [
+      "left-superior-pulmonary-vein",
+      "left-inferior-pulmonary-vein",
+      "right-superior-pulmonary-vein",
+      "right-inferior-pulmonary-vein"
+     ],
+     "Oxygen-rich blood returns through the four pulmonary veins.",
+     "#D2342E"
+    ],
+    [
+     [
+      "left-atrium"
+     ],
+     "It enters the left atrium.",
+     "#D2342E"
+    ],
+    [
+     [
+      "left-ventricle"
+     ],
+     "It passes the mitral valve into the left ventricle.",
+     "#D2342E"
+    ],
+    [
+     [
+      "ascending-aorta",
+      "aortic-arch",
+      "thoracic-aorta"
+     ],
+     "The left ventricle pumps it through the aortic valve into the aorta and out to the body.",
+     "#D2342E"
+    ]
+   ],
+   "later": "lobe-of-(left|right)-lung"
+  },
+  {
+   "id": "coronary",
+   "kind": "topic",
+   "title": {
+    "en": "The coronary arteries",
+    "ar": "الشرايين التاجية"
+   },
+   "body": "m",
+   "show": [
+    "sys:heart",
+    "re:^ascending-aorta$"
+   ],
+   "steps": [
+    [
+     [
+      "ascending-aorta"
+     ],
+     "The coronary arteries are the first branches of the aorta.",
+     "#D2342E"
+    ],
+    [
+     [
+      "left-coronary-artery"
+     ],
+     "The left coronary artery is a short trunk that soon divides.",
+     "#00B8D9"
+    ],
+    [
+     [
+      "anterior-interventricular-artery",
+      "septal-branches-of-anterior-interventricular-artery"
+     ],
+     "The LAD runs down the front, in the groove between the ventricles.",
+     "#00B8D9"
+    ],
+    [
+     [
+      "circumflex-artery-of-heart"
+     ],
+     "The circumflex curves round to the left.",
+     "#00B8D9",
+     "left"
+    ],
+    [
+     [
+      "right-coronary-artery",
+      "right-inferolateral-branch-of-right-coronary-artery"
+     ],
+     "The right coronary artery runs to the right and round to the back.",
+     "#00B8D9",
+     "right"
+    ],
+    [
+     [
+      "coronary-sinus"
+     ],
+     "Most of the blood returns through the coronary sinus into the right atrium.",
+     "#3E6FB0",
+     "back"
+    ]
+   ]
+  },
+  {
+   "id": "breathing",
+   "kind": "topic",
+   "title": {
+    "en": "The path of air",
+    "ar": "رحلة الهواء"
+   },
+   "body": "m",
+   "show": [
+    "sys:respiratory",
+    "re:^(diaphragm|thyroid-cartilage|cricoid-cartilage|nasopharynx|oropharynx|laryngopharynx)$"
+   ],
+   "steps": [
+    [
+     [
+      "mucosa-of-nasal-cavity"
+     ],
+     "Air enters through the nose, where it is warmed and filtered.",
+     "#00B8D9"
+    ],
+    [
+     [
+      "nasopharynx",
+      "oropharynx",
+      "laryngopharynx"
+     ],
+     "It passes down the pharynx.",
+     "#00B8D9"
+    ],
+    [
+     [
+      "thyroid-cartilage",
+      "cricoid-cartilage",
+      "epiglottis"
+     ],
+     "It enters the larynx. The epiglottis covers the airway during swallowing.",
+     "#00B8D9"
+    ],
+    [
+     [
+      "trachea"
+     ],
+     "The trachea carries it into the chest.",
+     "#00B8D9"
+    ],
+    [
+     [
+      "left-main-bronchus",
+      "right-main-bronchus"
+     ],
+     "The trachea divides into the right and left main bronchi.",
+     "#00B8D9"
+    ],
+    [
+     [
+      "superior-lobe-of-left-lung",
+      "inferior-lobe-of-left-lung",
+      "superior-lobe-of-right-lung",
+      "middle-lobe-of-right-lung",
+      "inferior-lobe-of-right-lung"
+     ],
+     "The right lung has three lobes and the left lung has two.",
+     "#00B8D9"
+    ],
+    [
+     [
+      "diaphragm"
+     ],
+     "The diaphragm contracts and moves down to draw air in.",
+     "#F2B134"
+    ]
+   ],
+   "later": "lobe-of-(left|right)-lung"
+  },
+  {
+   "id": "digestion",
+   "kind": "topic",
+   "title": {
+    "en": "The path of food",
+    "ar": "رحلة الطعام"
+   },
+   "body": "m",
+   "show": [
+    "sys:digestive"
+   ],
+   "steps": [
+    [
+     [
+      "tongue",
+      "parotid-gland-l",
+      "parotid-gland-r",
+      "submandibular-gland-l",
+      "submandibular-gland-r"
+     ],
+     "Chewing and saliva start digestion in the mouth.",
+     "#F2B134"
+    ],
+    [
+     [
+      "oesophagus"
+     ],
+     "Muscle waves push food down the oesophagus.",
+     "#F2B134"
+    ],
+    [
+     [
+      "stomach"
+     ],
+     "The stomach mixes food with acid and enzymes.",
+     "#F2B134"
+    ],
+    [
+     [
+      "duodenum"
+     ],
+     "The duodenum receives bile and pancreatic juice.",
+     "#F2B134"
+    ],
+    [
+     [
+      "liver",
+      "gallbladder",
+      "bile-duct",
+      "pancreas"
+     ],
+     "The liver makes bile, the gallbladder stores it, and the pancreas makes enzymes.",
+     "#8FBF4D"
+    ],
+    [
+     [
+      "jejunum"
+     ],
+     "Most nutrients are absorbed in the small intestine.",
+     "#F2B134"
+    ],
+    [
+     [
+      "ascending-colon",
+      "transverse-colon",
+      "descending-colon",
+      "sigmoid-colon"
+     ],
+     "The colon absorbs water and moves the remaining waste along.",
+     "#F2B134"
+    ]
+   ]
+  },
+  {
+   "id": "ovulation",
+   "kind": "topic",
+   "title": {
+    "en": "The path of the egg",
+    "ar": "رحلة البويضة"
+   },
+   "body": "f",
+   "show": [
+    "re:^f-.*(uterus|uterine-tube|ovary|ovarian-lig|cervix|fallopian)"
+   ],
+   "steps": [
+    [
+     [
+      "f-ovary-l",
+      "f-ovary-r"
+     ],
+     "An ovary releases an egg, usually once in each cycle.",
+     "#F2B134"
+    ],
+    [
+     [
+      "f-fimbria-of-uterine-tube-l",
+      "f-fimbria-of-uterine-tube-r",
+      "f-uterine-tube-infundibulum-l",
+      "f-uterine-tube-infundibulum-r"
+     ],
+     "The fimbriae sweep it into the uterine tube.",
+     "#00B8D9"
+    ],
+    [
+     [
+      "f-ampulla-of-uterine-tube-l",
+      "f-ampulla-of-uterine-tube-r"
+     ],
+     "Fertilisation usually happens in the ampulla.",
+     "#00B8D9"
+    ],
+    [
+     [
+      "f-isthmus-of-fallopian-tube-l",
+      "f-isthmus-of-fallopian-tube-r"
+     ],
+     "The early embryo moves along the isthmus.",
+     "#00B8D9"
+    ],
+    [
+     [
+      "f-fundus-of-uterus",
+      "f-body-of-uterus"
+     ],
+     "It implants in the lining of the uterus.",
+     "#D2342E"
+    ],
+    [
+     [
+      "f-cervix"
+     ],
+     "The cervix is the lower opening of the uterus.",
+     "#00B8D9"
+    ]
+   ]
+  }
+ ]
+}

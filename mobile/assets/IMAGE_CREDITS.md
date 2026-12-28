@@ -28,3 +28,16 @@
 - **What we changed:** lead II of 12 records drawn as ECG paper (25 mm/s, 10 mm/mV) and the stage images of our
   digitizer, made by `tools/ecg_trainer` (`python -m ecg_trainer.export_exercises`). The signals are not altered.
 - **Attribution shown in-app:** under every exercise: "Source: PTB-XL v1.0.3 lead II · record N (CC BY 4.0)".
+
+## 3D body explorer (Anatomy tab, `web/body_explorer/`)
+
+- **Male body:** Z-Anatomy, by Lluís Vinent Juanico, **CC BY-SA 4.0**. https://github.com/LluisV/Z-Anatomy
+  Based on BodyParts3D, The Database Center for Life Science, CC BY-SA 2.1 Japan. Includes parts under
+  non-commercial licences (kidney, inner ear).
+- **Female body:** Human Reference Atlas 3D Reference Objects, HuBMAP, from the Visible Human Project (NLM),
+  **CC BY 4.0**. https://humanatlas.io/3d-reference-library
+- **Descriptions:** mostly Wikipedia contributors, CC BY-SA, collected by Z-Anatomy. **Not medically reviewed yet.**
+- **What we changed:** simplified, recoloured and split by body system. The model files stay CC BY-SA 4.0 and
+  non-commercial.
+- **Attribution shown in-app:** the line under the Anatomy app bar, and the full list in its "Credits and licences"
+  screen (`assets/body_explorer/credits.json`).

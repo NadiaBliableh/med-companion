@@ -22,7 +22,8 @@ bool get heartWebViewAvailable =>
 /// مستكشف القلب 3D يعمل على هذه المنصة (iframe على الويب، أو WebView على الموبايل).
 bool get heart3DAvailable => kIsWeb || heartWebViewAvailable;
 
-/// جلسة WebView واحدة لصفحة من صفحات /heart/ (نفس سياسات WebView المحطة):
+/// جلسة WebView واحدة لصفحة من صفحات /heart/ (نفس سياسات WebView المحطة)، ويستعملها
+/// أيضًا مستكشف الجسم (/body/) بقناته ولون خلفيته:
 /// - التنقّل يبقى على أصل الخادم؛ http(s) آخر يُفتح في المتصفّح (للإطار الرئيسي)،
 ///   وأي مخطّط آخر يُمنع (decideStationNavigation).
 /// - رسائل الصفحة تصل عبر قناة [heartChannelName] فقط، وتتحقّق منها الواجهة.
@@ -32,13 +33,15 @@ class HeartWebViewSession {
     required this.base,
     required this.onMessage,
     required this.onLoadError,
+    String channelName = heartChannelName,
+    Color backgroundColor = const Color(0xff050608),
   }) {
     final c = WebViewController();
     c
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xff050608))
+      ..setBackgroundColor(backgroundColor)
       ..addJavaScriptChannel(
-        heartChannelName,
+        channelName,
         onMessageReceived: (m) {
           if (!_closed) onMessage(m.message);
         },
