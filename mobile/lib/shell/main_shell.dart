@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../ai_tutor/ai_tutor.dart';
 import '../body_explorer/body_explorer_screen.dart';
+import '../city/city_controller.dart';
 import '../focus/focus_controller.dart';
 import '../focus/focus_screen.dart';
 import '../l10n/app_language.dart';
@@ -50,6 +51,7 @@ class _MainShellState extends State<MainShell> {
     final reporter = ActivityReporter(send: ActivityReporter.apiSender(_api));
     ActivityReporter.instance = reporter;
     reporter.flush().ignore();
+    CityController.of(_api).flush().ignore(); // تخطيط مدينة لم يصل الخادم سابقًا
     _restoreFocus();
     appLanguage.addListener(_onLanguageChanged);
   }

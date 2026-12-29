@@ -25,7 +25,7 @@ Sent once, when a session is over (also when ended early).
 Outside sessions count fully for study time and city hours, but not for the streak.
 
 ## GET /students/me/journey
-`{total_study_seconds, hours, current_city, open_cities[], next_city, next_item, cities}`
+`{total_study_seconds, hours, current_city, open_cities[], open_city_names[], next_city, next_item, cities}`
 
 `total_study_seconds` is the same query as the profile's study time. `hours` is rounded
 down. `cities` holds every city's saved layout and can be sent to the page as `state.set`.
@@ -37,6 +37,12 @@ down. `cities` holds every city's saved layout and can be sent to the page as `s
 Codes: `journey_unknown_city` (404); the rest are 422: `journey_locked_city`,
 `journey_unknown_item`, `journey_locked_item`, `journey_wrong_city`, `journey_too_many_items`,
 `journey_out_of_grid`, `journey_items_overlap`, `journey_on_road`.
+
+## The page and the app
+`/journey/` serves `mobile/web/city_journey` as public static files, like `/heart/` and `/body/`.
+The app side is `mobile/lib/city`: it sends `state.set`, saves each `layout.changed` with the POST
+above, and keeps the state, unsent layouts and the profile picture on the device, per account.
+The city is a visual reward only: nothing else in the app reads it.
 
 ## Every place that reads `focus_sessions`
 `backend/app/students/service.py`: the streak (in-app or no kind, 300 s or more), the study

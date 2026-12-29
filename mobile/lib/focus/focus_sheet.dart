@@ -42,22 +42,8 @@ class FocusEntryButton extends StatefulWidget {
 }
 
 class _FocusEntryButtonState extends State<FocusEntryButton> {
-  FocusController get _controller => widget.controller ?? FocusController.of(widget.api);
-
-  Future<void> _open() async {
-    final controller = _controller;
-    await controller.ready;
-    if (!mounted) return;
-    // جلسة لم تنتهِ أو نتيجة لم تُعرض: الرجوع إليها أولًا.
-    if (controller.phase == FocusPhase.idle) {
-      final choice = await showFocusSheet(context, controller);
-      if (choice == null) return;
-      await controller.start(choice);
-      if (!mounted) return;
-    }
-    await openFocusScreen(context, controller: controller, api: widget.api, onSignedOut: widget.onSignedOut);
-    if (mounted) widget.onClosed?.call();
-  }
+  Future<void> _open() => startFocus(context,
+      api: widget.api, onSignedOut: widget.onSignedOut, onClosed: widget.onClosed, controller: widget.controller);
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -77,6 +63,28 @@ class _FocusEntryButtonState extends State<FocusEntryButton> {
           ),
         ),
       );
+}
+
+/// زر «جلسة تركيز»، وزر «بدء» في بطاقة المدينة الفارغة.
+Future<void> startFocus(
+  BuildContext context, {
+  required ProfileApi api,
+  required VoidCallback onSignedOut,
+  VoidCallback? onClosed,
+  FocusController? controller,
+}) async {
+  final c = controller ?? FocusController.of(api);
+  await c.ready;
+  if (!context.mounted) return;
+  // جلسة لم تنتهِ أو نتيجة لم تُعرض: الرجوع إليها أولًا.
+  if (c.phase == FocusPhase.idle) {
+    final choice = await showFocusSheet(context, c);
+    if (choice == null) return;
+    await c.start(choice);
+    if (!context.mounted) return;
+  }
+  await openFocusScreen(context, controller: c, api: api, onSignedOut: onSignedOut);
+  if (context.mounted) onClosed?.call();
 }
 
 Future<FocusChoice?> showFocusSheet(BuildContext context, FocusController controller) =>

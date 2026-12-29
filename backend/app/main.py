@@ -13,6 +13,7 @@ from app.exception_handlers import register_exception_handlers
 from app.learning.router import router as learning_router
 from app.osce.realtime import router as osce_realtime_router
 from app.osce.router import router as osce_router
+from app.students.journey_rules import rules_path
 from app.students.router import router as students_router
 
 
@@ -119,4 +120,17 @@ if _body_dir.is_dir():
         "/body",
         _HeartStaticFiles(directory=_body_dir, html=True),
         name="body",
+    )
+
+
+# ---- صفحة «مدينتي» من نفس الأصل (/journey) ----
+# نفس نمط /heart و /body. المسار من JOURNEY_DIR (داخل Docker: /app/journey)، وهو
+# نفس المجلد الذي تقرأ منه journey_rules.py ملف data.json، فالصفحة والخادم على
+# نفس القواعد دائمًا.
+_journey_dir = rules_path().parent
+if _journey_dir.is_dir():
+    app.mount(
+        "/journey",
+        _HeartStaticFiles(directory=_journey_dir, html=True),
+        name="journey",
     )

@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../city/city_controller.dart';
 import '../profile/profile_api.dart';
 import '../services/activity_reporter.dart' show uuidV4;
 import 'focus_device.dart';
@@ -26,6 +27,7 @@ enum FocusPhase { idle, session, done, breakTime }
 class FocusController extends ChangeNotifier {
   FocusController({
     required this._send,
+    this._onStored,
     FocusStore? store,
     FocusDevice? device,
     DateTime Function()? clock,
@@ -52,7 +54,10 @@ class FocusController extends ChangeNotifier {
     final current = _current;
     if (current != null && identical(_currentApi, api)) return current;
     _currentApi = api;
-    return _current = FocusController(send: apiSender(api));
+    return _current = FocusController(
+      send: apiSender(api),
+      onStored: (reply) => CityController.of(api).sessionStored(reply),
+    );
   }
 
   static FocusSender apiSender(ProfileApi api) => (body) async {
@@ -66,6 +71,9 @@ class FocusController extends ChangeNotifier {
       };
 
   final FocusSender _send;
+
+  /// ردّ الخادم على كل جلسة حُفظت («مدينتي» تعرف منه المجموع قبلها).
+  final Future<void> Function(Map<String, dynamic> reply)? _onStored;
   final FocusStore _store;
   final FocusDevice _device;
   final DateTime Function() _clock;
@@ -365,6 +373,7 @@ class FocusController extends ChangeNotifier {
         await _save();
       }
       _tell(id, stored ? FocusSaveStatus.saved : (refused ? FocusSaveStatus.refused : FocusSaveStatus.queued), reply);
+      if (stored) await _onStored?.call(reply.body);
     }
     // بقي بلا محاولة (انقطع الاتصال قبله).
     for (final e in _state.queue) {

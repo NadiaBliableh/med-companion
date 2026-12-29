@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../city/city_screen.dart';
 import '../l10n/app_language.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
@@ -25,7 +26,13 @@ Future<void> openFocusScreen(
 }) =>
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute(
-        builder: (_) => FocusScreen(controller: controller, api: api, onSignedOut: onSignedOut),
+        builder: (context) => FocusScreen(
+          controller: controller,
+          api: api,
+          onSignedOut: onSignedOut,
+          // المدينة تنتظر وصول الجلسة التي انتهت الآن، فتظهر ساعاتها.
+          onOpenCity: () => openCityScreen(context, api: api, onSignedOut: onSignedOut, after: controller.flush()),
+        ),
       ),
     );
 
@@ -45,7 +52,7 @@ class FocusScreen extends StatefulWidget {
   final FocusContentBuilder? contentBuilder;
   final StudyServices? study;
 
-  /// يفتح «مدينتي». null ⇒ لا زر (صفحة المدينة لم تُضف بعد).
+  /// يفتح «مدينتي» من شاشة النهاية. null ⇒ لا زر.
   final VoidCallback? onOpenCity;
 
   @override

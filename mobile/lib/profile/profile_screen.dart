@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../city/city_card.dart';
+import '../city/city_controller.dart';
 import '../focus/focus_controller.dart';
 import '../focus/focus_sheet.dart';
 import '../l10n/app_language.dart';
@@ -63,6 +65,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
     // أحداث معلّقة (بلا اتصال سابقًا) تُرسل أولًا ليظهر الـstreak محدّثًا. بحدّ 3 ثوانٍ.
     await _flushActivity();
+    if (!mounted) return;
+    CityController.of(widget.api).refresh().ignore(); // بطاقة «مدينتي»: لا ننتظرها
     try {
       final r = await Future.wait<Object>([
         widget.api.getOverview(),
@@ -133,6 +137,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await Future.wait([
         ?ActivityReporter.instance?.flush(),
         FocusController.of(widget.api).flush(),
+        CityController.of(widget.api).flush(),
       ]).timeout(const Duration(seconds: 3));
     } catch (_) {}
   }
@@ -225,6 +230,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
     }
     final stats = _StatsCard(overview: o);
+    final city = CityCard(api: widget.api, onSignedOut: widget.onSignedOut, onClosed: _load);
     final next = _ContinueCard(data: o.continueLearning, onContinue: _openLesson);
     final week = _WeekCard(days: o.weekly);
     final links = _LinksCard(
@@ -258,7 +264,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Expanded(
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [stats, const SizedBox(height: 16), links])),
+                        children: [stats, const SizedBox(height: 16), city, const SizedBox(height: 16), links])),
                 const SizedBox(width: 16),
                 Expanded(
                     child: Column(
@@ -267,7 +273,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
             )
           else
-            for (final (i, card) in [stats, next, week, links].indexed) ...[
+            for (final (i, card) in [stats, city, next, week, links].indexed) ...[
               if (i > 0) const SizedBox(height: 16),
               card,
             ],

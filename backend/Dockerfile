@@ -29,7 +29,8 @@ COPY --chown=app:app mobile/web/patient_station ./station
 COPY --chown=app:app mobile/web/heart_explorer ./heart
 # 3D body explorer (public static pages), served at /body for the Anatomy tab.
 COPY --chown=app:app mobile/web/body_explorer ./body
-# City journey rules (data.json), read by the API to check saved city layouts.
+# City journey page (public static pages), served at /journey for "My city". The API
+# reads data.json from the same folder to check saved city layouts.
 COPY --chown=app:app mobile/web/city_journey ./journey
 
 ENV STATION_DIR=/app/station \

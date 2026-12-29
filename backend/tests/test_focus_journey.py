@@ -375,6 +375,11 @@ def test_journey_state():
         s = journey.get_journey(a)
         check("state after it: two open cities, Jenin is current",
               s["open_cities"] == ["nablus", "jenin"] and s["current_city"]["id"] == "jenin", s)
+        s = router.read_my_journey(Response(), session={"id": a, "role": "student"})
+        check("open cities come with their names (the picture may show an older one)",
+              s["open_city_names"] == [
+                  {"id": "nablus", "name_ar": "نابلس", "name_en": "Nablus"},
+                  {"id": "jenin", "name_ar": "جنين", "name_en": "Jenin"}], s)
 
         z = _mk_student(c, "City Z")
         _hours(c, z, 1000)

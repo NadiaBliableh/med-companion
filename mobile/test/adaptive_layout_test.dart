@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mobile/abg_trainer/abg_repository.dart';
 import 'package:mobile/abg_trainer/abg_screens.dart';
+import 'package:mobile/city/city_screen.dart';
 import 'package:mobile/curriculum/spiral_destinations.dart';
 import 'package:mobile/ecg_trainer/ecg_exercise_screen.dart';
 import 'package:mobile/ecg_trainer/ecg_repository.dart';
@@ -122,6 +123,16 @@ ProfileApi _api() => ProfileApi(
                   'chief_complaint': 'I cannot catch my breath',
                 }
             ]
+          };
+        } else if (path.endsWith('/me/journey')) {
+          body = {
+            'total_study_seconds': 5400,
+            'hours': 1.5,
+            'current_city': {'id': 'nablus', 'name_ar': 'نابلس', 'name_en': 'Nablus'},
+            'open_cities': ['nablus'],
+            'next_city': {'id': 'jenin', 'name_ar': 'جنين', 'name_en': 'Jenin', 'seconds_left': 138600},
+            'next_item': {'id': 'bench', 'name_ar': 'مقعد', 'name_en': 'Bench', 'seconds_left': 1800},
+            'cities': {'nablus': []},
           };
         } else if (path.endsWith('/profile-overview')) {
           body = {
@@ -252,6 +263,7 @@ final Map<String, Widget Function()> screens = {
       ),
   'OSCE library': () => OsceLibraryScreen(api: _api()),
   'profile': () => ProfileScreen(api: _api(), onSignedOut: () {}),
+  'my city': () => CityScreen(api: _api(), onSignedOut: () {}),
   'login': () => const LoginScreen(),
   '3D heart': () => const SpiralHeartExplorerScreen(title: '3D heart explorer'),
 };

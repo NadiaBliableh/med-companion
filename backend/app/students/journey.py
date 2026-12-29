@@ -57,6 +57,11 @@ def get_journey(student_id):
         "current_city": {"id": current["id"], "name_ar": current["ar"],
                          "name_en": current["en"]},
         "open_cities": [c["id"] for c in rules.cities[:n]],
+        # صورة البطاقة قد تكون لمدينة أقدم من الحالية، فيلزم اسمها.
+        "open_city_names": [
+            {"id": c["id"], "name_ar": c["ar"], "name_en": c["en"]}
+            for c in rules.cities[:n]
+        ],
         "next_city": rules.next_city(total),
         "next_item": rules.next_item(total),
         "cities": {c["id"]: saved.get(c["id"], []) for c in rules.cities},

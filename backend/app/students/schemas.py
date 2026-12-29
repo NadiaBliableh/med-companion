@@ -316,6 +316,7 @@ class JourneyResponse(BaseModel):
     hours: float
     current_city: JourneyName
     open_cities: list[str]
+    open_city_names: list[JourneyName]
     next_city: JourneyNext | None
     next_item: JourneyNext | None
     cities: dict[str, list[PlacedItem]]
