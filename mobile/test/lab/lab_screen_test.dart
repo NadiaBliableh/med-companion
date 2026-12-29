@@ -1,0 +1,402 @@
+// شاشة المختبر: ما يُرسل للصفحة، الاستئناف، الإنهاء مرة واحدة بلا تقييم، الفشل وإعادة المحاولة،
+// تغيير اللغة، تقليل الحركة، المقاسات، ثم القناة LabBridge عبر WebView وهمي.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/focus/focus_bar.dart';
+import 'package:mobile/l10n/app_language.dart';
+import 'package:mobile/lab/lab_bridge.dart';
+import 'package:mobile/lab/lab_models.dart';
+import 'package:mobile/lab/lab_screen.dart';
+import 'package:mobile/lab/lab_surface.dart';
+import 'package:mobile/osce_prep/prep_progress.dart';
+import 'package:mobile/services/activity_reporter.dart';
+import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
+
+const _id = 'bs.cvs.ecg-basics-lab';
+
+Finder _k(String key) => find.byKey(ValueKey(key));
+
+class _DiskBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async => ByteData.sublistView(File(key).readAsBytesSync());
+}
+
+class _BrokenBundle extends CachingAssetBundle {
+  bool broken = true;
+  @override
+  Future<ByteData> load(String key) async =>
+      broken ? throw FlutterError('no $key') : ByteData.sublistView(File(key).readAsBytesSync());
+}
+
+class _FakeSurface implements LabSurface {
+  _FakeSurface(this._onMessage, this.onLoadError);
+  final ValueChanged<LabMessage> _onMessage;
+  final VoidCallback onLoadError;
+  final List<Map<String, String>> loads = [];
+  bool interactive = false, disposed = false;
+
+  void post(String type, [Map<String, Object?> payload = const {}]) => _onMessage(LabMessage(type, payload));
+  void step(int i, String id) => post('lab.step', {'id': id, 'index': i, 'total': 10});
+  void ready() => post('lab.ready', {'id': _id, 'version': 1});
+
+  @override
+  void load(Map<String, String> query) => loads.add(query);
+  @override
+  void setInteractive(bool on) => interactive = on;
+  @override
+  Widget build() => const SizedBox.expand();
+  @override
+  void dispose() => disposed = true;
+}
+
+void main() {
+  late MemoryPrepProgressStore store;
+  late NavigatorState navigator;
+  _FakeSurface? page;
+
+  setUp(() {
+    appLanguage.value = 'en';
+    store = MemoryPrepProgressStore();
+    page = null;
+  });
+  tearDown(() {
+    appLanguage.value = 'en';
+    ActivityReporter.instance = null;
+  });
+
+  Widget screen({String id = _id, AssetBundle? bundle, bool supported = true}) => LabLessonScreen(
+        lessonId: id,
+        repository: LabRepository(bundle: bundle ?? _DiskBundle()),
+        progressStore: store,
+        surfaceFactory: ({required onMessage, required onLoadError, required background}) =>
+            supported ? page = _FakeSurface(onMessage, onLoadError) : null,
+      );
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+  }
+
+  /// فوق صفحة أخرى، كما تُفتح من المنهج.
+  Future<void> open(WidgetTester tester, Widget lab,
+      {Size size = const Size(375, 812), double scale = 1, bool still = false}) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = size;
+    addTearDown(tester.view.reset);
+    final key = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(MaterialApp(
+      key: UniqueKey(),
+      navigatorKey: key,
+      theme: ThemeData(brightness: Brightness.dark, scaffoldBackgroundColor: const Color(0xFF050608)),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale), disableAnimations: still),
+        child: child!,
+      ),
+      home: const Scaffold(body: Text('home')),
+    ));
+    navigator = key.currentState!;
+    unawaited(navigator.push(MaterialPageRoute<void>(builder: (_) => lab)));
+    await settle(tester);
+  }
+
+  Future<PrepLessonProgress?> saved() async => (await store.load()).peek(_id);
+
+  testWidgets('opens the lesson with language and app colours; touch only when ready', (tester) async {
+    await open(tester, screen());
+    expect(page!.loads.single, {
+      'lesson': 'ecg-basics', 'lang': 'en', 'step': '0', //
+      'primary': '4FD1C5', 'onPrimary': '050608', 'background': '050608', 'surface': page!.loads.single['surface'],
+      'text': 'FFFFFF', 'muted': page!.loads.single['muted'], 'border': page!.loads.single['border'],
+    });
+    expect(_k('lab-loading'), findsOneWidget);
+    expect(page!.interactive, isFalse);
+    expect(FocusBarZone.current.value, FocusBarMode.slim);
+    page!
+      ..step(0, 'watch')
+      ..ready();
+    await settle(tester);
+    expect(_k('lab-loading'), findsNothing);
+    expect(page!.interactive, isTrue);
+    expect((await saved())!.started, isFalse, reason: 'opening is not starting');
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(page!.disposed, isTrue);
+    expect(FocusBarZone.current.value, FocusBarMode.full);
+  });
+
+  testWidgets('resumes at the last step; a finished lesson opens from the start', (tester) async {
+    await open(tester, screen());
+    page!
+      ..step(0, 'watch')
+      ..ready()
+      ..step(1, 'p-wave')
+      ..step(2, 'pr')
+      ..step(1, 'p-wave');
+    await settle(tester);
+    final p = (await saved())!;
+    expect((p.lastStep, p.furthest, p.total, p.completed), ('p-wave', 2, 10, false));
+
+    await open(tester, screen());
+    expect(page!.loads.single['step'], '1');
+    page!
+      ..step(1, 'p-wave')
+      ..ready()
+      ..step(9, 'summary');
+    await settle(tester);
+    page!.post('lab.completed', {'id': _id, 'predictions': {'pr': false}, 'challenge': [false, true]});
+    await settle(tester);
+
+    await open(tester, screen());
+    expect(page!.loads.single['step'], '0');
+    page!
+      ..step(0, 'watch')
+      ..ready();
+    await settle(tester);
+    expect((await saved())!.completed, isTrue, reason: 'opening again keeps it finished');
+  });
+
+  testWidgets('finish: complete once, an activity, back to the list, and nothing graded', (tester) async {
+    final sent = <Map<String, dynamic>>[];
+    ActivityReporter.instance = ActivityReporter(
+        send: (body) async {
+          sent.add(body);
+          return 200;
+        },
+        store: MemoryActivityQueueStore());
+    await open(tester, screen());
+    page!
+      ..post('lab.completed', {'id': _id}) // before ready: ignored
+      ..step(0, 'watch')
+      ..ready()
+      ..post('lab.completed', {'id': 'bs.cvs.other'}); // another lesson: ignored
+    await settle(tester);
+    expect((await saved())!.completed, isFalse);
+
+    final done = {'id': _id, 'predictions': {'pr': true, 't-wave': false}, 'challenge': [true, false, true, true]};
+    page!
+      ..post('lab.completed', done)
+      ..post('lab.completed', done); // double tap
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+    final p = (await saved())!;
+    expect(p.completed, isTrue);
+    expect(p.answers, isEmpty);
+    expect((p.quizCorrect, p.quizTotal), (null, null));
+    expect(jsonEncode(p.toJson()), isNot(anyOf(contains('predictions'), contains('challenge'))));
+    expect([for (final e in sent) (e['kind'], e['ref'])], [('lesson', _id)]);
+    expect(jsonEncode(sent), isNot(contains('predictions')));
+  });
+
+  for (final (name, fail) in <(String, void Function(WidgetTester, _FakeSurface))>[
+    ('no connection', (_, s) => s.onLoadError()),
+    ('the page reports an error', (_, s) => s.post('lab.error', {'reason': 'data'})),
+    ('another lesson answered', (_, s) => s.post('lab.ready', {'id': 'bs.cvs.other'})),
+  ]) {
+    testWidgets('failure: $name, a message, and Retry opens the same step', (tester) async {
+      await open(tester, screen());
+      page!.step(4, 'st');
+      fail(tester, page!);
+      await settle(tester);
+      expect(_k('lab-error'), findsOneWidget);
+      expect(page!.interactive, isFalse);
+      await tester.tap(find.text('Retry'));
+      await settle(tester);
+      expect(_k('lab-loading'), findsOneWidget);
+      expect([for (final q in page!.loads) q['step']], ['0', '4']);
+      page!.ready();
+      await settle(tester);
+      expect(_k('lab-error'), findsNothing);
+      expect(page!.interactive, isTrue);
+    });
+  }
+
+  testWidgets('failure: no answer in time; a late failure after ready also shows', (tester) async {
+    await open(tester, screen());
+    await tester.pump(LabLessonScreen.loadTimeout);
+    await settle(tester);
+    expect(find.textContaining('took too long'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
+    await settle(tester);
+    page!.ready();
+    await settle(tester);
+    await tester.pump(LabLessonScreen.loadTimeout);
+    expect(_k('lab-error'), findsNothing, reason: 'the timer stopped at ready');
+  });
+
+  testWidgets('unknown lesson, unreadable files, and a platform without a viewer', (tester) async {
+    await open(tester, screen(id: 'bs.cvs.nothing'));
+    expect(find.text('This lesson is not available yet.'), findsOneWidget);
+    expect(page, isNull);
+
+    final bundle = _BrokenBundle();
+    await open(tester, screen(bundle: bundle));
+    expect(find.text('Could not load the lesson.'), findsOneWidget);
+    bundle.broken = false;
+    await tester.tap(find.text('Retry'));
+    await settle(tester);
+    expect(page!.loads, hasLength(1));
+
+    await open(tester, screen(supported: false));
+    expect(find.textContaining('available on web, Android and iOS'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+  });
+
+  testWidgets('language change reloads at the same step; reduced motion is passed on', (tester) async {
+    await open(tester, screen(), still: true);
+    expect(page!.loads.single['motion'], 'reduce');
+    page!
+      ..step(0, 'watch')
+      ..ready()
+      ..step(6, 'rate');
+    await settle(tester);
+    appLanguage.value = 'ar';
+    await settle(tester);
+    expect(page!.loads, hasLength(2));
+    expect((page!.loads.last['lang'], page!.loads.last['step']), ('ar', '6'));
+  });
+
+  testWidgets('a dialog above the lesson takes the touch away from the page', (tester) async {
+    await open(tester, screen());
+    page!.ready();
+    await settle(tester);
+    unawaited(showDialog<void>(context: navigator.context, builder: (_) => const Dialog(child: Text('above'))));
+    await settle(tester);
+    expect(page!.interactive, isFalse);
+    navigator.pop();
+    await settle(tester);
+    expect(page!.interactive, isTrue);
+  });
+
+  testWidgets('375, 744 and 1133 wide, both languages, large text: no overflow', (tester) async {
+    for (final size in const [Size(375, 812), Size(744, 1133), Size(1133, 744)]) {
+      for (final lang in ['en', 'ar']) {
+        for (final scale in [1.0, 1.6]) {
+          appLanguage.value = lang;
+          await open(tester, screen(), size: size, scale: scale);
+          page!.ready();
+          await settle(tester);
+          expect(find.text(lang == 'ar' ? 'مختبر تفاعلي' : 'Interactive lab'), findsOneWidget);
+          expect(tester.getSize(_k('lab-page')).width, size.width, reason: 'the page gets the full width');
+          page!.onLoadError();
+          await settle(tester);
+          expect(find.text(lang == 'ar' ? 'إعادة المحاولة' : 'Retry'), findsOneWidget);
+          expect(tester.takeException(), isNull, reason: '$size $lang $scale');
+        }
+      }
+    }
+  });
+
+  group('in the WebView', () {
+    late _FakePlatform platform;
+    setUp(() => WebViewPlatform.instance = platform = _FakePlatform());
+    Widget real() => LabLessonScreen(
+        lessonId: _id, repository: LabRepository(bundle: _DiskBundle()), progressStore: store);
+
+    testWidgets('LabBridge carries the messages; about:blank on leaving', (tester) async {
+      await open(tester, real());
+      final web = platform.controller!;
+      final uri = web.loaded.single;
+      expect(uri.path, '/lab/index.html');
+      expect(uri.queryParameters['lesson'], 'ecg-basics');
+      expect(uri.hasFragment, isFalse, reason: 'no token');
+      web
+        ..post('lab.step', {'id': 'watch', 'index': 0, 'total': 10})
+        ..post('lab.ready', {'id': _id})
+        ..post('lab.step', {'id': 'p-wave', 'index': 1, 'total': 10});
+      await settle(tester);
+      expect(_k('lab-loading'), findsNothing);
+      expect((await saved())!.lastStep, 'p-wave');
+      web.post('lab.completed', {'id': _id, 'predictions': {}, 'challenge': []});
+      await tester.pumpAndSettle();
+      expect((await saved())!.completed, isTrue);
+      expect(find.text('home'), findsOneWidget);
+      expect(web.loaded.last.toString(), 'about:blank');
+    });
+
+    testWidgets('a server without /lab (404) shows the message', (tester) async {
+      await open(tester, real());
+      final uri = platform.controller!.loaded.single;
+      platform.delegate!.onHttpError!(HttpResponseError(
+        request: WebResourceRequest(uri: uri),
+        response: WebResourceResponse(uri: uri, statusCode: 404),
+      ));
+      await settle(tester);
+      expect(find.text('Retry'), findsOneWidget);
+    });
+  });
+}
+
+// ------------------------------ WebView وهمي ------------------------------
+
+class _FakePlatform extends WebViewPlatform {
+  _FakeController? controller;
+  _FakeDelegate? delegate;
+
+  @override
+  PlatformWebViewController createPlatformWebViewController(PlatformWebViewControllerCreationParams params) =>
+      controller = _FakeController(params);
+  @override
+  PlatformNavigationDelegate createPlatformNavigationDelegate(PlatformNavigationDelegateCreationParams params) =>
+      delegate = _FakeDelegate(params);
+  @override
+  PlatformWebViewWidget createPlatformWebViewWidget(PlatformWebViewWidgetCreationParams params) => _FakeWidget(params);
+}
+
+class _FakeController extends PlatformWebViewController {
+  _FakeController(super.params) : super.implementation();
+  final List<Uri> loaded = [];
+  final Map<String, void Function(JavaScriptMessage)> _channels = {};
+
+  void post(String type, [Map<String, Object?> payload = const {}]) => _channels['LabBridge']!(
+      JavaScriptMessage(message: jsonEncode({'source': 'break-it-lab', 'type': type, 'payload': payload})));
+
+  @override
+  Future<void> loadRequest(LoadRequestParams params) async => loaded.add(params.uri);
+  @override
+  Future<void> runJavaScript(String javaScript) async {}
+  @override
+  Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {}
+  @override
+  Future<void> setBackgroundColor(Color color) async {}
+  @override
+  Future<void> addJavaScriptChannel(JavaScriptChannelParams params) async =>
+      _channels[params.name] = params.onMessageReceived;
+  @override
+  Future<void> setPlatformNavigationDelegate(PlatformNavigationDelegate handler) async {}
+}
+
+class _FakeDelegate extends PlatformNavigationDelegate {
+  _FakeDelegate(super.params) : super.implementation();
+  HttpResponseErrorCallback? onHttpError;
+
+  @override
+  Future<void> setOnNavigationRequest(NavigationRequestCallback c) async {}
+  @override
+  Future<void> setOnPageStarted(PageEventCallback c) async {}
+  @override
+  Future<void> setOnPageFinished(PageEventCallback c) async {}
+  @override
+  Future<void> setOnProgress(ProgressCallback c) async {}
+  @override
+  Future<void> setOnWebResourceError(WebResourceErrorCallback c) async {}
+  @override
+  Future<void> setOnHttpError(HttpResponseErrorCallback c) async => onHttpError = c;
+  @override
+  Future<void> setOnUrlChange(UrlChangeCallback c) async {}
+  @override
+  Future<void> setOnHttpAuthRequest(HttpAuthRequestCallback c) async {}
+  @override
+  Future<void> setOnSSlAuthError(SslAuthErrorCallback c) async {}
+}
+
+class _FakeWidget extends PlatformWebViewWidget {
+  _FakeWidget(super.params) : super.implementation();
+  @override
+  Widget build(BuildContext context) => const SizedBox.expand();
+}

@@ -230,6 +230,10 @@ def test_overview_calculations():
               a_ov["stats"]["overall_progress_percentage"]
               == round(1 / published_total * 100, 2),
               a_ov["stats"]["overall_progress_percentage"])
+        check("A lesson counts behind the percentage",
+              a_ov["stats"]["completed_lessons"] == 1
+              and a_ov["stats"]["published_lessons"] == published_total,
+              a_ov["stats"])
         check("A continue = Heart Anatomy (en), order 2 of 5",
               cl and cl["lesson_title"] == "Heart Anatomy"
               and cl["subject_title"] == "Cardiovascular System"

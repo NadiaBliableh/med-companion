@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../focus/focus_bar.dart';
 import '../l10n/app_language.dart';
 import '../profile/profile_theme.dart';
 import '../services/auth_service.dart';
@@ -50,7 +51,9 @@ class PatientStationScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FocusBarZone(mode: FocusBarMode.quiet, child: _station(context));
+
+  Widget _station(BuildContext context) {
     if (_inAppWebView) return StationWebViewScreen(caseId: caseId, mode: mode);
     final rtl = appTextDirection == TextDirection.rtl;
     return Directionality(

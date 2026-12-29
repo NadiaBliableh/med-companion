@@ -348,6 +348,22 @@
               }
             },
             {
+              "kind": "interactive_lab",
+              "lesson_id": "bs.cvs.conduction-lab",
+              "title": {
+                "ar": "Who sets the beat?",
+                "en": "Who sets the beat?"
+              }
+            },
+            {
+              "kind": "interactive_lab",
+              "lesson_id": "bs.cvs.ecg-basics-lab",
+              "title": {
+                "ar": "Read the line",
+                "en": "Read the line"
+              }
+            },
+            {
               "kind": "heart_explorer",
               "title": {
                 "ar": "مستكشف القلب ثلاثي الأبعاد",

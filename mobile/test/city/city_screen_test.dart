@@ -91,7 +91,7 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets('opens with language and theme, never demo; state after ready', (tester) async {
+  testWidgets('opens with language and theme, never demo nor the app background (the sky); state after ready', (tester) async {
     server.saved[1] = {
       'nablus': [placed('tree', 1, 1)]
     };
@@ -100,7 +100,6 @@ void main() {
       'lang': 'en',
       'primary': '4FD1C5',
       'onPrimary': '050608',
-      'background': '050608',
       'surface': '0D1520',
       'text': 'FFFFFF',
       'muted': '9DB8CB',

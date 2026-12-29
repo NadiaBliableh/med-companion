@@ -3,12 +3,9 @@ import 'package:mobile/focus/focus_device.dart';
 
 class FakeDevice implements FocusDevice {
   int chimes = 0;
-  bool screenOn = false;
 
   @override
   void prepare() {}
-  @override
-  Future<void> keepScreenOn(bool on) async => screenOn = on;
   @override
   Future<void> chime() async => chimes++;
 }

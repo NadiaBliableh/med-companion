@@ -8,8 +8,6 @@ FocusDevice createFocusDevice() => _WebFocusDevice();
 
 class _WebFocusDevice implements FocusDevice {
   web.AudioContext? _audio;
-  web.WakeLockSentinel? _lock;
-  bool _wanted = false;
 
   @override
   void prepare() {
@@ -17,24 +15,6 @@ class _WebFocusDevice implements FocusDevice {
       final audio = _audio ??= web.AudioContext();
       audio.resume();
     } catch (_) {}
-  }
-
-  // المتصفح يحرّر القفل وحده عند إخفاء الصفحة؛ يُطلب من جديد عند كل استئناف.
-  @override
-  Future<void> keepScreenOn(bool on) async {
-    _wanted = on;
-    try {
-      final old = _lock;
-      _lock = null;
-      if (old != null && !old.released) await old.release().toDart;
-      if (!on) return;
-      final lock = await web.window.navigator.wakeLock.request('screen').toDart;
-      if (_wanted) {
-        _lock = lock;
-      } else {
-        await lock.release().toDart;
-      }
-    } catch (_) {} // متصفح بلا دعم، أو صفحة مخفية
   }
 
   @override

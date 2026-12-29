@@ -1,5 +1,5 @@
 // كل ما يحفظه التركيز على الجهاز، في مفتاح واحد من التخزين الآمن (مثل تقدّم المدرّبات):
-// الجلسة غير المنتهية، طابور الجلسات التي لم تصل الخادم، آخر اختيار، وصوت النهاية.
+// الجلسة غير المنتهية، طابور الجلسات التي لم تصل الخادم، وصوت التنبيه.
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -7,19 +7,17 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'focus_models.dart';
 
 class FocusState {
-  FocusState({this.active, List<Map<String, dynamic>>? queue, this.last = const FocusChoice(), this.alerts = true})
+  FocusState({this.active, List<Map<String, dynamic>>? queue, this.alerts = true})
       : queue = queue ?? [];
 
   FocusSession? active;
   final List<Map<String, dynamic>> queue; // أجسام الطلبات كما تُرسل
-  FocusChoice last;
   bool alerts;
 
   Map<String, dynamic> toJson() => {
         'v': 1,
         if (active != null) 'active': active!.toJson(),
         'queue': queue,
-        'last': last.toJson(),
         'alerts': alerts,
       };
 
@@ -29,7 +27,6 @@ class FocusState {
           for (final e in j['queue'] is List ? j['queue'] as List : const [])
             if (e is Map && e['client_id'] is String) Map<String, dynamic>.from(e),
         ],
-        last: FocusChoice.fromJson(j['last']),
         alerts: j['alerts'] != false,
       );
 }

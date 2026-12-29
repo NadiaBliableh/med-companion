@@ -32,11 +32,14 @@ COPY --chown=app:app mobile/web/body_explorer ./body
 # City journey page (public static pages), served at /journey for "My city". The API
 # reads data.json from the same folder to check saved city layouts.
 COPY --chown=app:app mobile/web/city_journey ./journey
+# Break-it lab lessons (public static pages), served at /lab for the app WebView.
+COPY --chown=app:app mobile/web/break_it_lab ./lab
 
 ENV STATION_DIR=/app/station \
     HEART_DIR=/app/heart \
     BODY_DIR=/app/body \
-    JOURNEY_DIR=/app/journey
+    JOURNEY_DIR=/app/journey \
+    LAB_DIR=/app/lab
 
 USER app
 EXPOSE 8001

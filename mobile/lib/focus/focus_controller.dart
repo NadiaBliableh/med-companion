@@ -1,5 +1,5 @@
-// متحكّم التركيز: جلسة واحدة في كل وقت، حفظها على الجهاز، وإرسالها للخادم مرة واحدة عند
-// انتهائها. ما لا يصل يبقى في طابور ويُعاد إرساله بنفس الـUUID. لا علاقة له بأي علامة.
+// متحكّم التركيز: جلسة واحدة في كل وقت، تعدّ حتى يوقفها الطالب، حفظها على الجهاز، وإرسالها
+// للخادم مرة واحدة عند انتهائها. ما لا يصل يبقى في طابور ويُعاد إرساله بنفس الـUUID. لا علاقة له بأي علامة.
 import 'dart:async';
 import 'dart:convert';
 
@@ -22,7 +22,10 @@ class FocusReply {
 /// يرسل جلسة منتهية. أي استثناء = لا اتصال (تبقى في الطابور).
 typedef FocusSender = Future<FocusReply> Function(Map<String, dynamic> body);
 
-enum FocusPhase { idle, session, done, breakTime }
+enum FocusPhase { idle, session, done }
+
+/// رسالة قصيرة في شريط المؤقّت، تختفي وحدها.
+enum FocusNotice { goalReached, breakOver }
 
 class FocusController extends ChangeNotifier {
   FocusController({
@@ -43,21 +46,35 @@ class FocusController extends ChangeNotifier {
   static FocusDevice Function() defaultDevice = defaultFocusDevice;
 
   static const path = '/students/me/focus-sessions';
-  static const _heartbeat = Duration(seconds: 30);
   static const _alertWindow = Duration(seconds: 5);
+  static const noticeLength = Duration(seconds: 8);
 
-  static FocusController? _current;
+  /// متحكّم الحساب المفتوح الآن، أو null قبل تسجيل الدخول وبعد الخروج. يقرؤه شريط المؤقّت.
+  static final ValueNotifier<FocusController?> current = ValueNotifier(null);
   static ProfileApi? _currentApi;
 
   /// المتحكّم الواحد لهذه الجلسة من التطبيق: MainShell والشاشات تطلبه بنفس [api].
   factory FocusController.of(ProfileApi api) {
-    final current = _current;
-    if (current != null && identical(_currentApi, api)) return current;
+    final existing = current.value;
+    if (existing != null && identical(_currentApi, api)) return existing;
     _currentApi = api;
-    return _current = FocusController(
+    return current.value = FocusController(
       send: apiSender(api),
       onStored: (reply) => CityController.of(api).sessionStored(reply),
     );
+  }
+
+  @visibleForTesting
+  static void use(ProfileApi api, FocusController controller) {
+    _currentApi = api;
+    current.value = controller;
+  }
+
+  /// بعد الخروج من الحساب: يختفي الشريط. جلسة لم تنتهِ تبقى محفوظة على الجهاز.
+  static void detach(ProfileApi api) {
+    if (!identical(_currentApi, api)) return;
+    _currentApi = null;
+    current.value = null;
   }
 
   static FocusSender apiSender(ProfileApi api) => (body) async {
@@ -84,87 +101,58 @@ class FocusController extends ChangeNotifier {
 
   FocusState _state = FocusState();
   FocusResult? _result;
-  DateTime? _breakEnds;
-  bool _breakRung = false;
+  FocusNotice? _notice;
+  DateTime? _noticeAt;
   Future<void> _writes = Future.value();
   Future<void>? _flushing;
 
   FocusSession? get active => _state.active;
   FocusResult? get result => _result;
-  FocusChoice get last => _state.last;
+  FocusNotice? get notice => _notice;
   bool get alerts => _state.alerts;
   int get pendingCount => _state.queue.length;
+  bool get onBreak => active?.breakEnds != null;
   DateTime now() => _clock();
 
   FocusPhase get phase => active != null
       ? FocusPhase.session
-      : _breakEnds != null
-          ? FocusPhase.breakTime
-          : _result != null
-              ? FocusPhase.done
-              : FocusPhase.idle;
+      : _result != null
+          ? FocusPhase.done
+          : FocusPhase.idle;
 
-  /// الثواني الباقية (الجلسة أو الاستراحة). تتغيّر وحدها كل ثانية، بلا إعادة بناء الشاشة.
-  final ValueNotifier<int> remaining = ValueNotifier(0);
+  /// ما يعرضه المؤقّت: ثواني الدراسة صعودًا، أو الباقي من الاستراحة. يتغيّر وحده كل ثانية،
+  /// بلا إعادة بناء الشريط كله.
+  final ValueNotifier<int> seconds = ValueNotifier(0);
+
+  /// كم جلسة وصلت الخادم منذ فتح التطبيق (الملف الشخصي يحدّث أرقامه عندها).
+  final ValueNotifier<int> stored = ValueNotifier(0);
 
   Future<void> _save() => _writes = _writes.then((_) => _store.save(_state));
 
-  // ── الاستعادة ──────────────────────────────────────────────────────────────
-
   Future<void> _restore() async {
     _state = await _store.load();
-    final s = active;
-    if (s != null && s.running) {
-      if (s.activity.inApp) {
-        // التطبيق أُغلق أثناء الجلسة: الوقت يقف بعد المهلة، أو عند آخر نبضة إن أُغلق فجأة.
-        final now = _clock();
-        final stop = s.leftAt?.add(focusBackgroundGrace) ?? s.lastSeen ?? s.lastActiveAt;
-        s.pauseAt(stop.isAfter(now) ? now : stop);
-        if (s.isOver(now)) {
-          _finish(now);
-        } else {
-          s.askContinue = true;
-          await _save();
-        }
-      } else if (s.isOver(_clock())) {
-        _finish(_clock()); // انتهت وحدها والتطبيق مغلق: بطولها المخطَّط لا أكثر
-      } else {
-        unawaited(_device.keepScreenOn(true));
-      }
-    }
-    _updateRemaining();
+    tick(); // جلسة بقيت تعدّ والتطبيق مغلق: قد تكون بلغت الهدف أو الحد
     notifyListeners();
     unawaited(flush());
   }
 
   // ── الجلسة ─────────────────────────────────────────────────────────────────
 
-  Future<void> start(FocusChoice choice) async {
+  Future<void> start() async {
+    _device.prepare(); // قبل أي انتظار: المتصفح يسمح بالصوت من الضغطة نفسها
     await ready;
     if (active != null) return;
-    _device.prepare();
     final now = _clock();
     _result = null;
-    _breakEnds = null;
-    _state
-      ..last = choice
-      ..active = (FocusSession(
-        id: _newId(),
-        activity: choice.activity,
-        plannedSeconds: choice.minutes * 60,
-        startedAt: now,
-      )..resumeAt(now));
-    unawaited(_device.keepScreenOn(true));
+    _state.active = FocusSession(id: _newId(), startedAt: now)..resumeAt(now);
     _changed();
     await _save();
   }
 
   void pause() {
     final s = active;
-    if (s == null || !s.running) return;
-    if (_endIfOver(s)) return;
+    if (s == null || !s.running || _endIfAtLimit(s)) return;
     s.pauseAt(_clock());
-    unawaited(_device.keepScreenOn(false));
     _changed();
     unawaited(_save());
   }
@@ -172,172 +160,144 @@ class FocusController extends ChangeNotifier {
   void resume() {
     final s = active;
     if (s == null || s.running) return;
+    _device.prepare();
+    _setNotice(null);
     s.resumeAt(_clock());
-    unawaited(_device.keepScreenOn(true));
     _changed();
     unawaited(_save());
   }
 
-  void addFive() {
+  /// null = بلا هدف. هدف أقل مما دُرس يُعدّ محقَّقًا بلا تنبيه.
+  void setGoal(int? minutes) {
     final s = active;
-    if (s == null || _endIfOver(s) || !s.canExtend) return;
-    s.plannedSeconds += FocusLength.extra * 60;
+    if (s == null) return;
+    _device.prepare();
+    s.goalMinutes = minutes;
+    s.goalReached = s.atGoal(_clock());
+    if (_notice == FocusNotice.goalReached) _setNotice(null);
     _changed();
     unawaited(_save());
   }
 
-  /// إنهاء قبل الموعد: ما دُرس يبقى (دقيقة فأكثر).
-  void end() {
-    if (active != null) _finish(_clock());
+  /// استراحة: الوقت يقف، ولا يعود إلا بضغطة «متابعة».
+  void startBreak() {
+    final s = active;
+    if (s == null || _endIfAtLimit(s)) return;
+    _device.prepare();
+    _setNotice(null);
+    s
+      ..pauseAt(_clock())
+      ..breakEnds = _clock().add(focusBreakLength);
+    _changed();
+    unawaited(_save());
   }
 
-  void lessonOpened(String title) {
-    final s = active;
-    if (s == null || s.lessons.contains(title)) return;
-    s.lessons.add(title);
-    unawaited(_save());
+  /// ما دُرس يُحفظ (دقيقة فأكثر). [showResult] false عند تسجيل الخروج: بلا شاشة نهاية.
+  void end({bool showResult = true}) {
+    if (active == null) return;
+    _finish();
+    if (!showResult) close();
   }
 
   void setAlerts(bool on) {
     _state.alerts = on;
+    if (on) _device.prepare();
     notifyListeners();
     unawaited(_save());
   }
 
-  bool _endIfOver(FocusSession s) {
-    if (!s.running || !s.isOver(_clock())) return false;
-    _finish(_clock());
+  bool _endIfAtLimit(FocusSession s) {
+    if (!s.running || !s.atLimit(_clock())) return false;
+    _finish();
     return true;
   }
 
-  void _finish(DateTime now) {
+  void _finish() {
     final s = active!;
-    final auto = s.isOver(now);
+    final now = _clock();
+    final limit = s.atLimit(now);
     s.pauseAt(now);
-    final result = FocusResult(
-      session: s,
-      endedAt: s.endedAt,
-      status: s.accumulatedMs ~/ 1000 < focusMinSavedSeconds ? FocusSaveStatus.tooShort : FocusSaveStatus.sending,
-    );
+    final seconds = s.accumulatedMs ~/ 1000;
+    final short = seconds < focusMinSavedSeconds;
     // في كتابة واحدة: تخرج من «غير منتهية» وتدخل الطابور، فلا تضيع ولا تتكرر.
     _state.active = null;
-    if (result.status == FocusSaveStatus.sending) _state.queue.add(s.toRequest());
-    _result = result;
-    unawaited(_device.keepScreenOn(false));
-    if (auto && _clock().difference(s.endedAt) < _alertWindow) _ring(); // لا رنين لما انتهى منذ زمن
+    if (!short) _state.queue.add(s.toRequest());
+    _setNotice(null);
+    _result = FocusResult(
+      id: s.id,
+      activeSeconds: seconds,
+      limitReached: limit,
+      status: short ? FocusSaveStatus.tooShort : FocusSaveStatus.sending,
+    );
+    if (limit) _ring(s.endedAt);
     _changed();
     unawaited(_save());
     unawaited(flush());
   }
 
-  void _ring() {
-    if (alerts) unawaited(_device.chime());
+  /// صوت ناعم، إلا إن مرّ وقت على اللحظة نفسها (كان التطبيق في الخلفية أو مغلقًا).
+  void _ring(DateTime at) {
+    if (alerts && _clock().difference(at) < _alertWindow) unawaited(_device.chime());
   }
 
-  // ── الوقت والخلفية ─────────────────────────────────────────────────────────
+  void _setNotice(FocusNotice? notice) {
+    _notice = notice;
+    _noticeAt = notice == null ? null : _clock();
+  }
 
-  /// نبضة كل ثانية من الشاشة. لا تعدّ شيئًا: تقارن الساعة باللحظات المحفوظة فقط.
+  // ── الوقت ──────────────────────────────────────────────────────────────────
+
+  /// نبضة كل ثانية من شريط المؤقّت. لا تعدّ شيئًا: تقارن الساعة باللحظات المحفوظة فقط،
+  /// فلا فرق إن توقفت النبضات في الخلفية.
   void tick() {
-    final now = _clock();
     final s = active;
-    if (s != null) {
-      final away = s.backgroundPauseAt(now);
-      if (away != null) {
-        _pauseAway(s, away);
-      } else if (!_endIfOver(s) && s.running && s.activity.inApp && s.leftAt == null) {
-        final seen = s.lastSeen;
-        if (seen == null || now.difference(seen) >= _heartbeat) {
-          s.lastSeen = now;
-          unawaited(_save());
-        }
-      }
-    } else if (_breakEnds != null && !_breakRung && !now.isBefore(_breakEnds!)) {
-      _breakRung = true;
-      if (now.difference(_breakEnds!) < _alertWindow) _ring();
+    if (s == null || _endIfAtLimit(s)) return;
+    final now = _clock();
+    final breakEnds = s.breakEnds;
+    if (s.running && !s.goalReached && s.atGoal(now)) {
+      s.goalReached = true;
+      _setNotice(FocusNotice.goalReached);
+      _ring(now.subtract(Duration(milliseconds: s.activeMs(now) - s.goalMinutes! * 60000)));
+      notifyListeners();
+      unawaited(_save());
+    } else if (breakEnds != null && !now.isBefore(breakEnds)) {
+      s.breakEnds = null; // تبقى متوقفة مؤقتًا
+      _setNotice(FocusNotice.breakOver);
+      _ring(breakEnds);
+      notifyListeners();
+      unawaited(_save());
+    } else if (_noticeAt != null && now.difference(_noticeAt!) >= noticeLength) {
+      _setNotice(null);
       notifyListeners();
     }
-    _updateRemaining();
-  }
-
-  void _pauseAway(FocusSession s, DateTime at) {
-    if (s.isOver(at)) {
-      _finish(at);
-      return;
-    }
-    s
-      ..pauseAt(at)
-      ..askContinue = true;
-    unawaited(_device.keepScreenOn(false));
-    _changed();
-    unawaited(_save());
-  }
-
-  void wentToBackground() {
-    final s = active;
-    if (s == null || !s.running || !s.activity.inApp || s.leftAt != null) return;
-    s.leftAt = _clock();
-    unawaited(_save());
+    _updateSeconds();
   }
 
   void cameBack() {
-    tick(); // طال الغياب ⇒ إيقاف وسؤال؛ انتهى الوقت ⇒ نهاية
-    final s = active;
-    if (s != null && s.running) {
-      if (s.leftAt != null) {
-        s.leftAt = null;
-        s.lastSeen = _clock();
-        unawaited(_save());
-      }
-      unawaited(_device.keepScreenOn(true)); // الويب يحرّر القفل عند الإخفاء
-    }
+    tick();
     unawaited(flush());
   }
 
-  /// الشاشة أُزيلت والجلسة لم تنتهِ (انتهاء تسجيل الدخول مثلًا): داخل التطبيق تتوقف وتسأل
-  /// عند الرجوع. بلا notify: تُستدعى أثناء هدم الشاشة.
-  void screenClosed() {
-    final s = active;
-    unawaited(_device.keepScreenOn(false));
-    if (s == null || !s.running || !s.activity.inApp) return;
-    s
-      ..pauseAt(_clock())
-      ..askContinue = true;
-    unawaited(_save());
-  }
-
-  // ── بعد النهاية ────────────────────────────────────────────────────────────
-
-  void startBreak() {
-    _device.prepare();
-    _breakEnds = _clock().add(focusBreakLength);
-    _breakRung = false;
-    _changed();
-  }
-
-  bool get breakOver => _breakRung;
-
-  /// إغلاق شاشة النهاية أو الاستراحة.
+  /// إغلاق شاشة النهاية.
   void close() {
     _result = null;
-    _breakEnds = null;
-    _breakRung = false;
     _changed();
   }
 
   void _changed() {
-    _updateRemaining();
+    _updateSeconds();
     notifyListeners();
   }
 
-  void _updateRemaining() {
-    final now = _clock();
+  void _updateSeconds() {
     final s = active;
-    final ends = _breakEnds;
-    remaining.value = s != null
-        ? s.remainingSeconds(now)
-        : ends == null || _breakRung
-            ? 0
-            : (ends.difference(now).inMilliseconds / 1000).ceil().clamp(0, focusBreakLength.inSeconds);
+    final now = _clock();
+    final breakEnds = s?.breakEnds;
+    seconds.value = s == null
+        ? 0
+        : breakEnds == null
+            ? s.activeSeconds(now)
+            : (breakEnds.difference(now).inMilliseconds / 1000).ceil().clamp(0, focusBreakLength.inSeconds);
   }
 
   // ── الإرسال ────────────────────────────────────────────────────────────────
@@ -373,7 +333,10 @@ class FocusController extends ChangeNotifier {
         await _save();
       }
       _tell(id, stored ? FocusSaveStatus.saved : (refused ? FocusSaveStatus.refused : FocusSaveStatus.queued), reply);
-      if (stored) await _onStored?.call(reply.body);
+      if (stored) {
+        await _onStored?.call(reply.body);
+        this.stored.value++;
+      }
     }
     // بقي بلا محاولة (انقطع الاتصال قبله).
     for (final e in _state.queue) {
@@ -383,7 +346,7 @@ class FocusController extends ChangeNotifier {
 
   void _tell(Object? id, FocusSaveStatus status, FocusReply? reply) {
     final r = _result;
-    if (r == null || r.session.id != id) return;
+    if (r == null || r.id != id) return;
     r.status = status;
     if (status == FocusSaveStatus.saved) {
       final total = reply!.body['total_study_seconds'];
@@ -405,7 +368,8 @@ class FocusController extends ChangeNotifier {
       ..active = null
       ..queue.clear();
     _result = null;
-    _breakEnds = null;
+    _setNotice(null);
+    _changed();
     await _save();
   }
 }

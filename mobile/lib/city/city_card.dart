@@ -4,7 +4,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../focus/focus_sheet.dart';
+import '../focus/focus_button.dart';
+import '../focus/focus_controller.dart';
 import '../l10n/app_language.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
@@ -14,12 +15,9 @@ import 'city_models.dart';
 import 'city_screen.dart';
 
 class CityCard extends StatelessWidget {
-  const CityCard({super.key, required this.api, required this.onSignedOut, this.onClosed, this.controller});
+  const CityCard({super.key, required this.api, required this.onSignedOut, this.controller});
   final ProfileApi api;
   final VoidCallback onSignedOut;
-
-  /// بعد جلسة بدأت من البطاقة الفارغة (لتحديث وقت الدراسة).
-  final VoidCallback? onClosed;
   final CityController? controller; // للاختبارات
 
   static const double _sideBySideFrom = 520;
@@ -46,12 +44,17 @@ class CityCard extends StatelessWidget {
         ? (
             'city-card-empty',
             tr('مدينتك تبدأ بجلسة واحدة', 'Your city starts with one session'),
-            ElevatedButton.icon(
-              key: const ValueKey('city-start'),
-              onPressed: () => startFocus(context, api: api, onSignedOut: onSignedOut, onClosed: onClosed),
-              style: focusPrimary,
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: Text(tr('بدء', 'Start'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            ListenableBuilder(
+              listenable: FocusController.of(api),
+              builder: (_, _) => ElevatedButton.icon(
+                key: const ValueKey('city-start'),
+                // أثناء جلسة: لا شيء يبدأ، والمؤقّت في الأعلى.
+                onPressed: FocusController.of(api).active == null ? FocusController.of(api).start : null,
+                style: focusPrimary,
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: Text(tr('بدء التركيز', 'Start focus'),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              ),
             ),
           )
         : c.loaded

@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:mobile/l10n/app_language.dart';
 import 'package:mobile/profile/profile_api.dart';
 import 'package:mobile/profile/profile_screen.dart';
+import 'package:mobile/profile/profile_theme.dart' show formatDuration;
 
 /// خادم وهمي للملف الشخصي: streak يومان، ويوم أمس "studied" بلا وقت تركيز (نشاط ECG مثلًا).
 ProfileApi _api(String lang) => ProfileApi(
@@ -17,7 +18,7 @@ ProfileApi _api(String lang) => ProfileApi(
         final body = req.url.path.endsWith('/profile-overview')
             ? {
                 'profile': {'full_name': 'Test Student', 'study_year': 'year_3', 'preferred_language': lang},
-                'stats': {'current_streak_days': 2, 'total_study_seconds': 600, 'overall_progress_percentage': 0},
+                'stats': {'current_streak_days': 2, 'total_study_seconds': 600, 'overall_progress_percentage': 20, 'completed_lessons': 4, 'published_lessons': 20},
                 'continue_learning': null,
                 'weekly_activity': [
                   for (var i = 14; i <= 20; i++)
@@ -45,7 +46,7 @@ Future<void> _pump(WidgetTester tester, String lang) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(home: ProfileScreen(api: _api(lang), onSignedOut: () {})));
+  await tester.pumpWidget(MaterialApp(key: UniqueKey(), home: ProfileScreen(api: _api(lang), onSignedOut: () {})));
   await tester.pumpAndSettle();
 }
 
@@ -61,14 +62,49 @@ int _dots(WidgetTester tester) => tester
 void main() {
   tearDown(() => changeAppLanguage('en'));
 
-  testWidgets('streak tooltip explains it counts any study activity (English)', (tester) async {
+  testWidgets('tapping a number explains it in one sentence (English)', (tester) async {
     await _pump(tester, 'en');
     expect(find.text('2'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('streak-info')));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('Counts any study activity'), findsOneWidget);
+    expect(find.textContaining('Days in a row with any study activity'), findsOneWidget);
     expect(_dots(tester), 2); // أمس (نشاط بلا تركيز) واليوم
     await tester.pump(const Duration(seconds: 6));
+    for (final (key, text) in const [
+      ('study-info', 'The total time of all focus sessions'),
+      ('lessons-info', 'Lessons completed out of all the lessons'),
+      ('week-info', 'in the last 7 days'),
+    ]) {
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.textContaining(text), findsOneWidget, reason: key);
+      await tester.pump(const Duration(seconds: 6));
+    }
+  });
+
+  testWidgets('lessons are shown as a count, in both languages', (tester) async {
+    await _pump(tester, 'en');
+    expect(find.text('4 of 20'), findsOneWidget);
+    expect(find.text('Lessons completed'), findsOneWidget);
+    await _pump(tester, 'ar');
+    expect(find.text('4 من 20'), findsOneWidget);
+  });
+
+  test('study time in clear words', () {
+    final cases = {
+      0: ('0 min', '0 دقيقة'),
+      59: ('0 min', '0 دقيقة'),
+      45 * 60: ('45 min', '45 دقيقة'),
+      2 * 3600: ('2 h', 'ساعتان'),
+      2 * 3600 + 600: ('2 h 10 min', 'ساعتان و10 دقائق'),
+      11 * 3600 + 60: ('11 h 1 min', '11 ساعة ودقيقة واحدة'),
+    };
+    for (final e in cases.entries) {
+      appLanguage.value = 'en';
+      expect(formatDuration(e.key), e.value.$1);
+      appLanguage.value = 'ar';
+      expect(formatDuration(e.key), e.value.$2);
+    }
   });
 
   testWidgets('streak tooltip in Arabic, RTL', (tester) async {
@@ -77,7 +113,7 @@ void main() {
         TextDirection.rtl);
     await tester.tap(find.byKey(const ValueKey('streak-info')));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('يُحتسب أيّ نشاط دراسي'), findsOneWidget);
+    expect(find.textContaining('أيام متتالية فيها أيّ نشاط دراسي'), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
   });
 }

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../city/city_card.dart';
 import '../city/city_controller.dart';
+import '../focus/focus_button.dart';
 import '../focus/focus_controller.dart';
-import '../focus/focus_sheet.dart';
 import '../l10n/app_language.dart';
 import '../services/activity_reporter.dart';
 import 'account_security_screen.dart';
@@ -35,6 +35,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  late final FocusController _focus = FocusController.of(widget.api);
   ProfileOverview? _overview;
   StudentProfile? _student; // للتعديل (الإيميل والجامعة)
   bool _loading = true;
@@ -45,17 +46,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     appLanguage.addListener(_onLanguageChanged);
+    _focus.stored.addListener(_onFocusStored);
     _load();
   }
 
   @override
   void dispose() {
     appLanguage.removeListener(_onLanguageChanged);
+    _focus.stored.removeListener(_onFocusStored);
     super.dispose();
   }
 
   void _onLanguageChanged() {
     if (mounted) setState(() {});
+  }
+
+  /// جلسة تركيز حُفظت والملف مفتوح: وقت الدراسة والـstreak من جديد.
+  void _onFocusStored() {
+    if (mounted && !_loading && !_loggingOut) _load();
   }
 
   Future<void> _load() async {
@@ -136,7 +144,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       await Future.wait([
         ?ActivityReporter.instance?.flush(),
-        FocusController.of(widget.api).flush(),
+        _focus.flush(),
         CityController.of(widget.api).flush(),
       ]).timeout(const Duration(seconds: 3));
     } catch (_) {}
@@ -144,14 +152,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _logout() async {
     setState(() => _loggingOut = true);
+    _focus.end(showResult: false); // جلسة لم تنتهِ: وقتها يُحفظ لا يُحذف
     // ما لم يصل من أحداث هذا الحساب يُحذف بعد محاولة أخيرة (لا يُرسل باسم حساب آخر).
     await _flushActivity();
-    final focus = FocusController.of(widget.api);
-    if (focus.pendingCount > 0 && !await _confirmLosingFocus()) {
+    if (_focus.pendingCount > 0 && !await _confirmLosingFocus()) {
       if (mounted) setState(() => _loggingOut = false);
       return;
     }
-    await focus.clearForSignOut();
+    await _focus.clearForSignOut();
     await ActivityReporter.instance?.clearPending();
     await widget.api.logout();
     if (mounted) widget.onSignedOut();
@@ -230,7 +238,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
     }
     final stats = _StatsCard(overview: o);
-    final city = CityCard(api: widget.api, onSignedOut: widget.onSignedOut, onClosed: _load);
+    final city = CityCard(api: widget.api, onSignedOut: widget.onSignedOut);
     final next = _ContinueCard(data: o.continueLearning, onContinue: _openLesson);
     final week = _WeekCard(days: o.weekly);
     final links = _LinksCard(
@@ -255,8 +263,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 12),
           _Header(overview: o, onEdit: _edit),
           const SizedBox(height: 16),
-          FocusEntryButton(api: widget.api, onSignedOut: widget.onSignedOut, onClosed: _load),
-          const SizedBox(height: 16),
+          FocusEntryButton(api: widget.api, margin: const EdgeInsets.only(bottom: 16)),
           if (wide)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -412,6 +419,8 @@ class _StatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final done = overview.completedLessons;
+    final all = overview.publishedLessons;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
       decoration: cardDecoration(),
@@ -424,7 +433,9 @@ class _StatsCard extends StatelessWidget {
                 color: const Color(0xFFFF6B4A),
                 value: '${overview.streakDays}',
                 label: tr('أيام متتالية', 'Day streak'),
-                info: streakInfoText(),
+                infoKey: 'streak-info',
+                info: tr('أيام متتالية فيها أيّ نشاط دراسي: درس، أو 5 دقائق تركيز، أو محطة OSCE، أو تمرين.',
+                    'Days in a row with any study activity: a lesson, 5 minutes of focus, an OSCE station or practice.'),
               ),
             ),
             const VerticalDivider(width: 1, color: pCardBorder),
@@ -434,6 +445,9 @@ class _StatsCard extends StatelessWidget {
                 color: pTeal,
                 value: formatDuration(overview.totalStudySeconds),
                 label: tr('وقت الدراسة', 'Studied'),
+                infoKey: 'study-info',
+                info: tr('مجموع وقت جلسات التركيز كلها، وبه تكبر المدينة.',
+                    'The total time of all focus sessions; the city grows with it.'),
               ),
             ),
             const VerticalDivider(width: 1, color: pCardBorder),
@@ -441,8 +455,13 @@ class _StatsCard extends StatelessWidget {
               child: _Stat(
                 icon: Icons.bar_chart,
                 color: pTeal,
-                value: '${overview.overallProgress.round()}%',
-                label: tr('التقدّم العام', 'Overall progress'),
+                value: done == null || all == null
+                    ? '${overview.overallProgress.round()}%'
+                    : tr('$done من $all', '$done of $all'),
+                label: tr('الدروس المكتملة', 'Lessons completed'),
+                infoKey: 'lessons-info',
+                info: tr('الدروس المكتملة من كل الدروس المتاحة في مواد «تعلّم».',
+                    'Lessons completed out of all the lessons available in the Learn subjects.'),
               ),
             ),
           ],
@@ -452,68 +471,75 @@ class _StatsCard extends StatelessWidget {
   }
 }
 
-/// شرح الـstreak (يظهر بالضغط على أيقونة المعلومات بجانبه).
-String streakInfoText() => tr(
-    'يُحتسب أيّ نشاط دراسي: الدروس، جلسات التركيز داخل التطبيق، محطات OSCE، تمارين ECG وABG، ودروس وأنشطة OSCE Prep.',
-    'Counts any study activity: lessons, in-app focus sessions, OSCE stations, ECG and ABG practice, and OSCE Prep lessons and activities.');
-
 class _Stat extends StatelessWidget {
   const _Stat({
     required this.icon,
     required this.color,
     required this.value,
     required this.label,
-    this.info,
+    required this.infoKey,
+    required this.info,
   });
   final IconData icon;
   final Color color;
   final String value;
   final String label;
-  final String? info; // شرح قصير اختياري (Tooltip بالضغط)
+  final String infoKey;
+  final String info; // جملة واحدة، تظهر بالضغط على الرقم
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: color, size: 26),
-          const SizedBox(height: 6),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(value,
-                style: const TextStyle(
-                    color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
-          ),
-          const SizedBox(height: 2),
-          if (info == null)
-            Text(label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: pMuted, fontSize: 12.5))
-          else
-            Tooltip(
-              key: const ValueKey('streak-info'),
-              message: info!,
-              triggerMode: TooltipTriggerMode.tap,
-              showDuration: const Duration(seconds: 5),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(label,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: pMuted, fontSize: 12.5)),
-                  ),
-                  const SizedBox(width: 3),
-                  const Icon(Icons.info_outline, color: pMuted, size: 14),
-                ],
-              ),
+    return _Info(
+      infoKey: infoKey,
+      text: info,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: color, size: 26),
+            const SizedBox(height: 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value,
+                  style: const TextStyle(
+                      color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
             ),
-        ],
+            const SizedBox(height: 2),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(label,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: pMuted, fontSize: 12.5)),
+                ),
+                const SizedBox(width: 3),
+                const Icon(Icons.info_outline, color: pMuted, size: 14),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// رقم يُشرح بالضغط عليه.
+class _Info extends StatelessWidget {
+  const _Info({required this.infoKey, required this.text, required this.child});
+  final String infoKey;
+  final String text;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        key: ValueKey(infoKey),
+        message: text,
+        triggerMode: TooltipTriggerMode.tap,
+        showDuration: const Duration(seconds: 5),
+        child: child,
+      );
 }
 
 // ------------------------------------------------------- continue learning
@@ -669,12 +695,27 @@ class _WeekCard extends StatelessWidget {
                     style: const TextStyle(
                         color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600)),
               ),
-              Text(formatDuration(total),
-                  style: const TextStyle(
-                      color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
-              const SizedBox(width: 4),
-              Text(tr('تركيز', 'focused'),
-                  style: const TextStyle(color: pMuted, fontSize: 13)),
+              Flexible(
+                child: _Info(
+                  infoKey: 'week-info',
+                  text: tr('وقت جلسات التركيز في آخر 7 أيام، ومنها اليوم.',
+                      'Focus session time in the last 7 days, today included.'),
+                  child: Text.rich(
+                    TextSpan(
+                      text: formatDuration(total),
+                      style: const TextStyle(
+                          color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
+                      children: [
+                        TextSpan(
+                            text: tr(' تركيز', ' focused'),
+                            style: const TextStyle(
+                                color: pMuted, fontSize: 13, fontWeight: FontWeight.w400)),
+                      ],
+                    ),
+                    textAlign: TextAlign.end,
+                  ),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 16),

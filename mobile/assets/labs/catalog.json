@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "format": "break_it_lab",
+  "lessons": [
+    {
+      "id": "bs.cvs.conduction-lab",
+      "title": "Who sets the beat?",
+      "status": "available",
+      "asset": "web/break_it_lab/conduction.json"
+    },
+    {
+      "id": "bs.cvs.ecg-basics-lab",
+      "title": "Read the line",
+      "status": "available",
+      "asset": "web/break_it_lab/ecg-basics.json"
+    }
+  ]
+}

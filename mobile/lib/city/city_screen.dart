@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../focus/focus_bar.dart';
 import '../l10n/app_language.dart';
 import '../learn/learn_widgets.dart';
 import '../profile/profile_api.dart';
@@ -250,33 +251,36 @@ class _CityScreenState extends State<CityScreen> with WidgetsBindingObserver {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) unawaited(_leave());
         },
-        child: Directionality(
-          textDirection: appTextDirection,
-          child: Scaffold(
-            appBar: AppBar(
-              backgroundColor: pBackground,
-              surfaceTintColor: Colors.transparent,
-              leading: IconButton(
-                key: const ValueKey('city-back'),
-                tooltip: tr('رجوع', 'Back'),
-                onPressed: _leave,
-                icon: const Icon(Icons.arrow_back, color: Colors.white),
+        child: FocusBarZone(
+          mode: FocusBarMode.quiet,
+          child: Directionality(
+            textDirection: appTextDirection,
+            child: Scaffold(
+              appBar: AppBar(
+                backgroundColor: pBackground,
+                surfaceTintColor: Colors.transparent,
+                leading: IconButton(
+                  key: const ValueKey('city-back'),
+                  tooltip: tr('رجوع', 'Back'),
+                  onPressed: _leave,
+                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                ),
+                title: Text(tr('مدينتي', 'My city'),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
               ),
-              title: Text(tr('مدينتي', 'My city'),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-            ),
-            body: SafeArea(
-              top: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (_shown)
-                    _strip([
-                      if (_tip != null) _tips(_tip!),
-                      if (_c.rejected || _c.waiting) _notice(),
-                    ]),
-                  Expanded(child: _page()),
-                ],
+              body: SafeArea(
+                top: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_shown)
+                      _strip([
+                        if (_tip != null) _tips(_tip!),
+                        if (_c.rejected || _c.waiting) _notice(),
+                      ]),
+                    Expanded(child: _page()),
+                  ],
+                ),
               ),
             ),
           ),

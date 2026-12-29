@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show TextInput;
 import 'services/auth_service.dart';
 //import 'profile/profile_entry.dart';
+import 'focus/focus_bar.dart';
 import 'l10n/app_language.dart';
 import 'shell/main_shell.dart';
 import 'auth/verify_code_screen.dart';
@@ -48,7 +49,8 @@ class MedCompanionApp extends StatelessWidget {
               child: AppLockGuard(
                 navigatorKey: _navigatorKey,
                 loginBuilder: (_) => const LoginScreen(),
-                child: child ?? const SizedBox.shrink(),
+                // مؤقّت التركيز فوق كل الشاشات.
+                child: FocusBarHost(child: child ?? const SizedBox.shrink()),
               ),
             );
           },

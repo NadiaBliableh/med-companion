@@ -111,7 +111,10 @@ class OverviewProfile(BaseModel):
 class OverviewStats(BaseModel):
     current_streak_days: int
     total_study_seconds: int
+    # النسبة = completed_lessons ÷ published_lessons (المنشورة والجاهزة فقط).
     overall_progress_percentage: float
+    completed_lessons: int
+    published_lessons: int
 
 
 class ContinueLearning(BaseModel):
@@ -226,10 +229,8 @@ class WeakAreasResponse(BaseModel):
 # ---------------------------------------------------------------------------
 
 FOCUS_MIN_SECONDS = 60              # أقل من دقيقة لا يُحفَظ
-FOCUS_MIN_PLANNED_SECONDS = 5 * 60
-FOCUS_MAX_PLANNED_SECONDS = 3 * 60 * 60  # مع الدقائق المضافة
-
-FocusActivity = Literal["plan", "lesson", "cards", "quiz", "body", "outside"]
+FOCUS_MIN_GOAL_SECONDS = 5 * 60
+FOCUS_MAX_SECONDS = 3 * 60 * 60     # حدّ الجلسة الواحدة، وأكبر هدف
 
 
 class FocusSessionCreate(BaseModel):
@@ -237,13 +238,15 @@ class FocusSessionCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     client_id: UUID
-    kind: Literal["in_app", "outside"]
-    activity: FocusActivity
-    # الطول النهائي: المختار عند البدء + الدقائق المضافة.
-    planned_seconds: StrictInt = Field(
-        ge=FOCUS_MIN_PLANNED_SECONDS, le=FOCUS_MAX_PLANNED_SECONDS)
+    # كل الجلسات تُحفظ in_app. القيم الأخرى وactivity مقبولة فقط لجلسات بقيت في
+    # طابور نسخة أقدم من التطبيق (لا تضيع دقائقها)، ولا تُخزَّن.
+    kind: Literal["in_app", "outside"] = "in_app"
+    activity: Literal["plan", "lesson", "cards", "quiz", "body", "outside"] | None = None
+    # الهدف الاختياري. الوقت قد يتجاوزه: المؤقّت يكمل بعده.
+    planned_seconds: StrictInt | None = Field(
+        default=None, ge=FOCUS_MIN_GOAL_SECONDS, le=FOCUS_MAX_SECONDS)
     active_seconds: StrictInt = Field(
-        ge=FOCUS_MIN_SECONDS, le=FOCUS_MAX_PLANNED_SECONDS)
+        ge=FOCUS_MIN_SECONDS, le=FOCUS_MAX_SECONDS)
     started_at: datetime
     ended_at: datetime
 
@@ -253,12 +256,6 @@ class FocusSessionCreate(BaseModel):
         if value.utcoffset() is None:
             raise ValueError("The time must include a timezone offset.")
         return value
-
-    @model_validator(mode="after")
-    def check_activity_matches_kind(self):
-        if (self.kind == "outside") != (self.activity == "outside"):
-            raise ValueError("activity does not match kind.")
-        return self
 
 
 class JourneyName(BaseModel):

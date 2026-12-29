@@ -13,6 +13,7 @@ import '../abg_trainer/abg_models.dart';
 import '../curriculum/spiral_models.dart';
 import '../ecg_trainer/ecg_models.dart';
 import '../ecg_trainer/ecg_repository.dart';
+import '../lab/lab_models.dart';
 import '../osce_prep/prep_models.dart';
 import '../osce_prep/prep_repository.dart';
 import '../patient_first/pf_models.dart';
@@ -40,6 +41,7 @@ class StudySection {
   static const viva = 'viva';
   static const ecg = 'ecg';
   static const abg = 'abg';
+  static const lab = 'lab'; // بطاقات المختبر التفاعلي
 }
 
 /// النظام الافتراضي لما لا يطابق أي وسم في topic_map.
@@ -227,7 +229,8 @@ class McqCardProvider extends LessonCardProvider {
 
 /// أسئلة الممتحن. id = `viva:<lesson>:<item>`.
 class VivaCardProvider extends LessonCardProvider {
-  const VivaCardProvider();
+  const VivaCardProvider({this.section = StudySection.viva});
+  final String section;
 
   @override
   CardSource get source => CardSource.viva;
@@ -240,7 +243,7 @@ class VivaCardProvider extends LessonCardProvider {
               id: 'viva:${lesson.id}:${q.id}',
               source: source,
               group: lesson.id,
-              section: StudySection.viva,
+              section: section,
               systems: systems,
               order: 0,
               lessonId: lesson.id,
@@ -311,29 +314,47 @@ List<StudyCard> abgCards(TopicMap map) => [
 // ── البنك ────────────────────────────────────────────────────────────────────
 
 class CardBank {
-  CardBank._(this.cards, this.problems, this.systemOrder) : _byId = {for (final c in cards) c.id: c};
+  CardBank._(this.cards, this.problems, this.systemOrder, [this.afterFinish = const {}]) : _byId = {for (final c in cards) c.id: c};
 
   final List<StudyCard> cards; // بترتيب المنهج
   final List<String> problems; // ids مكرّرة (تُتجاهل الثانية)؛ فارغة في المحتوى الحالي
   final List<String> systemOrder; // ترتيب أنظمة المنهج (للعرض)
+  final Set<String> afterFinish; // دروس لا تظهر بطاقاتها إلا بعد إنهائها (المختبرات)
   final Map<String, StudyCard> _byId;
+
+  /// البنك كما يراه الطالب: بلا بطاقات المختبرات التي لم تُنهَ. [completed] ids الدروس المكتملة.
+  CardBank openedBy(Set<String> completed) => afterFinish.every(completed.contains)
+      ? this
+      : CardBank._(
+          List.unmodifiable([
+            for (final c in cards)
+              if (!afterFinish.contains(c.lessonId) || completed.contains(c.lessonId)) c,
+          ]),
+          problems,
+          systemOrder,
+          afterFinish,
+        );
 
   StudyCard? byId(String id) => _byId[id];
   bool contains(String id) => _byId.containsKey(id);
   int count(CardSource s) => cards.where((c) => c.source == s).length;
 
   /// يبني البنك (دالة خالصة). [spiral] اختياري: بدونه لا سنوات ولا مواد على البطاقات.
+  /// [labs]: بطاقاتها عبر مزوّد كشف الإجابة نفسه، ولا تظهر قبل إنهاء الدرس ([openedBy]).
   factory CardBank.build({
     required List<PrepLesson> lessons,
     required List<EcgExercise> ecg,
     required TopicMap topicMap,
     SpiralCurriculum? spiral,
     List<LessonCardProvider> providers = defaultLessonProviders,
+    List<PrepLesson> labs = const [],
     bool includeAbg = true,
   }) {
     final raw = <StudyCard>[
       for (final lesson in lessons)
         for (final p in providers) ...p.cards(lesson, topicMap.systemsForLesson(lesson.id)),
+      for (final lab in labs)
+        ...const VivaCardProvider(section: StudySection.lab).cards(lab, topicMap.systemsForLesson(lab.id)),
       ...ecgCards(ecg, topicMap),
       if (includeAbg) ...abgCards(topicMap),
     ];
@@ -346,7 +367,10 @@ class CardBank {
     for (final s in spiral?.subjects ?? const <SpiralSubject>[]) {
       for (final l in s.links) {
         final key = switch (l.kind) {
-          SpiralLinkKind.prepLesson || SpiralLinkKind.patientFirstLesson => 'lesson:${l.lessonId}',
+          SpiralLinkKind.prepLesson ||
+          SpiralLinkKind.patientFirstLesson ||
+          SpiralLinkKind.interactiveLab =>
+            'lesson:${l.lessonId}',
           SpiralLinkKind.ecgTrainer => 'ecg',
           SpiralLinkKind.abgTrainer => 'abg',
           _ => null,
@@ -395,12 +419,13 @@ class CardBank {
     for (final s in systemOrder) {
       if (!uniqueSystems.contains(s)) uniqueSystems.add(s);
     }
-    return CardBank._(List.unmodifiable(cards), List.unmodifiable(problems), List.unmodifiable(uniqueSystems));
+    return CardBank._(List.unmodifiable(cards), List.unmodifiable(problems), List.unmodifiable(uniqueSystems),
+        {for (final lab in labs) lab.id});
   }
 }
 
 /// يحمّل البنك من assets: فهرس OSCE Prep ← كل درس متاح، دروس «المريض أولًا» (كويز الخاتمة
-/// عبر المزوّدين أنفسهم)، تمارين ECG، topic_map، المنهج.
+/// عبر المزوّدين أنفسهم)، المختبرات التفاعلية، تمارين ECG، topic_map، المنهج.
 class CardBankLoader {
   CardBankLoader({AssetBundle? bundle, this.providers = defaultLessonProviders})
       : _bundle = bundle ?? rootBundle;
@@ -411,12 +436,14 @@ class CardBankLoader {
   TopicMap? _topicMap;
   PrepCatalog? _catalog;
   PfCatalog? _pfCatalog;
+  LabCatalog? _labCatalog;
   SpiralCurriculum? _spiral;
 
   /// متاحة بعد [load].
   TopicMap? get topicMap => _topicMap;
   PrepCatalog? get catalog => _catalog;
   PfCatalog? get pfCatalog => _pfCatalog; // null إن لم يوجد فهرس «المريض أولًا»
+  LabCatalog? get labCatalog => _labCatalog;
   SpiralCurriculum? get spiral => _spiral;
 
   Future<CardBank> load() async {
@@ -444,6 +471,17 @@ class CardBankLoader {
         } catch (_) {}
       }
     } catch (_) {}
+    final labs = <PrepLesson>[];
+    try {
+      final repo = LabRepository(bundle: _bundle);
+      final labCatalog = _labCatalog = await repo.catalog();
+      for (final ref in labCatalog.lessons) {
+        if (!ref.available) continue;
+        try {
+          labs.add((await repo.lesson(ref)).asPrepLesson());
+        } catch (_) {}
+      }
+    } catch (_) {}
     List<EcgExercise> ecg;
     try {
       ecg = await EcgRepository(bundle: _bundle).exercises();
@@ -455,6 +493,6 @@ class CardBankLoader {
       spiral = _spiral = await SpiralRepository(bundle: _bundle).load();
     } catch (_) {}
     return _bank = CardBank.build(
-        lessons: lessons, ecg: ecg, topicMap: topicMap, spiral: spiral, providers: providers);
+        lessons: lessons, labs: labs, ecg: ecg, topicMap: topicMap, spiral: spiral, providers: providers);
   }
 }

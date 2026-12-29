@@ -148,9 +148,7 @@ def total_study_seconds(connection, student_id):
 
 
 # يوم دراسة (تاريخ محلي Asia/Hebron) = أيّ واحد من:
-#   1) جلسة تركيز study مكتملة >= 300 ثانية (يوم started_at)، داخل التطبيق فقط:
-#      kind='outside' (دراسة خارج التطبيق) لا تُحتسب، و kind الفارغ (صفوف أقدم من
-#      migration 022) يُحتسب كما كان.
+#   1) جلسة تركيز study مكتملة >= 300 ثانية (يوم started_at)، مهما كان kind.
 #   2) درس أكمله الطالب (يوم completed_at).
 #   3) جلسة محطة OSCE مسلَّمة (status='completed') هو صاحبها أو مشارك فيها،
 #      بيوم ended_at (وقت التسليم). جلسة اختبار انتهى وقتها تُغلَق تلقائيًا عند
@@ -165,7 +163,6 @@ _STUDY_DAYS_SQL = """
           AND fs.status = 'completed'
           AND fs.phase = 'study'
           AND fs.accumulated_active_seconds >= %(min_sec)s
-          AND fs.kind IS DISTINCT FROM 'outside'
         UNION
         SELECT (lp.completed_at AT TIME ZONE %(tz)s)::date AS day
         FROM public.lesson_progress AS lp
@@ -555,6 +552,8 @@ def get_profile_overview(user_id):
             "current_streak_days": streak,
             "total_study_seconds": int(stats["total_study_seconds"]),
             "overall_progress_percentage": overall,
+            "completed_lessons": stats["completed_lessons"],
+            "published_lessons": published,
         },
         "continue_learning": continue_learning,
         # studied: نفس تعريف يوم الدراسة في الـstreak (أي نشاط)،

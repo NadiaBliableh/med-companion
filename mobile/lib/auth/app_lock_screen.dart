@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../focus/focus_bar.dart';
 import '../l10n/app_language.dart';
 import '../profile/profile_theme.dart';
 import '../services/app_lock.dart';
@@ -341,13 +342,16 @@ class _AppLockGuardState extends State<AppLockGuard>
       reverseTransitionDuration: Duration.zero,
       pageBuilder: (_, _, _) => PopScope(
         canPop: false,
-        child: AppLockScreen(
-          onUnlocked: _unlocked,
-          onUsePassword: _toLogin,
-          onUnavailable: () async {
-            await AppLock.disable(keepToken: true);
-            _toLogin(keepToken: true);
-          },
+        child: FocusBarZone(
+          mode: FocusBarMode.hidden,
+          child: AppLockScreen(
+            onUnlocked: _unlocked,
+            onUsePassword: _toLogin,
+            onUnavailable: () async {
+              await AppLock.disable(keepToken: true);
+              _toLogin(keepToken: true);
+            },
+          ),
         ),
       ),
     );

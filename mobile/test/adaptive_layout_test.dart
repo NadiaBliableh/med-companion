@@ -24,6 +24,8 @@ import 'package:mobile/learn/subject_outline_screen.dart';
 import 'package:mobile/main.dart' show LoginScreen;
 import 'package:mobile/osce/osce_library_screen.dart';
 import 'package:mobile/osce_prep/prep_progress.dart';
+import 'package:mobile/lab/lab_models.dart';
+import 'package:mobile/lab/lab_screen.dart';
 import 'package:mobile/patient_first/pf_lesson_screen.dart';
 import 'package:mobile/patient_first/pf_models.dart';
 import 'package:mobile/profile/profile_api.dart';
@@ -263,6 +265,11 @@ final Map<String, Widget Function()> screens = {
       ),
   'OSCE library': () => OsceLibraryScreen(api: _api()),
   'profile': () => ProfileScreen(api: _api(), onSignedOut: () {}),
+  'interactive lab': () => LabLessonScreen(
+        lessonId: 'bs.cvs.ecg-basics-lab',
+        repository: LabRepository(bundle: _DiskBundle()),
+        progressStore: MemoryPrepProgressStore(),
+      ),
   'my city': () => CityScreen(api: _api(), onSignedOut: () {}),
   'login': () => const LoginScreen(),
   '3D heart': () => const SpiralHeartExplorerScreen(title: '3D heart explorer'),

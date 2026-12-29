@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../curriculum/spiral_screens.dart';
 import '../ecg_trainer/ecg_screens.dart';
-import '../focus/focus_sheet.dart';
+import '../focus/focus_button.dart';
 import '../l10n/app_language.dart';
 import '../osce/osce_service.dart';
 import '../osce_prep/prep_screens.dart';
@@ -33,7 +33,6 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
   List<Subject>? _subjects;
   bool _loading = true;
   String? _error;
-  int _studyRound = 0; // بعد جلسة تركيز: أرقام «مراجعة اليوم» تُقرأ من جديد
 
   @override
   void initState() {
@@ -151,18 +150,10 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
             style: const TextStyle(color: pMuted, fontSize: 15),
           ),
           const SizedBox(height: 16),
-          FocusEntryButton(
-            api: widget.api,
-            onSignedOut: widget.onSignedOut,
-            onClosed: () => setState(() => _studyRound++),
-          ),
-          const SizedBox(height: 16),
+          FocusEntryButton(api: widget.api, margin: const EdgeInsets.only(bottom: 16)),
           // مدخل «مراجعة اليوم»: خطة دراسة متباعدة ومتداخلة من المحتوى الموجود (على الجهاز).
           AdaptiveGrid(maxColumns: 2, children: [
-            KeyedSubtree(
-              key: ValueKey('study-round-$_studyRound'),
-              child: StudyPlanEntryCard(key: const ValueKey('study-plan-entry'), services: _study),
-            ),
+            StudyPlanEntryCard(key: const ValueKey('study-plan-entry'), services: _study),
             // مدخل قسم OSCE Prep (دروس من ملفات assets، لا تحتاج الخادم).
             PrepCard(
               key: const ValueKey('osce-prep-entry'),

@@ -64,8 +64,9 @@ Authorization: Bearer <access_token>
 |------|---------|
 | `total_study_seconds` | مجموع `accumulated_active_seconds` لجلسات `focus_sessions` حيث `status='completed'` و `phase='study'` لهذا الطالب فقط. تُستبعد جلسات `break`/`running`/`paused`/`cancelled`. |
 | `weekly_activity` | آخر 7 أيام (شامل اليوم) بتوقيت `Asia/Hebron`. `study_seconds`: مجموع وقت جلسات التركيز لكل يوم حسب `started_at` (الأيام بلا تركيز `0`). `studied`: هل اليوم يوم دراسة بنفس تعريف الـstreak (أي نشاط). |
-| `current_streak_days` | أيام دراسة متتالية حتى اليوم (تاريخ محلي `Asia/Hebron`). يوم الدراسة = أيّ واحد من: جلسة `study` مكتملة ≥ 300 ثانية داخل التطبيق (`kind='outside'` لا تُحتسب، و`kind` الفارغ يُحتسب)، درس أكمله، جلسة محطة OSCE مسلَّمة (صاحبها أو مشارك فيها)، أو حدث نشاط (ECG، ABG، OSCE Prep) — انظر `student-activity-api.md`. إذا لم يدرس اليوم لكن درس أمس، لا يُكسر الـstreak. |
-| `overall_progress_percentage` | (دروس الطالب المكتملة والمنشورة ÷ كل الدروس المنشورة) × 100. لا دروس منشورة ⇒ `0`. |
+| `current_streak_days` | أيام دراسة متتالية حتى اليوم (تاريخ محلي `Asia/Hebron`). يوم الدراسة = أيّ واحد من: جلسة `study` مكتملة ≥ 300 ثانية (مهما كان `kind`)، درس أكمله، جلسة محطة OSCE مسلَّمة (صاحبها أو مشارك فيها)، أو حدث نشاط (ECG، ABG، OSCE Prep) — انظر `student-activity-api.md`. إذا لم يدرس اليوم لكن درس أمس، لا يُكسر الـstreak. |
+| `overall_progress_percentage` | (`completed_lessons` ÷ `published_lessons`) × 100. لا دروس منشورة ⇒ `0`. |
+| `completed_lessons` / `published_lessons` | دروس الطالب المكتملة / كل الدروس، المنشورة والجاهزة فقط (`status='published'` و`is_content_ready`). التطبيق يعرضهما «4 من 20». |
 | `continue_learning` | آخر درس بدأه الطالب ولم يكمله (الأحدث حسب `last_accessed_at`)، **بشرط أن يكون منشورًا**؛ فإن أصبح غير منشور يُتخطّى. وإلا أول درس منشور غير مكتمل (بترتيب `subject_id`، `topics.display_order`، `lessons.display_order`)؛ وإذا أكمل الكل أو لا دروس منشورة ⇒ `null`. |
 | `status` (داخل continue_learning) | حالة الدرس وفق `lesson_progress`: `in_progress` (له صف قيد التقدّم) أو `not_started` (لا صف). لا يكون `completed` أبدًا لأن الاختيار يستبعد المكتمل. |
 | `lessons_count` (داخل continue_learning) | عدد الدروس **المنشورة والمتاحة** في نفس الـtopic (مقام تقدّم الـtopic، وهو الـ"5" في "Lesson 2 of 5"). لا يوجد حقل منفصل `published_lessons_in_topic` لأنه يحمل نفس القيمة. |

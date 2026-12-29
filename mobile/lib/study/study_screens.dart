@@ -20,7 +20,7 @@ import '../ecg_trainer/ecg_models.dart';
 import '../ecg_trainer/ecg_repository.dart';
 import '../ecg_trainer/ecg_screens.dart' show EcgExerciseListScreen;
 import '../ecg_trainer/ecg_scoring.dart';
-import '../focus/focus_sheet.dart';
+import '../focus/focus_button.dart';
 import '../l10n/app_language.dart';
 import '../learn/learn_cards.dart' show learnBad, learnGood;
 import '../learn/learn_widgets.dart';
@@ -34,6 +34,8 @@ import '../osce_prep/prep_lesson_screen.dart' show PrepQuestionBlock;
 import '../osce_prep/prep_models.dart';
 import '../osce_prep/prep_progress.dart';
 import '../osce_prep/prep_screens.dart' show PrepCard, PrepScaffold;
+import '../lab/lab_models.dart' show LabCatalog;
+import '../lab/lab_screen.dart' show LabLessonScreen;
 import '../patient_first/pf_lesson_screen.dart' show PatientFirstLessonByIdScreen;
 import '../patient_first/pf_models.dart' show PfCatalog;
 import '../profile/profile_api.dart';
@@ -83,6 +85,7 @@ String studySectionLabel(String section) => switch (section) {
   StudySection.viva => tr('أسئلة الممتحن', 'Examiner questions'),
   StudySection.ecg => tr('تفسير ECG', 'ECG interpretation'),
   StudySection.abg => tr('تفسير ABG', 'ABG interpretation'),
+  StudySection.lab => tr('مختبر تفاعلي', 'Interactive lab'),
   'communication' => tr('التواصل', 'Communication'),
   'safety' => tr('السلامة', 'Safety'),
   _ => tr('أخرى', 'Other'),
@@ -166,9 +169,13 @@ class StudyServices {
 
   /// يحمّل كل شيء. أول مرة: استيراد التقدّم الموجود. [sync]: تحديث المجالات من الخادم.
   Future<StudyContext> load({bool sync = false}) async {
-    final bank = await bankLoader.load();
+    final all = await bankLoader.load();
     final state = await store.load();
     final prep = await _safe(prepStore.load);
+    final bank = all.openedBy({
+      for (final e in (prep?.lessons ?? const <String, PrepLessonProgress>{}).entries)
+        if (e.value.completed) e.key,
+    });
     final ecg = await _safe(ecgStore.load);
     final abg = await _safe(abgStore.load);
     final guide = await _safe(AbgRepository(bundle: bundle).guide);
@@ -190,6 +197,7 @@ class StudyServices {
       topicMap: bankLoader.topicMap ?? const TopicMap(),
       catalog: bankLoader.catalog,
       pfCatalog: bankLoader.pfCatalog,
+      labCatalog: bankLoader.labCatalog,
       spiral: bankLoader.spiral,
       state: state,
       prep: prep,
@@ -210,6 +218,7 @@ class StudyContext {
     required this.ecg,
     this.catalog,
     this.pfCatalog,
+    this.labCatalog,
     this.spiral,
     this.prep,
     this.abg,
@@ -222,6 +231,7 @@ class StudyContext {
   final TopicMap topicMap;
   final PrepCatalog? catalog;
   final PfCatalog? pfCatalog; // دروس «المريض أولًا» (بطاقاتها في البنك نفسه)
+  final LabCatalog? labCatalog; // المختبرات التفاعلية
   final SpiralCurriculum? spiral;
   final StudyState state;
   final PrepProgress? prep;
@@ -261,12 +271,15 @@ class StudyContext {
 
   /// اسم الدرس (محتوى ⇒ إنجليزي دائمًا).
   String lessonTitle(String? id) =>
-      id == null ? '' : (catalog?.lessonById(id)?.title.text ?? pfCatalog?.byId(id)?.title ?? id);
+      id == null ? '' : (catalog?.lessonById(id)?.title.text ?? pfCatalog?.byId(id)?.title ?? labCatalog?.byId(id)?.title ?? id);
 
   bool isPatientFirst(String? id) => id != null && pfCatalog?.byId(id) != null;
 
-  /// شاشة الدرس بمعرّفه: درس «المريض أولًا» أو درس OSCE Prep.
+  bool isLab(String? id) => id != null && labCatalog?.byId(id) != null;
+
+  /// شاشة الدرس بمعرّفه: مختبر تفاعلي أو درس «المريض أولًا» أو درس OSCE Prep.
   Widget lessonScreen(String id) {
+    if (isLab(id)) return LabLessonScreen(lessonId: id, progressStore: services.prepStore);
     final api = services.api;
     return isPatientFirst(id)
         ? PatientFirstLessonByIdScreen(
@@ -453,16 +466,8 @@ class _StudyPlanScreenState extends State<StudyPlanScreen> {
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
         ),
-        // بلا api = الخطة مفتوحة داخل جلسة تركيز أصلًا.
-        if (widget.services.api case final api?) ...[
-          const SizedBox(height: 10),
-          FocusEntryButton(
-            api: api,
-            onSignedOut: widget.services.onSignedOut ?? () {},
-            // الجلسة تراجع بطاقات من نفس المخزن: قراءة جديدة، فلا تُحفظ نسخة قديمة فوقها.
-            onClosed: () => setState(() => _future = widget.services.load()),
-          ),
-        ],
+        if (widget.services.api case final api?)
+          FocusEntryButton(api: api, margin: const EdgeInsets.only(top: 10)),
         if (p.finalDays) ...[
           const SizedBox(height: 10),
           _note(
@@ -687,7 +692,7 @@ class _StudyPlanScreenState extends State<StudyPlanScreen> {
             ),
             style: _outline,
             child: Text(
-              ctx.isPatientFirst(w.lessonId)
+              ctx.isPatientFirst(w.lessonId) || ctx.isLab(w.lessonId)
                   ? tr('الدرس: ${ctx.lessonTitle(w.lessonId)}', 'Lesson: ${ctx.lessonTitle(w.lessonId)}')
                   : tr('درس OSCE Prep: ${ctx.lessonTitle(w.lessonId)}', 'OSCE Prep lesson: ${ctx.lessonTitle(w.lessonId)}'),
             ),

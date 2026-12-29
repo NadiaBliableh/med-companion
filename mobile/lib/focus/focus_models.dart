@@ -1,120 +1,63 @@
 // جلسة التركيز: الحالة والحساب فقط، بلا واجهة ولا مؤقّت.
 // كل الأوقات تُحسب من لحظات محفوظة (بداية، إيقاف، استئناف)، لا من عدّ الثواني، فتبقى
-// صحيحة بعد النوم أو إغلاق التطبيق. الجلسة لا تتجاوز طولها المخطَّط أبدًا.
+// صحيحة في الخلفية وبعد النوم أو إغلاق التطبيق.
 import 'dart:math' as math;
 
 import '../l10n/app_language.dart';
 
-/// ما يُدرَس. لا محطات OSCE: لها وقتها الخاص. [code] ثابت (نفس قائمة الخادم).
-enum FocusActivity {
-  plan('plan'),
-  lesson('lesson'),
-  cards('cards'),
-  quiz('quiz'),
-  body('body'),
-  outside('outside');
-
-  const FocusActivity(this.code);
-  final String code;
-
-  bool get inApp => this != outside;
-  String get kind => inApp ? 'in_app' : 'outside';
-
-  static FocusActivity? fromCode(Object? code) {
-    for (final a in values) {
-      if (a.code == code) return a;
-    }
-    return null;
-  }
-
-  String get label => switch (this) {
-        plan => tr('خطة اليوم', "Today's plan"),
-        lesson => tr('درس', 'A lesson'),
-        cards => tr('البطاقات المستحقة', 'Due cards'),
-        quiz => tr('اختبار قصير', 'A short quiz'),
-        body => tr('الجسم 3D', '3D body'),
-        outside => tr('خارج التطبيق', 'Outside the app'),
-      };
-}
-
-/// حدود الطول بالدقائق (نفس حدود الخادم).
-abstract final class FocusLength {
-  static const List<int> presets = [15, 25, 50];
-  static const int min = 5;
-  static const int max = 180;
-  static const int step = 5;
-  static const int extra = 5; // زر «+5 دقائق»
-  static const int normal = 25;
-}
+/// حدّ الأمان الوحيد: عند 3 ساعات دراسة تتوقف الجلسة وتُحفظ كلها (نفس حدّ الخادم).
+const Duration focusLimit = Duration(hours: 3);
 
 /// أقل من دقيقة لا يُحفَظ.
 const int focusMinSavedSeconds = 60;
 
-/// داخل التطبيق: مهلة في الخلفية قبل الإيقاف المؤقت.
-const Duration focusBackgroundGrace = Duration(seconds: 10);
-
 const Duration focusBreakLength = Duration(minutes: 5);
 
-class FocusChoice {
-  const FocusChoice({this.activity = FocusActivity.plan, this.minutes = FocusLength.normal});
-  final FocusActivity activity;
-  final int minutes;
-
-  Map<String, dynamic> toJson() => {'activity': activity.code, 'minutes': minutes};
-
-  factory FocusChoice.fromJson(Object? j) {
-    final m = j is Map ? j : const {};
-    final minutes = m['minutes'];
-    return FocusChoice(
-      activity: FocusActivity.fromCode(m['activity']) ?? FocusActivity.plan,
-      minutes: minutes is num ? minutes.toInt().clamp(FocusLength.min, FocusLength.max) : FocusLength.normal,
-    );
-  }
+/// الهدف الاختياري بالدقائق (نفس حدود الخادم).
+abstract final class FocusGoal {
+  static const List<int> presets = [25, 50];
+  static const int min = 5;
+  static const int max = 180;
+  static const int step = 5;
 }
 
 class FocusSession {
   FocusSession({
     required this.id,
-    required this.activity,
-    required this.plannedSeconds,
     required this.startedAt,
     this.accumulatedMs = 0,
     this.runningSince,
     DateTime? lastActiveAt,
-    this.leftAt,
-    this.lastSeen,
-    this.askContinue = false,
-    List<String>? lessons,
-  })  : lastActiveAt = lastActiveAt ?? startedAt,
-        lessons = lessons ?? [];
+    this.goalMinutes,
+    this.goalReached = false,
+    this.breakEnds,
+  }) : lastActiveAt = lastActiveAt ?? startedAt;
 
   final String id; // UUID: مفتاح عدم التكرار على الخادم
-  final FocusActivity activity;
-  int plannedSeconds; // الطول المختار + الدقائق المضافة
   final DateTime startedAt;
   int accumulatedMs; // ما دُرس قبل [runningSince]
   DateTime? runningSince; // null = متوقفة مؤقتًا
   DateTime lastActiveAt; // آخر لحظة دراسة: نهاية الجلسة على الخادم
-  DateTime? leftAt; // داخل التطبيق: لحظة الخروج إلى الخلفية
-  DateTime? lastSeen; // داخل التطبيق: آخر نبضة (إن أُغلق التطبيق بلا تنبيه)
-  bool askContinue; // توقفت وحدها ⇒ سؤال عن المتابعة
-  final List<String> lessons; // عناوين الدروس التي فُتحت
+  int? goalMinutes; // null = بلا هدف
+  bool goalReached; // نُبّه عليه (أو كان محقَّقًا عند اختياره)
+  DateTime? breakEnds; // في استراحة: الجلسة متوقفة مؤقتًا
 
   bool get running => runningSince != null;
-  bool get canExtend => plannedSeconds + FocusLength.extra * 60 <= FocusLength.max * 60;
 
   int activeMs(DateTime now) {
     final since = runningSince;
     final run = since == null ? 0 : math.max(0, now.difference(since).inMilliseconds);
-    return math.min(plannedSeconds * 1000, accumulatedMs + run);
+    return math.min(focusLimit.inMilliseconds, accumulatedMs + run);
   }
 
   int activeSeconds(DateTime now) => activeMs(now) ~/ 1000;
 
-  /// الثواني الباقية، مقرّبة للأعلى (لا يظهر 0 قبل النهاية).
-  int remainingSeconds(DateTime now) => ((plannedSeconds * 1000 - activeMs(now)) / 1000).ceil();
+  bool atLimit(DateTime now) => activeMs(now) >= focusLimit.inMilliseconds;
 
-  bool isOver(DateTime now) => activeMs(now) >= plannedSeconds * 1000;
+  bool atGoal(DateTime now) {
+    final goal = goalMinutes;
+    return goal != null && activeMs(now) >= goal * 60000;
+  }
 
   void pauseAt(DateTime at) {
     final since = runningSince;
@@ -123,23 +66,11 @@ class FocusSession {
     lastActiveAt = since.add(Duration(milliseconds: total - accumulatedMs));
     accumulatedMs = total;
     runningSince = null;
-    leftAt = null;
   }
 
   void resumeAt(DateTime at) {
-    if (running) return;
-    runningSince = at;
-    leftAt = null;
-    lastSeen = at;
-    askContinue = false;
-  }
-
-  /// داخل التطبيق فقط: لحظة الإيقاف إن طال الغياب عن المهلة، وإلا null.
-  DateTime? backgroundPauseAt(DateTime now) {
-    final left = leftAt;
-    if (!activity.inApp || !running || left == null) return null;
-    final limit = left.add(focusBackgroundGrace);
-    return now.isBefore(limit) ? null : limit;
+    breakEnds = null;
+    runningSince ??= at;
   }
 
   /// نهاية الجلسة كما تُرسل: آخر لحظة دراسة، ولا تقلّ عن البداية + وقت الدراسة
@@ -151,47 +82,38 @@ class FocusSession {
 
   Map<String, dynamic> toJson() => {
         'id': id,
-        'activity': activity.code,
-        'planned': plannedSeconds,
         'started': startedAt.toUtc().toIso8601String(),
         'ms': accumulatedMs,
         'last': lastActiveAt.toUtc().toIso8601String(),
         if (runningSince != null) 'running': runningSince!.toUtc().toIso8601String(),
-        if (leftAt != null) 'left': leftAt!.toUtc().toIso8601String(),
-        if (lastSeen != null) 'seen': lastSeen!.toUtc().toIso8601String(),
-        if (askContinue) 'ask': true,
-        if (lessons.isNotEmpty) 'lessons': lessons,
+        if (goalMinutes != null) 'goal': goalMinutes,
+        if (goalReached) 'reached': true,
+        if (breakEnds != null) 'break': breakEnds!.toUtc().toIso8601String(),
       };
 
   /// null إن كان المحفوظ ناقصًا أو تالفًا.
   static FocusSession? fromJson(Object? j) {
     if (j is! Map) return null;
     DateTime? at(String key) => j[key] is String ? DateTime.tryParse(j[key] as String) : null;
-    final activity = FocusActivity.fromCode(j['activity']);
     final started = at('started');
-    final planned = j['planned'];
-    if (j['id'] is! String || activity == null || started == null || planned is! num) return null;
+    if (j['id'] is! String || started == null) return null;
     return FocusSession(
       id: j['id'] as String,
-      activity: activity,
-      plannedSeconds: planned.toInt(),
       startedAt: started,
       accumulatedMs: j['ms'] is num ? (j['ms'] as num).toInt() : 0,
       lastActiveAt: at('last'),
       runningSince: at('running'),
-      leftAt: at('left'),
-      lastSeen: at('seen'),
-      askContinue: j['ask'] == true,
-      lessons: [for (final l in (j['lessons'] is List ? j['lessons'] as List : const [])) '$l'],
+      goalMinutes: j['goal'] is num ? (j['goal'] as num).toInt().clamp(FocusGoal.min, FocusGoal.max) : null,
+      goalReached: j['reached'] == true,
+      breakEnds: at('break'),
     );
   }
 
   /// جسم POST /students/me/focus-sessions (بعد الإيقاف).
   Map<String, dynamic> toRequest() => {
         'client_id': id,
-        'kind': activity.kind,
-        'activity': activity.code,
-        'planned_seconds': plannedSeconds,
+        'kind': 'in_app',
+        if (goalMinutes != null) 'planned_seconds': goalMinutes! * 60,
         'active_seconds': accumulatedMs ~/ 1000,
         'started_at': _iso(startedAt),
         'ended_at': _iso(endedAt),
@@ -224,16 +146,15 @@ enum FocusSaveStatus {
 }
 
 class FocusResult {
-  FocusResult({required this.session, required this.endedAt, required this.status});
-  final FocusSession session;
-  final DateTime endedAt;
+  FocusResult({required this.id, required this.activeSeconds, required this.status, this.limitReached = false});
+  final String id;
+  final int activeSeconds;
+  final bool limitReached; // توقفت وحدها عند 3 ساعات
   FocusSaveStatus status;
   int? totalSeconds;
   List<CityName> newItems = const [];
   List<CityName> newCities = const [];
   String? refusal; // رسالة الخادم
-
-  int get activeSeconds => session.accumulatedMs ~/ 1000;
 }
 
 /// «دقيقة واحدة»، «دقيقتان»، «5 دقائق»، «25 دقيقة».

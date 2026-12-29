@@ -134,3 +134,20 @@ if _journey_dir.is_dir():
         _HeartStaticFiles(directory=_journey_dir, html=True),
         name="journey",
     )
+
+
+# ---- المختبر التفاعلي من نفس الأصل (/lab) ----
+# نفس نمط /heart و /body. المسار من LAB_DIR (داخل Docker: /app/lab)، وإن غاب
+# يُستعمل mobile/web/break_it_lab.
+_lab_env = os.environ.get("LAB_DIR", "").strip()
+_lab_dir = (
+    Path(_lab_env)
+    if _lab_env
+    else BASE_DIR.parent / "mobile" / "web" / "break_it_lab"
+)
+if _lab_dir.is_dir():
+    app.mount(
+        "/lab",
+        _HeartStaticFiles(directory=_lab_dir, html=True),
+        name="lab",
+    )

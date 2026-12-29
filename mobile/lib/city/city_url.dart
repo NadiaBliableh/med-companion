@@ -21,11 +21,12 @@ Uri cityBaseUri({String configured = configuredStationUrl, String? apiBase}) {
   );
 }
 
-/// اللغة وألوان التطبيق: نفس ألوان مستكشف الجسم، بالأسماء التي تعرفها هذه الصفحة.
+/// اللغة وألوان التطبيق: نفس ألوان مستكشف الجسم، بالأسماء التي تعرفها هذه الصفحة. بلا
+/// `background`: هو لون السماء فيها، فتبقى زرقاء فاتحة.
 Map<String, String> cityQuery(BuildContext context, String language) {
   final theme = bodyViewerTheme(context);
   return {
     'lang': language == 'ar' ? 'ar' : 'en',
-    for (final k in const ['primary', 'onPrimary', 'background', 'surface', 'text', 'muted', 'border']) k: theme[k]!,
+    for (final k in const ['primary', 'onPrimary', 'surface', 'text', 'muted', 'border']) k: theme[k]!,
   };
 }

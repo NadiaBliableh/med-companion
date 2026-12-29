@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../focus/focus_models.dart' show minutesLabel;
 import '../l10n/app_language.dart';
 
 // نفس ألوان شاشة Create account
@@ -96,13 +97,19 @@ class TealGlow extends StatelessWidget {
       );
 }
 
-/// ثواني -> 7h 45m / 7 س 45 د
+/// ثواني -> «2 h 10 min»، «45 min» / «ساعتان و10 دقائق»، «45 دقيقة».
 String formatDuration(int seconds) {
   final s = seconds < 0 ? 0 : seconds;
   final h = s ~/ 3600;
   final m = (s % 3600) ~/ 60;
-  if (h > 0) return tr('$h س $m د', '${h}h ${m}m');
-  return tr('$m د', '${m}m');
+  if (h == 0) return tr(minutesLabel(m), '$m min');
+  final hours = switch (h) {
+    1 => 'ساعة',
+    2 => 'ساعتان',
+    >= 3 && <= 10 => '$h ساعات',
+    _ => '$h ساعة',
+  };
+  return m == 0 ? tr(hours, '$h h') : tr('$hours و${minutesLabel(m)}', '$h h $m min');
 }
 
 class GradientBackground extends StatelessWidget {

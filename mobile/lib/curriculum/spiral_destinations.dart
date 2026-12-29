@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../abg_trainer/abg_screens.dart';
 import '../ecg_trainer/ecg_screens.dart';
 import '../l10n/app_language.dart';
+import '../lab/lab_screen.dart';
 import '../learn/heart_explorer_view.dart';
 import '../learn/learn_models.dart';
 import '../learn/learn_service.dart';
@@ -47,6 +48,8 @@ Widget spiralDestination(
         stationLibraryBuilder:
             api == null ? null : (_) => OsceLibraryScreen(api: api, onSignedOut: onSignedOut),
       );
+    case SpiralLinkKind.interactiveLab:
+      return LabLessonScreen(lessonId: link.lessonId!);
     case SpiralLinkKind.lesson:
       if (api == null) return _SpiralMessageScreen(title: title);
       return SpiralLessonByKeyScreen(

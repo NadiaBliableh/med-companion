@@ -69,13 +69,12 @@ def _now():
     return datetime.now(timezone.utc)
 
 
-def _body(start, minutes=25, active=None, planned=None, kind="in_app", **over):
+def _body(start, minutes=25, active=None, **over):
+    """كما يرسلها التطبيق: بلا activity، و planned_seconds فقط مع هدف."""
     seconds = round(minutes * 60)
     body = {
         "client_id": str(uuid.uuid4()),
-        "kind": kind,
-        "activity": "outside" if kind == "outside" else "plan",
-        "planned_seconds": planned if planned is not None else max(seconds, 300),
+        "kind": "in_app",
         "active_seconds": active if active is not None else seconds,
         "started_at": start.isoformat(),
         "ended_at": (start + timedelta(seconds=seconds)).isoformat(),
@@ -197,16 +196,37 @@ def test_save_and_idempotency():
         check("one row, saved as study + completed",
               len(rows) == 1 and rows[0]["phase"] == "study"
               and rows[0]["status"] == "completed" and rows[0]["kind"] == "in_app"
-              and rows[0]["activity"] == "plan", rows)
+              and rows[0]["activity"] is None, rows)
+        check("no goal: planned_seconds holds the 3-hour limit",
+              rows[0]["planned_seconds"] == 3 * H, rows)
         b = _mk_student(c, "Focus B")
         sb, _ = _post(b, body)
         check("same client_id from another student is their own session", sb == 201)
 
-        early = _body(_now() - timedelta(minutes=10), minutes=3, planned=1500)
+        early = _body(_now() - timedelta(minutes=10), minutes=3, planned_seconds=1500)
         s, o = _post(a, early)
-        check("ended early: the minutes studied are kept",
+        check("stopped before the goal: the minutes studied are kept",
               s == 201 and o["active_seconds"] == 180
               and o["total_study_seconds"] == 1680, o)
+        past = _body(_now() - timedelta(hours=3), minutes=60, planned_seconds=1500)
+        s, o = _post(a, past)
+        check("past the goal: every minute counts",
+              s == 201 and o["active_seconds"] == H
+              and o["total_study_seconds"] == 1680 + H, o)
+        full = _body(_now() - timedelta(hours=7), minutes=180)
+        check("a full 3-hour session is saved", _post(a, full)[1]["active_seconds"] == 3 * H)
+
+        # جلسات بقيت في طابور نسخة أقدم من التطبيق.
+        c_old = _mk_student(c, "Focus Old App")
+        for i, (kind, activity) in enumerate((("outside", "outside"), ("in_app", "quiz"))):
+            s, _ = _post(c_old, _body(_now() - timedelta(hours=2 + i), kind=kind,
+                                      activity=activity, planned_seconds=1500))
+            check(f"a queued session of an older app is accepted ({activity})", s == 201)
+        kinds = c.execute(
+            "SELECT DISTINCT kind, activity FROM public.focus_sessions "
+            "WHERE student_id = %s;", (c_old,)).fetchall()
+        check("and saved as in_app", [dict(k) for k in kinds]
+              == [{"kind": "in_app", "activity": None}], kinds)
 
 
 def test_refused_sessions():
@@ -214,12 +234,9 @@ def test_refused_sessions():
         a = _mk_student(c, "Refuse A")
         start = _now() - timedelta(minutes=90)
 
-        long = _body(start, minutes=25, active=1501, planned=3000)
+        long = _body(start, minutes=25, active=1501)
         check("active longer than the real elapsed time -> refused",
               _refused(lambda: _post(a, long)) == (422, "focus_too_long"))
-        over = _body(start, minutes=60, active=1501, planned=1500)
-        check("active longer than the planned length -> refused (no extra credit)",
-              _refused(lambda: _post(a, over)) == (422, "focus_over_planned"))
         future = _body(_now() - timedelta(minutes=10), minutes=25)
         check("end in the future -> refused",
               _refused(lambda: _post(a, future)) == (422, "focus_future"))
@@ -236,13 +253,11 @@ def test_refused_sessions():
         check("nothing refused was stored", n == 1, n)
 
         check("under one minute rejected", _invalid(_body(start, active=59)))
-        check("planned under 5 minutes rejected", _invalid(_body(start, planned=299, active=60)))
-        check("planned over 3 hours rejected", _invalid(_body(start, planned=10801)))
+        check("over 3 hours rejected", _invalid(_body(start, active=3 * H + 1)))
+        check("a goal under 5 minutes or over 3 hours rejected",
+              _invalid(_body(start, planned_seconds=299))
+              and _invalid(_body(start, planned_seconds=3 * H + 1)))
         check("unknown kind rejected", _invalid(_body(start, kind="osce")))
-        check("OSCE station is not an activity", _invalid(_body(start, activity="osce")))
-        check("activity must match kind",
-              _invalid(_body(start, activity="outside"))
-              and _invalid(_body(start, kind="outside", activity="plan")))
         check("time without a timezone rejected",
               _invalid(_body(start, started_at="2026-12-20T10:00:00")))
         check("student_id in the body rejected", _invalid(_body(start, student_id=1)))
@@ -265,9 +280,6 @@ def test_overlap():
                   == (409, "focus_overlap"))
         check("back to back is not an overlap",
               _post(a, _body(end, minutes=20))[0] == 201)
-        check("overlap applies to outside sessions too",
-              _refused(lambda: _post(a, _body(start, minutes=10, kind="outside")))
-              == (409, "focus_overlap"))
         b = _mk_student(c, "Overlap B")
         check("another student at the same time is fine",
               _post(b, _body(start, minutes=30))[0] == 201)
@@ -294,50 +306,41 @@ def test_streak_rules():
             return _streak(sid)
 
         ov = fresh("Streak In", minutes=5)
-        check("in-app 300 s -> streak 1", ov["stats"]["current_streak_days"] == 1)
-        ov = fresh("Streak Short", minutes=4.9, planned=300)
-        check("in-app 294 s -> no streak, as before",
+        check("300 s -> streak 1, today is a studied day",
+              ov["stats"]["current_streak_days"] == 1
+              and ov["weekly_activity"][-1]["studied"])
+        ov = fresh("Streak Short", minutes=4.9)
+        check("294 s -> no streak, as before",
               ov["stats"]["current_streak_days"] == 0)
-        ov = fresh("Streak Out", minutes=25, kind="outside")
-        check("outside 25 min -> no streak", ov["stats"]["current_streak_days"] == 0)
-        check("outside still counts as study time, today is not a studied day",
-              ov["stats"]["total_study_seconds"] == 1500
-              and sum(d["study_seconds"] for d in ov["weekly_activity"]) == 1500
-              and not any(d["studied"] for d in ov["weekly_activity"]),
-              ov["weekly_activity"])
 
+        # صفوف قديمة: kind فارغ (قبل 022) أو outside (قبل هذا التغيير).
         old = _mk_student(c, "Streak Old")
-        at = _local(c, 0, "00:00")
-        c.execute(
-            "INSERT INTO public.focus_sessions (student_id, phase, planned_seconds, "
-            "status, started_at, accumulated_active_seconds, ended_at) VALUES "
-            "(%s, 'study', 1500, 'completed', %s, 300, %s);",
-            (old, at, at + timedelta(minutes=5)))
-        check("a row with no kind keeps today's behaviour (streak 1)",
-              _streak(old)["stats"]["current_streak_days"] == 1)
-
-        both = _mk_student(c, "Streak Both")
-        _post(both, _body(_local(c, 1, "10:00"), minutes=10))
-        _post(both, _body(_local(c, 2, "10:00"), minutes=60, kind="outside"))
-        _post(both, _body(_local(c, 3, "10:00"), minutes=10))
-        check("an outside day does not join two in-app days",
-              _streak(both)["stats"]["current_streak_days"] == 1)
+        for days, kind in ((1, None), (2, "outside"), (3, "in_app")):
+            at = _local(c, days, "10:00")
+            c.execute(
+                "INSERT INTO public.focus_sessions (student_id, kind, phase, "
+                "planned_seconds, status, started_at, accumulated_active_seconds, "
+                "ended_at) VALUES (%s, %s, 'study', 1500, 'completed', %s, 300, %s);",
+                (old, kind, at, at + timedelta(minutes=5)))
+        ov = _streak(old)
+        check("old rows of every kind count the same: streak 3",
+              ov["stats"]["current_streak_days"] == 3
+              and ov["stats"]["total_study_seconds"] == 900, ov["stats"])
 
 
 def test_equal_totals():
     with tx() as c:
         a = _mk_student(c, "Total A")
         _hours(c, a, 2)
-        # 8 ساعات outside في يوم واحد: لا سقف يومي.
+        # 8 ساعات في يوم واحد: لا سقف يومي.
         day = _local(c, 3, "08:00")
         for i in range(4):
-            _, out = _post(a, _body(day + timedelta(hours=2 * i), minutes=120,
-                                    kind="outside"))
+            _, out = _post(a, _body(day + timedelta(hours=2 * i), minutes=120))
         _, out = _post(a, _body(_local(c, 2, "09:00"), minutes=30))
         profile = _streak(a)["stats"]["total_study_seconds"]
         state = journey.get_journey(a)
         expected = 2 * H + 8 * H + 1800
-        check("no daily cap: 8 outside hours in one day all count",
+        check("no daily cap: 8 hours in one day all count",
               profile == expected, profile)
         check("profile study time = city total = session answer",
               profile == state["total_study_seconds"] == out["total_study_seconds"],
@@ -346,7 +349,7 @@ def test_equal_totals():
 
         b = _mk_student(c, "Total B")
         start = _local(c, 1, "23:30")
-        _post(b, _body(start, minutes=60, kind="outside"))
+        _post(b, _body(start, minutes=60))
         week = _streak(b)["weekly_activity"]
         check("across midnight: nothing lost, all on the start day",
               week[-2]["study_seconds"] == 3600 and week[-1]["study_seconds"] == 0, week[-2:])

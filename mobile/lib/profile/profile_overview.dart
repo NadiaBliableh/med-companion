@@ -65,6 +65,8 @@ class ProfileOverview {
     required this.streakDays,
     required this.totalStudySeconds,
     required this.overallProgress,
+    this.completedLessons,
+    this.publishedLessons,
     required this.continueLearning,
     required this.weekly,
     required this.savedLessonsCount,
@@ -75,7 +77,11 @@ class ProfileOverview {
   final String preferredLanguage;
   final int streakDays;
   final int totalStudySeconds;
-  final double overallProgress; // 0-100
+  final double overallProgress; // 0-100 = الدروس المكتملة ÷ كل الدروس المتاحة
+
+  /// بسط النسبة ومقامها. null من خادم أقدم لا يرسلهما.
+  final int? completedLessons;
+  final int? publishedLessons;
   final ContinueLearning? continueLearning; // قد تكون null
   final List<DayActivity> weekly; // 7 أيام
   final int savedLessonsCount;
@@ -92,6 +98,8 @@ class ProfileOverview {
       streakDays: (stats['current_streak_days'] as num?)?.toInt() ?? 0,
       totalStudySeconds: (stats['total_study_seconds'] as num?)?.toInt() ?? 0,
       overallProgress: (stats['overall_progress_percentage'] as num?)?.toDouble() ?? 0,
+      completedLessons: (stats['completed_lessons'] as num?)?.toInt(),
+      publishedLessons: (stats['published_lessons'] as num?)?.toInt(),
       continueLearning:
           cl is Map<String, dynamic> ? ContinueLearning.fromJson(cl) : null,
       weekly: weekly

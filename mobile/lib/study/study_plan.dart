@@ -94,7 +94,8 @@ StudyPlan buildStudyPlan({
   StudyCard? newTopic;
   if (newAllowed > 0) {
     for (final c in pool) {
-      if (!state.leitner.seen(c.id)) {
+      // بطاقات مختبر أُنهي للتو ليست «موضوعًا جديدًا»؛ تدخل المراجعة كبطاقات جديدة.
+      if (!state.leitner.seen(c.id) && !bank.afterFinish.contains(c.lessonId)) {
         newTopic = c;
         break;
       }

@@ -9,7 +9,6 @@ import 'package:mobile/city/city_models.dart';
 import 'package:mobile/city/city_store.dart';
 import 'package:mobile/city/city_url.dart';
 import 'package:mobile/focus/focus_controller.dart';
-import 'package:mobile/focus/focus_models.dart';
 import 'package:mobile/l10n/app_language.dart';
 
 import '../focus/focus_fakes.dart';
@@ -306,10 +305,10 @@ void main() {
       var now = DateTime.utc(2026, 12, 28, 10);
       final focus = FocusController(
           send: fake.send, onStored: (r) async => replies.add(r), device: FakeDevice(), clock: () => now, newId: () => 'a');
-      await focus.start(const FocusChoice(activity: FocusActivity.outside));
+      await focus.start();
       fake.online = false;
       now = now.add(const Duration(minutes: 25));
-      focus.tick();
+      focus.end();
       await focus.flush();
       expect(replies, isEmpty);
       fake.online = true;

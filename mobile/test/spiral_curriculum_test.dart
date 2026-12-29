@@ -28,6 +28,8 @@ import 'package:mobile/osce_prep/prep_lesson_link.dart';
 import 'package:mobile/osce_prep/prep_models.dart';
 import 'package:mobile/osce_prep/prep_progress.dart';
 import 'package:mobile/osce_prep/prep_repository.dart';
+import 'package:mobile/lab/lab_models.dart';
+import 'package:mobile/lab/lab_screen.dart';
 import 'package:mobile/patient_first/pf_lesson_screen.dart';
 import 'package:mobile/patient_first/pf_models.dart';
 import 'package:mobile/profile/profile_api.dart';
@@ -129,6 +131,8 @@ void main() {
     final catalog = _catalog();
     final pfCatalog = PfCatalog.fromJson(
         jsonDecode(File(PfRepository.catalogAsset).readAsStringSync()) as Map<String, dynamic>);
+    final labCatalog = LabCatalog.fromJson(
+        jsonDecode(File(LabRepository.catalogAsset).readAsStringSync()) as Map<String, dynamic>);
     SpiralSubject subject(String id) => c.subject(id)!;
     List<SpiralLink> linksOf(SpiralLinkKind k) => [
           for (final s in c.subjects)
@@ -250,6 +254,14 @@ void main() {
               expect(File(ref.asset!).existsSync(), isTrue, reason: ref.asset);
               expect(link.title!.en, ref.title, reason: where);
               expect(screen, isA<PatientFirstLessonByIdScreen>());
+            case SpiralLinkKind.interactiveLab:
+              // an interactive lab: listed in its own catalog, file on disk, same title
+              final ref = labCatalog.byId(link.lessonId!);
+              expect(ref, isNotNull, reason: where);
+              expect(ref!.available, isTrue, reason: '$where ${link.lessonId}');
+              expect(File(ref.asset).existsSync(), isTrue, reason: ref.asset);
+              expect(link.title!.en, ref.title, reason: where);
+              expect(screen, isA<LabLessonScreen>());
             case SpiralLinkKind.osceCases:
               expect(link.specialties.isEmpty, isNot(link.caseKeys.isEmpty), reason: '$where: one of the two');
               for (final sp in link.specialties) {
@@ -273,7 +285,10 @@ void main() {
       final anatomy = subject('y2-anatomy-thorax-abdomen-pelvis'), physio = subject('y2-physiology-1');
       // the five heart lessons and the 3D explorer: Year 2 anatomy + physiology, both cardiovascular
       expect([for (final l in anatomy.links) l.lessonKey ?? l.kind.code],
-          ['cv_heart_chambers', 'cv_valves_great_vessels', 'patient_first_lesson', 'heart_explorer']);
+          ['cv_heart_chambers', 'cv_valves_great_vessels', 'patient_first_lesson', 'interactive_lab', 'interactive_lab',
+            'heart_explorer']);
+      expect(linksOf(SpiralLinkKind.interactiveLab).map((l) => l.lessonId),
+          ['bs.cvs.conduction-lab', 'bs.cvs.ecg-basics-lab']);
       expect(linksOf(SpiralLinkKind.patientFirstLesson).map((l) => l.lessonId), ['bs.cvs.coronary-circulation']);
       expect([for (final l in physio.links) ?l.lessonKey], ['cv_blood_flow', 'cv_cardiac_cycle', 'cv_conduction_system']);
       for (final s in [anatomy, physio]) {
@@ -574,8 +589,11 @@ void main() {
       expect(find.text('3D heart explorer'), findsOneWidget);
       expect(find.text('Coronary circulation'), findsOneWidget); // the "patient first" lesson
       expect(find.text('Patient-first lesson'), findsOneWidget);
-      expect(_k('spiral-link-3'), findsOneWidget);
-      expect(_k('spiral-link-4'), findsNothing);
+      expect(find.text('Who sets the beat?'), findsOneWidget); // the labs, next to it, with their label
+      expect(find.text('Read the line'), findsOneWidget);
+      expect(find.text('Interactive lab'), findsNWidgets(2));
+      expect(_k('spiral-link-5'), findsOneWidget);
+      expect(_k('spiral-link-6'), findsNothing);
       await tap(tester, 'spiral-link-0');
       expect(opened.last.lessonKey, 'cv_heart_chambers');
       await back(tester);

@@ -1,12 +1,13 @@
 """جلسات التركيز (POST /students/me/focus-sessions).
 
-التطبيق يرسل الجلسة مرة واحدة عند انتهائها (ولو قبل موعدها):
+التطبيق يرسل الجلسة مرة واحدة عند انتهائها:
 * student_id من الجلسة فقط، و client_id (UUID) فريد لكل طالب ⇒ إعادة الإرسال
   (طابور عدم الاتصال) لا تُنشئ صفًا ثانيًا (200 بلا تغيير).
 * تُحفَظ phase='study' و status='completed'، وهي القيم التي تقرؤها إحصائيات الملف
   الشخصي أصلًا، فيدخل وقتها فيها بلا أي حساب آخر.
-* لا يُحتسب أكثر من الطول المخطَّط (مع الدقائق المضافة) ولا أكثر من الوقت الحقيقي.
-* لا أثر على أي علامة. جلسات outside لا تُحتسب للـstreak (service._STUDY_DAYS_SQL).
+* لا يُحتسب أكثر من 3 ساعات للجلسة (FOCUS_MAX_SECONDS) ولا أكثر من الوقت الحقيقي.
+* كل جلسة جديدة kind='in_app' بلا activity. planned_seconds = الهدف، وبلا هدف = الحد.
+* لا أثر على أي علامة. كل الجلسات تُحتسب للـstreak ولوقت الدراسة ولساعات المدينة.
 """
 
 from datetime import timedelta
@@ -15,6 +16,7 @@ from fastapi import HTTPException
 
 from app.database import get_connection
 from app.students.journey_rules import unlocked_between
+from app.students.schemas import FOCUS_MAX_SECONDS
 from app.students.service import total_study_seconds
 
 
@@ -34,11 +36,6 @@ FOCUS_MESSAGES = {
         422,
         "وقت الدراسة المُرسَل أطول من الوقت الفعلي للجلسة.",
         "The study time sent is longer than the session really lasted.",
-    ),
-    "focus_over_planned": (
-        422,
-        "وقت الدراسة المُرسَل أطول من مدة الجلسة.",
-        "The study time sent is longer than the planned length.",
     ),
     "focus_future": (
         422,
@@ -81,8 +78,6 @@ def _check_times(session, now, lang):
     elapsed = (session.ended_at - session.started_at).total_seconds()
     if session.active_seconds > elapsed:
         fail("focus_too_long")
-    if session.active_seconds > session.planned_seconds:
-        fail("focus_over_planned")
 
 
 def save_focus_session(student_id, session, lang="en"):
@@ -124,13 +119,14 @@ def save_focus_session(student_id, session, lang="en"):
             connection.execute(
                 """
                 INSERT INTO public.focus_sessions
-                    (student_id, client_id, kind, activity, phase, status,
+                    (student_id, client_id, kind, phase, status,
                      planned_seconds, accumulated_active_seconds,
                      started_at, ended_at)
-                VALUES (%s, %s, %s, %s, 'study', 'completed', %s, %s, %s, %s);
+                VALUES (%s, %s, 'in_app', 'study', 'completed', %s, %s, %s, %s);
                 """,
-                (student_id, session.client_id, session.kind, session.activity,
-                 session.planned_seconds, session.active_seconds,
+                (student_id, session.client_id,
+                 session.planned_seconds or FOCUS_MAX_SECONDS,
+                 session.active_seconds,
                  session.started_at, session.ended_at),
             )
             created, active = True, session.active_seconds

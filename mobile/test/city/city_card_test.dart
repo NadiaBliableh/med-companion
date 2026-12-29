@@ -10,8 +10,7 @@ import 'package:mobile/city/city_controller.dart';
 import 'package:mobile/city/city_screen.dart';
 import 'package:mobile/city/city_store.dart';
 import 'package:mobile/focus/focus_controller.dart';
-import 'package:mobile/focus/focus_models.dart';
-import 'package:mobile/focus/focus_screen.dart';
+import 'package:mobile/focus/focus_end_screen.dart';
 import 'package:mobile/l10n/app_language.dart';
 import 'package:mobile/profile/profile_api.dart';
 import 'package:mobile/profile/profile_screen.dart';
@@ -64,7 +63,7 @@ void main() {
 
   String text(WidgetTester tester, String key) => tester.widget<Text>(_k(key)).data!;
 
-  testWidgets('empty: one friendly line and Start, which opens the session sheet', (tester) async {
+  testWidgets('empty: one friendly line and Start, which starts a session at once', (tester) async {
     final c = controller();
     await pump(tester, card(c));
     expect(_k('city-card-loading'), findsOneWidget);
@@ -73,7 +72,8 @@ void main() {
     expect(find.text('Your city starts with one session'), findsOneWidget);
     await tester.tap(_k('city-start'));
     await tester.pumpAndSettle();
-    expect(_k('focus-start'), findsOneWidget);
+    expect(FocusController.current.value!.active!.running, isTrue);
+    expect(tester.widget<ElevatedButton>(_k('city-start')).onPressed, isNull); // لا بدء ثانٍ
   });
 
   testWidgets('filled: picture, its name, hours, next city, next item; the whole card opens the city', (tester) async {
@@ -86,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_k('city-picture'), findsOneWidget);
     expect(text(tester, 'city-name'), 'Nablus');
-    expect(text(tester, 'city-hours'), 'City hours: 30h 30m');
+    expect(text(tester, 'city-hours'), 'City hours: 30 h 30 min');
     expect(text(tester, 'city-next-city'), 'Jenin in 9.5 hours');
     expect(text(tester, 'city-next-item'), 'Next item: Bench in 30 minutes');
 
@@ -122,7 +122,7 @@ void main() {
     await c.refresh();
     await pump(tester, card(c));
     expect(_k('city-picture'), findsOneWidget);
-    expect(text(tester, 'city-hours'), 'City hours: 12h 0m');
+    expect(text(tester, 'city-hours'), 'City hours: 12 h');
 
     store = MemoryCityStore();
     final fresh = controller();
@@ -205,20 +205,19 @@ void main() {
     testWidgets('the end of a session offers the city, with the hours before it', (tester) async {
       final a = api();
       final focus = FocusController.of(a);
-      await focus.start(const FocusChoice(activity: FocusActivity.outside));
+      await focus.start();
       focus.active!.accumulatedMs = 1500 * 1000;
+      focus.end();
       await pump(
         tester,
         Builder(
           builder: (context) => TextButton(
-            onPressed: () => openFocusScreen(context, controller: focus, api: a, onSignedOut: () {}),
+            onPressed: () => openFocusEnd(context, controller: focus, api: a, onSignedOut: () {}),
             child: const Text('open'),
           ),
         ),
       );
       await tester.tap(find.text('open'));
-      await tester.pump(const Duration(seconds: 1));
-      focus.end();
       await tester.pumpAndSettle();
       await tester.ensureVisible(_k('focus-city'));
       await tester.tap(_k('focus-city'));

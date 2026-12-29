@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../focus/focus_bar.dart';
 import '../l10n/app_language.dart';
 import '../profile/profile_theme.dart';
 import 'body_credits_screen.dart';
@@ -77,19 +78,23 @@ class _BodyExplorerScreenState extends State<BodyExplorerScreen>
   Widget build(BuildContext context) {
     final active = widget.active;
     // على الويب يبقى مرسومًا تحت التاب الظاهر (لنفس سبب الـiframe)، ومعطّلًا.
-    return Offstage(
-      offstage: !active && !kIsWeb,
-      child: ExcludeSemantics(
-        excluding: !active,
-        child: ExcludeFocus(
+    return FocusBarZone(
+      mode: FocusBarMode.slim,
+      enabled: active,
+      child: Offstage(
+        offstage: !active && !kIsWeb,
+        child: ExcludeSemantics(
           excluding: !active,
-          child: IgnorePointer(
-            ignoring: !active,
-            child: TickerMode(
-              enabled: active,
-              child: Directionality(
-                textDirection: appTextDirection,
-                child: _scaffold(),
+          child: ExcludeFocus(
+            excluding: !active,
+            child: IgnorePointer(
+              ignoring: !active,
+              child: TickerMode(
+                enabled: active,
+                child: Directionality(
+                  textDirection: appTextDirection,
+                  child: _scaffold(),
+                ),
               ),
             ),
           ),

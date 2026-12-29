@@ -103,6 +103,10 @@ flutter:
   - assets/study/
   # مصادر وتراخيص نموذج الجسم ثلاثي الأبعاد (شاشة المصادر في تاب الجسم)
   - assets/body_explorer/
+  # المختبر التفاعلي: الفهرس، وملفات الدروس نفسها التي تقرأها الصفحة (نسخة واحدة)
+  - assets/labs/
+  - web/break_it_lab/conduction.json
+  - web/break_it_lab/ecg-basics.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -1,4 +1,5 @@
-// حساب الجلسة من الأوقات المحفوظة: إيقاف، إضافة، خلفية، إعادة تشغيل، والطابور. لا واجهة.
+// حساب الجلسة من الأوقات المحفوظة: إيقاف، هدف، استراحة، خلفية، إعادة تشغيل، حد 3 ساعات،
+// والطابور. لا واجهة.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/focus/focus_controller.dart';
 import 'package:mobile/focus/focus_models.dart';
@@ -23,8 +24,6 @@ void main() {
   }
 
   void pass(Duration d) => now = now.add(d);
-  const inApp = FocusChoice(activity: FocusActivity.plan, minutes: 25);
-  const outside = FocusChoice(activity: FocusActivity.outside, minutes: 25);
 
   setUp(() {
     server = FakeFocusServer();
@@ -33,30 +32,41 @@ void main() {
     now = DateTime.utc(2026, 12, 28, 10);
   });
 
-  test('pause and resume: only the running time counts, without any tick', () async {
+  test('counts up; pause and resume: only the running time counts, without any tick', () async {
     final c = await open();
-    await c.start(outside);
-    expect(device.screenOn, isTrue);
+    await c.start();
+    expect(c.seconds.value, 0);
     pass(const Duration(minutes: 10));
     c.pause();
-    expect(device.screenOn, isFalse);
+    expect(c.seconds.value, 600);
     pass(const Duration(minutes: 30));
     c.resume();
     pass(const Duration(minutes: 5));
     c.end();
     await pumpEventQueue();
-    final s = server.stored.single;
-    expect(s['active_seconds'], 15 * 60);
-    expect(s['started_at'], '2026-12-28T10:00:00.000Z');
-    expect(s['ended_at'], '2026-12-28T10:45:00.000Z');
-    expect((s['kind'], s['activity'], s['planned_seconds']), ('outside', 'outside', 1500));
-    expect(c.result!.status, FocusSaveStatus.saved);
-    expect(c.result!.totalSeconds, 900);
+    expect(server.stored.single, {
+      'client_id': c.result!.id,
+      'kind': 'in_app',
+      'active_seconds': 15 * 60,
+      'started_at': '2026-12-28T10:00:00.000Z',
+      'ended_at': '2026-12-28T10:45:00.000Z',
+    });
+    expect((c.result!.status, c.result!.totalSeconds), (FocusSaveStatus.saved, 900));
+    expect(c.stored.value, 1);
+  });
+
+  test('a second start does nothing while a session runs', () async {
+    final c = await open();
+    await c.start();
+    final id = c.active!.id;
+    pass(const Duration(minutes: 3));
+    await c.start();
+    expect((c.active!.id, c.active!.activeSeconds(now)), (id, 180));
   });
 
   test('ended while paused: the end is the last moment of study', () async {
     final c = await open();
-    await c.start(outside);
+    await c.start();
     pass(const Duration(minutes: 10));
     c.pause();
     pass(const Duration(hours: 2));
@@ -65,177 +75,192 @@ void main() {
     expect(server.stored.single['ended_at'], '2026-12-28T10:10:00.000Z');
   });
 
-  test('+5 minutes, and never over three hours in total', () async {
+  test('under one minute is not saved and says so; one minute is', () async {
     final c = await open();
-    await c.start(outside);
-    c.addFive();
-    pass(const Duration(minutes: 28));
-    c.tick();
-    expect(c.phase, FocusPhase.session);
-    pass(const Duration(minutes: 2));
-    c.tick();
-    await pumpEventQueue();
-    expect(server.stored.single['planned_seconds'], 1800);
-    expect(server.stored.single['active_seconds'], 1800);
-
-    c.close();
-    await c.start(const FocusChoice(activity: FocusActivity.outside, minutes: 175));
-    c.addFive();
-    expect(c.active!.canExtend, isFalse);
-    c.addFive();
-    expect(c.active!.plannedSeconds, 180 * 60);
-  });
-
-  test('the end rings once; not when turned off', () async {
-    final c = await open();
-    await c.start(outside);
-    pass(const Duration(minutes: 25));
-    c.tick();
-    c.tick();
-    expect(device.chimes, 1);
-    c.close();
-    c.setAlerts(false);
-    await c.start(outside);
-    pass(const Duration(minutes: 25));
-    c.tick();
-    expect(device.chimes, 1);
-    expect((await open()).alerts, isFalse);
-  });
-
-  test('ended early keeps the minutes; under one minute is not saved and says so', () async {
-    final c = await open();
-    await c.start(inApp);
+    await c.start();
     pass(const Duration(seconds: 59));
     c.end();
     await pumpEventQueue();
     expect(c.result!.status, FocusSaveStatus.tooShort);
     expect((server.calls, c.pendingCount), (0, 0));
-    await c.start(inApp);
+    await c.start();
     pass(const Duration(seconds: 60));
     c.end();
     await pumpEventQueue();
     expect(server.stored.single['active_seconds'], 60);
   });
 
-  group('background', () {
-    test('in-app: a short absence is fine, a long one stops after 10 seconds and asks', () async {
+  group('goal', () {
+    test('reached: one sound, a short message, and the timer keeps counting', () async {
       final c = await open();
-      await c.start(inApp);
-      pass(const Duration(minutes: 5));
-      c.wentToBackground();
-      pass(const Duration(seconds: 9));
-      c.cameBack();
+      await c.start();
+      c.setGoal(25);
+      pass(const Duration(minutes: 25));
+      c.tick();
+      c.tick();
+      expect((device.chimes, c.notice), (1, FocusNotice.goalReached));
       expect(c.active!.running, isTrue);
-      expect(c.active!.askContinue, isFalse);
-
-      c.wentToBackground();
-      pass(const Duration(hours: 1));
-      c.cameBack();
-      expect(c.active!.running, isFalse);
-      expect(c.active!.askContinue, isTrue);
-      expect(c.active!.activeSeconds(now), 5 * 60 + 9 + 10);
-      c.resume();
-      expect(c.active!.askContinue, isFalse);
-      pass(const Duration(minutes: 1));
-      expect(c.active!.activeSeconds(now), 6 * 60 + 19);
-    });
-
-    test('in-app: a hidden page that still ticks also stops at 10 seconds', () async {
-      final c = await open();
-      await c.start(inApp);
-      c.wentToBackground();
-      for (var i = 0; i < 60; i++) {
-        pass(const Duration(seconds: 1));
-        c.tick();
-      }
-      expect(c.active!.activeSeconds(now), 10);
-    });
-
-    test('outside: keeps running', () async {
-      final c = await open();
-      await c.start(outside);
-      c.wentToBackground();
+      pass(FocusController.noticeLength);
+      c.tick();
+      expect(c.notice, isNull);
       pass(const Duration(minutes: 20));
+      c.tick();
+      expect(device.chimes, 1);
+      c.end();
+      await pumpEventQueue();
+      expect(server.stored.single['planned_seconds'], 1500);
+      expect(server.stored.single['active_seconds'], 45 * 60 + 8);
+    });
+
+    test('changed on the way: a higher one rings again, one already passed does not', () async {
+      final c = await open();
+      await c.start();
+      c.setGoal(25);
+      pass(const Duration(minutes: 25));
+      c.tick();
+      c.setGoal(50);
+      pass(const Duration(minutes: 25));
+      c.tick();
+      expect(device.chimes, 2);
+      c.setGoal(25);
+      c.tick();
+      expect((device.chimes, c.notice), (2, null));
+      c.setGoal(null);
+      c.end();
+      await pumpEventQueue();
+      expect(server.stored.single.containsKey('planned_seconds'), isFalse);
+    });
+
+    test('no sound when it is turned off, and the choice is remembered', () async {
+      final c = await open();
+      c.setAlerts(false);
+      await c.start();
+      c.setGoal(25);
+      pass(const Duration(minutes: 25));
+      c.tick();
+      expect((device.chimes, c.notice), (0, FocusNotice.goalReached));
+      expect((await open()).alerts, isFalse);
+    });
+
+    test('reached in the background: the message on return, no late sound', () async {
+      final c = await open();
+      await c.start();
+      c.setGoal(25);
+      pass(const Duration(minutes: 40));
       c.cameBack();
-      expect(c.active!.running, isTrue);
-      expect(c.active!.activeSeconds(now), 20 * 60);
+      expect((device.chimes, c.notice, c.seconds.value), (0, FocusNotice.goalReached, 40 * 60));
     });
   });
 
-  group('app restart', () {
-    test('outside, still running: same session, time kept', () async {
-      await (await open()).start(outside);
+  group('break', () {
+    test('counts down, is not study time, and only the student resumes', () async {
+      final c = await open();
+      await c.start();
+      pass(const Duration(minutes: 10));
+      c.startBreak();
+      expect((c.onBreak, c.seconds.value), (true, 300));
+      pass(const Duration(minutes: 5));
+      c.tick();
+      expect((c.onBreak, c.notice, device.chimes), (false, FocusNotice.breakOver, 1));
+      expect(c.seconds.value, 600);
+      pass(const Duration(hours: 1));
+      c.tick();
+      expect(c.active!.running, isFalse);
+      c.resume();
+      pass(const Duration(minutes: 1));
+      expect(c.active!.activeSeconds(now), 660);
+    });
+
+    test('resume cuts it short; a restart in the middle keeps it', () async {
+      final c = await open();
+      await c.start();
+      pass(const Duration(minutes: 10));
+      c.startBreak();
+      await pumpEventQueue();
+      pass(const Duration(minutes: 2));
+      final again = await open();
+      expect((again.onBreak, again.seconds.value), (true, 180));
+      again.resume();
+      expect((again.onBreak, again.active!.running, again.seconds.value), (false, true, 600));
+    });
+  });
+
+  group('background and restart', () {
+    test('a long time in the background counts, with no question', () async {
+      final c = await open();
+      await c.start();
+      pass(const Duration(minutes: 70));
+      c.cameBack();
+      expect((c.active!.running, c.seconds.value), (true, 70 * 60));
+    });
+
+    test('killed and opened again: same session, still counting', () async {
+      final first = await open();
+      await first.start();
+      final id = first.active!.id;
       pass(const Duration(minutes: 12));
       final again = await open();
-      expect(again.phase, FocusPhase.session);
-      expect(again.active!.id, startsWith('id-'));
-      expect(again.remaining.value, 13 * 60);
+      expect((again.active!.id, again.active!.running, again.seconds.value), (id, true, 12 * 60));
     });
 
-    test('outside, ended while the app was closed: planned length only, no late sound', () async {
+    test('paused stays paused, with its goal', () async {
       final c = await open();
-      await c.start(outside);
-      c.addFive();
-      await pumpEventQueue();
-      pass(const Duration(hours: 9));
-      final again = await open();
-      await pumpEventQueue();
-      expect(again.phase, FocusPhase.done);
-      final s = server.stored.single;
-      expect(s['active_seconds'], 30 * 60);
-      expect(s['ended_at'], '2026-12-28T10:30:00.000Z');
-      expect(device.chimes, 0);
-    });
-
-    test('in-app, closed from the background: stops after the grace and asks', () async {
-      final c = await open();
-      await c.start(inApp);
-      pass(const Duration(minutes: 3));
-      c.wentToBackground();
-      await pumpEventQueue();
-      pass(const Duration(hours: 5));
-      final again = await open();
-      expect(again.active!.askContinue, isTrue);
-      expect(again.active!.activeSeconds(now), 3 * 60 + 10);
-    });
-
-    test('in-app, killed without warning: counts up to the last heartbeat', () async {
-      final c = await open();
-      await c.start(inApp);
-      for (var i = 0; i < 100; i++) {
-        pass(const Duration(seconds: 1));
-        c.tick();
-      }
-      await pumpEventQueue();
-      pass(const Duration(hours: 5));
-      final again = await open();
-      expect(again.active!.activeSeconds(now), 90);
-    });
-
-    test('paused stays paused; the last choice is remembered', () async {
-      final c = await open();
-      await c.start(const FocusChoice(activity: FocusActivity.quiz, minutes: 40));
+      await c.start();
+      c.setGoal(40);
       pass(const Duration(minutes: 2));
       c.pause();
       await pumpEventQueue();
       pass(const Duration(days: 1));
       final again = await open();
-      expect(again.active!.running, isFalse);
-      expect(again.active!.activeSeconds(now), 120);
-      expect((again.last.activity, again.last.minutes), (FocusActivity.quiz, 40));
+      expect((again.active!.running, again.seconds.value, again.active!.goalMinutes), (false, 120, 40));
     });
 
     test('damaged storage starts clean', () {
-      final s = FocusState.fromJson({'active': {'id': 3}, 'queue': 'x', 'last': 5});
-      expect(s.active, isNull);
-      expect(s.queue, isEmpty);
-      expect(s.last.minutes, 25);
+      final s = FocusState.fromJson({'active': {'id': 3}, 'queue': 'x'});
+      expect((s.active, s.queue.length, s.alerts), (null, 0, true));
+    });
+  });
+
+  group('three hours', () {
+    test('stops in the open app and saves all of them', () async {
+      final c = await open();
+      await c.start();
+      pass(const Duration(hours: 1));
+      c.pause();
+      pass(const Duration(hours: 4)); // الإيقاف لا يُحتسب
+      c.resume();
+      pass(const Duration(hours: 2) - const Duration(seconds: 1));
+      c.tick();
+      expect(c.phase, FocusPhase.session);
+      pass(const Duration(seconds: 1));
+      c.tick();
+      await pumpEventQueue();
+      expect((c.phase, c.result!.limitReached, device.chimes), (FocusPhase.done, true, 1));
+      expect(server.stored.single['active_seconds'], 3 * 3600);
+    });
+
+    test('forgotten overnight with the app closed: three hours, no late sound', () async {
+      await (await open()).start();
+      await pumpEventQueue();
+      pass(const Duration(hours: 9));
+      final again = await open();
+      expect((again.phase, again.result!.limitReached, device.chimes), (FocusPhase.done, true, 0));
+      expect(server.stored.single['active_seconds'], 3 * 3600);
+      expect(server.stored.single['ended_at'], '2026-12-28T13:00:00.000Z');
+    });
+
+    test('a pause pressed late still ends it', () async {
+      final c = await open();
+      await c.start();
+      pass(const Duration(hours: 5));
+      c.pause();
+      expect(c.result!.activeSeconds, 3 * 3600);
     });
   });
 
   test('device clock moved back during a session: never more study time than elapsed time', () async {
     final c = await open();
-    await c.start(outside);
+    await c.start();
     pass(const Duration(minutes: 10));
     c.pause();
     now = now.subtract(const Duration(hours: 1));
@@ -251,7 +276,7 @@ void main() {
 
   group('sending', () {
     Future<void> session(FocusController c, {int minutes = 5}) async {
-      await c.start(outside);
+      await c.start();
       pass(Duration(minutes: minutes));
       c.end();
       await pumpEventQueue();
@@ -296,6 +321,7 @@ void main() {
       });
       await session(c);
       expect((c.result!.status, c.result!.refusal, c.pendingCount), (FocusSaveStatus.refused, 'overlaps', 0));
+      expect(c.stored.value, 0);
     });
 
     test('server errors, an older server and a fast device clock are retried', () async {

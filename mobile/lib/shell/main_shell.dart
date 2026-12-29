@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../ai_tutor/ai_tutor.dart';
 import '../body_explorer/body_explorer_screen.dart';
 import '../city/city_controller.dart';
+import '../focus/focus_bar.dart';
 import '../focus/focus_controller.dart';
-import '../focus/focus_screen.dart';
+import '../focus/focus_end_screen.dart';
 import '../l10n/app_language.dart';
 import '../learn/learn_home_screen.dart';
 import '../osce/osce_library_screen.dart';
@@ -29,6 +30,8 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   late final ProfileApi _api;
+  late final FocusController _focus;
+  bool _focusEndOpen = false;
   static const _anatomyTab = 2;
   int _index = 0; // 0 = Learn, 1 = Patient, 2 = Anatomy, 3 = Profile
 
@@ -52,21 +55,37 @@ class _MainShellState extends State<MainShell> {
     ActivityReporter.instance = reporter;
     reporter.flush().ignore();
     CityController.of(_api).flush().ignore(); // تخطيط مدينة لم يصل الخادم سابقًا
-    _restoreFocus();
+    // جلسة لم تنتهِ قبل إغلاق التطبيق تعود وحدها في شريط المؤقّت.
+    _focus = FocusController.of(_api)..addListener(_showFocusEnd);
+    FocusBarZone.current.addListener(_showFocusEnd);
     appLanguage.addListener(_onLanguageChanged);
   }
 
-  /// جلسة تركيز لم تنتهِ قبل إغلاق التطبيق، أو انتهت وهو مغلق: تُفتح شاشتها.
-  Future<void> _restoreFocus() async {
-    final focus = FocusController.of(_api);
-    await focus.ready;
-    if (!mounted || focus.phase == FocusPhase.idle) return;
-    await openFocusScreen(context, controller: focus, api: _api, onSignedOut: _signedOut);
+  /// انتهت جلسة تركيز: شاشة النهاية، بعد الخروج من المحطة أو المدينة أو شاشة القفل.
+  void _showFocusEnd() {
+    if (_focus.phase != FocusPhase.done || _focusEndOpen) return;
+    // بعد الإطار التالي: شاشة القفل عند الرجوع من الخلفية تكون قد ظهرت.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) async {
+        if (!mounted ||
+            _focusEndOpen ||
+            _focus.phase != FocusPhase.done ||
+            FocusBarZone.current.value.index >= FocusBarMode.quiet.index) {
+          return;
+        }
+        _focusEndOpen = true;
+        await openFocusEnd(context, controller: _focus, api: _api, onSignedOut: _signedOut);
+        _focusEndOpen = false;
+      })
+      ..ensureVisualUpdate();
   }
 
   @override
   void dispose() {
     appLanguage.removeListener(_onLanguageChanged);
+    FocusBarZone.current.removeListener(_showFocusEnd);
+    _focus.removeListener(_showFocusEnd);
+    FocusController.detach(_api);
     super.dispose();
   }
 
