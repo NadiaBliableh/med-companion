@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mobile/auth/app_lock_screen.dart';
+import 'package:mobile/city/city_controller.dart';
+import 'package:mobile/city/city_store.dart';
 import 'package:mobile/focus/focus_bar.dart';
 import 'package:mobile/focus/focus_controller.dart';
 import 'package:mobile/focus/focus_models.dart';
@@ -43,11 +45,13 @@ Finder _k(String key) => find.byKey(ValueKey(key));
 void main() {
   late List<http.Request> requests;
   late bool online;
+  var answered = 0; // جلسات تركيز وصلت الخادم الوهمي
 
   http.Client client() => MockClient((req) async {
       requests.add(req);
       final path = req.url.path;
       if (path.endsWith('/focus-sessions') && !online) throw http.ClientException('offline');
+      if (path.endsWith('/focus-sessions')) answered++;
       final Object body = path.endsWith('/learning/subjects')
           ? {
               'subjects': [
@@ -75,6 +79,7 @@ void main() {
     appLanguage.value = 'en';
     requests = [];
     online = true;
+    answered = 0;
   });
 
   Future<void> pump(WidgetTester tester, Widget home, {Size size = const Size(744, 1133)}) async {
@@ -129,8 +134,9 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(tester.getRect(find.byType(PatientFirstLessonByIdScreen)).top, tester.getRect(_k('focus-bar')).bottom);
     expect(c.active!.running, isTrue);
-    await c.clearForSignOut();
+    c.end(showResult: false);
     await tester.pumpWidget(const SizedBox());
+    FocusController.detach(a);
   });
 
   /// مهلات التخزين والطلبات في الـshell تنتهي قبل فحص المؤقّتات المعلّقة.
@@ -150,7 +156,8 @@ void main() {
     Future<void> restartWith(WidgetTester tester, Duration ago, {Size size = const Size(744, 1133)}) async {
       final store = MemoryFocusStore();
       final start = DateTime.now().subtract(ago);
-      await store.save(FocusState(active: FocusSession(id: 'r', startedAt: start)..resumeAt(start)));
+      // محفوظة باسم الحساب 1 (الخادم الوهمي يعرّف صاحب التوكن بهذا الرقم)
+      await store.save(FocusState(active: FocusSession(id: 'r', startedAt: start)..resumeAt(start)), 'a1');
       FocusController.defaultStore = () => store;
       // MainShell ينشئ ProfileApi بنفسه.
       await http.runWithClient(
@@ -301,7 +308,10 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('logging out with unsent minutes asks first', (tester) async {
+  testWidgets('logging out with unsent minutes asks nothing and deletes nothing: they wait for the account', (tester) async {
+    final store = MemoryFocusStore();
+    FocusController.defaultStore = () => store;
+    addTearDown(() => FocusController.defaultStore = MemoryFocusStore.new);
     online = false;
     final a = api();
     final c = FocusController.of(a);
@@ -309,25 +319,66 @@ void main() {
     c.active!.accumulatedMs = 120000;
     c.end();
     await tester.pumpAndSettle();
+    expect(c.pendingCount, 1);
     var out = false;
     await pump(tester, ProfileScreen(api: a, onSignedOut: () => out = true));
     await tester.ensureVisible(find.text('Log out'));
-    await tester.tap(find.text('Log out'));
-    for (var i = 0; i < 5; i++) {
-      await tester.pump(const Duration(milliseconds: 200)); // الزر يدور خلف السؤال
-    }
-    expect(_k('focus-logout-warning'), findsOneWidget);
-    await tester.tap(find.text('Stay')); // الزر ما زال يدور: لا ننتظر السكون قبلها
-    await tester.pumpAndSettle();
-    expect(out, isFalse);
-    expect(c.pendingCount, 1);
-    online = true;
     await tester.tap(find.text('Log out'));
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(_k('focus-logout-warning'), findsNothing);
     expect(out, isTrue);
-    expect(requests.where((r) => r.url.path.endsWith('/focus-sessions') && r.method == 'POST'), isNotEmpty);
+    await tester.pumpWidget(const SizedBox());
+    FocusController.detach(a);
+    // ما زالت على الجهاز باسم الحساب 1، ولم يصل الخادم شيء
+    expect((await store.load('a1')).queue.single['active_seconds'], 120);
+    expect(answered, 0);
+
+    // الحساب نفسه يدخل من جديد والاتصال عاد: تُرسل
+    online = true;
+    requests.clear();
+    final again = FocusController.of(api());
+    await again.ready;
+    await tester.pumpAndSettle();
+    await again.flush();
+    await tester.pumpAndSettle();
+    final sent = requests.where((r) => r.url.path.endsWith('/focus-sessions')).toList();
+    expect(jsonDecode(sent.single.body)['active_seconds'], 120);
+    expect(again.pendingCount, 0);
+    expect((await store.load('a1')).queue, isEmpty);
+  });
+
+  test('the owner of what is saved is the signed-in account, as "my city" knows it', () async {
+    final cities = MemoryCityStore();
+    CityController.defaultStore = () => cities;
+    addTearDown(() => CityController.defaultStore = MemoryCityStore.new);
+    online = true;
+    requests = [];
+    final a = api();
+    final resolve = FocusController.ownerOf(a);
+    // لم يُعرف رقم الحساب على الجهاز بعد: باسم جلسة الدخول، بلا أي طلب
+    final before = (await resolve(ask: false))!;
+    expect((before.settled, before.key), (false, 't${before.login}'));
+    expect(requests, isEmpty);
+    // يُسأل الخادم: دخول جديد
+    final asked = (await resolve(ask: true))!;
+    expect((asked.key, asked.settled, asked.sameLogin, asked.login), ('a1', true, false, before.login));
+    expect(requests.single.url.path, endsWith('/students/me'));
+    expect((await resolve(ask: false))!.sameLogin, isFalse);
+    // التطبيق يُفتح من جديد بنفس جلسة الدخول: معروف من الجهاز، بلا طلب
+    requests.clear();
+    final reopened = (await FocusController.ownerOf(api())(ask: false))!;
+    expect((reopened.key, reopened.sameLogin), ('a1', true));
+    expect(requests, isEmpty);
+    // جلسة دخول أخرى (توكن آخر) لا تُعرف من الجهاز
+    final other = ProfileApi(
+        baseUrl: 'http://test.invalid', readToken: () async => 'another', clearToken: () async {}, client: client());
+    final second = (await FocusController.ownerOf(other)(ask: false))!;
+    expect((second.settled, second.login == before.login), (false, false));
+    // بلا توكن: لا صاحب
+    final nobody = ProfileApi(
+        baseUrl: 'http://test.invalid', readToken: () async => null, clearToken: () async {}, client: client());
+    expect(await FocusController.ownerOf(nobody)(ask: true), isNull);
   });
 }

@@ -86,6 +86,31 @@ class CityController extends ChangeNotifier {
     return h.toRadixString(16);
   }
 
+  /// بصمات جلسات دخول سُئل الخادم عن حسابها منذ فتح التطبيق (دخول جديد، لا جلسة قديمة).
+  final Set<String> _asked = {};
+
+  /// بصمة جلسة الدخول الحالية. null = لا توكن.
+  Future<String?> loginTag() async {
+    final token = await _api.readToken();
+    return token == null || token.isEmpty ? null : _tag(token);
+  }
+
+  /// حساب جلسة الدخول الحالية إن كان معروفًا على الجهاز، بلا اتصال. null = لم يُعرف بعد.
+  /// [fresh]: عُرف من الخادم منذ فتح التطبيق (دخول جديد).
+  Future<({int id, String tag, bool fresh})?> knownAccount() async {
+    final tag = await loginTag();
+    if (tag == null) return null;
+    final current = _account;
+    final id = current != null && current.tag == tag ? current.id : await _store.accountOf(tag);
+    return id == null ? null : (id: id, tag: tag, fresh: _asked.contains(tag));
+  }
+
+  /// حساب جلسة الدخول الحالية؛ يسأل الخادم إن لم يكن معروفًا. يرمي إن تعذّر.
+  Future<({int id, String tag, bool fresh})> account() async {
+    final a = await _open();
+    return (id: a.id, tag: a.tag, fresh: _asked.contains(a.tag));
+  }
+
   Future<_Account> _open() async {
     final token = await _api.readToken();
     if (token == null || token.isEmpty) throw UnauthorizedException();
@@ -104,6 +129,7 @@ class CityController extends ChangeNotifier {
       final found = _body(res)?['id'];
       if (res.statusCode != 200 || found is! int) throw ApiException('account');
       id = found;
+      _asked.add(tag);
       await _store.rememberAccount(tag, id);
     }
     final account = _Account(tag, id, await _store.load(id), await _store.loadPicture(id));

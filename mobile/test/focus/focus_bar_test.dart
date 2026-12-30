@@ -366,7 +366,9 @@ void main() {
           appLanguage.value = lang;
           for (final size in sizes) {
             for (final scale in [1.0, 2.0]) {
-              await c().clearForSignOut();
+              c()
+                ..end(showResult: false)
+                ..close();
               await c().start();
               await tester.pumpWidget(const SizedBox());
               // الشاشة تحت الشريط قائمة تُمرَّر، كشاشات التطبيق.
@@ -399,7 +401,9 @@ void main() {
         appLanguage.value = lang;
         for (final size in sizes) {
           for (final scale in [1.0, 2.0]) {
-            await c().clearForSignOut();
+            c()
+              ..end(showResult: false)
+              ..close();
             await c().start();
             now = now.add(const Duration(hours: 9));
             c().end();

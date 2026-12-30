@@ -170,47 +170,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _logout() async {
     setState(() => _loggingOut = true);
     _focus.end(showResult: false); // جلسة لم تنتهِ: وقتها يُحفظ لا يُحذف
-    // ما لم يصل من أحداث هذا الحساب يُحذف بعد محاولة أخيرة (لا يُرسل باسم حساب آخر).
+    // محاولة أخيرة للإرسال. ما لم يصل من جلسات التركيز يبقى محفوظًا باسم هذا الحساب ويُرسل حين
+    // يعود؛ حساب آخر على الجهاز لا يراه ولا يرسله. أحداث النشاط التي لم تصل تُحذف كما كانت.
     await _flushActivity();
-    if (_focus.pendingCount > 0 && !await _confirmLosingFocus()) {
-      if (mounted) setState(() => _loggingOut = false);
-      return;
-    }
-    await _focus.clearForSignOut();
     await ActivityReporter.instance?.clearPending();
     await widget.api.logout();
     if (mounted) widget.onSignedOut();
-  }
-
-  /// دقائق دراسة لم تصل الخادم (بلا اتصال): لا تُحذف بلا سؤال.
-  Future<bool> _confirmLosingFocus() async {
-    if (!mounted) return false;
-    final leave = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => Directionality(
-        textDirection: appTextDirection,
-        child: AlertDialog(
-          key: const ValueKey('focus-logout-warning'),
-          backgroundColor: pCard,
-          content: Text(
-            tr('جلسات تركيز لم تُرسل بعد بسبب انقطاع الاتصال. تسجيل الخروج الآن يحذفها من هذا الجهاز.',
-                'Some focus sessions have not been sent yet because you are offline. Logging out now removes them from this device.'),
-            style: const TextStyle(color: Colors.white, fontSize: 15),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialog).pop(true),
-              child: Text(tr('تسجيل الخروج', 'Log out'), style: const TextStyle(color: Colors.redAccent)),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dialog).pop(false),
-              child: Text(tr('البقاء', 'Stay'), style: const TextStyle(color: pTeal)),
-            ),
-          ],
-        ),
-      ),
-    );
-    return leave ?? false;
   }
 
   @override

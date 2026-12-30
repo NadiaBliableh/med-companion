@@ -1,5 +1,8 @@
 // متحكّم التركيز: جلسة واحدة في كل وقت، تعدّ حتى يوقفها الطالب، حفظها على الجهاز، وإرسالها
 // للخادم مرة واحدة عند انتهائها. ما لا يصل يبقى في طابور ويُعاد إرساله بنفس الـUUID. لا علاقة له بأي علامة.
+//
+// المحفوظ باسم الحساب الذي بدأه ([FocusOwner]): حساب آخر على نفس الجهاز لا يرى جلسة مفتوحة أو
+// غير مرسلة ولا يرسلها، وتُرسل حين يعود حسابها. تسجيل الخروج لا يحذف شيئًا.
 import 'dart:async';
 import 'dart:convert';
 
@@ -22,6 +25,29 @@ class FocusReply {
 /// يرسل جلسة منتهية. أي استثناء = لا اتصال (تبقى في الطابور).
 typedef FocusSender = Future<FocusReply> Function(Map<String, dynamic> body);
 
+/// صاحب ما يُحفظ على الجهاز: الحساب، أو (إلى أن يُعرف رقمه) جلسة الدخول نفسها.
+class FocusOwner {
+  /// [sameLogin]: جلسة الدخول هذه كانت على الجهاز قبل فتح التطبيق (ليست دخولًا جديدًا)، فما حفظته
+  /// نسخة سابقة بمفتاح واحد للجهاز هو لها.
+  const FocusOwner.account(int id, {required this.login, this.sameLogin = false})
+      : key = 'a$id',
+        settled = true;
+
+  /// رقم الحساب لم يُعرف بعد (بلا اتصال): يُحفظ باسم جلسة الدخول ويُضمّ إلى الحساب حين يُعرف.
+  const FocusOwner.login(this.login)
+      : key = 't$login',
+        settled = false,
+        sameLogin = false;
+
+  final String key; // مفتاح التخزين
+  final String login; // بصمة جلسة الدخول
+  final bool settled; // عُرف رقم الحساب
+  final bool sameLogin;
+}
+
+/// من صاحب جلسة الدخول الحالية؟ [ask] false: مما على الجهاز فقط، بلا انتظار الشبكة. null = لا دخول.
+typedef FocusOwnerResolver = Future<FocusOwner?> Function({required bool ask});
+
 enum FocusPhase { idle, session, done }
 
 /// رسالة قصيرة في شريط المؤقّت، تختفي وحدها.
@@ -35,7 +61,9 @@ class FocusController extends ChangeNotifier {
     FocusDevice? device,
     DateTime Function()? clock,
     String Function()? newId,
-  })  : _store = store ?? defaultStore(),
+    FocusOwnerResolver? owner,
+  })  : _resolveOwner = owner,
+        _store = store ?? defaultStore(),
         _device = device ?? defaultDevice(),
         _clock = clock ?? DateTime.now,
         _newId = newId ?? uuidV4 {
@@ -61,8 +89,25 @@ class FocusController extends ChangeNotifier {
     return current.value = FocusController(
       send: apiSender(api),
       onStored: (reply) => CityController.of(api).sessionStored(reply),
+      owner: ownerOf(api),
     );
   }
+
+  /// الحساب من جلسة الدخول الحالية، بنفس طريقة «مدينتي» (رقم الحساب محفوظ لكل جلسة دخول).
+  static FocusOwnerResolver ownerOf(ProfileApi api) => ({required bool ask}) async {
+        final city = CityController.of(api);
+        final known = await city.knownAccount();
+        if (known != null) return FocusOwner.account(known.id, login: known.tag, sameLogin: !known.fresh);
+        final tag = await city.loginTag();
+        if (tag == null) return null;
+        if (ask) {
+          try {
+            final a = await city.account();
+            if (a.tag == tag) return FocusOwner.account(a.id, login: tag, sameLogin: !a.fresh);
+          } catch (_) {} // بلا اتصال: يبقى باسم جلسة الدخول
+        }
+        return FocusOwner.login(tag);
+      };
 
   @visibleForTesting
   static void use(ProfileApi api, FocusController controller) {
@@ -70,9 +115,11 @@ class FocusController extends ChangeNotifier {
     current.value = controller;
   }
 
-  /// بعد الخروج من الحساب: يختفي الشريط. جلسة لم تنتهِ تبقى محفوظة على الجهاز.
+  /// بعد الخروج من الحساب: يختفي الشريط. جلسة لم تنتهِ تبقى محفوظة باسم حسابها، متوقفة مؤقتًا
+  /// (وقت الخروج لا يُحسب دراسة)، وتعود له حين يدخل. لا شيء يُرسل بعد هذه اللحظة.
   static void detach(ProfileApi api) {
     if (!identical(_currentApi, api)) return;
+    current.value?._leave();
     _currentApi = null;
     current.value = null;
   }
@@ -87,7 +134,18 @@ class FocusController extends ChangeNotifier {
             code: res.headers['x-error-code'], body: json is Map<String, dynamic> ? json : const {});
       };
 
+  void _leave() {
+    _left = true;
+    final s = active;
+    if (s == null || !s.running) return;
+    s.pauseAt(_clock());
+    unawaited(_save());
+  }
+
   final FocusSender _send;
+  final FocusOwnerResolver? _resolveOwner; // null = بلا حسابات: مفتاح الجهاز الواحد
+  FocusOwner? _owner;
+  bool _left = false; // خرج الحساب: لا إرسال بعدها
 
   /// ردّ الخادم على كل جلسة حُفظت («مدينتي» تعرف منه المجموع قبلها).
   final Future<void> Function(Map<String, dynamic> reply)? _onStored;
@@ -127,13 +185,77 @@ class FocusController extends ChangeNotifier {
   /// كم جلسة وصلت الخادم منذ فتح التطبيق (الملف الشخصي يحدّث أرقامه عندها).
   final ValueNotifier<int> stored = ValueNotifier(0);
 
-  Future<void> _save() => _writes = _writes.then((_) => _store.save(_state));
+  // المفتاح يُقرأ عند الكتابة نفسها: كتابة انتظرت إلى ما بعد معرفة الحساب تذهب إلى مفتاحه.
+  Future<void> _save() => _writes = _writes.then((_) => _store.save(_state, _owner?.key));
 
   Future<void> _restore() async {
-    _state = await _store.load();
+    final resolve = _resolveOwner;
+    if (resolve != null) {
+      FocusOwner? owner;
+      try {
+        owner = await resolve(ask: false);
+      } catch (_) {}
+      _owner = owner ?? const FocusOwner.login('none'); // لا دخول: لا يقرأ ما لغيره
+    }
+    _state = await _store.load(_owner?.key);
+    final owner = _owner;
+    if (owner != null && owner.settled) {
+      // ما حُفظ لهذه الجلسة قبل أن يُعرف رقم حسابها ينضم إلى الحساب. الوجهة تُكتب قبل تفريغ المصدر.
+      final heldAs = FocusOwner.login(owner.login).key;
+      final held = await _store.load(heldAs);
+      if (!held.isEmpty) {
+        _state.absorb(held, _clock());
+        await _store.save(_state, owner.key);
+        await _store.save(FocusState(), heldAs);
+      }
+      await _claimOld(owner);
+    }
     tick(); // جلسة بقيت تعدّ والتطبيق مغلق: قد تكون بلغت الهدف أو الحد
     notifyListeners();
     unawaited(flush());
+  }
+
+  /// ما حفظته نسخة سابقة بمفتاح واحد للجهاز: يُضمّ إلى الحساب إن كانت جلسة الدخول هذه هي نفسها
+  /// التي كانت على الجهاز؛ وإلا يُنقل إلى «بلا صاحب»، فلا يراه ولا يرسله أحد ولا يُحذف.
+  Future<void> _claimOld(FocusOwner owner) async {
+    final old = await _store.load();
+    if (old.isEmpty) return;
+    if (owner.sameLogin) {
+      _state.absorb(old, _clock(), takeAlerts: true);
+      await _store.save(_state, owner.key);
+    } else {
+      final kept = await _store.load(FocusStore.unclaimed);
+      await _store.save(kept..absorb(old, _clock()), FocusStore.unclaimed);
+    }
+    await _store.save(FocusState(), null);
+  }
+
+  /// المحفوظ باسم جلسة الدخول (رقم الحساب لم يكن معروفًا): يُسأل الخادم، ثم يُضمّ ما على الشاشة
+  /// إلى ما حُفظ للحساب ويُكتب بمفتاحه. داخل سلسلة الكتابة، فلا تسبقه كتابة بالمفتاح القديم.
+  Future<void> _settle() async {
+    final resolve = _resolveOwner;
+    final from = _owner;
+    if (resolve == null || from == null || from.settled || _left) return;
+    FocusOwner? found;
+    try {
+      found = await resolve(ask: true);
+    } catch (_) {}
+    final to = found;
+    if (to == null || !to.settled || to.login != from.login || _left) return;
+    await (_writes = _writes.then((_) async {
+      if (!identical(_owner, from)) return;
+      final hadActive = active != null;
+      await _store.save(_state, from.key);
+      _owner = to;
+      // [_state] الحيّ يبقى (ما على الشاشة)، وما حُفظ للحساب ينضم إليه.
+      final stored = await _store.load(to.key);
+      if (!stored.isEmpty) _state.absorb(stored, _clock(), takeAlerts: true);
+      await _store.save(_state, to.key);
+      await _store.save(FocusState(), from.key);
+      await _claimOld(to);
+      if (!hadActive && active != null) tick();
+      _changed();
+    }));
   }
 
   // ── الجلسة ─────────────────────────────────────────────────────────────────
@@ -312,9 +434,10 @@ class FocusController extends ChangeNotifier {
 
   Future<void> _flushNow() async {
     await ready;
+    await _settle();
     final tried = <Object?>{};
     var online = true;
-    while (online) {
+    while (online && !_left) {
       // ما أُضيف أثناء الإرسال يُرسل أيضًا.
       final next = _state.queue.where((e) => !tried.contains(e['client_id'])).firstOrNull;
       if (next == null) break;
@@ -359,17 +482,5 @@ class FocusController extends ChangeNotifier {
       r.refusal = detail is String ? detail : null;
     }
     notifyListeners();
-  }
-
-  /// عند تسجيل الخروج: لا تُرسل جلسات هذا الحساب باسم حساب آخر يدخل بعده.
-  Future<void> clearForSignOut() async {
-    await ready;
-    _state
-      ..active = null
-      ..queue.clear();
-    _result = null;
-    _setNotice(null);
-    _changed();
-    await _save();
   }
 }
