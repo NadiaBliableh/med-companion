@@ -1,0 +1,938 @@
+{
+  "id": "im.cvs.examination",
+  "version": 3,
+  "title": {
+    "ar": "فحص القلب الكامل",
+    "en": "Full heart examination"
+  },
+  "summary": {
+    "ar": "فحص القلب والأوعية بترتيب ثابت من اليدين إلى الصدر: علامات اليدين، النبض، الوريد الوداجي، جسّ الصدر، ثم التسمّع باختيار الجرس أو الغشاء والوضعية المناسبة.",
+    "en": "The cardiovascular examination in a fixed order from the hands to the chest: hand signs, pulse, neck veins, palpation, then auscultation with the right choice of bell or diaphragm and the right position."
+  },
+  "minutes": 12,
+  "scenario": {
+    "vignette": {
+      "ar": "مريضة في الأربعينات تشكو من ضيق نفس مع الجهد وخفقان.",
+      "en": "A woman in her forties has breathlessness on exertion and palpitations."
+    },
+    "task": {
+      "ar": "فحص القلب والأوعية. قد يقول الممتحن «تجاوز إلى الصدر» أو «تسمّع القلب فقط»، ثم يسأل لماذا تُفحص كل علامة وماذا تعني.",
+      "en": "A cardiovascular examination. The examiner may say \"skip to the chest\" or \"auscultate the heart only\", then asks why each sign is looked for and what it means."
+    },
+    "minutes": 7,
+    "note": {
+      "ar": "حوالي 7 دقائق للغرفة. العلامة كما وردت في تقرير إحدى الدفعات: 7.5 للفحص و2.5 للنقاش.",
+      "en": "About 7 minutes per room. Marks as reported by one batch: 7.5 for the examination and 2.5 for the discussion."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "The vignette is invented for this lesson (no real patient). Room timing (about 7 minutes) and the 7.5/2.5 mark split come from students' reports (batch 121), not from the department; confirm before the exam season."
+  },
+  "pre_question": {
+    "id": "pre",
+    "question": {
+      "ar": "يطلب الممتحن إظهار نفخة انبساطية منخفضة النغمة عند قمة القلب. أي اختيار هو الصحيح؟",
+      "en": "The examiner asks for a low-pitched diastolic murmur at the apex to be brought out. Which choice is right?"
+    },
+    "options": [
+      {
+        "ar": "الغشاء، المريض جالس ومنحنٍ للأمام",
+        "en": "Diaphragm, patient sitting and leaning forward"
+      },
+      {
+        "ar": "الجرس بضغط خفيف، المريض على جنبه الأيسر",
+        "en": "Bell held lightly, patient rolled to the left side"
+      },
+      {
+        "ar": "الجرس بضغط قوي، المريض مستلقٍ على ظهره",
+        "en": "Bell pressed firmly, patient lying flat"
+      },
+      {
+        "ar": "الغشاء فوق الشريان السباتي",
+        "en": "Diaphragm over the carotid artery"
+      }
+    ],
+    "answer": 1,
+    "explanation": {
+      "ar": "الأصوات المنخفضة تُسمع بالجرس وبضغط خفيف جداً. والاستلقاء على الجنب الأيسر مع حبس النفس بعد الزفير يُظهر نفخة تضيّق الصمام التاجي عند القمة.",
+      "en": "Low-pitched sounds are heard with the bell, held with very little pressure. Rolling to the left side and holding the breath out brings out the murmur of mitral stenosis at the apex."
+    },
+    "source": "MSD Manual Professional: Cardiac Auscultation; Oxford Medical Education: Cardiovascular examination"
+  },
+  "objectives": [
+    {
+      "ar": "إجراء فحص قلبي كامل بترتيب ثابت خلال وقت المحطة، والبدء من أي نقطة يطلبها الممتحن.",
+      "en": "Perform a full cardiovascular examination in a fixed order within the station time, and start from any point the examiner asks for."
+    },
+    {
+      "ar": "البحث عن علامات اليدين وتمييز عقد Osler عن آفات Janeway.",
+      "en": "Look for the hand signs and tell Osler nodes from Janeway lesions."
+    },
+    {
+      "ar": "جسّ ضربة القمة والرفعة والهرير ووصفها.",
+      "en": "Palpate and describe the apex beat, heaves and thrills."
+    },
+    {
+      "ar": "اختيار الجرس أو الغشاء والوضعية المناسبة لكل صوت.",
+      "en": "Choose bell or diaphragm and the position that suits each sound."
+    },
+    {
+      "ar": "ذكر ما وُجد فقط، ثم إتمام الفحص وعرض النتائج بإيجاز.",
+      "en": "Report only what was found, then complete the examination and present briefly."
+    }
+  ],
+  "history": [
+    {
+      "id": "symptoms",
+      "title": {
+        "ar": "الأعراض القلبية",
+        "en": "Cardiac symptoms"
+      },
+      "items": [
+        {
+          "ar": "ألم الصدر، وهل يأتي مع الجهد.",
+          "en": "Chest pain, and whether it comes on exertion."
+        },
+        {
+          "ar": "ضيق النفس مع الجهد، وعند الاستلقاء (orthopnoea)، والذي يوقظ من النوم (PND).",
+          "en": "Breathlessness on exertion, on lying flat (orthopnoea), and waking from sleep (paroxysmal nocturnal dyspnoea)."
+        },
+        {
+          "ar": "الخفقان.",
+          "en": "Palpitations."
+        },
+        {
+          "ar": "الإغماء أو الدوخة.",
+          "en": "Syncope or dizziness."
+        },
+        {
+          "ar": "تورّم الكاحلين.",
+          "en": "Ankle swelling."
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "title": {
+        "ar": "الخلفية والأدوية",
+        "en": "Background and medication"
+      },
+      "items": [
+        {
+          "ar": "حمى روماتيزمية في الطفولة، أو نفخة معروفة، أو جراحة قلب سابقة.",
+          "en": "Rheumatic fever in childhood, a known murmur, or previous heart surgery."
+        },
+        {
+          "ar": "عوامل الخطورة: ضغط الدم، السكري، الكوليسترول، والتدخين.",
+          "en": "Risk factors: blood pressure, diabetes, cholesterol and smoking."
+        },
+        {
+          "ar": "مرض قلبي مبكر أو وفاة مفاجئة في العائلة.",
+          "en": "Early heart disease or sudden death in the family."
+        },
+        {
+          "ar": "الأدوية الحالية والحساسية الدوائية.",
+          "en": "Current medication and drug allergies."
+        }
+      ]
+    }
+  ],
+  "examination": [
+    {
+      "id": "prepare",
+      "title": {
+        "ar": "التحضير",
+        "en": "Preparation"
+      },
+      "detail": {
+        "ar": "تعقيم اليدين، التعريف بالنفس، التأكد من اسم المريض، شرح الفحص وأخذ الموافقة، الخصوصية، السؤال عن الألم، وضعية 45 درجة مع كشف الصدر. الفحص من الجهة اليمنى للمريض.",
+        "en": "Hand hygiene, introduction, confirming the patient's name, explaining and gaining consent, privacy, asking about pain, positioning at 45 degrees with the chest exposed. The examination is done from the patient's right side."
+      },
+      "source": "Oxford Medical Education: Cardiovascular examination; MSD Manual Professional: Cardiovascular Examination"
+    },
+    {
+      "id": "general",
+      "title": {
+        "ar": "المعاينة العامة",
+        "en": "General inspection"
+      },
+      "detail": {
+        "ar": "من نهاية السرير: المظهر العام واللون وضيق النفس. حول السرير: أجهزة المراقبة والأدوية. صوت طقّة معدنية مسموعة يدل على صمام صناعي.",
+        "en": "From the end of the bed: general appearance, colour and breathlessness. Around the bed: monitoring and treatments. An audible metallic ticking points to a mechanical valve."
+      },
+      "source": "Oxford Medical Education: Cardiovascular examination"
+    },
+    {
+      "id": "hands",
+      "title": {
+        "ar": "اليدان",
+        "en": "Hands"
+      },
+      "detail": {
+        "ar": "الحرارة، زمن عودة امتلاء الشعيرات، الزرقة المحيطية، وتعجّر الأصابع. ثم علامات التهاب الشغاف: نزوف شظوية تحت الأظافر (غير نوعية)، عقد Osler (مؤلمة، على لبّ الأصابع)، وآفات Janeway (غير مؤلمة، على الراحتين والأخمصين). أورام صفراء على الأوتار تدل على ارتفاع الدهون.",
+        "en": "Temperature, capillary refill time, peripheral cyanosis and clubbing. Then the signs of endocarditis: splinter haemorrhages under the nails (non-specific), Osler nodes (painful, on the finger pads) and Janeway lesions (not tender, on the palms and soles). Tendon xanthomata point to high lipids."
+      },
+      "source": "Oxford Medical Education: Cardiovascular examination; Chong et al. 2016, Korean J Thorac Cardiovasc Surg (PMC5059132)"
+    },
+    {
+      "id": "pulse",
+      "title": {
+        "ar": "النبض",
+        "en": "Pulse"
+      },
+      "detail": {
+        "ar": "النبض الكعبري: المعدل والانتظام. مقارنة النبضين الكعبريين (تأخّر كعبري-كعبري)، ثم الكعبري مع الفخذي (تأخّر كعبري-فخذي: تضيّق برزخ الأبهر). النبض المنهار عند رفع الذراع، بعد السؤال عن ألم الكتف: قصور الصمام الأبهري.",
+        "en": "Radial pulse: rate and rhythm. Compare both radial pulses (radio-radial delay), then radial with femoral (radio-femoral delay: coarctation of the aorta). A collapsing pulse on lifting the arm, after asking about shoulder pain: aortic regurgitation."
+      },
+      "source": "Oxford Medical Education: Cardiovascular examination"
+    },
+    {
+      "id": "bp",
+      "title": {
+        "ar": "ضغط الدم",
+        "en": "Blood pressure"
+      },
+      "detail": {
+        "ar": "يُعرض قياس الضغط في الذراعين. فرق حتى 15 mmHg بين الذراعين طبيعي، والفرق الأكبر يدل على مشكلة وعائية. يُلاحظ ضغط النبض: ضيّق أو واسع.",
+        "en": "Offer blood pressure in both arms. A difference of up to 15 mmHg between the arms is normal; a larger one points to a vascular problem. Note the pulse pressure: narrow or wide."
+      },
+      "source": "MSD Manual Professional: Cardiovascular Examination; Oxford Medical Education: Cardiovascular examination"
+    },
+    {
+      "id": "face",
+      "title": {
+        "ar": "الوجه",
+        "en": "Face"
+      },
+      "detail": {
+        "ar": "احمرار الوجنتين (malar flush)، ثم العينان والفم: شحوب أو زرقة مركزية.",
+        "en": "A malar flush, then the eyes and the mouth: pallor or central cyanosis."
+      },
+      "source": "Oxford Medical Education: Cardiovascular examination"
+    },
+    {
+      "id": "jvp",
+      "title": {
+        "ar": "الوريد الوداجي والسباتي",
+        "en": "Neck: JVP and carotid"
+      },
+      "detail": {
+        "ar": "بوضعية 45 درجة يُقاس ارتفاع الوريد الوداجي عمودياً. يُميَّز عن السباتي بأنه لا يُجسّ، ويختفي بالضغط عليه، وله موجة مزدوجة، ويرتفع بالضغط على البطن. ثم يُجسّ السباتي، جهة واحدة كل مرة: بطيء الصعود في تضيّق الأبهري، ومنهار في قصوره.",
+        "en": "At 45 degrees, measure the vertical height of the JVP. It is told from the carotid because it cannot be felt, can be occluded, has a double wave and rises with pressure on the abdomen. Then feel the carotid, one side at a time: slow-rising in aortic stenosis, collapsing in aortic regurgitation."
+      },
+      "source": "Oxford Medical Education: Cardiovascular examination; MSD Manual Professional: Cardiovascular Examination"
+    },
+    {
+      "id": "chest_inspection",
+      "title": {
+        "ar": "معاينة الصدر",
+        "en": "Inspection of the chest"
+      },
+      "detail": {
+        "ar": "الندب (شق القص الناصف)، التشوّهات، وناظمة تحت الجلد. تُوصف الندبة: موقعها وطولها وهل هي ملتئمة.",
+        "en": "Scars (a midline sternotomy), deformity, and a pacemaker under the skin. A scar is described: where it is, how long, and whether it has healed."
+      },
+      "source": "Oxford Medical Education: Cardiovascular examination; An-Najah past OSCE reports"
+    },
+    {
+      "id": "palpation",
+      "title": {
+        "ar": "جسّ الصدر",
+        "en": "Palpation of the precordium"
+      },
+      "detail": {
+        "ar": "ضربة القمة: طبيعياً في الورب الخامس عند خط منتصف الترقوة، وتُوصف طبيعتها. الرفعة (heave): براحة اليد يسار القص، وتدل على تضخّم البطين. الهرير (thrill): نفخة تُحسّ باليد.",
+        "en": "Apex beat: normally in the fifth intercostal space in the mid-clavicular line; describe its character. A heave: felt with the hand to the left of the sternum, a sign of ventricular hypertrophy. A thrill: a murmur that can be felt."
+      },
+      "source": "Oxford Medical Education: Cardiovascular examination; MSD Manual Professional: Cardiovascular Examination"
+    },
+    {
+      "id": "auscultation",
+      "title": {
+        "ar": "التسمّع بالغشاء",
+        "en": "Auscultation with the diaphragm"
+      },
+      "detail": {
+        "ar": "المناطق الأربع بالغشاء مع جسّ النبض السباتي لتوقيت الأصوات: التاجية (القمة)، ثلاثية الشرف (أسفل حافة القص اليسرى)، الرئوية (الورب الثاني الأيسر)، الأبهرية (الورب الثاني الأيمن). تُوصف: الصوت الأول والثاني، الأصوات المضافة، ثم النفخات. نفخة انقباضية: يُسمع الإبط (قصور التاجي) وفوق السباتيين (تضيّق الأبهري).",
+        "en": "The four areas with the diaphragm while feeling the carotid pulse to time the sounds: mitral (apex), tricuspid (lower left sternal edge), pulmonary (second left space), aortic (second right space). Describe the first and second sounds, added sounds, then murmurs. With a systolic murmur, listen in the axilla (mitral regurgitation) and over the carotids (aortic stenosis)."
+      },
+      "source": "Oxford Medical Education: Cardiovascular examination; MSD Manual Professional: Cardiac Auscultation"
+    },
+    {
+      "id": "manoeuvres",
+      "title": {
+        "ar": "الجرس والوضعيتان",
+        "en": "The bell and the two positions"
+      },
+      "detail": {
+        "ar": "تُجرى دائماً. الجرس بضغط خفيف على القمة والمريض على جنبه الأيسر مع حبس النفس بعد الزفير: الأصوات المنخفضة (تضيّق التاجي، الصوت الثالث والرابع). ثم المريض جالس ومنحنٍ للأمام، الغشاء أسفل حافة القص اليسرى مع حبس النفس بعد الزفير: قصور الأبهري والاحتكاك التاموري.",
+        "en": "Always done. The bell, held lightly, at the apex with the patient rolled to the left and the breath held out: low-pitched sounds (mitral stenosis, third and fourth sounds). Then the patient sitting and leaning forward, the diaphragm at the lower left sternal edge, breath held out: aortic regurgitation and a pericardial rub."
+      },
+      "source": "Oxford Medical Education: Cardiovascular examination; MSD Manual Professional: Cardiac Auscultation"
+    },
+    {
+      "id": "complete",
+      "title": {
+        "ar": "إتمام الفحص",
+        "en": "Completing the examination"
+      },
+      "detail": {
+        "ar": "والمريض جالس: تسمّع قاعدتي الرئتين (خراخر) وفحص وذمة العجز. ثم وذمة الكاحلين. شكر المريض وتغطيته وتعقيم اليدين. يُذكر للممتحن: فحص النبض المحيطي، ثم ECG وتصوير القلب بالصدى.",
+        "en": "With the patient sitting: listen to the lung bases (crackles) and check for sacral oedema. Then ankle oedema. Thank and cover the patient, and clean the hands. Tell the examiner: a peripheral pulse examination, then an ECG and an echocardiogram."
+      },
+      "source": "Oxford Medical Education: Cardiovascular examination"
+    }
+  ],
+  "investigations": [
+    {
+      "id": "ecg",
+      "title": {
+        "ar": "تخطيط القلب",
+        "en": "12-lead ECG"
+      },
+      "detail": {
+        "ar": "النظم، وعلامات تضخّم البطين.",
+        "en": "The rhythm, and signs of ventricular hypertrophy."
+      }
+    },
+    {
+      "id": "echo",
+      "title": {
+        "ar": "تصوير القلب بالصدى",
+        "en": "Echocardiography"
+      },
+      "detail": {
+        "ar": "يُظهر الصمامات ووظيفة البطينين وسماكة الجدران، وهو أول تصوير يُطلب في معظم أمراض القلب.",
+        "en": "Shows the valves, ventricular function and wall thickness, and is the usual first imaging test in most heart conditions."
+      },
+      "source": "MSD Manual Professional: Echocardiography"
+    },
+    {
+      "id": "cxr",
+      "title": {
+        "ar": "صورة الصدر",
+        "en": "Chest X-ray"
+      },
+      "detail": {
+        "ar": "حجم القلب والاحتقان الرئوي.",
+        "en": "Heart size and pulmonary congestion."
+      }
+    },
+    {
+      "id": "bloods",
+      "title": {
+        "ar": "تحاليل الدم",
+        "en": "Blood tests"
+      },
+      "detail": {
+        "ar": "تعداد الدم (فقر الدم يسبب نفخة جريان) ووظائف الكلى.",
+        "en": "Full blood count (anaemia can give a flow murmur) and renal function."
+      }
+    }
+  ],
+  "pitfalls": [
+    {
+      "ar": "الوقوف على يسار المريض. الفحص من الجهة اليمنى.",
+      "en": "Standing on the patient's left. The examination is done from the right side."
+    },
+    {
+      "ar": "البدء بالتسمّع مباشرة وتجاوز اليدين والنبض والوريد الوداجي دون أن يطلب الممتحن ذلك.",
+      "en": "Going straight to auscultation and skipping the hands, pulse and neck veins when the examiner has not asked for it."
+    },
+    {
+      "ar": "التسمّع دون جسّ النبض لتوقيت النفخة.",
+      "en": "Listening without feeling the pulse to time the murmur."
+    },
+    {
+      "ar": "الضغط بقوة على الجرس.",
+      "en": "Pressing hard on the bell."
+    },
+    {
+      "ar": "نسيان الوضعيتين: الجنب الأيسر، والانحناء للأمام.",
+      "en": "Forgetting the two positions: the left side, and leaning forward."
+    },
+    {
+      "ar": "ذكر علامة لم توجد لأن التشخيص سُمع من الزملاء.",
+      "en": "Reporting a sign that was not found because the diagnosis was heard from colleagues."
+    },
+    {
+      "ar": "صرف الوقت على الفحص العام فلا يبقى وقت للجزء المطلوب.",
+      "en": "Spending the time on the general examination and leaving none for the part that was asked for."
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c-history",
+      "section": "history",
+      "question": {
+        "ar": "ماذا يُسمّى ضيق النفس الذي يظهر عند الاستلقاء؟",
+        "en": "What is breathlessness that comes on lying flat called?"
+      },
+      "options": [
+        {
+          "ar": "Orthopnoea",
+          "en": "Orthopnoea"
+        },
+        {
+          "ar": "Claudication",
+          "en": "Claudication"
+        },
+        {
+          "ar": "Syncope",
+          "en": "Syncope"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "Orthopnoea هو ضيق النفس عند الاستلقاء. أما الذي يوقظ المريض من النوم فهو paroxysmal nocturnal dyspnoea.",
+        "en": "Orthopnoea is breathlessness on lying flat. Breathlessness that wakes the patient from sleep is paroxysmal nocturnal dyspnoea."
+      }
+    },
+    {
+      "id": "c-examination",
+      "section": "examination",
+      "question": {
+        "ar": "عقيدات حمراء مؤلمة على لبّ الأصابع عند مريض لديه حمى. ما اسمها؟",
+        "en": "Painful red lumps on the finger pads in a patient with fever. What are they called?"
+      },
+      "options": [
+        {
+          "ar": "آفات Janeway",
+          "en": "Janeway lesions"
+        },
+        {
+          "ar": "عقد Osler",
+          "en": "Osler nodes"
+        },
+        {
+          "ar": "أورام صفراء وترية",
+          "en": "Tendon xanthomata"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "عقد Osler مؤلمة وتظهر على لبّ الأصابع. آفات Janeway غير مؤلمة وتظهر على الراحتين والأخمصين.",
+        "en": "Osler nodes are painful and sit on the finger pads. Janeway lesions are not tender and sit on the palms and soles."
+      }
+    },
+    {
+      "id": "c-investigations",
+      "section": "investigations",
+      "question": {
+        "ar": "أي فحص يُظهر الصمامات ووظيفة البطينين؟",
+        "en": "Which test shows the valves and ventricular function?"
+      },
+      "options": [
+        {
+          "ar": "صورة الصدر",
+          "en": "Chest X-ray"
+        },
+        {
+          "ar": "تخطيط القلب",
+          "en": "12-lead ECG"
+        },
+        {
+          "ar": "تصوير القلب بالصدى",
+          "en": "Echocardiography"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "تصوير القلب بالصدى يُظهر الصمامات والوظيفة وسماكة الجدران.",
+        "en": "Echocardiography shows the valves, function and wall thickness."
+      }
+    },
+    {
+      "id": "c-pitfalls",
+      "section": "pitfalls",
+      "question": {
+        "ar": "كيف يُمسك الجرس على الصدر؟",
+        "en": "How is the bell held on the chest?"
+      },
+      "options": [
+        {
+          "ar": "بضغط خفيف جداً",
+          "en": "With very little pressure"
+        },
+        {
+          "ar": "بضغط قوي",
+          "en": "Pressed firmly"
+        },
+        {
+          "ar": "فوق الملابس",
+          "en": "Over the clothes"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الأصوات المنخفضة تُسمع بالجرس، وبضغط خفيف جداً.",
+        "en": "Low-pitched sounds are heard with the bell, and with very little pressure."
+      }
+    }
+  ],
+  "examiner": {
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "Questions and mistakes are students' recollections of their rooms, not a medical reference. The short answers were written from the lesson's sources; e1 (displaced apex) and e5 (where each murmur is heard) also use the local OSCE Stop sheets, which were not opened as web sources. A doctor reviews every answer before release.",
+    "seconds": 150,
+    "questions": [
+      {
+        "id": "e1",
+        "asked": true,
+        "question": {
+          "ar": "أين ضربة القمة الطبيعية، وكيف تُوصف؟",
+          "en": "Where is the normal apex beat, and how is it described?"
+        },
+        "answer": {
+          "ar": "في الورب الخامس عند خط منتصف الترقوة. تُوصف بموقعها (منزاحة أم لا) وطبيعتها: قوية في تضخّم البطين الأيسر وتضيّق الأبهري، ناقرة في تضيّق التاجي، مزدوجة في HOCM.",
+          "en": "In the fifth intercostal space in the mid-clavicular line. Describe its position (displaced or not) and its character: forceful in left ventricular hypertrophy and aortic stenosis, tapping in mitral stenosis, double in HOCM."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e2",
+        "asked": true,
+        "question": {
+          "ar": "ما علامات التهاب الشغاف في اليدين؟",
+          "en": "What are the signs of endocarditis in the hands?"
+        },
+        "answer": {
+          "ar": "نزوف شظوية تحت الأظافر (غير نوعية)، عقد Osler المؤلمة على لبّ الأصابع، آفات Janeway غير المؤلمة على الراحتين، وتعجّر الأصابع.",
+          "en": "Splinter haemorrhages under the nails (non-specific), painful Osler nodes on the finger pads, Janeway lesions that are not tender on the palms, and clubbing."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e3",
+        "asked": true,
+        "question": {
+          "ar": "لماذا يُبحث عن تعجّر الأصابع عند مريض القلب؟",
+          "en": "Why look for clubbing in a heart patient?"
+        },
+        "answer": {
+          "ar": "أسبابه القلبية: أمراض القلب الخلقية المزرِّقة، التهاب الشغاف، والورم المخاطي الأذيني.",
+          "en": "Its cardiac causes: cyanotic congenital heart disease, endocarditis and atrial myxoma."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e4",
+        "asked": true,
+        "question": {
+          "ar": "أي مناورة تُظهر نفخة تضيّق التاجي؟",
+          "en": "Which manoeuvre brings out the murmur of mitral stenosis?"
+        },
+        "answer": {
+          "ar": "الجرس بضغط خفيف على القمة، والمريض على جنبه الأيسر، مع حبس النفس بعد الزفير.",
+          "en": "The bell, held lightly, at the apex, with the patient rolled to the left side and the breath held out."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e5",
+        "asked": true,
+        "question": {
+          "ar": "أين تُسمع كل نفخة وإلى أين تنتشر؟",
+          "en": "Where is each murmur heard, and where does it spread?"
+        },
+        "answer": {
+          "ar": "تضيّق الأبهري: المنطقة الأبهرية وتنتشر إلى السباتيين. قصور التاجي: القمة وتنتشر إلى الإبط. قصور الأبهري: حافة القص اليسرى والمريض منحنٍ للأمام. تضيّق التاجي: القمة بالجرس والمريض على جنبه الأيسر.",
+          "en": "Aortic stenosis: the aortic area, spreading to the carotids. Mitral regurgitation: the apex, spreading to the axilla. Aortic regurgitation: the left sternal edge with the patient leaning forward. Mitral stenosis: the apex with the bell and the patient on the left side."
+        },
+        "source": "An-Najah past OSCE reports"
+      },
+      {
+        "id": "e6",
+        "asked": false,
+        "question": {
+          "ar": "كيف يُميَّز نبض الوريد الوداجي عن النبض السباتي؟",
+          "en": "How is the JVP told from the carotid pulse?"
+        },
+        "answer": {
+          "ar": "الوداجي لا يُجسّ، ويختفي بالضغط عليه، وله موجة مزدوجة، ويرتفع بالضغط على البطن.",
+          "en": "The JVP cannot be felt, can be occluded, has a double wave, and rises with pressure on the abdomen."
+        },
+        "source": "Oxford Medical Education: Cardiovascular examination"
+      },
+      {
+        "id": "e7",
+        "asked": false,
+        "question": {
+          "ar": "كيف تُدرَّج شدة النفخة؟",
+          "en": "How is the loudness of a murmur graded?"
+        },
+        "answer": {
+          "ar": "ست درجات. الدرجة 3 عالية بلا هرير، ويبدأ الهرير المحسوس من الدرجة 4.",
+          "en": "In six grades. Grade 3 is loud with no thrill; a thrill can be felt from grade 4."
+        },
+        "source": "MSD Manual Professional: Cardiac Auscultation"
+      }
+    ],
+    "mistakes": [
+      {
+        "ar": "الوقوف على يسار المريض. الفحص من الجهة اليمنى.",
+        "en": "Standing on the patient's left. The examination is done from the right side."
+      },
+      {
+        "ar": "عدم جسّ السباتي أو الكعبري أثناء التسمّع لتوقيت النفخة.",
+        "en": "Not feeling the carotid or radial pulse during auscultation to time the murmur."
+      },
+      {
+        "ar": "ذكر علامة لم توجد لأن تشخيص الحالة سُمع من الزملاء.",
+        "en": "Reporting a finding that was not found because the diagnosis was heard from colleagues."
+      },
+      {
+        "ar": "عدم وصف الندبة: الموقع، الطول، ملتئمة أم لا.",
+        "en": "Not describing the scar: site, length, healed or not."
+      },
+      {
+        "ar": "صرف الوقت على الفحص العام فلا يبقى وقت للجزء المطلوب.",
+        "en": "Spending the time on the general examination, with none left for the part asked for."
+      }
+    ]
+  },
+  "key_points": [
+    {
+      "ar": "الترتيب ثابت: اليدان، النبض، الوجه، الرقبة، ثم الصدر: معاينة، جسّ، تسمّع.",
+      "en": "The order is fixed: hands, pulse, face, neck, then the chest: inspection, palpation, auscultation."
+    },
+    {
+      "ar": "عقد Osler مؤلمة على لبّ الأصابع، وآفات Janeway غير مؤلمة على الراحتين.",
+      "en": "Osler nodes are painful on the finger pads; Janeway lesions are not tender on the palms."
+    },
+    {
+      "ar": "الغشاء للأصوات العالية، والجرس بضغط خفيف للأصوات المنخفضة.",
+      "en": "The diaphragm is for high-pitched sounds; the bell, held lightly, is for low-pitched ones."
+    },
+    {
+      "ar": "الجنب الأيسر مع الجرس لتضيّق التاجي، والانحناء للأمام مع الغشاء لقصور الأبهري، وكلاهما بعد الزفير.",
+      "en": "Left side with the bell for mitral stenosis; leaning forward with the diaphragm for aortic regurgitation; both with the breath held out."
+    },
+    {
+      "ar": "يُجسّ النبض أثناء التسمّع، ويُذكر ما وُجد فقط.",
+      "en": "Feel the pulse while listening, and report only what was found."
+    }
+  ],
+  "spot": {
+    "intro": {
+      "ar": "هذا وصف كتبه طالب عن أدائه في الغرفة. المطلوب: تحديد الجمل التي فيها خطأ، ثم «تحقق».",
+      "en": "A student wrote this account of their own performance in the room. The task: pick the sentences that contain a mistake, then check."
+    },
+    "source": "An-Najah past OSCE reports",
+    "needs_review": true,
+    "review_note": "s2, s4 and s7 are mistakes named in the An-Najah reports. s5 (pressing the bell) is not from the reports: it was written from the MSD Manual page on auscultation. A doctor confirms the wording.",
+    "segments": [
+      {
+        "id": "s1",
+        "text": {
+          "ar": "عقّمت يديّ، عرّفت بنفسي، أغلقت الباب وأخذت الإذن.",
+          "en": "I cleaned my hands, introduced myself, closed the door and asked for permission."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s2",
+        "text": {
+          "ar": "وقفت على يسار المريض وبدأت بفحص اليدين.",
+          "en": "I stood on the patient's left and started with the hands."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: الفحص من الجهة اليمنى للمريض.",
+          "en": "A real mistake from the reports: the examination is done from the patient's right side."
+        }
+      },
+      {
+        "id": "s3",
+        "text": {
+          "ar": "بحثت في اليدين عن التعجّر والنزوف الشظوية، ثم جسست النبض الكعبري.",
+          "en": "I looked at the hands for clubbing and splinter haemorrhages, then felt the radial pulse."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s4",
+        "text": {
+          "ar": "تسمّعت المناطق الأربع بالغشاء ويدي الأخرى في جيبي.",
+          "en": "I listened over the four areas with the diaphragm, my other hand in my pocket."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: يُجسّ السباتي أو الكعبري أثناء التسمّع لتوقيت النفخة.",
+          "en": "A real mistake from the reports: the carotid or radial pulse is felt during auscultation to time the murmur."
+        }
+      },
+      {
+        "id": "s5",
+        "text": {
+          "ar": "ضغطت الجرس بقوة على القمة حتى أسمع الأصوات المنخفضة جيداً.",
+          "en": "I pressed the bell firmly on the apex to hear the low sounds well."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "الجرس يُمسك بضغط خفيف جداً.",
+          "en": "The bell is held with very little pressure."
+        }
+      },
+      {
+        "id": "s6",
+        "text": {
+          "ar": "طلبت من المريض الانحناء للأمام وحبس النفس بعد الزفير، وتسمّعت أسفل حافة القص اليسرى.",
+          "en": "I asked the patient to lean forward and hold the breath out, and listened at the lower left sternal edge."
+        },
+        "mistake": false
+      },
+      {
+        "id": "s7",
+        "text": {
+          "ar": "لم أسمع نفخة، لكن زملائي قالوا إن الحالة تضيّق أبهري، فذكرت للممتحن نفخة انقباضية.",
+          "en": "I heard no murmur, but my colleagues had said the case was aortic stenosis, so I told the examiner there was a systolic murmur."
+        },
+        "mistake": true,
+        "explanation": {
+          "ar": "خطأ حقيقي من التقارير: يُذكر ما شوهد وسُمع فقط.",
+          "en": "A real mistake from the reports: report only what was seen and heard."
+        }
+      },
+      {
+        "id": "s8",
+        "text": {
+          "ar": "شكرت المريض وغطّيت صدره.",
+          "en": "I thanked the patient and covered the chest."
+        },
+        "mistake": false
+      }
+    ]
+  },
+  "order": {
+    "steps": [
+      "hands",
+      "pulse",
+      "jvp",
+      "chest_inspection",
+      "palpation",
+      "auscultation",
+      "manoeuvres"
+    ],
+    "source": "Oxford Medical Education: Cardiovascular examination; OSCE Stop: Cardiac_Exam.pdf, p. 1–2",
+    "needs_review": true,
+    "review_note": "Hands, arms, neck, then the chest follows the third-year hospital lecture and the local OSCE Stop sheet. The Oxford Medical Education page lists the chest and neck before the hands; confirm the order taught at An-Najah."
+  },
+  "resources": {
+    "history": [],
+    "examination": [
+      {
+        "type": "article",
+        "title": "Cardiovascular Examination",
+        "source": "Oxford Medical Education",
+        "url": "https://oxfordmedicaleducation.com/clinical-examinations/cardiovascular-examination/",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Cardiovascular Examination",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/cardiovascular-disorders/approach-to-the-cardiac-patient/cardiovascular-examination",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Cardiac Auscultation",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/cardiovascular-disorders/approach-to-the-cardiac-patient/cardiac-auscultation",
+        "lang": "en",
+        "needs_review": true
+      },
+      {
+        "type": "article",
+        "title": "Classic Peripheral Signs of Subacute Bacterial Endocarditis",
+        "source": "Korean J Thorac Cardiovasc Surg 2016 (open access, CC BY-NC 4.0)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5059132/",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "investigations": [
+      {
+        "type": "article",
+        "title": "Echocardiography",
+        "source": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/echocardiography",
+        "lang": "en",
+        "needs_review": true
+      }
+    ],
+    "pitfalls": []
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "section": "examination",
+      "question": {
+        "ar": "ما الترتيب المعتاد لفحص القلب والأوعية؟",
+        "en": "What is the usual order of the cardiovascular examination?"
+      },
+      "options": [
+        {
+          "ar": "تسمّع، جسّ الصدر، اليدان، الرقبة",
+          "en": "Auscultation, palpation, hands, neck"
+        },
+        {
+          "ar": "الرقبة، تسمّع، اليدان، جسّ الصدر",
+          "en": "Neck, auscultation, hands, palpation"
+        },
+        {
+          "ar": "اليدان، النبض، الرقبة، ثم الصدر",
+          "en": "Hands, pulse, neck, then the chest"
+        },
+        {
+          "ar": "جسّ الصدر، اليدان، تسمّع، النبض",
+          "en": "Palpation, hands, auscultation, pulse"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "يبدأ الفحص من الأطراف وينتهي بالصدر: معاينة، جسّ، ثم تسمّع. الترتيب الثابت يمنع نسيان أي خطوة.",
+        "en": "The examination starts at the periphery and ends at the chest: inspection, palpation, then auscultation. A fixed order stops steps being forgotten."
+      },
+      "source": "Oxford Medical Education: Cardiovascular examination"
+    },
+    {
+      "id": "q2",
+      "section": "examination",
+      "question": {
+        "ar": "المريض جالس ومنحنٍ للأمام، والغشاء أسفل حافة القص اليسرى، مع حبس النفس بعد الزفير. أي نفخة يُبحث عنها؟",
+        "en": "The patient sits leaning forward, the diaphragm is at the lower left sternal edge, and the breath is held out. Which murmur is being looked for?"
+      },
+      "options": [
+        {
+          "ar": "تضيّق الصمام التاجي",
+          "en": "Mitral stenosis"
+        },
+        {
+          "ar": "قصور الصمام الأبهري",
+          "en": "Aortic regurgitation"
+        },
+        {
+          "ar": "قصور الصمام التاجي",
+          "en": "Mitral regurgitation"
+        },
+        {
+          "ar": "تضيّق الصمام الرئوي",
+          "en": "Pulmonary stenosis"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الانحناء للأمام يُظهر النفخات الانبساطية الأبهرية والاحتكاك التاموري. تضيّق التاجي يُبحث عنه بالجرس على القمة والمريض على جنبه الأيسر.",
+        "en": "Leaning forward brings out aortic diastolic murmurs and a pericardial rub. Mitral stenosis is looked for with the bell at the apex and the patient on the left side."
+      },
+      "source": "Oxford Medical Education: Cardiovascular examination; MSD Manual Professional: Cardiac Auscultation"
+    },
+    {
+      "id": "q3",
+      "section": "examination",
+      "question": {
+        "ar": "نفخة عالية مع هرير محسوس باليد. ما أقل درجة لها؟",
+        "en": "A loud murmur with a thrill that can be felt. What is its lowest possible grade?"
+      },
+      "options": [
+        {
+          "ar": "الدرجة 2",
+          "en": "Grade 2"
+        },
+        {
+          "ar": "الدرجة 3",
+          "en": "Grade 3"
+        },
+        {
+          "ar": "الدرجة 4",
+          "en": "Grade 4"
+        },
+        {
+          "ar": "الدرجة 6",
+          "en": "Grade 6"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "الدرجة 3 عالية بلا هرير. الهرير يبدأ من الدرجة 4.",
+        "en": "Grade 3 is loud without a thrill. A thrill starts at grade 4."
+      },
+      "source": "MSD Manual Professional: Cardiac Auscultation"
+    },
+    {
+      "id": "q4",
+      "section": "examination",
+      "question": {
+        "ar": "بقع حمراء صغيرة غير مؤلمة على الراحتين والأخمصين عند مريض لديه حمى ونفخة. ما اسمها؟",
+        "en": "Small red spots that are not tender, on the palms and soles of a patient with fever and a murmur. What are they called?"
+      },
+      "options": [
+        {
+          "ar": "عقد Osler",
+          "en": "Osler nodes"
+        },
+        {
+          "ar": "آفات Janeway",
+          "en": "Janeway lesions"
+        },
+        {
+          "ar": "نزوف شظوية",
+          "en": "Splinter haemorrhages"
+        },
+        {
+          "ar": "أورام صفراء وترية",
+          "en": "Tendon xanthomata"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "آفات Janeway غير مؤلمة وتظهر على الراحتين والأخمصين. عقد Osler مؤلمة وتظهر على لبّ الأصابع.",
+        "en": "Janeway lesions are not tender and sit on the palms and soles. Osler nodes are painful and sit on the finger pads."
+      },
+      "source": "Chong et al. 2016, Korean J Thorac Cardiovasc Surg (PMC5059132)"
+    },
+    {
+      "id": "q5",
+      "section": "pitfalls",
+      "question": {
+        "ar": "لماذا يُجسّ النبض السباتي أثناء التسمّع؟",
+        "en": "Why is the carotid pulse felt during auscultation?"
+      },
+      "options": [
+        {
+          "ar": "لقياس ضغط الدم",
+          "en": "To measure the blood pressure"
+        },
+        {
+          "ar": "لتهدئة المريض",
+          "en": "To calm the patient"
+        },
+        {
+          "ar": "لتوقيت الأصوات والنفخات",
+          "en": "To time the sounds and murmurs"
+        },
+        {
+          "ar": "لقياس الوريد الوداجي",
+          "en": "To measure the JVP"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "جسّ النبض يحدد أي الأصوات انقباضي وأيها انبساطي. تركه خطأ تكرر في تقارير النجاح.",
+        "en": "Feeling the pulse shows which sounds are systolic and which are diastolic. Leaving it out is a mistake that recurs in the An-Najah reports."
+      },
+      "source": "Oxford Medical Education: Cardiovascular examination; An-Najah past OSCE reports"
+    }
+  ],
+  "sources": [
+    "Oxford Medical Education: Cardiovascular examination (opened 2026-12-30)",
+    "MSD Manual Professional: Cardiovascular Examination (full review Apr 2025; opened 2026-12-30)",
+    "MSD Manual Professional: Cardiac Auscultation (full review Apr 2025; opened 2026-12-30)",
+    "Chong Y et al. Classic Peripheral Signs of Subacute Bacterial Endocarditis. Korean J Thorac Cardiovasc Surg 2016;49(5):408-412 (PMC5059132, CC BY-NC 4.0)",
+    "An-Najah past OSCE reports (students' recollections)"
+  ]
+}

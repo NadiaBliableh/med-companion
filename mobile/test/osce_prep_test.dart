@@ -54,6 +54,7 @@ const Map<String, String> _stationKeys = {
 
 /// دروس الفحص التي فيها نشاط «ترتيب الخطوات».
 const Set<String> _orderLessons = {
+  'im.cvs.examination',
   'im.cvs.aortic-stenosis',
   'im.resp.examination',
   'im.gi.examination',
@@ -246,6 +247,7 @@ void main() {
 
     test('the catalog holds the final lesson list (four exam rooms)', () {
       expect(catalog.allLessons.map((l) => l.id).toList(), [
+        'im.cvs.examination',
         'im.cvs.chest-pain',
         'im.cvs.aortic-stenosis',
         'im.cvs.atrial-fibrillation',
@@ -259,7 +261,7 @@ void main() {
         'im.minor.thyroid',
         'im.minor.osa',
       ]);
-      expect(available, hasLength(12));
+      expect(available, hasLength(13));
     });
 
     test('a lesson is available exactly when its content file exists', () {

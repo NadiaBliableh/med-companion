@@ -1,0 +1,983 @@
+{
+  "format": "patient_first",
+  "version": 1,
+  "id": "bs.anat.follow-the-air",
+  "title": "Follow the air",
+  "summary": "A child breathes in a peanut. Predict which lung it usually reaches, then follow the air stop by stop on the 3D body, from the trachea to the lobes, and see why.",
+  "year": 2,
+  "minutes": 15,
+  "needs_review": true,
+  "course": {
+    "code": "",
+    "name": "Anatomy (Thorax, Abdomen, Pelvis)",
+    "lecture": "2",
+    "lecture_title": "Lung and pleura"
+  },
+  "puzzle": {
+    "needs_review": true,
+    "vignette": "A small child is eating peanuts and laughing. The child suddenly chokes and coughs hard. The coughing settles, but a peanut has been breathed in: it has passed the larynx and gone down the trachea.",
+    "question": "Which lung does the peanut usually reach, and why?",
+    "options": [
+      {
+        "id": "right-straight",
+        "text": "The right: its main bronchus is wider and runs more nearly straight down",
+        "feedback": "You chose the right lung because of the shape of its main bronchus. That is the reason the lecture gives: the right main bronchus is wider, shorter and more vertical than the left, so it lies more nearly in line with the trachea."
+      },
+      {
+        "id": "right-lobes",
+        "text": "The right: that lung has three lobes, so it draws in more air",
+        "feedback": "You chose the right lung, which is the usual side, but for the number of lobes. The reason given is not the lobes: it is the shape of the right main bronchus, which is wider, shorter and more vertical than the left."
+      },
+      {
+        "id": "left-long",
+        "text": "The left: its main bronchus is longer, so more of what falls in stays there",
+        "feedback": "You chose the left lung. Its main bronchus is indeed the longer one, but it is also narrower and leaves the trachea at a wider angle. Something carried down the trachea more often goes on into the right main bronchus."
+      },
+      {
+        "id": "either",
+        "text": "Either one equally: the trachea divides into two matching branches",
+        "feedback": "You expected no difference. The two main bronchi are not a matching pair: the right is wider, shorter and more vertical than the left, and inhaled objects are found on the right more often."
+      }
+    ],
+    "evidence": [
+      "ev-epiglottis",
+      "ev-carina",
+      "ev-tma-right",
+      "ev-tma-foreign",
+      "ev-fb-right",
+      "ev-fb-why",
+      "ev-fb-peanut"
+    ],
+    "provenance": {
+      "lecture": 2,
+      "file": "lecture_2: Lecture 2 Lung and pleura",
+      "slides": [
+        23,
+        49
+      ],
+      "open_source": [
+        "openstax-ap2e-22-1",
+        "teachmeanatomy-tracheobronchial-tree",
+        "nasir-subha-2021-foreign-body"
+      ]
+    }
+  },
+  "explore": {
+    "needs_review": true,
+    "model": "body",
+    "body": {
+      "sex": "m",
+      "systems": [
+        "respiratory"
+      ]
+    },
+    "intro": "Follow the peanut with the air in five stops, from the trachea to a lobe of the lung. The airways are small on the whole body, so pinch to zoom in on the chest before you tap, and drag to turn the model. The bronchi show in the gap between the two lungs.",
+    "structures": [
+      {
+        "id": "trachea",
+        "label": "Stop 1, the neck and chest: the trachea",
+        "hint": "Below the larynx one tube runs down the midline toward the lungs. Its rings show on the model.",
+        "fact": "The trachea carries the air from the larynx toward the lungs. C-shaped pieces of cartilage hold it open, so air can pass at any moment, and so can a peanut.",
+        "accept": [
+          "trachea"
+        ],
+        "show": "trachea",
+        "evidence": [
+          "ev-trachea",
+          "ev-c-rings"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            19,
+            20,
+            21
+          ],
+          "open_source": [
+            "openstax-ap2e-22-1"
+          ]
+        }
+      },
+      {
+        "id": "right-main-bronchus",
+        "label": "Stop 2, the fork: the main bronchus that lies more nearly in line with the trachea",
+        "hint": "At its lower end the trachea divides in two. Look at the two branches in the gap between the lungs: one drops down more steeply than the other.",
+        "fact": "The right main bronchus is wider, shorter and more vertical than the left. The ridge between the two openings is the carina. The part of the right bronchus below its first branch is called the intermediate bronchus on the model.",
+        "accept": [
+          "right-main-bronchus",
+          "intermediate-bronchus-r"
+        ],
+        "show": "right-main-bronchus",
+        "evidence": [
+          "ev-carina",
+          "ev-tma-right"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            22,
+            23
+          ],
+          "open_source": [
+            "openstax-ap2e-22-1",
+            "teachmeanatomy-tracheobronchial-tree"
+          ]
+        }
+      },
+      {
+        "id": "left-main-bronchus",
+        "label": "Stop 3, the other branch: the left main bronchus",
+        "hint": "The other branch of the trachea runs more sideways, toward the left lung. The heart lies on this side.",
+        "fact": "The left main bronchus is narrower and longer than the right and leaves the trachea at a wider angle. Each main bronchus enters its lung at the hilum.",
+        "accept": [
+          "left-main-bronchus"
+        ],
+        "show": "left-main-bronchus",
+        "evidence": [
+          "ev-tma-right",
+          "ev-hilum"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            22,
+            23
+          ],
+          "open_source": [
+            "openstax-ap2e-22-1",
+            "teachmeanatomy-tracheobronchial-tree"
+          ]
+        }
+      },
+      {
+        "id": "lobar-bronchus",
+        "label": "Stop 4, the next branches: a lobar bronchus",
+        "hint": "Each main bronchus divides into one bronchus for every lobe of its lung. Most of them are hidden inside the lungs: zoom in where the right main bronchus gives its first branch, or turn the model.",
+        "fact": "There are three lobar bronchi on the right and two on the left, one for each lobe. A peanut that has entered the right main bronchus is carried on into one of its branches until the tube is too narrow for it.",
+        "accept": [
+          "right-superior-lobar-bronchus",
+          "middle-lobar-bronchus-r",
+          "right-inferior-lobar-bronchus",
+          "left-superior-lobar-bronchus",
+          "left-inferior-lobar-bronchus"
+        ],
+        "show": "right-superior-lobar-bronchus",
+        "evidence": [
+          "ev-tma-lobar",
+          "ev-three",
+          "ev-two"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            22,
+            23
+          ],
+          "open_source": [
+            "openstax-ap2e-22-2",
+            "teachmeanatomy-tracheobronchial-tree"
+          ]
+        }
+      },
+      {
+        "id": "middle-lobe",
+        "label": "Stop 5, the lobes: the lobe that only the right lung has",
+        "hint": "The left lung has an upper and a lower lobe. The right lung has one more, between the other two, at the front.",
+        "fact": "The right lung has three lobes: superior, middle and inferior. The left lung has two: superior and inferior. Fissures separate the lobes, and each lobe is supplied by its own lobar bronchus.",
+        "accept": [
+          "middle-lobe-of-right-lung"
+        ],
+        "show": "middle-lobe-of-right-lung",
+        "evidence": [
+          "ev-lobes",
+          "ev-three",
+          "ev-two"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            32,
+            33
+          ],
+          "open_source": [
+            "openstax-ap2e-22-2"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "note": "The 3D body could not be opened. Read each stop, decide on your answer, then show it. You can try the 3D body again at any time."
+    }
+  },
+  "explain": {
+    "needs_review": true,
+    "cards": [
+      {
+        "id": "open-tube",
+        "title": "A tube that stays open",
+        "body": "The trachea runs from the larynx down toward the lungs. It is formed by 16 to 20 C-shaped pieces of cartilage that hold it open. The open side of each C faces backward and is closed by a flexible membrane, which lets the trachea stretch a little with each breath. During swallowing the epiglottis swings down over the opening to the trachea, so food normally goes the other way. At its lower end the trachea divides into the two main bronchi. The ridge at the fork, the carina, is very sensitive: a foreign body that touches it sets off violent coughing.",
+        "highlight": "trachea",
+        "evidence": [
+          "ev-trachea",
+          "ev-c-rings",
+          "ev-membrane",
+          "ev-epiglottis",
+          "ev-carina",
+          "ev-cough"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            19,
+            20,
+            21
+          ],
+          "open_source": [
+            "openstax-ap2e-22-1"
+          ]
+        }
+      },
+      {
+        "id": "unequal-fork",
+        "title": "Why the right side catches it",
+        "returns_to_puzzle": true,
+        "body": "The two main bronchi are not a matching pair. The right main bronchus is wider and shorter, and it descends more vertically, so it almost continues the line of the trachea. The left main bronchus is narrower and longer and turns more to the side. Air goes down both. A solid object carried with the air tends to keep its direction and to take the wider opening, so it more often enters the right main bronchus and is then found in the right lung. On the model, the selected part is the right main bronchus.",
+        "patient_link": "The child's peanut is more likely to be in the right lung, but the left is possible: the shape of the airways makes one side likelier, it does not decide it.",
+        "highlight": "right-main-bronchus",
+        "evidence": [
+          "ev-tma-right",
+          "ev-tma-foreign",
+          "ev-fb-right",
+          "ev-fb-why",
+          "ev-fb-peanut"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            23,
+            49
+          ],
+          "open_source": [
+            "openstax-ap2e-22-1",
+            "teachmeanatomy-tracheobronchial-tree",
+            "nasir-subha-2021-foreign-body"
+          ]
+        }
+      },
+      {
+        "id": "tree",
+        "title": "A tree that branches smaller",
+        "body": "Each main bronchus enters its lung at the hilum and divides into lobar bronchi, one for each lobe: three on the right, two on the left. Each lobar bronchus divides into segmental bronchi. A bronchopulmonary segment is a part of a lobe with its own bronchus and its own artery. Rings of cartilage support the bronchi and keep them from collapsing. The branches go on dividing into bronchioles, about 1 mm across, whose muscular walls have no cartilage. All these tubes only carry the air: gas exchange happens at the far end, in the respiratory zone.",
+        "evidence": [
+          "ev-hilum",
+          "ev-tma-lobar",
+          "ev-tree",
+          "ev-segment",
+          "ev-segment-own",
+          "ev-rings-bronchi",
+          "ev-bronchiole",
+          "ev-no-cartilage",
+          "ev-conducting",
+          "ev-gas"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            22,
+            23,
+            34,
+            35,
+            36
+          ],
+          "open_source": [
+            "openstax-ap2e-22-1",
+            "openstax-ap2e-22-2",
+            "teachmeanatomy-tracheobronchial-tree"
+          ]
+        }
+      },
+      {
+        "id": "two-lungs",
+        "title": "Two lungs that are not mirror images",
+        "body": "The right lung is shorter and wider than the left and has three lobes: superior, middle and inferior. The left lung is smaller in volume and has two lobes, superior and inferior. On its surface is the cardiac notch, an indentation that leaves room for the heart. Fissures separate the lobes of each lung from one another. On the model, the selected part is the middle lobe of the right lung.",
+        "highlight": "middle-lobe-of-right-lung",
+        "evidence": [
+          "ev-right-wider",
+          "ev-three",
+          "ev-two",
+          "ev-notch",
+          "ev-lobes"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            30,
+            31,
+            32,
+            33
+          ],
+          "open_source": [
+            "openstax-ap2e-22-2"
+          ]
+        }
+      },
+      {
+        "id": "pleura",
+        "title": "The pleura: two layers and a film of fluid",
+        "body": "Each lung is wrapped in a serous membrane, the pleura. The visceral pleura lies on the surface of the lung and dips into its fissures. The parietal pleura is the outer layer: it lines the chest wall, the mediastinum and the diaphragm. Between the two layers is the pleural cavity, which holds only a thin film of pleural fluid. The fluid lubricates the two surfaces so that they slide on each other, and its surface tension helps to hold the lung against the chest wall. The right and left pleurae are separate, with the mediastinum between them. Air in the pleural cavity is called a pneumothorax, and extra fluid in it a pleural effusion.",
+        "highlight": "pleura",
+        "evidence": [
+          "ev-pleura",
+          "ev-visceral",
+          "ev-parietal",
+          "ev-cavity",
+          "ev-fluid",
+          "ev-tension",
+          "ev-separate"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            3,
+            4,
+            16,
+            17,
+            18
+          ],
+          "open_source": [
+            "openstax-ap2e-22-2"
+          ]
+        }
+      }
+    ]
+  },
+  "why": {
+    "needs_review": true,
+    "prompt": "In your own words: why is an inhaled peanut usually found in the right lung and not in the left?",
+    "key_points": [
+      {
+        "id": "fork",
+        "text": "The trachea divides at the carina into a right and a left main bronchus."
+      },
+      {
+        "id": "wider",
+        "text": "The right main bronchus is the wider of the two."
+      },
+      {
+        "id": "vertical",
+        "text": "It is also shorter and more vertical, so it lies more nearly in line with the trachea."
+      },
+      {
+        "id": "left-angle",
+        "text": "The left main bronchus is narrower and leaves the trachea at a wider angle."
+      }
+    ],
+    "evidence": [
+      "ev-carina",
+      "ev-tma-right",
+      "ev-fb-why"
+    ],
+    "provenance": {
+      "lecture": 2,
+      "file": "lecture_2: Lecture 2 Lung and pleura",
+      "slides": [
+        23,
+        49
+      ],
+      "open_source": [
+        "openstax-ap2e-22-1",
+        "teachmeanatomy-tracheobronchial-tree",
+        "nasir-subha-2021-foreign-body"
+      ]
+    }
+  },
+  "compare": {
+    "needs_review": true,
+    "intro": "The right and the left side, row by row. Fill in the empty cells, then check.",
+    "columns": [
+      {
+        "id": "right",
+        "title": "Right"
+      },
+      {
+        "id": "left",
+        "title": "Left"
+      }
+    ],
+    "rows": [
+      {
+        "id": "main-bronchus",
+        "label": "Main bronchus",
+        "fill": true,
+        "cells": {
+          "right": "Wider, shorter, more vertical",
+          "left": "Narrower, longer, more to the side"
+        },
+        "distractors": [
+          "The same on both sides"
+        ],
+        "note": "The right main bronchus lies more nearly in line with the trachea.",
+        "evidence": [
+          "ev-tma-right"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            23
+          ],
+          "open_source": [
+            "openstax-ap2e-22-1",
+            "teachmeanatomy-tracheobronchial-tree"
+          ]
+        }
+      },
+      {
+        "id": "lobes",
+        "label": "Lobes of the lung",
+        "fill": false,
+        "cells": {
+          "right": "Three: superior, middle and inferior",
+          "left": "Two: superior and inferior"
+        },
+        "evidence": [
+          "ev-three",
+          "ev-two"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            32,
+            33
+          ],
+          "open_source": [
+            "openstax-ap2e-22-2"
+          ]
+        }
+      },
+      {
+        "id": "lobar-bronchi",
+        "label": "Lobar bronchi",
+        "fill": true,
+        "cells": {
+          "right": "Three",
+          "left": "Two"
+        },
+        "distractors": [
+          "Five"
+        ],
+        "note": "One lobar bronchus for each lobe.",
+        "evidence": [
+          "ev-tma-lobar"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            22,
+            23
+          ],
+          "open_source": [
+            "openstax-ap2e-22-2",
+            "teachmeanatomy-tracheobronchial-tree"
+          ]
+        }
+      },
+      {
+        "id": "shape",
+        "label": "Shape of the lung",
+        "fill": false,
+        "cells": {
+          "right": "Shorter and wider",
+          "left": "Smaller in volume, with the cardiac notch for the heart"
+        },
+        "evidence": [
+          "ev-right-wider",
+          "ev-notch"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            30,
+            31,
+            33
+          ],
+          "open_source": [
+            "openstax-ap2e-22-2"
+          ]
+        }
+      }
+    ]
+  },
+  "finish": {
+    "needs_review": true,
+    "quiz": [
+      {
+        "id": "q-carina",
+        "question": "A crumb touches the ridge where the trachea divides, and violent coughing follows. What is this ridge called?",
+        "options": [
+          "The hilum",
+          "The carina",
+          "The epiglottis",
+          "The cardiac notch"
+        ],
+        "answer": 1,
+        "explanation": "The trachea divides into the right and left main bronchi at the carina. Its lining is very sensitive, and a foreign body that touches it sets off coughing.",
+        "source": "OpenStax Anatomy and Physiology 2e, 22.1 Organs and Structures of the Respiratory System",
+        "evidence": [
+          "ev-carina",
+          "ev-cough"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            21,
+            22
+          ],
+          "open_source": [
+            "openstax-ap2e-22-1"
+          ]
+        }
+      },
+      {
+        "id": "q-rings",
+        "question": "The trachea stays open at all times, yet it can stretch a little with each breath. What in its wall explains both?",
+        "options": [
+          "Complete rings of bone that surround it on every side",
+          "A muscular wall with no cartilage, as in a bronchiole",
+          "C-shaped cartilages, closed at the back by a membrane",
+          "The pleural fluid, which pulls its walls apart"
+        ],
+        "answer": 2,
+        "explanation": "C-shaped pieces of cartilage hold the trachea open. A flexible membrane closes the open side of each C at the back and lets the trachea stretch slightly.",
+        "source": "OpenStax Anatomy and Physiology 2e, 22.1 Organs and Structures of the Respiratory System",
+        "evidence": [
+          "ev-c-rings",
+          "ev-membrane"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            19,
+            20
+          ],
+          "open_source": [
+            "openstax-ap2e-22-1"
+          ]
+        }
+      },
+      {
+        "id": "q-lobar",
+        "question": "How many lobar bronchi are there on each side?",
+        "options": [
+          "Three on the right, two on the left",
+          "Two on the right, three on the left",
+          "Three on the right, three on the left",
+          "Two on the right, two on the left"
+        ],
+        "answer": 0,
+        "explanation": "Each lobe has its own lobar bronchus. The right lung has three lobes and the left lung has two.",
+        "source": "OpenStax Anatomy and Physiology 2e, 22.2 The Lungs; TeachMeAnatomy, The Tracheobronchial Tree",
+        "evidence": [
+          "ev-tma-lobar",
+          "ev-three",
+          "ev-two"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            22,
+            32,
+            33
+          ],
+          "open_source": [
+            "openstax-ap2e-22-2",
+            "teachmeanatomy-tracheobronchial-tree"
+          ]
+        }
+      },
+      {
+        "id": "q-visceral",
+        "question": "Which layer lies directly on the surface of the lung and dips into its fissures?",
+        "options": [
+          "The parietal pleura",
+          "The mediastinum",
+          "The pleural cavity",
+          "The visceral pleura"
+        ],
+        "answer": 3,
+        "explanation": "The visceral pleura covers the lung itself and lines its fissures. The parietal pleura is the outer layer, on the chest wall, the mediastinum and the diaphragm. The pleural cavity is the space between them.",
+        "source": "OpenStax Anatomy and Physiology 2e, 22.2 The Lungs",
+        "evidence": [
+          "ev-visceral",
+          "ev-parietal",
+          "ev-cavity"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            3,
+            4
+          ],
+          "open_source": [
+            "openstax-ap2e-22-2"
+          ]
+        }
+      },
+      {
+        "id": "q-bead",
+        "question": "An adult breathes in a small bead. From the shape of the airways, where is it most likely to be found?",
+        "options": [
+          "In the left main bronchus or one of its branches",
+          "In the right main bronchus or one of its branches",
+          "In the pleural cavity around the right lung",
+          "In the oesophagus, just behind the trachea"
+        ],
+        "answer": 1,
+        "explanation": "The right main bronchus is wider, shorter and more vertical than the left, so an inhaled object more often enters it. The pleural cavity is a closed space outside the airways.",
+        "source": "TeachMeAnatomy, The Tracheobronchial Tree; Nasir and Subha 2021 (PMC8096496)",
+        "evidence": [
+          "ev-tma-right",
+          "ev-tma-foreign",
+          "ev-fb-right",
+          "ev-fb-why"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "file": "lecture_2: Lecture 2 Lung and pleura",
+          "slides": [
+            23,
+            49
+          ],
+          "open_source": [
+            "openstax-ap2e-22-1",
+            "teachmeanatomy-tracheobronchial-tree",
+            "nasir-subha-2021-foreign-body"
+          ]
+        }
+      }
+    ],
+    "key_points": [
+      "The air goes trachea, main bronchus, lobar bronchus, segmental bronchus, bronchioles; gas exchange is only at the far end.",
+      "The right main bronchus is wider, shorter and more vertical than the left, so an inhaled object more often goes to the right lung.",
+      "Right lung three lobes, left lung two; each lung has its own pleura, with a visceral and a parietal layer and a film of fluid between."
+    ],
+    "puzzle_review": {
+      "best_option": "right-straight",
+      "why": "The right main bronchus is wider, shorter and more vertical than the left, so it lies more nearly in line with the trachea and an inhaled object more often enters it.",
+      "evidence": [
+        "ev-tma-right",
+        "ev-tma-foreign",
+        "ev-fb-right",
+        "ev-fb-why"
+      ],
+      "provenance": {
+        "lecture": 2,
+        "file": "lecture_2: Lecture 2 Lung and pleura",
+        "slides": [
+          23,
+          49
+        ],
+        "open_source": [
+          "openstax-ap2e-22-1",
+          "teachmeanatomy-tracheobronchial-tree",
+          "nasir-subha-2021-foreign-body"
+        ]
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "openstax-ap2e-22-1",
+      "title": "OpenStax Anatomy and Physiology 2e, 22.1 Organs and Structures of the Respiratory System",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-22-2",
+      "title": "OpenStax Anatomy and Physiology 2e, 22.2 The Lungs",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "teachmeanatomy-tracheobronchial-tree",
+      "title": "TeachMeAnatomy, The Tracheobronchial Tree",
+      "url": "https://teachmeanatomy.info/thorax/organs/tracheobronchial-tree/",
+      "source_type": "educational_website",
+      "licence": "Copyright TeachMeSeries Ltd. Not an open licence: short quotes with a link only.",
+      "attribution": "TeachMeAnatomy, The Tracheobronchial Tree. By TeachMeSeries Ltd (2026). https://teachmeanatomy.info/thorax/organs/tracheobronchial-tree/",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "nasir-subha-2021-foreign-body",
+      "title": "Nasir ZM, Subha ST. A Five-Year Review on Pediatric Foreign Body Aspiration. Int Arch Otorhinolaryngol 2021;25(2):e193-e199",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8096496/",
+      "source_type": "journal_article",
+      "licence": "CC BY-NC-ND 4.0",
+      "attribution": "Nasir ZM, Subha ST. Int Arch Otorhinolaryngol 2021;25(2):e193-e199. PMC8096496.",
+      "opened": "2026-12-30",
+      "status": "opened"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-trachea",
+      "source": "openstax-ap2e-22-1",
+      "quote": "The trachea (windpipe) extends from the larynx toward the lungs"
+    },
+    {
+      "id": "ev-c-rings",
+      "source": "openstax-ap2e-22-1",
+      "quote": "The trachea is formed by 16 to 20 stacked, C-shaped pieces of hyaline cartilage ..."
+    },
+    {
+      "id": "ev-membrane",
+      "source": "openstax-ap2e-22-1",
+      "quote": "The fibroelastic membrane allows the trachea to stretch and expand slightly during inhalation and exhalation"
+    },
+    {
+      "id": "ev-carina",
+      "source": "openstax-ap2e-22-1",
+      "quote": "The trachea branches into the right and left primary bronchi at the carina."
+    },
+    {
+      "id": "ev-cough",
+      "source": "openstax-ap2e-22-1",
+      "quote": "The carina is a raised structure that contains specialized nervous tissue that induces violent coughing ..."
+    },
+    {
+      "id": "ev-rings-bronchi",
+      "source": "openstax-ap2e-22-1",
+      "quote": "Rings of cartilage, similar to those of the trachea, support the structure of the bronchi and prevent their collapse."
+    },
+    {
+      "id": "ev-hilum",
+      "source": "openstax-ap2e-22-1",
+      "quote": "The primary bronchi enter the lungs at the hilum"
+    },
+    {
+      "id": "ev-tree",
+      "source": "openstax-ap2e-22-1",
+      "quote": "A bronchial tree (or respiratory tree) is the collective term used for these multiple-branched bronchi."
+    },
+    {
+      "id": "ev-bronchiole",
+      "source": "openstax-ap2e-22-1",
+      "quote": "Bronchioles, which are about 1 mm in diameter, further branch until they become the tiny terminal bronchioles"
+    },
+    {
+      "id": "ev-no-cartilage",
+      "source": "openstax-ap2e-22-1",
+      "quote": "The muscular walls of the bronchioles do not contain cartilage like those of the bronchi."
+    },
+    {
+      "id": "ev-conducting",
+      "source": "openstax-ap2e-22-1",
+      "quote": "The conducting zone of the respiratory system includes the organs and structures not directly involved in gas exchange."
+    },
+    {
+      "id": "ev-gas",
+      "source": "openstax-ap2e-22-1",
+      "quote": "The gas exchange occurs in the respiratory zone."
+    },
+    {
+      "id": "ev-epiglottis",
+      "source": "openstax-ap2e-22-1",
+      "quote": "... the epiglottis of the larynx to swing downward, closing the opening to the trachea."
+    },
+    {
+      "id": "ev-right-wider",
+      "source": "openstax-ap2e-22-2",
+      "quote": "The right lung is shorter and wider than the left lung, and the left lung occupies a smaller volume than the right."
+    },
+    {
+      "id": "ev-notch",
+      "source": "openstax-ap2e-22-2",
+      "quote": "The cardiac notch is an indentation on the surface of the left lung, and it allows space for the heart"
+    },
+    {
+      "id": "ev-lobes",
+      "source": "openstax-ap2e-22-2",
+      "quote": "Each lung is composed of smaller units called lobes. Fissures separate these lobes from each other."
+    },
+    {
+      "id": "ev-three",
+      "source": "openstax-ap2e-22-2",
+      "quote": "The right lung consists of three lobes: the superior, middle, and inferior lobes."
+    },
+    {
+      "id": "ev-two",
+      "source": "openstax-ap2e-22-2",
+      "quote": "The left lung consists of two lobes: the superior and inferior lobes."
+    },
+    {
+      "id": "ev-segment",
+      "source": "openstax-ap2e-22-2",
+      "quote": "A bronchopulmonary segment is a division of a lobe, and each lobe houses multiple bronchopulmonary segments."
+    },
+    {
+      "id": "ev-segment-own",
+      "source": "openstax-ap2e-22-2",
+      "quote": "Each segment receives air from its own tertiary bronchus and is supplied with blood by its own artery."
+    },
+    {
+      "id": "ev-pleura",
+      "source": "openstax-ap2e-22-2",
+      "quote": "The pleura (plural = pleurae) is a serous membrane that surrounds the lung."
+    },
+    {
+      "id": "ev-visceral",
+      "source": "openstax-ap2e-22-2",
+      "quote": "The visceral pleura is the layer that is superficial to the lungs, and extends into and lines the lung fissures"
+    },
+    {
+      "id": "ev-parietal",
+      "source": "openstax-ap2e-22-2",
+      "quote": "In contrast, the parietal pleura is the outer layer that connects to the thoracic wall, the mediastinum, and the diaphragm."
+    },
+    {
+      "id": "ev-cavity",
+      "source": "openstax-ap2e-22-2",
+      "quote": "The pleural cavity is the space between the visceral and parietal layers."
+    },
+    {
+      "id": "ev-fluid",
+      "source": "openstax-ap2e-22-2",
+      "quote": "Pleural fluid is secreted by mesothelial cells from both pleural layers and acts to lubricate their surfaces."
+    },
+    {
+      "id": "ev-tension",
+      "source": "openstax-ap2e-22-2",
+      "quote": "... creates surface tension that helps maintain the position of the lungs against the thoracic wall"
+    },
+    {
+      "id": "ev-separate",
+      "source": "openstax-ap2e-22-2",
+      "quote": "The right and left pleurae, which enclose the right and left lungs, respectively, are separated by the mediastinum."
+    },
+    {
+      "id": "ev-tma-right",
+      "source": "teachmeanatomy-tracheobronchial-tree",
+      "quote": "wider, shorter, and descends more vertically than its left-sided counterpart"
+    },
+    {
+      "id": "ev-tma-foreign",
+      "source": "teachmeanatomy-tracheobronchial-tree",
+      "quote": "Clinically, this results in a higher incidence of foreign body inhalation"
+    },
+    {
+      "id": "ev-tma-lobar",
+      "source": "teachmeanatomy-tracheobronchial-tree",
+      "quote": "3 right lobar bronchi and 2 left"
+    },
+    {
+      "id": "ev-fb-right",
+      "source": "nasir-subha-2021-foreign-body",
+      "quote": "the most common site of foreign body lodgment for all age groups was in the right bronchus."
+    },
+    {
+      "id": "ev-fb-why",
+      "source": "nasir-subha-2021-foreign-body",
+      "quote": "This is due to the anatomy of the right bronchus, which is shorter, wider, more vertical and of larger diameter."
+    },
+    {
+      "id": "ev-fb-peanut",
+      "source": "nasir-subha-2021-foreign-body",
+      "quote": "with peanut being the most commonly aspirated object."
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "whole-lesson",
+        "why": "Scope and slide numbers from the Year 2 thorax lecture \"Lung and pleura\" (52 slides). Written in new words from the opened pages in \"sources\"; nothing of the slides is copied. Not reviewed by a doctor."
+      },
+      {
+        "key": "puzzle.child-side",
+        "why": "PLEASE CONFIRM \"USUALLY\" FOR A SMALL CHILD. The lecture (slides 23 and 49), TeachMeAnatomy and Nasir and Subha 2021 (a five-year review of children, \"all age groups\") give the right bronchus as the usual side. A second paper opened (Budhiraja et al. 2021, PMC9895732: right 64%, left 24%) notes that other authors found the two sides equal in children, and a search result that was not opened says the difference is small under about 3 years. The lesson therefore says \"usually\" and \"more likely\", the patient link says the left is possible, and the transfer question uses an adult."
+      },
+      {
+        "key": "card.unequal-fork.reason",
+        "why": "The sentence that a solid object \"tends to keep its direction and to take the wider opening\" is my wording of the reason. The sources state the shape of the right bronchus and the higher incidence on the right, not this mechanism."
+      },
+      {
+        "key": "puzzle.right-lobes-option",
+        "why": "The feedback says the number of lobes is not the reason given. No source opened discusses the number of lobes as a cause; this is my reading."
+      },
+      {
+        "key": "left-main-bronchus",
+        "why": "\"Narrower, longer, at a wider angle / more to the side\" for the left main bronchus is the reverse of the sentence on the right bronchus (slide 23, TeachMeAnatomy). No bronchial angles or lengths in numbers are in the lesson."
+      },
+      {
+        "key": "source.teachmeanatomy-licence",
+        "why": "TeachMeAnatomy is not an open licence. The lesson links to it and carries three short quotes in \"evidence\". Decide whether the quotes may stay or the page should be cited by link only."
+      },
+      {
+        "key": "source.openstax-notice",
+        "why": "The OpenStax pages are CC BY-NC-SA 4.0 and also carry a notice that the book may not be used to train or be ingested into large language models without permission. The pages were opened to check facts and take short quotes with attribution. Decide whether that is acceptable for the project."
+      },
+      {
+        "key": "card.open-tube.numbers",
+        "why": "The only number in the lesson besides lobe counts: 16 to 20 C-shaped cartilages (OpenStax 22.1) and bronchioles about 1 mm (OpenStax 22.1). Check them against the slides (19 to 21). Vertebral levels of the trachea and the carina are left out: I did not compare the levels on the slides with a source."
+      },
+      {
+        "key": "card.pleura.pneumothorax",
+        "why": "SLIDES ONLY (slides 16 to 18): the names pneumothorax (air in the pleural cavity) and pleural effusion (extra fluid). The opened OpenStax page does not mention them. One sentence, no detail; not in the quiz."
+      },
+      {
+        "key": "card.two-lungs.fissures",
+        "why": "The oblique and horizontal fissures are not named in the lesson: the opened OpenStax page says only that fissures separate the lobes. Add the names from the slides (32, 33) if wanted."
+      },
+      {
+        "key": "explore.middle-lobe.hint",
+        "why": "The hint says the middle lobe lies \"between the other two, at the front\". \"At the front\" is from looking at the model, not from an opened source."
+      },
+      {
+        "key": "explore.lobar-bronchus.fact",
+        "why": "The sentence that the peanut is carried on \"until the tube is too narrow for it\" is my inference from the branching tree. Where in the right bronchial tree objects usually stop is not in the lesson."
+      },
+      {
+        "key": "explore.taps",
+        "why": "Checked in a headless browser on 2026-12-30 with only the respiratory system shown and the chest zoomed in: taps reach the trachea, both main bronchi, the intermediate bronchus, the right superior lobar bronchus and all five lobes from the front. The other lobar bronchi are inside the lungs and were not reached from the front; the lesson offers \"show\" after wrong tries. The pleura did not answer a tap, so it is a card, not a stop. Not checked on a phone or a tablet."
+      },
+      {
+        "key": "explore.accept-lists",
+        "why": "Accepted: the trachea; the right main bronchus and its continuation, the intermediate bronchus; the left main bronchus; the five lobar bronchi; the middle lobe of the right lung."
+      },
+      {
+        "key": "course.code",
+        "why": "The course code of Year 2 \"Anatomy (Thorax, Abdomen, Pelvis)\" is left empty: I do not know it."
+      },
+      {
+        "key": "not-covered",
+        "why": "Left out of this lesson (14-step limit): the parts and recesses of the parietal pleura and its nerve supply (slides 5 to 15), pulmonary vessels (24 to 29), surfaces and borders of the lungs (30, 31), the list of bronchopulmonary segments (34 to 36), the root of the lung and what lies in the hilum (39 to 41), innervation and lymph drainage (43 to 45), mechanics of breathing (46 to 48), thoracentesis (51)."
+      }
+    ]
+  }
+}

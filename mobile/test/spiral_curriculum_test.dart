@@ -286,7 +286,7 @@ void main() {
       final anatomy = subject('y2-anatomy-thorax-abdomen-pelvis'), physio = subject('y2-physiology-1');
       // the five heart lessons and the 3D explorer: Year 2 anatomy + physiology, both cardiovascular
       expect([for (final l in anatomy.links) l.lessonKey ?? l.kind.code],
-          ['cv_heart_chambers', 'cv_valves_great_vessels', 'patient_first_lesson', 'heart_explorer']);
+          ['cv_heart_chambers', 'cv_valves_great_vessels', 'patient_first_lesson', 'patient_first_lesson', 'heart_explorer']);
       expect(linksOf(SpiralLinkKind.interactiveLab).map((l) => l.lessonId),
           ['bs.cvs.conduction-lab', 'bs.cvs.ecg-basics-lab']);
       expect(linksOf(SpiralLinkKind.patientFirstLesson).map((l) => l.lessonId),
@@ -299,7 +299,8 @@ void main() {
             'bs.anat.the-lymphatic-system',
             'bs.anat.muscles-only-pull',
             'bs.anat.joints',
-            'bs.cvs.coronary-circulation'
+            'bs.cvs.coronary-circulation',
+            'bs.anat.follow-the-air'
           ]);
       expect([for (final l in physio.links) ?l.lessonKey], ['cv_blood_flow', 'cv_cardiac_cycle', 'cv_conduction_system']);
       // the two interactive labs are physiology: they follow the three physiology lessons
@@ -603,10 +604,11 @@ void main() {
       expect(find.text('Heart Chambers'), findsOneWidget);
       expect(find.text('3D heart explorer'), findsOneWidget);
       expect(find.text('Coronary circulation'), findsOneWidget); // the "patient first" lesson
-      expect(find.text('Patient-first lesson'), findsOneWidget);
+      expect(find.text('Follow the air'), findsOneWidget); // the Year 2 lesson on the 3D body
+      expect(find.text('Patient-first lesson'), findsNWidgets(2));
       expect(find.text('Interactive lab'), findsNothing); // the labs are under Physiology (1)
-      expect(_k('spiral-link-3'), findsOneWidget);
-      expect(_k('spiral-link-4'), findsNothing);
+      expect(_k('spiral-link-4'), findsOneWidget);
+      expect(_k('spiral-link-5'), findsNothing);
       await tap(tester, 'spiral-link-0');
       expect(opened.last.lessonKey, 'cv_heart_chambers');
       await back(tester);

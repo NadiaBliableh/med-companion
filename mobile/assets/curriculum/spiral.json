@@ -410,6 +410,14 @@
               }
             },
             {
+              "kind": "patient_first_lesson",
+              "lesson_id": "bs.anat.follow-the-air",
+              "title": {
+                "ar": "Follow the air",
+                "en": "Follow the air"
+              }
+            },
+            {
               "kind": "heart_explorer",
               "title": {
                 "ar": "مستكشف القلب ثلاثي الأبعاد",
@@ -1269,6 +1277,10 @@
           ],
           "status": "available",
           "links": [
+            {
+              "kind": "osce_prep_lesson",
+              "lesson_id": "im.cvs.examination"
+            },
             {
               "kind": "osce_prep_lesson",
               "lesson_id": "im.cvs.chest-pain"

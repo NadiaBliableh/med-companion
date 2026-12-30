@@ -1276,7 +1276,7 @@ void main() {
 
     test('Year 2 anatomy links to the lesson; ✓ follows saved progress', () async {
       final subject = spiral.subject('y2-anatomy-thorax-abdomen-pelvis')!;
-      final link = subject.links.singleWhere((l) => l.kind == SpiralLinkKind.patientFirstLesson);
+      final link = subject.links.singleWhere((l) => l.kind == SpiralLinkKind.patientFirstLesson && l.lessonId == _id);
       expect(link.lessonId, _id);
       expect(link.title!.en, ref.title);
       expect(subject.year.id, 'y2');
@@ -1297,7 +1297,7 @@ void main() {
       final link = spiral
           .subject('y2-anatomy-thorax-abdomen-pelvis')!
           .links
-          .singleWhere((l) => l.kind == SpiralLinkKind.patientFirstLesson);
+          .singleWhere((l) => l.kind == SpiralLinkKind.patientFirstLesson && l.lessonId == _id);
       final screen = spiralDestination(link, title: 'x');
       expect(screen, isA<PatientFirstLessonByIdScreen>());
       expect((screen as PatientFirstLessonByIdScreen).lessonId, _id);

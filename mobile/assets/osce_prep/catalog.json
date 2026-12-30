@@ -21,6 +21,16 @@
           "status": "available",
           "lessons": [
             {
+              "id": "im.cvs.examination",
+              "title": {
+                "ar": "فحص القلب الكامل",
+                "en": "Full heart examination"
+              },
+              "status": "available",
+              "minutes": 12,
+              "asset": "assets/osce_prep/lessons/im.cvs.examination.json"
+            },
+            {
               "id": "im.cvs.chest-pain",
               "title": {
                 "ar": "تقييم ألم الصدر",

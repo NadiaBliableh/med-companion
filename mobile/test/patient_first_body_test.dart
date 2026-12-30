@@ -241,7 +241,7 @@ void main() {
         final lesson = _parse(ref);
         final raw = _json(ref.asset!);
         expect(lesson.id, ref.id);
-        expect(lesson.year, 1);
+        expect(lesson.year, ref.id == 'bs.anat.follow-the-air' ? 2 : 1); // the one Year 2 lesson on the body
         expect(lesson.explore.body, isNotNull);
         // 14 خطوة على الأكثر دون أسئلة الكويز (قرار 2026-12-30)
         expect(pfJourney(lesson).length - lesson.quiz.length, lessThanOrEqualTo(_maxSteps));

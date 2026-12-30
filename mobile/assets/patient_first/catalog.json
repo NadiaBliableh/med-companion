@@ -64,6 +64,13 @@
       "minutes": 15,
       "status": "available",
       "asset": "assets/patient_first/lessons/bs.anat.joints.json"
+    },
+    {
+      "id": "bs.anat.follow-the-air",
+      "title": "Follow the air",
+      "minutes": 15,
+      "status": "available",
+      "asset": "assets/patient_first/lessons/bs.anat.follow-the-air.json"
     }
   ]
 }
