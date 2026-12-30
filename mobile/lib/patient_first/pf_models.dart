@@ -101,6 +101,32 @@ List<String> _bodyIds(Object? v, String where, String field, Set<String>? known,
   return List.unmodifiable(out);
 }
 
+final RegExp _stageHex = RegExp(r'^#[0-9a-fA-F]{6}$');
+
+/// أسماء مجموعات المسرح ⇒ معرّفاتها (بالترتيب، بلا تكرار).
+List<String> _stageIds(Object? v, String where, Map<String, List<String>> groups) {
+  if (v is! List || v.isEmpty) _bad(where, 'needs a list of group names');
+  final out = <String>[];
+  for (final name in v) {
+    final ids = groups[name];
+    if (ids == null) _bad(where, 'unknown group "$name"');
+    for (final id in ids) {
+      if (!out.contains(id)) out.add(id);
+    }
+  }
+  return List.unmodifiable(out);
+}
+
+/// "show" (إلزامي) و"frame" (اختياري، ويجب أن يكون مما يُعرض): قوائم بأسماء المجموعات.
+PfStageView _stageView(Map<String, dynamic> j, String where, Map<String, List<String>> groups) {
+  final show = _stageIds(j['show'], '$where show', groups);
+  final frame = j['frame'] == null ? const <String>[] : _stageIds(j['frame'], '$where frame', groups);
+  for (final id in frame) {
+    if (!show.contains(id)) _bad(where, 'frame: "$id" is not shown');
+  }
+  return PfStageView(show: show, frame: frame);
+}
+
 /// كل قسم طبي يحمل needs_review صريحًا (true إلى أن يوقّع عليه طبيب).
 bool _review(Map<String, dynamic> j, String where) {
   final v = j['needs_review'];
@@ -151,6 +177,7 @@ class PfStructure {
     List<String>? accept,
     this.showId,
     this.region = const [],
+    this.stage,
   }) : accept = accept ?? const [];
   final String id;
   final String label;
@@ -171,13 +198,40 @@ class PfStructure {
 
   /// درس «بناء»: كل معرّفات المنطقة التي تأخذ لونها حين تُنجَز هذه المهمة وتبقى ملوّنة. فارغة في غيره.
   final List<String> region;
+
+  /// درس له «مسرح» ([PfBodyStage]): ما يُعرض وما يُؤطَّر في هذه المهمة. null = عرض المسرح الافتراضي.
+  final PfStageView? stage;
+}
+
+/// ما يعرضه المسرح في لحظة: الأجزاء الظاهرة، وما تُقرَّب عليه الكاميرا (فارغة = كل الظاهر).
+class PfStageView {
+  const PfStageView({required this.show, required this.frame});
+  final List<String> show;
+  final List<String> frame;
+}
+
+/// «مسرح» درس على نموذج الجسم (رسالة lesson.stage في العارض): أجزاء مختارة فقط، مقرَّبة تملأ
+/// اللوحة، بمظهر درس القلب (خلفية وإضاءة وخامة)، ولون واحد لكل نوع من الأجزاء. اختياري: درس
+/// بلا "stage" يبقى كما كان.
+class PfBodyStage {
+  const PfBodyStage({required this.look, required this.colors, required this.view});
+  final String look; // "heart"
+  final Map<String, String> colors; // معرّف الجزء ← لونه (#RRGGBB)
+  final PfStageView view; // العرض الافتراضي (البطاقات، وأي مهمة بلا عرض خاص)
+
+  /// حمولة رسالة lesson.stage لمهمة ([task]) أو للعرض الافتراضي.
+  Map<String, Object?> payload([PfStageView? task]) {
+    final v = task ?? view;
+    return {'look': look, 'colors': colors, 'show': v.show, if (v.frame.isNotEmpty) 'frame': v.frame};
+  }
 }
 
 /// إعداد نموذج الجسم لدرس: أي جسم وأي أجهزة تُعرض.
 class PfBodyModel {
-  const PfBodyModel({required this.sex, required this.systems});
+  const PfBodyModel({required this.sex, required this.systems, this.stage});
   final String sex; // m أو f
   final List<String> systems;
+  final PfBodyStage? stage;
 }
 
 class PfExplore {
@@ -434,6 +488,7 @@ class PfLesson {
     }
     final onBody = model == 'body';
     PfBodyModel? bodyModel;
+    final stageGroups = <String, List<String>>{};
     if (onBody) {
       final b = _map(ex['body'] ?? const <String, dynamic>{}, 'explore.body');
       final sex = b['sex'] ?? 'm';
@@ -442,7 +497,37 @@ class PfLesson {
       if (systems is! List || systems.isEmpty || systems.any((s) => !pfBodySystems.contains(s))) {
         _bad('explore.body', 'systems must be a list of body systems');
       }
-      bodyModel = PfBodyModel(sex: sex as String, systems: List.unmodifiable(systems.cast<String>()));
+      // المسرح (اختياري): مجموعات بأسماء، لون لكل نوع، وعرض افتراضي.
+      PfBodyStage? stage;
+      if (b['stage'] != null) {
+        final st = _map(b['stage'], 'explore.body.stage');
+        if (st['look'] != 'heart') _bad('explore.body.stage', 'look must be "heart"');
+        final g = _map(st['groups'], 'explore.body.stage.groups');
+        if (g.isEmpty) _bad('explore.body.stage', 'at least one group');
+        for (final e in g.entries) {
+          if (!_itemId.hasMatch(e.key)) _bad('explore.body.stage', 'bad group name "${e.key}"');
+          stageGroups[e.key] = _bodyIds(e.value, 'explore.body.stage', 'group ${e.key}', bodyIds, max: pfMaxAccept);
+        }
+        final colors = <String, String>{};
+        final kinds = <String>{};
+        for (final c in _maps(st['colors'], 'explore.body.stage.colors')) {
+          final hex = c['color'];
+          if (hex is! String || !_stageHex.hasMatch(hex)) _bad('explore.body.stage', 'bad colour "$hex"');
+          if (!kinds.add(hex.toLowerCase())) _bad('explore.body.stage', 'colour "$hex" is used for two kinds');
+          _text(c['kind'], 'explore.body.stage colour $hex kind');
+          for (final id in _stageIds(c['groups'], 'explore.body.stage colour $hex', stageGroups)) {
+            if (colors.containsKey(id)) _bad('explore.body.stage', '"$id" has two colours');
+            colors[id] = hex;
+          }
+        }
+        final view = _stageView(st, 'explore.body.stage', stageGroups);
+        for (final id in view.show) {
+          if (!colors.containsKey(id)) _bad('explore.body.stage', '"$id" is shown but has no colour');
+        }
+        stage = PfBodyStage(look: 'heart', colors: Map.unmodifiable(colors), view: view);
+      }
+      bodyModel =
+          PfBodyModel(sex: sex as String, systems: List.unmodifiable(systems.cast<String>()), stage: stage);
     } else if (ex.containsKey('body')) {
       _bad('explore', '"body" needs model "body"');
     }
@@ -469,6 +554,17 @@ class PfLesson {
       final region = onBody && s['region'] != null
           ? _bodyIds(s['region'], 'explore $sid', 'region', bodyIds, max: pfMaxAccept)
           : const <String>[];
+      PfStageView? taskStage;
+      if (s['stage'] != null) {
+        if (bodyModel?.stage == null) _bad('explore $sid', '"stage" needs "explore.body.stage"');
+        taskStage = _stageView(_map(s['stage'], 'explore $sid stage'), 'explore $sid stage', stageGroups);
+      }
+      // في درس له مسرح: ما يُقبل جوابًا يجب أن يكون ظاهرًا في مهمته، وإلا لا يمكن الضغط عليه.
+      final shown = taskStage?.show ?? bodyModel?.stage?.view.show;
+      if (shown != null && accept != null) {
+        if (!accept.any(shown.contains)) _bad('explore $sid', 'no accepted structure is shown at this stop');
+        if (show != null && !shown.contains(show)) _bad('explore $sid', '"show" is hidden at this stop');
+      }
       structures.add(PfStructure(
           id: sid,
           label: _text(s['label'], 'explore $sid label'),
@@ -477,7 +573,8 @@ class PfLesson {
           seeThrough: seeThrough,
           accept: accept,
           showId: show,
-          region: region));
+          region: region,
+          stage: taskStage));
     }
     if (structures.isEmpty) _bad('explore', 'at least one structure');
     _unique(structures.map((s) => s.id), 'explore.structures');

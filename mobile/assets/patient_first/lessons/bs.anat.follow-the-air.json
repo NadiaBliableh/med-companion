@@ -69,9 +69,105 @@
       "sex": "m",
       "systems": [
         "respiratory"
-      ]
+      ],
+      "stage": {
+        "look": "heart",
+        "groups": {
+          "trachea": [
+            "trachea"
+          ],
+          "main": [
+            "right-main-bronchus",
+            "left-main-bronchus",
+            "intermediate-bronchus-r"
+          ],
+          "lobar": [
+            "right-superior-lobar-bronchus",
+            "middle-lobar-bronchus-r",
+            "right-inferior-lobar-bronchus",
+            "left-superior-lobar-bronchus",
+            "left-inferior-lobar-bronchus"
+          ],
+          "segmental": [
+            "anterior-basal-segmental-bronchus-of-left-lung-bviii",
+            "anterior-basal-segmental-bronchus-of-right-lung-bviii",
+            "anterior-segmental-bronchus-of-left-lung-biii",
+            "anterior-segmental-bronchus-of-right-lung-biii",
+            "anteromedial-basal-segmental-bronchus-of-left-lung",
+            "apical-segmental-bronchus-of-right-lung-bi",
+            "apicoposterior-segmental-bronchus-of-left-lung-bi-bii",
+            "inferior-lingular-segmental-bronchus-of-left-lung-bv",
+            "lateral-basal-segmental-bronchus-of-left-lung-bix",
+            "lateral-basal-segmental-bronchus-of-right-lung-bix",
+            "lateral-segmental-bronchus-of-right-lung-biv",
+            "medial-basal-segmental-bronchus-of-left-lung-bvii",
+            "medial-basal-segmental-bronchus-of-right-lung-bvii",
+            "medial-segmental-bronchus-of-right-lung-bv",
+            "posterior-basal-segmental-bronchus-of-left-lung-bx",
+            "posterior-basal-segmental-bronchus-of-right-lung-bx",
+            "posterior-segmental-bronchus-of-right-lung-bii",
+            "superior-lingular-segmental-bronchus-of-left-lung-biv",
+            "superior-segmental-bronchus-of-left-lung-bvi",
+            "superior-segmental-bronchus-of-right-lung-bvi"
+          ],
+          "lobes": [
+            "superior-lobe-of-right-lung",
+            "middle-lobe-of-right-lung",
+            "inferior-lobe-of-right-lung",
+            "superior-lobe-of-left-lung",
+            "inferior-lobe-of-left-lung"
+          ]
+        },
+        "colors": [
+          {
+            "kind": "Trachea",
+            "color": "#1266a4",
+            "groups": [
+              "trachea"
+            ]
+          },
+          {
+            "kind": "Main bronchi",
+            "color": "#d9952b",
+            "groups": [
+              "main"
+            ]
+          },
+          {
+            "kind": "Lobar bronchi",
+            "color": "#8f3a78",
+            "groups": [
+              "lobar"
+            ]
+          },
+          {
+            "kind": "Segmental bronchi",
+            "color": "#c5484d",
+            "groups": [
+              "segmental"
+            ]
+          },
+          {
+            "kind": "Lobes of the lungs",
+            "color": "#ac1020",
+            "groups": [
+              "lobes"
+            ]
+          }
+        ],
+        "show": [
+          "trachea",
+          "main",
+          "lobar",
+          "segmental",
+          "lobes"
+        ],
+        "frame": [
+          "lobes"
+        ]
+      }
     },
-    "intro": "Follow the peanut with the air in five stops, from the trachea to a lobe of the lung. The airways are small on the whole body, so pinch to zoom in on the chest before you tap, and drag to turn the model. The bronchi show in the gap between the two lungs.",
+    "intro": "Follow the peanut with the air in five stops, from the trachea to a lobe of the lung. The first four stops show the airways alone, without the lungs around them, and the last stop shows the lobes. Each kind of part has its own colour. The model faces you, so its right side is on your left. Drag to turn it and pinch to zoom.",
     "structures": [
       {
         "id": "trachea",
@@ -82,6 +178,14 @@
           "trachea"
         ],
         "show": "trachea",
+        "stage": {
+          "show": [
+            "trachea",
+            "main",
+            "lobar",
+            "segmental"
+          ]
+        },
         "evidence": [
           "ev-trachea",
           "ev-c-rings"
@@ -102,13 +206,25 @@
       {
         "id": "right-main-bronchus",
         "label": "Stop 2, the fork: the main bronchus that lies more nearly in line with the trachea",
-        "hint": "At its lower end the trachea divides in two. Look at the two branches in the gap between the lungs: one drops down more steeply than the other.",
+        "hint": "At its lower end the trachea divides in two. Look at the two branches of the fork: one drops down more steeply than the other.",
         "fact": "The right main bronchus is wider, shorter and more vertical than the left. The ridge between the two openings is the carina. The part of the right bronchus below its first branch is called the intermediate bronchus on the model.",
         "accept": [
           "right-main-bronchus",
           "intermediate-bronchus-r"
         ],
         "show": "right-main-bronchus",
+        "stage": {
+          "show": [
+            "trachea",
+            "main",
+            "lobar",
+            "segmental"
+          ],
+          "frame": [
+            "main",
+            "lobar"
+          ]
+        },
         "evidence": [
           "ev-carina",
           "ev-tma-right"
@@ -135,6 +251,18 @@
           "left-main-bronchus"
         ],
         "show": "left-main-bronchus",
+        "stage": {
+          "show": [
+            "trachea",
+            "main",
+            "lobar",
+            "segmental"
+          ],
+          "frame": [
+            "main",
+            "lobar"
+          ]
+        },
         "evidence": [
           "ev-tma-right",
           "ev-hilum"
@@ -155,7 +283,7 @@
       {
         "id": "lobar-bronchus",
         "label": "Stop 4, the next branches: a lobar bronchus",
-        "hint": "Each main bronchus divides into one bronchus for every lobe of its lung. Most of them are hidden inside the lungs: zoom in where the right main bronchus gives its first branch, or turn the model.",
+        "hint": "Each main bronchus divides into one bronchus for every lobe of its lung. They are the short branches that come next after the two main bronchi, all in one colour on the model.",
         "fact": "There are three lobar bronchi on the right and two on the left, one for each lobe. A peanut that has entered the right main bronchus is carried on into one of its branches until the tube is too narrow for it.",
         "accept": [
           "right-superior-lobar-bronchus",
@@ -165,6 +293,18 @@
           "left-inferior-lobar-bronchus"
         ],
         "show": "right-superior-lobar-bronchus",
+        "stage": {
+          "show": [
+            "trachea",
+            "main",
+            "lobar",
+            "segmental"
+          ],
+          "frame": [
+            "main",
+            "lobar"
+          ]
+        },
         "evidence": [
           "ev-tma-lobar",
           "ev-three",
@@ -192,6 +332,18 @@
           "middle-lobe-of-right-lung"
         ],
         "show": "middle-lobe-of-right-lung",
+        "stage": {
+          "show": [
+            "trachea",
+            "main",
+            "lobar",
+            "segmental",
+            "lobes"
+          ],
+          "frame": [
+            "lobes"
+          ]
+        },
         "evidence": [
           "ev-lobes",
           "ev-three",
@@ -964,7 +1116,7 @@
       },
       {
         "key": "explore.taps",
-        "why": "Checked in a headless browser on 2026-12-30 with only the respiratory system shown and the chest zoomed in: taps reach the trachea, both main bronchi, the intermediate bronchus, the right superior lobar bronchus and all five lobes from the front. The other lobar bronchi are inside the lungs and were not reached from the front; the lesson offers \"show\" after wrong tries. The pleura did not answer a tap, so it is a card, not a stop. Not checked on a phone or a tablet."
+        "why": "Changed on 2026-12-30: the stops no longer use the whole body. Stops 1 to 4 show the airways alone (trachea, main, lobar and segmental bronchi) and stops 2 to 4 are a close-up of the fork; stop 5 adds the five lobes. One colour per kind of part; the colours are a teaching aid, not anatomy. Checked in a headless browser with a grid of touch taps at the pane sizes of a 360x640 phone and of an iPad upright and on its side, with no zoom and no turn: every stop has places where a tap gives an accepted part. The thinnest ones at the front are the right main bronchus above its first branch, and the right superior and middle lobar bronchi; the lesson also accepts the intermediate bronchus at stop 2 and any of the five lobar bronchi at stop 4, and offers \"show\" after wrong tries. The pleura did not answer a tap, so it is a card, not a stop. Not checked on a real phone or tablet."
       },
       {
         "key": "explore.accept-lists",

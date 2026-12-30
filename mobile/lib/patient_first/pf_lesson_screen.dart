@@ -99,6 +99,7 @@ PfHeartBuilder _bodyBuilder(PfBodyModel body) => ({
           systems: body.systems,
           highlight: simulationState['structureId'] as String?,
           done: (simulationState['doneIds'] as List?)?.cast<String>(),
+          stage: (simulationState['stage'] as Map?)?.cast<String, Object?>(),
           visible: visible,
           onPartTapped: onPartTapped,
           onLoadFailed: onLoadFailed,
@@ -414,13 +415,28 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
     final covering = step.kind == PfStepKind.explore && _selected == null
         ? pfExploreTask(lesson, _p)?.seeThrough ?? const <String>[]
         : const <String>[];
+    // درس له «مسرح» على الجسم: المهمة الحالية تحدّد ما يُعرض وما يُقرَّب؛ غيرها = العرض الافتراضي.
+    final stage = lesson.explore.body?.stage;
     return {
       'coronary': true, // يفعّل معرّفات الشرايين التاجية في الصفحة
+      if (stage != null) 'stage': stage.payload(_stageView(lesson, step, lit)),
       'structureId': lit.firstOrNull,
       if (lit.length > 1) 'structureIds': lit,
       if (step.kind == PfStepKind.explore) 'markedNode': ?_wrongNode,
       if (covering.isNotEmpty) 'seeThrough': covering,
     };
+  }
+
+  /// عرض المسرح لهذه الخطوة: في الاستكشاف عرض المهمة المفتوحة (أو التي وُجدت للتوّ، ما دامت حقيقتها
+  /// معروضة)، وفي بطاقة عرض المهمة التي تقبل الجزء المضاء. null = العرض الافتراضي.
+  PfStageView? _stageView(PfLesson lesson, PfStep step, List<String> lit) {
+    final structures = lesson.explore.structures;
+    if (step.kind == PfStepKind.explore) {
+      final just = structures.where((s) => s.id == _justFound).firstOrNull;
+      return (just ?? pfExploreTask(lesson, _p))?.stage;
+    }
+    final id = lit.firstOrNull;
+    return structures.where((s) => s.stage != null && s.accepts(id)).firstOrNull?.stage;
   }
 
   /// درس «بناء»: ما أخذ لونه حتى الآن يرافق كل حالة تُرسَل للنموذج (من التقدّم المحفوظ، لا من الخطوة).

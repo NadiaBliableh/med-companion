@@ -3,9 +3,11 @@
 //   systems.show {ids} مرة بعد viewer.ready، structure.highlight {id} عند تغيّر المظلَّل،
 //   view.reset حين يزول التظليل (مهمة جديدة: الجسم كله من جديد، بلا تحديد)،
 //   structures.done {ids} في درس «بناء»: هذه تبقى بلونها والباقي باهت (بلا ids = الألوان العادية)،
+//   lesson.stage {look, colors, show, frame} في درس له «مسرح»: أجزاء مختارة مقرَّبة بمظهر درس القلب،
 //   و anatomy.selected {id, name, side} من الصفحة = ضغطة الطالب.
 // الصفحة تُحمَّل مرة واحدة ما دام الودجت قائمًا (الدرس يبقيه محمّلًا ومخفيًا بين الخطوات).
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -43,6 +45,7 @@ class PfBodyView extends StatefulWidget {
     required this.onPartTapped,
     required this.onLoadFailed,
     this.done,
+    this.stage,
     this.surfaceFactory,
   });
 
@@ -54,6 +57,9 @@ class PfBodyView extends StatefulWidget {
 
   /// درس «بناء»: ما يبقى بلونه والباقي باهت. null = الألوان العادية.
   final List<String>? done;
+
+  /// درس له «مسرح»: حمولة lesson.stage للخطوة الحالية. null = لا مسرح (أو لا تغيير في خطوة مخفية).
+  final Map<String, Object?>? stage;
   final bool visible;
   final HeartPartTapped onPartTapped;
   final VoidCallback onLoadFailed;
@@ -76,6 +82,7 @@ class _PfBodyViewState extends State<PfBodyView> {
   bool _failed = false;
   String? _sent; // آخر معرّف أُرسل للتظليل
   DateTime? _sentAt;
+  String? _stageSent; // آخر مسرح أُرسل (JSON)، حتى لا يُعاد إرساله بلا تغيير
 
   @override
   void didChangeDependencies() {
@@ -106,6 +113,7 @@ class _PfBodyViewState extends State<PfBodyView> {
       _surface?.send('systems.show', {'ids': widget.systems});
     }
     final doneChanged = !listEquals(widget.done, oldWidget.done);
+    _syncStage(); // قبل view.reset: العودة تكون إلى إطار المسرح الجديد
     if (_ready && oldWidget.highlight != null && widget.highlight == null) {
       // مهمة جديدة أو خطوة بلا تظليل: العودة إلى الجسم كله. ضغطة خاطئة لا تمرّ من هنا، فتبقى الكاميرا مكانها.
       _sent = null;
@@ -116,6 +124,17 @@ class _PfBodyViewState extends State<PfBodyView> {
       _sendDone();
     }
     _syncHighlight();
+  }
+
+  /// المسرح يُرسَل عند تغيّره فقط (مهمة جديدة = أجزاء وتقريب جديدان)، وبعد كل تحميل للصفحة.
+  /// داخل المسرح رسالة view.reset تُرجع الكاميرا إلى إطاره، لا إلى الجسم كله.
+  void _syncStage({bool force = false}) {
+    final stage = widget.stage;
+    if (!_ready || stage == null) return;
+    final text = jsonEncode(stage);
+    if (!force && text == _stageSent) return;
+    _stageSent = text;
+    _surface?.send('lesson.stage', stage);
   }
 
   /// ما بُني حتى الآن. يُرسَل بعد كل تحميل للصفحة وبعد كل view.reset، فلا يضيع.
@@ -138,10 +157,11 @@ class _PfBodyViewState extends State<PfBodyView> {
       case 'viewer.ready':
         if (_ready) {
           // الصفحة أُعيد تحميلها (iframe على الويب): ما بُني يُرسَل من جديد، وإلا رجعت الألوان العادية.
-          if (widget.done == null) return;
+          if (widget.done == null && widget.stage == null) return;
           _surface?.addStyle(pfBodyLessonCss);
           _surface?.send('systems.show', {'ids': widget.systems});
-          _sendDone();
+          if (widget.done != null) _sendDone();
+          _syncStage(force: true);
           _sent = null;
           _syncHighlight();
           return;
@@ -151,6 +171,7 @@ class _PfBodyViewState extends State<PfBodyView> {
         _surface?.send('systems.show', {'ids': widget.systems});
         if (widget.done != null) _sendDone();
         setState(() => _ready = true);
+        _syncStage(force: true);
         _syncHighlight();
       case 'viewer.error':
         _fail();

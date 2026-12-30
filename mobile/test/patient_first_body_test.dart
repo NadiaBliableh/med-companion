@@ -19,6 +19,7 @@ import 'package:mobile/patient_first/pf_models.dart';
 
 const String _firstId = 'bs.anat.where-is-it';
 const String _buildId = 'bs.anat.build-the-skeleton';
+const String _airId = 'bs.anat.follow-the-air';
 const int _maxSteps = 14;
 
 class _DiskBundle extends CachingAssetBundle {
@@ -363,6 +364,101 @@ void main() {
       expect(mid.accept.every((id) => (_index[id]!['c'] as List)[0].abs() < 0.02), isTrue,
           reason: 'midline structures sit on x = 0 in the model');
     });
+
+    test('"Follow the air" has a stage: airways alone for stops 1 to 4, close on the fork for 2 to 4, lobes at stop 5', () {
+      final lesson = _parse(_bodyRefs.firstWhere((r) => r.id == _airId));
+      final stage = lesson.explore.body!.stage!;
+      expect(stage.look, 'heart');
+      bool lobe(String id) => id.contains('-lobe-of-');
+      final stops = lesson.explore.structures;
+      expect(stops, hasLength(5));
+      for (final s in stops) {
+        expect(s.stage, isNotNull, reason: s.id);
+        expect(s.accept.every(s.stage!.show.contains), isTrue, reason: '${s.id}: every accepted part is on show');
+        for (final id in [...s.stage!.show, ...s.stage!.frame]) {
+          expect(_index[id]!['sys'], 'respiratory', reason: id);
+          expect(stage.colors, contains(id), reason: '$id has a colour');
+        }
+      }
+      for (final s in stops.take(4)) {
+        expect(s.stage!.show.any(lobe), isFalse, reason: '${s.id}: no lungs around the airways');
+        expect(s.stage!.show, contains('trachea'));
+      }
+      expect(stops[0].stage!.frame, isEmpty, reason: 'stop 1 frames the whole tree');
+      for (final s in stops.sublist(1, 4)) {
+        expect(s.stage!.frame, contains('right-main-bronchus'), reason: s.id);
+        expect(s.stage!.frame, contains('left-inferior-lobar-bronchus'), reason: s.id);
+        expect(s.stage!.frame.contains('trachea') || s.stage!.frame.any((id) => id.contains('segmental')), isFalse,
+            reason: '${s.id}: close up on the fork');
+      }
+      expect(stops[4].stage!.show.where(lobe), hasLength(5));
+      expect(stops[4].stage!.frame.every(lobe), isTrue);
+      // one colour per kind of part
+      String kind(String id) => id == 'trachea'
+          ? 'trachea'
+          : lobe(id)
+              ? 'lobe'
+              : id.contains('segmental')
+                  ? 'segmental'
+                  : id.contains('lobar')
+                      ? 'lobar'
+                      : 'main';
+      final byKind = <String, Set<String>>{};
+      stage.colors.forEach((id, c) => byKind.putIfAbsent(kind(id), () => {}).add(c));
+      expect(byKind.keys.toSet(), {'trachea', 'main', 'lobar', 'segmental', 'lobe'});
+      expect(byKind.values.every((c) => c.length == 1), isTrue, reason: '$byKind');
+      expect(byKind.values.map((c) => c.single).toSet(), hasLength(5), reason: 'no two kinds share a colour');
+      // the message for a stop, and the default one
+      expect(stage.payload(stops[1].stage)['frame'], stops[1].stage!.frame);
+      expect(stage.payload()['show'], stage.view.show);
+      expect(stage.payload(stops[0].stage).containsKey('frame'), isFalse);
+      // hints no longer speak of lungs that are not on show
+      final raw = File(_bodyRefs.firstWhere((r) => r.id == _airId).asset!).readAsStringSync();
+      for (final old in ['gap between', 'hidden inside the lungs', 'small on the whole body']) {
+        expect(raw.contains(old), isFalse, reason: old);
+      }
+    });
+
+    test('lessons without a stage stay as they were', () {
+      for (final ref in _bodyRefs.where((r) => r.id != _airId)) {
+        final lesson = _parse(ref);
+        expect(lesson.explore.body!.stage, isNull, reason: ref.id);
+        expect(lesson.explore.structures.every((s) => s.stage == null), isTrue, reason: ref.id);
+      }
+    });
+
+    test('schema: stage fields are checked', () {
+      Matcher bad(String part) => throwsA(isA<FormatException>().having((e) => e.message, 'message', contains(part)));
+      final ids = _index.keys.toSet();
+      Map<String, dynamic> air(void Function(Map<String, dynamic> stage, List<dynamic> stops) change) {
+        final j = _json(_bodyRefs.firstWhere((r) => r.id == _airId).asset!);
+        final ex = _m(j['explore']);
+        change(_m(_m(ex['body'])['stage']), ex['structures'] as List);
+        return j;
+      }
+
+      expect(PfLesson.fromJson(air((st, stops) {}), bodyIds: ids).id, _airId);
+      expect(() => PfLesson.fromJson(air((st, stops) => st['look'] = 'neon')), bad('look'));
+      expect(() => PfLesson.fromJson(air((st, stops) => _m(st['groups'])['main'] = ['no-such-part']), bodyIds: ids),
+          bad('not in body-index.json'));
+      expect(() => PfLesson.fromJson(air((st, stops) => st['show'] = ['bones'])), bad('unknown group'));
+      expect(() => PfLesson.fromJson(air((st, stops) => _m((st['colors'] as List)[0])['color'] = 'red')),
+          bad('bad colour'));
+      expect(
+          () => PfLesson.fromJson(
+              air((st, stops) => _m((st['colors'] as List)[1])['color'] = _m((st['colors'] as List)[0])['color'])),
+          bad('two kinds'));
+      expect(() => PfLesson.fromJson(air((st, stops) => (st['colors'] as List).removeLast())), bad('no colour'));
+      expect(() => PfLesson.fromJson(air((st, stops) => _m(_m(stops[1])['stage'])['frame'] = ['lobes'])),
+          bad('is not shown'));
+      expect(() => PfLesson.fromJson(air((st, stops) => _m(stops[4])['stage'] = {
+                'show': ['trachea']
+              })),
+          bad('no accepted structure is shown'));
+      // a stop may not carry a stage in a lesson that has none
+      expect(() => PfLesson.fromJson(_changed((j) => _m((_m(j['explore'])['structures'] as List)[0])['stage'] = {'show': ['x']})),
+          bad('needs "explore.body.stage"'));
+    });
   });
 
   group('player on the 3D body', () {
@@ -389,6 +485,52 @@ void main() {
         });
       }
     }
+
+    testWidgets('"Follow the air": every stop and card sends its own stage; a stop keeps its view while its fact shows',
+        (tester) async {
+      final ref = _bodyRefs.firstWhere((r) => r.id == _airId);
+      final lesson = _parse(ref);
+      final stage = lesson.explore.body!.stage!;
+      final stops = lesson.explore.structures;
+      final body = _FakeBody();
+      await _pump(tester, _screen(ref, body));
+      await _toExplore(tester);
+      for (final s in stops) {
+        expect(body.state!['stage'], stage.payload(s.stage), reason: 'task ${s.id}');
+        await _tapModel(tester, body, s.accept.first);
+        expect(_k('pf-found'), findsOneWidget);
+        expect(body.state!['stage'], stage.payload(s.stage), reason: '${s.id}: the view stays while the fact shows');
+        if (_k('pf-explore-next').evaluate().isNotEmpty) await _tap(tester, _k('pf-explore-next'));
+      }
+      // cards: the view of the stop that owns the lit part
+      final seen = <String>[];
+      while (_stepId(tester) != 'why') {
+        await _tap(tester, _k('pf-next'));
+        final now = _stepId(tester);
+        final step = pfJourney(lesson).firstWhere((s) => s.id == now,
+            orElse: () => fail('step "$now" is not one of ${pfJourney(lesson).map((s) => s.id).toList()}'));
+        if (step.kind != PfStepKind.card) continue;
+        final card = lesson.cards[step.index];
+        if (card.highlight.isEmpty) {
+          expect(body.visible, isFalse, reason: card.id);
+          continue;
+        }
+        final owner = stops.where((s) => s.accepts(card.highlight.first)).firstOrNull;
+        expect(body.state!['stage'], stage.payload(owner?.stage), reason: 'card ${card.id}');
+        seen.add(owner?.id ?? 'default');
+      }
+      // the pleura is no stop: its card gets the default view (the whole tree with the lobes)
+      expect(seen, containsAll(['trachea', 'right-main-bronchus', 'middle-lobe', 'default']));
+      expect(body.loads, 1);
+    });
+
+    testWidgets('a lesson without a stage sends none', (tester) async {
+      final ref = _bodyRefs.firstWhere((r) => r.id == _firstId);
+      final body = _FakeBody();
+      await _pump(tester, _screen(ref, body));
+      await _toExplore(tester);
+      expect(body.state!.containsKey('stage'), isFalse);
+    });
 
     final first = _bodyRefs.firstWhere((r) => r.id == _firstId);
 
@@ -720,6 +862,7 @@ void main() {
       List<String> systems = const ['skeleton'],
       bool none = false,
       List<String>? done,
+      Map<String, Object?>? stage,
     }) =>
         MaterialApp(
           home: PfBodyView(
@@ -727,6 +870,7 @@ void main() {
             systems: systems,
             highlight: highlight,
             done: done,
+            stage: stage,
             visible: visible,
             onPartTapped: (id, name) => taps.add((id, name)),
             onLoadFailed: () => failures++,
@@ -839,6 +983,52 @@ void main() {
       expect(surface.sent.sublist(surface.sent.length - 2), ['view.reset {}', 'structures.done {}']);
       await tester.pumpWidget(view(highlight: 'sacrum'));
       expect(done().last, 'structures.done {}', reason: 'nothing more once it is back to normal');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(PfBodyView.loadTimeout);
+    });
+
+    testWidgets('a stage is sent after loading, once per change, before the reset of a new task, and after a page reload',
+        (tester) async {
+      Map<String, Object?> st(List<String> frame) => {
+            'look': 'heart',
+            'colors': {'trachea': '#1266a4'},
+            'show': ['trachea'],
+            if (frame.isNotEmpty) 'frame': frame,
+          };
+      List<String> staged() => surface.sent.where((m) => m.startsWith('lesson.stage')).toList();
+      const sys = ['respiratory'];
+      await tester.pumpWidget(view(systems: sys, stage: st([])));
+      expect(surface.sent, isEmpty, reason: 'nothing before viewer.ready');
+      surface.page('viewer.ready');
+      await tester.pump();
+      expect(surface.sent, ['systems.show {"ids":["respiratory"]}', 'lesson.stage ${jsonEncode(st([]))}']);
+      // the same stage again (a rebuild, a highlight): not sent twice
+      await tester.pumpWidget(view(systems: sys, stage: st([]), highlight: 'trachea'));
+      await tester.pump();
+      expect(staged(), hasLength(1));
+      expect(surface.sent.last, 'structure.highlight {"id":"trachea"}');
+      // new task: the new stage first, then the reset, which returns to the staged frame in the page
+      await tester.pumpWidget(view(systems: sys, stage: st(['trachea'])));
+      await tester.pump();
+      expect(surface.sent.sublist(surface.sent.length - 2), ['lesson.stage ${jsonEncode(st(['trachea']))}', 'view.reset {}']);
+      // the page was reloaded under the widget
+      final before = surface.sent.length;
+      surface.page('viewer.ready');
+      await tester.pump();
+      expect(surface.sent.sublist(before),
+          ['systems.show {"ids":["respiratory"]}', 'lesson.stage ${jsonEncode(st(['trachea']))}']);
+      expect(surface.sent.where((m) => m.startsWith('structures.done')), isEmpty);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(PfBodyView.loadTimeout);
+    });
+
+    testWidgets('a lesson without a stage never sends lesson.stage', (tester) async {
+      await tester.pumpWidget(view(highlight: 'radius-r'));
+      surface.page('viewer.ready');
+      await tester.pump();
+      await tester.pumpWidget(view());
+      await tester.pump();
+      expect(surface.sent.where((m) => m.startsWith('lesson.stage')), isEmpty);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(PfBodyView.loadTimeout);
     });

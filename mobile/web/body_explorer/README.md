@@ -41,6 +41,17 @@ Example: `?lang=ar&primary=6750A4&background=FFFBFE&surface=FFFFFF&text=1D1B20&r
 that builds something up. `structures.only {ids}`: shows only those structures. Each returns to normal when sent
 without `ids`. Answers: `structures.painted {count}` and `structures.shown {count}`. Unknown ids are ignored.
 
+`lesson.stage {look, colors, show, frame, dir, fill, instant}` (added 2026-12-30): a lesson shows chosen parts
+only, close up, with the look of the heart lesson page (`heart_explorer`). `look: "heart"` gives its background
+(`#050608`), lights and glossy material. `colors` maps a structure id to `#rrggbb`. `show` lists the only
+structures on show; `frame` lists the ones the camera fits in the pane (default: all of `show`). The frame is
+centred in the pane and fitted to the real geometry; `fill` is the share of the pane it takes (default 0.84),
+`dir` the viewing direction (default the front, slightly from one side), `instant: true` skips the camera move.
+Inside a stage `view.reset` returns to the staged frame, and a tap that just misses a thin part takes the
+nearest part within 12 px. Sent without `look` and `show` it switches the stage off and the default view returns.
+Answer: `lesson.staged {on, shown}`. Without this message nothing changes: the default view was compared before
+and after, pixel for pixel. Used by the lesson "Follow the air" (same Z-Anatomy respiratory model, no new file).
+
 `case.load {case, step?}` (added 2026-12-29): shows a case view passed in the message itself. `case` is one
 view object with the same fields as an entry of `cases.json` (`title`, `body`, `show`, `context`, `focus`,
 `steps`, `zone`, `marker`); it is ignored unless `case.steps` is an array. `step` is optional (default 0).
