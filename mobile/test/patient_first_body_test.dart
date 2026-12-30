@@ -18,6 +18,7 @@ import 'package:mobile/patient_first/pf_lesson_screen.dart';
 import 'package:mobile/patient_first/pf_models.dart';
 
 const String _firstId = 'bs.anat.where-is-it';
+const String _buildId = 'bs.anat.build-the-skeleton';
 const int _maxSteps = 14;
 
 class _DiskBundle extends CachingAssetBundle {
@@ -242,7 +243,8 @@ void main() {
         expect(lesson.id, ref.id);
         expect(lesson.year, 1);
         expect(lesson.explore.body, isNotNull);
-        expect(pfJourney(lesson).length, lessThanOrEqualTo(_maxSteps));
+        // 14 خطوة على الأكثر دون أسئلة الكويز (قرار 2026-12-30)
+        expect(pfJourney(lesson).length - lesson.quiz.length, lessThanOrEqualTo(_maxSteps));
         expect(lesson.quiz, hasLength(5));
         expect(lesson.cards.length, lessThanOrEqualTo(7));
         expect(lesson.needsReview, isTrue);
@@ -555,17 +557,176 @@ void main() {
     });
   });
 
+  group('"Build the skeleton": the skeleton gains colour region by region', () {
+    final ref = _bodyRefs.firstWhere((r) => r.id == _buildId);
+    const names = ['braincase', 'mandible', 'lumbar-vertebra', 'thoracic-cage', 'pectoral-girdle', 'hip-bone'];
+
+    test('regions: six, all skeleton ids, no bone in two, every accepted answer inside its own region', () {
+      final lesson = _parse(ref);
+      expect(lesson.explore.builds, isTrue);
+      expect(lesson.explore.structures.map((s) => s.id), names);
+      final seen = <String>{};
+      for (final s in lesson.explore.structures) {
+        expect(s.region, isNotEmpty, reason: s.id);
+        expect(s.region.toSet(), containsAll(s.accept), reason: s.id);
+        for (final id in s.region) {
+          expect(_index[id]!['sys'], 'skeleton', reason: id);
+          expect(_index[id]!['body'] ?? 'm', 'm', reason: id);
+          expect(seen.add(id), isTrue, reason: '$id is in two regions');
+        }
+      }
+      List<String> region(String id) => lesson.explore.structures.firstWhere((s) => s.id == id).region;
+      expect(region('braincase'), containsAll(['frontal-bone', 'occipital-bone', 'parietal-bone-l', 'temporal-bone-r']));
+      expect(region('mandible'), containsAll(['mandible', 'maxilla-l', 'zygomatic-bone-r', 'vomer']));
+      expect(region('lumbar-vertebra'), hasLength(26));
+      expect(region('lumbar-vertebra'), containsAll(['vertebra-l3', 'sacrum', 'coccyx']));
+      expect(region('thoracic-cage'), contains('body-of-sternum'));
+      expect(region('pectoral-girdle'), unorderedEquals(['clavicle-l', 'clavicle-r', 'scapula-l', 'scapula-r']));
+      expect(region('hip-bone'), unorderedEquals(['hip-bone-l', 'hip-bone-r']));
+      // the limbs are in no region: they get their colour at the end
+      for (final limb in ['femur-r', 'humerus-l', 'tibia-r', 'radius-l']) {
+        expect(seen.contains(limb), isFalse, reason: limb);
+      }
+    });
+
+    test('what is built comes from the saved progress: pale at the start, region by region, normal at the end', () {
+      final lesson = _parse(ref);
+      final p = PrepLessonProgress();
+      expect(pfBuildDone(lesson, p), isEmpty);
+      final built = <String>[];
+      for (final s in lesson.explore.structures) {
+        p.checked.add(pfExploreKey(s.id));
+        built.addAll(s.region);
+        if (s != lesson.explore.structures.last) expect(pfBuildDone(lesson, p), built, reason: s.id);
+      }
+      expect(pfBuildDone(lesson, p), isNull, reason: 'all six done: the limbs get their colour too');
+      // the other body lessons do not build
+      for (final other in _bodyRefs.where((r) => r.id != _buildId)) {
+        expect(_parse(other).explore.builds, isFalse, reason: other.id);
+        expect(pfBuildDone(_parse(other), PrepLessonProgress()), isNull, reason: other.id);
+      }
+    });
+
+    test('schema: "region" needs the body model and known ids', () {
+      Matcher bad(String part) => throwsA(isA<FormatException>().having((e) => e.message, 'message', contains(part)));
+      Map<String, dynamic> changed(void Function(Map<String, dynamic> j) change) {
+        final j = _json(ref.asset!);
+        change(j);
+        return j;
+      }
+
+      List<dynamic> structures(Map<String, dynamic> j) => _m(j['explore'])['structures'] as List;
+      expect(
+          () => PfLesson.fromJson(changed((j) => _m(structures(j)[0])['region'] = ['no-such-bone']),
+              bodyIds: _index.keys.toSet()),
+          bad('not in body-index.json'));
+      expect(
+          () => PfLesson.fromJson(changed((j) => _m(j['explore'])
+            ..['model'] = 'figure'
+            ..remove('body'))),
+          bad('"region" need model "body"'));
+    });
+
+    testWidgets('each right answer colours its region and it stays through a new task, a rotation and a reopened lesson',
+        (tester) async {
+      final lesson = _parse(ref);
+      final tasks = lesson.explore.structures;
+      final store = MemoryPrepProgressStore();
+      var body = _FakeBody();
+      await _pump(tester, _screen(ref, body, store: store), size: const Size(375, 812));
+      await _toExplore(tester);
+      expect(body.state!['doneIds'], isEmpty, reason: 'the skeleton starts all pale');
+
+      // a wrong tap colours nothing
+      await _tapModel(tester, body, 'femur-r');
+      expect(body.state!['doneIds'], isEmpty);
+
+      await _tapModel(tester, body, 'occipital-bone');
+      expect(body.state!['doneIds'], tasks[0].region);
+      expect(body.state!['structureId'], 'occipital-bone');
+      await _tap(tester, _k('pf-explore-next')); // new task
+      expect(body.state!['structureId'], isNull);
+      expect(body.state!['doneIds'], tasks[0].region, reason: 'a new task keeps what is built');
+
+      await _tapModel(tester, body, 'mandible');
+      expect(body.state!['doneIds'], [...tasks[0].region, ...tasks[1].region]);
+
+      tester.view.physicalSize = const Size(812, 375); // rotation
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(body.state!['doneIds'], [...tasks[0].region, ...tasks[1].region]);
+      expect(body.loads, 1);
+      tester.view.physicalSize = const Size(375, 812);
+      await tester.pumpAndSettle();
+
+      // the lesson is closed and opened again: same store, a new viewer
+      body = _FakeBody();
+      await _pump(tester, _screen(ref, body, store: store), size: const Size(375, 812));
+      expect(_stepId(tester), 'explore');
+      expect(_count(tester), '2/6');
+      expect(body.state!['doneIds'], [...tasks[0].region, ...tasks[1].region], reason: 'kept after a reload');
+
+      // the 3D model fails and is tried again: a new viewer gets the same list
+      body.fail!();
+      await tester.pumpAndSettle();
+      await _tap(tester, _k('pf-heart-retry'));
+      expect(body.loads, 2);
+      expect(body.state!['doneIds'], [...tasks[0].region, ...tasks[1].region]);
+
+      for (final s in tasks.skip(2)) {
+        await _tapModel(tester, body, s.accept.first);
+        if (s != tasks.last) {
+          expect((body.state!['doneIds'] as List).toSet(), containsAll(s.region), reason: s.id);
+          await _tap(tester, _k('pf-explore-next'));
+        }
+      }
+      expect(body.state!.containsKey('doneIds'), isFalse, reason: 'all six done: normal colours, the limbs too');
+      expect(_k('pf-explore-done'), findsOneWidget);
+
+      // a card after it shows the whole skeleton in colour, with its bone selected
+      await _tap(tester, _k('pf-next'));
+      await _tap(tester, _k('pf-next'));
+      expect(body.state!['structureId'], 'sacrum');
+      expect(body.state!.containsKey('doneIds'), isFalse);
+    });
+
+    testWidgets('a lesson reopened half-way shows the regions built before', (tester) async {
+      final lesson = _parse(ref);
+      final store = MemoryPrepProgressStore();
+      final all = await store.load();
+      final p = all.of(lesson.id);
+      for (final s in lesson.explore.structures.take(3)) {
+        p.checked.add(pfExploreKey(s.id));
+      }
+      p.answers[pfPuzzleKey] = 1;
+      p.lastStep = 'explore';
+      await store.save(all);
+      final body = _FakeBody();
+      await _pump(tester, _screen(ref, body, store: store));
+      expect(_stepId(tester), 'explore');
+      expect((body.state!['doneIds'] as List).length,
+          lesson.explore.structures.take(3).fold<int>(0, (n, s) => n + s.region.length));
+    });
+  });
+
   group('PfBodyView (messages to and from the viewer page)', () {
     late _FakeSurface surface;
     late List<(String?, String)> taps;
     late int failures;
 
-    Widget view({String? highlight, bool visible = true, List<String> systems = const ['skeleton'], bool none = false}) =>
+    Widget view({
+      String? highlight,
+      bool visible = true,
+      List<String> systems = const ['skeleton'],
+      bool none = false,
+      List<String>? done,
+    }) =>
         MaterialApp(
           home: PfBodyView(
             sex: 'm',
             systems: systems,
             highlight: highlight,
+            done: done,
             visible: visible,
             onPartTapped: (id, name) => taps.add((id, name)),
             onLoadFailed: () => failures++,
@@ -639,6 +800,58 @@ void main() {
       expect(surface.sent, hasLength(before));
       await tester.pumpWidget(view(highlight: 'femur-r'));
       expect(surface.sent.last, 'structure.highlight {"id":"femur-r"}', reason: 'the same id again after a reset');
+    });
+
+    testWidgets('a build lesson: what is built is sent after loading, on each change, after a reset and after a page reload',
+        (tester) async {
+      List<String> done() => surface.sent.where((m) => m.startsWith('structures.done')).toList();
+      await tester.pumpWidget(view(done: const []));
+      expect(surface.sent, isEmpty);
+      surface.page('viewer.ready');
+      await tester.pump();
+      expect(surface.sent, ['systems.show {"ids":["skeleton"]}', 'structures.done {"ids":[]}'],
+          reason: 'the skeleton starts all pale');
+
+      await tester.pumpWidget(view(done: const []));
+      expect(done(), hasLength(1), reason: 'no change, no message');
+
+      // right answer: the region gains colour and the tapped bone is selected
+      await tester.pumpWidget(view(done: const ['frontal-bone', 'occipital-bone'], highlight: 'frontal-bone'));
+      expect(done().last, 'structures.done {"ids":["frontal-bone","occipital-bone"]}');
+      expect(surface.sent.last, 'structure.highlight {"id":"frontal-bone"}');
+
+      // new task: the whole body again, and the colours are sent again after the reset
+      await tester.pumpWidget(view(done: const ['frontal-bone', 'occipital-bone']));
+      expect(surface.sent.sublist(surface.sent.length - 2),
+          ['view.reset {}', 'structures.done {"ids":["frontal-bone","occipital-bone"]}']);
+
+      // the page was reloaded under the widget: everything is sent again
+      final before = surface.sent.length;
+      surface.page('viewer.ready');
+      await tester.pump();
+      expect(surface.sent.sublist(before),
+          ['systems.show {"ids":["skeleton"]}', 'structures.done {"ids":["frontal-bone","occipital-bone"]}']);
+      expect(surface.styles, hasLength(2));
+
+      // last task done while a bone is selected, then the selection goes: normal colours for everything
+      await tester.pumpWidget(view(done: const ['frontal-bone', 'occipital-bone'], highlight: 'hip-bone-r'));
+      await tester.pumpWidget(view());
+      expect(surface.sent.sublist(surface.sent.length - 2), ['view.reset {}', 'structures.done {}']);
+      await tester.pumpWidget(view(highlight: 'sacrum'));
+      expect(done().last, 'structures.done {}', reason: 'nothing more once it is back to normal');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(PfBodyView.loadTimeout);
+    });
+
+    testWidgets('a lesson that does not build never sends structures.done', (tester) async {
+      await tester.pumpWidget(view(highlight: 'radius-r'));
+      surface.page('viewer.ready');
+      await tester.pump();
+      await tester.pumpWidget(view());
+      await tester.pumpWidget(view(highlight: 'femur-r'));
+      expect(surface.sent.where((m) => m.startsWith('structures.')), isEmpty);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(PfBodyView.loadTimeout);
     });
 
     testWidgets('a viewer error, a network error and a timeout each report one failure', (tester) async {

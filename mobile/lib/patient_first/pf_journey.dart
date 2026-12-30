@@ -2,6 +2,8 @@
 // التقدّم يُحفظ في نفس مخزن دروس OSCE Prep ([PrepLessonProgress]) حتى ترى خطة الدراسة
 // إجابات الكويز (المفتاح `quiz-<id>`) والمنهج الحلزوني علامة «تم البدء» بلا كود إضافي.
 // لا وقت ولا علامات: اللغز لا يُصحَّح، و«لماذا؟» تقييم ذاتي.
+import '../abg_trainer/abg_generator.dart' show AbgRng;
+import '../osce_prep/prep_models.dart' show PrepQuestion;
 import '../osce_prep/prep_progress.dart';
 import 'pf_models.dart';
 
@@ -42,6 +44,7 @@ const String pfWhyTextKey = 'why'; // texts: ما كتبه الطالب
 const String pfWhyRevealedKey = 'why-revealed'; // answers: 1 بعد كشف النقاط
 const String pfWhyRatingKey = 'why-rating'; // answers: 0 عرفتها / 1 جزئيًا / 2 لم أعرفها
 const String pfCompareCheckedKey = 'compare-checked'; // answers: 1 بعد «تحقق»
+const String pfOptionSeedKey = 'option-seed'; // answers: بذرة ترتيب خيارات الكويز في هذه المحاولة
 
 String pfExploreKey(String structureId) => 'explore:$structureId'; // checked
 String pfCompareKey(String row, String column) => 'compare:$row:$column'; // answers: الخيار
@@ -70,6 +73,17 @@ PfStructure? pfExploreTask(PfLesson l, PrepLessonProgress p) {
   return null;
 }
 
+/// درس «بناء» (explore.builds): معرّفات ما أخذ لونه حتى الآن = مناطق المهام المنجزة، من التقدّم
+/// المحفوظ (فيبقى بعد مهمة جديدة وبعد الدوران وبعد إعادة فتح الدرس). null = النموذج بألوانه
+/// العادية: الدرس ليس درس بناء، أو أُنجزت كل المهام فأخذ الباقي لونه أيضًا.
+List<String>? pfBuildDone(PfLesson l, PrepLessonProgress p) {
+  if (!l.explore.builds || pfExploreTask(l, p) == null) return null;
+  return [
+    for (final s in l.explore.structures)
+      if (p.checked.contains(pfExploreKey(s.id))) ...s.region,
+  ];
+}
+
 /// بعد هذا العدد من المحاولات يظهر زر «إظهار».
 const int pfTriesBeforeShow = 2;
 
@@ -79,6 +93,28 @@ bool pfCompareFilled(PfLesson l, PrepLessonProgress p) => l.compare.fillRows
     .every((r) => l.compare.columns.every((c) => p.answers.containsKey(pfCompareKey(r.id, c.id))));
 
 bool pfCompareChecked(PrepLessonProgress p) => p.answers[pfCompareCheckedKey] == 1;
+
+/// ترتيب عرض خيارات سؤال في هذه المحاولة: فهارس الخيارات الأصلية بترتيب ظهورها. الترتيب عرضٌ فقط:
+/// الإجابة تُحفظ وتُصحَّح بالفهرس الأصلي. البذرة تُحفظ مع التقدّم ([pfOptionSeedKey]) فيبقى الترتيب
+/// نفسه عند الدوران وعند إعادة فتح الدرس، ويتغيّر عند «إعادة الدرس». بلا بذرة: ترتيب الملف.
+/// AbgRng: نفس الناتج على الهاتف والويب.
+List<int> pfOptionOrder(PrepQuestion q, int? seed) {
+  final order = [for (var i = 0; i < q.options.length; i++) i];
+  if (seed == null) return order;
+  var h = 0x811C9DC5; // FNV-1a (32 بت) على id السؤال: لكل سؤال ترتيبه
+  for (final c in q.id.codeUnits) {
+    final x = (h ^ c) & 0xFFFFFFFF;
+    h = (x * 0x193 + ((x << 24) & 0xFFFFFFFF)) & 0xFFFFFFFF; // x * 0x01000193 بلا تجاوز على الويب
+  }
+  final rng = AbgRng((seed ^ h) & 0xFFFFFFFF);
+  for (var i = order.length - 1; i > 0; i--) {
+    final j = rng.intIn(0, i);
+    final t = order[i];
+    order[i] = order[j];
+    order[j] = t;
+  }
+  return order;
+}
 
 int pfQuizCorrect(PfLesson l, PrepLessonProgress p) =>
     l.quiz.where((q) => p.answers[pfQuizKey(q.id)] == q.answer).length;

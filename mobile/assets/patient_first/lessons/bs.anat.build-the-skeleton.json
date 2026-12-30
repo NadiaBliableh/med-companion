@@ -70,7 +70,7 @@
         "skeleton"
       ]
     },
-    "intro": "Build the skeleton in six steps, from the top down: first the axis of the body, then the girdles that hang the limbs on it. Drag to turn the model, pinch to zoom, and tap a bone to answer. Either side counts.",
+    "intro": "The skeleton starts pale. Build it in six steps, from the top down: first the axis of the body, then the girdles that hang the limbs on it. Each right answer brings its whole region into colour, and it stays. The limbs get their colour at the end. Drag to turn the model, pinch to zoom, and tap a bone to answer. Either side counts.",
     "structures": [
       {
         "id": "braincase",
@@ -88,6 +88,30 @@
           "temporal-bone-r"
         ],
         "show": "frontal-bone",
+        "region": [
+          "anterior-cells-of-ethmoid-bone-l",
+          "anterior-cells-of-ethmoid-bone-r",
+          "ethmoid-bone",
+          "frontal-bone",
+          "incus-l",
+          "incus-r",
+          "malleus-l",
+          "malleus-r",
+          "middle-cells-of-ethmoid-bone-l",
+          "middle-cells-of-ethmoid-bone-r",
+          "occipital-bone",
+          "parietal-bone-l",
+          "parietal-bone-r",
+          "posterior-cells-of-ethmoid-bone-l",
+          "posterior-cells-of-ethmoid-bone-r",
+          "sinus-of-frontal-bone",
+          "sinus-of-sphenoid-bone",
+          "sphenoid-bone",
+          "stapes-l",
+          "stapes-r",
+          "temporal-bone-l",
+          "temporal-bone-r"
+        ],
         "evidence": [
           "ev-skull-parts",
           "ev-braincase-8",
@@ -115,6 +139,55 @@
           "mandible"
         ],
         "show": "mandible",
+        "region": [
+          "inferior-nasal-concha-bone-l",
+          "inferior-nasal-concha-bone-r",
+          "lacrimal-bone-l",
+          "lacrimal-bone-r",
+          "lateral-process-of-nasal-septal-cartilage-l",
+          "lateral-process-of-nasal-septal-cartilage-r",
+          "lower-canine-l",
+          "lower-canine-r",
+          "lower-first-molar-tooth-l",
+          "lower-first-molar-tooth-r",
+          "lower-first-premolar-l",
+          "lower-first-premolar-r",
+          "lower-lateral-incisor-l",
+          "lower-lateral-incisor-r",
+          "lower-medial-incisor-l",
+          "lower-medial-incisor-r",
+          "lower-second-molar-tooth-l",
+          "lower-second-molar-tooth-r",
+          "lower-second-premolar-l",
+          "lower-second-premolar-r",
+          "major-alar-cartilage-l",
+          "major-alar-cartilage-r",
+          "mandible",
+          "maxilla-l",
+          "maxilla-r",
+          "nasal-bone-l",
+          "nasal-bone-r",
+          "nasal-septal-cartilage",
+          "palatine-bone-l",
+          "palatine-bone-r",
+          "upper-canine-l",
+          "upper-canine-r",
+          "upper-first-molar-tooth-l",
+          "upper-first-molar-tooth-r",
+          "upper-first-premolar-l",
+          "upper-first-premolar-r",
+          "upper-lateral-incisor-l",
+          "upper-lateral-incisor-r",
+          "upper-medial-incisor-l",
+          "upper-medial-incisor-r",
+          "upper-second-molar-tooth-l",
+          "upper-second-molar-tooth-r",
+          "upper-second-premolar-l",
+          "upper-second-premolar-r",
+          "vomer",
+          "zygomatic-bone-l",
+          "zygomatic-bone-r"
+        ],
         "evidence": [
           "ev-facial-14",
           "ev-mandible"
@@ -144,6 +217,34 @@
           "vertebra-l5"
         ],
         "show": "vertebra-l3",
+        "region": [
+          "atlas-c1",
+          "axis-c2",
+          "coccyx",
+          "sacrum",
+          "vertebra-c3",
+          "vertebra-c4",
+          "vertebra-c5",
+          "vertebra-c6",
+          "vertebra-c7",
+          "vertebra-l1",
+          "vertebra-l2",
+          "vertebra-l3",
+          "vertebra-l4",
+          "vertebra-l5",
+          "vertebra-t1",
+          "vertebra-t10",
+          "vertebra-t11",
+          "vertebra-t12",
+          "vertebra-t2",
+          "vertebra-t3",
+          "vertebra-t4",
+          "vertebra-t5",
+          "vertebra-t6",
+          "vertebra-t7",
+          "vertebra-t8",
+          "vertebra-t9"
+        ],
         "evidence": [
           "ev-regions",
           "ev-24-plus",
@@ -197,6 +298,55 @@
           "xiphoid-process"
         ],
         "show": "body-of-sternum",
+        "region": [
+          "body-of-sternum",
+          "costal-cartilage-of-eighth-rib-l",
+          "costal-cartilage-of-eighth-rib-r",
+          "costal-cartilage-of-fifth-rib-l",
+          "costal-cartilage-of-fifth-rib-r",
+          "costal-cartilage-of-first-rib-l",
+          "costal-cartilage-of-first-rib-r",
+          "costal-cartilage-of-fourth-rib-l",
+          "costal-cartilage-of-fourth-rib-r",
+          "costal-cartilage-of-ninth-rib-l",
+          "costal-cartilage-of-ninth-rib-r",
+          "costal-cartilage-of-second-rib-l",
+          "costal-cartilage-of-second-rib-r",
+          "costal-cartilage-of-seventh-rib-l",
+          "costal-cartilage-of-seventh-rib-r",
+          "costal-cartilage-of-sixth-rib-l",
+          "costal-cartilage-of-sixth-rib-r",
+          "costal-cartilage-of-tenth-rib-l",
+          "costal-cartilage-of-tenth-rib-r",
+          "costal-cartilage-of-third-rib-l",
+          "costal-cartilage-of-third-rib-r",
+          "eighth-rib-l",
+          "eighth-rib-r",
+          "eleventh-rib-l",
+          "eleventh-rib-r",
+          "fifth-rib-l",
+          "fifth-rib-r",
+          "first-rib-l",
+          "first-rib-r",
+          "fourth-rib-l",
+          "fourth-rib-r",
+          "manubrium-of-sternum",
+          "ninth-rib-l",
+          "ninth-rib-r",
+          "second-rib-l",
+          "second-rib-r",
+          "seventh-rib-l",
+          "seventh-rib-r",
+          "sixth-rib-l",
+          "sixth-rib-r",
+          "tenth-rib-l",
+          "tenth-rib-r",
+          "third-rib-l",
+          "third-rib-r",
+          "twelfth-rib-l",
+          "twelfth-rib-r",
+          "xiphoid-process"
+        ],
         "evidence": [
           "ev-cage",
           "ev-cage-protects"
@@ -224,6 +374,12 @@
           "scapula-r"
         ],
         "show": "clavicle-r",
+        "region": [
+          "clavicle-l",
+          "clavicle-r",
+          "scapula-l",
+          "scapula-r"
+        ],
         "evidence": [
           "ev-pectoral",
           "ev-pectoral-bones",
@@ -253,6 +409,10 @@
           "hip-bone-r"
         ],
         "show": "hip-bone-r",
+        "region": [
+          "hip-bone-l",
+          "hip-bone-r"
+        ],
         "evidence": [
           "ev-hip",
           "ev-hip-parts",
@@ -537,7 +697,7 @@
         "question": "The scapula lies on the back of the trunk, over the ribs. Which part of the skeleton does it belong to, and why?",
         "options": [
           "The axial skeleton, because it lies on the trunk",
-          "The appendicular skeleton, because it is part of the girdle that attaches the upper limb",
+          "The appendicular skeleton, because it is part of a limb girdle",
           "The axial skeleton, because it protects the lungs",
           "Neither: girdles are counted separately from both parts"
         ],
@@ -621,7 +781,7 @@
         "question": "A fracture has been reduced and the limb is held still. What happens at the break, in the right order?",
         "options": [
           "Bone is laid down at once; a callus forms around it later; the callus stays for life",
-          "A callus forms and holds the ends together; the callus is replaced by bone; the area is remodelled",
+          "A callus holds the ends together; the callus is replaced by bone; the area is remodelled",
           "The area is remodelled first; then a callus forms; then the callus turns into cartilage",
           "The ends fuse directly with no new tissue between them; nothing is remodelled"
         ],
@@ -649,7 +809,7 @@
         "id": "q-hip-bone",
         "question": "In an adult, the ilium, the ischium and the pubis are not three separate bones. What are they?",
         "options": [
-          "The three parts that have fused to form one hip bone",
+          "Three parts that fuse into one hip bone",
           "The three bones of the pectoral girdle",
           "The lowest three vertebrae of the column",
           "Three names for the sacrum"
@@ -1025,6 +1185,10 @@
       {
         "key": "not-covered",
         "why": "Left out of this lesson (14-step limit): the arteries, veins and lymph vessels of bone in detail (slides 3 to 5), bone atrophy and hypertrophy (slide 7), osteoporosis (slide 10), sternal puncture (slide 11), displacement of epiphyses (slide 12; used as a note in the lesson \"Bones by shape\"), avascular necrosis (slide 13), calvaria and cranial base (slide 20), segments and bones of the limbs and the rule of two phalanges in the thumb and big toe (slides 28 and 29), accessory and heterotopic bones (slides 38 and 39). These could make a second lesson on Lecture 7."
+      },
+      {
+        "key": "explore.build-regions",
+        "why": "The skeleton starts pale and each right answer colours a whole region, which stays: braincase (the 8 bones with the sinuses and air cells drawn inside them and the ear ossicles), face (the 14 facial bones with the teeth and the nasal cartilages), vertebral column (24 vertebrae, sacrum and coccyx), thoracic cage (ribs, sternum and costal cartilages), pectoral girdles (clavicles and scapulae), pelvis (the two hip bones; the sacrum and the coccyx are already coloured with the column). After the sixth answer the rest gets its colour: the bones of the free limbs, and also the hyoid bone and the laryngeal cartilages, which the model keeps with the skeleton. The grouping of the model parts into regions is mine, not from the slides."
       },
       {
         "key": "explore.accept-lists",

@@ -3,7 +3,7 @@
   "version": 1,
   "id": "bs.anat.follow-the-blood",
   "title": "Follow the blood",
-  "summary": "A piece of a clot breaks off in a leg vein. Predict where it will get stuck, then follow the blood stop by stop on the 3D body: veins, the right side of the heart, the lungs.",
+  "summary": "A piece of a clot breaks off in a leg vein. Predict where it will get stuck, then follow the blood stop by stop on the 3D body and see where the route leads.",
   "year": 1,
   "minutes": 15,
   "needs_review": true,
@@ -44,6 +44,8 @@
       "ev-embolus",
       "ev-dvt",
       "ev-stasis",
+      "ev-pe-deep",
+      "ev-pe-lodges",
       "ev-embolism",
       "ev-valves"
     ],
@@ -57,6 +59,7 @@
         35
       ],
       "open_source": [
+        "medlineplus-pulmonary-embolus",
         "openstax-ap2e-18-5",
         "openstax-ap2e-20-1"
       ]
@@ -278,7 +281,7 @@
       {
         "id": "two-pumps",
         "title": "Two pumps, one loop",
-        "body": "The heart is two muscular pumps that lie side by side but work in series. The right ventricle sends low-oxygen blood through the lungs to the left atrium: the pulmonary circulation. The left ventricle sends oxygen-rich blood through the rest of the body to the right atrium: the systemic circulation. So every drop of blood passes through the lungs before it can reach any other organ again.",
+        "body": "The heart is two muscular pumps that lie side by side but work in series. The right ventricle sends low-oxygen blood through the lungs to the left atrium: the pulmonary circulation. The left ventricle sends oxygen-rich blood through the rest of the body to the right atrium: the systemic circulation. So all the blood that returns to the right side of the heart passes through the lungs before the left ventricle sends it out again.",
         "evidence": [
           "ev-circuits",
           "ev-rv",
@@ -345,6 +348,8 @@
         "highlight": "pulmonary-trunk",
         "evidence": [
           "ev-embolus",
+          "ev-pe-vein",
+          "ev-pe-lodges",
           "ev-embolism",
           "ev-trunk",
           "ev-branch",
@@ -361,6 +366,7 @@
             35
           ],
           "open_source": [
+            "medlineplus-pulmonary-embolus",
             "openstax-ap2e-18-5",
             "openstax-ap2e-20-5",
             "openstax-ap2e-20-1"
@@ -596,7 +602,7 @@
         "options": [
           "Inferior vena cava, common iliac vein, right ventricle, right atrium, pulmonary veins",
           "External iliac vein, inferior vena cava, left atrium, left ventricle, aorta",
-          "External iliac vein, common iliac vein, inferior vena cava, right atrium, right ventricle, pulmonary trunk",
+          "External iliac vein, common iliac vein, inferior vena cava, right atrium, right ventricle",
           "Common iliac vein, superior vena cava, right atrium, right ventricle, pulmonary trunk"
         ],
         "answer": 2,
@@ -681,18 +687,20 @@
         "question": "A small piece of clot breaks off in a vein of the arm. Using the route of the blood, where will it be stopped?",
         "options": [
           "In the brain, because the arm is close to the head",
-          "In the branches of the pulmonary arteries, because arm veins also drain to the right side of the heart",
+          "In the lungs, because arm veins drain to the right side of the heart",
           "In the liver, because all venous blood passes through the liver",
           "In the capillaries of the hand"
         ],
         "answer": 1,
         "explanation": "The veins of the upper limb drain through the superior vena cava into the right atrium. From there the route is the same as from the leg: right ventricle, pulmonary trunk, and pulmonary arteries that branch smaller and smaller.",
-        "source": "OpenStax Anatomy and Physiology 2e, 19.1 Heart Anatomy",
+        "source": "OpenStax Anatomy and Physiology 2e, 19.1 Heart Anatomy; MedlinePlus, Pulmonary embolus",
         "evidence": [
           "ev-svc",
           "ev-venae-cavae",
           "ev-rv",
-          "ev-branch"
+          "ev-branch",
+          "ev-pe-vein",
+          "ev-pe-lodges"
         ],
         "provenance": {
           "lecture": 12,
@@ -703,7 +711,8 @@
           ],
           "open_source": [
             "openstax-ap2e-19-1",
-            "openstax-ap2e-20-5"
+            "openstax-ap2e-20-5",
+            "medlineplus-pulmonary-embolus"
           ]
         }
       }
@@ -720,6 +729,7 @@
         "ev-common-iliac",
         "ev-trunk",
         "ev-branch",
+        "ev-pe-lodges",
         "ev-embolism"
       ],
       "provenance": {
@@ -731,6 +741,7 @@
           35
         ],
         "open_source": [
+          "medlineplus-pulmonary-embolus",
           "openstax-ap2e-20-5",
           "openstax-ap2e-18-5"
         ]
@@ -775,6 +786,16 @@
       "source_type": "textbook",
       "licence": "CC BY-NC-SA 4.0",
       "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "medlineplus-pulmonary-embolus",
+      "title": "MedlinePlus Medical Encyclopedia, Pulmonary embolus (review date 10/21/2025)",
+      "url": "https://medlineplus.gov/ency/article/000132.htm",
+      "source_type": "patient_information",
+      "licence": "Copyright A.D.A.M., all rights reserved. Not an open licence: short quotes with a link only.",
+      "attribution": "MedlinePlus, National Library of Medicine (US). Pulmonary embolus. https://medlineplus.gov/ency/article/000132.htm",
       "opened": "2026-12-30",
       "status": "opened"
     }
@@ -951,6 +972,21 @@
       "quote": "This is one of the dangers of long airplane flights in crowded conditions and may lead to deep vein thrombosis."
     },
     {
+      "id": "ev-pe-vein",
+      "source": "medlineplus-pulmonary-embolus",
+      "quote": "A pulmonary embolus is most often caused by a blood clot that develops in a vein outside the lungs."
+    },
+    {
+      "id": "ev-pe-deep",
+      "source": "medlineplus-pulmonary-embolus",
+      "quote": "The most common blood clot is one in a deep vein of the thigh or in the pelvis (hip area)."
+    },
+    {
+      "id": "ev-pe-lodges",
+      "source": "medlineplus-pulmonary-embolus",
+      "quote": "The blood clot breaks off and travels to the lungs where it lodges."
+    },
+    {
       "id": "ev-stasis",
       "source": "openstax-ap2e-18-5",
       "quote": "These may include venous stasis, when blood in the veins, particularly in the legs, remains stationary for long periods."
@@ -965,11 +1001,19 @@
       },
       {
         "key": "puzzle.lungs",
-        "why": "PLEASE CONFIRM. The slides do not have this case: they describe a thrombus and an embolus in arteries (slide 35) and say that blood-borne tumour cells follow the venous flow to the liver and lungs (slide 51). OpenStax 18.5 names deep vein thrombosis and pulmonary embolism but no opened page says in one sentence that a piece of a leg-vein clot is stopped in the lungs. The lesson derives it from the route (leg veins, inferior vena cava, right heart, pulmonary arteries that branch smaller). The puzzle, card 3, the why step and quiz question q-arm-clot rest on this reasoning."
+        "why": "SOURCED, PLEASE CONFIRM THE REASONING. The slides do not have this case: they describe a thrombus and an embolus in arteries (slide 35). That a clot from a deep vein of the thigh or pelvis breaks off, travels to the lungs and lodges there is now taken from MedlinePlus, \"Pulmonary embolus\" (opened 2026-12-30, review date 10/21/2025), and used for the puzzle, card 3 and quiz question 5. The explanation of WHY it lodges there (veins only widen toward the heart, the pulmonary arteries are the first vessels that branch smaller) is still my reasoning from the route; MedlinePlus states the fact, not this reason."
+      },
+      {
+        "key": "puzzle.long-flight",
+        "why": "The vignette uses a long flight. OpenStax 18.5 names long airplane flights as a danger for deep vein thrombosis; MedlinePlus lists a long plane or car ride and adds that it is a relatively weak risk factor. The lesson does not say how strong the risk is."
+      },
+      {
+        "key": "source.medlineplus-licence",
+        "why": "The MedlinePlus encyclopedia page is copyright A.D.A.M. (all rights reserved; its notice also restricts copying and automated use), not an open licence like OpenStax. The lesson links to it and carries three sentences of it as short quotes in \"evidence\". Decide whether these quotes may stay or the page should be cited by link only."
       },
       {
         "key": "quiz.q-arm-clot",
-        "why": "A transfer question (same reasoning from an arm vein). The route through the superior vena cava to the right atrium is sourced; that the piece is stopped in the pulmonary arteries is the same derivation as in the puzzle. Take it out if a doctor does not accept the derivation."
+        "why": "A transfer question (a clot from an arm vein). The route through the superior vena cava to the right atrium is sourced (OpenStax 19.1). MedlinePlus says a pulmonary embolus comes from a clot in a vein outside the lungs and names the thigh and pelvis as the commonest site; it does not mention the arm, so the arm is an application of the same route. Take the question out if a doctor does not accept it."
       },
       {
         "key": "explore.femoral-vein.hint",

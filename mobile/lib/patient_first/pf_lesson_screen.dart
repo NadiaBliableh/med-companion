@@ -98,6 +98,7 @@ PfHeartBuilder _bodyBuilder(PfBodyModel body) => ({
           sex: body.sex,
           systems: body.systems,
           highlight: simulationState['structureId'] as String?,
+          done: (simulationState['doneIds'] as List?)?.cast<String>(),
           visible: visible,
           onPartTapped: onPartTapped,
           onLoadFailed: onLoadFailed,
@@ -158,6 +159,12 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
     _p = all.of(lesson.id);
     _steps = pfJourney(lesson);
     _why.text = _p.texts[pfWhyTextKey] ?? '';
+    // محاولة بدأت قبل ترتيب الخيارات (أو درس لم يُفتح بعد): بذرة الآن. سجل موجود يُحفظ فورًا
+    // حتى لا يتغيّر ترتيب سؤال ظاهر عند إعادة الفتح؛ درس جديد تُحفظ بذرته مع أول خطوة.
+    if (!_p.answers.containsKey(pfOptionSeedKey)) {
+      _p.answers[pfOptionSeedKey] = _newOptionSeed();
+      if (_p.lastStep != null) _save();
+    }
     // الاستئناف من آخر شاشة، ولا يتجاوز أول خطوة لم تكتمل. درس انتهى يُفتح من أوله.
     final at = _steps.indexWhere((s) => s.id == _p.lastStep);
     final reach = pfReachable(lesson, _steps, _p);
@@ -172,6 +179,10 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
   }
 
   void _save() => _store.save(_all);
+
+  // ترتيب خيارات الكويز: بذرة لكل محاولة (تُمسح مع الإجابات في «إعادة الدرس»).
+  static final math.Random _seedSource = math.Random();
+  static int _newOptionSeed() => _seedSource.nextInt(1 << 30);
 
   void _go(PfLesson lesson, int to) {
     final i = to.clamp(0, _steps.length - 1);
@@ -195,6 +206,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
   void _restart(PfLesson lesson) {
     setState(() {
       _p.restart();
+      _p.answers[pfOptionSeedKey] = _newOptionSeed(); // محاولة جديدة: ترتيب جديد
       _why.clear();
       _pick = null;
       _resetExplore();
@@ -411,6 +423,12 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
     };
   }
 
+  /// درس «بناء»: ما أخذ لونه حتى الآن يرافق كل حالة تُرسَل للنموذج (من التقدّم المحفوظ، لا من الخطوة).
+  Map<String, Object?> _withBuild(PfLesson lesson, Map<String, Object?> state) {
+    final done = pfBuildDone(lesson, _p);
+    return done == null ? state : {...state, 'doneIds': done};
+  }
+
   /// النص، ومعه لوحة (النموذج أو الرسم البديل) إن احتاجتها الخطوة: بجانبه على expanded وعلى
   /// هاتف أفقي قصير، وفوقه على ما دون ذلك. مواضع ثابتة في Stack: الدوران يغيّر المستطيلات
   /// فقط، فلا يُعاد تحميل النموذج ولا تضيع حالة الخطوة.
@@ -451,7 +469,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
                       borderRadius: BorderRadius.circular(14),
                       child: (widget.heartBuilder ??
                           (lesson.explore.body == null ? _defaultHeart : _bodyBuilder(lesson.explore.body!)))(
-                        simulationState: state ?? const {'coronary': true, 'structureId': null},
+                        simulationState: _withBuild(lesson, state ?? const {'coronary': true, 'structureId': null}),
                         onPartTapped: (id, name) => _tapped(lesson, id, name),
                         onLoadFailed: _heartFailed,
                         visible: state != null,
@@ -1177,6 +1195,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
           keyPrefix: 'pf-${step.id}',
           question: q,
           chosen: _p.answers[step.id],
+          order: pfOptionOrder(q, _p.answers[pfOptionSeedKey]),
           onChoose: (o) {
             setState(() => _p.answers[step.id] = o);
             _save();

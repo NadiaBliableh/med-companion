@@ -134,10 +134,26 @@
             },
             {
               "kind": "patient_first_lesson",
+              "lesson_id": "bs.anat.fractures-and-healing",
+              "title": {
+                "ar": "Fractures and healing",
+                "en": "Fractures and healing"
+              }
+            },
+            {
+              "kind": "patient_first_lesson",
               "lesson_id": "bs.anat.follow-the-blood",
               "title": {
                 "ar": "Follow the blood",
                 "en": "Follow the blood"
+              }
+            },
+            {
+              "kind": "patient_first_lesson",
+              "lesson_id": "bs.anat.the-lymphatic-system",
+              "title": {
+                "ar": "The lymphatic system",
+                "en": "The lymphatic system"
               }
             },
             {

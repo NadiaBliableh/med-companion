@@ -294,7 +294,9 @@ void main() {
             'bs.anat.where-is-it',
             'bs.anat.bones-by-shape',
             'bs.anat.build-the-skeleton',
+            'bs.anat.fractures-and-healing',
             'bs.anat.follow-the-blood',
+            'bs.anat.the-lymphatic-system',
             'bs.anat.muscles-only-pull',
             'bs.anat.joints',
             'bs.cvs.coronary-circulation'

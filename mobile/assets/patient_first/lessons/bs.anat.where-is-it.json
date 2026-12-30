@@ -764,7 +764,7 @@
         "question": "A patient lies face down (prone) while a wound on the back of the left thigh is dressed. The note reads \"posterior surface of the left thigh\". Why is \"posterior\" correct although that surface now faces the ceiling?",
         "options": [
           "Because \"posterior\" means the surface facing away from the examiner",
-          "Because direction terms are read as if the body stood in the anatomical position, whatever its real posture",
+          "Because direction terms always refer to the anatomical position",
           "Because \"posterior\" means the upper surface whenever a patient lies down",
           "Because the thigh has no anterior surface while the patient is prone"
         ],

@@ -764,7 +764,7 @@
         "options": [
           "A hinge joint: flexion and extension only",
           "A pivot joint: rotation only",
-          "A saddle joint: flexion and extension, and abduction and adduction",
+          "A saddle joint: movement around two axes",
           "A plane joint: gliding only"
         ],
         "answer": 2,
@@ -822,7 +822,7 @@
           "Because it does not move at all",
           "Because it lies in the midline of the body",
           "Because the vertebrae have no periosteum",
-          "Because the bones are united by fibrocartilage and there is no joint cavity"
+          "Because fibrocartilage unites the two bones"
         ],
         "answer": 3,
         "explanation": "Joints are classified by what unites the bones. Here it is fibrocartilage, with no cavity: a symphysis. It still moves a little and absorbs shock.",
@@ -851,7 +851,7 @@
         "question": "During birth the bones of a baby's skullcap move closer together and can overlap a little. What makes this possible?",
         "options": [
           "The skull bones of a newborn are made of cartilage",
-          "The sutures are still wide areas of fibrous tissue (fontanelles), so the bones are not locked together",
+          "The sutures are still wide areas of fibrous tissue (fontanelles)",
           "The skull of a newborn has synovial joints, which close later",
           "The bones are joined by fibrocartilage discs"
         ],

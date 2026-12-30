@@ -1,0 +1,1037 @@
+{
+  "format": "patient_first",
+  "version": 1,
+  "id": "bs.anat.fractures-and-healing",
+  "title": "Fractures and healing",
+  "summary": "A broken bone is set and most of it mends, but one fragment crumbles instead. Find out what a bone needs to stay alive, how it heals, and why a child's growth plate can be mistaken for a fracture.",
+  "year": 1,
+  "minutes": 20,
+  "needs_review": true,
+  "course": {
+    "code": "7101101",
+    "name": "Introduction to Human Anatomy",
+    "lecture": "7",
+    "lecture_title": "Skeletal system 2: vasculature and innervation of bones, trauma to bone and bone changes"
+  },
+  "puzzle": {
+    "needs_review": true,
+    "vignette": "A footballer breaks a bone close to a joint. The break is set and the limb is held still. Over the next months most of the bone mends as expected. But one fragment, which the break had separated from the rest of the bone, does not join: it slowly crumbles.",
+    "question": "What has this fragment most likely lost?",
+    "options": [
+      {
+        "id": "nerves",
+        "text": "Its nerve supply",
+        "feedback": "You chose the nerves. The nerves of a bone carry pain, which is why the break hurt. A part of a bone that cannot feel is still alive as long as blood reaches it."
+      },
+      {
+        "id": "blood",
+        "text": "Its arterial blood supply",
+        "feedback": "You chose the blood supply. Bone is living tissue with its own arteries. A fragment that no artery reaches dies: this is avascular necrosis."
+      },
+      {
+        "id": "use",
+        "text": "Its use: a bone that carries no load dies",
+        "feedback": "You chose disuse. A bone that is not used does change: it loses mass and becomes smaller, which is called atrophy. Atrophy is a living bone adapting, not a piece of bone dying and crumbling."
+      },
+      {
+        "id": "callus",
+        "text": "Its callus: none formed around it",
+        "feedback": "You chose the callus. A callus is laid down by living cells. Where the bone has died there are no cells to build one, so the missing callus is a result of the problem, not its cause."
+      }
+    ],
+    "evidence": [
+      "ev-cells-die",
+      "ev-on-what",
+      "ev-on-die",
+      "ev-on-injury",
+      "ev-nerve-pain",
+      "ev-cast",
+      "ev-callus-internal"
+    ],
+    "provenance": {
+      "lecture": 7,
+      "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+      "slides": [
+        6,
+        7,
+        9,
+        13
+      ],
+      "open_source": [
+        "openstax-ap2e-6-5",
+        "medlineplus-osteonecrosis",
+        "openstax-ap2e-6-3",
+        "openstax-ap2e-6-6"
+      ]
+    }
+  },
+  "explore": {
+    "needs_review": true,
+    "model": "body",
+    "body": {
+      "sex": "m",
+      "systems": [
+        "skeleton"
+      ]
+    },
+    "intro": "Four bones from this lesson's stories. Drag to turn the model, pinch to zoom, and tap a bone to answer. Either side counts.",
+    "structures": [
+      {
+        "id": "tibia",
+        "label": "A long bone with a shaft and two ends: the tibia (shin bone)",
+        "hint": "The leg below the knee has two bones. The tibia is the thicker one, on the inner side.",
+        "fact": "A long bone is fed from several directions. The nutrient artery enters the shaft through a small opening, the nutrient foramen. Vessels of the periosteum, the membrane that covers the bone, feed its outer layer. Each end gets arteries of its own from outside the bone.",
+        "accept": [
+          "tibia-l",
+          "tibia-r"
+        ],
+        "show": "tibia-r",
+        "evidence": [
+          "ev-nutrient",
+          "ev-periosteum",
+          "ev-metaphyseal"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            3,
+            4
+          ],
+          "open_source": [
+            "openstax-ap2e-6-3"
+          ]
+        }
+      },
+      {
+        "id": "femur",
+        "label": "The bone whose upper end forms the hip joint: the femur",
+        "hint": "It is the bone of the thigh, the longest bone of the body.",
+        "fact": "The upper end of the femur is one of the three places where a bone weakened by osteoporosis most often breaks.",
+        "accept": [
+          "femur-l",
+          "femur-r"
+        ],
+        "show": "femur-r",
+        "evidence": [
+          "ev-op-sites",
+          "ev-osteoporosis"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            10
+          ],
+          "open_source": [
+            "openstax-ap2e-6-6"
+          ]
+        }
+      },
+      {
+        "id": "vertebra",
+        "label": "The second of these places: a vertebra",
+        "hint": "Any of the separate bones of the vertebral column counts, in the neck, the chest or the lower back.",
+        "fact": "The vertebrae are the second place. In osteoporosis there is less bone than normal, so a bone can break under a load that a healthy bone would carry.",
+        "accept": [
+          "vertebra-c3",
+          "vertebra-c4",
+          "vertebra-c5",
+          "vertebra-c6",
+          "vertebra-c7",
+          "vertebra-t1",
+          "vertebra-t2",
+          "vertebra-t3",
+          "vertebra-t4",
+          "vertebra-t5",
+          "vertebra-t6",
+          "vertebra-t7",
+          "vertebra-t8",
+          "vertebra-t9",
+          "vertebra-t10",
+          "vertebra-t11",
+          "vertebra-t12",
+          "vertebra-l1",
+          "vertebra-l2",
+          "vertebra-l3",
+          "vertebra-l4",
+          "vertebra-l5",
+          "atlas-c1",
+          "axis-c2"
+        ],
+        "show": "vertebra-l3",
+        "evidence": [
+          "ev-op-sites",
+          "ev-osteoporosis",
+          "ev-op-weak"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            10
+          ],
+          "open_source": [
+            "openstax-ap2e-6-6",
+            "medlineplus-osteoporosis"
+          ]
+        }
+      },
+      {
+        "id": "wrist",
+        "label": "The third place is the wrist: a bone of the forearm",
+        "hint": "The forearm has two long bones, the radius and the ulna. Their lower ends meet the wrist.",
+        "fact": "The wrist is the third place. In a child, the ends of long bones like these are still joined to the shaft by a plate of cartilage, the growth plate. You will meet it again at the end of this lesson.",
+        "accept": [
+          "radius-l",
+          "radius-r",
+          "ulna-l",
+          "ulna-r"
+        ],
+        "show": "radius-r",
+        "evidence": [
+          "ev-op-sites",
+          "ev-plate",
+          "ev-plate-cartilage"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            10,
+            12
+          ],
+          "open_source": [
+            "openstax-ap2e-6-6",
+            "openstax-ap2e-6-4"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "note": "The 3D body could not be opened. Read each task, decide on your answer, then show it. You can try the 3D body again at any time."
+    }
+  },
+  "explain": {
+    "needs_review": true,
+    "cards": [
+      {
+        "id": "blood-supply",
+        "title": "A bone has its own blood supply",
+        "body": "Bone is a living organ, and its cells need blood. In a long bone the nutrient artery enters the shaft through the nutrient foramen and divides into branches that run along the bone. Periosteal arteries supply the compact bone from the outside. The two ends are supplied by metaphysial and epiphysial arteries, which come mainly from the arteries of the nearby joint. Veins leave the bone through the same openings and through others near its ends. The periosteum also has lymphatic vessels. On the model, the selected bone is the right tibia.",
+        "highlight": "tibia-r",
+        "evidence": [
+          "ev-nutrient",
+          "ev-periosteum",
+          "ev-metaphyseal",
+          "ev-epiphyses",
+          "ev-veins"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            3,
+            4,
+            5
+          ],
+          "open_source": [
+            "openstax-ap2e-6-3"
+          ]
+        }
+      },
+      {
+        "id": "nerves-pain",
+        "title": "Why a fracture hurts",
+        "body": "Nerves reach a bone along the same paths as its blood vessels. The periosteum has many sensory nerves that carry pain, and it is very sensitive to being torn or stretched. That is where the sharp pain of a fracture comes from. The bone tissue under it has few sensory nerve endings.",
+        "evidence": [
+          "ev-nerve-paths",
+          "ev-nerve-pain",
+          "ev-periosteum"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            6
+          ],
+          "open_source": [
+            "openstax-ap2e-6-3"
+          ]
+        }
+      },
+      {
+        "id": "load",
+        "title": "Bone follows its load",
+        "body": "A bone changes with the work it does. A bone that is not used becomes smaller and loses mass: atrophy. This happens in a paralysed limb, in a limb kept in a cast, and in space, where astronauts can lose about 1 to 2 percent of their bone mass per month. A bone that carries more weight for a long time becomes larger: hypertrophy. People who exercise regularly have thicker bones than people who do not.",
+        "evidence": [
+          "ev-astronaut",
+          "ev-stress-lack",
+          "ev-cast",
+          "ev-exercise",
+          "ev-stress"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            7
+          ],
+          "open_source": [
+            "openstax-ap2e-6-6"
+          ]
+        }
+      },
+      {
+        "id": "healing",
+        "title": "How the break is bridged",
+        "body": "A fracture is a break in a bone. It tears blood vessels, so the bone bleeds and the blood clots around the break. The bone cells at the broken edges lose their blood flow and die. For good healing the two ends are first brought back close to their normal position: this is reduction. Living cells then build a callus that holds the ends together. The callus is replaced by bone, and the area is remodelled.",
+        "evidence": [
+          "ev-fracture",
+          "ev-torn",
+          "ev-hematoma",
+          "ev-cells-die",
+          "ev-reduction-closed",
+          "ev-callus-internal",
+          "ev-callus-external",
+          "ev-callus-replaced",
+          "ev-remodel"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            8,
+            9,
+            13
+          ],
+          "open_source": [
+            "openstax-ap2e-6-5"
+          ]
+        }
+      },
+      {
+        "id": "avascular-necrosis",
+        "title": "When a piece of bone loses its arteries",
+        "returns_to_puzzle": true,
+        "body": "Avascular necrosis is the death of bone tissue because its arterial blood supply is lost. After every fracture, small areas of bone next to the break die in this way. In some fractures a large fragment is cut off from its arteries, and the whole fragment dies. Dead bone can break down. It is also called osteonecrosis. An injury near a joint is one of the things that can lead to it.",
+        "patient_link": "The footballer's fragment was separated from the arteries that fed it. The rest of the bone kept its blood supply, so it could heal.",
+        "evidence": [
+          "ev-cells-die",
+          "ev-on-what",
+          "ev-on-die",
+          "ev-on-names",
+          "ev-on-injury"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            13
+          ],
+          "open_source": [
+            "medlineplus-osteonecrosis",
+            "openstax-ap2e-6-5"
+          ]
+        }
+      },
+      {
+        "id": "osteoporosis",
+        "title": "Less bone, easier to break",
+        "body": "In osteoporosis the amount of bone goes down, because bone is removed faster than it is formed. The bones become weak and break easily, most often at the upper end of the femur, in the vertebrae and at the wrist. There may be no sign of it until a bone breaks. It becomes more common with age, and it is more common in women, especially after the menopause. Long treatment with corticosteroids and too little use of the muscles are among its other causes.",
+        "evidence": [
+          "ev-osteoporosis",
+          "ev-resorption",
+          "ev-op-sites",
+          "ev-op-females",
+          "ev-op-weak",
+          "ev-op-silent",
+          "ev-op-menopause",
+          "ev-op-age",
+          "ev-op-medicines"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            10
+          ],
+          "open_source": [
+            "openstax-ap2e-6-6",
+            "medlineplus-osteoporosis"
+          ]
+        }
+      },
+      {
+        "id": "growth-plate",
+        "title": "A line that is not a fracture",
+        "body": "In a child, each end of a long bone is joined to the shaft by a layer of hyaline cartilage: the epiphysial plate, or growth plate. Here the bone grows in length. When growth ends, the plate is replaced by bone. Anyone who reads a child's X-ray has to know where these plates are at each age, so as not to mistake a displaced growth plate for a fracture, or a separated end of a bone for a broken-off piece. Two points help. At a growth plate the edges of the shaft and of the end are smoothly curved, while a fracture leaves a sharp, often uneven edge. And an injury that would break the bone of an adult usually displaces the end of the bone at its growth plate in a child.",
+        "evidence": [
+          "ev-plate",
+          "ev-plate-cartilage",
+          "ev-plate-line"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            12
+          ],
+          "open_source": [
+            "openstax-ap2e-6-4"
+          ]
+        }
+      }
+    ]
+  },
+  "why": {
+    "needs_review": true,
+    "prompt": "In your own words: why can one fragment of a broken bone die although the rest of the bone heals?",
+    "key_points": [
+      {
+        "id": "living",
+        "text": "Bone is living tissue: its cells depend on the blood that the bone's own arteries bring."
+      },
+      {
+        "id": "every-fracture",
+        "text": "A fracture tears vessels, so small areas of bone next to the break always die."
+      },
+      {
+        "id": "cut-off",
+        "text": "If the break separates a fragment from all the arteries that feed it, the whole fragment dies: avascular necrosis."
+      },
+      {
+        "id": "rest-heals",
+        "text": "The rest of the bone keeps its blood supply, so its living cells can build a callus and then new bone."
+      }
+    ],
+    "evidence": [
+      "ev-torn",
+      "ev-cells-die",
+      "ev-on-what",
+      "ev-callus-internal"
+    ],
+    "provenance": {
+      "lecture": 7,
+      "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+      "slides": [
+        9,
+        13
+      ],
+      "open_source": [
+        "openstax-ap2e-6-5",
+        "medlineplus-osteonecrosis"
+      ]
+    }
+  },
+  "compare": {
+    "needs_review": true,
+    "intro": "A fracture and a growth plate side by side. Fill in the empty cells, then check.",
+    "columns": [
+      {
+        "id": "fracture",
+        "title": "A fracture"
+      },
+      {
+        "id": "plate",
+        "title": "A growth plate"
+      }
+    ],
+    "rows": [
+      {
+        "id": "what",
+        "label": "What it is",
+        "fill": true,
+        "cells": {
+          "fracture": "A break in a bone",
+          "plate": "A layer of cartilage where the bone grows in length"
+        },
+        "distractors": [
+          "The opening for the nutrient artery"
+        ],
+        "evidence": [
+          "ev-fracture",
+          "ev-plate",
+          "ev-plate-cartilage"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            8,
+            12
+          ],
+          "open_source": [
+            "openstax-ap2e-6-5",
+            "openstax-ap2e-6-4"
+          ]
+        }
+      },
+      {
+        "id": "who",
+        "label": "Who has it",
+        "fill": false,
+        "cells": {
+          "fracture": "A person of any age, after an injury",
+          "plate": "Only a person whose bones are still growing"
+        },
+        "evidence": [
+          "ev-plate-cartilage",
+          "ev-plate-line"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            12
+          ],
+          "open_source": [
+            "openstax-ap2e-6-4"
+          ]
+        }
+      },
+      {
+        "id": "edges",
+        "label": "Its edges",
+        "fill": true,
+        "cells": {
+          "fracture": "Sharp and often uneven",
+          "plate": "Smoothly curved"
+        },
+        "distractors": [
+          "Hidden inside a collar of callus"
+        ],
+        "note": "This difference is what helps to tell the two apart on an X-ray.",
+        "evidence": [
+          "ev-plate-cartilage"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            12
+          ],
+          "open_source": [
+            "openstax-ap2e-6-4"
+          ]
+        }
+      },
+      {
+        "id": "later",
+        "label": "What becomes of it",
+        "fill": false,
+        "cells": {
+          "fracture": "A callus bridges it and is replaced by bone",
+          "plate": "It is replaced by bone when growth ends"
+        },
+        "evidence": [
+          "ev-callus-replaced",
+          "ev-plate-line"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            9,
+            12
+          ],
+          "open_source": [
+            "openstax-ap2e-6-5",
+            "openstax-ap2e-6-4"
+          ]
+        }
+      }
+    ]
+  },
+  "finish": {
+    "needs_review": true,
+    "quiz": [
+      {
+        "id": "q-nutrient",
+        "question": "Where does the main artery of the shaft of a long bone enter the bone?",
+        "options": [
+          "Through the joint cavity at one end",
+          "Through the growth plate",
+          "Through the nutrient foramen in the shaft",
+          "Nowhere: bone is fed only from the muscles around it"
+        ],
+        "answer": 2,
+        "explanation": "The nutrient artery enters through the nutrient foramen, a small opening in the shaft (diaphysis). The ends of the bone have arteries of their own.",
+        "source": "OpenStax Anatomy and Physiology 2e, 6.3 Bone Structure",
+        "evidence": [
+          "ev-nutrient",
+          "ev-metaphyseal"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            3
+          ],
+          "open_source": [
+            "openstax-ap2e-6-3"
+          ]
+        }
+      },
+      {
+        "id": "q-astronaut",
+        "question": "After months in orbit, the leg bones of a healthy astronaut have lost mass. Which idea explains this best?",
+        "options": [
+          "Bone that carries no load loses mass: atrophy",
+          "Weightlessness closes the arteries of the bones",
+          "The growth plates open again in space",
+          "Bone hypertrophy uses up the mineral of the bone"
+        ],
+        "answer": 0,
+        "explanation": "Bone follows its load. Without the mechanical stress of carrying the body, bone mass is lost. The same happens in a limb that is not used.",
+        "source": "OpenStax Anatomy and Physiology 2e, 6.6 Exercise, Nutrition, Hormones, and Bone Tissue",
+        "evidence": [
+          "ev-astronaut",
+          "ev-stress-lack",
+          "ev-cast"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            7
+          ],
+          "open_source": [
+            "openstax-ap2e-6-6"
+          ]
+        }
+      },
+      {
+        "id": "q-avascular",
+        "question": "A fracture separates a piece of bone from all of its arteries. What is likely to happen to this piece, and what is it called?",
+        "options": [
+          "It grows thicker: hypertrophy",
+          "It thins but stays alive: osteoporosis",
+          "It turns into a growth plate",
+          "It dies: avascular necrosis"
+        ],
+        "answer": 3,
+        "explanation": "Bone tissue that loses its arterial blood supply dies. This is avascular necrosis, also called osteonecrosis.",
+        "source": "MedlinePlus, Osteonecrosis",
+        "evidence": [
+          "ev-on-what",
+          "ev-on-die",
+          "ev-on-names",
+          "ev-cells-die"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            13
+          ],
+          "open_source": [
+            "medlineplus-osteonecrosis",
+            "openstax-ap2e-6-5"
+          ]
+        }
+      },
+      {
+        "id": "q-osteoporosis",
+        "question": "An older woman breaks her wrist in a minor fall, and osteoporosis is suspected. What does osteoporosis mean?",
+        "options": [
+          "The joints have worn out, so the bones rub",
+          "There is less bone, so the bones break easily",
+          "The bones hold too much mineral and are stiff",
+          "The bone marrow has stopped making blood"
+        ],
+        "answer": 1,
+        "explanation": "Osteoporosis is a decrease in bone mass: bone is removed faster than it is formed. The weak bones break easily, and the wrist is one of the common places.",
+        "source": "OpenStax Anatomy and Physiology 2e, 6.6 Exercise, Nutrition, Hormones, and Bone Tissue",
+        "evidence": [
+          "ev-osteoporosis",
+          "ev-resorption",
+          "ev-op-sites",
+          "ev-op-weak"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            10
+          ],
+          "open_source": [
+            "openstax-ap2e-6-6",
+            "medlineplus-osteoporosis"
+          ]
+        }
+      },
+      {
+        "id": "q-growth-plate",
+        "question": "In a 9-year-old, each end of the tibia is joined to the shaft by a layer that is not bone. What is this layer, and what is it for?",
+        "options": [
+          "The epiphysial plate: cartilage where the bone grows longer",
+          "A healing fracture: a callus that will turn into bone",
+          "The periosteum: the membrane that carries the nerves",
+          "The nutrient foramen: the opening for the artery"
+        ],
+        "answer": 0,
+        "explanation": "It is the epiphysial (growth) plate, a layer of hyaline cartilage where the bone grows in length. It is normal in a child and is replaced by bone when growth ends.",
+        "source": "OpenStax Anatomy and Physiology 2e, 6.4 Bone Formation and Development",
+        "evidence": [
+          "ev-plate",
+          "ev-plate-cartilage",
+          "ev-plate-line"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            12
+          ],
+          "open_source": [
+            "openstax-ap2e-6-4"
+          ]
+        }
+      }
+    ],
+    "key_points": [
+      "Bone is living tissue with its own arteries, veins and nerves: the nutrient artery enters the shaft, other arteries reach the ends, and the nerves of the periosteum carry pain.",
+      "Bone follows its load and its blood: unused bone loses mass, loaded bone gains it, osteoporosis is too little bone, and bone cut off from its arteries dies (avascular necrosis).",
+      "A fracture is bridged by a callus that is replaced by bone. A child's growth plate is cartilage, not a fracture: its edges are smooth, and bone replaces it when growth ends."
+    ],
+    "puzzle_review": {
+      "best_option": "blood",
+      "why": "Bone cells live on the blood that the bone's own arteries bring. A fragment that the break has cut off from its arteries dies, while the rest of the bone, still supplied, heals.",
+      "evidence": [
+        "ev-cells-die",
+        "ev-on-what",
+        "ev-on-die"
+      ],
+      "provenance": {
+        "lecture": 7,
+        "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+        "slides": [
+          13
+        ],
+        "open_source": [
+          "medlineplus-osteonecrosis",
+          "openstax-ap2e-6-5"
+        ]
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "openstax-ap2e-6-3",
+      "title": "OpenStax Anatomy and Physiology 2e, 6.3 Bone Structure",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/6-3-bone-structure",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-6-4",
+      "title": "OpenStax Anatomy and Physiology 2e, 6.4 Bone Formation and Development",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/6-4-bone-formation-and-development",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-6-5",
+      "title": "OpenStax Anatomy and Physiology 2e, 6.5 Fractures: Bone Repair",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/6-5-fractures-bone-repair",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-6-6",
+      "title": "OpenStax Anatomy and Physiology 2e, 6.6 Exercise, Nutrition, Hormones, and Bone Tissue",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/6-6-exercise-nutrition-hormones-and-bone-tissue",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "medlineplus-osteonecrosis",
+      "title": "MedlinePlus, Osteonecrosis (last updated September 19, 2024)",
+      "url": "https://medlineplus.gov/osteonecrosis.html",
+      "source_type": "patient_information",
+      "licence": "US National Library of Medicine health topic page. No licence line on the page: cited by link, short quotes only.",
+      "attribution": "MedlinePlus, National Library of Medicine (US). Osteonecrosis. https://medlineplus.gov/osteonecrosis.html",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "medlineplus-osteoporosis",
+      "title": "MedlinePlus, Osteoporosis (last updated September 30, 2025)",
+      "url": "https://medlineplus.gov/osteoporosis.html",
+      "source_type": "patient_information",
+      "licence": "US National Library of Medicine health topic page. No licence line on the page: cited by link, short quotes only.",
+      "attribution": "MedlinePlus, National Library of Medicine (US). Osteoporosis. https://medlineplus.gov/osteoporosis.html",
+      "opened": "2026-12-30",
+      "status": "opened"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-nutrient",
+      "source": "openstax-ap2e-6-3",
+      "quote": "The arteries enter through the nutrient foramen (plural = foramina), small openings in the diaphysis."
+    },
+    {
+      "id": "ev-periosteum",
+      "source": "openstax-ap2e-6-3",
+      "quote": "The periosteum contains blood vessels, nerves, and lymphatic vessels that nourish compact bone."
+    },
+    {
+      "id": "ev-metaphyseal",
+      "source": "openstax-ap2e-6-3",
+      "quote": "the metaphyseal arteries and the metaphyseal veins enter into the metaphysis from outside of the bone."
+    },
+    {
+      "id": "ev-epiphyses",
+      "source": "openstax-ap2e-6-3",
+      "quote": "also spread into the spongy bone within the distal and proximal epiphyses"
+    },
+    {
+      "id": "ev-veins",
+      "source": "openstax-ap2e-6-3",
+      "quote": "it is collected by veins, which then pass out of the bone through the foramina"
+    },
+    {
+      "id": "ev-nerve-paths",
+      "source": "openstax-ap2e-6-3",
+      "quote": "In addition to the blood vessels, nerves follow the same paths into the bone"
+    },
+    {
+      "id": "ev-nerve-pain",
+      "source": "openstax-ap2e-6-3",
+      "quote": "The nerves sense pain"
+    },
+    {
+      "id": "ev-plate",
+      "source": "openstax-ap2e-6-4",
+      "quote": "The epiphyseal plate is the area of growth in a long bone."
+    },
+    {
+      "id": "ev-plate-cartilage",
+      "source": "openstax-ap2e-6-4",
+      "quote": "It is a layer of hyaline cartilage where ossification occurs in immature bones."
+    },
+    {
+      "id": "ev-plate-line",
+      "source": "openstax-ap2e-6-4",
+      "quote": "All that remains of the epiphyseal plate is the epiphyseal line"
+    },
+    {
+      "id": "ev-fracture",
+      "source": "openstax-ap2e-6-5",
+      "quote": "A fracture is a broken bone."
+    },
+    {
+      "id": "ev-torn",
+      "source": "openstax-ap2e-6-5",
+      "quote": "When a bone breaks, blood flows from any vessel torn by the fracture."
+    },
+    {
+      "id": "ev-hematoma",
+      "source": "openstax-ap2e-6-5",
+      "quote": "the clotting blood forms a fracture hematoma"
+    },
+    {
+      "id": "ev-cells-die",
+      "source": "openstax-ap2e-6-5",
+      "quote": "The disruption of blood flow to the bone results in the death of bone cells around the fracture."
+    },
+    {
+      "id": "ev-reduction-closed",
+      "source": "openstax-ap2e-6-5",
+      "quote": "set into its natural position without surgery, the procedure is called a closed reduction"
+    },
+    {
+      "id": "ev-callus-internal",
+      "source": "openstax-ap2e-6-5",
+      "quote": "secreting a fibrocartilaginous matrix between the two ends of the broken bone."
+    },
+    {
+      "id": "ev-callus-external",
+      "source": "openstax-ap2e-6-5",
+      "quote": "the periosteal chondrocytes and osteoblasts create an external callus of hyaline cartilage and bone."
+    },
+    {
+      "id": "ev-callus-replaced",
+      "source": "openstax-ap2e-6-5",
+      "quote": "The cartilage in the calli is replaced by trabecular bone via endochondral ossification."
+    },
+    {
+      "id": "ev-remodel",
+      "source": "openstax-ap2e-6-5",
+      "quote": "but quite often, that region undergoes remodeling."
+    },
+    {
+      "id": "ev-astronaut",
+      "source": "openstax-ap2e-6-6",
+      "quote": "During long space missions, astronauts can lose approximately 1 to 2 percent of their bone mass per month."
+    },
+    {
+      "id": "ev-stress-lack",
+      "source": "openstax-ap2e-6-6",
+      "quote": "This loss of bone mass is thought to be caused by the lack of mechanical stress"
+    },
+    {
+      "id": "ev-cast",
+      "source": "openstax-ap2e-6-6",
+      "quote": "a broken bone in a cast atrophies"
+    },
+    {
+      "id": "ev-exercise",
+      "source": "openstax-ap2e-6-6",
+      "quote": "That is why people who exercise regularly have thicker bones than people who are more sedentary."
+    },
+    {
+      "id": "ev-stress",
+      "source": "openstax-ap2e-6-6",
+      "quote": "Similarly, mechanical stress stimulates the deposition of mineral salts and collagen fibers."
+    },
+    {
+      "id": "ev-osteoporosis",
+      "source": "openstax-ap2e-6-6",
+      "quote": "Osteoporosis is a disease characterized by a decrease in bone mass"
+    },
+    {
+      "id": "ev-resorption",
+      "source": "openstax-ap2e-6-6",
+      "quote": "the rate of bone resorption exceeds the rate of bone formation"
+    },
+    {
+      "id": "ev-op-sites",
+      "source": "openstax-ap2e-6-6",
+      "quote": "While osteoporosis can involve any bone, it most commonly affects the proximal ends of the femur, vertebrae, and wrist."
+    },
+    {
+      "id": "ev-op-females",
+      "source": "openstax-ap2e-6-6",
+      "quote": "Thus, osteoporosis is more common in females, but males can develop it, too."
+    },
+    {
+      "id": "ev-on-what",
+      "source": "medlineplus-osteonecrosis",
+      "quote": "Osteonecrosis is a disease caused by reduced blood flow to bones in the joints."
+    },
+    {
+      "id": "ev-on-die",
+      "source": "medlineplus-osteonecrosis",
+      "quote": "The bone starts to die and may break down."
+    },
+    {
+      "id": "ev-on-names",
+      "source": "medlineplus-osteonecrosis",
+      "quote": "Also called: Aseptic necrosis, Avascular necrosis, Ischemic necrosis"
+    },
+    {
+      "id": "ev-on-injury",
+      "source": "medlineplus-osteonecrosis",
+      "quote": "Joint injuries"
+    },
+    {
+      "id": "ev-op-weak",
+      "source": "medlineplus-osteoporosis",
+      "quote": "Osteoporosis is a disease in which your bones become weak and are likely to fracture (break)."
+    },
+    {
+      "id": "ev-op-silent",
+      "source": "medlineplus-osteoporosis",
+      "quote": "You may not even know you have the disease until you break a bone."
+    },
+    {
+      "id": "ev-op-menopause",
+      "source": "medlineplus-osteoporosis",
+      "quote": "Osteoporosis is more common in women, especially after menopause (postmenopausal)."
+    },
+    {
+      "id": "ev-op-age",
+      "source": "medlineplus-osteoporosis",
+      "quote": "Your risk increases as you get older."
+    },
+    {
+      "id": "ev-op-medicines",
+      "source": "medlineplus-osteoporosis",
+      "quote": "Long-term use of certain medicines,"
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "whole-lesson",
+        "why": "Written from Lecture 7 of the course (slides 2 to 13 of the combined file) in new words and cross-checked against the opened pages in \"sources\". Not reviewed by a doctor."
+      },
+      {
+        "key": "puzzle.fragment",
+        "why": "PLEASE CONFIRM. The case is built from slide 13 (\"in some fractures, avascular necrosis of a large fragment of bone may occur\"). No bone is named on purpose: the slides name none, and the opened MedlinePlus page says only that osteonecrosis is most common in the upper leg and lists joint injuries among its causes. \"Slowly crumbles over months\" is my wording for \"the bone starts to die and may break down\"; no opened page gives a time."
+      },
+      {
+        "key": "puzzle.feedback",
+        "why": "The feedback texts for the three other options are my reasoning: that a part without sensation stays alive if it has blood; that atrophy is not death of bone; that a missing callus is a result because a callus is laid down by living cells. Each rests on a sourced fact (nerves sense pain; a bone in a cast atrophies; cells form the callus), but the sentences themselves are not in a source."
+      },
+      {
+        "key": "why.rest-heals",
+        "why": "Key point 4 (the rest heals because it keeps its blood supply) is my inference from slide 13 and OpenStax 6.5; no opened page says it in one sentence."
+      },
+      {
+        "key": "card.blood-supply",
+        "why": "SLIDES ONLY in part (slides 3 to 5): that the nutrient artery divides into longitudinal branches, the name \"periosteal arteries\", that the arteries of the ends arise mainly from the arteries of the joint, and that many veins leave near the articular ends. OpenStax 6.3 gives the nutrient foramen, vessels in the periosteum, metaphyseal arteries that enter from outside the bone, and veins that leave through the foramina. Left out: the periarticular arterial plexus (slide 4) and the Haversian systems (slide 3)."
+      },
+      {
+        "key": "card.nerves-pain",
+        "why": "SLIDES ONLY in part (slide 6): that the periosteum is richly supplied with sensory nerves and especially sensitive to tearing or tension, and that bone itself has few sensory endings. OpenStax 6.3 says only that nerves follow the vessels, that the periosteum contains nerves, and that the nerves sense pain. Left out: vasomotor nerves that regulate blood flow through the marrow. Not in the quiz."
+      },
+      {
+        "key": "card.load",
+        "why": "Atrophy in a paralysed limb and hypertrophy under increased weight are from slide 7. The cast, the astronauts (about 1 to 2 percent of bone mass per month) and the thicker bones of people who exercise are from OpenStax 6.6. Left out (slides only): the mandible is absorbed after teeth are extracted."
+      },
+      {
+        "key": "card.healing",
+        "why": "Same content as the healing card of \"Build the skeleton\", told from the side of the blood supply. Slide 9: fibroblasts secrete collagen that forms a collar of callus; the callus calcifies and is replaced by bone. OpenStax 6.5: a fracture hematoma, then internal and external calli of cartilage and bone, replaced by trabecular bone, then remodelling. The lesson keeps to what both say. OpenStax gives \"about six to eight hours\" for the hematoma; the lesson gives no time. Left out (slides only): little evidence remains after several months, especially in young people."
+      },
+      {
+        "key": "card.avascular-necrosis",
+        "why": "The definition and \"after every fracture small areas of adjacent bone undergo necrosis\" are from slide 13; OpenStax 6.5 agrees (death of bone cells around the fracture). \"Joint injuries\" as a cause, \"may break down\" and the name osteonecrosis are from MedlinePlus. Left out: steroid treatment and alcohol as causes (MedlinePlus, not on the slide), and the osteochondroses of children (slide 13, not on an opened page)."
+      },
+      {
+        "key": "card.osteoporosis.causes",
+        "why": "DIFFERENCE in emphasis. Slide 10 lists the causes as: ageing and lack of some hormones, some medications (corticosteroids), thyroid problems, lack of muscle use; it also says both the organic and the inorganic parts of bone decrease and that the bones lose elasticity. Opened pages confirm age, sex and menopause (OpenStax 6.6, MedlinePlus) and long-term corticosteroids (MedlinePlus). \"Thyroid problems\" is on no opened page (MedlinePlus says \"endocrine diseases\"), so it is left out. \"Too little use of the muscles\" is from the slide; OpenStax supports it only through loss of bone without mechanical stress. Bone scanning (slide 10) is left out. Causes are not in the quiz."
+      },
+      {
+        "key": "card.growth-plate.xray",
+        "why": "SLIDES ONLY (slide 12), PLEASE CONFIRM: the warning not to mistake a displaced epiphysial plate for a fracture or a separated epiphysis for a fragment; smoothly curved edges at the plate against the sharp, often uneven edge of a fracture; and that an injury that fractures an adult bone usually displaces an epiphysis in a child. OpenStax 6.4 gives only what the plate is (hyaline cartilage, growth in length, replaced by bone). No open page on growth plate injuries could be opened (see the report). These points are in the card and in the \"edges\" row of the compare step, not in the quiz."
+      },
+      {
+        "key": "compare.who",
+        "why": "\"A person of any age, after an injury\" for a fracture is my wording; \"only a person whose bones are still growing\" follows from OpenStax 6.4 (the plate is replaced by bone when growth stops)."
+      },
+      {
+        "key": "spelling",
+        "why": "The slides write \"epiphysial\" and \"metaphysial\"; OpenStax writes \"epiphyseal\" and \"metaphyseal\". The lesson uses the spelling of the slides; the quotes keep the spelling of their source."
+      },
+      {
+        "key": "explore.tasks",
+        "why": "The four bones are not named on the slides. The tibia stands for \"a long bone\" (blood supply); the femur, a vertebra and the forearm at the wrist are the three places OpenStax 6.6 gives for osteoporotic fractures. That a child's radius and ulna have growth plates at their ends is the general statement about long bones applied to them."
+      },
+      {
+        "key": "not-covered",
+        "why": "Left out of this lesson: the periarticular plexus (slide 4), bone marrow veins and vasomotor nerves (slides 5 and 6), the list of signs of a fracture (slide 8; it is in \"Build the skeleton\"), bone scanning (slide 10), sternal puncture (slide 11) and the osteochondroses (slide 13)."
+      },
+      {
+        "key": "explore.accept-lists",
+        "why": "Accepted: both tibiae; both femora; the 24 separate vertebrae (not the sacrum or the coccyx); both radii and both ulnae."
+      }
+    ]
+  }
+}

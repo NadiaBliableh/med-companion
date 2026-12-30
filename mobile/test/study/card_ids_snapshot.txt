@@ -53,6 +53,11 @@ prep:bs.anat.follow-the-blood:q-artery-name
 prep:bs.anat.follow-the-blood:q-portal
 prep:bs.anat.follow-the-blood:q-route
 prep:bs.anat.follow-the-blood:q-valves
+prep:bs.anat.fractures-and-healing:q-astronaut
+prep:bs.anat.fractures-and-healing:q-avascular
+prep:bs.anat.fractures-and-healing:q-growth-plate
+prep:bs.anat.fractures-and-healing:q-nutrient
+prep:bs.anat.fractures-and-healing:q-osteoporosis
 prep:bs.anat.joints:q-disc
 prep:bs.anat.joints:q-finger
 prep:bs.anat.joints:q-head-turn
@@ -63,6 +68,11 @@ prep:bs.anat.muscles-only-pull:q-holding
 prep:bs.anat.muscles-only-pull:q-lowering
 prep:bs.anat.muscles-only-pull:q-motor-unit
 prep:bs.anat.muscles-only-pull:q-push-up
+prep:bs.anat.the-lymphatic-system:q-arm-swelling
+prep:bs.anat.the-lymphatic-system:q-lymph
+prep:bs.anat.the-lymphatic-system:q-moves
+prep:bs.anat.the-lymphatic-system:q-neck-lumps
+prep:bs.anat.the-lymphatic-system:q-right-foot
 prep:bs.anat.where-is-it:q-combined
 prep:bs.anat.where-is-it:q-contralateral
 prep:bs.anat.where-is-it:q-elbow

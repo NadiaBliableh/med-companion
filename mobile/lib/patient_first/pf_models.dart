@@ -150,6 +150,7 @@ class PfStructure {
     this.seeThrough = const [],
     List<String>? accept,
     this.showId,
+    this.region = const [],
   }) : accept = accept ?? const [];
   final String id;
   final String label;
@@ -167,6 +168,9 @@ class PfStructure {
 
   /// ما يغطّي البنية في النموذج من كل الجهات: يصير شفافًا أثناء البحث عنها ويمرّ اللمس منه.
   final List<String> seeThrough;
+
+  /// درس «بناء»: كل معرّفات المنطقة التي تأخذ لونها حين تُنجَز هذه المهمة وتبقى ملوّنة. فارغة في غيره.
+  final List<String> region;
 }
 
 /// إعداد نموذج الجسم لدرس: أي جسم وأي أجهزة تُعرض.
@@ -197,6 +201,9 @@ class PfExplore {
 
   /// الدرس يستعمل نموذجًا ثلاثي الأبعاد (القلب أو الجسم).
   bool get model3d => heart || body != null;
+
+  /// درس «بناء» على الجسم: يبدأ النموذج باهتًا وكل مهمة تُنجَز تلوّن منطقتها ([PfStructure.region]).
+  bool get builds => structures.any((s) => s.region.isNotEmpty);
 
   /// الرسم البديل. اختياري مع نموذج الجسم (null ⇒ البديل نص فقط).
   final String? fallbackFigure;
@@ -456,9 +463,12 @@ class PfLesson {
           show = _bodyIds(s['show'], 'explore $sid', 'show', bodyIds, max: 1).single;
           if (!accept.contains(show)) _bad('explore $sid', '"show" must be one of "accept"');
         }
-      } else if (s.containsKey('accept') || s.containsKey('show')) {
-        _bad('explore $sid', '"accept" and "show" need model "body"');
+      } else if (s.containsKey('accept') || s.containsKey('show') || s.containsKey('region')) {
+        _bad('explore $sid', '"accept", "show" and "region" need model "body"');
       }
+      final region = onBody && s['region'] != null
+          ? _bodyIds(s['region'], 'explore $sid', 'region', bodyIds, max: pfMaxAccept)
+          : const <String>[];
       structures.add(PfStructure(
           id: sid,
           label: _text(s['label'], 'explore $sid label'),
@@ -466,7 +476,8 @@ class PfLesson {
           fact: _text(s['fact'], 'explore $sid fact'),
           seeThrough: seeThrough,
           accept: accept,
-          showId: show));
+          showId: show,
+          region: region));
     }
     if (structures.isEmpty) _bad('explore', 'at least one structure');
     _unique(structures.map((s) => s.id), 'explore.structures');

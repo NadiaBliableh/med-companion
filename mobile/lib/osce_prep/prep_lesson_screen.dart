@@ -1626,11 +1626,16 @@ class PrepQuestionBlock extends StatelessWidget {
     required this.question,
     required this.chosen,
     required this.onChoose,
+    this.order,
   });
   final String keyPrefix;
   final PrepQuestion question;
   final int? chosen;
   final ValueChanged<int> onChoose;
+
+  /// ترتيب عرض الخيارات (فهارسها الأصلية). null = ترتيب الملف. المفاتيح و[chosen] و[onChoose]
+  /// تبقى بالفهرس الأصلي، فالتصحيح لا يتأثر بالترتيب.
+  final List<int>? order;
 
   @override
   Widget build(BuildContext context) {
@@ -1643,7 +1648,7 @@ class PrepQuestionBlock extends StatelessWidget {
             style: const TextStyle(
                 color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.4)),
         const SizedBox(height: 10),
-        for (var o = 0; o < question.options.length; o++) _option(o),
+        for (final o in _order) _option(o),
         if (answered)
           Container(
             key: ValueKey('$keyPrefix-explanation'),
@@ -1680,6 +1685,14 @@ class PrepQuestionBlock extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  /// [order] إن كان تبديلًا صحيحًا لكل الخيارات، وإلا ترتيب الملف.
+  List<int> get _order {
+    final n = question.options.length;
+    final o = order;
+    if (o != null && o.length == n && o.toSet().length == n && o.every((i) => i >= 0 && i < n)) return o;
+    return [for (var i = 0; i < n; i++) i];
   }
 
   Widget _option(int o) {

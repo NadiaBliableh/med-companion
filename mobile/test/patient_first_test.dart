@@ -723,8 +723,117 @@ void main() {
       expect(_k('pf-progress-done'), findsOneWidget);
       final saved = (await store.load()).peek(_id)!;
       expect(saved.completed, isTrue);
-      expect(saved.answers, isEmpty);
+      expect(saved.answers.keys, [pfOptionSeedKey]); // الإجابات مُسحت؛ بقيت بذرة ترتيب المحاولة الجديدة
       expect(saved.texts, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
+    // ── ترتيب خيارات الكويز: مرة لكل محاولة، والتصحيح بالفهرس الأصلي ──
+    /// تقدّم يقف عند أول سؤال في الكويز، ببذرة ترتيب معروفة.
+    PrepProgress atFirstQuestion(PfLesson lesson, int seed) {
+      final progress = PrepProgress();
+      final p = progress.of(_id)
+        ..answers[pfPuzzleKey] = 0
+        ..answers[pfWhyRevealedKey] = 1
+        ..answers[pfWhyRatingKey] = 1
+        ..answers[pfCompareCheckedKey] = 1
+        ..answers[pfOptionSeedKey] = seed
+        ..lastStep = pfQuizKey(lesson.quiz.first.id);
+      for (final s in lesson.explore.structures) {
+        p.checked.add(pfExploreKey(s.id));
+      }
+      return progress;
+    }
+
+    /// الخيارات كما تظهر من أعلى إلى أسفل (فهارسها الأصلية).
+    List<int> shownOrder(WidgetTester tester, PfLesson lesson, int question) {
+      final q = lesson.quiz[question];
+      final at = {
+        for (var o = 0; o < q.options.length; o++) o: tester.getTopLeft(_k('pf-${pfQuizKey(q.id)}-$o')).dy,
+      };
+      return at.keys.toList()..sort((x, y) => at[x]!.compareTo(at[y]!));
+    }
+
+    /// بذرة تجعل ترتيب السؤال الأول مختلفًا عن ترتيب الملف والجواب الصحيح ليس في مكانه الأصلي.
+    int movingSeed(PfLesson lesson) {
+      final q = lesson.quiz.first;
+      for (var seed = 1; seed < 200; seed++) {
+        if (pfOptionOrder(q, seed).indexOf(q.answer) != q.answer) return seed;
+      }
+      fail('no seed moves the right answer');
+    }
+
+    testWidgets('quiz options are shown in the order of the attempt and stay there on rotation and reopening',
+        (tester) async {
+      final lesson = _lesson();
+      final seed = movingSeed(lesson);
+      final want = pfOptionOrder(lesson.quiz.first, seed);
+      final store = MemoryPrepProgressStore(atFirstQuestion(lesson, seed));
+      await _pump(tester, _screen(newRepo(), ref, store: store));
+      expect(_stepId(tester), pfQuizKey(lesson.quiz.first.id));
+      expect(shownOrder(tester, lesson, 0), want);
+
+      // دوران الشاشة: نفس الشاشة، نفس الترتيب
+      tester.view.physicalSize = const Size(1400, 700);
+      await tester.pumpAndSettle();
+      expect(shownOrder(tester, lesson, 0), want);
+      tester.view.physicalSize = const Size(600, 12000);
+      await tester.pumpAndSettle();
+      expect(shownOrder(tester, lesson, 0), want);
+
+      // الدرس يُغلق ويُفتح من جديد: نفس المخزن، نفس الترتيب
+      await _pump(tester, _screen(newRepo(), ref, store: store));
+      expect(shownOrder(tester, lesson, 0), want);
+      expect((await store.load()).peek(_id)!.answers[pfOptionSeedKey], seed);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the answer is saved and scored by the option itself, wherever it is shown', (tester) async {
+      final lesson = _lesson();
+      final seed = movingSeed(lesson);
+      final store = MemoryPrepProgressStore(atFirstQuestion(lesson, seed));
+      await _pump(tester, _screen(newRepo(), ref, store: store));
+      final first = lesson.quiz.first;
+      // أول خيار ظاهر ليس الجواب الصحيح في هذا الترتيب؟ نضغط الصحيح بمفتاحه الأصلي أينما ظهر.
+      await _tap(tester, _k('pf-${pfQuizKey(first.id)}-${first.answer}'));
+      expect(find.text('Correct'), findsOneWidget);
+      await _next(tester);
+      // السؤال الثاني: خيار خاطئ
+      final second = lesson.quiz[1];
+      final wrong = (second.answer + 1) % second.options.length;
+      await _tap(tester, _k('pf-${pfQuizKey(second.id)}-$wrong'));
+      expect(find.text('Not correct'), findsOneWidget);
+      final saved = (await store.load()).peek(_id)!;
+      expect(saved.answers[pfQuizKey(first.id)], first.answer);
+      expect(saved.answers[pfQuizKey(second.id)], wrong);
+      expect(pfQuizCorrect(lesson, saved), 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a new attempt gets a new order seed; an attempt begun before this change gets one and keeps it',
+        (tester) async {
+      final lesson = _lesson();
+      final progress = atFirstQuestion(lesson, 7);
+      progress.of(_id).answers.remove(pfOptionSeedKey); // محاولة قديمة بلا بذرة
+      final store = MemoryPrepProgressStore(progress);
+      await _pump(tester, _screen(newRepo(), ref, store: store));
+      final given = (await store.load()).peek(_id)!.answers[pfOptionSeedKey];
+      expect(given, isNotNull);
+      expect(shownOrder(tester, lesson, 0), pfOptionOrder(lesson.quiz.first, given));
+      await _pump(tester, _screen(newRepo(), ref, store: store));
+      expect((await store.load()).peek(_id)!.answers[pfOptionSeedKey], given);
+
+      // درس جديد لم يُفتح: لا سجل يُحفظ قبل أول خطوة
+      final fresh = MemoryPrepProgressStore();
+      await _pump(tester, _screen(newRepo(), ref, store: fresh));
+      expect((await fresh.load()).peek(_id), isNull);
+      await _walk(tester, lesson);
+      final firstSeed = (await fresh.load()).peek(_id)!.answers[pfOptionSeedKey];
+      expect(firstSeed, isNotNull);
+      await _tap(tester, _k('pf-restart'));
+      final secondSeed = (await fresh.load()).peek(_id)!.answers[pfOptionSeedKey];
+      expect(secondSeed, isNotNull);
+      expect(secondSeed, isNot(firstSeed));
       expect(tester.takeException(), isNull);
     });
 
@@ -1000,6 +1109,80 @@ void main() {
       expect(fill('pf-station-library'), isNot(fill('pf-next')));
       await _tap(tester, _k('pf-station-library'));
       expect(_k('library-screen'), findsOneWidget);
+    });
+  });
+
+  group('quiz option order (pure)', () {
+    final lessons = [
+      for (final f in Directory('assets/patient_first/lessons').listSync().whereType<File>())
+        if (f.path.endsWith('.json')) PfLesson.fromJson(_json(f.path)),
+    ];
+
+    test('no seed keeps the file order; a seed gives a permutation that is the same every time', () {
+      for (final lesson in lessons) {
+        for (final q in lesson.quiz) {
+          final n = q.options.length;
+          expect(pfOptionOrder(q, null), [for (var i = 0; i < n; i++) i]);
+          for (final seed in [0, 1, 99, 123456789, (1 << 30) - 1]) {
+            final order = pfOptionOrder(q, seed);
+            expect(order.toSet(), {for (var i = 0; i < n; i++) i}, reason: '${lesson.id} ${q.id}');
+            expect(order, hasLength(n));
+            expect(pfOptionOrder(q, seed), order);
+          }
+        }
+      }
+    });
+
+    test('over many attempts the right answer is shown in every position about equally often', () {
+      const attempts = 400;
+      for (final lesson in lessons) {
+        final at = <int, int>{};
+        var questions = 0;
+        for (final q in lesson.quiz.where((q) => q.options.length == 4)) {
+          questions++;
+          for (var seed = 0; seed < attempts; seed++) {
+            final shown = pfOptionOrder(q, seed * 7919 + 13).indexOf(q.answer);
+            at[shown] = (at[shown] ?? 0) + 1;
+          }
+        }
+        final total = questions * attempts;
+        for (var position = 0; position < 4; position++) {
+          final share = (at[position] ?? 0) / total;
+          expect(share, inInclusiveRange(0.20, 0.30), reason: '${lesson.id}: position ${position + 1}');
+        }
+      }
+    });
+
+    test('questions of one attempt do not all share one order', () {
+      for (final lesson in lessons) {
+        final orders = {for (final q in lesson.quiz.where((q) => q.options.length == 4)) pfOptionOrder(q, 42).join()};
+        expect(orders.length, greaterThan(1), reason: lesson.id);
+      }
+    });
+
+    test('no option of a quiz depends on its place in the list', () {
+      final placed = RegExp(r'\b(the above|both a|a and b|all of these|none of these|options?\s+[a-d1-4])\b',
+          caseSensitive: false);
+      for (final lesson in lessons) {
+        for (final q in lesson.quiz) {
+          for (final o in q.options) {
+            expect(placed.hasMatch(o.text), isFalse, reason: '${lesson.id} ${q.id}: "${o.text}"');
+          }
+        }
+      }
+    });
+
+    test('Year 1 lessons: the right answer is never clearly the longest option', () {
+      for (final lesson in lessons.where((l) => l.id.startsWith('bs.anat.'))) {
+        for (final q in lesson.quiz) {
+          final right = q.options[q.answer].text.length;
+          final longestOther = [
+            for (var i = 0; i < q.options.length; i++)
+              if (i != q.answer) q.options[i].text.length,
+          ].reduce((a, b) => a > b ? a : b);
+          expect(right - longestOther, lessThanOrEqualTo(12), reason: '${lesson.id} ${q.id}');
+        }
+      }
     });
   });
 

@@ -2,6 +2,7 @@
 // نفس صفحة تاب التشريح (/body/) ونفس الرسائل الموثّقة في mobile/web/body_explorer/README.md:
 //   systems.show {ids} مرة بعد viewer.ready، structure.highlight {id} عند تغيّر المظلَّل،
 //   view.reset حين يزول التظليل (مهمة جديدة: الجسم كله من جديد، بلا تحديد)،
+//   structures.done {ids} في درس «بناء»: هذه تبقى بلونها والباقي باهت (بلا ids = الألوان العادية)،
 //   و anatomy.selected {id, name, side} من الصفحة = ضغطة الطالب.
 // الصفحة تُحمَّل مرة واحدة ما دام الودجت قائمًا (الدرس يبقيه محمّلًا ومخفيًا بين الخطوات).
 import 'dart:async';
@@ -41,6 +42,7 @@ class PfBodyView extends StatefulWidget {
     required this.visible,
     required this.onPartTapped,
     required this.onLoadFailed,
+    this.done,
     this.surfaceFactory,
   });
 
@@ -49,6 +51,9 @@ class PfBodyView extends StatefulWidget {
 
   /// معرّف البنية المظلَّلة الآن (null = لا شيء جديد).
   final String? highlight;
+
+  /// درس «بناء»: ما يبقى بلونه والباقي باهت. null = الألوان العادية.
+  final List<String>? done;
   final bool visible;
   final HeartPartTapped onPartTapped;
   final VoidCallback onLoadFailed;
@@ -100,13 +105,23 @@ class _PfBodyViewState extends State<PfBodyView> {
     if (!listEquals(widget.systems, oldWidget.systems) && _ready) {
       _surface?.send('systems.show', {'ids': widget.systems});
     }
+    final doneChanged = !listEquals(widget.done, oldWidget.done);
     if (_ready && oldWidget.highlight != null && widget.highlight == null) {
       // مهمة جديدة أو خطوة بلا تظليل: العودة إلى الجسم كله. ضغطة خاطئة لا تمرّ من هنا، فتبقى الكاميرا مكانها.
       _sent = null;
       _sentAt = null;
       _surface?.send('view.reset', const {});
+      if (widget.done != null || doneChanged) _sendDone(); // العودة إلى الجسم كله لا تُرجع الألوان
+    } else if (_ready && doneChanged) {
+      _sendDone();
     }
     _syncHighlight();
+  }
+
+  /// ما بُني حتى الآن. يُرسَل بعد كل تحميل للصفحة وبعد كل view.reset، فلا يضيع.
+  void _sendDone() {
+    final ids = widget.done;
+    _surface?.send('structures.done', ids == null ? const {} : {'ids': ids});
   }
 
   void _syncHighlight() {
@@ -121,10 +136,20 @@ class _PfBodyViewState extends State<PfBodyView> {
     if (!mounted || _failed) return;
     switch (message.type) {
       case 'viewer.ready':
-        if (_ready) return;
+        if (_ready) {
+          // الصفحة أُعيد تحميلها (iframe على الويب): ما بُني يُرسَل من جديد، وإلا رجعت الألوان العادية.
+          if (widget.done == null) return;
+          _surface?.addStyle(pfBodyLessonCss);
+          _surface?.send('systems.show', {'ids': widget.systems});
+          _sendDone();
+          _sent = null;
+          _syncHighlight();
+          return;
+        }
         _timeout?.cancel();
         _surface?.addStyle(pfBodyLessonCss);
         _surface?.send('systems.show', {'ids': widget.systems});
+        if (widget.done != null) _sendDone();
         setState(() => _ready = true);
         _syncHighlight();
       case 'viewer.error':

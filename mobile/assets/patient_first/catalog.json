@@ -31,11 +31,25 @@
       "asset": "assets/patient_first/lessons/bs.anat.build-the-skeleton.json"
     },
     {
+      "id": "bs.anat.fractures-and-healing",
+      "title": "Fractures and healing",
+      "minutes": 20,
+      "status": "available",
+      "asset": "assets/patient_first/lessons/bs.anat.fractures-and-healing.json"
+    },
+    {
       "id": "bs.anat.follow-the-blood",
       "title": "Follow the blood",
       "minutes": 15,
       "status": "available",
       "asset": "assets/patient_first/lessons/bs.anat.follow-the-blood.json"
+    },
+    {
+      "id": "bs.anat.the-lymphatic-system",
+      "title": "The lymphatic system",
+      "minutes": 20,
+      "status": "available",
+      "asset": "assets/patient_first/lessons/bs.anat.the-lymphatic-system.json"
     },
     {
       "id": "bs.anat.muscles-only-pull",

@@ -1,0 +1,1076 @@
+{
+  "format": "patient_first",
+  "version": 1,
+  "id": "bs.anat.the-lymphatic-system",
+  "title": "The lymphatic system",
+  "summary": "An infected cut on a finger is followed by a tender lump in the armpit of the same side. Trace a hidden set of vessels on the 3D body to find out why there, and why on that side.",
+  "year": 1,
+  "minutes": 20,
+  "needs_review": true,
+  "course": {
+    "code": "7101101",
+    "name": "Introduction to Human Anatomy",
+    "lecture": "12 and 13",
+    "lecture_title": "The circulatory system: cardiovascular system, lymphoid system"
+  },
+  "puzzle": {
+    "needs_review": true,
+    "vignette": "A gardener cuts a finger of the right hand, and the cut becomes infected. Two days later there is a small, tender lump in the right armpit. The left armpit is normal.",
+    "question": "What is the lump most likely to be?",
+    "options": [
+      {
+        "id": "artery",
+        "text": "Infection carried to the armpit by the arteries",
+        "feedback": "You chose the arteries. Arteries carry blood away from the heart to every part of the body, so they would not bring anything from the finger to the armpit of the same arm. Something else leaves the hand and passes through the armpit on its way."
+      },
+      {
+        "id": "node",
+        "text": "A lymph node at work on what drains from that hand",
+        "feedback": "You chose a lymph node. Lymph from the hand runs up the arm and is filtered in lymph nodes on the way. Nodes that filter lymph from an infected area swell and become tender."
+      },
+      {
+        "id": "oedema",
+        "text": "Lymph that cannot drain away: lymphoedema",
+        "feedback": "You chose lymphoedema. Lymphoedema is the swelling of a whole area, such as an arm, when its lymph cannot drain. Here the lymph still drains; one small tender lump is something else."
+      },
+      {
+        "id": "vein",
+        "text": "A swollen vein, because veins drain the hand too",
+        "feedback": "You chose a vein. Veins do drain the hand, and lymph vessels run beside them. But a vein has no filter stations on its way. The lump lies where the lymph from the hand is filtered."
+      }
+    ],
+    "evidence": [
+      "ev-node-filter",
+      "ev-node-kill",
+      "ev-swelling",
+      "ev-sln-infection",
+      "ev-sln-painful",
+      "ev-sln-areas",
+      "ev-sln-armpit",
+      "ev-le-what",
+      "ev-superficial"
+    ],
+    "provenance": {
+      "lecture": 12,
+      "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+      "slides": [
+        42,
+        44,
+        48,
+        52,
+        53
+      ],
+      "open_source": [
+        "openstax-ap2e-21-1",
+        "medlineplus-swollen-lymph-nodes",
+        "medlineplus-lymphedema"
+      ]
+    }
+  },
+  "explore": {
+    "needs_review": true,
+    "model": "body",
+    "body": {
+      "sex": "m",
+      "systems": [
+        "lymphatic",
+        "vessels",
+        "heart"
+      ]
+    },
+    "intro": "The model shows the blood vessels, the heart and the parts of the lymphatic system it contains: the lymph nodes, drawn as small green dots, and the lymphoid organs. The lymph vessels themselves are not drawn. The dots are small, so pinch to zoom in before you tap, and drag to turn the model. Either side counts unless the task names one.",
+    "structures": [
+      {
+        "id": "axillary-nodes",
+        "label": "The armpit: a group of axillary lymph nodes",
+        "hint": "Zoom in where the arm meets the chest. The axillary nodes are the green dots around the large vessels that pass from the chest into the arm.",
+        "fact": "Lymph nodes lie in groups along the lymph vessels, and the armpit is one of the places where they can be felt. Lymph is filtered as it passes through a node on its way to the veins.",
+        "accept": [
+          "anterior-axillary-nodes-l",
+          "anterior-axillary-nodes-r",
+          "apical-axillary-nodes-l",
+          "apical-axillary-nodes-r",
+          "central-axillary-nodes-l",
+          "central-axillary-nodes-r",
+          "lateral-axillary-nodes-l",
+          "lateral-axillary-nodes-r",
+          "posterior-axillary-nodes-l",
+          "posterior-axillary-nodes-r"
+        ],
+        "show": "anterior-axillary-nodes-r",
+        "evidence": [
+          "ev-node-where",
+          "ev-sln-areas",
+          "ev-sln-armpit",
+          "ev-node-filter"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            42,
+            45,
+            53
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1",
+            "medlineplus-swollen-lymph-nodes"
+          ]
+        }
+      },
+      {
+        "id": "inguinal-nodes",
+        "label": "The groin: a group of inguinal lymph nodes",
+        "hint": "Zoom in at the top of the thigh, where the large vessels pass from the trunk into the leg.",
+        "fact": "The groin is another place where lymph nodes lie in a group and can be felt. Lymph vessels pass through nodes, usually several sets of them, as they run toward the trunk.",
+        "accept": [
+          "inferior-superficial-inguinal-nodes-l",
+          "inferior-superficial-inguinal-nodes-r",
+          "intermediate-deep-inguinal-node-l",
+          "intermediate-deep-inguinal-node-r",
+          "proximal-deep-inguinal-node-l",
+          "proximal-deep-inguinal-node-r",
+          "superolateral-superficial-inguinal-nodes-l",
+          "superolateral-superficial-inguinal-nodes-r",
+          "superomedial-superficial-inguinal-nodes-l",
+          "superomedial-superficial-inguinal-nodes-r"
+        ],
+        "show": "superolateral-superficial-inguinal-nodes-r",
+        "evidence": [
+          "ev-node-where",
+          "ev-sln-areas",
+          "ev-sln-groin",
+          "ev-afferent",
+          "ev-efferent"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            42,
+            45
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1",
+            "medlineplus-swollen-lymph-nodes"
+          ]
+        }
+      },
+      {
+        "id": "right-venous-angle",
+        "label": "Back to the blood, on the right: a vein of the right venous angle",
+        "hint": "At the root of the neck, the internal jugular vein from the head meets the subclavian vein from the arm. This junction is the venous angle, and the vein that leaves it is the brachiocephalic vein. Choose one of these three veins on the right side.",
+        "fact": "The right lymphatic duct enters the veins at the right venous angle. It drains only the right upper quadrant of the body: the right side of the head, neck and thorax, and the right upper limb.",
+        "accept": [
+          "internal-jugular-vein-r",
+          "right-brachiocephalic-vein",
+          "right-subclavian-vein"
+        ],
+        "show": "internal-jugular-vein-r",
+        "evidence": [
+          "ev-right-duct",
+          "ev-junction"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            46
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1"
+          ]
+        }
+      },
+      {
+        "id": "left-venous-angle",
+        "label": "Back to the blood, on the left: a vein of the left venous angle",
+        "hint": "The same junction on the left side: the left internal jugular vein meets the left subclavian vein and they form the left brachiocephalic vein.",
+        "fact": "The thoracic duct enters the veins at the left venous angle. It drains all the rest of the body, so most of the lymph returns to the blood here.",
+        "accept": [
+          "internal-jugular-vein-l",
+          "left-brachiocephalic-vein",
+          "left-subclavian-vein"
+        ],
+        "show": "left-brachiocephalic-vein",
+        "evidence": [
+          "ev-thoracic-duct",
+          "ev-junction",
+          "ev-left-subclavian"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            46,
+            47
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1"
+          ]
+        }
+      },
+      {
+        "id": "lymphoid-organ",
+        "label": "A lymphoid organ that is not a lymph node",
+        "hint": "The model has three: one in the upper left of the abdomen, one in the chest in front of the heart, and a pair in the throat.",
+        "fact": "The spleen, the thymus and the tonsils are lymphoid organs. Together with the red bone marrow, the lymph nodes and the lymphoid nodules in the wall of the gut, they belong to the lymphoid system.",
+        "accept": [
+          "left-lobe-of-thymus",
+          "palatine-tonsil-l",
+          "palatine-tonsil-r",
+          "right-lobe-of-thymus",
+          "spleen"
+        ],
+        "show": "spleen",
+        "evidence": [
+          "ev-primary",
+          "ev-secondary"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            43
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "note": "The 3D body could not be opened. Read each task, decide on your answer, then show it. You can try the 3D body again at any time."
+    }
+  },
+  "explain": {
+    "needs_review": true,
+    "cards": [
+      {
+        "id": "what-lymph-is",
+        "title": "Fluid that leaves the blood and has to come back",
+        "body": "Plasma leaks out of the blood capillaries into the tissues all the time: about 20 litres a day. About 17 litres go straight back into the blood vessels. The remaining 3 litres or so enter lymphatic capillaries, tiny vessels that begin with a closed end in the spaces between the cells. Once the tissue fluid is inside them it is called lymph. Lymphatic capillaries are found almost everywhere that blood capillaries are, but not in teeth, bone, bone marrow or the central nervous system.",
+        "evidence": [
+          "ev-20-litres",
+          "ev-17-litres",
+          "ev-3-litres",
+          "ev-blind",
+          "ev-lymph",
+          "ev-almost-every",
+          "ev-exceptions"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            40,
+            41,
+            42,
+            43
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1"
+          ]
+        }
+      },
+      {
+        "id": "one-way",
+        "title": "One-way vessels with many valves",
+        "body": "Lymphatic capillaries join into lymphatic vessels. These have thin walls and many valves, set so close together that a filled vessel looks like a string of beads. The valves let the lymph move in one direction only: toward the heart. There is no pump like the heart for lymph. It is pushed along by the movements of the body, by the contraction of skeletal muscles and by breathing. Superficial lymph vessels follow the veins. They drain into deep lymph vessels, which run with the arteries.",
+        "evidence": [
+          "ev-valves",
+          "ev-movements",
+          "ev-muscles-breathing",
+          "ev-superficial",
+          "ev-deep"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            41,
+            44
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1"
+          ]
+        }
+      },
+      {
+        "id": "nodes-filter",
+        "title": "Lymph nodes: filters on the way",
+        "returns_to_puzzle": true,
+        "body": "On their way toward the trunk, the lymph vessels pass through lymph nodes, usually through several sets of them. A lymph node is a small mass of lymphatic tissue that filters the lymph: debris and bacteria are held back and destroyed there, and cells of the immune system respond to what arrives. When an area is infected, the nodes that receive its lymph have more to do. They swell and become tender. In a severe infection the lymph vessels themselves can become inflamed and show as red streaks in the skin. On the model, the selected dots are a group of nodes in the right armpit.",
+        "patient_link": "Lymph from the gardener's right hand passes through the nodes of the right armpit. They are filtering what the infected finger sends, so one of them is swollen and tender.",
+        "highlight": "anterior-axillary-nodes-r",
+        "evidence": [
+          "ev-node-filter",
+          "ev-node-kill",
+          "ev-node-immune",
+          "ev-swelling",
+          "ev-sln-infection",
+          "ev-sln-painful",
+          "ev-sln-fight"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            42,
+            45,
+            48,
+            52
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1",
+            "medlineplus-swollen-lymph-nodes"
+          ]
+        }
+      },
+      {
+        "id": "two-ducts",
+        "title": "Two ducts, two venous angles",
+        "body": "Beyond the nodes the vessels unite into large lymphatic trunks, and the trunks form two ducts. The right lymphatic duct drains the right upper quadrant of the body: the right side of the head, neck and thorax and the right upper limb. It enters the veins at the right venous angle, the junction of the right internal jugular and right subclavian veins. The thoracic duct drains all the rest. It begins in the abdomen, where the trunks of the lower half of the body merge, sometimes in a sac called the cisterna chyli. It runs up through the thorax and enters the left venous angle. On the model, the selected vein is the left brachiocephalic vein, which begins at the left venous angle.",
+        "highlight": "left-brachiocephalic-vein",
+        "evidence": [
+          "ev-trunks",
+          "ev-ducts",
+          "ev-right-duct",
+          "ev-thoracic-duct",
+          "ev-cisterna",
+          "ev-junction",
+          "ev-left-subclavian"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            45,
+            46,
+            47
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1"
+          ]
+        }
+      },
+      {
+        "id": "fat-and-defence",
+        "title": "Two more jobs: fat and defence",
+        "body": "In the wall of the small intestine, special lymphatic capillaries called lacteals take up the fat that has been absorbed. This makes the lymph milky; it is then called chyle. Chyle reaches the blood through the thoracic duct. The system is also part of the body's defence. Lymphocytes are made in the red bone marrow and the thymus, and they meet foreign material in the lymph nodes, the spleen, the tonsils and the lymphoid nodules of the gut. On the model, the selected organ is the spleen.",
+        "highlight": "spleen",
+        "evidence": [
+          "ev-lacteals",
+          "ev-chyle",
+          "ev-primary",
+          "ev-secondary",
+          "ev-node-immune",
+          "ev-spleen"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            43,
+            48
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1"
+          ]
+        }
+      },
+      {
+        "id": "cancer-spread",
+        "title": "Why a tumour enlarges certain nodes",
+        "body": "Cells that come loose from a cancer can enter the lymph vessels and travel with the lymph. The first lymph nodes on their way filter them out and trap them. The cells can grow there, so these nodes become enlarged: a nearby lymph node is often the first place a cancer spreads to. Which nodes are affected follows the normal routes of lymph drainage. That is why knowing which nodes drain an area tells a doctor where to look.",
+        "evidence": [
+          "ev-sln-cancer",
+          "ev-node-filter",
+          "ev-le-cancer"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            49,
+            50
+          ],
+          "open_source": [
+            "medlineplus-swollen-lymph-nodes",
+            "openstax-ap2e-21-1"
+          ]
+        }
+      },
+      {
+        "id": "lymphoedema",
+        "title": "When lymph cannot drain",
+        "body": "If the lymph of an area cannot drain, the fluid builds up in the tissues and the area swells. This is lymphoedema. It usually affects an arm or a leg. It can happen when lymph vessels or nodes are damaged or blocked, for example after the lymph nodes of the armpit have been removed in an operation for cancer: the arm of that side may then swell.",
+        "evidence": [
+          "ev-le-what",
+          "ev-le-blocked",
+          "ev-le-limbs",
+          "ev-le-surgery",
+          "ev-le-cancer",
+          "ev-le-openstax"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            53
+          ],
+          "open_source": [
+            "medlineplus-lymphedema",
+            "openstax-ap2e-21-1"
+          ]
+        }
+      }
+    ]
+  },
+  "why": {
+    "needs_review": true,
+    "prompt": "In your own words: why does an infected finger give a tender lump in the armpit of the same side, and not in the groin or in the other armpit?",
+    "key_points": [
+      {
+        "id": "one-way",
+        "text": "Tissue fluid from the hand enters lymphatic capillaries and moves in valved vessels in one direction only: up the arm, toward the veins at the root of the neck."
+      },
+      {
+        "id": "through-nodes",
+        "text": "On this route the lymph has to pass through lymph nodes, and the nodes of the armpit lie on the route from the hand."
+      },
+      {
+        "id": "filter",
+        "text": "The nodes filter the lymph: bacteria and debris are held back there and immune cells respond, so these nodes swell and become tender."
+      },
+      {
+        "id": "own-route",
+        "text": "Lymph from the other arm and from the legs takes its own routes through other groups of nodes, so those nodes stay as they were."
+      }
+    ],
+    "evidence": [
+      "ev-valves",
+      "ev-node-filter",
+      "ev-node-kill",
+      "ev-swelling",
+      "ev-sln-painful"
+    ],
+    "provenance": {
+      "lecture": 12,
+      "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+      "slides": [
+        41,
+        42,
+        45,
+        50,
+        52
+      ],
+      "open_source": [
+        "openstax-ap2e-21-1",
+        "medlineplus-swollen-lymph-nodes"
+      ]
+    }
+  },
+  "compare": {
+    "needs_review": true,
+    "intro": "The two lymphatic ducts side by side. Fill in the empty cells, then check.",
+    "columns": [
+      {
+        "id": "right",
+        "title": "Right lymphatic duct"
+      },
+      {
+        "id": "thoracic",
+        "title": "Thoracic duct"
+      }
+    ],
+    "rows": [
+      {
+        "id": "drains",
+        "label": "It drains",
+        "fill": true,
+        "cells": {
+          "right": "The right side of the head, neck and thorax and the right upper limb",
+          "thoracic": "All the rest of the body, including both lower limbs"
+        },
+        "distractors": [
+          "The whole right half of the body, including the right lower limb"
+        ],
+        "note": "The body is not divided down the middle: the right lower limb drains to the thoracic duct.",
+        "evidence": [
+          "ev-right-duct",
+          "ev-thoracic-duct"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            46
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1"
+          ]
+        }
+      },
+      {
+        "id": "ends",
+        "label": "It enters the veins at",
+        "fill": true,
+        "cells": {
+          "right": "The right venous angle",
+          "thoracic": "The left venous angle"
+        },
+        "distractors": [
+          "The right atrium of the heart"
+        ],
+        "note": "A venous angle is the junction of the internal jugular vein and the subclavian vein.",
+        "evidence": [
+          "ev-junction",
+          "ev-left-subclavian"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            46,
+            47
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1"
+          ]
+        }
+      },
+      {
+        "id": "begins",
+        "label": "Where it begins",
+        "fill": false,
+        "cells": {
+          "right": "Near the root of the neck, from the trunks of its quadrant",
+          "thoracic": "In the abdomen, sometimes from a sac called the cisterna chyli"
+        },
+        "evidence": [
+          "ev-trunks",
+          "ev-cisterna"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            45,
+            46
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1"
+          ]
+        }
+      }
+    ]
+  },
+  "finish": {
+    "needs_review": true,
+    "quiz": [
+      {
+        "id": "q-lymph",
+        "question": "What is lymph?",
+        "options": [
+          "Tissue fluid that has entered the lymphatic vessels",
+          "Blood without its red cells, pumped by the heart",
+          "A fluid that the lymph nodes make and release",
+          "Digested food on its way from the gut to the liver"
+        ],
+        "answer": 0,
+        "explanation": "Fluid that has left the blood capillaries and has not gone back into them enters the lymphatic capillaries. From then on it is called lymph.",
+        "source": "OpenStax Anatomy and Physiology 2e, 21.1 Anatomy of the Lymphatic and Immune Systems",
+        "evidence": [
+          "ev-lymph",
+          "ev-3-litres"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            42
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1"
+          ]
+        }
+      },
+      {
+        "id": "q-right-foot",
+        "question": "Lymph leaves the tissues of the right foot. Where does it enter the blood?",
+        "options": [
+          "At the right venous angle, through the right lymphatic duct",
+          "In the right femoral vein, at the groin",
+          "In the inferior vena cava, in the abdomen",
+          "At the left venous angle, through the thoracic duct"
+        ],
+        "answer": 3,
+        "explanation": "The right lymphatic duct drains only the right upper quadrant of the body. Everything else, including both lower limbs, drains through the thoracic duct to the left venous angle.",
+        "source": "OpenStax Anatomy and Physiology 2e, 21.1 Anatomy of the Lymphatic and Immune Systems",
+        "evidence": [
+          "ev-right-duct",
+          "ev-thoracic-duct",
+          "ev-left-subclavian"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            46,
+            47
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1"
+          ]
+        }
+      },
+      {
+        "id": "q-moves",
+        "question": "The heart does not pump lymph. What keeps lymph moving toward the veins?",
+        "options": [
+          "Gravity, which pulls it down to the feet first",
+          "The lymph nodes, which contract like small hearts",
+          "One-way valves, with body movements and breathing",
+          "The pressure of the blood in the nearest artery"
+        ],
+        "answer": 2,
+        "explanation": "Lymph is pushed along by the movements of the body, by the contraction of skeletal muscles and by breathing. The valves of the lymph vessels let it move in one direction only.",
+        "source": "OpenStax Anatomy and Physiology 2e, 21.1 Anatomy of the Lymphatic and Immune Systems",
+        "evidence": [
+          "ev-valves",
+          "ev-movements",
+          "ev-muscles-breathing"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            41,
+            44
+          ],
+          "open_source": [
+            "openstax-ap2e-21-1"
+          ]
+        }
+      },
+      {
+        "id": "q-neck-lumps",
+        "question": "During a throat infection, small tender lumps can be felt at the sides of the neck. What are they most likely to be?",
+        "options": [
+          "Veins that are swollen by the extra blood flow",
+          "Lymph nodes that are fighting the infection",
+          "Lymph that cannot drain away: lymphoedema",
+          "Parts of the thoracic duct, blocked by bacteria"
+        ],
+        "answer": 1,
+        "explanation": "The neck is one of the places where lymph nodes can be felt. Infection is the most common cause of swollen lymph nodes, and tender nodes are a sign that the body is fighting an infection.",
+        "source": "MedlinePlus, Swollen lymph nodes",
+        "evidence": [
+          "ev-sln-infection",
+          "ev-sln-painful",
+          "ev-sln-areas",
+          "ev-node-filter"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            42,
+            52
+          ],
+          "open_source": [
+            "medlineplus-swollen-lymph-nodes",
+            "openstax-ap2e-21-1"
+          ]
+        }
+      },
+      {
+        "id": "q-arm-swelling",
+        "question": "In an operation for cancer, the lymph nodes of the left armpit are removed. Months later the left arm is swollen. Why?",
+        "options": [
+          "Its lymph can no longer drain, so fluid builds up",
+          "Its arteries now bring more blood than before",
+          "The thoracic duct was cut, so chyle leaks into it",
+          "The arm makes extra lymph to replace the nodes"
+        ],
+        "answer": 0,
+        "explanation": "This is lymphoedema: when the lymph of an area cannot drain, fluid builds up in its tissues. Removal of lymph nodes is one of its causes.",
+        "source": "MedlinePlus, Lymphedema",
+        "evidence": [
+          "ev-le-what",
+          "ev-le-blocked",
+          "ev-le-surgery"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            53
+          ],
+          "open_source": [
+            "medlineplus-lymphedema",
+            "openstax-ap2e-21-1"
+          ]
+        }
+      }
+    ],
+    "key_points": [
+      "Lymph is tissue fluid that has entered closed-ended lymphatic capillaries; valved vessels carry it one way, through lymph nodes, back to the veins.",
+      "The right lymphatic duct drains the right upper quadrant into the right venous angle; the thoracic duct drains all the rest into the left venous angle.",
+      "Nodes filter the lymph, so an infection or a tumour enlarges the nodes that drain its area; where lymph cannot drain, the part swells (lymphoedema)."
+    ],
+    "puzzle_review": {
+      "best_option": "node",
+      "why": "Lymph from the hand passes through the lymph nodes of the armpit on its way back to the veins. Nodes that filter lymph from an infected area swell and become tender.",
+      "evidence": [
+        "ev-node-filter",
+        "ev-swelling",
+        "ev-sln-painful"
+      ],
+      "provenance": {
+        "lecture": 12,
+        "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+        "slides": [
+          42,
+          52
+        ],
+        "open_source": [
+          "openstax-ap2e-21-1",
+          "medlineplus-swollen-lymph-nodes"
+        ]
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "openstax-ap2e-21-1",
+      "title": "OpenStax Anatomy and Physiology 2e, 21.1 Anatomy of the Lymphatic and Immune Systems",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "medlineplus-lymphedema",
+      "title": "MedlinePlus, Lymphedema (last updated December 11, 2026)",
+      "url": "https://medlineplus.gov/lymphedema.html",
+      "source_type": "patient_information",
+      "licence": "US National Library of Medicine health topic page. No licence line on the page: cited by link, short quotes only.",
+      "attribution": "MedlinePlus, National Library of Medicine (US). Lymphedema. https://medlineplus.gov/lymphedema.html",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "medlineplus-swollen-lymph-nodes",
+      "title": "MedlinePlus Medical Encyclopedia, Swollen lymph nodes (review date 1/14/2026)",
+      "url": "https://medlineplus.gov/ency/article/003097.htm",
+      "source_type": "patient_information",
+      "licence": "Copyright A.D.A.M., all rights reserved. Not an open licence: short quotes with a link only.",
+      "attribution": "MedlinePlus, National Library of Medicine (US). Swollen lymph nodes. https://medlineplus.gov/ency/article/003097.htm",
+      "opened": "2026-12-30",
+      "status": "opened"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-20-litres",
+      "source": "openstax-ap2e-21-1",
+      "quote": "20 liters of plasma is released into the interstitial space of the tissues each day"
+    },
+    {
+      "id": "ev-17-litres",
+      "source": "openstax-ap2e-21-1",
+      "quote": "17 liters is reabsorbed directly by the blood vessels"
+    },
+    {
+      "id": "ev-3-litres",
+      "source": "openstax-ap2e-21-1",
+      "quote": "But what happens to the remaining three liters?"
+    },
+    {
+      "id": "ev-blind",
+      "source": "openstax-ap2e-21-1",
+      "quote": "begin as a blind ending, or closed at one end, capillaries"
+    },
+    {
+      "id": "ev-almost-every",
+      "source": "openstax-ap2e-21-1",
+      "quote": "Located in almost every tissue in the body"
+    },
+    {
+      "id": "ev-exceptions",
+      "source": "openstax-ap2e-21-1",
+      "quote": "Exceptions are the central nervous system, bone marrow, bones, teeth, and the cornea of the eye"
+    },
+    {
+      "id": "ev-lymph",
+      "source": "openstax-ap2e-21-1",
+      "quote": "Lymph is the term used to describe interstitial fluid once it has entered the lymphatic system"
+    },
+    {
+      "id": "ev-valves",
+      "source": "openstax-ap2e-21-1",
+      "quote": "One-way valves (semi-lunar valves) in lymphatic vessels keep the lymph moving toward the heart."
+    },
+    {
+      "id": "ev-movements",
+      "source": "openstax-ap2e-21-1",
+      "quote": "forced through the vessels by the movements of the body"
+    },
+    {
+      "id": "ev-muscles-breathing",
+      "source": "openstax-ap2e-21-1",
+      "quote": "the contraction of skeletal muscles during body movements, and breathing"
+    },
+    {
+      "id": "ev-superficial",
+      "source": "openstax-ap2e-21-1",
+      "quote": "the superficial lymphatics, follow the same routes as veins"
+    },
+    {
+      "id": "ev-deep",
+      "source": "openstax-ap2e-21-1",
+      "quote": "whereas the deep lymphatic vessels of the viscera generally follow the paths of arteries"
+    },
+    {
+      "id": "ev-node-where",
+      "source": "openstax-ap2e-21-1",
+      "quote": "which are commonly found near the groin, armpits, neck, chest, and abdomen"
+    },
+    {
+      "id": "ev-node-filter",
+      "source": "openstax-ap2e-21-1",
+      "quote": "Lymph nodes function to remove debris and pathogens from the lymph"
+    },
+    {
+      "id": "ev-node-kill",
+      "source": "openstax-ap2e-21-1",
+      "quote": "Dendritic cells and macrophages within this organ internalize and kill many of the pathogens that pass through"
+    },
+    {
+      "id": "ev-node-immune",
+      "source": "openstax-ap2e-21-1",
+      "quote": "The lymph node is also the site of adaptive immune responses mediated by T cells, B cells"
+    },
+    {
+      "id": "ev-afferent",
+      "source": "openstax-ap2e-21-1",
+      "quote": "The major routes into the lymph node are via afferent lymphatic vessels"
+    },
+    {
+      "id": "ev-efferent",
+      "source": "openstax-ap2e-21-1",
+      "quote": "may do so by another set of vessels known as the efferent lymphatic vessels"
+    },
+    {
+      "id": "ev-swelling",
+      "source": "openstax-ap2e-21-1",
+      "quote": "The swelling of lymph nodes during an infection"
+    },
+    {
+      "id": "ev-trunks",
+      "source": "openstax-ap2e-21-1",
+      "quote": "The superficial and deep lymphatics eventually merge to form larger lymphatic vessels known as lymphatic trunks."
+    },
+    {
+      "id": "ev-ducts",
+      "source": "openstax-ap2e-21-1",
+      "quote": "eventually empty into the bloodstream by a series of ducts"
+    },
+    {
+      "id": "ev-right-duct",
+      "source": "openstax-ap2e-21-1",
+      "quote": "The right lymphatic duct receives lymph from only the upper right side of the body."
+    },
+    {
+      "id": "ev-thoracic-duct",
+      "source": "openstax-ap2e-21-1",
+      "quote": "On the left side of the body, the remaining portions of the body drain into the larger thoracic duct"
+    },
+    {
+      "id": "ev-cisterna",
+      "source": "openstax-ap2e-21-1",
+      "quote": "The thoracic duct itself begins just beneath the diaphragm in the cisterna chyli"
+    },
+    {
+      "id": "ev-junction",
+      "source": "openstax-ap2e-21-1",
+      "quote": "the lymphatic ducts located at the junction of the jugular and subclavian veins in the neck"
+    },
+    {
+      "id": "ev-left-subclavian",
+      "source": "openstax-ap2e-21-1",
+      "quote": "which drains into the left subclavian vein"
+    },
+    {
+      "id": "ev-lacteals",
+      "source": "openstax-ap2e-21-1",
+      "quote": "lymphatic capillaries called lacteals are critical for the transport of dietary lipids"
+    },
+    {
+      "id": "ev-chyle",
+      "source": "openstax-ap2e-21-1",
+      "quote": "enter the lacteals to form a milky fluid called chyle"
+    },
+    {
+      "id": "ev-primary",
+      "source": "openstax-ap2e-21-1",
+      "quote": "The primary lymphoid organs are the bone marrow and thymus gland."
+    },
+    {
+      "id": "ev-secondary",
+      "source": "openstax-ap2e-21-1",
+      "quote": "secondary lymphoid organs, which include the lymph nodes, spleen, and lymphoid nodules"
+    },
+    {
+      "id": "ev-spleen",
+      "source": "openstax-ap2e-21-1",
+      "quote": "that remove microbes and other materials from the blood, including dying red blood cells"
+    },
+    {
+      "id": "ev-le-cancer",
+      "source": "openstax-ap2e-21-1",
+      "quote": "When the lymphatic system is damaged in some way, such as by being blocked by cancer cells or destroyed by injury"
+    },
+    {
+      "id": "ev-le-openstax",
+      "source": "openstax-ap2e-21-1",
+      "quote": "This inappropriate accumulation of fluid referred to as lymphedema may lead to serious medical consequences."
+    },
+    {
+      "id": "ev-le-what",
+      "source": "medlineplus-lymphedema",
+      "quote": "It happens when lymph builds up in your body's soft tissues."
+    },
+    {
+      "id": "ev-le-blocked",
+      "source": "medlineplus-lymphedema",
+      "quote": "It can build up when the lymph system is damaged or blocked."
+    },
+    {
+      "id": "ev-le-limbs",
+      "source": "medlineplus-lymphedema",
+      "quote": "It usually happens in the arms or legs."
+    },
+    {
+      "id": "ev-le-surgery",
+      "source": "medlineplus-lymphedema",
+      "quote": "Scar tissue from radiation therapy or surgical removal of lymph nodes"
+    },
+    {
+      "id": "ev-sln-infection",
+      "source": "medlineplus-swollen-lymph-nodes",
+      "quote": "Infections are the most common cause of swollen lymph nodes."
+    },
+    {
+      "id": "ev-sln-painful",
+      "source": "medlineplus-swollen-lymph-nodes",
+      "quote": "Painful lymph nodes are generally a sign that your body is fighting an infection."
+    },
+    {
+      "id": "ev-sln-cancer",
+      "source": "medlineplus-swollen-lymph-nodes",
+      "quote": "A nearby lymph node is often the first place a cancer spreads."
+    },
+    {
+      "id": "ev-sln-fight",
+      "source": "medlineplus-swollen-lymph-nodes",
+      "quote": "Lymph nodes help your body recognize and fight germs, infections, and other foreign substances."
+    },
+    {
+      "id": "ev-sln-areas",
+      "source": "medlineplus-swollen-lymph-nodes",
+      "quote": "Common areas where the lymph nodes can be felt (with the fingers) include:"
+    },
+    {
+      "id": "ev-sln-groin",
+      "source": "medlineplus-swollen-lymph-nodes",
+      "quote": "Groin"
+    },
+    {
+      "id": "ev-sln-armpit",
+      "source": "medlineplus-swollen-lymph-nodes",
+      "quote": "Armpit"
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "whole-lesson",
+        "why": "Written from the lymphoid part of Lectures 12 and 13 (one slide file, slides 39 to 53) in new words and cross-checked against the opened pages in \"sources\". Not reviewed by a doctor."
+      },
+      {
+        "key": "puzzle.armpit",
+        "why": "PLEASE CONFIRM. That lymph from the hand passes through the nodes of the armpit is not stated in one sentence on the slides or on an opened page. It is put together from: lymph vessels pass through nodes as they run proximally (slide 45); removing the axillary nodes can cause lymphoedema of the limb (slide 53); nodes can be felt in the armpit and infection is the commonest cause of swollen nodes (MedlinePlus); nodes become painfully enlarged in lymphadenitis (slide 52). The puzzle, card 3, the \"why\" step and the transfer question q-neck-lumps (throat and neck nodes) rest on this."
+      },
+      {
+        "key": "puzzle.feedback",
+        "why": "The feedback for the artery and vein options is my reasoning (arteries carry blood away from the heart; veins have no filter stations). \"Two days later\" is part of the story, not a sourced interval."
+      },
+      {
+        "key": "card.what-lymph-is.numbers",
+        "why": "NUMBERS from OpenStax 21.1 only, not on the slides: about 20 litres of plasma leave the capillaries each day, 17 are reabsorbed, 3 remain for the lymphatics. Please confirm they should be in a Year 1 lesson."
+      },
+      {
+        "key": "card.what-lymph-is.exceptions",
+        "why": "DIFFERENCE. Slide 43 lists teeth, bone, bone marrow and the whole central nervous system as having no lymphatic capillaries. OpenStax 21.1 lists the same and adds the cornea. The lesson gives the four of the slide. Left out (slides only): that the capillary wall lets plasma proteins, bacteria, debris and whole cells enter, and that excess fluid of the central nervous system drains into the cerebrospinal fluid."
+      },
+      {
+        "key": "card.one-way",
+        "why": "The beaded look (slide 41) is slides only. What moves lymph is from OpenStax (body movements, skeletal muscle, breathing); the slide says the deep vessels are probably compressed by the arteries they accompany, which is left out. DIFFERENCE in detail: slide 44 says deep lymph vessels accompany the arteries and also receive the drainage of internal organs; OpenStax says the deep lymphatics of the viscera generally follow the arteries."
+      },
+      {
+        "key": "card.nodes-filter",
+        "why": "Red streaks in the skin (lymphangitis) are from slide 52 only. Left out: the names lymphangitis and lymphadenitis, and the risk of septicaemia (slide 52)."
+      },
+      {
+        "key": "card.two-ducts",
+        "why": "DIFFERENCES. (1) Slides 46 and 47: the ducts enter the venous angles (junction of the internal jugular and subclavian veins). OpenStax 21.1 says in one place the junction of the jugular and subclavian veins and in another that the thoracic duct drains into the left subclavian vein. The lesson follows the slides. (2) Slide 46: the trunks merge in the abdomen, \"sometimes\" forming the cisterna chyli. OpenStax: the thoracic duct begins in the cisterna chyli. The lesson says \"sometimes\". (3) Slide 46 says the right duct drains the right side of the head, neck and thorax and the right upper limb; OpenStax says \"the upper right side of the body\"."
+      },
+      {
+        "key": "card.fat-and-defence",
+        "why": "Slide 48: lacteals receive all lipid and lipid-soluble vitamins absorbed by the intestine. OpenStax: lacteals are critical for the transport of dietary lipids. The lesson says \"the fat that has been absorbed\" and leaves the vitamins out. DIFFERENCE in classification: slide 43 lists thymus, red bone marrow, spleen, tonsils and the lymphoid nodules of the gut and appendix as organs that produce lymphocytes; OpenStax calls bone marrow and thymus primary and the nodes, spleen and nodules secondary. The lesson says lymphocytes are made in the marrow and thymus and \"meet foreign material\" in the others, which is the OpenStax view in my words. Not in the quiz."
+      },
+      {
+        "key": "card.cancer-spread",
+        "why": "SLIDES ONLY for most of it (slides 49 and 50), PLEASE CONFIRM: loosened cancer cells travel in lymph vessels, are filtered and trapped by lymph nodes, which become secondary sites, and the pattern follows the natural routes of drainage. The only opened sentence is MedlinePlus: \"A nearby lymph node is often the first place a cancer spreads.\" OpenStax 21.1 does not mention metastasis. Left out: carcinomas against sarcomas, spread by blood to the liver and lungs, and direct seeding (slides 49 to 51). Not in the quiz."
+      },
+      {
+        "key": "card.lymphoedema",
+        "why": "Slide 53 gives the example of axillary nodes removed in cancer surgery; MedlinePlus lists surgical removal of lymph nodes as a cause and says lymphoedema usually affects the arms or legs. The question q-arm-swelling uses this example."
+      },
+      {
+        "key": "source.medlineplus-licence",
+        "why": "The MedlinePlus encyclopedia page \"Swollen lymph nodes\" is copyright A.D.A.M. (all rights reserved; its notice also restricts copying and automated use), not an open licence. The lesson links to it and carries seven short quotes of it in \"evidence\". The Lymphedema page is a National Library of Medicine health topic page with no licence line on the page itself. Decide whether these quotes may stay or the pages should be cited by link only."
+      },
+      {
+        "key": "explore.model",
+        "why": "The 3D model has lymph nodes (small green dots), the spleen, the thymus and the palatine tonsils. It has no lymph vessels, no thoracic duct and no cisterna chyli, so the two ducts are taught through the veins they end in. The heart is shown with the vessels (see the report). The node groups are small: they need zooming in on a phone, and \"Show me\" is offered after two tries as in every lesson."
+      },
+      {
+        "key": "explore.venous-angle",
+        "why": "The hint says the internal jugular and subclavian veins join to form the brachiocephalic vein. This is from the model and general anatomy, not from the slides or an opened page (the slides name only the two veins of the junction). The brachiocephalic vein is accepted as an answer because it begins at the angle."
+      },
+      {
+        "key": "compare.begins",
+        "why": "For the right lymphatic duct, \"near the root of the neck, from the trunks of its quadrant\" combines slide 45 (trunks unite to form the ducts) and slide 46 (it enters the veins at the root of the neck). No opened page says where the right duct begins."
+      },
+      {
+        "key": "spelling",
+        "why": "The slides write \"lymphedema\" and \"lymphoid system\". The lesson writes \"lymphoedema\" and \"lymphatic system\" (the title asked for); the quotes keep the spelling of their source."
+      },
+      {
+        "key": "not-covered",
+        "why": "Left out of this lesson: lymphatic plexuses as a term (slide 41), the composition and colour of lymph (slide 42), antibody production in detail (slide 48), the three ways of metastasis and the carcinoma and sarcoma routes (slides 49 to 51), lymphangitis, lymphadenitis and septicaemia by name (slide 52)."
+      },
+      {
+        "key": "explore.accept-lists",
+        "why": "Accepted: the 10 axillary node groups (5 on each side); the 10 inguinal node groups (superficial and deep, both sides); right internal jugular, right subclavian and right brachiocephalic veins; the same three on the left; spleen, both lobes of the thymus, both palatine tonsils."
+      }
+    ]
+  }
+}

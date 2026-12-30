@@ -603,7 +603,7 @@
         "question": "The ribs and the bones of the roof of the skull look very different. Why are both classed as flat bones?",
         "options": [
           "Both are longer than they are wide and act as levers",
-          "Both are thin and plate-like, and both protect organs that lie behind them",
+          "Both are thin and plate-like and protect organs",
           "Both develop inside tendons",
           "Both are cube-shaped, about as long as they are wide"
         ],
@@ -630,7 +630,7 @@
         "question": "An X-ray of a 10-year-old shows a layer of cartilage between the end and the shaft of the femur. In an adult's femur this layer is gone. What has happened to it?",
         "options": [
           "It has moved to the joint surface and become articular cartilage",
-          "It has been replaced by bone, leaving the epiphyseal line; growth in length has stopped",
+          "It has been replaced by bone; growth in length has stopped",
           "It has turned into the medullary cavity",
           "It has become the periosteum"
         ],

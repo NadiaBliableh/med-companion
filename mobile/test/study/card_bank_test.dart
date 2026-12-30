@@ -25,16 +25,16 @@ void main() {
     topicMap = TopicMap.fromJson(_json(TopicMap.asset));
   });
 
-  test('golden counts from existing assets (149 MCQ, 95 viva, 12 ECG, 26 ABG)', () {
-    // 114 من دروس OSCE Prep + 5 من كويز كل درس «المريض أولًا» (bs.cvs.coronary-circulation، bs.anat.where-is-it، bs.anat.bones-by-shape، bs.anat.build-the-skeleton، bs.anat.follow-the-blood، bs.anat.muscles-only-pull، bs.anat.joints).
-    expect(bank.count(CardSource.prep), 149);
+  test('golden counts from existing assets (159 MCQ, 95 viva, 12 ECG, 26 ABG)', () {
+    // 114 من دروس OSCE Prep + 5 من كويز كل درس «المريض أولًا» (bs.cvs.coronary-circulation، bs.anat.where-is-it، bs.anat.bones-by-shape، bs.anat.build-the-skeleton، bs.anat.follow-the-blood، bs.anat.muscles-only-pull، bs.anat.joints، bs.anat.fractures-and-healing، bs.anat.the-lymphatic-system).
+    expect(bank.count(CardSource.prep), 159);
     // 85 سؤال ممتحن + 10 بطاقات من المختبرين التفاعليين (تظهر بعد إنهاء الدرس فقط).
     expect(bank.count(CardSource.viva), 95);
     expect(bank.count(CardSource.ecg), 12);
     expect(bank.count(CardSource.abg), 26); // 7 + 7 + 12 (MIX_NAG_RALK is never generated)
     expect(bank.count(CardSource.spot), 0); // phase 2
-    expect(bank.cards.length, 282);
-    expect(bank.openedBy(const {}).cards.length, 272);
+    expect(bank.cards.length, 292);
+    expect(bank.openedBy(const {}).cards.length, 282);
     expect(bank.problems, isEmpty);
   });
 
