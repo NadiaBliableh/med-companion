@@ -1,0 +1,1016 @@
+{
+  "format": "patient_first",
+  "version": 1,
+  "id": "bs.anat.follow-the-blood",
+  "title": "Follow the blood",
+  "summary": "A piece of a clot breaks off in a leg vein. Predict where it will get stuck, then follow the blood stop by stop on the 3D body: veins, the right side of the heart, the lungs.",
+  "year": 1,
+  "minutes": 15,
+  "needs_review": true,
+  "course": {
+    "code": "7101101",
+    "name": "Introduction to Human Anatomy",
+    "lecture": "12 and 13",
+    "lecture_title": "The circulatory system: cardiovascular system, lymphoid system"
+  },
+  "puzzle": {
+    "needs_review": true,
+    "vignette": "On a long flight a traveller sits for hours with the legs still. A clot (a thrombus) forms in a deep vein of one leg. Later a piece of the clot breaks off and is carried away with the blood.",
+    "question": "Where will the piece get stuck?",
+    "options": [
+      {
+        "id": "brain",
+        "text": "In the brain",
+        "feedback": "You sent the clot to the brain. To get there it would have to leave the left side of the heart in an artery. Blood from a leg vein arrives at the right side of the heart, and the lungs lie between the two sides."
+      },
+      {
+        "id": "lungs",
+        "text": "In the lungs",
+        "feedback": "You sent the clot to the lungs. That is where the route leads: the leg veins drain to the right side of the heart, which pumps into the pulmonary arteries, and these branch smaller and smaller."
+      },
+      {
+        "id": "liver",
+        "text": "In the liver",
+        "feedback": "You sent the clot to the liver. Blood from the digestive tract does pass through the liver first, in the hepatic portal vein. Blood from the leg does not: it runs in the inferior vena cava straight to the right atrium."
+      },
+      {
+        "id": "valves",
+        "text": "Nowhere: the valves of the leg veins stop it",
+        "feedback": "You relied on the valves. Venous valves open toward the heart and only stop blood from flowing back. Anything carried toward the heart passes them."
+      }
+    ],
+    "evidence": [
+      "ev-thrombus",
+      "ev-embolus",
+      "ev-dvt",
+      "ev-stasis",
+      "ev-embolism",
+      "ev-valves"
+    ],
+    "provenance": {
+      "lecture": 12,
+      "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+      "slides": [
+        5,
+        6,
+        24,
+        35
+      ],
+      "open_source": [
+        "openstax-ap2e-18-5",
+        "openstax-ap2e-20-1"
+      ]
+    }
+  },
+  "explore": {
+    "needs_review": true,
+    "model": "body",
+    "body": {
+      "sex": "m",
+      "systems": [
+        "vessels",
+        "heart"
+      ]
+    },
+    "intro": "Follow the clot from the thigh to the lungs in five stops, then see where the blood itself goes next. On the model the veins are blue and the arteries are red. The vessels are thin, so pinch to zoom in before you tap, and drag to turn the model.",
+    "structures": [
+      {
+        "id": "femoral-vein",
+        "label": "Stop 1, the thigh: the femoral vein",
+        "hint": "The deep veins of the leg join behind the knee to form the popliteal vein, which continues up the thigh as the femoral vein. It runs beside the femoral artery: choose the blue one.",
+        "fact": "The popliteal vein becomes the femoral vein. Like other veins of the limbs it has valves, which let the blood flow only toward the heart.",
+        "accept": [
+          "femoral-vein-l",
+          "femoral-vein-r"
+        ],
+        "show": "femoral-vein-r",
+        "evidence": [
+          "ev-popliteal",
+          "ev-valves",
+          "ev-vein"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            8,
+            24
+          ],
+          "open_source": [
+            "openstax-ap2e-20-5",
+            "openstax-ap2e-20-1"
+          ]
+        }
+      },
+      {
+        "id": "inferior-vena-cava",
+        "label": "Stop 2, the abdomen: the inferior vena cava",
+        "hint": "The femoral vein becomes the external iliac vein, which joins the common iliac vein. The two common iliac veins unite to form one large vein that runs up beside the aorta.",
+        "fact": "The inferior vena cava carries the blood of the lower limbs, the pelvis and the abdomen to the heart. On the way here the veins have only become wider, so nothing has stopped the clot.",
+        "accept": [
+          "inferior-vena-cava-abdominal-part",
+          "inferior-vena-cava-thoracic-part"
+        ],
+        "show": "inferior-vena-cava-abdominal-part",
+        "evidence": [
+          "ev-external-iliac",
+          "ev-common-iliac",
+          "ev-ivc"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            6,
+            8
+          ],
+          "open_source": [
+            "openstax-ap2e-20-5",
+            "openstax-ap2e-19-1"
+          ]
+        }
+      },
+      {
+        "id": "right-atrium",
+        "label": "Stop 3, the heart: the chamber that receives the blood of both venae cavae",
+        "hint": "The systemic veins end at the right side of the heart, in its upper chamber.",
+        "fact": "The right atrium receives the low-oxygen blood of the whole systemic circulation from the superior and the inferior vena cava.",
+        "accept": [
+          "right-atrium"
+        ],
+        "show": "right-atrium",
+        "evidence": [
+          "ev-venae-cavae",
+          "ev-right-atrium-all"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            6
+          ],
+          "open_source": [
+            "openstax-ap2e-19-1",
+            "openstax-ap2e-20-5"
+          ]
+        }
+      },
+      {
+        "id": "right-ventricle",
+        "label": "Stop 4: the chamber that pumps this blood out of the heart",
+        "hint": "From the right atrium the blood passes down into the pumping chamber of the same side.",
+        "fact": "The right ventricle pumps the low-oxygen blood into the pulmonary trunk. It is the pump of the pulmonary circulation.",
+        "accept": [
+          "right-ventricle"
+        ],
+        "show": "right-ventricle",
+        "evidence": [
+          "ev-rv",
+          "ev-trunk"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            4,
+            5
+          ],
+          "open_source": [
+            "openstax-ap2e-19-1",
+            "openstax-ap2e-20-5"
+          ]
+        }
+      },
+      {
+        "id": "pulmonary-artery",
+        "label": "Stop 5, toward the lungs: the pulmonary trunk or a pulmonary artery",
+        "hint": "One vessel leaves the right ventricle. It soon divides into a left and a right artery, one for each lung.",
+        "fact": "The pulmonary trunk divides into the left and right pulmonary arteries, which branch many times inside the lungs. They are arteries because they carry blood away from the heart, although this blood is low in oxygen. The clot is stopped in one of their branches.",
+        "accept": [
+          "anterior-basal-segmental-artery-of-left-lung",
+          "anterior-basal-segmental-artery-of-right-lung",
+          "anterior-segmental-artery-of-left-lung",
+          "anterior-segmental-artery-of-right-lung",
+          "apical-segmental-artery-of-left-lung",
+          "apical-segmental-artery-of-right-lung",
+          "bifurcation-of-pulmonary-trunk",
+          "inferior-lingular-artery-of-left-lung",
+          "inferior-lobar-artery-of-right-lung",
+          "lateral-basal-segmental-artery-of-left-lung",
+          "lateral-basal-segmental-artery-of-right-lung",
+          "lateral-segmental-artery-of-right-lung",
+          "left-pulmonary-artery",
+          "medial-basal-segmental-artery-of-left-lung",
+          "medial-basal-segmental-artery-of-right-lung",
+          "medial-segmental-artery-of-right-lung",
+          "middle-lobar-artery-of-right-lung",
+          "posterior-basal-segmental-artery-of-left-lung",
+          "posterior-basal-segmental-artery-of-right-lung",
+          "posterior-segmental-artery-of-left-lung",
+          "posterior-segmental-artery-of-right-lung",
+          "pulmonary-trunk",
+          "right-pulmonary-artery",
+          "superior-lingular-artery-of-left-lung",
+          "superior-lobar-artery-of-right-lung",
+          "superior-segmental-artery-of-left-lung",
+          "superior-segmental-artery-of-right-lung"
+        ],
+        "show": "pulmonary-trunk",
+        "evidence": [
+          "ev-trunk",
+          "ev-bifurcates",
+          "ev-branch",
+          "ev-artery"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            5,
+            16
+          ],
+          "open_source": [
+            "openstax-ap2e-20-5",
+            "openstax-ap2e-20-1"
+          ]
+        }
+      },
+      {
+        "id": "aorta",
+        "label": "The blood goes on without the clot. After the lungs and the left side of the heart: the aorta",
+        "hint": "Oxygen-rich blood returns from the lungs to the left atrium in the pulmonary veins. The left ventricle then pumps it into the largest artery of the body.",
+        "fact": "The aorta arises from the left ventricle and its branches supply the whole body. This is the systemic circulation, which ends where you started: in the systemic veins and the right atrium.",
+        "accept": [
+          "abdominal-aorta",
+          "aortic-arch",
+          "ascending-aorta",
+          "thoracic-aorta"
+        ],
+        "show": "ascending-aorta",
+        "evidence": [
+          "ev-pulm-veins",
+          "ev-lv",
+          "ev-aorta",
+          "ev-aorta-lv"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            5,
+            6,
+            16
+          ],
+          "open_source": [
+            "openstax-ap2e-20-5",
+            "openstax-ap2e-19-1"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "note": "The 3D body could not be opened. Read each stop, decide on your answer, then show it. You can try the 3D body again at any time."
+    }
+  },
+  "explain": {
+    "needs_review": true,
+    "cards": [
+      {
+        "id": "two-pumps",
+        "title": "Two pumps, one loop",
+        "body": "The heart is two muscular pumps that lie side by side but work in series. The right ventricle sends low-oxygen blood through the lungs to the left atrium: the pulmonary circulation. The left ventricle sends oxygen-rich blood through the rest of the body to the right atrium: the systemic circulation. So every drop of blood passes through the lungs before it can reach any other organ again.",
+        "evidence": [
+          "ev-circuits",
+          "ev-rv",
+          "ev-lv",
+          "ev-pulm-veins",
+          "ev-venae-cavae",
+          "ev-gas"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            4,
+            5,
+            6
+          ],
+          "open_source": [
+            "openstax-ap2e-19-1",
+            "openstax-ap2e-20-5"
+          ]
+        }
+      },
+      {
+        "id": "three-vessels",
+        "title": "Named by direction, built for pressure",
+        "body": "Arteries carry blood away from the heart under high pressure and have thick walls. The largest are elastic: they stretch with each beat and recoil between beats, which keeps the blood moving. Medium arteries are muscular and distribute blood to the regions of the body; the arterioles control how much enters each capillary bed. Capillaries are thin tubes where oxygen, nutrients and wastes are exchanged. Veins carry blood back to the heart at low pressure: their walls are thinner, their lumens are wider, and in the limbs they have valves.",
+        "evidence": [
+          "ev-artery",
+          "ev-elastic",
+          "ev-muscular",
+          "ev-arteriole",
+          "ev-exchange",
+          "ev-vein",
+          "ev-vein-wall",
+          "ev-vein-pressure",
+          "ev-valves"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            8,
+            13,
+            14,
+            15,
+            17,
+            18,
+            22,
+            24,
+            26,
+            29
+          ],
+          "open_source": [
+            "openstax-ap2e-20-1"
+          ]
+        }
+      },
+      {
+        "id": "why-the-lungs",
+        "title": "Why the lungs catch the clot",
+        "returns_to_puzzle": true,
+        "body": "A piece of clot that travels with the blood is called an embolus. From the leg to the heart the veins join into wider and wider veins, so the piece is carried along. The right atrium and the right ventricle pass it into the pulmonary trunk. There the direction changes: the pulmonary arteries branch many times into smaller arteries, arterioles and capillaries, and the smallest capillaries are barely wide enough for one red blood cell. The piece sticks in the first branch that is narrower than itself. This is a pulmonary embolism. On the model, the selected vessel is the pulmonary trunk.",
+        "patient_link": "The traveller's clot never reaches the brain or the liver: the lungs lie first on its way.",
+        "highlight": "pulmonary-trunk",
+        "evidence": [
+          "ev-embolus",
+          "ev-embolism",
+          "ev-trunk",
+          "ev-branch",
+          "ev-cap-diameter",
+          "ev-right-atrium-all"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            5,
+            8,
+            29,
+            35
+          ],
+          "open_source": [
+            "openstax-ap2e-18-5",
+            "openstax-ap2e-20-5",
+            "openstax-ap2e-20-1"
+          ]
+        }
+      },
+      {
+        "id": "detours",
+        "title": "Side by side, in a row, and with detours",
+        "body": "The systemic circulation is many circuits side by side: to the head and brain, the upper limbs, the heart itself (the coronary arteries), the kidneys, the pelvis and lower limbs. One route is different. Blood from the capillaries of the digestive tract runs in the hepatic portal vein to a second set of capillaries in the liver before it returns to the heart: a portal system. Arteries also often join one another. Such joins, called anastomoses, offer a detour if the usual path is blocked. An end artery has no such join, so blocking it cuts off the supply to the part it serves.",
+        "evidence": [
+          "ev-portal",
+          "ev-portal-caps",
+          "ev-anastomosis"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            7,
+            19,
+            20,
+            21,
+            34
+          ],
+          "open_source": [
+            "openstax-ap2e-20-5"
+          ]
+        }
+      }
+    ]
+  },
+  "why": {
+    "needs_review": true,
+    "prompt": "In your own words: why does a clot from a leg vein pass through the heart but get stuck in the lungs?",
+    "key_points": [
+      {
+        "id": "veins-widen",
+        "text": "On the way to the heart, veins join into larger veins, so the vessels only get wider."
+      },
+      {
+        "id": "right-heart",
+        "text": "The right atrium and right ventricle are wide chambers; they pump everything on into the pulmonary trunk."
+      },
+      {
+        "id": "arteries-narrow",
+        "text": "The pulmonary arteries branch again and again, down to capillaries barely wider than a red blood cell."
+      },
+      {
+        "id": "first-narrowing",
+        "text": "So the lungs are the first place on the route where the vessels become narrower than the clot."
+      }
+    ],
+    "evidence": [
+      "ev-common-iliac",
+      "ev-rv",
+      "ev-branch",
+      "ev-cap-diameter"
+    ],
+    "provenance": {
+      "lecture": 12,
+      "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+      "slides": [
+        5,
+        8,
+        29
+      ],
+      "open_source": [
+        "openstax-ap2e-20-5",
+        "openstax-ap2e-20-1"
+      ]
+    }
+  },
+  "compare": {
+    "needs_review": true,
+    "intro": "The two circulations side by side. Fill in the empty cells, then check.",
+    "columns": [
+      {
+        "id": "pulmonary",
+        "title": "Pulmonary circulation"
+      },
+      {
+        "id": "systemic",
+        "title": "Systemic circulation"
+      }
+    ],
+    "rows": [
+      {
+        "id": "starts",
+        "label": "Leaves the heart from",
+        "fill": true,
+        "cells": {
+          "pulmonary": "The right ventricle, in the pulmonary trunk",
+          "systemic": "The left ventricle, in the aorta"
+        },
+        "distractors": [
+          "The right atrium, in the venae cavae"
+        ],
+        "note": "Atria receive blood; ventricles pump it out.",
+        "evidence": [
+          "ev-rv",
+          "ev-lv"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            5,
+            6
+          ],
+          "open_source": [
+            "openstax-ap2e-19-1"
+          ]
+        }
+      },
+      {
+        "id": "returns",
+        "label": "Returns to",
+        "fill": false,
+        "cells": {
+          "pulmonary": "The left atrium, in the pulmonary veins",
+          "systemic": "The right atrium, in the superior and inferior venae cavae"
+        },
+        "evidence": [
+          "ev-pulm-veins",
+          "ev-venae-cavae"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            5,
+            6
+          ],
+          "open_source": [
+            "openstax-ap2e-20-5",
+            "openstax-ap2e-19-1"
+          ]
+        }
+      },
+      {
+        "id": "artery-blood",
+        "label": "Its arteries carry",
+        "fill": true,
+        "cells": {
+          "pulmonary": "Low-oxygen blood",
+          "systemic": "Oxygen-rich blood"
+        },
+        "distractors": [
+          "Blood that flows toward the heart"
+        ],
+        "note": "An artery is named for its direction, away from the heart, not for the oxygen in its blood.",
+        "evidence": [
+          "ev-rv",
+          "ev-artery"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            5,
+            6,
+            13
+          ],
+          "open_source": [
+            "openstax-ap2e-19-1",
+            "openstax-ap2e-20-1"
+          ]
+        }
+      },
+      {
+        "id": "exchange",
+        "label": "In its capillaries",
+        "fill": false,
+        "cells": {
+          "pulmonary": "Carbon dioxide leaves the blood and oxygen enters, in the lungs",
+          "systemic": "Oxygen and nutrients are exchanged for carbon dioxide, in the rest of the body"
+        },
+        "evidence": [
+          "ev-gas",
+          "ev-exchange"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            5,
+            6
+          ],
+          "open_source": [
+            "openstax-ap2e-19-1",
+            "openstax-ap2e-20-1"
+          ]
+        }
+      }
+    ]
+  },
+  "finish": {
+    "needs_review": true,
+    "quiz": [
+      {
+        "id": "q-artery-name",
+        "question": "The pulmonary trunk carries low-oxygen blood, yet it is an artery. Why?",
+        "options": [
+          "Because it carries blood away from the heart",
+          "Because its blood is on its way to pick up oxygen",
+          "Because it lies in the chest, close to the aorta",
+          "Because it has valves along its length"
+        ],
+        "answer": 0,
+        "explanation": "An artery is a vessel that carries blood away from the heart. The pulmonary trunk carries blood from the right ventricle toward the lungs, so it is an artery whatever the oxygen content.",
+        "source": "OpenStax Anatomy and Physiology 2e, 20.1 Structure and Function of Blood Vessels",
+        "evidence": [
+          "ev-artery",
+          "ev-rv"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            5,
+            13
+          ],
+          "open_source": [
+            "openstax-ap2e-20-1",
+            "openstax-ap2e-19-1"
+          ]
+        }
+      },
+      {
+        "id": "q-route",
+        "question": "A drop of blood is in the right femoral vein. Which list gives its way toward the lungs in the right order?",
+        "options": [
+          "Inferior vena cava, common iliac vein, right ventricle, right atrium, pulmonary veins",
+          "External iliac vein, inferior vena cava, left atrium, left ventricle, aorta",
+          "External iliac vein, common iliac vein, inferior vena cava, right atrium, right ventricle, pulmonary trunk",
+          "Common iliac vein, superior vena cava, right atrium, right ventricle, pulmonary trunk"
+        ],
+        "answer": 2,
+        "explanation": "The femoral vein becomes the external iliac vein, which joins the common iliac vein; the common iliac veins form the inferior vena cava. It enters the right atrium, and the right ventricle pumps the blood into the pulmonary trunk.",
+        "source": "OpenStax Anatomy and Physiology 2e, 20.5 Circulatory Pathways",
+        "evidence": [
+          "ev-external-iliac",
+          "ev-common-iliac",
+          "ev-venae-cavae",
+          "ev-trunk"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            5,
+            6
+          ],
+          "open_source": [
+            "openstax-ap2e-20-5",
+            "openstax-ap2e-19-1"
+          ]
+        }
+      },
+      {
+        "id": "q-portal",
+        "question": "Blood leaves the capillaries of the small intestine. Which capillaries does it pass through next, before it returns to the heart?",
+        "options": [
+          "Those of the lungs",
+          "Those of the liver",
+          "Those of the kidneys",
+          "None: it runs straight to the right atrium"
+        ],
+        "answer": 1,
+        "explanation": "Blood from the digestive tract is carried by the hepatic portal vein to the capillaries of the liver. A portal system links two capillary beds, one after the other.",
+        "source": "OpenStax Anatomy and Physiology 2e, 20.5 Circulatory Pathways",
+        "evidence": [
+          "ev-portal",
+          "ev-portal-caps"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            7,
+            34
+          ],
+          "open_source": [
+            "openstax-ap2e-20-5"
+          ]
+        }
+      },
+      {
+        "id": "q-valves",
+        "question": "In a standing person the blood in the leg veins has to rise against gravity at low pressure. What do the valves in these veins do?",
+        "options": [
+          "They contract and pump the blood upward",
+          "They slow the blood so that exchange can take place",
+          "They keep arterial blood out of the veins",
+          "They let the blood flow toward the heart but not back"
+        ],
+        "answer": 3,
+        "explanation": "Venous valves are passive flaps. They allow flow toward the heart and close when the blood starts to fall back.",
+        "source": "OpenStax Anatomy and Physiology 2e, 20.1 Structure and Function of Blood Vessels",
+        "evidence": [
+          "ev-valves",
+          "ev-vein-pressure"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            24
+          ],
+          "open_source": [
+            "openstax-ap2e-20-1"
+          ]
+        }
+      },
+      {
+        "id": "q-arm-clot",
+        "question": "A small piece of clot breaks off in a vein of the arm. Using the route of the blood, where will it be stopped?",
+        "options": [
+          "In the brain, because the arm is close to the head",
+          "In the branches of the pulmonary arteries, because arm veins also drain to the right side of the heart",
+          "In the liver, because all venous blood passes through the liver",
+          "In the capillaries of the hand"
+        ],
+        "answer": 1,
+        "explanation": "The veins of the upper limb drain through the superior vena cava into the right atrium. From there the route is the same as from the leg: right ventricle, pulmonary trunk, and pulmonary arteries that branch smaller and smaller.",
+        "source": "OpenStax Anatomy and Physiology 2e, 19.1 Heart Anatomy",
+        "evidence": [
+          "ev-svc",
+          "ev-venae-cavae",
+          "ev-rv",
+          "ev-branch"
+        ],
+        "provenance": {
+          "lecture": 12,
+          "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+          "slides": [
+            5,
+            6
+          ],
+          "open_source": [
+            "openstax-ap2e-19-1",
+            "openstax-ap2e-20-5"
+          ]
+        }
+      }
+    ],
+    "key_points": [
+      "Two circulations in series: right ventricle, lungs, left atrium; then left ventricle, body, right atrium.",
+      "Arteries carry blood away from the heart and branch smaller; veins carry it back and join into larger veins, with valves in the limbs.",
+      "Blood from a leg vein goes inferior vena cava, right atrium, right ventricle, pulmonary arteries, so a clot from the leg is stopped in the lungs."
+    ],
+    "puzzle_review": {
+      "best_option": "lungs",
+      "why": "The veins from the leg only get wider on the way to the right side of the heart, and the pulmonary arteries are the first vessels after it that branch smaller and smaller.",
+      "evidence": [
+        "ev-common-iliac",
+        "ev-trunk",
+        "ev-branch",
+        "ev-embolism"
+      ],
+      "provenance": {
+        "lecture": 12,
+        "file": "lecture_12: Lecture 12 and 13 Circulatory system",
+        "slides": [
+          5,
+          6,
+          35
+        ],
+        "open_source": [
+          "openstax-ap2e-20-5",
+          "openstax-ap2e-18-5"
+        ]
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "openstax-ap2e-19-1",
+      "title": "OpenStax Anatomy and Physiology 2e, 19.1 Heart Anatomy",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-20-1",
+      "title": "OpenStax Anatomy and Physiology 2e, 20.1 Structure and Function of Blood Vessels",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-20-5",
+      "title": "OpenStax Anatomy and Physiology 2e, 20.5 Circulatory Pathways",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-18-5",
+      "title": "OpenStax Anatomy and Physiology 2e, 18.5 Hemostasis",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/18-5-hemostasis",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-circuits",
+      "source": "openstax-ap2e-19-1",
+      "quote": "There are two distinct but linked circuits in the human circulation called the pulmonary and systemic circuits."
+    },
+    {
+      "id": "ev-rv",
+      "source": "openstax-ap2e-19-1",
+      "quote": "The right ventricle pumps deoxygenated blood into the pulmonary trunk"
+    },
+    {
+      "id": "ev-lv",
+      "source": "openstax-ap2e-19-1",
+      "quote": "The left ventricle is the major pumping chamber for the systemic circuit; it ejects blood into the aorta"
+    },
+    {
+      "id": "ev-venae-cavae",
+      "source": "openstax-ap2e-19-1",
+      "quote": "The blood in the superior and inferior venae cavae flows into the right atrium"
+    },
+    {
+      "id": "ev-gas",
+      "source": "openstax-ap2e-19-1",
+      "quote": "where gas exchange occurs: Carbon dioxide exits the blood and oxygen enters."
+    },
+    {
+      "id": "ev-ivc",
+      "source": "openstax-ap2e-19-1",
+      "quote": "The inferior vena cava drains blood from areas inferior to the diaphragm: the lower limbs and ..."
+    },
+    {
+      "id": "ev-svc",
+      "source": "openstax-ap2e-19-1",
+      "quote": "The superior vena cava drains blood from regions superior to the diaphragm: the head, neck, upper limbs, ..."
+    },
+    {
+      "id": "ev-artery",
+      "source": "openstax-ap2e-20-1",
+      "quote": "An artery is a blood vessel that conducts blood away from the heart."
+    },
+    {
+      "id": "ev-vein",
+      "source": "openstax-ap2e-20-1",
+      "quote": "A vein is a blood vessel that conducts blood toward the heart."
+    },
+    {
+      "id": "ev-elastic",
+      "source": "openstax-ap2e-20-1",
+      "quote": "The elastic recoil of the vascular wall helps to maintain the pressure gradient ..."
+    },
+    {
+      "id": "ev-muscular",
+      "source": "openstax-ap2e-20-1",
+      "quote": "For this reason, a muscular artery is also known as a distributing artery."
+    },
+    {
+      "id": "ev-arteriole",
+      "source": "openstax-ap2e-20-1",
+      "quote": "An arteriole is a very small artery that leads to a capillary."
+    },
+    {
+      "id": "ev-exchange",
+      "source": "openstax-ap2e-20-1",
+      "quote": "Exchange of gases and other substances occurs between the blood in capillaries and the surrounding cells"
+    },
+    {
+      "id": "ev-cap-diameter",
+      "source": "openstax-ap2e-20-1",
+      "quote": "the smallest are just barely wide enough for an erythrocyte to squeeze through"
+    },
+    {
+      "id": "ev-vein-wall",
+      "source": "openstax-ap2e-20-1",
+      "quote": "Their walls are considerably thinner and their lumens are correspondingly larger in diameter"
+    },
+    {
+      "id": "ev-vein-pressure",
+      "source": "openstax-ap2e-20-1",
+      "quote": "in comparison to arteries, venules and veins withstand a much lower pressure from the blood that flows through them."
+    },
+    {
+      "id": "ev-valves",
+      "source": "openstax-ap2e-20-1",
+      "quote": "many veins of the body, particularly those of the limbs, contain valves that assist the unidirectional flow"
+    },
+    {
+      "id": "ev-trunk",
+      "source": "openstax-ap2e-20-5",
+      "quote": "The single vessel exiting the right ventricle is the pulmonary trunk."
+    },
+    {
+      "id": "ev-bifurcates",
+      "source": "openstax-ap2e-20-5",
+      "quote": "it curves posteriorly and rapidly bifurcates (divides) into two branches, a left and a right pulmonary artery."
+    },
+    {
+      "id": "ev-branch",
+      "source": "openstax-ap2e-20-5",
+      "quote": "The pulmonary arteries in turn branch many times within the lung, forming a series of smaller arteries and arterioles ..."
+    },
+    {
+      "id": "ev-pulm-veins",
+      "source": "openstax-ap2e-20-5",
+      "quote": "Four pulmonary veins, two on the left and two on the right, return blood to the left atrium."
+    },
+    {
+      "id": "ev-popliteal",
+      "source": "openstax-ap2e-20-5",
+      "quote": "As the popliteal vein passes behind the knee in the popliteal region, it becomes the femoral vein."
+    },
+    {
+      "id": "ev-external-iliac",
+      "source": "openstax-ap2e-20-5",
+      "quote": "... it becomes the external iliac vein, a large vein that drains blood from the leg to the common iliac vein."
+    },
+    {
+      "id": "ev-common-iliac",
+      "source": "openstax-ap2e-20-5",
+      "quote": "... the common iliac veins come together at the level of L5 to form the inferior vena cava."
+    },
+    {
+      "id": "ev-right-atrium-all",
+      "source": "openstax-ap2e-20-5",
+      "quote": "The right atrium receives all of the systemic venous return."
+    },
+    {
+      "id": "ev-aorta",
+      "source": "openstax-ap2e-20-5",
+      "quote": "The aorta is the largest artery in the body"
+    },
+    {
+      "id": "ev-aorta-lv",
+      "source": "openstax-ap2e-20-5",
+      "quote": "It arises from the left ventricle and eventually descends to the abdominal region"
+    },
+    {
+      "id": "ev-portal",
+      "source": "openstax-ap2e-20-5",
+      "quote": "The hepatic portal vein delivers materials from these digestive and circulatory organs directly to the liver ..."
+    },
+    {
+      "id": "ev-portal-caps",
+      "source": "openstax-ap2e-20-5",
+      "quote": "Portal systems begin and end in capillaries."
+    },
+    {
+      "id": "ev-anastomosis",
+      "source": "openstax-ap2e-20-5",
+      "quote": "Anastomoses are especially common in veins, where they help maintain blood flow"
+    },
+    {
+      "id": "ev-thrombus",
+      "source": "openstax-ap2e-18-5",
+      "quote": "A thrombus (plural = thrombi) is an aggregation of platelets, erythrocytes, and even WBCs"
+    },
+    {
+      "id": "ev-embolus",
+      "source": "openstax-ap2e-18-5",
+      "quote": "When a portion of a thrombus breaks free from the vessel wall and enters the circulation ..."
+    },
+    {
+      "id": "ev-embolism",
+      "source": "openstax-ap2e-18-5",
+      "quote": "In the heart, brain, or lungs, an embolism may accordingly cause a heart attack, a stroke, or a pulmonary embolism."
+    },
+    {
+      "id": "ev-dvt",
+      "source": "openstax-ap2e-18-5",
+      "quote": "This is one of the dangers of long airplane flights in crowded conditions and may lead to deep vein thrombosis."
+    },
+    {
+      "id": "ev-stasis",
+      "source": "openstax-ap2e-18-5",
+      "quote": "These may include venous stasis, when blood in the veins, particularly in the legs, remains stationary for long periods."
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "whole-lesson",
+        "why": "Written from the cardiovascular part of Lectures 12 and 13 (one slide file, slides 3 to 38) in new words and cross-checked against the opened OpenStax pages in \"sources\". Not reviewed by a doctor."
+      },
+      {
+        "key": "puzzle.lungs",
+        "why": "PLEASE CONFIRM. The slides do not have this case: they describe a thrombus and an embolus in arteries (slide 35) and say that blood-borne tumour cells follow the venous flow to the liver and lungs (slide 51). OpenStax 18.5 names deep vein thrombosis and pulmonary embolism but no opened page says in one sentence that a piece of a leg-vein clot is stopped in the lungs. The lesson derives it from the route (leg veins, inferior vena cava, right heart, pulmonary arteries that branch smaller). The puzzle, card 3, the why step and quiz question q-arm-clot rest on this reasoning."
+      },
+      {
+        "key": "quiz.q-arm-clot",
+        "why": "A transfer question (same reasoning from an arm vein). The route through the superior vena cava to the right atrium is sourced; that the piece is stopped in the pulmonary arteries is the same derivation as in the puzzle. Take it out if a doctor does not accept the derivation."
+      },
+      {
+        "key": "explore.femoral-vein.hint",
+        "why": "The hint says the deep veins of the leg join behind the knee to form the popliteal vein. I read word for word only that the popliteal vein becomes the femoral vein (OpenStax 20.5); how the popliteal vein is formed came from a summary of that page, not from its text, and the slides do not have it. Not in the quiz."
+      },
+      {
+        "key": "card.three-vessels.volume",
+        "why": "DIFFERENCE, left out. Slide 26: about 20% of the blood is in arteries and 80% in veins. OpenStax 20.1: systemic veins contain approximately 64 percent of the blood volume. No number is in the lesson."
+      },
+      {
+        "key": "card.three-vessels.outer-coat",
+        "why": "The three coats of the vessel wall are not in the lesson. For a later lesson: the slides call the outer coat tunica adventitia, OpenStax 20.1 calls it tunica externa."
+      },
+      {
+        "key": "card.detours.end-arteries",
+        "why": "SLIDES ONLY (slides 19 to 21): anastomoses between arteries as detours, collateral circulation, end arteries. The opened page mentions anastomoses mainly for veins and has nothing on end arteries or collateral circulation. The retina example is left out. Not in the quiz."
+      },
+      {
+        "key": "card.detours.parallel",
+        "why": "SLIDES ONLY (slide 7): the list of parallel circuits of the systemic circulation."
+      },
+      {
+        "key": "card.three-vessels.elastic",
+        "why": "Slides 14 and 15: elastic arteries expand with the cardiac output and recoil between contractions, which maintains the arterial pressure. OpenStax: elastic recoil helps to maintain the pressure gradient. The lesson says \"recoil between beats, which keeps the blood moving\"."
+      },
+      {
+        "key": "puzzle.valves-option",
+        "why": "The feedback says that anything carried toward the heart passes the valves. The slides and OpenStax say only that the valves allow flow toward the heart and not back; the sentence about a clot is my inference."
+      },
+      {
+        "key": "explore.model-colours",
+        "why": "The text says veins are blue and arteries red on the model (checked in the viewer). The pulmonary trunk and arteries are drawn in blue on the model; they are accepted by id, so the colour does not matter for the task."
+      },
+      {
+        "key": "not-covered",
+        "why": "Left out of this lesson (14-step limit): the three coats of the wall (slides 10 to 12), hypertension and arteriolar tone (18), sizes of veins, venous plexuses and the named superficial veins (23 to 25), accompanying veins, heat exchange and the arteriovenous pump (27, 28), the Starling hypothesis (31, 32), arteriovenous anastomoses (33), arteriosclerosis, ischaemia and infarction (35, 36), varicose veins (37, 38), and the whole lymphoid system (39 to 53), which needs a lesson of its own."
+      },
+      {
+        "key": "explore.accept-lists",
+        "why": "Accepted: both femoral veins; both parts of the inferior vena cava; the right atrium; the right ventricle; the pulmonary trunk, its bifurcation, both pulmonary arteries and their 23 lobar and segmental branches; the four parts of the aorta."
+      }
+    ]
+  }
+}

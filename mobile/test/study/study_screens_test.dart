@@ -111,11 +111,12 @@ void main() {
     await tester.pumpAndSettle();
     final label = tester.widget<Text>(find.text('Asks about the onset of the pain'));
     expect(label.textDirection, TextDirection.ltr);
-    // the new topic is the first unseen card in curriculum order: since the Year 2 "patient first"
-    // lesson was linked, that is a lesson (before, it was the ECG trainer). A lesson title is content,
-    // so it stays English and left-to-right, like the label above.
+    // the new topic is the first unseen card in curriculum order: since the Year 1 anatomy lessons
+    // were linked, that is the first of them (before, it was the Year 2 "patient first" lesson, and
+    // before that the ECG trainer). A lesson title is content, so it stays English and left-to-right,
+    // like the label above.
     final newTitle = tester.widget<Text>(find.byKey(const ValueKey('study-new-title')));
-    expect(newTitle.data, 'Coronary circulation');
+    expect(newTitle.data, 'Where is it?');
     expect(newTitle.textDirection, TextDirection.ltr);
     await tester.scrollUntilVisible(find.byKey(const ValueKey('study-settings')), 300);
     await tester.pumpAndSettle();

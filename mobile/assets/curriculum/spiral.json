@@ -106,11 +106,57 @@
           "systems": [
             "general"
           ],
-          "status": "coming_soon",
-          "plan": {
-            "ar": "المصطلحات التشريحية ومستويات الجسم ومناطقه، كأساس لمواد التشريح اللاحقة.",
-            "en": "Anatomical terms, body planes and regions, as a base for the later anatomy subjects."
-          }
+          "status": "available",
+          "links": [
+            {
+              "kind": "patient_first_lesson",
+              "lesson_id": "bs.anat.where-is-it",
+              "title": {
+                "ar": "Where is it?",
+                "en": "Where is it?"
+              }
+            },
+            {
+              "kind": "patient_first_lesson",
+              "lesson_id": "bs.anat.bones-by-shape",
+              "title": {
+                "ar": "Bones by shape",
+                "en": "Bones by shape"
+              }
+            },
+            {
+              "kind": "patient_first_lesson",
+              "lesson_id": "bs.anat.build-the-skeleton",
+              "title": {
+                "ar": "Build the skeleton",
+                "en": "Build the skeleton"
+              }
+            },
+            {
+              "kind": "patient_first_lesson",
+              "lesson_id": "bs.anat.follow-the-blood",
+              "title": {
+                "ar": "Follow the blood",
+                "en": "Follow the blood"
+              }
+            },
+            {
+              "kind": "patient_first_lesson",
+              "lesson_id": "bs.anat.muscles-only-pull",
+              "title": {
+                "ar": "Muscles only pull",
+                "en": "Muscles only pull"
+              }
+            },
+            {
+              "kind": "patient_first_lesson",
+              "lesson_id": "bs.anat.joints",
+              "title": {
+                "ar": "Joints",
+                "en": "Joints"
+              }
+            }
+          ]
         },
         {
           "id": "y1-general-biology",
@@ -348,22 +394,6 @@
               }
             },
             {
-              "kind": "interactive_lab",
-              "lesson_id": "bs.cvs.conduction-lab",
-              "title": {
-                "ar": "Who sets the beat?",
-                "en": "Who sets the beat?"
-              }
-            },
-            {
-              "kind": "interactive_lab",
-              "lesson_id": "bs.cvs.ecg-basics-lab",
-              "title": {
-                "ar": "Read the line",
-                "en": "Read the line"
-              }
-            },
-            {
               "kind": "heart_explorer",
               "title": {
                 "ar": "مستكشف القلب ثلاثي الأبعاد",
@@ -423,6 +453,22 @@
               "title": {
                 "ar": "Cardiac Conduction System",
                 "en": "Cardiac Conduction System"
+              }
+            },
+            {
+              "kind": "interactive_lab",
+              "lesson_id": "bs.cvs.conduction-lab",
+              "title": {
+                "ar": "Who sets the beat?",
+                "en": "Who sets the beat?"
+              }
+            },
+            {
+              "kind": "interactive_lab",
+              "lesson_id": "bs.cvs.ecg-basics-lab",
+              "title": {
+                "ar": "Read the line",
+                "en": "Read the line"
               }
             }
           ],

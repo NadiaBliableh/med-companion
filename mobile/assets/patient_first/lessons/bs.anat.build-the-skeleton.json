@@ -1,0 +1,1035 @@
+{
+  "format": "patient_first",
+  "version": 1,
+  "id": "bs.anat.build-the-skeleton",
+  "title": "Build the skeleton",
+  "summary": "A broken tibia hurts, bleeds and then mends until hardly a trace is left. Build the skeleton part by part on the 3D body, then follow how a broken bone heals.",
+  "year": 1,
+  "minutes": 15,
+  "needs_review": true,
+  "course": {
+    "code": "7101101",
+    "name": "Introduction to Human Anatomy",
+    "lecture": "7 and 8",
+    "lecture_title": "Skeletal system 2 and 3: vasculature and innervation of bones, trauma to bone and bone changes; axial skeleton, appendicular skeleton, bone markings"
+  },
+  "puzzle": {
+    "needs_review": true,
+    "vignette": "A cyclist falls and breaks the shaft of the tibia. The pain is sharp at once, the leg swells and bruises, and the two ends are out of line. A doctor brings the ends back together and the leg is put in a cast. Some months later the X-ray shows hardly any trace of the break.",
+    "question": "Which idea about bone explains all of this best?",
+    "options": [
+      {
+        "id": "dead-frame",
+        "text": "Bone is a dead mineral frame; the pain and the bruise come only from the skin and muscle around it",
+        "feedback": "You pictured bone as a dead frame. Bone has its own blood vessels, which enter through small openings called nutrient foramina, and nerves that sense pain. A dead frame could not bleed or mend."
+      },
+      {
+        "id": "living-organ",
+        "text": "Bone is a living organ: it has nerves and blood vessels, and it rebuilds itself",
+        "feedback": "You pictured bone as a living organ. That fits every part of the story: pain from its nerves, bleeding from its vessels, and repair by its own cells."
+      },
+      {
+        "id": "cast-glues",
+        "text": "The cast joins the two ends; the bone itself does not change",
+        "feedback": "You gave the work to the cast. The cast only holds the ends still. The join is made by the body: a callus forms between the ends and is later replaced by bone."
+      },
+      {
+        "id": "stays-cartilage",
+        "text": "The gap fills with cartilage, which stays there for life",
+        "feedback": "You expected a permanent cartilage patch. Cartilage does appear in the callus, but it is replaced by bone, and the area is then remodelled."
+      }
+    ],
+    "evidence": [
+      "ev-nutrient",
+      "ev-nerves",
+      "ev-hematoma",
+      "ev-callus-internal",
+      "ev-callus-replaced",
+      "ev-remodel"
+    ],
+    "provenance": {
+      "lecture": 7,
+      "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+      "slides": [
+        7,
+        8,
+        9
+      ],
+      "open_source": [
+        "openstax-ap2e-6-3",
+        "openstax-ap2e-6-5"
+      ]
+    }
+  },
+  "explore": {
+    "needs_review": true,
+    "model": "body",
+    "body": {
+      "sex": "m",
+      "systems": [
+        "skeleton"
+      ]
+    },
+    "intro": "Build the skeleton in six steps, from the top down: first the axis of the body, then the girdles that hang the limbs on it. Drag to turn the model, pinch to zoom, and tap a bone to answer. Either side counts.",
+    "structures": [
+      {
+        "id": "braincase",
+        "label": "Start at the top: a bone of the braincase (neurocranium)",
+        "hint": "The skull has two parts. The braincase is the upper part that encloses the brain. The face is the other part.",
+        "fact": "The neurocranium, or braincase, encloses and protects the brain. It has eight bones: the frontal, the occipital, the sphenoid and the ethmoid, and the paired parietal and temporal bones. Their borders meet at immovable joints called sutures.",
+        "accept": [
+          "ethmoid-bone",
+          "frontal-bone",
+          "occipital-bone",
+          "parietal-bone-l",
+          "parietal-bone-r",
+          "sphenoid-bone",
+          "temporal-bone-l",
+          "temporal-bone-r"
+        ],
+        "show": "frontal-bone",
+        "evidence": [
+          "ev-skull-parts",
+          "ev-braincase-8",
+          "ev-suture"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            18,
+            19,
+            20
+          ],
+          "open_source": [
+            "openstax-ap2e-7-2"
+          ]
+        }
+      },
+      {
+        "id": "mandible",
+        "label": "Next, the face: the only bone of the skull that moves",
+        "hint": "The facial skeleton (viscerocranium) has fourteen bones. All of them are fixed by sutures except one, which you move when you speak and chew.",
+        "fact": "The mandible, the lower jaw bone, is the only movable bone of the skull. The facial skeleton has fourteen bones; the maxillae and the mandible give the face its shape.",
+        "accept": [
+          "mandible"
+        ],
+        "show": "mandible",
+        "evidence": [
+          "ev-facial-14",
+          "ev-mandible"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            21,
+            22
+          ],
+          "open_source": [
+            "openstax-ap2e-7-2"
+          ]
+        }
+      },
+      {
+        "id": "lumbar-vertebra",
+        "label": "Down the back: a lumbar vertebra",
+        "hint": "The column has three regions of separate vertebrae: cervical in the neck, thoracic in the chest, where the ribs attach, and lumbar in the lower back.",
+        "fact": "There are five lumbar vertebrae, L1 to L5, below the twelve thoracic (T1 to T12) and the seven cervical (C1 to C7). With the sacrum and the coccyx the column has 26 bones. It protects the spinal cord and supports the head and the body.",
+        "accept": [
+          "vertebra-l1",
+          "vertebra-l2",
+          "vertebra-l3",
+          "vertebra-l4",
+          "vertebra-l5"
+        ],
+        "show": "vertebra-l3",
+        "evidence": [
+          "ev-regions",
+          "ev-24-plus",
+          "ev-column-supports",
+          "ev-column-protects"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            23,
+            24
+          ],
+          "open_source": [
+            "openstax-ap2e-7-3"
+          ]
+        }
+      },
+      {
+        "id": "thoracic-cage",
+        "label": "Close the chest: a bone of the thoracic cage that is not a vertebra",
+        "hint": "The thoracic cage is made of the thoracic vertebrae at the back, the ribs around the sides, and one bone at the front.",
+        "fact": "The thoracic cage consists of the thoracic vertebrae, the ribs and the sternum. It protects the heart and the lungs.",
+        "accept": [
+          "body-of-sternum",
+          "eighth-rib-l",
+          "eighth-rib-r",
+          "eleventh-rib-l",
+          "eleventh-rib-r",
+          "fifth-rib-l",
+          "fifth-rib-r",
+          "first-rib-l",
+          "first-rib-r",
+          "fourth-rib-l",
+          "fourth-rib-r",
+          "manubrium-of-sternum",
+          "ninth-rib-l",
+          "ninth-rib-r",
+          "second-rib-l",
+          "second-rib-r",
+          "seventh-rib-l",
+          "seventh-rib-r",
+          "sixth-rib-l",
+          "sixth-rib-r",
+          "tenth-rib-l",
+          "tenth-rib-r",
+          "third-rib-l",
+          "third-rib-r",
+          "twelfth-rib-l",
+          "twelfth-rib-r",
+          "xiphoid-process"
+        ],
+        "show": "body-of-sternum",
+        "evidence": [
+          "ev-cage",
+          "ev-cage-protects"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            25
+          ],
+          "open_source": [
+            "openstax-ap2e-7-4"
+          ]
+        }
+      },
+      {
+        "id": "pectoral-girdle",
+        "label": "Hang the upper limbs: a bone of the pectoral girdle",
+        "hint": "The pectoral (shoulder) girdle attaches the upper limb to the axis. On each side it has two bones: one at the front, one on the back.",
+        "fact": "The pectoral girdle consists of the two clavicles and the two scapulae. It belongs to the appendicular skeleton, together with the bones of the limbs.",
+        "accept": [
+          "clavicle-l",
+          "clavicle-r",
+          "scapula-l",
+          "scapula-r"
+        ],
+        "show": "clavicle-r",
+        "evidence": [
+          "ev-pectoral",
+          "ev-pectoral-bones",
+          "ev-appendicular",
+          "ev-appendicular-attach"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            16,
+            27
+          ],
+          "open_source": [
+            "openstax-ap2e-8-1",
+            "openstax-ap2e-7-1"
+          ]
+        }
+      },
+      {
+        "id": "hip-bone",
+        "label": "Hang the lower limbs: a hip bone",
+        "hint": "Each lower limb is attached to the axis by one large bone at the side of the pelvis.",
+        "fact": "Each hip bone (also called the coxal bone) is formed by three parts that fuse: the ilium, the ischium and the pubis. The two hip bones, the sacrum and the coccyx together form the pelvis.",
+        "accept": [
+          "hip-bone-l",
+          "hip-bone-r"
+        ],
+        "show": "hip-bone-r",
+        "evidence": [
+          "ev-hip",
+          "ev-hip-parts",
+          "ev-pelvis"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            26
+          ],
+          "open_source": [
+            "openstax-ap2e-8-3"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "note": "The 3D body could not be opened. Read each task, decide on your answer, then show it. You can try the 3D body again at any time."
+    }
+  },
+  "explain": {
+    "needs_review": true,
+    "cards": [
+      {
+        "id": "two-parts",
+        "title": "An axis, and what hangs from it",
+        "body": "The skeleton has two parts. The axial skeleton is the axis of the body: the bones of the head (the skull), of the neck (the hyoid bone and the cervical vertebrae) and of the trunk (the ribs, the sternum, the vertebrae and the sacrum). The appendicular skeleton is the bones of the limbs, including the pectoral and pelvic girdles that attach the limbs to the axis.",
+        "evidence": [
+          "ev-axial",
+          "ev-axial-parts",
+          "ev-appendicular",
+          "ev-appendicular-attach"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            16,
+            17
+          ],
+          "open_source": [
+            "openstax-ap2e-7-1"
+          ]
+        }
+      },
+      {
+        "id": "axis-in-numbers",
+        "title": "The axis in numbers",
+        "body": "Skull: a braincase of eight bones and a facial skeleton of fourteen. Vertebral column: seven cervical, twelve thoracic and five lumbar vertebrae, then the sacrum (five fused vertebrae) and the coccyx or tailbone (four fused). That makes 24 vertebrae and 26 bones in the column. On the model, the selected bone is the sacrum.",
+        "highlight": "sacrum",
+        "evidence": [
+          "ev-braincase-8",
+          "ev-facial-14",
+          "ev-regions",
+          "ev-24-plus",
+          "ev-sacrum",
+          "ev-coccyx"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            19,
+            21,
+            23,
+            24
+          ],
+          "open_source": [
+            "openstax-ap2e-7-2",
+            "openstax-ap2e-7-3"
+          ]
+        }
+      },
+      {
+        "id": "bone-markings",
+        "title": "Bumps, hollows and holes have names",
+        "body": "The surface of a bone is marked wherever tendons, ligaments and fascia attach, and where arteries lie against the bone or enter it. Each kind of marking has a name. A head is a large, round end that forms a joint. A condyle is a rounded, knuckle-like joint surface, often one of a pair. A crest is a ridge. A tubercle is a small raised bump. A fossa is a hollow. A foramen is a passage through the bone. On the model, the selected bone is the right femur: look for its round head at the top and its two condyles at the knee end.",
+        "highlight": "femur-r",
+        "evidence": [
+          "ev-markings",
+          "ev-head",
+          "ev-condyle",
+          "ev-crest",
+          "ev-tubercle",
+          "ev-fossa",
+          "ev-foramen"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            30,
+            32,
+            33,
+            35,
+            37
+          ],
+          "open_source": [
+            "openstax-ap2e-6-3"
+          ]
+        }
+      },
+      {
+        "id": "fracture-healing",
+        "title": "A broken bone mends itself",
+        "returns_to_puzzle": true,
+        "body": "A fracture is a break in a bone. It usually brings pain, swelling, bruising, a change of shape and loss of movement; in an open fracture the bone comes through the skin. To heal well, the broken ends must first be brought back close to their normal position. This is called reduction. Cells around the break then lay down a collar of callus that holds the ends together. The callus hardens and is replaced by bone, and the area is remodelled until little sign of the break is left.",
+        "patient_link": "The cyclist's doctor reduced the fracture, the cast held it still, and the bone did the rest.",
+        "evidence": [
+          "ev-fracture",
+          "ev-open",
+          "ev-reduction-closed",
+          "ev-callus-internal",
+          "ev-callus-external",
+          "ev-callus-replaced",
+          "ev-remodel"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            8,
+            9
+          ],
+          "open_source": [
+            "openstax-ap2e-6-5"
+          ]
+        }
+      }
+    ]
+  },
+  "why": {
+    "needs_review": true,
+    "prompt": "In your own words: why are the two ends of a broken bone brought back together before the bone is left to heal?",
+    "key_points": [
+      {
+        "id": "callus-bridges",
+        "text": "Healing starts with a callus that forms between and around the broken ends and holds them together."
+      },
+      {
+        "id": "becomes-bone",
+        "text": "The callus is then replaced by bone, so the bone is rebuilt in the position the ends were held in."
+      },
+      {
+        "id": "so-reduce",
+        "text": "So the ends are first put back close to their normal position (reduction) and then kept still."
+      },
+      {
+        "id": "remodel",
+        "text": "Remodelling afterwards smooths the area, but it starts from where the ends were joined."
+      }
+    ],
+    "evidence": [
+      "ev-reduction-closed",
+      "ev-callus-internal",
+      "ev-callus-replaced",
+      "ev-remodel"
+    ],
+    "provenance": {
+      "lecture": 7,
+      "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+      "slides": [
+        9
+      ],
+      "open_source": [
+        "openstax-ap2e-6-5"
+      ]
+    }
+  },
+  "compare": {
+    "needs_review": true,
+    "intro": "The two parts of the skeleton side by side. Fill in the empty cells, then check.",
+    "columns": [
+      {
+        "id": "axial",
+        "title": "Axial skeleton"
+      },
+      {
+        "id": "appendicular",
+        "title": "Appendicular skeleton"
+      }
+    ],
+    "rows": [
+      {
+        "id": "contains",
+        "label": "It consists of",
+        "fill": true,
+        "cells": {
+          "axial": "The skull, the vertebral column and the thoracic cage",
+          "appendicular": "The bones of the limbs and the girdles that attach them"
+        },
+        "distractors": [
+          "The bones of the limbs only, without the girdles"
+        ],
+        "note": "The girdles belong to the appendicular skeleton, not to the axis.",
+        "evidence": [
+          "ev-axial-parts",
+          "ev-appendicular",
+          "ev-appendicular-attach"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            16
+          ],
+          "open_source": [
+            "openstax-ap2e-7-1"
+          ]
+        }
+      },
+      {
+        "id": "examples",
+        "label": "Examples",
+        "fill": false,
+        "cells": {
+          "axial": "Mandible, hyoid bone, sternum, ribs, sacrum",
+          "appendicular": "Clavicle, scapula, hip bone, femur"
+        },
+        "evidence": [
+          "ev-axial",
+          "ev-pectoral-bones",
+          "ev-hip"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            16,
+            17,
+            26,
+            27
+          ],
+          "open_source": [
+            "openstax-ap2e-7-1",
+            "openstax-ap2e-8-1",
+            "openstax-ap2e-8-3"
+          ]
+        }
+      },
+      {
+        "id": "job",
+        "label": "What it does",
+        "fill": false,
+        "cells": {
+          "axial": "Encloses the brain, the spinal cord, the heart and the lungs",
+          "appendicular": "Carries the limbs: each girdle attaches a limb to the axis"
+        },
+        "evidence": [
+          "ev-column-protects",
+          "ev-cage-protects",
+          "ev-pectoral",
+          "ev-hip"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            19,
+            23,
+            25,
+            26,
+            27
+          ],
+          "open_source": [
+            "openstax-ap2e-7-2",
+            "openstax-ap2e-7-3",
+            "openstax-ap2e-7-4",
+            "openstax-ap2e-8-1",
+            "openstax-ap2e-8-3"
+          ]
+        }
+      }
+    ]
+  },
+  "finish": {
+    "needs_review": true,
+    "quiz": [
+      {
+        "id": "q-scapula",
+        "question": "The scapula lies on the back of the trunk, over the ribs. Which part of the skeleton does it belong to, and why?",
+        "options": [
+          "The axial skeleton, because it lies on the trunk",
+          "The appendicular skeleton, because it is part of the girdle that attaches the upper limb",
+          "The axial skeleton, because it protects the lungs",
+          "Neither: girdles are counted separately from both parts"
+        ],
+        "answer": 1,
+        "explanation": "The scapula and the clavicle form the pectoral girdle, which attaches the upper limb to the axis. The girdles are part of the appendicular skeleton, wherever they lie.",
+        "source": "OpenStax Anatomy and Physiology 2e, 8.1 The Pectoral Girdle",
+        "evidence": [
+          "ev-pectoral",
+          "ev-pectoral-bones",
+          "ev-appendicular-attach"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            16,
+            27
+          ],
+          "open_source": [
+            "openstax-ap2e-8-1",
+            "openstax-ap2e-7-1"
+          ]
+        }
+      },
+      {
+        "id": "q-t12-l1",
+        "question": "A report describes a fracture \"at the junction of T12 and L1\". Where is that?",
+        "options": [
+          "Between the last vertebra of the neck and the first of the chest",
+          "Between the last vertebra of the chest and the first of the lower back",
+          "Between the last vertebra of the lower back and the sacrum",
+          "Between the skull and the first vertebra of the neck"
+        ],
+        "answer": 1,
+        "explanation": "The thoracic vertebrae are T1 to T12 and the lumbar vertebrae are L1 to L5, so T12 is the last vertebra of the chest and L1 is the first of the lower back.",
+        "source": "OpenStax Anatomy and Physiology 2e, 7.3 The Vertebral Column",
+        "evidence": [
+          "ev-regions"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            23
+          ],
+          "open_source": [
+            "openstax-ap2e-7-3"
+          ]
+        }
+      },
+      {
+        "id": "q-skull-joints",
+        "question": "Which bone of the skull moves when you chew, and how are the other bones of the skull joined?",
+        "options": [
+          "The maxilla moves; the others are joined by cartilage plates that slide",
+          "The mandible moves; the others are joined by sutures, which do not move",
+          "The temporal bone moves; the others are joined by sutures, which do not move",
+          "The mandible moves; the others are joined by small hinge joints"
+        ],
+        "answer": 1,
+        "explanation": "The mandible is the only movable bone of the skull. The other bones meet at sutures, which are immovable joints.",
+        "source": "OpenStax Anatomy and Physiology 2e, 7.2 The Skull",
+        "evidence": [
+          "ev-mandible",
+          "ev-suture"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            19,
+            21
+          ],
+          "open_source": [
+            "openstax-ap2e-7-2"
+          ]
+        }
+      },
+      {
+        "id": "q-healing-order",
+        "question": "A fracture has been reduced and the limb is held still. What happens at the break, in the right order?",
+        "options": [
+          "Bone is laid down at once; a callus forms around it later; the callus stays for life",
+          "A callus forms and holds the ends together; the callus is replaced by bone; the area is remodelled",
+          "The area is remodelled first; then a callus forms; then the callus turns into cartilage",
+          "The ends fuse directly with no new tissue between them; nothing is remodelled"
+        ],
+        "answer": 1,
+        "explanation": "A callus first bridges the broken ends. It is then replaced by bone, and remodelling follows, so that in time little sign of the fracture is left.",
+        "source": "OpenStax Anatomy and Physiology 2e, 6.5 Fractures: Bone Repair",
+        "evidence": [
+          "ev-callus-internal",
+          "ev-callus-external",
+          "ev-callus-replaced",
+          "ev-remodel"
+        ],
+        "provenance": {
+          "lecture": 7,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            9
+          ],
+          "open_source": [
+            "openstax-ap2e-6-5"
+          ]
+        }
+      },
+      {
+        "id": "q-hip-bone",
+        "question": "In an adult, the ilium, the ischium and the pubis are not three separate bones. What are they?",
+        "options": [
+          "The three parts that have fused to form one hip bone",
+          "The three bones of the pectoral girdle",
+          "The lowest three vertebrae of the column",
+          "Three names for the sacrum"
+        ],
+        "answer": 0,
+        "explanation": "Each hip bone is formed by three parts that fuse: the ilium, the ischium and the pubis. The hip bone attaches the lower limb to the axis.",
+        "source": "OpenStax Anatomy and Physiology 2e, 8.3 The Pelvic Girdle and Pelvis",
+        "evidence": [
+          "ev-hip",
+          "ev-hip-parts"
+        ],
+        "provenance": {
+          "lecture": 8,
+          "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+          "slides": [
+            26
+          ],
+          "open_source": [
+            "openstax-ap2e-8-3"
+          ]
+        }
+      }
+    ],
+    "key_points": [
+      "Axial skeleton: skull, vertebral column and thoracic cage. Appendicular skeleton: the limb bones and the pectoral and pelvic girdles that attach them.",
+      "The column has 7 cervical, 12 thoracic and 5 lumbar vertebrae, then the sacrum and the coccyx; the skull has a braincase of 8 bones and a face of 14, and only the mandible moves.",
+      "Bone is living tissue: a fracture is reduced, a callus joins the ends, bone replaces the callus, and the area is remodelled."
+    ],
+    "puzzle_review": {
+      "best_option": "living-organ",
+      "why": "Bone has its own vessels and nerves, so it bleeds and hurts when it breaks, and its own cells build a callus and then new bone.",
+      "evidence": [
+        "ev-nutrient",
+        "ev-nerves",
+        "ev-callus-replaced"
+      ],
+      "provenance": {
+        "lecture": 7,
+        "file": "lecture_07: Lecture 7 and 8 Skeletal system 2 and 3",
+        "slides": [
+          7,
+          9
+        ],
+        "open_source": [
+          "openstax-ap2e-6-3",
+          "openstax-ap2e-6-5"
+        ]
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "openstax-ap2e-7-1",
+      "title": "OpenStax Anatomy and Physiology 2e, 7.1 Divisions of the Skeletal System",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-1-divisions-of-the-skeletal-system",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-7-2",
+      "title": "OpenStax Anatomy and Physiology 2e, 7.2 The Skull",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-7-3",
+      "title": "OpenStax Anatomy and Physiology 2e, 7.3 The Vertebral Column",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-7-4",
+      "title": "OpenStax Anatomy and Physiology 2e, 7.4 The Thoracic Cage",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-4-the-thoracic-cage",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-8-1",
+      "title": "OpenStax Anatomy and Physiology 2e, 8.1 The Pectoral Girdle",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-1-the-pectoral-girdle",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-8-3",
+      "title": "OpenStax Anatomy and Physiology 2e, 8.3 The Pelvic Girdle and Pelvis",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-3-the-pelvic-girdle-and-pelvis",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-6-5",
+      "title": "OpenStax Anatomy and Physiology 2e, 6.5 Fractures: Bone Repair",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/6-5-fractures-bone-repair",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-6-3",
+      "title": "OpenStax Anatomy and Physiology 2e, 6.3 Bone Structure",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/6-3-bone-structure",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-axial",
+      "source": "openstax-ap2e-7-1",
+      "quote": "The axial skeleton includes all bones of the head, neck, chest, and back"
+    },
+    {
+      "id": "ev-axial-parts",
+      "source": "openstax-ap2e-7-1",
+      "quote": "The axial skeleton of the adult consists of 80 bones, including the skull, the vertebral column, and the thoracic cage."
+    },
+    {
+      "id": "ev-appendicular",
+      "source": "openstax-ap2e-7-1",
+      "quote": "The appendicular skeleton includes all bones of the upper and lower limbs,"
+    },
+    {
+      "id": "ev-appendicular-attach",
+      "source": "openstax-ap2e-7-1",
+      "quote": "plus the bones that attach each limb to the axial skeleton."
+    },
+    {
+      "id": "ev-skull-parts",
+      "source": "openstax-ap2e-7-2",
+      "quote": "It is subdivided into the facial bones and the brain case, or cranial vault"
+    },
+    {
+      "id": "ev-braincase-8",
+      "source": "openstax-ap2e-7-2",
+      "quote": "The brain case consists of eight bones."
+    },
+    {
+      "id": "ev-facial-14",
+      "source": "openstax-ap2e-7-2",
+      "quote": "The facial bones include 14 bones, with six paired bones and two unpaired bones."
+    },
+    {
+      "id": "ev-mandible",
+      "source": "openstax-ap2e-7-2",
+      "quote": "The 22nd bone is the mandible (lower jaw), which is the only moveable bone of the skull."
+    },
+    {
+      "id": "ev-suture",
+      "source": "openstax-ap2e-7-2",
+      "quote": "A suture is an immobile joint between adjacent bones of the skull."
+    },
+    {
+      "id": "ev-column-supports",
+      "source": "openstax-ap2e-7-3",
+      "quote": "It is a flexible column that supports the head, neck, and body and allows for their movements."
+    },
+    {
+      "id": "ev-column-protects",
+      "source": "openstax-ap2e-7-3",
+      "quote": "It also protects the spinal cord, which passes down the back through openings in the vertebrae."
+    },
+    {
+      "id": "ev-regions",
+      "source": "openstax-ap2e-7-3",
+      "quote": "three regions: cervical C1–C7 vertebrae, thoracic T1–T12 vertebrae, and lumbar L1–L5 vertebrae."
+    },
+    {
+      "id": "ev-24-plus",
+      "source": "openstax-ap2e-7-3",
+      "quote": "The adult vertebral column consists of 24 vertebrae, plus the sacrum and coccyx."
+    },
+    {
+      "id": "ev-sacrum",
+      "source": "openstax-ap2e-7-3",
+      "quote": "It is formed by the fusion of five sacral vertebrae, a process that does not begin until after the age of 20."
+    },
+    {
+      "id": "ev-coccyx",
+      "source": "openstax-ap2e-7-3",
+      "quote": "The coccyx, or tailbone, is derived from the fusion of four very small coccygeal vertebrae"
+    },
+    {
+      "id": "ev-cage",
+      "source": "openstax-ap2e-7-4",
+      "quote": "It consists of the 12 pairs of ribs with their costal cartilages and the sternum"
+    },
+    {
+      "id": "ev-cage-protects",
+      "source": "openstax-ap2e-7-4",
+      "quote": "The thoracic cage protects the heart and lungs."
+    },
+    {
+      "id": "ev-pectoral",
+      "source": "openstax-ap2e-8-1",
+      "quote": "The bones that attach each upper limb to the axial skeleton form the pectoral girdle (shoulder girdle)."
+    },
+    {
+      "id": "ev-pectoral-bones",
+      "source": "openstax-ap2e-8-1",
+      "quote": "This consists of two bones, the scapula and clavicle."
+    },
+    {
+      "id": "ev-hip",
+      "source": "openstax-ap2e-8-3",
+      "quote": "The pelvic girdle (hip girdle) is formed by a single bone, the hip bone or coxal bone"
+    },
+    {
+      "id": "ev-hip-parts",
+      "source": "openstax-ap2e-8-3",
+      "quote": "These bony components are the ilium, ischium, and pubis."
+    },
+    {
+      "id": "ev-pelvis",
+      "source": "openstax-ap2e-8-3",
+      "quote": "The pelvis consists of four bones: the right and left hip bones, the sacrum, and the coccyx."
+    },
+    {
+      "id": "ev-fracture",
+      "source": "openstax-ap2e-6-5",
+      "quote": "A fracture is a broken bone."
+    },
+    {
+      "id": "ev-reduction-closed",
+      "source": "openstax-ap2e-6-5",
+      "quote": "set into its natural position without surgery, the procedure is called a closed reduction"
+    },
+    {
+      "id": "ev-open",
+      "source": "openstax-ap2e-6-5",
+      "quote": "A fracture in which at least one end of the broken bone tears through the skin; carries a high risk of infection."
+    },
+    {
+      "id": "ev-hematoma",
+      "source": "openstax-ap2e-6-5",
+      "quote": "the clotting blood forms a fracture hematoma"
+    },
+    {
+      "id": "ev-callus-internal",
+      "source": "openstax-ap2e-6-5",
+      "quote": "secreting a fibrocartilaginous matrix between the two ends of the broken bone."
+    },
+    {
+      "id": "ev-callus-external",
+      "source": "openstax-ap2e-6-5",
+      "quote": "the periosteal chondrocytes and osteoblasts create an external callus of hyaline cartilage and bone."
+    },
+    {
+      "id": "ev-callus-replaced",
+      "source": "openstax-ap2e-6-5",
+      "quote": "The cartilage in the calli is replaced by trabecular bone via endochondral ossification."
+    },
+    {
+      "id": "ev-remodel",
+      "source": "openstax-ap2e-6-5",
+      "quote": "but quite often, that region undergoes remodeling."
+    },
+    {
+      "id": "ev-nutrient",
+      "source": "openstax-ap2e-6-3",
+      "quote": "The arteries enter through the nutrient foramen (plural = foramina), small openings in the diaphysis."
+    },
+    {
+      "id": "ev-nerves",
+      "source": "openstax-ap2e-6-3",
+      "quote": "The periosteum contains blood vessels, nerves, and lymphatic vessels that nourish compact bone."
+    },
+    {
+      "id": "ev-markings",
+      "source": "openstax-ap2e-6-3",
+      "quote": "There are three general classes of bone markings: (1) articulations, (2) projections, and (3) holes."
+    },
+    {
+      "id": "ev-head",
+      "source": "openstax-ap2e-6-3",
+      "quote": "Prominent rounded surface"
+    },
+    {
+      "id": "ev-condyle",
+      "source": "openstax-ap2e-6-3",
+      "quote": "Rounded surface"
+    },
+    {
+      "id": "ev-crest",
+      "source": "openstax-ap2e-6-3",
+      "quote": "Ridge"
+    },
+    {
+      "id": "ev-tubercle",
+      "source": "openstax-ap2e-6-3",
+      "quote": "Small, rounded process"
+    },
+    {
+      "id": "ev-fossa",
+      "source": "openstax-ap2e-6-3",
+      "quote": "Elongated basin"
+    },
+    {
+      "id": "ev-foramen",
+      "source": "openstax-ap2e-6-3",
+      "quote": "Hole through bone"
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "whole-lesson",
+        "why": "Written from Lectures 7 and 8 of the course (one slide file) in new words and cross-checked against the opened OpenStax pages in \"sources\". Not reviewed by a doctor."
+      },
+      {
+        "key": "explore.hip-bone.girdle",
+        "why": "DIFFERENCE. Slide 26: the pelvic girdle consists of the two hip bones, the sacrum and the coccyx. OpenStax 8.3: the pelvic girdle is the hip bone alone, and the two hip bones with the sacrum and coccyx form the pelvis. The lesson uses \"hip bone\" for the task and \"pelvis\" for the four bones, and does not say which bones the pelvic girdle has. No quiz question asks it."
+      },
+      {
+        "key": "card.two-parts.neck",
+        "why": "The slide lists the hyoid bone and the cervical vertebrae for the neck, and the sacrum with the trunk; the coccyx is not on that slide. OpenStax 7.1 lists skull, vertebral column and thoracic cage. Both wordings are used (card 1 and the compare step)."
+      },
+      {
+        "key": "explore.braincase",
+        "why": "Slide 19 says eight bones, two of them paired, without listing them on the text slide (they are in a picture). The list in the lesson (frontal, occipital, sphenoid, ethmoid, two parietal, two temporal) matches the bones named on slide 20 and the count on the opened page, but the opened quote gives only the number eight."
+      },
+      {
+        "key": "explore.mandible.face-shape",
+        "why": "SLIDES ONLY (slide 21): the maxillae and the mandible give the face its shape. The opened page gives the number of facial bones and the mandible as the only movable bone."
+      },
+      {
+        "key": "card.fracture-healing.signs",
+        "why": "SLIDES ONLY. The list of signs (pain, swelling, bruising, deformity, loss of movement) is from slide 8. \"After several months little evidence remains, especially in young people\" is from slide 9; OpenStax 6.5 gives no total healing time. The lesson says \"some months later\" in the story and gives no number."
+      },
+      {
+        "key": "card.fracture-healing.callus",
+        "why": "Slide 9: fibroblasts lay down collagen, forming a collar of callus, which calcifies and is replaced by bone. OpenStax 6.5: a fracture hematoma first, then internal and external calli of cartilage and bone, replaced by trabecular bone, then remodelling. The lesson keeps to what both say (callus, replaced by bone, remodelling) and names the hematoma only as evidence for bleeding."
+      },
+      {
+        "key": "card.bone-markings",
+        "why": "Six markings are named (head, condyle, crest, tubercle, fossa, foramen). DIFFERENCE for one that is left out: slide 32 calls a tuberosity a large rounded elevation, OpenStax 6.3 calls it a rough surface. The other markings of slides 31 to 37 (capitulum, trochlea, notch, epicondyle, spine, facet, spinous process, groove, line, malleolus, protuberance, trochanter) are not in the lesson. Not in the quiz."
+      },
+      {
+        "key": "card.bone-markings.femur",
+        "why": "The femur is selected on the model as the example (head and condyles). The slides give the head of the humerus and the femoral condyles as examples."
+      },
+      {
+        "key": "puzzle.pain",
+        "why": "Slide 6 says the periosteum is rich in sensory nerves and that this explains the acute pain of fractures, while bone itself has few sensory endings. OpenStax 6.3 says only that the periosteum contains nerves and that the nerves sense pain. The lesson says \"nerves that sense pain\" and does not single out the periosteum."
+      },
+      {
+        "key": "not-covered",
+        "why": "Left out of this lesson (14-step limit): the arteries, veins and lymph vessels of bone in detail (slides 3 to 5), bone atrophy and hypertrophy (slide 7), osteoporosis (slide 10), sternal puncture (slide 11), displacement of epiphyses (slide 12; used as a note in the lesson \"Bones by shape\"), avascular necrosis (slide 13), calvaria and cranial base (slide 20), segments and bones of the limbs and the rule of two phalanges in the thumb and big toe (slides 28 and 29), accessory and heterotopic bones (slides 38 and 39). These could make a second lesson on Lecture 7."
+      },
+      {
+        "key": "explore.accept-lists",
+        "why": "Accepted: 8 braincase bones; the mandible; L1 to L5; 24 ribs and the 3 parts of the sternum (costal cartilages are not accepted: they are not bone); both clavicles and scapulae; both hip bones."
+      }
+    ]
+  }
+}

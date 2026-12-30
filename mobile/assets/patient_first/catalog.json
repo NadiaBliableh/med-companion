@@ -8,6 +8,48 @@
       "minutes": 15,
       "status": "available",
       "asset": "assets/patient_first/lessons/bs.cvs.coronary-circulation.json"
+    },
+    {
+      "id": "bs.anat.where-is-it",
+      "title": "Where is it?",
+      "minutes": 15,
+      "status": "available",
+      "asset": "assets/patient_first/lessons/bs.anat.where-is-it.json"
+    },
+    {
+      "id": "bs.anat.bones-by-shape",
+      "title": "Bones by shape",
+      "minutes": 15,
+      "status": "available",
+      "asset": "assets/patient_first/lessons/bs.anat.bones-by-shape.json"
+    },
+    {
+      "id": "bs.anat.build-the-skeleton",
+      "title": "Build the skeleton",
+      "minutes": 15,
+      "status": "available",
+      "asset": "assets/patient_first/lessons/bs.anat.build-the-skeleton.json"
+    },
+    {
+      "id": "bs.anat.follow-the-blood",
+      "title": "Follow the blood",
+      "minutes": 15,
+      "status": "available",
+      "asset": "assets/patient_first/lessons/bs.anat.follow-the-blood.json"
+    },
+    {
+      "id": "bs.anat.muscles-only-pull",
+      "title": "Muscles only pull",
+      "minutes": 15,
+      "status": "available",
+      "asset": "assets/patient_first/lessons/bs.anat.muscles-only-pull.json"
+    },
+    {
+      "id": "bs.anat.joints",
+      "title": "Joints",
+      "minutes": 15,
+      "status": "available",
+      "asset": "assets/patient_first/lessons/bs.anat.joints.json"
     }
   ]
 }

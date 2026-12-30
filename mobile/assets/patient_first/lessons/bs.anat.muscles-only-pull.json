@@ -1,0 +1,994 @@
+{
+  "format": "patient_first",
+  "version": 1,
+  "id": "bs.anat.muscles-only-pull",
+  "title": "Muscles only pull",
+  "summary": "A muscle can pull but never push, yet you can both bend and straighten your elbow. Find the muscles that do it on the 3D body, then see how muscles share the work of one movement.",
+  "year": 1,
+  "minutes": 15,
+  "needs_review": true,
+  "course": {
+    "code": "7101101",
+    "name": "Introduction to Human Anatomy",
+    "lecture": "10 and 11",
+    "lecture_title": "Muscular system"
+  },
+  "puzzle": {
+    "needs_review": true,
+    "vignette": "Bend your elbow and feel the front of your arm: the biceps brachii hardens and shortens as it pulls the forearm up. Now put your hand on a door and push it open. Your elbow straightens with force. But skeletal muscles work by contracting: they pull, and they never push.",
+    "question": "If muscles only pull, what straightens the elbow?",
+    "options": [
+      {
+        "id": "biceps-pushes",
+        "text": "The biceps lengthens and pushes the forearm away",
+        "feedback": "You let the biceps push. A muscle can only pull its two ends toward each other. When the biceps lengthens it is giving way, not pushing."
+      },
+      {
+        "id": "other-muscle",
+        "text": "A second muscle on the back of the arm pulls the forearm the other way",
+        "feedback": "You looked for a second muscle. That is the answer: the triceps brachii lies on the back of the arm and pulls the forearm into extension. Each of the two only pulls."
+      },
+      {
+        "id": "gravity",
+        "text": "Nothing in the arm: the biceps relaxes and gravity does the rest",
+        "feedback": "You left it to gravity. Gravity can lower the forearm, but it cannot push a door open. A movement with force needs a muscle that pulls in that direction."
+      },
+      {
+        "id": "joint-springs",
+        "text": "The elbow joint springs back by itself, like a hinge with a spring",
+        "feedback": "You gave the work to the joint. A joint allows movement but does not produce it. Movement comes from muscles pulling on the bones."
+      }
+    ],
+    "evidence": [
+      "ev-pair",
+      "ev-antagonist",
+      "ev-contract"
+    ],
+    "provenance": {
+      "lecture": 10,
+      "file": "lecture_10: Lecture 10 and 11 Muscular system",
+      "slides": [
+        22,
+        33,
+        34
+      ],
+      "open_source": [
+        "openstax-ap2e-11-1",
+        "openstax-ap2e-10-2"
+      ]
+    }
+  },
+  "explore": {
+    "needs_review": true,
+    "model": "body",
+    "body": {
+      "sex": "m",
+      "systems": [
+        "muscles"
+      ]
+    },
+    "intro": "Six muscles. The first two answer the puzzle; the other four show how a muscle's shape and name tell you what it does. Drag to turn the model: one of the six is on the back of the arm. Either side counts.",
+    "structures": [
+      {
+        "id": "biceps-brachii",
+        "label": "The prime mover when you lift a cup to your mouth: biceps brachii",
+        "hint": "It lies on the front of the arm, between the shoulder and the elbow, and it has two heads.",
+        "fact": "The biceps brachii flexes the forearm. In lifting a cup it is the prime mover, or agonist: the main muscle that produces the movement. It is fusiform (spindle-shaped), with a thick belly and tapered ends, and \"biceps\" means two heads.",
+        "accept": [
+          "long-head-of-biceps-brachii-l",
+          "long-head-of-biceps-brachii-r",
+          "short-head-of-biceps-brachii-l",
+          "short-head-of-biceps-brachii-r"
+        ],
+        "show": "long-head-of-biceps-brachii-r",
+        "evidence": [
+          "ev-cup",
+          "ev-prime",
+          "ev-pair",
+          "ev-bi-tri",
+          "ev-fusiform"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            19,
+            20,
+            33
+          ],
+          "open_source": [
+            "openstax-ap2e-11-1",
+            "openstax-ap2e-11-2"
+          ]
+        }
+      },
+      {
+        "id": "triceps-brachii",
+        "label": "Its antagonist, the muscle that straightens the elbow: triceps brachii",
+        "hint": "Turn the model. It is the large muscle on the back of the arm, and it has three heads.",
+        "fact": "The triceps brachii extends the forearm. It is the antagonist of the biceps: a muscle with the opposite action. When you push the door, the roles change: the triceps is the prime mover and the biceps is the antagonist.",
+        "accept": [
+          "lateral-head-of-triceps-brachii-l",
+          "lateral-head-of-triceps-brachii-r",
+          "long-head-of-triceps-brachii-l",
+          "long-head-of-triceps-brachii-r",
+          "medial-head-of-triceps-brachii-l",
+          "medial-head-of-triceps-brachii-r"
+        ],
+        "show": "lateral-head-of-triceps-brachii-r",
+        "evidence": [
+          "ev-pair",
+          "ev-antagonist",
+          "ev-bi-tri"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            20,
+            34
+          ],
+          "open_source": [
+            "openstax-ap2e-11-1",
+            "openstax-ap2e-11-2"
+          ]
+        }
+      },
+      {
+        "id": "deltoid",
+        "label": "A feather-like (pennate) muscle with fibres at many angles: the deltoid",
+        "hint": "It covers the shoulder like a cap.",
+        "fact": "In a pennate muscle the fibres run at an angle into a tendon, like the barbs of a feather. The deltoid is multipennate: it has several such sets of fibres.",
+        "accept": [
+          "acromial-part-of-deltoid-muscle-l",
+          "acromial-part-of-deltoid-muscle-r",
+          "clavicular-part-of-deltoid-muscle-l",
+          "clavicular-part-of-deltoid-muscle-r",
+          "deltoid-fascia-l",
+          "deltoid-fascia-r",
+          "scapular-spinal-part-of-deltoid-muscle-l",
+          "scapular-spinal-part-of-deltoid-muscle-r"
+        ],
+        "show": "acromial-part-of-deltoid-muscle-r",
+        "evidence": [
+          "ev-pennate",
+          "ev-deltoid"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            19
+          ],
+          "open_source": [
+            "openstax-ap2e-11-1"
+          ]
+        }
+      },
+      {
+        "id": "pectoralis-major",
+        "label": "A convergent muscle: broad on the chest, narrow at the arm. Pectoralis major",
+        "hint": "It is the large muscle on the front of the chest. Its fibres run from a wide area toward one tendon.",
+        "fact": "A convergent muscle arises from a broad area and its fibres come together to a single tendon. The pectoralis major is the example in the lecture; \"major\" means the larger of two.",
+        "accept": [
+          "abdominal-part-of-pectoralis-major-muscle-l",
+          "abdominal-part-of-pectoralis-major-muscle-r",
+          "clavicular-head-of-pectoralis-major-muscle-l",
+          "clavicular-head-of-pectoralis-major-muscle-r",
+          "sternocostal-head-of-pectoralis-major-muscle-l",
+          "sternocostal-head-of-pectoralis-major-muscle-r"
+        ],
+        "show": "sternocostal-head-of-pectoralis-major-muscle-r",
+        "evidence": [
+          "ev-convergent"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            18,
+            20
+          ],
+          "open_source": [
+            "openstax-ap2e-11-1"
+          ]
+        }
+      },
+      {
+        "id": "external-oblique",
+        "label": "A broad, flat muscle of the abdominal wall: the external oblique",
+        "hint": "It covers the side and the front of the abdomen. Its fibres run at an angle, which is what \"oblique\" means.",
+        "fact": "Flat muscles have parallel fibres and often end in a flat sheet of tendon called an aponeurosis. The aponeurosis of the external oblique reaches the midline at the front of the abdomen.",
+        "accept": [
+          "external-abdominal-oblique-muscle-l",
+          "external-abdominal-oblique-muscle-r"
+        ],
+        "show": "external-abdominal-oblique-muscle-r",
+        "evidence": [
+          "ev-oblique",
+          "ev-aponeurosis"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            12,
+            14,
+            19
+          ],
+          "open_source": [
+            "openstax-ap2e-11-2",
+            "openstax-ap2e-10-2"
+          ]
+        }
+      },
+      {
+        "id": "rectus-femoris",
+        "label": "Read the name, then find it: rectus femoris",
+        "hint": "\"Rectus\" means straight and \"femoris\" means of the femur: the straight muscle on the front of the thigh.",
+        "fact": "Muscles are named for what they do, where they attach, where they lie, their shape, their size or the number of their heads. Rectus femoris: the straight muscle of the thigh. In the lecture it is also the example of a bipennate muscle.",
+        "accept": [
+          "rectus-femoris-muscle-l",
+          "rectus-femoris-muscle-r"
+        ],
+        "show": "rectus-femoris-muscle-r",
+        "evidence": [
+          "ev-rectus-femoris",
+          "ev-naming",
+          "ev-naming-2"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            15,
+            17,
+            19
+          ],
+          "open_source": [
+            "openstax-ap2e-11-1",
+            "openstax-ap2e-11-2"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "note": "The 3D body could not be opened. Read each task, decide on your answer, then show it. You can try the 3D body again at any time."
+    }
+  },
+  "explain": {
+    "needs_review": true,
+    "cards": [
+      {
+        "id": "pull-in-pairs",
+        "title": "They pull, so they work in teams",
+        "returns_to_puzzle": true,
+        "body": "When a muscle contracts, it pulls its more movable attachment (the insertion, usually the distal one) toward its fixed attachment (the origin, usually the proximal one). It cannot push it back. So every movement has a team. The prime mover, or agonist, does most of the work. The antagonist has the opposite action and lets go gradually, which makes the movement smooth. Synergists help the prime mover. Fixators hold the origin of the prime mover steady. On the model, the selected muscle is the triceps.",
+        "patient_link": "At your elbow the biceps and the triceps take turns: whichever pulls is the prime mover, and the other one is its antagonist.",
+        "highlight": "lateral-head-of-triceps-brachii-r",
+        "evidence": [
+          "ev-insertion",
+          "ev-origin",
+          "ev-prime",
+          "ev-antagonist",
+          "ev-synergist",
+          "ev-fixator",
+          "ev-pair"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            22,
+            23,
+            33,
+            34,
+            35,
+            36
+          ],
+          "open_source": [
+            "openstax-ap2e-11-1"
+          ]
+        }
+      },
+      {
+        "id": "kinds-of-contraction",
+        "title": "A muscle can work without shortening",
+        "body": "Even a relaxed muscle of an awake person is slightly contracted. This muscle tone moves nothing, but it steadies the joints and holds the posture. Active contractions are of two kinds. In an isometric contraction the tension rises but the length stays the same and nothing moves, as when you hold a bag still. In an isotonic contraction the length changes: the muscle shortens while it pulls (concentric), or it lengthens while it still pulls (eccentric), as the biceps does when you lower a cup slowly.",
+        "evidence": [
+          "ev-tone",
+          "ev-isometric",
+          "ev-isometric-posture",
+          "ev-concentric",
+          "ev-eccentric",
+          "ev-eccentric-ex"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            26,
+            27,
+            28,
+            29
+          ],
+          "open_source": [
+            "openstax-ap2e-10-4"
+          ]
+        }
+      },
+      {
+        "id": "built-in-bundles",
+        "title": "Belly, tendon and bundles",
+        "body": "A skeletal muscle has a fleshy, red belly that contracts, and most have white tendons that attach it. A tendon in the form of a flat sheet is an aponeurosis. Inside, the muscle is built in bundles: each muscle fibre (one long cell with many nuclei) is wrapped in endomysium; a bundle of fibres, a fascicle, in perimysium; and the whole muscle in epimysium. Inside each fibre, thick (myosin) and thin (actin) filaments slide along each other, and that is the contraction.",
+        "evidence": [
+          "ev-epimysium",
+          "ev-perimysium",
+          "ev-fascicle",
+          "ev-endomysium",
+          "ev-aponeurosis",
+          "ev-filaments"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            7,
+            8,
+            9,
+            10,
+            12
+          ],
+          "open_source": [
+            "openstax-ap2e-10-2"
+          ]
+        }
+      },
+      {
+        "id": "motor-units",
+        "title": "One nerve cell, many fibres; and three kinds of muscle",
+        "body": "A motor neuron and the muscle fibres it controls form a motor unit, and those fibres contract together. Where movements are precise, as in the eye and the hand, a unit has only a few fibres. In the large muscles of the trunk and thigh one neuron supplies several hundred. A stronger pull means more units at work. All of this is skeletal muscle, which is striated and voluntary. Cardiac muscle is striated too but involuntary and forms the wall of the heart. Smooth muscle is unstriated and involuntary and lies in the walls of vessels and hollow organs.",
+        "evidence": [
+          "ev-motor-unit",
+          "ev-small-units",
+          "ev-eye",
+          "ev-large-units",
+          "ev-three",
+          "ev-striations",
+          "ev-smooth"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            3,
+            4,
+            5,
+            6,
+            30,
+            31,
+            32
+          ],
+          "open_source": [
+            "openstax-ap2e-10-4",
+            "openstax-ap2e-10-1"
+          ]
+        }
+      }
+    ]
+  },
+  "why": {
+    "needs_review": true,
+    "prompt": "In your own words: why does every joint movement need at least two muscles, one on each side?",
+    "key_points": [
+      {
+        "id": "only-pull",
+        "text": "A muscle works by contracting, so it can only pull its attachments toward each other."
+      },
+      {
+        "id": "no-return",
+        "text": "It cannot push the bone back, so the way back needs a muscle that pulls from the other side."
+      },
+      {
+        "id": "pair",
+        "text": "At the elbow the biceps brachii flexes the forearm and the triceps brachii extends it."
+      },
+      {
+        "id": "roles",
+        "text": "Whichever muscle produces the movement is the prime mover; the opposite one is its antagonist."
+      }
+    ],
+    "evidence": [
+      "ev-pair",
+      "ev-prime",
+      "ev-antagonist"
+    ],
+    "provenance": {
+      "lecture": 10,
+      "file": "lecture_10: Lecture 10 and 11 Muscular system",
+      "slides": [
+        22,
+        33,
+        34
+      ],
+      "open_source": [
+        "openstax-ap2e-11-1"
+      ]
+    }
+  },
+  "compare": {
+    "needs_review": true,
+    "intro": "The biceps brachii in two moments: lifting a cup, and lowering it slowly. Fill in the empty cells, then check.",
+    "columns": [
+      {
+        "id": "concentric",
+        "title": "Lifting the cup"
+      },
+      {
+        "id": "eccentric",
+        "title": "Lowering it slowly"
+      }
+    ],
+    "rows": [
+      {
+        "id": "kind",
+        "label": "Kind of contraction",
+        "fill": true,
+        "cells": {
+          "concentric": "Concentric",
+          "eccentric": "Eccentric"
+        },
+        "distractors": [
+          "Isometric"
+        ],
+        "note": "Both are isotonic: the length of the muscle changes. In an isometric contraction it does not.",
+        "evidence": [
+          "ev-concentric",
+          "ev-eccentric"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            27,
+            28,
+            29
+          ],
+          "open_source": [
+            "openstax-ap2e-10-4"
+          ]
+        }
+      },
+      {
+        "id": "length",
+        "label": "The biceps",
+        "fill": true,
+        "cells": {
+          "concentric": "Shortens while it pulls",
+          "eccentric": "Lengthens while it still pulls"
+        },
+        "distractors": [
+          "Lengthens and pushes"
+        ],
+        "note": "In both cases the muscle is pulling. It never pushes.",
+        "evidence": [
+          "ev-concentric",
+          "ev-eccentric",
+          "ev-eccentric-ex"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            22,
+            28,
+            29
+          ],
+          "open_source": [
+            "openstax-ap2e-10-4"
+          ]
+        }
+      },
+      {
+        "id": "tension",
+        "label": "Its force",
+        "fill": false,
+        "cells": {
+          "concentric": "Rises to move the load",
+          "eccentric": "Is released little by little, under control"
+        },
+        "evidence": [
+          "ev-concentric-ex",
+          "ev-eccentric"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            28,
+            29
+          ],
+          "open_source": [
+            "openstax-ap2e-10-4"
+          ]
+        }
+      }
+    ]
+  },
+  "finish": {
+    "needs_review": true,
+    "quiz": [
+      {
+        "id": "q-push-up",
+        "question": "You do a push-up. On the way up your elbows straighten against your body weight. Which muscle is the prime mover at the elbow, and what is it doing?",
+        "options": [
+          "The biceps brachii; it pushes the forearm away as it lengthens",
+          "The triceps brachii; it pulls the forearm into extension as it shortens",
+          "The biceps brachii; it pulls the forearm into extension",
+          "No muscle; the elbow straightens because the biceps relaxes"
+        ],
+        "answer": 1,
+        "explanation": "The triceps brachii extends the forearm. Like every muscle it works by pulling, so it shortens as the elbow straightens. The biceps has the opposite action and is the antagonist here.",
+        "source": "OpenStax Anatomy and Physiology 2e, 11.1 Interactions of Skeletal Muscles",
+        "evidence": [
+          "ev-pair",
+          "ev-prime",
+          "ev-antagonist",
+          "ev-concentric"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            22,
+            24,
+            33,
+            34
+          ],
+          "open_source": [
+            "openstax-ap2e-11-1",
+            "openstax-ap2e-10-4"
+          ]
+        }
+      },
+      {
+        "id": "q-lowering",
+        "question": "You lower a full cup slowly onto the table. The elbow straightens, yet the biceps brachii feels firm. What is the biceps doing?",
+        "options": [
+          "Nothing; it is relaxed and gravity moves the cup",
+          "A concentric contraction; it shortens",
+          "An eccentric contraction; it lengthens while it still pulls",
+          "An isometric contraction; its length does not change"
+        ],
+        "answer": 2,
+        "explanation": "In an eccentric contraction the muscle lengthens while it keeps some tension, so the movement is slow and controlled. Without it the cup would simply drop.",
+        "source": "OpenStax Anatomy and Physiology 2e, 10.4 Nervous System Control of Muscle Tension",
+        "evidence": [
+          "ev-eccentric",
+          "ev-eccentric-ex"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            29
+          ],
+          "open_source": [
+            "openstax-ap2e-10-4"
+          ]
+        }
+      },
+      {
+        "id": "q-holding",
+        "question": "You hold a heavy bag with your elbow bent at a right angle and keep it perfectly still. Which contraction is this in the biceps brachii?",
+        "options": [
+          "Isometric: the tension is raised but the length does not change",
+          "Concentric: the muscle shortens",
+          "Eccentric: the muscle lengthens",
+          "None: this is only muscle tone"
+        ],
+        "answer": 0,
+        "explanation": "The muscle produces tension without moving the joint: an isometric contraction. It is more than muscle tone, because the force is raised to resist the weight.",
+        "source": "OpenStax Anatomy and Physiology 2e, 10.4 Nervous System Control of Muscle Tension",
+        "evidence": [
+          "ev-isometric",
+          "ev-tone"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            26,
+            27
+          ],
+          "open_source": [
+            "openstax-ap2e-10-4"
+          ]
+        }
+      },
+      {
+        "id": "q-motor-unit",
+        "question": "The muscles that move the eyeball have motor units of only a few fibres; a thigh muscle has units of several hundred. What does this difference give?",
+        "options": [
+          "The eye muscles are stronger for their size",
+          "The eye muscles can be controlled more finely",
+          "The thigh muscles never tire",
+          "The thigh muscles contract without a nerve"
+        ],
+        "answer": 1,
+        "explanation": "All the fibres of one motor unit contract together. Small units allow small, precise steps of force; large units give powerful but coarse movements.",
+        "source": "OpenStax Anatomy and Physiology 2e, 10.4 Nervous System Control of Muscle Tension",
+        "evidence": [
+          "ev-motor-unit",
+          "ev-small-units",
+          "ev-eye",
+          "ev-large-units"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            30,
+            31,
+            32
+          ],
+          "open_source": [
+            "openstax-ap2e-10-4"
+          ]
+        }
+      },
+      {
+        "id": "q-fixator",
+        "question": "While the biceps brachii lifts the cup, muscles around the shoulder hold the scapula and the humerus steady without moving them. What is their role in this movement?",
+        "options": [
+          "Prime movers",
+          "Antagonists",
+          "Fixators",
+          "They have no role; they are at rest"
+        ],
+        "answer": 2,
+        "explanation": "A fixator steadies the bone from which the prime mover arises, so that the pull moves the other end. It does this by contracting without movement.",
+        "source": "OpenStax Anatomy and Physiology 2e, 11.1 Interactions of Skeletal Muscles",
+        "evidence": [
+          "ev-fixator",
+          "ev-origin"
+        ],
+        "provenance": {
+          "lecture": 10,
+          "file": "lecture_10: Lecture 10 and 11 Muscular system",
+          "slides": [
+            35
+          ],
+          "open_source": [
+            "openstax-ap2e-11-1"
+          ]
+        }
+      }
+    ],
+    "key_points": [
+      "A muscle only pulls, so movements come from teams: prime mover, antagonist, synergists and fixators.",
+      "Tone holds posture; isometric contraction holds a load still; concentric shortens and eccentric lengthens under control.",
+      "A motor unit is one motor neuron with its fibres: few fibres for precision, hundreds for power."
+    ],
+    "puzzle_review": {
+      "best_option": "other-muscle",
+      "why": "The biceps brachii flexes the forearm and the triceps brachii extends it. Each one only pulls, from opposite sides of the arm.",
+      "evidence": [
+        "ev-pair",
+        "ev-antagonist"
+      ],
+      "provenance": {
+        "lecture": 10,
+        "file": "lecture_10: Lecture 10 and 11 Muscular system",
+        "slides": [
+          22,
+          34
+        ],
+        "open_source": [
+          "openstax-ap2e-11-1"
+        ]
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "openstax-ap2e-11-1",
+      "title": "OpenStax Anatomy and Physiology 2e, 11.1 Interactions of Skeletal Muscles, Their Fascicle Arrangement, and Their Lever Systems",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/11-1-interactions-of-skeletal-muscles-their-fascicle-arrangement-and-their-lever-systems",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-11-2",
+      "title": "OpenStax Anatomy and Physiology 2e, 11.2 Naming Skeletal Muscles",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/11-2-naming-skeletal-muscles",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-10-1",
+      "title": "OpenStax Anatomy and Physiology 2e, 10.1 Overview of Muscle Tissues",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/10-1-overview-of-muscle-tissues",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-10-2",
+      "title": "OpenStax Anatomy and Physiology 2e, 10.2 Skeletal Muscle",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/10-2-skeletal-muscle",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-10-4",
+      "title": "OpenStax Anatomy and Physiology 2e, 10.4 Nervous System Control of Muscle Tension",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/10-4-nervous-system-control-of-muscle-tension",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-insertion",
+      "source": "openstax-ap2e-11-1",
+      "quote": "The moveable end of the muscle that attaches to the bone being pulled is called the muscle’s insertion, ..."
+    },
+    {
+      "id": "ev-origin",
+      "source": "openstax-ap2e-11-1",
+      "quote": "... the end of the muscle attached to a fixed (stabilized) bone is called the origin."
+    },
+    {
+      "id": "ev-prime",
+      "source": "openstax-ap2e-11-1",
+      "quote": "... the principal muscle involved is called the prime mover, or agonist."
+    },
+    {
+      "id": "ev-cup",
+      "source": "openstax-ap2e-11-1",
+      "quote": "To lift a cup, a muscle called the biceps brachii is actually the prime mover; ..."
+    },
+    {
+      "id": "ev-synergist",
+      "source": "openstax-ap2e-11-1",
+      "quote": "... the brachialis is called a synergist in this action ..."
+    },
+    {
+      "id": "ev-fixator",
+      "source": "openstax-ap2e-11-1",
+      "quote": "A synergist can also be a fixator that stabilizes the bone that is the attachment for the prime mover’s origin."
+    },
+    {
+      "id": "ev-antagonist",
+      "source": "openstax-ap2e-11-1",
+      "quote": "A muscle with the opposite action of the prime mover is called an antagonist."
+    },
+    {
+      "id": "ev-pair",
+      "source": "openstax-ap2e-11-1",
+      "quote": "The biceps brachii flexes the forearm, whereas the triceps brachii extends it."
+    },
+    {
+      "id": "ev-fusiform",
+      "source": "openstax-ap2e-11-1",
+      "quote": "When a parallel muscle has a central, large belly that is spindle-shaped, ..."
+    },
+    {
+      "id": "ev-convergent",
+      "source": "openstax-ap2e-11-1",
+      "quote": "The large muscle on the chest, the pectoralis major, is an example of a convergent muscle ..."
+    },
+    {
+      "id": "ev-pennate",
+      "source": "openstax-ap2e-11-1",
+      "quote": "Pennate muscles (penna = “feathers”) blend into a tendon that runs through the central region of the muscle ..."
+    },
+    {
+      "id": "ev-deltoid",
+      "source": "openstax-ap2e-11-1",
+      "quote": "A common example is the deltoid muscle of the shoulder, ..."
+    },
+    {
+      "id": "ev-rectus-femoris",
+      "source": "openstax-ap2e-11-1",
+      "quote": "... the rectus femoris is the straight muscle in the anterior compartment of the thigh ..."
+    },
+    {
+      "id": "ev-naming",
+      "source": "openstax-ap2e-11-2",
+      "quote": "These include naming the muscle after its shape, its size compared to other muscles in the area, ..."
+    },
+    {
+      "id": "ev-naming-2",
+      "source": "openstax-ap2e-11-2",
+      "quote": "... its location in the body or the location of its attachments to the skeleton, how many origins it has, or its action."
+    },
+    {
+      "id": "ev-bi-tri",
+      "source": "openstax-ap2e-11-2",
+      "quote": "The prefix bi indicates that the muscle has two origins and tri indicates three origins."
+    },
+    {
+      "id": "ev-oblique",
+      "source": "openstax-ap2e-11-2",
+      "quote": "... such as the rectus (straight) abdominis, or the oblique (at an angle) muscles of the abdomen."
+    },
+    {
+      "id": "ev-three",
+      "source": "openstax-ap2e-10-1",
+      "quote": "... the body contains three types of muscle tissue: skeletal muscle, cardiac muscle, and smooth muscle ..."
+    },
+    {
+      "id": "ev-striations",
+      "source": "openstax-ap2e-10-1",
+      "quote": "... in both skeletal muscle and cardiac muscle, which creates a pattern, or stripes, called striations ..."
+    },
+    {
+      "id": "ev-smooth",
+      "source": "openstax-ap2e-10-1",
+      "quote": "... has a uniform, nonstriated appearance (resulting in the name smooth muscle) ..."
+    },
+    {
+      "id": "ev-contract",
+      "source": "openstax-ap2e-10-2",
+      "quote": "The best-known feature of skeletal muscle is its ability to contract and cause movement."
+    },
+    {
+      "id": "ev-epimysium",
+      "source": "openstax-ap2e-10-2",
+      "quote": "Each muscle is wrapped in a sheath of dense, irregular connective tissue called the epimysium ..."
+    },
+    {
+      "id": "ev-perimysium",
+      "source": "openstax-ap2e-10-2",
+      "quote": "... a middle layer of connective tissue called the perimysium ..."
+    },
+    {
+      "id": "ev-fascicle",
+      "source": "openstax-ap2e-10-2",
+      "quote": "... muscle fibers are organized into individual bundles, each called a fascicle ..."
+    },
+    {
+      "id": "ev-endomysium",
+      "source": "openstax-ap2e-10-2",
+      "quote": "... each muscle fiber is encased in a thin connective tissue layer of collagen and reticular fibers called the endomysium"
+    },
+    {
+      "id": "ev-aponeurosis",
+      "source": "openstax-ap2e-10-2",
+      "quote": "... may fuse with a broad, tendon-like sheet called an aponeurosis ..."
+    },
+    {
+      "id": "ev-filaments",
+      "source": "openstax-ap2e-10-2",
+      "quote": "... a highly organized arrangement of the contractile myofilaments actin (thin filament) and myosin (thick filament)"
+    },
+    {
+      "id": "ev-concentric",
+      "source": "openstax-ap2e-10-4",
+      "quote": "A concentric contraction involves the muscle shortening to move a load."
+    },
+    {
+      "id": "ev-concentric-ex",
+      "source": "openstax-ap2e-10-4",
+      "quote": "An example of this is the biceps brachii muscle contracting when a hand weight is brought upward with ..."
+    },
+    {
+      "id": "ev-eccentric",
+      "source": "openstax-ap2e-10-4",
+      "quote": "An eccentric contraction occurs as the muscle tension diminishes and the muscle lengthens."
+    },
+    {
+      "id": "ev-eccentric-ex",
+      "source": "openstax-ap2e-10-4",
+      "quote": "In this case, the hand weight is lowered in a slow and controlled manner ..."
+    },
+    {
+      "id": "ev-isometric",
+      "source": "openstax-ap2e-10-4",
+      "quote": "An isometric contraction occurs as the muscle produces tension without changing the angle of a skeletal joint."
+    },
+    {
+      "id": "ev-isometric-posture",
+      "source": "openstax-ap2e-10-4",
+      "quote": "In everyday living, isometric contractions are active in maintaining posture and maintaining bone and joint stability."
+    },
+    {
+      "id": "ev-motor-unit",
+      "source": "openstax-ap2e-10-4",
+      "quote": "The actual group of muscle fibers in a muscle innervated by a single motor neuron is called a motor unit."
+    },
+    {
+      "id": "ev-small-units",
+      "source": "openstax-ap2e-10-4",
+      "quote": "Small motor units permit very fine motor control of the muscle."
+    },
+    {
+      "id": "ev-eye",
+      "source": "openstax-ap2e-10-4",
+      "quote": "The best example in humans is the small motor units of the extraocular eye muscles that move the eyeballs."
+    },
+    {
+      "id": "ev-large-units",
+      "source": "openstax-ap2e-10-4",
+      "quote": "The best example is the large motor units of the thigh muscles or back muscles ..."
+    },
+    {
+      "id": "ev-tone",
+      "source": "openstax-ap2e-10-4",
+      "quote": "The tension produced by muscle tone allows muscles to continually stabilize joints and maintain posture."
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "whole-lesson",
+        "why": "Written from Lectures 10 and 11 of the course (one slide file) in new words and cross-checked against the opened OpenStax pages in \"sources\". Not reviewed by a doctor."
+      },
+      {
+        "key": "puzzle.only-pull",
+        "why": "SLIDES ONLY. \"They pull and never push\" is from slide 22. The opened OpenStax pages say that muscles contract and cause movement and give the biceps and triceps as an opposing pair, but have no sentence saying that a muscle cannot push. The whole lesson is built on the slide's sentence."
+      },
+      {
+        "key": "card.motor-units.voluntary",
+        "why": "SLIDES ONLY (slides 3 to 6): skeletal muscle is voluntary, cardiac and smooth muscle are involuntary; where cardiac and smooth muscle are found. The opened page (10.1) confirms the three types and which are striated, but does not use the words voluntary or involuntary. Not in the quiz."
+      },
+      {
+        "key": "card.motor-units.definition",
+        "why": "DIFFERENCE in wording. Slide 30: a motor unit is a motor neuron and the muscle fibres it controls. OpenStax 10.4: the group of muscle fibres innervated by a single motor neuron. The lesson uses the slide's wording; quiz q-motor-unit does not depend on the difference. \"Several hundred\" fibres is from slides 31 and 32; the opened page gives other numbers, which are not used."
+      },
+      {
+        "key": "card.built-in-bundles.deep-fascia",
+        "why": "DIFFERENCE, left out. Slide 9 says the epimysium is also called deep fascia. The opened page does not say this. The lesson does not mention deep fascia."
+      },
+      {
+        "key": "card.pull-in-pairs.antagonist",
+        "why": "Slide 34 says the antagonist contracts eccentrically and relaxes progressively. OpenStax 11.1 says only that it has the opposite action. The lesson says it \"lets go gradually\". \"Origin usually proximal, insertion usually distal\" is from slide 23; OpenStax defines them as the fixed and the moveable end."
+      },
+      {
+        "key": "card.kinds-of-contraction.isotonic",
+        "why": "OpenStax 10.4 defines isotonic contraction as one where the tension stays constant while the length changes; slide 28 defines it by the change of length only. The lesson uses the slide's definition. The examples (holding a bag, lowering a cup) are mine; OpenStax uses a hand weight."
+      },
+      {
+        "key": "explore.rectus-femoris.bipennate",
+        "why": "SLIDES ONLY (slide 19): the rectus femoris as a bipennate muscle. The opened page calls it only the straight muscle of the anterior thigh."
+      },
+      {
+        "key": "explore.external-oblique.aponeurosis",
+        "why": "SLIDES ONLY (slides 12, 14, 19): the external oblique is a flat muscle with an aponeurosis that reaches the midline (linea alba). The opened pages define an aponeurosis and call the abdominal muscles \"oblique\", no more."
+      },
+      {
+        "key": "explore.changed-examples",
+        "why": "Two examples of the slides could not be used as tap tasks, because on the model they are covered by another layer: the sternocleidomastoid (under the platysma) and the rectus abdominis (under the aponeurosis of the external oblique). The latissimus dorsi is on the back and was not checked. Used instead: deltoid, pectoralis major, external oblique and rectus femoris, all named on the slides."
+      },
+      {
+        "key": "quiz.q-push-up",
+        "why": "The push-up is on slide 24 as an example of a muscle acting with its distal end fixed. That the triceps is the prime mover of elbow extension in a push-up is my application of the sourced pair (biceps flexes, triceps extends)."
+      },
+      {
+        "key": "not-covered",
+        "why": "Left out of this lesson (14-step limit): the table of name parts (slides 17, 18) except rectus, major, biceps and triceps; quadrate, circular and multi-bellied muscles (20, 21); attachments to skin, organs and mucous membranes (11); the latissimus dorsi in detail (13); reflexive contraction (25); absence of muscle tone and denervation (37, 38); growth and regeneration of skeletal muscle (39, 40); cardiac muscle in detail, hypertrophy of the myocardium and myocardial infarction (41 to 43); smooth muscle in detail, hypertrophy and hyperplasia (44 to 46); functions of muscle other than movement and posture (6); the musculovenous pump (22)."
+      },
+      {
+        "key": "explore.accept-lists",
+        "why": "Accepted: both heads of the biceps brachii; the three heads of the triceps brachii; the three parts of the deltoid and the deltoid fascia over it; the three parts of the pectoralis major; the external oblique; the rectus femoris. Either side."
+      }
+    ]
+  }
+}

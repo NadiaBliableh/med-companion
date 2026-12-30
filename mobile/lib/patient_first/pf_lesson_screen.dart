@@ -26,6 +26,7 @@ import '../osce_prep/prep_screens.dart' show PrepScaffold;
 import '../profile/profile_theme.dart';
 import '../services/activity_reporter.dart';
 import '../ui/adaptive.dart';
+import 'pf_body_view.dart';
 import 'pf_journey.dart';
 import 'pf_models.dart';
 
@@ -86,6 +87,22 @@ Widget _defaultHeart({
       onLoadFailed: onLoadFailed,
     );
 
+/// نموذج الجسم لدرس explore.model = "body": نفس توقيع عارض القلب، فيبقى المشغّل واحدًا.
+PfHeartBuilder _bodyBuilder(PfBodyModel body) => ({
+      required Map<String, Object?> simulationState,
+      required HeartPartTapped onPartTapped,
+      required VoidCallback onLoadFailed,
+      required bool visible,
+    }) =>
+        PfBodyView(
+          sex: body.sex,
+          systems: body.systems,
+          highlight: simulationState['structureId'] as String?,
+          visible: visible,
+          onPartTapped: onPartTapped,
+          onLoadFailed: onLoadFailed,
+        );
+
 class PatientFirstLessonScreen extends StatefulWidget {
   const PatientFirstLessonScreen({
     super.key,
@@ -126,7 +143,8 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
   int _heartRound = 0;
 
   // الاستكشاف: مهمة واحدة في كل مرة. الحالة هنا لا في ودجت الخطوة، فلا تضيع عند الدوران.
-  String? _selected; // البنية المظلَّلة في النموذج
+  String? _selected; // البنية (المهمة) المحدَّدة
+  String? _lit; // معرّف ما يُظلَّل في النموذج (في الجسم: ما ضُغط فعلًا، أو «show»)
   String? _justFound; // وُجدت الآن: يظهر شرحها قبل المهمة التالية
   bool _shown = false; // ظهرت بزر «إظهار» لا بضغطة
   String? _wrongName; // اسم ما ضُغط خطأً (محتوى إنجليزي)
@@ -186,6 +204,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
 
   void _resetExplore() {
     _selected = null;
+    _lit = null;
     _justFound = null;
     _shown = false;
     _clearWrong();
@@ -306,12 +325,17 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
         PfStepKind.puzzle => tr('قراءة الحالة، ثم اختيار إجابة واحدة وتثبيتها.',
             'Read the case, then pick one answer and lock it in.'),
         PfStepKind.explore => _live(lesson)
-            ? tr('إيجاد كل بنية بالضغط عليها في القلب ثلاثي الأبعاد.', 'Tap each structure on the 3D heart.')
+            ? (lesson.explore.body != null
+                ? tr('تنفيذ كل مهمة بالضغط على نموذج الجسم ثلاثي الأبعاد.', 'Do each task by tapping the 3D body.')
+                : tr('إيجاد كل بنية بالضغط عليها في القلب ثلاثي الأبعاد.', 'Tap each structure on the 3D heart.'))
             : tr('إيجاد كل بنية في الرسم.', 'Find each structure on the diagram.'),
         PfStepKind.card => _modelFor(lesson, step) == null
             ? tr('قراءة الفكرة، ثم الانتقال إلى التالية.', 'Read the idea, then go to the next one.')
-            : tr('قراءة الفكرة. الجزء الأزرق في القلب هو المقصود في النص.',
-                'Read the idea. The blue part of the heart is the one in the text.'),
+            : lesson.explore.body != null
+                ? tr('قراءة الفكرة. الجزء المحدَّد في نموذج الجسم هو المقصود في النص.',
+                    'Read the idea. The selected part of the body is the one in the text.')
+                : tr('قراءة الفكرة. الجزء الأزرق في القلب هو المقصود في النص.',
+                    'Read the idea. The blue part of the heart is the one in the text.'),
         PfStepKind.why => tr('كتابة السبب بكلمات خاصة، ثم مقارنته بالنقاط الأساسية.',
             'Write the reason in your own words, then compare it with the key points.'),
         PfStepKind.compare => tr('ملء الخانات الفارغة، ثم التحقق.', 'Fill the empty cells, then check them.'),
@@ -358,13 +382,13 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
 
   /// النموذج يعمل في هذا الدرس على هذا الجهاز (وإلا الرسم المعنون في الاستكشاف).
   bool _live(PfLesson lesson) =>
-      lesson.explore.heart && (widget.heartAvailable ?? heart3DAvailable) && !_heartDown;
+      lesson.explore.model3d && (widget.heartAvailable ?? heart3DAvailable) && !_heartDown;
 
   /// ما يعرضه النموذج في هذه الخطوة. null = خطوة بلا نموذج.
   Map<String, Object?>? _modelFor(PfLesson lesson, PfStep step) {
     if (!_live(lesson)) return null;
     final lit = switch (step.kind) {
-      PfStepKind.explore => [?_selected],
+      PfStepKind.explore => [?_lit],
       PfStepKind.card when lesson.cards[step.index].highlight.isNotEmpty => lesson.cards[step.index].highlight,
       PfStepKind.puzzle ||
       PfStepKind.card ||
@@ -392,7 +416,8 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
   /// فقط، فلا يُعاد تحميل النموذج ولا تضيع حالة الخطوة.
   Widget _stepArea(PfLesson lesson, PfStep step) => LayoutBuilder(builder: (context, box) {
         final state = _modelFor(lesson, step);
-        final figure = step.kind == PfStepKind.explore && !_live(lesson);
+        final figure =
+            step.kind == PfStepKind.explore && !_live(lesson) && lesson.explore.fallbackFigure != null;
         final pane = state != null || figure;
         if (state != null) _heartMounted = true;
         final heart = _live(lesson) && _heartMounted;
@@ -424,7 +449,8 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
                     excluding: state == null,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(14),
-                      child: (widget.heartBuilder ?? _defaultHeart)(
+                      child: (widget.heartBuilder ??
+                          (lesson.explore.body == null ? _defaultHeart : _bodyBuilder(lesson.explore.body!)))(
                         simulationState: state ?? const {'coronary': true, 'structureId': null},
                         onPartTapped: (id, name) => _tapped(lesson, id, name),
                         onLoadFailed: _heartFailed,
@@ -440,7 +466,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
                 child: _PfFigure(
                   key: const ValueKey('pf-fallback-figure'),
                   asset: '$pfFigureDir${lesson.explore.fallbackFigure}',
-                  alt: lesson.explore.fallbackAlt,
+                  alt: lesson.explore.fallbackAlt ?? '',
                   bundle: widget.repository.bundle,
                 ),
               ),
@@ -551,7 +577,9 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
     return _StepCard(
       key: const ValueKey('pf-explore'),
       icon: Icons.view_in_ar,
-      title: just == null && task != null ? _taskTitle(task, found, structures.length) : tr('الاستكشاف', 'Explore'),
+      title: just == null && task != null
+          ? _taskTitle(task, found, structures.length, body: lesson.explore.body != null)
+          : tr('الاستكشاف', 'Explore'),
       glow: true,
       trailing: _Badge('$found/${structures.length}', key: const ValueKey('pf-explore-count'), lit: found > 0),
       children: [
@@ -565,7 +593,9 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
   }
 
   /// "Find the circumflex artery (3 of 4)". في العربية يأتي اسم البنية (إنجليزي) في سطره.
-  String _taskTitle(PfStructure s, int found, int total) {
+  /// في دروس الجسم المهمة جملة كاملة ("a bone distal to the humerus")، فتأتي في سطرها دائمًا.
+  String _taskTitle(PfStructure s, int found, int total, {bool body = false}) {
+    if (body) return tr('المهمة ${found + 1} من $total', 'Task ${found + 1} of $total');
     final name = s.label.length > 1 && s.label[1] == s.label[1].toUpperCase()
         ? s.label
         : s.label[0].toLowerCase() + s.label.substring(1);
@@ -575,8 +605,10 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
   List<Widget> _task(PfLesson lesson, PfStructure task, {required bool first}) {
     final live = _live(lesson);
     final wrong = _wrongName;
+    final onBody = lesson.explore.body != null;
+    final noFigure = lesson.explore.fallbackFigure == null;
     return [
-      if (appTextDirection == TextDirection.rtl) ...[
+      if (appTextDirection == TextDirection.rtl || onBody) ...[
         PrepContentText(task.label, style: _titleStyle),
         const SizedBox(height: 6),
       ],
@@ -615,7 +647,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
         const SizedBox(height: 10),
         OutlinedButton.icon(
           key: const ValueKey('pf-show-me'),
-          onPressed: () => _markFound(task.id, shown: true),
+          onPressed: () => _markFound(task, shown: true),
           style: _outlineButton,
           icon: const Icon(Icons.visibility_outlined, size: 18),
           label: Text(tr('إظهار المكان', 'Show me')),
@@ -633,23 +665,26 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
             key: const ValueKey('pf-use-figure'),
             onPressed: _heartFailed,
             style: TextButton.styleFrom(foregroundColor: pMuted, padding: EdgeInsets.zero),
-            child: Text(tr('استعمال رسم معنون بدل النموذج', 'Use a labelled diagram instead')),
+            child: Text(noFigure
+                ? tr('المتابعة بلا النموذج ثلاثي الأبعاد', 'Continue without the 3D model')
+                : tr('استعمال رسم معنون بدل النموذج', 'Use a labelled diagram instead')),
           ),
         ),
       ] else ...[
         const SizedBox(height: 12),
         ElevatedButton.icon(
           key: const ValueKey('pf-figure-found'),
-          onPressed: () => _markFound(task.id),
+          onPressed: () => _markFound(task, shown: noFigure),
           style: _primaryButton,
-          icon: const Icon(Icons.check, size: 18),
-          label: Text(tr('وُجدت في الرسم', 'Found it on the diagram'),
+          icon: Icon(noFigure ? Icons.visibility_outlined : Icons.check, size: 18),
+          label: Text(
+              noFigure ? tr('إظهار الجواب', 'Show the answer') : tr('وُجدت في الرسم', 'Found it on the diagram'),
               style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
         ),
         const SizedBox(height: 12),
         _Note(
           key: const ValueKey('pf-fallback-note'),
-          icon: Icons.image_outlined,
+          icon: noFigure ? Icons.info_outline : Icons.image_outlined,
           text: lesson.explore.fallbackNote,
           content: true,
         ),
@@ -719,6 +754,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
             onTap: _live(lesson)
                 ? () => setState(() {
                       _selected = s.id;
+                      _lit = s.show;
                       _justFound = null;
                     })
                 : null,
@@ -732,6 +768,7 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
       _heartDown = true;
       _heartMounted = false;
       _selected = null;
+      _lit = null;
       _clearWrong();
     });
   }
@@ -741,8 +778,8 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
     if (!mounted || _steps[_index].kind != PfStepKind.explore || _justFound != null) return;
     final task = pfExploreTask(lesson, _p);
     if (task == null) return;
-    if (id == task.id) {
-      _markFound(task.id);
+    if (task.accepts(id)) {
+      _markFound(task, lit: id);
       return;
     }
     final known = lesson.explore.structures.where((s) => s.id == id).firstOrNull;
@@ -753,13 +790,15 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
     });
   }
 
-  void _markFound(String id, {bool shown = false}) {
+  /// [lit]: ما ضغطه الطالب (في الجسم يبقى هو المظلَّل، لا أول جواب في القائمة).
+  void _markFound(PfStructure task, {bool shown = false, String? lit}) {
     setState(() {
       _clearWrong();
-      _selected = id;
-      _justFound = id;
+      _selected = task.id;
+      _lit = lit ?? task.show;
+      _justFound = task.id;
       _shown = shown;
-      _p.checked.add(pfExploreKey(id));
+      _p.checked.add(pfExploreKey(task.id));
     });
     _save();
   }
@@ -968,14 +1007,16 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _PfFigure(
-                            key: ValueKey('pf-compare-figure-${compare.columns[c].id}'),
-                            asset: '$pfFigureDir${compare.columns[c].figure}',
-                            alt: compare.columns[c].alt,
-                            bundle: widget.repository.bundle,
-                            height: modelHeight(context, 130, share: 0.24, max: 260),
-                          ),
-                          const SizedBox(height: 6),
+                          if (compare.columns[c].figure != null) ...[
+                            _PfFigure(
+                              key: ValueKey('pf-compare-figure-${compare.columns[c].id}'),
+                              asset: '$pfFigureDir${compare.columns[c].figure}',
+                              alt: compare.columns[c].alt ?? '',
+                              bundle: widget.repository.bundle,
+                              height: modelHeight(context, 130, share: 0.24, max: 260),
+                            ),
+                            const SizedBox(height: 6),
+                          ],
                           Text(compare.columns[c].title,
                               textAlign: TextAlign.center,
                               style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),

@@ -9,6 +9,7 @@ import '../focus/focus_end_screen.dart';
 import '../l10n/app_language.dart';
 import '../learn/learn_home_screen.dart';
 import '../osce/osce_library_screen.dart';
+import '../profile/local_lessons.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_screen.dart';
 import '../profile/profile_theme.dart';
@@ -108,7 +109,10 @@ class _MainShellState extends State<MainShell> {
             key: const ValueKey('osce'), api: _api, onSignedOut: _signedOut);
       case 3:
         return ProfileScreen(
-            key: const ValueKey('profile'), api: _api, onSignedOut: _signedOut);
+            key: const ValueKey('profile'),
+            api: _api,
+            onSignedOut: _signedOut,
+            localLessons: countLocalLessons);
       default:
         return LearnHomeScreen(
             key: const ValueKey('learn'), api: _api, onSignedOut: _signedOut);

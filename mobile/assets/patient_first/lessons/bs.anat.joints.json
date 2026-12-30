@@ -1,0 +1,1214 @@
+{
+  "format": "patient_first",
+  "version": 1,
+  "id": "bs.anat.joints",
+  "title": "Joints",
+  "summary": "The hip swings in every direction, the elbow only bends and straightens, and the bones of the skull do not move at all. Find six joints on the 3D body and see what decides how much each one moves.",
+  "year": 1,
+  "minutes": 15,
+  "needs_review": true,
+  "course": {
+    "code": "7101101",
+    "name": "Introduction to Human Anatomy",
+    "lecture": "9",
+    "lecture_title": "Articular system (joints); joints of the newborn cranium"
+  },
+  "puzzle": {
+    "needs_review": true,
+    "vignette": "Stand on one leg and move the other thigh: forward, back, out to the side, round in a circle. Now move your forearm at the elbow: it bends and it straightens, and that is all. Both are joints of a limb, both have a capsule, a slippery fluid and smooth cartilage on the bone ends.",
+    "question": "What makes the hip move so much more freely than the elbow?",
+    "options": [
+      {
+        "id": "muscles",
+        "text": "The hip has more and stronger muscles around it",
+        "feedback": "You looked at the muscles. Muscles produce the movement, but they can only move a joint in the directions its surfaces allow. Strong muscles at the elbow still only bend and straighten it."
+      },
+      {
+        "id": "shape",
+        "text": "The shape of the bone surfaces that meet in the joint",
+        "feedback": "You looked at the shape of the surfaces. That is how synovial joints are classified: a ball in a socket turns around many axes, a hinge around one."
+      },
+      {
+        "id": "fluid",
+        "text": "The hip has synovial fluid and the elbow does not",
+        "feedback": "You looked at the fluid. Both joints are synovial joints, and both have a joint cavity with synovial fluid. The fluid reduces friction; it does not decide the directions of movement."
+      },
+      {
+        "id": "cartilage-joint",
+        "text": "The bones of the elbow are joined by cartilage, so they hardly move",
+        "feedback": "You made the elbow a cartilaginous joint. It is a synovial joint, like the hip. Joints in which cartilage unites the bones do exist, for example the discs between the vertebrae."
+      }
+    ],
+    "evidence": [
+      "ev-shapes",
+      "ev-ball-multi",
+      "ev-elbow-uniaxial",
+      "ev-cavity",
+      "ev-fluid"
+    ],
+    "provenance": {
+      "lecture": 9,
+      "file": "lecture_09: Lecture 9 Articular system (Joints)",
+      "slides": [
+        6,
+        9,
+        13,
+        14
+      ],
+      "open_source": [
+        "openstax-ap2e-9-4",
+        "openstax-ap2e-9-1"
+      ]
+    }
+  },
+  "explore": {
+    "needs_review": true,
+    "model": "body",
+    "body": {
+      "sex": "m",
+      "systems": [
+        "skeleton",
+        "joints"
+      ]
+    },
+    "intro": "Six joints, from the freest to the stiffest. The model shows the bones with their capsules, ligaments and discs. Tap the joint itself, not the shaft of a bone. Pinch to zoom in and drag to turn the model. Either side counts.",
+    "structures": [
+      {
+        "id": "knee",
+        "label": "A large synovial joint with menisci: the knee joint",
+        "hint": "It joins the femur and the tibia; the patella lies in front of it.",
+        "fact": "In a synovial joint the bones are held by a joint capsule that encloses a joint cavity. The capsule has an outer fibrous layer and an inner synovial membrane, which secretes the lubricating synovial fluid. Articular cartilage covers the bone ends. Ligaments reinforce the joint, and the knee also has menisci of fibrocartilage between the bones.",
+        "accept": [
+          "anterior-cruciate-ligament-l",
+          "anterior-cruciate-ligament-r",
+          "anterior-meniscotibial-ligament-lateral-meniscus-l",
+          "anterior-meniscotibial-ligament-lateral-meniscus-r",
+          "anterior-meniscotibial-ligament-medial-meniscus-l",
+          "anterior-meniscotibial-ligament-medial-meniscus-r",
+          "arcuate-popliteal-ligament-l",
+          "arcuate-popliteal-ligament-r",
+          "articular-capsule-of-knee-joint-l",
+          "articular-capsule-of-knee-joint-r",
+          "deep-part-of-tibial-collateral-ligament-l",
+          "deep-part-of-tibial-collateral-ligament-r",
+          "fibular-collateral-ligament-l",
+          "fibular-collateral-ligament-r",
+          "infrapatellar-fat-pad-l",
+          "infrapatellar-fat-pad-r",
+          "lateral-meniscus-l",
+          "lateral-meniscus-r",
+          "medial-meniscus-l",
+          "medial-meniscus-r",
+          "meniscopatellar-ligament-l",
+          "meniscopatellar-ligament-r",
+          "oblique-popliteal-ligament-l",
+          "oblique-popliteal-ligament-r",
+          "patella-l",
+          "patella-r",
+          "popliteofibular-ligament-l",
+          "popliteofibular-ligament-r",
+          "posterior-cruciate-ligament-l",
+          "posterior-cruciate-ligament-r",
+          "posterior-meniscotibial-ligament-lateral-meniscus-l",
+          "posterior-meniscotibial-ligament-lateral-meniscus-r",
+          "posterior-meniscotibial-ligament-medial-meniscus-l",
+          "posterior-meniscotibial-ligament-medial-meniscus-r",
+          "superficial-part-of-tibial-collateral-ligament-l",
+          "superficial-part-of-tibial-collateral-ligament-r",
+          "transverse-ligament-of-knee-l",
+          "transverse-ligament-of-knee-r"
+        ],
+        "show": "articular-capsule-of-knee-joint-r",
+        "evidence": [
+          "ev-cavity",
+          "ev-capsule",
+          "ev-membrane",
+          "ev-fluid",
+          "ev-cartilage",
+          "ev-ligaments",
+          "ev-meniscus"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            4,
+            5,
+            6
+          ],
+          "open_source": [
+            "openstax-ap2e-9-4"
+          ]
+        }
+      },
+      {
+        "id": "hip",
+        "label": "A ball and socket joint: the hip joint",
+        "hint": "The round head of the femur sits in a socket of the hip bone, the acetabulum.",
+        "fact": "In a ball and socket joint a round head moves inside a socket. It allows flexion and extension, abduction and adduction, rotation and circumduction, so it is multiaxial.",
+        "accept": [
+          "acetabular-labrum-l",
+          "acetabular-labrum-r",
+          "articular-capsule-of-hip-joint-l",
+          "articular-capsule-of-hip-joint-r",
+          "descending-part-of-iliofemoral-ligament-l",
+          "descending-part-of-iliofemoral-ligament-r",
+          "frenula-capsulae-l",
+          "frenula-capsulae-r",
+          "ischiofemoral-ligament-l",
+          "ischiofemoral-ligament-r",
+          "ligament-of-head-of-femur-l",
+          "ligament-of-head-of-femur-r",
+          "pubofemoral-ligament-l",
+          "pubofemoral-ligament-r",
+          "transverse-acetabular-ligament-l",
+          "transverse-acetabular-ligament-r",
+          "transverse-part-of-iliofemoral-ligament-l",
+          "transverse-part-of-iliofemoral-ligament-r",
+          "zona-orbicularis-l",
+          "zona-orbicularis-r"
+        ],
+        "show": "articular-capsule-of-hip-joint-r",
+        "evidence": [
+          "ev-ball",
+          "ev-ball-multi",
+          "ev-hip"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            13,
+            14
+          ],
+          "open_source": [
+            "openstax-ap2e-9-4"
+          ]
+        }
+      },
+      {
+        "id": "elbow",
+        "label": "A hinge joint: the elbow joint",
+        "hint": "It joins the humerus to the two bones of the forearm.",
+        "fact": "A hinge joint allows flexion and extension only, around one axis: it is uniaxial. Its capsule is thin and loose at the front and back, where the movement happens, and strong collateral ligaments hold the bones together at the sides.",
+        "accept": [
+          "annular-ligament-of-radius-l",
+          "annular-ligament-of-radius-r",
+          "articular-capsule-of-elbow-joint-l",
+          "articular-capsule-of-elbow-joint-r",
+          "quadrate-ligament-l",
+          "quadrate-ligament-r",
+          "radial-collateral-ligament-l",
+          "radial-collateral-ligament-r",
+          "ulnar-collateral-ligament-l",
+          "ulnar-collateral-ligament-r"
+        ],
+        "show": "articular-capsule-of-elbow-joint-r",
+        "evidence": [
+          "ev-hinge",
+          "ev-elbow-uniaxial",
+          "ev-uniaxial"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            9,
+            10
+          ],
+          "open_source": [
+            "openstax-ap2e-9-4",
+            "openstax-ap2e-9-1"
+          ]
+        }
+      },
+      {
+        "id": "wrist",
+        "label": "A condyloid joint: the wrist. Tap the ligaments at the wrist",
+        "hint": "It lies between the distal end of the radius and the first row of carpal bones.",
+        "fact": "The wrist (radiocarpal) joint is condyloid: an oval head in an elliptical socket. It allows flexion and extension and also abduction and adduction, so it is biaxial. The small joints between the carpal bones next to it are plane joints, which only glide.",
+        "accept": [
+          "articular-capsule-of-radiocarpal-joint-l",
+          "articular-capsule-of-radiocarpal-joint-r",
+          "capitohamate-interosseous-ligament-l",
+          "capitohamate-interosseous-ligament-r",
+          "dorsal-intercarpal-ligaments-l",
+          "dorsal-intercarpal-ligaments-r",
+          "dorsal-radiocarpal-ligament-l",
+          "dorsal-radiocarpal-ligament-r",
+          "dorsal-scaphotriquetral-ligament-l",
+          "dorsal-scaphotriquetral-ligament-r",
+          "dorsal-ulnocarpal-ligament-l",
+          "dorsal-ulnocarpal-ligament-r",
+          "lunotriquetral-interosseous-ligament-l",
+          "lunotriquetral-interosseous-ligament-r",
+          "palmar-capitohamate-ligament-l",
+          "palmar-capitohamate-ligament-r",
+          "palmar-lunotriquetral-ligament-l",
+          "palmar-lunotriquetral-ligament-r",
+          "palmar-scaphotriquetral-ligament-l",
+          "palmar-scaphotriquetral-ligament-r",
+          "palmar-trapezoideocapitate-ligament-l",
+          "palmar-trapezoideocapitate-ligament-r",
+          "pisohamate-ligament-l",
+          "pisohamate-ligament-r",
+          "pisometacarpal-ligament-l",
+          "pisometacarpal-ligament-r",
+          "pisotriquetral-ligament-l",
+          "pisotriquetral-ligament-r",
+          "radial-collateral-ligament-of-wrist-joint-l",
+          "radial-collateral-ligament-of-wrist-joint-r",
+          "radiate-carpal-ligament-l",
+          "radiate-carpal-ligament-r",
+          "radiocapitate-ligament-l",
+          "radiocapitate-ligament-r",
+          "radioscaphocapitate-ligament-l",
+          "radioscaphocapitate-ligament-r",
+          "scaphocapitate-ligament-l",
+          "scaphocapitate-ligament-r",
+          "scapholunate-interosseous-ligament-l",
+          "scapholunate-interosseous-ligament-r",
+          "scaphotrapeziotrapezoidal-ligament-l",
+          "scaphotrapeziotrapezoidal-ligament-r",
+          "trapeziotrapezoidal-interosseous-ligament-l",
+          "trapeziotrapezoidal-interosseous-ligament-r",
+          "trapezoideocapitate-interosseous-ligament-l",
+          "trapezoideocapitate-interosseous-ligament-r",
+          "triquetrocapitate-ligament-l",
+          "triquetrocapitate-ligament-r",
+          "triquetrohamate-ligament-l",
+          "triquetrohamate-ligament-r",
+          "ulnar-collateral-ligament-of-wrist-joint-l",
+          "ulnar-collateral-ligament-of-wrist-joint-r",
+          "ulnocapitate-ligament-l",
+          "ulnocapitate-ligament-r",
+          "ulnolunate-ligament-l",
+          "ulnolunate-ligament-r",
+          "ulnopisiform-ligament",
+          "ulnopisiform-ligament-l",
+          "ulnotriquetral-ligament-l",
+          "ulnotriquetral-ligament-r"
+        ],
+        "show": "articular-capsule-of-radiocarpal-joint-r",
+        "evidence": [
+          "ev-condyloid",
+          "ev-wrist",
+          "ev-biaxial",
+          "ev-plane",
+          "ev-plane-carpal"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            7,
+            15,
+            16
+          ],
+          "open_source": [
+            "openstax-ap2e-9-4",
+            "openstax-ap2e-9-1"
+          ]
+        }
+      },
+      {
+        "id": "interosseous-membrane",
+        "label": "A fibrous joint: the interosseous membrane of the forearm",
+        "hint": "A sheet of fibrous tissue stretches between the radius and the ulna along their length.",
+        "fact": "In a fibrous joint the bones are united by fibrous tissue and there is no joint cavity. This kind is a syndesmosis: its fibres are long enough to allow a little movement. In a suture of the skull the fibres are short and the joint does not move.",
+        "accept": [
+          "interosseous-membrane-of-forearm-l",
+          "interosseous-membrane-of-forearm-r"
+        ],
+        "show": "interosseous-membrane-of-forearm-r",
+        "evidence": [
+          "ev-fibrous",
+          "ev-syndesmosis",
+          "ev-suture"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            19,
+            20,
+            21
+          ],
+          "open_source": [
+            "openstax-ap2e-9-2",
+            "openstax-ap2e-9-1"
+          ]
+        }
+      },
+      {
+        "id": "symphysis",
+        "label": "A cartilaginous joint: an intervertebral disc or the pubic symphysis",
+        "hint": "Look between the bodies of two vertebrae, or in the midline at the front of the pelvis.",
+        "fact": "In a cartilaginous joint the bones are united by cartilage and there is no joint cavity. The discs between the vertebrae and the pubic symphysis are symphyses: joined by fibrocartilage, strong, slightly movable, and able to absorb shock.",
+        "accept": [
+          "anterior-longitudinal-ligament",
+          "inferior-pubic-ligament",
+          "interpubic-disc",
+          "intervertebral-disc-c2-c3",
+          "intervertebral-disc-c3-c4",
+          "intervertebral-disc-c4-c5",
+          "intervertebral-disc-c5-c6",
+          "intervertebral-disc-c6-c7",
+          "intervertebral-disc-c7-t1",
+          "intervertebral-disc-l1-l2",
+          "intervertebral-disc-l2-l3",
+          "intervertebral-disc-l3-l4",
+          "intervertebral-disc-l4-l5",
+          "intervertebral-disc-l5-s1",
+          "intervertebral-disc-t1-t2",
+          "intervertebral-disc-t10-t11",
+          "intervertebral-disc-t11-t12",
+          "intervertebral-disc-t12-l1",
+          "intervertebral-disc-t2-t3",
+          "intervertebral-disc-t3-t4",
+          "intervertebral-disc-t4-t5",
+          "intervertebral-disc-t5-t6",
+          "intervertebral-disc-t6-t7",
+          "intervertebral-disc-t7-t8",
+          "intervertebral-disc-t8-t9",
+          "intervertebral-disc-t9-t10",
+          "nucleus-pulposus-c2-c3",
+          "nucleus-pulposus-c3-c4",
+          "nucleus-pulposus-c4-c5",
+          "nucleus-pulposus-c5-c6",
+          "nucleus-pulposus-c6-c7",
+          "nucleus-pulposus-c7-t1",
+          "nucleus-pulposus-l1-l2",
+          "nucleus-pulposus-l2-l3",
+          "nucleus-pulposus-l3-l4",
+          "nucleus-pulposus-l4-l5",
+          "nucleus-pulposus-l5-s1",
+          "nucleus-pulposus-t1-t2",
+          "nucleus-pulposus-t10-t11",
+          "nucleus-pulposus-t11-t12",
+          "nucleus-pulposus-t12-l1",
+          "nucleus-pulposus-t2-t3",
+          "nucleus-pulposus-t3-t4",
+          "nucleus-pulposus-t4-t5",
+          "nucleus-pulposus-t5-t6",
+          "nucleus-pulposus-t6-t7",
+          "nucleus-pulposus-t7-t8",
+          "nucleus-pulposus-t8-t9",
+          "nucleus-pulposus-t9-t10",
+          "pubic-symphysis",
+          "sacrococcygeal-symphysis",
+          "superior-pubic-ligament"
+        ],
+        "show": "intervertebral-disc-l4-l5",
+        "evidence": [
+          "ev-cartilaginous",
+          "ev-symphysis",
+          "ev-disc",
+          "ev-symphysis-move",
+          "ev-disc-cushion"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            24,
+            26
+          ],
+          "open_source": [
+            "openstax-ap2e-9-3",
+            "openstax-ap2e-9-1"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "note": "The 3D body could not be opened. Read each task, decide on your answer, then show it. You can try the 3D body again at any time."
+    }
+  },
+  "explain": {
+    "needs_review": true,
+    "cards": [
+      {
+        "id": "three-classes",
+        "title": "Three ways to join two bones",
+        "body": "A joint is a union between two or more bones or rigid parts of the skeleton. Joints are classified by what unites the bones. In a fibrous joint it is fibrous tissue. In a cartilaginous joint it is hyaline cartilage or fibrocartilage. In a synovial joint it is a joint capsule around a cavity. Only the synovial joint has a cavity, and it is the kind that moves freely: nearly all the joints of the limbs are synovial, and it is the most common kind.",
+        "evidence": [
+          "ev-joint",
+          "ev-fibrous",
+          "ev-cartilaginous",
+          "ev-synovial-def",
+          "ev-cavity",
+          "ev-common"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            3,
+            6,
+            19,
+            24
+          ],
+          "open_source": [
+            "openstax-ap2e-9-1",
+            "openstax-ap2e-9-4"
+          ]
+        }
+      },
+      {
+        "id": "six-shapes",
+        "title": "Six shapes, six kinds of movement",
+        "returns_to_puzzle": true,
+        "body": "Synovial joints are sorted by the shape of their surfaces. Plane: flat surfaces that glide (between the carpal bones). Hinge: one axis, flexion and extension (the elbow, the joints of the fingers). Pivot: a rounded part turns inside a ring, one axis (the atlas around the dens of the axis; the head of the radius). Condyloid: an oval head, two axes (the wrist, the knuckles). Saddle: two saddle-shaped surfaces, two axes (the base of the thumb). Ball and socket: many axes (the hip). On the model, the selected joint is the hip.",
+        "patient_link": "Your hip is a ball in a socket and your elbow is a hinge: same parts, different shapes.",
+        "highlight": "articular-capsule-of-hip-joint-r",
+        "evidence": [
+          "ev-shapes",
+          "ev-six",
+          "ev-plane",
+          "ev-hinge",
+          "ev-hinge-ex",
+          "ev-pivot",
+          "ev-pivot-atlas",
+          "ev-pivot-radius",
+          "ev-condyloid",
+          "ev-saddle",
+          "ev-saddle-biaxial",
+          "ev-thumb",
+          "ev-ball",
+          "ev-ball-multi"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            6,
+            7,
+            9,
+            11,
+            12,
+            13,
+            15,
+            16,
+            17,
+            18
+          ],
+          "open_source": [
+            "openstax-ap2e-9-4"
+          ]
+        }
+      },
+      {
+        "id": "stiff-joints",
+        "title": "Joints that hardly move",
+        "body": "Fibrous joints: a suture holds the bones of the skull together with short fibres and does not move; a syndesmosis has longer fibres and moves a little; a gomphosis fixes the root of a tooth in its socket by the periodontal ligament. Cartilaginous joints: a synchondrosis joins bones by hyaline cartilage and is usually temporary, like the epiphysial plate of a growing long bone; a symphysis joins them by fibrocartilage and stays, like the discs between the vertebrae.",
+        "evidence": [
+          "ev-suture",
+          "ev-syndesmosis",
+          "ev-gomphosis",
+          "ev-synchondrosis-def",
+          "ev-synchondrosis",
+          "ev-symphysis",
+          "ev-disc"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            19,
+            20,
+            21,
+            22,
+            24,
+            25,
+            26
+          ],
+          "open_source": [
+            "openstax-ap2e-9-2",
+            "openstax-ap2e-9-3"
+          ]
+        }
+      },
+      {
+        "id": "newborn-skull",
+        "title": "The skull of a newborn is not yet closed",
+        "body": "In a newborn the bones of the skullcap do not yet meet everywhere. Where they do not, the sutures are wide areas of fibrous tissue called fontanelles. The largest is the anterior fontanelle, the \"soft spot\". Because the bones are not locked together, they can move closer and overlap a little while the head passes through the birth canal; this moulding settles in the first days of life.",
+        "evidence": [
+          "ev-fontanelles",
+          "ev-fontanelles-birth"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            27,
+            28,
+            29
+          ],
+          "open_source": [
+            "openstax-ap2e-9-2"
+          ]
+        }
+      }
+    ]
+  },
+  "why": {
+    "needs_review": true,
+    "prompt": "In your own words: the hip and the elbow are both synovial joints. Why does one move in every direction and the other in only one?",
+    "key_points": [
+      {
+        "id": "same-parts",
+        "text": "Both have the same parts: capsule, synovial membrane and fluid, articular cartilage."
+      },
+      {
+        "id": "shape-decides",
+        "text": "What differs is the shape of the surfaces, and synovial joints are classified by it."
+      },
+      {
+        "id": "ball",
+        "text": "At the hip a round head turns in a socket, so it can move around many axes (multiaxial)."
+      },
+      {
+        "id": "hinge",
+        "text": "At the elbow the surfaces fit like a hinge, so it moves around one axis only (uniaxial): flexion and extension."
+      }
+    ],
+    "evidence": [
+      "ev-shapes",
+      "ev-ball",
+      "ev-ball-multi",
+      "ev-hinge",
+      "ev-uniaxial"
+    ],
+    "provenance": {
+      "lecture": 9,
+      "file": "lecture_09: Lecture 9 Articular system (Joints)",
+      "slides": [
+        6,
+        9,
+        13
+      ],
+      "open_source": [
+        "openstax-ap2e-9-4",
+        "openstax-ap2e-9-1"
+      ]
+    }
+  },
+  "compare": {
+    "needs_review": true,
+    "intro": "The freest and the stiffest kind of joint side by side. Fill in the empty cells, then check.",
+    "columns": [
+      {
+        "id": "synovial",
+        "title": "Synovial joint (the hip)"
+      },
+      {
+        "id": "suture",
+        "title": "Suture (the skull)"
+      }
+    ],
+    "rows": [
+      {
+        "id": "united-by",
+        "label": "The bones are united by",
+        "fill": true,
+        "cells": {
+          "synovial": "A joint capsule that encloses a cavity",
+          "suture": "Short fibres of fibrous tissue"
+        },
+        "distractors": [
+          "A plate of hyaline cartilage"
+        ],
+        "note": "A plate of hyaline cartilage is the third kind: a cartilaginous joint (synchondrosis).",
+        "evidence": [
+          "ev-capsule",
+          "ev-cavity",
+          "ev-suture",
+          "ev-fibrous"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            4,
+            19,
+            20,
+            24
+          ],
+          "open_source": [
+            "openstax-ap2e-9-4",
+            "openstax-ap2e-9-2"
+          ]
+        }
+      },
+      {
+        "id": "cavity",
+        "label": "Joint cavity",
+        "fill": false,
+        "cells": {
+          "synovial": "Present, with synovial fluid",
+          "suture": "None"
+        },
+        "evidence": [
+          "ev-cavity",
+          "ev-fluid",
+          "ev-fibrous"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            4,
+            19
+          ],
+          "open_source": [
+            "openstax-ap2e-9-4",
+            "openstax-ap2e-9-2"
+          ]
+        }
+      },
+      {
+        "id": "movement",
+        "label": "Movement",
+        "fill": true,
+        "cells": {
+          "synovial": "Free, around many axes",
+          "suture": "None"
+        },
+        "distractors": [
+          "Slight, with shock absorption"
+        ],
+        "note": "Slight movement with shock absorption describes a symphysis, such as an intervertebral disc.",
+        "evidence": [
+          "ev-ball-multi",
+          "ev-suture",
+          "ev-symphysis-move"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            13,
+            20,
+            26
+          ],
+          "open_source": [
+            "openstax-ap2e-9-4",
+            "openstax-ap2e-9-2",
+            "openstax-ap2e-9-3"
+          ]
+        }
+      },
+      {
+        "id": "where",
+        "label": "Where",
+        "fill": false,
+        "cells": {
+          "synovial": "Nearly all the joints of the limbs",
+          "suture": "Only between the bones of the skull"
+        },
+        "evidence": [
+          "ev-common",
+          "ev-suture"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            6,
+            20
+          ],
+          "open_source": [
+            "openstax-ap2e-9-4",
+            "openstax-ap2e-9-2"
+          ]
+        }
+      }
+    ]
+  },
+  "finish": {
+    "needs_review": true,
+    "quiz": [
+      {
+        "id": "q-finger",
+        "question": "The joints between the phalanges of a finger bend and straighten, and do nothing else. Which type of synovial joint are they, and around how many axes do they move?",
+        "options": [
+          "Ball and socket; many axes",
+          "Hinge; one axis",
+          "Saddle; two axes",
+          "Plane; they only glide"
+        ],
+        "answer": 1,
+        "explanation": "A joint that allows only flexion and extension moves around a single axis: a hinge joint, which is uniaxial. The interphalangeal joints and the elbow are hinge joints.",
+        "source": "OpenStax Anatomy and Physiology 2e, 9.4 Synovial Joints",
+        "evidence": [
+          "ev-hinge",
+          "ev-hinge-ex",
+          "ev-uniaxial"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            9
+          ],
+          "open_source": [
+            "openstax-ap2e-9-4",
+            "openstax-ap2e-9-1"
+          ]
+        }
+      },
+      {
+        "id": "q-thumb",
+        "question": "At the base of the thumb, each of the two joint surfaces is concave in one direction and convex in the other. Which joint is this, and what does it allow?",
+        "options": [
+          "A hinge joint: flexion and extension only",
+          "A pivot joint: rotation only",
+          "A saddle joint: flexion and extension, and abduction and adduction",
+          "A plane joint: gliding only"
+        ],
+        "answer": 2,
+        "explanation": "Surfaces that are concave one way and convex the other are saddle-shaped. A saddle joint moves around two axes (biaxial); the carpometacarpal joint of the thumb is the example.",
+        "source": "OpenStax Anatomy and Physiology 2e, 9.4 Synovial Joints",
+        "evidence": [
+          "ev-saddle",
+          "ev-saddle-biaxial",
+          "ev-thumb"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            11,
+            12
+          ],
+          "open_source": [
+            "openstax-ap2e-9-4"
+          ]
+        }
+      },
+      {
+        "id": "q-head-turn",
+        "question": "When you turn your head to say \"no\", the atlas (C1) rotates around the dens, a peg of the axis (C2). Which type of joint is this?",
+        "options": [
+          "Pivot",
+          "Hinge",
+          "Condyloid",
+          "Ball and socket"
+        ],
+        "answer": 0,
+        "explanation": "In a pivot joint a rounded part of one bone turns inside a ring, and the only movement is rotation around one axis.",
+        "source": "OpenStax Anatomy and Physiology 2e, 9.4 Synovial Joints",
+        "evidence": [
+          "ev-pivot",
+          "ev-pivot-atlas"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            17,
+            18
+          ],
+          "open_source": [
+            "openstax-ap2e-9-4"
+          ]
+        }
+      },
+      {
+        "id": "q-disc",
+        "question": "Two vertebral bodies are joined by an intervertebral disc. Why is this a cartilaginous joint and not a synovial one?",
+        "options": [
+          "Because it does not move at all",
+          "Because it lies in the midline of the body",
+          "Because the vertebrae have no periosteum",
+          "Because the bones are united by fibrocartilage and there is no joint cavity"
+        ],
+        "answer": 3,
+        "explanation": "Joints are classified by what unites the bones. Here it is fibrocartilage, with no cavity: a symphysis. It still moves a little and absorbs shock.",
+        "source": "OpenStax Anatomy and Physiology 2e, 9.3 Cartilaginous Joints",
+        "evidence": [
+          "ev-cartilaginous",
+          "ev-symphysis",
+          "ev-disc",
+          "ev-symphysis-move"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            24,
+            26
+          ],
+          "open_source": [
+            "openstax-ap2e-9-3",
+            "openstax-ap2e-9-1"
+          ]
+        }
+      },
+      {
+        "id": "q-newborn",
+        "question": "During birth the bones of a baby's skullcap move closer together and can overlap a little. What makes this possible?",
+        "options": [
+          "The skull bones of a newborn are made of cartilage",
+          "The sutures are still wide areas of fibrous tissue (fontanelles), so the bones are not locked together",
+          "The skull of a newborn has synovial joints, which close later",
+          "The bones are joined by fibrocartilage discs"
+        ],
+        "answer": 1,
+        "explanation": "In the newborn the bones of the skullcap do not yet make full contact. The wide fibrous areas between them, the fontanelles, let the bones shift during birth.",
+        "source": "OpenStax Anatomy and Physiology 2e, 9.2 Fibrous Joints",
+        "evidence": [
+          "ev-fontanelles",
+          "ev-fontanelles-birth"
+        ],
+        "provenance": {
+          "lecture": 9,
+          "file": "lecture_09: Lecture 9 Articular system (Joints)",
+          "slides": [
+            27,
+            28
+          ],
+          "open_source": [
+            "openstax-ap2e-9-2"
+          ]
+        }
+      }
+    ],
+    "key_points": [
+      "Joints are classified by what unites the bones: fibrous tissue, cartilage, or a capsule around a cavity (synovial).",
+      "Synovial joints move freely; their shape decides how: plane, hinge, pivot, condyloid, saddle, ball and socket.",
+      "Fibrous and cartilaginous joints have no cavity and move little or not at all: sutures, syndesmoses, synchondroses, symphyses."
+    ],
+    "puzzle_review": {
+      "best_option": "shape",
+      "why": "The hip and the elbow have the same parts. The hip is a ball in a socket and moves around many axes; the elbow is a hinge and moves around one.",
+      "evidence": [
+        "ev-shapes",
+        "ev-ball-multi",
+        "ev-elbow-uniaxial"
+      ],
+      "provenance": {
+        "lecture": 9,
+        "file": "lecture_09: Lecture 9 Articular system (Joints)",
+        "slides": [
+          6,
+          9,
+          13
+        ],
+        "open_source": [
+          "openstax-ap2e-9-4",
+          "openstax-ap2e-9-1"
+        ]
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "openstax-ap2e-9-1",
+      "title": "OpenStax Anatomy and Physiology 2e, 9.1 Classification of Joints",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-1-classification-of-joints",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-9-2",
+      "title": "OpenStax Anatomy and Physiology 2e, 9.2 Fibrous Joints",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-2-fibrous-joints",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-9-3",
+      "title": "OpenStax Anatomy and Physiology 2e, 9.3 Cartilaginous Joints",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-3-cartilaginous-joints",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-9-4",
+      "title": "OpenStax Anatomy and Physiology 2e, 9.4 Synovial Joints",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-4-synovial-joints",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-joint",
+      "source": "openstax-ap2e-9-1",
+      "quote": "A joint, also called an articulation, is any place where adjacent bones or bone and cartilage come together ..."
+    },
+    {
+      "id": "ev-fibrous",
+      "source": "openstax-ap2e-9-1",
+      "quote": "A fibrous joint is where the adjacent bones are united by fibrous connective tissue."
+    },
+    {
+      "id": "ev-cartilaginous",
+      "source": "openstax-ap2e-9-1",
+      "quote": "At a cartilaginous joint, the bones are joined by hyaline cartilage or fibrocartilage."
+    },
+    {
+      "id": "ev-synovial-def",
+      "source": "openstax-ap2e-9-1",
+      "quote": "At a synovial joint, the articulating surfaces of the bones are not directly connected ..."
+    },
+    {
+      "id": "ev-uniaxial",
+      "source": "openstax-ap2e-9-1",
+      "quote": "A uniaxial joint only allows for a motion in a single plane (around a single axis)."
+    },
+    {
+      "id": "ev-elbow-uniaxial",
+      "source": "openstax-ap2e-9-1",
+      "quote": "The elbow joint, which only allows for bending or straightening, is an example of a uniaxial joint."
+    },
+    {
+      "id": "ev-biaxial",
+      "source": "openstax-ap2e-9-1",
+      "quote": "A biaxial joint allows for motions within two planes."
+    },
+    {
+      "id": "ev-suture",
+      "source": "openstax-ap2e-9-2",
+      "quote": "All the bones of the skull, except for the mandible, are joined to each other by a fibrous joint called a suture."
+    },
+    {
+      "id": "ev-fontanelles",
+      "source": "openstax-ap2e-9-2",
+      "quote": "These broad areas of connective tissue are called fontanelles"
+    },
+    {
+      "id": "ev-fontanelles-birth",
+      "source": "openstax-ap2e-9-2",
+      "quote": "During birth, the fontanelles provide flexibility to the skull, allowing the bones to push closer together ..."
+    },
+    {
+      "id": "ev-syndesmosis",
+      "source": "openstax-ap2e-9-2",
+      "quote": "An interosseous membrane forms a syndesmosis between the radius and ulna bones of the forearm."
+    },
+    {
+      "id": "ev-gomphosis",
+      "source": "openstax-ap2e-9-2",
+      "quote": "A gomphosis (“fastened with bolts”) is the specialized fibrous joint that anchors the root of a tooth ..."
+    },
+    {
+      "id": "ev-synchondrosis-def",
+      "source": "openstax-ap2e-9-3",
+      "quote": "A synchondrosis (“joined by cartilage”) is a cartilaginous joint where bones are joined together by hyaline cartilage"
+    },
+    {
+      "id": "ev-synchondrosis",
+      "source": "openstax-ap2e-9-3",
+      "quote": "A temporary synchondrosis is the epiphyseal plate (growth plate) of a growing long bone."
+    },
+    {
+      "id": "ev-symphysis",
+      "source": "openstax-ap2e-9-3",
+      "quote": "A cartilaginous joint where the bones are joined by fibrocartilage is called a symphysis (“growing together”)."
+    },
+    {
+      "id": "ev-disc",
+      "source": "openstax-ap2e-9-3",
+      "quote": "The intervertebral symphysis is a wide symphysis located between the bodies of adjacent vertebrae ..."
+    },
+    {
+      "id": "ev-symphysis-move",
+      "source": "openstax-ap2e-9-3",
+      "quote": "... but can still allow for limited movement to occur."
+    },
+    {
+      "id": "ev-disc-cushion",
+      "source": "openstax-ap2e-9-3",
+      "quote": "... the thick intervertebral disc provides cushioning between the vertebrae ..."
+    },
+    {
+      "id": "ev-common",
+      "source": "openstax-ap2e-9-4",
+      "quote": "Synovial joints are the most common type of joint in the body"
+    },
+    {
+      "id": "ev-cavity",
+      "source": "openstax-ap2e-9-4",
+      "quote": "Synovial joints are characterized by the presence of a joint cavity."
+    },
+    {
+      "id": "ev-capsule",
+      "source": "openstax-ap2e-9-4",
+      "quote": "The walls of this space are formed by the articular capsule, a fibrous connective tissue structure ..."
+    },
+    {
+      "id": "ev-membrane",
+      "source": "openstax-ap2e-9-4",
+      "quote": "Lining the inner surface of the articular capsule is a thin synovial membrane."
+    },
+    {
+      "id": "ev-fluid",
+      "source": "openstax-ap2e-9-4",
+      "quote": "... a thick, slimy fluid that provides lubrication to further reduce friction between the bones of the joint."
+    },
+    {
+      "id": "ev-cartilage",
+      "source": "openstax-ap2e-9-4",
+      "quote": "... a thin layer of hyaline cartilage that covers the entire articulating surface of each bone."
+    },
+    {
+      "id": "ev-ligaments",
+      "source": "openstax-ap2e-9-4",
+      "quote": "These strengthen and support the joint by anchoring the bones together and preventing their separation."
+    },
+    {
+      "id": "ev-meniscus",
+      "source": "openstax-ap2e-9-4",
+      "quote": "A few synovial joints of the body have a fibrocartilage structure located between the articulating bones."
+    },
+    {
+      "id": "ev-shapes",
+      "source": "openstax-ap2e-9-4",
+      "quote": "Synovial joints are subdivided based on the shapes of the articulating surfaces of the bones that form each joint."
+    },
+    {
+      "id": "ev-six",
+      "source": "openstax-ap2e-9-4",
+      "quote": "The six types of synovial joints are pivot, hinge, condyloid, saddle, plane, and ball-and socket-joints"
+    },
+    {
+      "id": "ev-pivot",
+      "source": "openstax-ap2e-9-4",
+      "quote": "At a pivot joint, a rounded portion of a bone is enclosed within a ring ..."
+    },
+    {
+      "id": "ev-pivot-atlas",
+      "source": "openstax-ap2e-9-4",
+      "quote": "An example of a pivot joint is the atlantoaxial joint, found between the C1 (atlas) and C2 (axis) vertebrae."
+    },
+    {
+      "id": "ev-pivot-radius",
+      "source": "openstax-ap2e-9-4",
+      "quote": "A second pivot joint is found at the proximal radioulnar joint."
+    },
+    {
+      "id": "ev-hinge",
+      "source": "openstax-ap2e-9-4",
+      "quote": "This type of joint allows only for bending and straightening motions along a single axis"
+    },
+    {
+      "id": "ev-hinge-ex",
+      "source": "openstax-ap2e-9-4",
+      "quote": "Other hinge joints of the body include the knee, ankle, and interphalangeal joints ..."
+    },
+    {
+      "id": "ev-condyloid",
+      "source": "openstax-ap2e-9-4",
+      "quote": "Functionally, condyloid joints are biaxial joints that allow for two planes of movement."
+    },
+    {
+      "id": "ev-wrist",
+      "source": "openstax-ap2e-9-4",
+      "quote": "Another example is the radiocarpal joint of the wrist ..."
+    },
+    {
+      "id": "ev-saddle",
+      "source": "openstax-ap2e-9-4",
+      "quote": "At a saddle joint, both of the articulating surfaces for the bones have a saddle shape ..."
+    },
+    {
+      "id": "ev-saddle-biaxial",
+      "source": "openstax-ap2e-9-4",
+      "quote": "Saddle joints are functionally classified as biaxial joints."
+    },
+    {
+      "id": "ev-thumb",
+      "source": "openstax-ap2e-9-4",
+      "quote": "The primary example is the first carpometacarpal joint, between the trapezium (a carpal bone) ..."
+    },
+    {
+      "id": "ev-plane",
+      "source": "openstax-ap2e-9-4",
+      "quote": "At a plane joint (gliding joint), the articulating surfaces of the bones are flat or slightly curved ..."
+    },
+    {
+      "id": "ev-plane-carpal",
+      "source": "openstax-ap2e-9-4",
+      "quote": "Plane joints are found between the carpal bones (intercarpal joints) of the wrist ..."
+    },
+    {
+      "id": "ev-ball",
+      "source": "openstax-ap2e-9-4",
+      "quote": "At these joints, the rounded head of one bone (the ball) fits into the concave articulation ..."
+    },
+    {
+      "id": "ev-ball-multi",
+      "source": "openstax-ap2e-9-4",
+      "quote": "Ball-and-socket joints are classified functionally as multiaxial joints."
+    },
+    {
+      "id": "ev-hip",
+      "source": "openstax-ap2e-9-4",
+      "quote": "At the hip joint, the head of the femur articulates with the acetabulum of the hip bone ..."
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "whole-lesson",
+        "why": "Written from Lecture 9 of the course in new words and cross-checked against the opened OpenStax pages in \"sources\". Not reviewed by a doctor. (Slide 2 of the file says \"Lecture 8 (2hrs)\"; the folder and the file name say Lecture 9.)"
+      },
+      {
+        "key": "explore.knee.type",
+        "why": "The slides use the knee to show the parts of a synovial joint and its menisci and do not give its type. OpenStax 9.4 lists the knee among the hinge joints. The lesson does not state the type of the knee."
+      },
+      {
+        "key": "card.six-shapes.plane",
+        "why": "DIFFERENCE, not stated in the lesson. Slide 7: plane joints permit gliding and slight rotation. OpenStax 9.4 classifies plane joints functionally as multiaxial, adding that not every plane joint has all movements. The lesson says only that they glide. Not in the quiz as an answer about axes."
+      },
+      {
+        "key": "card.stiff-joints.suture-fusion",
+        "why": "DIFFERENCE, left out. Slide 20: sutures fuse in middle age and are then called synostoses. OpenStax 9.2: at some sutures the connective tissue ossifies; no age. The lesson does not mention fusion."
+      },
+      {
+        "key": "card.stiff-joints.synchondrosis",
+        "why": "Slide 24: synchondroses are usually temporary. OpenStax 9.3: a synchondrosis may be temporary or permanent. The lesson says \"usually temporary\" (slide). The joint of the first rib with the manubrium (slide 25, also on the opened page) is left out."
+      },
+      {
+        "key": "card.newborn-skull",
+        "why": "SLIDES ONLY: the anterior fontanelle as the \"soft spot\", and moulding that settles in the first days of life (slides 28, 29). The clinical signs on slide 29 (a depressed fontanelle in dehydration, a bulging one with raised pressure, pulsation) are left out: no opened page has them."
+      },
+      {
+        "key": "explore.elbow.capsule",
+        "why": "SLIDES ONLY (slide 10): the capsule of a hinge joint is thin and loose in front and behind, with strong collateral ligaments at the sides."
+      },
+      {
+        "key": "explore.hip.only",
+        "why": "The lesson gives the hip as the ball and socket joint (slides 13, 14). OpenStax adds the shoulder; it is not in the slides and not in the lesson."
+      },
+      {
+        "key": "card.six-shapes.condyloid-circumduction",
+        "why": "Left out: slide 15 says circumduction is possible at condyloid joints but more restricted than at saddle joints, and rotation is very limited."
+      },
+      {
+        "key": "not-covered",
+        "why": "Left out of this lesson (14-step limit): the acromioclavicular joint as a plane joint (slide 7), the proximal radio-ulnar joint in detail (17), the gomphosis and what it tells us when we bite (22, 23), the first rib joint (25), fontanelle signs (29), degenerative joint disease (30 to 32) and arthroscopy (33, 34)."
+      },
+      {
+        "key": "explore.accept-lists",
+        "why": "Accepted, on either side: every structure of the knee joint and the patella (it lies in front of the capsule on the model); every structure of the hip joint; of the elbow joint; of the radiocarpal joint and also the intercarpal ligaments (they overlie the wrist on the model, although the intercarpal joints themselves are plane joints); the interosseous membrane of the forearm; every intervertebral disc, the anterior longitudinal ligament that covers the discs in front, and the pubic symphysis with its ligaments."
+      }
+    ]
+  }
+}

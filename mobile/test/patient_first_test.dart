@@ -756,7 +756,7 @@ void main() {
       await openExplore(tester, _screen(newRepo(), ref)); // flutter test: لا WebView ولا ويب
       expect(_k('pf-fallback-figure'), findsOneWidget);
       expect(find.descendant(of: _k('pf-fallback-figure'), matching: find.byType(SvgPicture)), findsOneWidget);
-      expect(find.bySemanticsLabel(lesson.explore.fallbackAlt), findsOneWidget);
+      expect(find.bySemanticsLabel(lesson.explore.fallbackAlt!), findsOneWidget);
       semantics.dispose();
       expect(find.text(lesson.explore.fallbackNote), findsOneWidget);
       expect(_k('pf-heart-retry'), findsNothing); // لا نموذج لإعادة محاولته

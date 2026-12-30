@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mobile/l10n/app_language.dart';
+import 'package:mobile/osce_prep/prep_progress.dart';
+import 'package:mobile/profile/local_lessons.dart';
 import 'package:mobile/profile/profile_api.dart';
 import 'package:mobile/profile/profile_screen.dart';
 import 'package:mobile/profile/profile_theme.dart' show formatDuration;
@@ -42,11 +44,14 @@ ProfileApi _api(String lang) => ProfileApi(
       }),
     );
 
-Future<void> _pump(WidgetTester tester, String lang) async {
+/// [local]: دروس الجهاز («المريض أولًا» والمختبرات). الافتراضي هنا صفر ليبقى رقم الخادم وحده.
+Future<void> _pump(WidgetTester tester, String lang, {LocalLessonCount local = const LocalLessonCount(0, 0)}) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(key: UniqueKey(), home: ProfileScreen(api: _api(lang), onSignedOut: () {})));
+  await tester.pumpWidget(MaterialApp(
+      key: UniqueKey(),
+      home: ProfileScreen(api: _api(lang), onSignedOut: () {}, localLessons: () async => local)));
   await tester.pumpAndSettle();
 }
 
@@ -88,6 +93,34 @@ void main() {
     expect(find.text('Lessons completed'), findsOneWidget);
     await _pump(tester, 'ar');
     expect(find.text('4 من 20'), findsOneWidget);
+  });
+
+  testWidgets('patient-first lessons and labs finished on this device are counted too', (tester) async {
+    await _pump(tester, 'en', local: const LocalLessonCount(3, 9));
+    expect(find.text('7 of 29'), findsOneWidget); // 4 + 3 of 20 + 9
+    await tester.tap(find.byKey(const ValueKey('lessons-info')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('patient-first lessons and interactive labs finished on this device'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await _pump(tester, 'ar', local: const LocalLessonCount(3, 9));
+    expect(find.text('7 من 29'), findsOneWidget);
+  });
+
+  test('the device counter: every available patient-first lesson and lab, finished ones from the progress store', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final store = MemoryPrepProgressStore();
+    final none = await countLocalLessons(store: store);
+    expect(none.done, 0);
+    expect(none.total, greaterThanOrEqualTo(9)); // 7 patient-first lessons + 2 labs tonight
+    final progress = PrepProgress();
+    progress.of('bs.anat.where-is-it').completed = true; // finished
+    progress.of('bs.cvs.conduction-lab').completed = true; // a finished lab
+    progress.of('bs.anat.joints').furthest = 3; // started only: not counted
+    progress.of('im.cvs.chest-pain').completed = true; // an OSCE Prep lesson: not one of these
+    await store.save(progress);
+    final some = await countLocalLessons(store: store);
+    expect(some.done, 2);
+    expect(some.total, none.total);
   });
 
   test('study time in clear words', () {

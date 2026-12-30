@@ -11,6 +11,9 @@ abstract class BodySurface {
   void load(Map<String, String> query);
   void send(String type, Map<String, Object?> payload);
 
+  /// يضيف CSS إلى صفحة العارض بعد تحميلها (درس يخفي بطاقة المعلومات مثلًا). لا يغيّر ملفات العارض.
+  void addStyle(String css);
+
   /// [shown]: التاب ظاهر. [interactive]: ولا توجد شاشة فوقه.
   void setState({required bool shown, required bool interactive});
   Widget build();

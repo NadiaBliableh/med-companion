@@ -1,0 +1,1211 @@
+{
+  "format": "patient_first",
+  "version": 1,
+  "id": "bs.anat.where-is-it",
+  "title": "Where is it?",
+  "summary": "A vague message sends two helpers to two different places on the same arm. Learn the anatomical position, the direction terms and the planes, then use them to find bones on the 3D body.",
+  "year": 1,
+  "minutes": 15,
+  "needs_review": true,
+  "course": {
+    "code": "7101101",
+    "name": "Introduction to Human Anatomy",
+    "lecture": 2,
+    "lecture_title": "Anatomical position, planes, terms of relationship and comparison, and laterality"
+  },
+  "puzzle": {
+    "needs_review": true,
+    "vignette": "A hiking group sends a voice message to two first-aiders who are walking in from different sides: \"One of us has a deep cut on the arm, on the inside, a bit above the hand.\" The injured hiker is lying on the ground with the arm turned over. The first helper goes to the inner side of the upper arm, near the armpit. The second goes to the palm side of the forearm, near the wrist.",
+    "question": "Which message would have sent both helpers to the same spot?",
+    "options": [
+      {
+        "id": "plain-more",
+        "text": "\"On the inner side of the lower arm, close to the hand.\"",
+        "feedback": "You chose more everyday words. They narrow it down, but \"inner side\" still depends on how the arm is lying, and \"lower arm\" has no fixed meaning. Everyday words change with the posture and with the speaker."
+      },
+      {
+        "id": "anatomical",
+        "text": "\"On the anterior surface of the right forearm, just proximal to the wrist, on the medial side.\"",
+        "feedback": "You chose anatomical terms. Each of them has one meaning that does not change when the arm or the patient is turned: anterior, proximal and medial are all read as if the body stood in the anatomical position."
+      },
+      {
+        "id": "observer",
+        "text": "\"On the left as you look at the patient, just above the hand.\"",
+        "feedback": "You described it from the helper's side. That flips when the helper stands on the other side or the patient lies face down. In anatomy, right and left always belong to the patient."
+      },
+      {
+        "id": "as-it-lies",
+        "text": "\"On the top of the arm as it lies now, near the wrist.\"",
+        "feedback": "You described the arm as it lies now. \"Top\" changes as soon as the arm is moved. Anatomical terms ignore the posture of the moment."
+      }
+    ],
+    "evidence": [
+      "ev-position-standard",
+      "ev-as-if"
+    ],
+    "provenance": {
+      "lecture": 2,
+      "slides": [
+        3,
+        11
+      ],
+      "open_source": [
+        "openstax-ap2e-1-6"
+      ]
+    }
+  },
+  "explore": {
+    "needs_review": true,
+    "model": "body",
+    "body": {
+      "sex": "m",
+      "systems": [
+        "skeleton"
+      ]
+    },
+    "intro": "Six short tasks on the skeleton. The model stands upright and faces you with the palms forward, so the patient's right is on your left. Drag to turn it, pinch to zoom, and tap a bone to answer.",
+    "structures": [
+      {
+        "id": "distal-to-humerus",
+        "label": "A bone distal to the humerus",
+        "hint": "Distal means farther from where the limb is attached to the trunk. Start at the humerus in the upper arm and move away from the shoulder. Any bone there counts.",
+        "fact": "Distal: farther from the attachment of the limb. The radius, the ulna and every bone of the wrist and hand are distal to the humerus. The opposite word is proximal: the humerus is proximal to all of them.",
+        "accept": [
+          "capitate-bone-l",
+          "capitate-bone-r",
+          "distal-phalanx-of-fifth-finger-of-hand-l",
+          "distal-phalanx-of-fifth-finger-of-hand-r",
+          "distal-phalanx-of-first-finger-of-hand-l",
+          "distal-phalanx-of-first-finger-of-hand-r",
+          "distal-phalanx-of-fourth-finger-of-hand-l",
+          "distal-phalanx-of-fourth-finger-of-hand-r",
+          "distal-phalanx-of-second-finger-of-hand-l",
+          "distal-phalanx-of-second-finger-of-hand-r",
+          "distal-phalanx-of-third-finger-of-hand-l",
+          "distal-phalanx-of-third-finger-of-hand-r",
+          "fifth-metacarpal-bone-l",
+          "fifth-metacarpal-bone-r",
+          "first-metacarpal-bone-l",
+          "first-metacarpal-bone-r",
+          "fourth-metacarpal-bone-l",
+          "fourth-metacarpal-bone-r",
+          "hamate-bone-l",
+          "hamate-bone-r",
+          "lunate-bone-l",
+          "lunate-bone-r",
+          "middle-phalanx-of-fifth-finger-of-hand-l",
+          "middle-phalanx-of-fifth-finger-of-hand-r",
+          "middle-phalanx-of-fourth-finger-of-hand-l",
+          "middle-phalanx-of-fourth-finger-of-hand-r",
+          "middle-phalanx-of-second-finger-of-hand-l",
+          "middle-phalanx-of-second-finger-of-hand-r",
+          "middle-phalanx-of-third-finger-of-hand-l",
+          "middle-phalanx-of-third-finger-of-hand-r",
+          "pisiform-bone-l",
+          "pisiform-bone-r",
+          "proximal-phalanx-of-fifth-finger-of-hand-l",
+          "proximal-phalanx-of-fifth-finger-of-hand-r",
+          "proximal-phalanx-of-first-finger-of-hand-l",
+          "proximal-phalanx-of-first-finger-of-hand-r",
+          "proximal-phalanx-of-fourth-finger-of-hand-l",
+          "proximal-phalanx-of-fourth-finger-of-hand-r",
+          "proximal-phalanx-of-second-finger-of-hand-l",
+          "proximal-phalanx-of-second-finger-of-hand-r",
+          "proximal-phalanx-of-third-finger-of-hand-l",
+          "proximal-phalanx-of-third-finger-of-hand-r",
+          "radius-l",
+          "radius-r",
+          "scaphoid-bone-l",
+          "scaphoid-bone-r",
+          "second-metacarpal-bone-l",
+          "second-metacarpal-bone-r",
+          "third-metacarpal-bone-l",
+          "third-metacarpal-bone-r",
+          "trapezium-bone-l",
+          "trapezium-bone-r",
+          "trapezoid-bone-l",
+          "trapezoid-bone-r",
+          "triquetrum-bone-l",
+          "triquetrum-bone-r",
+          "ulna-l",
+          "ulna-r"
+        ],
+        "show": "radius-r",
+        "evidence": [
+          "ev-distal",
+          "ev-humerus"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            14
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6",
+            "openstax-ap2e-8-2"
+          ]
+        }
+      },
+      {
+        "id": "proximal-to-tibia",
+        "label": "The long bone proximal to the tibia",
+        "hint": "Proximal means nearer to where the limb is attached to the trunk. Find the tibia in the leg, below the knee, then go towards the hip.",
+        "fact": "The femur, the single bone of the thigh, is proximal to the tibia. Proximal and distal compare two points along the same limb.",
+        "accept": [
+          "femur-l",
+          "femur-r"
+        ],
+        "show": "femur-r",
+        "evidence": [
+          "ev-proximal",
+          "ev-femur",
+          "ev-tibia"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            14
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6",
+            "openstax-ap2e-8-4"
+          ]
+        }
+      },
+      {
+        "id": "inferior-to-patella",
+        "label": "A bone inferior to the patella",
+        "hint": "Inferior means towards the feet. The patella is the kneecap. Any bone below it counts.",
+        "fact": "Inferior: towards the feet. Superior: towards the top of the head. The tibia, the fibula and the bones of the foot are all inferior to the patella. Cranial (towards the skull) and caudal (towards the tail end) are the sister words.",
+        "accept": [
+          "calcaneus-l",
+          "calcaneus-r",
+          "cuboid-bone-l",
+          "cuboid-bone-r",
+          "distal-phalanx-of-fifth-finger-of-foot-l",
+          "distal-phalanx-of-fifth-finger-of-foot-r",
+          "distal-phalanx-of-first-finger-of-foot-l",
+          "distal-phalanx-of-first-finger-of-foot-r",
+          "distal-phalanx-of-fourth-finger-of-foot-l",
+          "distal-phalanx-of-fourth-finger-of-foot-r",
+          "distal-phalanx-of-second-finger-of-foot-l",
+          "distal-phalanx-of-second-finger-of-foot-r",
+          "distal-phalanx-of-third-finger-of-foot-l",
+          "distal-phalanx-of-third-finger-of-foot-r",
+          "fibula-l",
+          "fibula-r",
+          "fifth-metatarsal-bone-l",
+          "fifth-metatarsal-bone-r",
+          "first-metatarsal-bone-l",
+          "first-metatarsal-bone-r",
+          "fourth-metatarsal-bone-l",
+          "fourth-metatarsal-bone-r",
+          "intermediate-cuneiform-bone-l",
+          "intermediate-cuneiform-bone-r",
+          "lateral-cuneiform-bone-l",
+          "lateral-cuneiform-bone-r",
+          "medial-cuneiform-bone-l",
+          "medial-cuneiform-bone-r",
+          "middle-phalanx-of-fifth-finger-of-foot-l",
+          "middle-phalanx-of-fifth-finger-of-foot-r",
+          "middle-phalanx-of-fourth-finger-of-foot-l",
+          "middle-phalanx-of-fourth-finger-of-foot-r",
+          "middle-phalanx-of-second-finger-of-foot-l",
+          "middle-phalanx-of-second-finger-of-foot-r",
+          "middle-phalanx-of-third-finger-of-foot-l",
+          "middle-phalanx-of-third-finger-of-foot-r",
+          "navicular-bone-l",
+          "navicular-bone-r",
+          "proximal-phalanx-of-fifth-finger-of-foot-l",
+          "proximal-phalanx-of-fifth-finger-of-foot-r",
+          "proximal-phalanx-of-first-finger-of-foot-l",
+          "proximal-phalanx-of-first-finger-of-foot-r",
+          "proximal-phalanx-of-fourth-finger-of-foot-l",
+          "proximal-phalanx-of-fourth-finger-of-foot-r",
+          "proximal-phalanx-of-second-finger-of-foot-l",
+          "proximal-phalanx-of-second-finger-of-foot-r",
+          "proximal-phalanx-of-third-finger-of-foot-l",
+          "proximal-phalanx-of-third-finger-of-foot-r",
+          "second-metatarsal-bone-l",
+          "second-metatarsal-bone-r",
+          "sesamoid-bones-of-foot-l",
+          "sesamoid-bones-of-foot-r",
+          "talus-l",
+          "talus-r",
+          "third-metatarsal-bone-l",
+          "third-metatarsal-bone-r",
+          "tibia-l",
+          "tibia-r"
+        ],
+        "show": "tibia-r",
+        "evidence": [
+          "ev-superior",
+          "ev-inferior",
+          "ev-patella"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            13
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6",
+            "openstax-ap2e-8-4"
+          ]
+        }
+      },
+      {
+        "id": "medial-forearm",
+        "label": "The medial bone of the forearm",
+        "hint": "Medial means nearer to the median plane, the midline of the body. The forearm has two bones side by side. Remember that the palms face forward.",
+        "fact": "The ulna is the medial bone of the forearm and the radius is the lateral one. Medial and lateral are judged in the anatomical position, with the palms facing forward.",
+        "accept": [
+          "ulna-l",
+          "ulna-r"
+        ],
+        "show": "ulna-r",
+        "evidence": [
+          "ev-medial",
+          "ev-lateral",
+          "ev-ulna",
+          "ev-radius"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            11,
+            14
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6",
+            "openstax-ap2e-8-2"
+          ]
+        }
+      },
+      {
+        "id": "on-median-plane",
+        "label": "A bone that the median plane cuts through",
+        "hint": "The median plane is the vertical plane through the midline. It splits the body into right and left halves. Look for a single bone in the middle, not one of a pair.",
+        "fact": "The median (midsagittal) plane runs along the midline and divides the body into equal right and left parts. Unpaired midline bones such as the sternum, the vertebrae and the sacrum lie on it. A sagittal plane is any vertical plane that divides the body into right and left portions; the median plane is the one in the midline.",
+        "accept": [
+          "atlas-c1",
+          "axis-c2",
+          "body-of-sternum",
+          "coccyx",
+          "cricoid-cartilage",
+          "ethmoid-bone",
+          "frontal-bone",
+          "hyoid-bone",
+          "mandible",
+          "manubrium-of-sternum",
+          "nasal-septal-cartilage",
+          "occipital-bone",
+          "sacrum",
+          "sinus-of-frontal-bone",
+          "sinus-of-sphenoid-bone",
+          "sphenoid-bone",
+          "thyroid-cartilage",
+          "vertebra-c3",
+          "vertebra-c4",
+          "vertebra-c5",
+          "vertebra-c6",
+          "vertebra-c7",
+          "vertebra-l1",
+          "vertebra-l2",
+          "vertebra-l3",
+          "vertebra-l4",
+          "vertebra-l5",
+          "vertebra-t1",
+          "vertebra-t10",
+          "vertebra-t11",
+          "vertebra-t12",
+          "vertebra-t2",
+          "vertebra-t3",
+          "vertebra-t4",
+          "vertebra-t5",
+          "vertebra-t6",
+          "vertebra-t7",
+          "vertebra-t8",
+          "vertebra-t9",
+          "vomer",
+          "xiphoid-process"
+        ],
+        "show": "body-of-sternum",
+        "evidence": [
+          "ev-sagittal",
+          "ev-median"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            22,
+            23
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6"
+          ]
+        }
+      },
+      {
+        "id": "ipsilateral-to-right-humerus",
+        "label": "A bone ipsilateral to the right humerus",
+        "hint": "Ipsilateral means on the same side of the body. Right and left belong to the patient, not to you: the model faces you.",
+        "fact": "Ipsilateral: on the same side of the body. Contralateral: on the opposite side. The right femur is ipsilateral to the right humerus, and the left humerus is contralateral to it.",
+        "accept": [
+          "anterior-cells-of-ethmoid-bone-r",
+          "arytenoid-cartilage-r",
+          "calcaneus-r",
+          "capitate-bone-r",
+          "clavicle-r",
+          "corniculate-cartilage-r",
+          "costal-cartilage-of-eighth-rib-r",
+          "costal-cartilage-of-fifth-rib-r",
+          "costal-cartilage-of-first-rib-r",
+          "costal-cartilage-of-fourth-rib-r",
+          "costal-cartilage-of-ninth-rib-r",
+          "costal-cartilage-of-second-rib-r",
+          "costal-cartilage-of-seventh-rib-r",
+          "costal-cartilage-of-sixth-rib-r",
+          "costal-cartilage-of-tenth-rib-r",
+          "costal-cartilage-of-third-rib-r",
+          "cuboid-bone-r",
+          "distal-phalanx-of-fifth-finger-of-foot-r",
+          "distal-phalanx-of-fifth-finger-of-hand-r",
+          "distal-phalanx-of-first-finger-of-foot-r",
+          "distal-phalanx-of-first-finger-of-hand-r",
+          "distal-phalanx-of-fourth-finger-of-foot-r",
+          "distal-phalanx-of-fourth-finger-of-hand-r",
+          "distal-phalanx-of-second-finger-of-foot-r",
+          "distal-phalanx-of-second-finger-of-hand-r",
+          "distal-phalanx-of-third-finger-of-foot-r",
+          "distal-phalanx-of-third-finger-of-hand-r",
+          "eighth-rib-r",
+          "eleventh-rib-r",
+          "femur-r",
+          "fibula-r",
+          "fifth-metacarpal-bone-r",
+          "fifth-metatarsal-bone-r",
+          "fifth-rib-r",
+          "first-metacarpal-bone-r",
+          "first-metatarsal-bone-r",
+          "first-rib-r",
+          "fourth-metacarpal-bone-r",
+          "fourth-metatarsal-bone-r",
+          "fourth-rib-r",
+          "hamate-bone-r",
+          "hip-bone-r",
+          "incus-r",
+          "inferior-nasal-concha-bone-r",
+          "intermediate-cuneiform-bone-r",
+          "lacrimal-bone-r",
+          "lateral-cuneiform-bone-r",
+          "lateral-process-of-nasal-septal-cartilage-r",
+          "lower-canine-r",
+          "lower-first-molar-tooth-r",
+          "lower-first-premolar-r",
+          "lower-lateral-incisor-r",
+          "lower-medial-incisor-r",
+          "lower-second-molar-tooth-r",
+          "lower-second-premolar-r",
+          "lunate-bone-r",
+          "major-alar-cartilage-r",
+          "malleus-r",
+          "maxilla-r",
+          "medial-cuneiform-bone-r",
+          "middle-cells-of-ethmoid-bone-r",
+          "middle-phalanx-of-fifth-finger-of-foot-r",
+          "middle-phalanx-of-fifth-finger-of-hand-r",
+          "middle-phalanx-of-fourth-finger-of-foot-r",
+          "middle-phalanx-of-fourth-finger-of-hand-r",
+          "middle-phalanx-of-second-finger-of-foot-r",
+          "middle-phalanx-of-second-finger-of-hand-r",
+          "middle-phalanx-of-third-finger-of-foot-r",
+          "middle-phalanx-of-third-finger-of-hand-r",
+          "nasal-bone-r",
+          "navicular-bone-r",
+          "ninth-rib-r",
+          "palatine-bone-r",
+          "parietal-bone-r",
+          "patella-r",
+          "pisiform-bone-r",
+          "posterior-cells-of-ethmoid-bone-r",
+          "proximal-phalanx-of-fifth-finger-of-foot-r",
+          "proximal-phalanx-of-fifth-finger-of-hand-r",
+          "proximal-phalanx-of-first-finger-of-foot-r",
+          "proximal-phalanx-of-first-finger-of-hand-r",
+          "proximal-phalanx-of-fourth-finger-of-foot-r",
+          "proximal-phalanx-of-fourth-finger-of-hand-r",
+          "proximal-phalanx-of-second-finger-of-foot-r",
+          "proximal-phalanx-of-second-finger-of-hand-r",
+          "proximal-phalanx-of-third-finger-of-foot-r",
+          "proximal-phalanx-of-third-finger-of-hand-r",
+          "radius-r",
+          "scaphoid-bone-r",
+          "scapula-r",
+          "second-metacarpal-bone-r",
+          "second-metatarsal-bone-r",
+          "second-rib-r",
+          "sesamoid-bones-of-foot-r",
+          "seventh-rib-r",
+          "sixth-rib-r",
+          "stapes-r",
+          "talus-r",
+          "temporal-bone-r",
+          "tenth-rib-r",
+          "third-metacarpal-bone-r",
+          "third-metatarsal-bone-r",
+          "third-rib-r",
+          "tibia-r",
+          "trapezium-bone-r",
+          "trapezoid-bone-r",
+          "triquetrum-bone-r",
+          "twelfth-rib-r",
+          "ulna-r",
+          "upper-canine-r",
+          "upper-first-molar-tooth-r",
+          "upper-first-premolar-r",
+          "upper-lateral-incisor-r",
+          "upper-medial-incisor-r",
+          "upper-second-molar-tooth-r",
+          "upper-second-premolar-r",
+          "zygomatic-bone-r"
+        ],
+        "show": "femur-r",
+        "evidence": [
+          "ev-ipsilateral",
+          "ev-contralateral"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            28
+          ],
+          "open_source": [
+            "wikipedia-terms-of-location"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "note": "The 3D body could not be opened. Read each task, decide on your answer, then show it. You can try the 3D body again at any time."
+    }
+  },
+  "explain": {
+    "needs_review": true,
+    "cards": [
+      {
+        "id": "one-language",
+        "title": "One name, one meaning",
+        "body": "Anatomy uses international terms so that every clinician reads the same thing: clavicle, not collarbone; axillary fossa, not armpit. Most terms come from Greek or Latin and are built from parts (a prefix, a root, a suffix) that describe shape, size, place or action. Deltoid means delta-shaped, biceps means two-headed, and levator scapulae is the muscle that lifts the scapula. Names taken from people (eponyms) are sometimes mentioned, but they are being abandoned.",
+        "patient_link": "The voice message used everyday words, and each helper filled the gaps in a different way.",
+        "evidence": [
+          "ev-roots"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6"
+          ]
+        }
+      },
+      {
+        "id": "anatomical-position",
+        "title": "Every term assumes one position",
+        "returns_to_puzzle": true,
+        "body": "All direction words are read as if the body stood in the anatomical position: upright, face forward, upper limbs at the sides with the palms forward, feet parallel. It does not matter how the patient really lies. Supine means lying face up; prone means lying face down. Patients are often examined supine, and the description is still made with the anatomical position in mind. On the model, the selected bone is the right radius: with the palm forward it is the lateral bone of the forearm.",
+        "highlight": "radius-r",
+        "evidence": [
+          "ev-position",
+          "ev-palms",
+          "ev-prone-supine",
+          "ev-as-if",
+          "ev-radius"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            11,
+            12
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6",
+            "openstax-ap2e-8-2"
+          ]
+        }
+      },
+      {
+        "id": "direction-pairs",
+        "title": "Direction words come in pairs",
+        "body": "Superior and inferior: towards the head, towards the feet. Anterior (ventral) and posterior (dorsal): towards the front, towards the back. Medial and lateral: towards the median plane, away from it. Proximal and distal: nearer to, farther from the attachment of a limb. Superficial and deep: nearer to, farther from the surface of the body. Two words can be joined for a position between them: inferomedial means below and towards the midline.",
+        "evidence": [
+          "ev-superior",
+          "ev-inferior",
+          "ev-anterior",
+          "ev-posterior",
+          "ev-medial",
+          "ev-lateral",
+          "ev-proximal",
+          "ev-distal",
+          "ev-superficial",
+          "ev-deep",
+          "ev-combined"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            13,
+            14,
+            15,
+            18,
+            19,
+            20
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6",
+            "wikipedia-terms-of-location"
+          ]
+        }
+      },
+      {
+        "id": "hand-foot-side",
+        "title": "Hand, foot and side words",
+        "body": "The hand and the foot have their own words. Palmar refers to the palm of the hand and plantar to the sole of the foot. The dorsum is the back of the hand and the upper surface of the foot. For the sides of the body: ipsilateral means on the same side, contralateral on the opposite side. Bilateral structures come as a right and a left member, such as the kidneys, so you say which one you mean. Unilateral structures are on one side only, such as the spleen. In the brain, rostral means towards the nose end, practically anterior.",
+        "evidence": [
+          "ev-palmar",
+          "ev-plantar",
+          "ev-dorsum",
+          "ev-ipsilateral",
+          "ev-contralateral",
+          "ev-bilateral",
+          "ev-unilateral",
+          "ev-rostral"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            16,
+            17,
+            28
+          ],
+          "open_source": [
+            "wikipedia-terms-of-location"
+          ]
+        }
+      }
+    ]
+  },
+  "why": {
+    "needs_review": true,
+    "prompt": "In your own words: why does \"the anterior surface of the forearm\" stay correct when the patient lies face down with the arm turned over?",
+    "key_points": [
+      {
+        "id": "one-reference",
+        "text": "Every direction term is defined on one reference posture, the anatomical position, not on the posture of the moment."
+      },
+      {
+        "id": "keeps-meaning",
+        "text": "So the word keeps its meaning however the patient or the limb is turned."
+      },
+      {
+        "id": "patient-not-observer",
+        "text": "The terms belong to the patient's body, not to where the observer stands."
+      },
+      {
+        "id": "examined-lying",
+        "text": "Patients are often examined lying down, so the examiner keeps the anatomical position in mind while describing."
+      }
+    ],
+    "evidence": [
+      "ev-as-if",
+      "ev-position-standard",
+      "ev-anterior-table"
+    ],
+    "provenance": {
+      "lecture": 2,
+      "slides": [
+        11
+      ],
+      "open_source": [
+        "openstax-ap2e-1-6"
+      ]
+    }
+  },
+  "compare": {
+    "needs_review": true,
+    "intro": "Two planes, two different cuts. A third plane, the transverse (horizontal) plane, divides the body into superior and inferior portions. Fill in the empty cells, then check.",
+    "columns": [
+      {
+        "id": "sagittal",
+        "title": "Sagittal plane"
+      },
+      {
+        "id": "frontal",
+        "title": "Frontal (coronal) plane"
+      }
+    ],
+    "rows": [
+      {
+        "id": "divides",
+        "label": "Divides the body into",
+        "fill": true,
+        "cells": {
+          "sagittal": "Right and left portions",
+          "frontal": "Anterior and posterior portions"
+        },
+        "distractors": [
+          "Superior and inferior portions"
+        ],
+        "note": "The third choice belongs to the transverse plane.",
+        "evidence": [
+          "ev-sagittal",
+          "ev-frontal",
+          "ev-transverse"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            22,
+            23
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6"
+          ]
+        }
+      },
+      {
+        "id": "separates",
+        "label": "A cut along it separates",
+        "fill": true,
+        "cells": {
+          "sagittal": "The right eye from the left eye",
+          "frontal": "The face from the back of the head"
+        },
+        "distractors": [
+          "The head from the feet"
+        ],
+        "evidence": [
+          "ev-sagittal",
+          "ev-frontal"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            22,
+            23,
+            25
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6"
+          ]
+        }
+      },
+      {
+        "id": "special",
+        "label": "Named special case",
+        "fill": false,
+        "cells": {
+          "sagittal": "The median (midsagittal) plane: along the midline, two equal halves",
+          "frontal": "None named in this lecture"
+        },
+        "evidence": [
+          "ev-median"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            22
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6"
+          ]
+        }
+      },
+      {
+        "id": "section",
+        "label": "A slice along it is called",
+        "fill": false,
+        "cells": {
+          "sagittal": "A longitudinal section",
+          "frontal": "A longitudinal section"
+        },
+        "note": "Transverse sections (cross sections) are cut at right angles to the long axis of the body or of a part. Oblique sections follow none of these planes.",
+        "evidence": [
+          "ev-cross-section"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            24,
+            25,
+            26,
+            27
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6"
+          ]
+        }
+      }
+    ]
+  },
+  "finish": {
+    "needs_review": true,
+    "quiz": [
+      {
+        "id": "q-posture",
+        "question": "A patient lies face down (prone) while a wound on the back of the left thigh is dressed. The note reads \"posterior surface of the left thigh\". Why is \"posterior\" correct although that surface now faces the ceiling?",
+        "options": [
+          "Because \"posterior\" means the surface facing away from the examiner",
+          "Because direction terms are read as if the body stood in the anatomical position, whatever its real posture",
+          "Because \"posterior\" means the upper surface whenever a patient lies down",
+          "Because the thigh has no anterior surface while the patient is prone"
+        ],
+        "answer": 1,
+        "explanation": "Direction terms refer to the anatomical position. Posterior means towards the back of the body, and the back of the thigh stays its posterior surface in any posture.",
+        "source": "OpenStax Anatomy and Physiology 2e, 1.6 Anatomical Terminology",
+        "evidence": [
+          "ev-as-if",
+          "ev-posterior",
+          "ev-prone-supine"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            11,
+            15
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6"
+          ]
+        }
+      },
+      {
+        "id": "q-elbow",
+        "question": "Complete the sentence: the elbow is ___ to the wrist and ___ to the shoulder.",
+        "options": [
+          "distal; proximal",
+          "proximal; distal",
+          "superior; lateral",
+          "medial; lateral"
+        ],
+        "answer": 1,
+        "explanation": "Proximal means nearer to the attachment of the limb, distal means farther from it. The elbow is nearer to the attachment than the wrist, and farther from it than the shoulder.",
+        "source": "OpenStax Anatomy and Physiology 2e, 1.6 Anatomical Terminology",
+        "evidence": [
+          "ev-proximal",
+          "ev-distal",
+          "ev-elbow"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            14
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6",
+            "wikipedia-terms-of-location"
+          ]
+        }
+      },
+      {
+        "id": "q-plane",
+        "question": "An image slices the head exactly along the midline, into equal right and left halves. Along which plane is it cut?",
+        "options": [
+          "The frontal (coronal) plane",
+          "The transverse (horizontal) plane",
+          "The median (midsagittal) plane",
+          "An oblique plane"
+        ],
+        "answer": 2,
+        "explanation": "A sagittal plane divides the body into right and left portions. The sagittal plane that runs along the midline and gives equal halves is the median (midsagittal) plane.",
+        "source": "OpenStax Anatomy and Physiology 2e, 1.6 Anatomical Terminology",
+        "evidence": [
+          "ev-sagittal",
+          "ev-median",
+          "ev-frontal",
+          "ev-transverse"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            22,
+            23,
+            27
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6"
+          ]
+        }
+      },
+      {
+        "id": "q-contralateral",
+        "question": "After damage to the left side of the brain, a patient's right arm is weak. How is the right arm described in relation to the damaged side?",
+        "options": [
+          "Ipsilateral",
+          "Contralateral",
+          "Bilateral",
+          "Proximal"
+        ],
+        "answer": 1,
+        "explanation": "The right arm is on the opposite side of the body from the damage, so it is contralateral to it. Ipsilateral would mean on the same side.",
+        "source": "Wikipedia, Anatomical terms of location",
+        "evidence": [
+          "ev-contralateral",
+          "ev-ipsilateral"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            28
+          ],
+          "open_source": [
+            "wikipedia-terms-of-location"
+          ]
+        }
+      },
+      {
+        "id": "q-combined",
+        "question": "A lump is recorded in the superolateral quadrant of the right breast. Where is it, compared with the nipple?",
+        "options": [
+          "Below it and towards the midline",
+          "Above it and towards the midline",
+          "Above it and away from the midline",
+          "Below it and away from the midline"
+        ],
+        "answer": 2,
+        "explanation": "Combined terms join two directions. Superior means above, lateral means away from the median plane, so superolateral is above and towards the side.",
+        "source": "OpenStax Anatomy and Physiology 2e, 1.6 Anatomical Terminology",
+        "evidence": [
+          "ev-superior",
+          "ev-lateral",
+          "ev-combined"
+        ],
+        "provenance": {
+          "lecture": 2,
+          "slides": [
+            18,
+            19
+          ],
+          "open_source": [
+            "openstax-ap2e-1-6",
+            "wikipedia-terms-of-location"
+          ]
+        }
+      }
+    ],
+    "key_points": [
+      "Every direction term is read on the anatomical position (upright, face forward, palms forward, feet parallel), whatever the patient's real posture.",
+      "Terms come in pairs (superior and inferior, anterior and posterior, medial and lateral, proximal and distal, superficial and deep) and can be combined; right and left belong to the patient.",
+      "Sagittal planes divide right from left (the median plane does it in the midline), frontal planes divide anterior from posterior, and transverse planes divide superior from inferior."
+    ],
+    "puzzle_review": {
+      "best_option": "anatomical",
+      "why": "Anatomical terms are defined on one reference position, so \"anterior, proximal, medial\" point to one spot however the arm lies and wherever the helper stands.",
+      "evidence": [
+        "ev-as-if"
+      ],
+      "provenance": {
+        "lecture": 2,
+        "slides": [
+          11,
+          13,
+          14,
+          15
+        ],
+        "open_source": [
+          "openstax-ap2e-1-6"
+        ]
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "openstax-ap2e-1-6",
+      "title": "OpenStax Anatomy and Physiology 2e, 1.6 Anatomical Terminology",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/1-6-anatomical-terminology",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-8-2",
+      "title": "OpenStax Anatomy and Physiology 2e, 8.2 Bones of the Upper Limb",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "openstax-ap2e-8-4",
+      "title": "OpenStax Anatomy and Physiology 2e, 8.4 Bones of the Lower Limb",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb",
+      "source_type": "textbook",
+      "licence": "CC BY-NC-SA 4.0",
+      "attribution": "Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+      "opened": "2026-12-30",
+      "status": "opened"
+    },
+    {
+      "id": "wikipedia-terms-of-location",
+      "title": "Wikipedia, Anatomical terms of location",
+      "url": "https://en.wikipedia.org/wiki/Anatomical_terms_of_location",
+      "source_type": "encyclopedia",
+      "licence": "CC BY-SA 4.0",
+      "opened": "2026-12-30",
+      "status": "opened"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-position",
+      "source": "openstax-ap2e-1-6",
+      "quote": "the body standing upright, with the feet at shoulder width and parallel, toes forward."
+    },
+    {
+      "id": "ev-palms",
+      "source": "openstax-ap2e-1-6",
+      "quote": "the palms of the hands face forward"
+    },
+    {
+      "id": "ev-position-standard",
+      "source": "openstax-ap2e-1-6",
+      "quote": "Using this standard position reduces confusion."
+    },
+    {
+      "id": "ev-as-if",
+      "source": "openstax-ap2e-1-6",
+      "quote": "the terms are used as if it is in anatomical position."
+    },
+    {
+      "id": "ev-anterior-table",
+      "source": "openstax-ap2e-1-6",
+      "quote": "The term \"anterior\" would be used even if the hand were palm down on a table."
+    },
+    {
+      "id": "ev-prone-supine",
+      "source": "openstax-ap2e-1-6",
+      "quote": "Prone describes a face-down orientation, and supine describes a face up orientation."
+    },
+    {
+      "id": "ev-anterior",
+      "source": "openstax-ap2e-1-6",
+      "quote": "Anterior (or ventral) Describes the front or direction toward the front of the body."
+    },
+    {
+      "id": "ev-posterior",
+      "source": "openstax-ap2e-1-6",
+      "quote": "Posterior (or dorsal) Describes the back or direction toward the back of the body."
+    },
+    {
+      "id": "ev-superior",
+      "source": "openstax-ap2e-1-6",
+      "quote": "Superior (or cranial) describes a position above or higher than another part of the body proper."
+    },
+    {
+      "id": "ev-inferior",
+      "source": "openstax-ap2e-1-6",
+      "quote": "Inferior (or caudal) describes a position below or lower than another part of the body proper"
+    },
+    {
+      "id": "ev-lateral",
+      "source": "openstax-ap2e-1-6",
+      "quote": "Lateral describes the side or direction toward the side of the body."
+    },
+    {
+      "id": "ev-medial",
+      "source": "openstax-ap2e-1-6",
+      "quote": "Medial describes the middle or direction toward the middle of the body."
+    },
+    {
+      "id": "ev-proximal",
+      "source": "openstax-ap2e-1-6",
+      "quote": "Proximal describes a position in a limb that is nearer to the point of attachment or the trunk of the body."
+    },
+    {
+      "id": "ev-distal",
+      "source": "openstax-ap2e-1-6",
+      "quote": "Distal describes a position in a limb that is farther from the point of attachment or the trunk of the body."
+    },
+    {
+      "id": "ev-superficial",
+      "source": "openstax-ap2e-1-6",
+      "quote": "Superficial describes a position closer to the surface of the body. The skin is superficial to the bones."
+    },
+    {
+      "id": "ev-deep",
+      "source": "openstax-ap2e-1-6",
+      "quote": "Deep describes a position farther from the surface of the body. The brain is deep to the skull."
+    },
+    {
+      "id": "ev-sagittal",
+      "source": "openstax-ap2e-1-6",
+      "quote": "The sagittal plane is the plane that divides the body or an organ vertically into right and left sides."
+    },
+    {
+      "id": "ev-median",
+      "source": "openstax-ap2e-1-6",
+      "quote": "If this vertical plane runs directly down the middle of the body, it is called the midsagittal or median plane."
+    },
+    {
+      "id": "ev-frontal",
+      "source": "openstax-ap2e-1-6",
+      "quote": "divides the body or an organ into an anterior (front) portion and a posterior (rear) portion"
+    },
+    {
+      "id": "ev-transverse",
+      "source": "openstax-ap2e-1-6",
+      "quote": "The transverse plane is the plane that divides the body or organ horizontally into upper and lower portions."
+    },
+    {
+      "id": "ev-cross-section",
+      "source": "openstax-ap2e-1-6",
+      "quote": "Transverse planes produce images referred to as cross sections."
+    },
+    {
+      "id": "ev-roots",
+      "source": "openstax-ap2e-1-6",
+      "quote": "Anatomical terms are made up of roots, prefixes, and suffixes."
+    },
+    {
+      "id": "ev-humerus",
+      "source": "openstax-ap2e-8-2",
+      "quote": "The humerus is the single bone of the upper arm region"
+    },
+    {
+      "id": "ev-ulna",
+      "source": "openstax-ap2e-8-2",
+      "quote": "The ulna is the medial bone of the forearm."
+    },
+    {
+      "id": "ev-radius",
+      "source": "openstax-ap2e-8-2",
+      "quote": "the radius, which is the lateral bone of the forearm."
+    },
+    {
+      "id": "ev-femur",
+      "source": "openstax-ap2e-8-4",
+      "quote": "The femur is the single bone of the thigh."
+    },
+    {
+      "id": "ev-tibia",
+      "source": "openstax-ap2e-8-4",
+      "quote": "The tibia (shin bone) is the medial bone of the leg"
+    },
+    {
+      "id": "ev-patella",
+      "source": "openstax-ap2e-8-4",
+      "quote": "The patella is the kneecap and articulates with the distal femur."
+    },
+    {
+      "id": "ev-ipsilateral",
+      "source": "wikipedia-terms-of-location",
+      "quote": "the left arm is ipsilateral to the left leg."
+    },
+    {
+      "id": "ev-contralateral",
+      "source": "wikipedia-terms-of-location",
+      "quote": "the right arm and leg are controlled by the left, contralateral, side of the brain."
+    },
+    {
+      "id": "ev-bilateral",
+      "source": "wikipedia-terms-of-location",
+      "quote": "on both sides of the body."
+    },
+    {
+      "id": "ev-unilateral",
+      "source": "wikipedia-terms-of-location",
+      "quote": "one-sided or single-sided: on one side of the body."
+    },
+    {
+      "id": "ev-rostral",
+      "source": "wikipedia-terms-of-location",
+      "quote": "in the case of the brain, toward the tip of the frontal lobe."
+    },
+    {
+      "id": "ev-palmar",
+      "source": "wikipedia-terms-of-location",
+      "quote": "palmar is used exclusively for the palm of the hand, and plantar is used exclusively for the sole of the foot."
+    },
+    {
+      "id": "ev-plantar",
+      "source": "wikipedia-terms-of-location",
+      "quote": "plantar is used exclusively for the sole of the foot."
+    },
+    {
+      "id": "ev-dorsum",
+      "source": "wikipedia-terms-of-location",
+      "quote": "the dorsum of the hand, and the dorsum of the foot."
+    },
+    {
+      "id": "ev-combined",
+      "source": "wikipedia-terms-of-location",
+      "quote": "anterolateral indicates a position that is both anterior and lateral to the body axis."
+    },
+    {
+      "id": "ev-elbow",
+      "source": "wikipedia-terms-of-location",
+      "quote": "the elbow is distal to a wound on the upper arm, but proximal to a wound on the lower arm."
+    }
+  ],
+  "review": {
+    "needs_review": true,
+    "items": [
+      {
+        "key": "whole-lesson",
+        "why": "Written from Lecture 2 of the course in new words and cross-checked against the opened pages in \"sources\". Not reviewed by a doctor."
+      },
+      {
+        "key": "card.anatomical-position.feet",
+        "why": "DIFFERENCE. The slides say the lower limbs are close together with the feet parallel. OpenStax 1.6 says the feet are at shoulder width and parallel. The lesson says only \"feet parallel\" and no quiz question asks about the feet."
+      },
+      {
+        "key": "card.one-language",
+        "why": "SLIDES ONLY. Clavicle/collarbone, axillary fossa/armpit, deltoid, biceps, levator scapulae and the remark on eponyms come from slides 3 to 9. The opened page confirms only that terms are built from roots, prefixes and suffixes. Not used in the quiz. Terminologia Anatomica (slide 3) is not named in the lesson."
+      },
+      {
+        "key": "card.hand-foot-side.examples",
+        "why": "SLIDES ONLY. Kidneys as the bilateral example and the spleen as the unilateral example are from slide 28. Not used in the quiz."
+      },
+      {
+        "key": "card.hand-foot-side.dorsum",
+        "why": "Slide 17 also lists the dorsum of the tongue, nose and penis. The lesson names only the hand and the foot, which the opened page confirms."
+      },
+      {
+        "key": "compare.section",
+        "why": "SLIDES ONLY. \"Longitudinal section\" for sagittal and frontal slices, and the oblique section, are from slide 24. OpenStax 1.6 uses \"longitudinal section\" only for a parasagittal cut. Not used in the quiz."
+      },
+      {
+        "key": "compare.separates",
+        "why": "MY EXAMPLES. \"Right eye from left eye\" and \"face from the back of the head\" are applications of the two definitions, not taken from the slides or a source."
+      },
+      {
+        "key": "source.wikipedia",
+        "why": "Laterality (ipsilateral, contralateral, bilateral, unilateral), rostral, palmar, plantar, dorsum and combined terms are not on the OpenStax page. They were cross-checked with the Wikipedia page \"Anatomical terms of location\" only. Two quiz questions rest on it (q-contralateral, and the combining rule in q-combined). A doctor or a textbook should confirm."
+      },
+      {
+        "key": "quiz.q-contralateral",
+        "why": "The stem uses a clinical picture (left brain damage, right arm weak) as the setting. The question tests only the word contralateral."
+      },
+      {
+        "key": "explore.accept-lists",
+        "why": "The accepted bones are generated from the 3D model index: 58 bones distal to the humerus, both femurs, 58 bones below the patella, both ulnae, 41 unpaired midline structures (bones and midline cartilages of the larynx and nose), 117 right-sided structures. A doctor may want cartilages and teeth left out."
+      },
+      {
+        "key": "not-covered",
+        "why": "Left out of this lesson: abbreviations (slide 10, picture only), the pneumo- word family (slide 21), external and internal (slide 20), intermediate (slide 20)."
+      }
+    ]
+  }
+}

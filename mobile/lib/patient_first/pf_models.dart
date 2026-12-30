@@ -4,6 +4,9 @@
 // حقول أضيفت بعد الدرس الأول: "year" (1–6)، و"highlight" اختياري في بطاقة الشرح (معرّف أو
 // قائمة معرّفات من نموذج القلب)، و"see_through" اختياري في بنية الاستكشاف (ما يغطّيها)، و"finish.puzzle_review" (أفضل خيار وجملة واحدة: لماذا).
 // المحتوى إنجليزي دائمًا ولا يُترجم؛ عناوين الواجهة وحدها تتبع لغة التطبيق.
+// "explore.model": "body" (اختياري): نموذج الجسم ثلاثي الأبعاد (/body/) بدل القلب. معه "explore.body"
+// {"sex": "m"|"f", "systems": [...]}، ولكل بنية "accept" (كل المعرّفات الصحيحة من body-index.json) و"show"
+// اختياري (ما يُظلَّل عند «إظهار المكان»). الرسوم (fallback.figure وأعمدة المقارنة) اختيارية في هذا النوع.
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -24,6 +27,15 @@ const int pfMaxCards = 7;
 const int pfKeyPoints = 3;
 const int pfMinQuiz = 3;
 const int pfMaxHighlight = 4;
+
+/// أجهزة نموذج الجسم (مفاتيح `sys` في body-index.json).
+const Set<String> pfBodySystems = {
+  'skin', 'skeleton', 'joints', 'muscles', 'vessels', 'heart', 'nervous', 'lymphatic',
+  'respiratory', 'digestive', 'urinary', 'reproductive', 'endocrine',
+};
+
+/// أكبر عدد معرّفات مقبولة في مهمة واحدة (مثل «أي عظم في الجهة اليمنى»).
+const int pfMaxAccept = 200;
 
 /// من هذه السنة تصبح مكتبة المحطات الخطوة التالية الأساسية في خاتمة الدرس.
 const int pfClinicalYear = 4;
@@ -70,6 +82,19 @@ List<String> _heartIds(Object? v, String where, String field, {required bool hea
     if (id is! String || !HeartStructureCatalog.supports(id)) {
       _bad(where, '$field "$id" is not in the 3D heart catalog');
     }
+  }
+  final out = ids.cast<String>();
+  _unique(out, '$where $field');
+  return List.unmodifiable(out);
+}
+
+/// معرّفات من نموذج الجسم: شكلها دائمًا، ووجودها في body-index.json حين يُعطى [known] (الاختبارات).
+List<String> _bodyIds(Object? v, String where, String field, Set<String>? known, {required int max}) {
+  final ids = v is List ? v : [v];
+  if (ids.isEmpty || ids.length > max) _bad(where, '"$field" needs 1 to $max ids');
+  for (final id in ids) {
+    if (id is! String || !_itemId.hasMatch(id)) _bad(where, '$field: bad id "$id"');
+    if (known != null && !known.contains(id)) _bad(where, '$field "$id" is not in body-index.json');
   }
   final out = ids.cast<String>();
   _unique(out, '$where $field');
@@ -123,14 +148,32 @@ class PfStructure {
     required this.hint,
     required this.fact,
     this.seeThrough = const [],
-  });
+    List<String>? accept,
+    this.showId,
+  }) : accept = accept ?? const [];
   final String id;
   final String label;
   final String hint;
   final String fact;
 
+  /// نموذج الجسم: كل المعرّفات التي تُقبل جوابًا. فارغة في القلب (الجواب هو [id]).
+  final List<String> accept;
+  final String? showId;
+
+  bool accepts(String? modelId) => accept.isEmpty ? modelId == id : accept.contains(modelId);
+
+  /// ما يُظلَّل في النموذج عند «إظهار المكان» أو عند الضغط على اسم البنية.
+  String get show => showId ?? (accept.isEmpty ? id : accept.first);
+
   /// ما يغطّي البنية في النموذج من كل الجهات: يصير شفافًا أثناء البحث عنها ويمرّ اللمس منه.
   final List<String> seeThrough;
+}
+
+/// إعداد نموذج الجسم لدرس: أي جسم وأي أجهزة تُعرض.
+class PfBodyModel {
+  const PfBodyModel({required this.sex, required this.systems});
+  final String sex; // m أو f
+  final List<String> systems;
 }
 
 class PfExplore {
@@ -141,14 +184,23 @@ class PfExplore {
     required this.fallbackFigure,
     required this.fallbackAlt,
     required this.fallbackNote,
+    this.body,
   });
   final String intro;
   final List<PfStructure> structures;
 
   /// model = "heart" (الافتراضي): نموذج القلب ثلاثي الأبعاد. "figure": الرسم فقط.
   final bool heart;
-  final String fallbackFigure;
-  final String fallbackAlt;
+
+  /// model = "body": نموذج الجسم ثلاثي الأبعاد. null في غيره.
+  final PfBodyModel? body;
+
+  /// الدرس يستعمل نموذجًا ثلاثي الأبعاد (القلب أو الجسم).
+  bool get model3d => heart || body != null;
+
+  /// الرسم البديل. اختياري مع نموذج الجسم (null ⇒ البديل نص فقط).
+  final String? fallbackFigure;
+  final String? fallbackAlt;
   final String fallbackNote;
 }
 
@@ -184,11 +236,13 @@ class PfWhy {
 }
 
 class PfColumn {
-  const PfColumn({required this.id, required this.title, required this.figure, required this.alt});
+  const PfColumn({required this.id, required this.title, this.figure, this.alt});
   final String id;
   final String title;
-  final String figure;
-  final String alt;
+
+  /// رسم العمود. اختياري في دروس نموذج الجسم.
+  final String? figure;
+  final String? alt;
 }
 
 class PfRow {
@@ -285,7 +339,7 @@ class PfLesson {
   final List<PfSource> sources;
 
   /// كل الرسوم التي يحتاجها الدرس (للتحقق من وجودها).
-  List<String> get figures => [explore.fallbackFigure, for (final c in compare.columns) c.figure];
+  List<String> get figures => [?explore.fallbackFigure, for (final c in compare.columns) ?c.figure];
 
   /// سنة سريرية: لقاء مريض هو الخطوة التالية. قبلها: إنهاء الدرس، والمكتبة رابط اختياري.
   bool get clinical => year >= pfClinicalYear;
@@ -306,7 +360,8 @@ class PfLesson {
       );
 
   /// يقرأ الدرس ويتحقق من المخطّط كاملًا. أي خلل ⇒ [FormatException] يذكر مكانه.
-  factory PfLesson.fromJson(Map<String, dynamic> j) {
+  /// [bodyIds]: معرّفات body-index.json. حين تُعطى (الاختبارات) يُرفض أي معرّف جسم ليس فيها.
+  factory PfLesson.fromJson(Map<String, dynamic> j, {Set<String>? bodyIds}) {
     if (j['format'] != pfFormat) _bad('lesson', 'format must be "$pfFormat"');
     if (j['version'] != pfVersion) _bad('lesson', 'version must be $pfVersion');
     final id = j['id'];
@@ -367,7 +422,23 @@ class PfLesson {
     final ex = _map(j['explore'], 'explore');
     _review(ex, 'explore');
     final model = ex['model'] ?? 'heart';
-    if (model != 'heart' && model != 'figure') _bad('explore', 'model must be "heart" or "figure"');
+    if (model != 'heart' && model != 'figure' && model != 'body') {
+      _bad('explore', 'model must be "heart", "body" or "figure"');
+    }
+    final onBody = model == 'body';
+    PfBodyModel? bodyModel;
+    if (onBody) {
+      final b = _map(ex['body'] ?? const <String, dynamic>{}, 'explore.body');
+      final sex = b['sex'] ?? 'm';
+      if (sex != 'm' && sex != 'f') _bad('explore.body', 'sex must be "m" or "f"');
+      final systems = b['systems'] ?? const ['skeleton'];
+      if (systems is! List || systems.isEmpty || systems.any((s) => !pfBodySystems.contains(s))) {
+        _bad('explore.body', 'systems must be a list of body systems');
+      }
+      bodyModel = PfBodyModel(sex: sex as String, systems: List.unmodifiable(systems.cast<String>()));
+    } else if (ex.containsKey('body')) {
+      _bad('explore', '"body" needs model "body"');
+    }
     final structures = <PfStructure>[];
     for (final s in _maps(ex['structures'], 'explore.structures')) {
       final sid = _id(s['id'], 'explore.structures');
@@ -377,12 +448,25 @@ class PfLesson {
       _evidence(s, 'explore structure $sid', evidence);
       final seeThrough = _heartIds(s['see_through'], 'explore $sid', 'see_through', heart: model == 'heart');
       if (seeThrough.contains(sid)) _bad('explore $sid', '"see_through" cannot hide the structure itself');
+      List<String>? accept;
+      String? show;
+      if (onBody) {
+        accept = _bodyIds(s['accept'], 'explore $sid', 'accept', bodyIds, max: pfMaxAccept);
+        if (s['show'] != null) {
+          show = _bodyIds(s['show'], 'explore $sid', 'show', bodyIds, max: 1).single;
+          if (!accept.contains(show)) _bad('explore $sid', '"show" must be one of "accept"');
+        }
+      } else if (s.containsKey('accept') || s.containsKey('show')) {
+        _bad('explore $sid', '"accept" and "show" need model "body"');
+      }
       structures.add(PfStructure(
           id: sid,
           label: _text(s['label'], 'explore $sid label'),
           hint: _text(s['hint'], 'explore $sid hint'),
           fact: _text(s['fact'], 'explore $sid fact'),
-          seeThrough: seeThrough));
+          seeThrough: seeThrough,
+          accept: accept,
+          showId: show));
     }
     if (structures.isEmpty) _bad('explore', 'at least one structure');
     _unique(structures.map((s) => s.id), 'explore.structures');
@@ -391,8 +475,9 @@ class PfLesson {
         intro: _text(ex['intro'], 'explore.intro'),
         structures: List.unmodifiable(structures),
         heart: model == 'heart',
-        fallbackFigure: _figure(fb['figure'], 'explore.fallback'),
-        fallbackAlt: _text(fb['alt'], 'explore.fallback.alt'),
+        body: bodyModel,
+        fallbackFigure: onBody && fb['figure'] == null ? null : _figure(fb['figure'], 'explore.fallback'),
+        fallbackAlt: onBody && fb['figure'] == null ? null : _text(fb['alt'], 'explore.fallback.alt'),
         fallbackNote: _text(fb['note'], 'explore.fallback.note'));
 
     // ③ الشرح
@@ -408,7 +493,11 @@ class PfLesson {
           body: _text(c['body'], 'card $cid body'),
           patientLink: _optText(c['patient_link'], 'card $cid patient_link'),
           returnsToPuzzle: c['returns_to_puzzle'] == true,
-          highlight: _heartIds(c['highlight'], 'card $cid', 'highlight', heart: model == 'heart')));
+          highlight: onBody
+              ? (c['highlight'] == null
+                  ? const []
+                  : _bodyIds(c['highlight'], 'card $cid', 'highlight', bodyIds, max: 1))
+              : _heartIds(c['highlight'], 'card $cid', 'highlight', heart: model == 'heart')));
     }
     if (cards.length < pfMinCards || cards.length > pfMaxCards) {
       _bad('explain', '$pfMinCards to $pfMaxCards cards (found ${cards.length})');
@@ -438,8 +527,8 @@ class PfLesson {
         PfColumn(
             id: _id(c['id'], 'compare.columns'),
             title: _text(c['title'], 'compare column title'),
-            figure: _figure(c['figure'], 'compare column'),
-            alt: _text(c['alt'], 'compare column alt')),
+            figure: onBody && c['figure'] == null ? null : _figure(c['figure'], 'compare column'),
+            alt: onBody && c['figure'] == null ? null : _text(c['alt'], 'compare column alt')),
     ];
     if (columns.length != 2 || columns[0].id == columns[1].id) _bad('compare', 'exactly two different columns');
     final rows = <PfRow>[];

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 
@@ -46,6 +47,12 @@ class _WebViewSurface implements BodySurface {
   @override
   void send(String type, Map<String, Object?> payload) =>
       _session.run(bodyCommandScript(encodeBodyCommand(type, payload)));
+
+  @override
+  void addStyle(String css) => _session.run(
+    "try{var s=document.createElement('style');s.textContent=${jsonEncode(css)};"
+    'document.head.appendChild(s);}catch(e){}',
+  );
 
   // الـWebView المخفي (Offstage) يحتفظ بصفحته ولا يستقبل لمسًا.
   @override

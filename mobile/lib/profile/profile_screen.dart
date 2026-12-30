@@ -8,6 +8,7 @@ import '../l10n/app_language.dart';
 import '../services/activity_reporter.dart';
 import 'account_security_screen.dart';
 import 'edit_profile_screen.dart';
+import 'local_lessons.dart';
 import 'profile_api.dart';
 import 'profile_overview.dart';
 import '../ui/adaptive.dart';
@@ -20,6 +21,7 @@ class ProfileScreen extends StatefulWidget {
     required this.api,
     required this.onSignedOut,
     this.onOpenLesson,
+    this.localLessons,
   });
 
   final ProfileApi api;
@@ -30,6 +32,10 @@ class ProfileScreen extends StatefulWidget {
   /// افتحي فيها شاشة الدرس (lesson.lessonId). إذا null بنعرض رسالة "قريبًا".
   final void Function(ContinueLearning lesson)? onOpenLesson;
 
+  /// عدّاد دروس «المريض أولًا» والمختبرات المحفوظ تقدّمها على الجهاز ([countLocalLessons] في التطبيق).
+  /// null = رقم الخادم وحده.
+  final LocalLessonCounter? localLessons;
+
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
@@ -38,6 +44,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late final FocusController _focus = FocusController.of(widget.api);
   ProfileOverview? _overview;
   StudentProfile? _student; // للتعديل (الإيميل والجامعة)
+  LocalLessonCount? _local; // دروس الجهاز (المريض أولًا + المختبرات)، تُضاف إلى «الدروس المكتملة»
   bool _loading = true;
   bool _loggingOut = false;
   String? _error;
@@ -66,6 +73,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (mounted && !_loading && !_loggingOut) _load();
   }
 
+  Future<void> _loadLocalLessons() async {
+    final counter = widget.localLessons;
+    if (counter == null) return;
+    try {
+      final count = await counter();
+      if (mounted) setState(() => _local = count);
+    } catch (_) {}
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
@@ -75,6 +91,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await _flushActivity();
     if (!mounted) return;
     CityController.of(widget.api).refresh().ignore(); // بطاقة «مدينتي»: لا ننتظرها
+    _loadLocalLessons(); // دروس الجهاز: لا ننتظرها، ولا يوقف فشلها الملف
     try {
       final r = await Future.wait<Object>([
         widget.api.getOverview(),
@@ -237,7 +254,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       );
     }
-    final stats = _StatsCard(overview: o);
+    final stats = _StatsCard(overview: o, local: _local);
     final city = CityCard(api: widget.api, onSignedOut: widget.onSignedOut);
     final next = _ContinueCard(data: o.continueLearning, onContinue: _openLesson);
     final week = _WeekCard(days: o.weekly);
@@ -414,13 +431,16 @@ class _Header extends StatelessWidget {
 // ------------------------------------------------------------------ stats
 
 class _StatsCard extends StatelessWidget {
-  const _StatsCard({required this.overview});
+  const _StatsCard({required this.overview, this.local});
   final ProfileOverview overview;
+  final LocalLessonCount? local;
 
   @override
   Widget build(BuildContext context) {
-    final done = overview.completedLessons;
-    final all = overview.publishedLessons;
+    // رقم الخادم (دروس «تعلّم») + دروس الجهاز («المريض أولًا» والمختبرات التفاعلية).
+    final serverDone = overview.completedLessons, serverAll = overview.publishedLessons;
+    final done = serverDone == null ? null : serverDone + (local?.done ?? 0);
+    final all = serverAll == null ? null : serverAll + (local?.total ?? 0);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
       decoration: cardDecoration(),
@@ -460,8 +480,11 @@ class _StatsCard extends StatelessWidget {
                     : tr('$done من $all', '$done of $all'),
                 label: tr('الدروس المكتملة', 'Lessons completed'),
                 infoKey: 'lessons-info',
-                info: tr('الدروس المكتملة من كل الدروس المتاحة في مواد «تعلّم».',
-                    'Lessons completed out of all the lessons available in the Learn subjects.'),
+                info: tr(
+                    'الدروس المكتملة من كل الدروس المتاحة في مواد «تعلّم»، ومعها دروس «المريض أولًا» '
+                        'والمختبرات التفاعلية المنتهية على هذا الجهاز.',
+                    'Lessons completed out of all the lessons available in the Learn subjects, including '
+                        'the patient-first lessons and interactive labs finished on this device.'),
               ),
             ),
           ],

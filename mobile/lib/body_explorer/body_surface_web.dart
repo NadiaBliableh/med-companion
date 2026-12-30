@@ -63,6 +63,15 @@ class _IframeSurface implements BodySurface {
         web.window.location.origin.toJS,
       );
 
+  // نفس الأصل، فالمستند متاح. قبل التحميل لا يوجد head فلا يحدث شيء.
+  @override
+  void addStyle(String css) {
+    final doc = _frame.contentDocument;
+    final head = doc?.head;
+    if (doc == null || head == null) return;
+    head.appendChild(doc.createElement('style')..textContent = css);
+  }
+
   // عنصر HTML يستقبل اللمس حتى لو رسم Flutter فوقه، فيُعطَّل هنا صراحةً.
   @override
   void setState({required bool shown, required bool interactive}) {

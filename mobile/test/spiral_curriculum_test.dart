@@ -97,6 +97,7 @@ const Map<String, List<String>> _referenceSubjects = {
 
 /// المواد المتاحة الآن. أي مادة تُفتح أو تُغلق تُعدَّل هنا عن قصد.
 const Set<String> _availableSubjects = {
+  'y1-intro-anatomy',
   'y2-anatomy-thorax-abdomen-pelvis',
   'y2-physiology-1',
   'y4-internal-medicine',
@@ -285,12 +286,24 @@ void main() {
       final anatomy = subject('y2-anatomy-thorax-abdomen-pelvis'), physio = subject('y2-physiology-1');
       // the five heart lessons and the 3D explorer: Year 2 anatomy + physiology, both cardiovascular
       expect([for (final l in anatomy.links) l.lessonKey ?? l.kind.code],
-          ['cv_heart_chambers', 'cv_valves_great_vessels', 'patient_first_lesson', 'interactive_lab', 'interactive_lab',
-            'heart_explorer']);
+          ['cv_heart_chambers', 'cv_valves_great_vessels', 'patient_first_lesson', 'heart_explorer']);
       expect(linksOf(SpiralLinkKind.interactiveLab).map((l) => l.lessonId),
           ['bs.cvs.conduction-lab', 'bs.cvs.ecg-basics-lab']);
-      expect(linksOf(SpiralLinkKind.patientFirstLesson).map((l) => l.lessonId), ['bs.cvs.coronary-circulation']);
+      expect(linksOf(SpiralLinkKind.patientFirstLesson).map((l) => l.lessonId),
+          [
+            'bs.anat.where-is-it',
+            'bs.anat.bones-by-shape',
+            'bs.anat.build-the-skeleton',
+            'bs.anat.follow-the-blood',
+            'bs.anat.muscles-only-pull',
+            'bs.anat.joints',
+            'bs.cvs.coronary-circulation'
+          ]);
       expect([for (final l in physio.links) ?l.lessonKey], ['cv_blood_flow', 'cv_cardiac_cycle', 'cv_conduction_system']);
+      // the two interactive labs are physiology: they follow the three physiology lessons
+      expect([for (final l in physio.links) l.lessonId ?? l.kind.code],
+          ['lesson', 'lesson', 'lesson', 'bs.cvs.conduction-lab', 'bs.cvs.ecg-basics-lab']);
+      expect(anatomy.links.where((l) => l.kind == SpiralLinkKind.interactiveLab), isEmpty);
       for (final s in [anatomy, physio]) {
         expect(s.systems.map((x) => x.id), contains('cardiovascular'));
       }
@@ -589,15 +602,18 @@ void main() {
       expect(find.text('3D heart explorer'), findsOneWidget);
       expect(find.text('Coronary circulation'), findsOneWidget); // the "patient first" lesson
       expect(find.text('Patient-first lesson'), findsOneWidget);
-      expect(find.text('Who sets the beat?'), findsOneWidget); // the labs, next to it, with their label
-      expect(find.text('Read the line'), findsOneWidget);
-      expect(find.text('Interactive lab'), findsNWidgets(2));
-      expect(_k('spiral-link-5'), findsOneWidget);
-      expect(_k('spiral-link-6'), findsNothing);
+      expect(find.text('Interactive lab'), findsNothing); // the labs are under Physiology (1)
+      expect(_k('spiral-link-3'), findsOneWidget);
+      expect(_k('spiral-link-4'), findsNothing);
       await tap(tester, 'spiral-link-0');
       expect(opened.last.lessonKey, 'cv_heart_chambers');
       await back(tester);
       await tap(tester, 'spiral-subject-y2-physiology-1');
+      expect(find.text('Who sets the beat?'), findsOneWidget); // the two labs, after the lessons, with their label
+      expect(find.text('Read the line'), findsOneWidget);
+      expect(find.text('Interactive lab'), findsNWidgets(2));
+      expect(_k('spiral-link-4'), findsOneWidget);
+      expect(_k('spiral-link-5'), findsNothing);
       await tap(tester, 'spiral-link-1');
       expect(opened.last.lessonKey, 'cv_cardiac_cycle');
       await back(tester);
@@ -618,7 +634,7 @@ void main() {
       await tap(tester, 'spiral-mode-year');
       expect(tester.widget<Text>(_k('spiral-heading')).data, 'Year 1');
       expect(find.text('Basic sciences'), findsOneWidget);
-      expect(find.byType(SpiralSoonBadge), findsNWidgets(13)); // Year 1: nothing yet
+      expect(find.byType(SpiralSoonBadge), findsNWidgets(12)); // Year 1: only Introduction to Anatomy has a lesson
       expect(find.byType(SpiralConfirmBadge), findsNothing);
       expect(find.text('Anatomy of the Back and Limbs'), findsOneWidget);
       expect(find.text('Musculoskeletal · Neurology'), findsOneWidget); // its systems

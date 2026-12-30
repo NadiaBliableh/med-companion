@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import 'local_lessons.dart';
 import 'profile_api.dart';
 import 'profile_screen.dart';
 
@@ -15,6 +16,7 @@ class ProfileEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     return Builder(
       builder: (context) => ProfileScreen(
+        localLessons: countLocalLessons,
         api: ProfileApi(
           baseUrl: AuthService.baseUrl,
           readToken: () async => AuthService.accessToken,
