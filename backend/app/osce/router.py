@@ -63,7 +63,7 @@ _ALLOWED_AUDIO = {
     "audio/mp4", "video/mp4", "audio/mpeg", "audio/x-m4a", "audio/m4a",
 }
 from app.dependencies import get_current_session
-from app.osce import ai_grader_service, probe_service
+from app.osce import ai_grader_service, inside_patient, probe_service
 from app.students.router import get_student_session
 
 
@@ -427,6 +427,42 @@ def submit(
     }, exclude=session["id"])
     response.headers["Cache-Control"] = "no-store"
     return result
+
+
+# ---------------------------------------------------------------------------
+# Inside the patient (after submit, practice mode only): the view and its 3D model.
+# Both reveal the diagnosis, so they come from a private folder through these two
+# endpoints and never from a static path. See app/osce/inside_patient.py.
+# ---------------------------------------------------------------------------
+_INSIDE_ERRORS = {
+    403: {"description": "Not available (session not submitted, or not practice mode)"},
+    404: {"description": "Session not found, or the case has no inside view"},
+}
+
+
+@router.get("/sessions/{session_id}/inside-patient", responses=_INSIDE_ERRORS)
+def read_inside_patient(
+    session_id: int,
+    response: Response,
+    session=Depends(get_student_session),
+):
+    result = inside_patient.get_view(session_id, session["id"])
+    response.headers["Cache-Control"] = "private, no-store"
+    return result
+
+
+@router.get(
+    "/sessions/{session_id}/inside-patient/model",
+    responses={200: {"content": {"model/gltf-binary": {}}, "description": "3D model (GLB)"},
+               **_INSIDE_ERRORS},
+)
+def read_inside_patient_model(
+    session_id: int,
+    session=Depends(get_student_session),
+):
+    data = inside_patient.get_model(session_id, session["id"])
+    return Response(content=data, media_type="model/gltf-binary",
+                    headers={"Cache-Control": "private, no-store"})
 
 
 # ---------------------------------------------------------------------------

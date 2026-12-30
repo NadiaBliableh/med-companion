@@ -1,0 +1,69 @@
+{
+ "needs_review": true,
+ "case_key": "abu_ahmad_stemi",
+ "body": "m",
+ "title": {
+  "en": "Inside the patient",
+  "ar": "داخل جسم المريض"
+ },
+ "show": [
+  "sys:heart",
+  "re:^ascending-aorta$",
+  "sys:skeleton",
+  "sys:respiratory"
+ ],
+ "context": [
+  "sys:skeleton",
+  "sys:respiratory"
+ ],
+ "focus": "left-ventricle",
+ "steps": [
+  [
+   [
+    "anterior-interventricular-artery",
+    "septal-branches-of-anterior-interventricular-artery"
+   ],
+   "The LAD is blocked. No blood reaches the muscle beyond the blockage.",
+   "#E11D1D"
+  ],
+  [
+   [
+    "zone"
+   ],
+   "The front wall of the left ventricle is short of oxygen. This is the area at risk.",
+   "#4A1230"
+  ],
+  [
+   [
+    "zone"
+   ],
+   "Pain: heart muscle without oxygen sends pain signals. The brain feels them as heavy central chest pain, sometimes in the jaw or arm.",
+   "#4A1230"
+  ],
+  [
+   [
+    "zone"
+   ],
+   "Pale and sweaty: the body reacts with a strong sympathetic response.",
+   "#4A1230"
+  ],
+  [
+   [
+    "zone"
+   ],
+   "ECG: ST elevation in V1 to V4, the leads that look at the front wall.",
+   "#4A1230"
+  ]
+ ],
+ "zone": {
+  "of": "left-ventricle",
+  "near": [
+   "anterior-interventricular-artery"
+  ],
+  "dist": 0.021
+ },
+ "marker": {
+  "of": "anterior-interventricular-artery",
+  "top": 0.2
+ }
+}

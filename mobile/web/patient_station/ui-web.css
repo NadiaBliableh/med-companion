@@ -231,6 +231,21 @@ body.vrmode #screen2d { display:none !important; }
 #talkState { margin-top: 6px; font-size: 14px; color: #e0b15a; }
 #talkState[hidden] { display: none; }
 #chatSend:disabled, #micBtn:disabled, #chatInput:disabled { opacity: .45; cursor: not-allowed; }
+/* زر الكلام: كل حالة لها نص وأيقونة (لا لون وحده). التسجيل: إطار أسمك + عدّاد + عمود المستوى. */
+#talkCtl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--muted); }
+#talkCtl[hidden], #talkClock[hidden], #talkMeter[hidden], #micCancel[hidden] { display: none; }
+#talkLabel { font-weight: 600; color: var(--text); }
+#talkClock { font-family: var(--f-mono, monospace); font-weight: 600; color: var(--text); }
+#talkMeter { display: inline-block; width: 72px; height: 8px; border-radius: 4px; border: 1px solid var(--rule); overflow: hidden; }
+#talkMeter > i { display: block; height: 100%; width: 12%; background: currentColor; transition: width .15s linear; }
+#talkHint.warn { color: #e0b15a; font-weight: 600; }
+#micBtn { min-height: 40px; font-weight: 600; }
+#micBtn[data-view="recording"] { outline: 3px solid currentColor; outline-offset: 1px; }
+#micBtn[data-view="held"] { outline: 2px dashed currentColor; outline-offset: 1px; }
+#probePanel .ppTalk[data-view="recording"] { outline: 3px solid currentColor; outline-offset: 1px; }
+#probePanel .ppTalkState { align-self: center; font-size: 14px; font-family: var(--f-mono, monospace); }
+#probePanel .ppTalkState[hidden], #probePanel .ppTalkCancel[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { #talkMeter > i { transition: none; } }
 .item .by { flex: 0 0 auto; font-size: 12px; font-weight: 600; }
 .result .by { font-weight: 600; }
 .repItem.contrib { direction: rtl; gap: 12px; }
@@ -454,3 +469,24 @@ body.xr-on #probePanel { visibility: hidden !important; }
   #probePanel .ppInput { min-height: 52px; }
   body.in-app #probePanel { margin-left: calc(64px + env(safe-area-inset-left)); }
 }
+
+/* داخل جسم المريض: زر واضح في التقرير، ولوحة كاملة فيها عارض الجسم وزر إغلاق. */
+.repInsideBtn { display: block; width: 100%; min-height: 48px; margin: 12px 0 4px; font-size: 16px; font-weight: 700; }
+#insideOverlay { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--bg); }
+#insideOverlay .insideBar { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+  background: var(--panel); border-bottom: 1px solid var(--rule); }
+#insideOverlay .insideTitle { font-size: 16px; }
+#insideOverlay .insideNote { flex: 1 1 200px; font-size: 13px; color: var(--muted); }
+#insideOverlay .insideClose { flex: 0 0 auto; min-height: 44px; min-width: 96px; margin-inline-start: auto; }
+#insideOverlay .insideStage { flex: 1 1 auto; min-height: 0; position: relative; display: flex; }
+#insideOverlay iframe { flex: 1 1 auto; width: 100%; height: 100%; border: 0; background: var(--bg); }
+#insideOverlay .insideMsg { position: absolute; inset-inline: 0; top: 18px; text-align: center; font-size: 15px; color: var(--muted); }
+#insideOverlay .insideMsg[hidden] { display: none; }
+#insideOverlay .insideMsg.err { color: #e0b15a; }
+#insideOverlay .insideText { flex: 1 1 auto; overflow: auto; padding: 16px; max-width: 760px; margin: 0 auto; }
+#insideOverlay .insideText .insideMsg { position: static; text-align: start; margin-bottom: 10px; }
+#insideOverlay .insideText ol { font-size: 16px; line-height: 1.6; text-align: left; padding-left: 28px; }
+#insideOverlay .insideText li { margin-bottom: 8px; }
+body.in-app #insideOverlay .insideBar { padding-left: calc(64px + env(safe-area-inset-left)); }
+body.xr-on #insideOverlay { display: none; }

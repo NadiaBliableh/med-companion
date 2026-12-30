@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inside the patient: normal-screen preview of the VR view (development)</title>
+  <!--
+    Development page, like signs_preview.html. It shows the in-world "Inside the patient" view
+    (lib/inside-vr.mjs, the same code the station uses in VR) on a normal screen, so the layout can be
+    checked and pictured without a headset.
+
+    This page holds NO case data. A view and its model reveal a diagnosis and are served only by the API
+    after submission. For a local check, give the two files by address:
+      inside_preview.html?view=<url of a .view.json>&model=<url of a .inside.glb>&lang=ar|en&step=0
+    Optional: &fail=model (shows the text fallback), &reduced=1 (no pulse), &eye=1.6
+    Keys: Left/Right arrows = Previous/Next, A/D = turn the model, R = retry, Esc = close, O = open.
+    window.__preview gives the same actions to a test script.
+  -->
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+  } }
+  </script>
+  <style>
+    :root { --bg:#1c1f24; --panel:#252a32; --surface:#1c2026; --text:#e8eaed; --muted:#9aa3ad; --rule:#3a414b; --accent:#0f8f80; }
+    html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:"Segoe UI",Tahoma,Arial,sans-serif; }
+    canvas { display:block; width:100%; height:100%; }
+    #hud { position:fixed; left:8px; bottom:8px; font-size:12px; color:var(--muted); direction:ltr; }
+  </style>
+</head>
+<body>
+  <div id="hud">inside_preview: development page, no case data</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { HTMLMesh } from 'three/addons/interactive/HTMLMesh.js';
+    import { createInsideVrView, panelActionAtUV, insidePanelCss } from './lib/inside-vr.mjs';
+    import { createInsidePatient } from './lib/inside-patient-3d.mjs';
+
+    const Q = new URLSearchParams(location.search);
+    const lang = Q.get('lang') === 'en' ? 'en' : 'ar';
+    const hud = document.getElementById('hud');
+    const css = document.createElement('style'); css.textContent = insidePanelCss('inside3d'); document.head.appendChild(css);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+    document.body.appendChild(renderer.domElement);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color('#1c1f24');
+    scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+    const sun = new THREE.DirectionalLight(0xfff1e0, 1.8); sun.position.set(1, 2.5, 2); scene.add(sun);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(3, 48), new THREE.MeshBasicMaterial({ color: '#23272e' }));
+    floor.rotation.x = -Math.PI / 2; scene.add(floor);
+    // the student's head: standing, looking along -Z, as in the headset
+    const eye = Number(Q.get('eye')) || 1.6;
+    const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 50);
+    camera.position.set(0.32, eye, 0.25); camera.lookAt(0.36, eye - 0.38, -1.2);
+    function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    addEventListener('resize', size); size();
+
+    const state = { last: null, renders: 0, error: null };
+    let view = null, panelEl = null, failOnce = Q.get('fail') === 'model';
+    function open() {
+      if (view) return;
+      panelEl = document.createElement('div'); panelEl.id = 'inside3d'; document.body.appendChild(panelEl);
+      view = createInsideVrView({
+        THREE, scene, lang, panelEl,
+        // the head pose the placement uses: the student stands at the origin and looks along -Z
+        getCamera: () => ({ position: { x: 0, y: eye, z: 0 }, forward: { x: 0, z: -1 } }),
+        loadView: async () => { const u = Q.get('view'); if (!u) throw new Error('no ?view='); const r = await fetch(u); if (!r.ok) throw new Error('view ' + r.status); return r.json(); },
+        loadModel: async () => {
+          if (failOnce) { failOnce = false; throw new Error('forced failure (?fail=model)'); }
+          const u = Q.get('model'); if (!u) throw new Error('no ?model=');
+          const r = await fetch(u); if (!r.ok) throw new Error('model ' + r.status);
+          return new GLTFLoader().parseAsync(await r.arrayBuffer(), '');
+        },
+        createInsidePatient,
+        makePanel: (e) => new HTMLMesh(e),
+        refreshPanel: (m) => { try { m.material.map.update(); } catch (e) {} },
+        reducedMotion: () => Q.get('reduced') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches,
+        onState: (s) => { state.last = s; hud.textContent = 'inside_preview: ' + s.status + ' step ' + (s.index + 1) + '/' + s.count; },
+        onClose: () => { view = null; if (panelEl) { panelEl.remove(); panelEl = null; } },
+      });
+      view.open();
+    }
+    const ray = new THREE.Raycaster();
+    renderer.domElement.addEventListener('click', (ev) => {
+      if (!view || !view.panel) return;
+      const r = renderer.domElement.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), camera);
+      const hit = ray.intersectObject(view.panel, false)[0];
+      if (hit && hit.uv) { const a = panelActionAtUV(panelEl, hit.uv); if (a) view.act(a); }
+    });
+    addEventListener('keydown', (e) => {
+      if (e.key === 'o' || e.key === 'O') open();
+      if (!view) return;
+      if (e.key === 'ArrowRight') view.next(); else if (e.key === 'ArrowLeft') view.prev();
+      else if (e.key === 'a' || e.key === 'A') view.turn(Math.PI / 8); else if (e.key === 'd' || e.key === 'D') view.turn(-Math.PI / 8);
+      else if (e.key === 'r' || e.key === 'R') view.retry(); else if (e.key === 'Escape') view.close();
+    });
+    renderer.setAnimationLoop((t) => { if (view) view.update(t / 1000); renderer.render(scene, camera); state.renders++; });
+    window.__preview = { open, close: () => view && view.close(), next: () => view && view.next(), prev: () => view && view.prev(),
+      setStep: (i) => view && view.setStep(i), turn: (a) => view && view.turn(a), retry: () => view && view.retry(),
+      state: () => (view ? view.getState() : { open: false, status: 'closed' }),
+      info: () => ({ geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
+        children: scene.children.length, panels: document.querySelectorAll('#inside3d').length, renders: state.renders,
+        triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
+    if (Q.get('open') !== '0') open();
+  </script>
+</body>
+</html>

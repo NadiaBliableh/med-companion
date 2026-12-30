@@ -32,6 +32,12 @@
     import { PROBE_TEXT, PROBE_DEFAULT_SECONDS, PROBE_MAX_CHARS, probeOfferable, nextQuestion,
              questionCounter, probeSeconds, secondsLeft, examinerAvatarEntry,
              examinerPlacement, probeFlagRows, probeFlagRequest } from "./lib/probe-flow.mjs";
+    import { TALK_TEXT, talkLang, talkView, talkFileExt, pickTalkMime, isTalkKey, talkLevelIndex,
+             createTalkControl, createPressEdge } from "./lib/talk-control.mjs";
+    import { INSIDE_TEXT, insideOfferable, viewSteps, bodyViewerUrl, viewerMessage,
+             caseLoadMessage } from "./lib/inside-view.mjs";
+    import { createInsideVrView, panelActionAtUV, insidePanelCss } from "./lib/inside-vr.mjs";
+    import { createInsidePatient } from "./lib/inside-patient-3d.mjs";
 
     // سياق WebGL متوافق مع XR من لحظة إنشائه.
     // بدون هذا، three.js ينادي gl.makeXRCompatible() عند دخول VR، فيعيد Chrome
@@ -1019,6 +1025,13 @@
       const close = el('button', 'alt', 'إغلاق');
       close.addEventListener('click', () => overlay().hidden = true);
       btns.appendChild(lib); btns.appendChild(close); m.appendChild(btns);
+      // داخل جسم المريض: تدريب فقط، وبعد التسليم فقط (الخادم يقرّر؛ التقرير يحمل «موجود» لا أكثر).
+      insideSetOffer(rep);
+      if (_insideOffer) {
+        const ib = el('button', 'repInsideBtn', IT.open); ib.type = 'button';
+        ib.addEventListener('click', () => insideOpen2d());
+        m.insertBefore(ib, btns);
+      }
       if (probeOfferable(rep) && _lastSessionId && !_probe) {   // لمن تخطّى الأسئلة أو لم يكملها
         const pb = el('button', 'alt repProbeBtn', PROBE_TEXT.fromReport);
         pb.addEventListener('click', () => startProbe(rep));
@@ -1090,9 +1103,13 @@
       const input = el('textarea', 'ppInput'); input.maxLength = PROBE_MAX_CHARS;
       input.placeholder = PROBE_TEXT.placeholder; input.dir = 'auto'; input.hidden = true;
       const btns = el('div', 'ppBtns');
-      const mic = el('button', 'alt', PROBE_TEXT.mic); mic.type = 'button'; mic.hidden = true;
+      // نفس زر الكلام المستعمل مع المريض: ضغطة تبدأ، ضغطة تنهي وترسل، وزر إلغاء صغير.
+      const mic = el('button', 'alt ppTalk', '🎤 ' + TT.start); mic.type = 'button'; mic.hidden = true;
+      const micCancel = el('button', 'ghost ppTalkCancel', '✕ ' + TT.cancel); micCancel.type = 'button'; micCancel.hidden = true;
+      const talk = el('span', 'ppTalkState', ''); talk.setAttribute('role', 'status'); talk.hidden = true;
       const score = el('button', '', PROBE_TEXT.score); score.type = 'button'; score.hidden = true;
-      btns.appendChild(mic); btns.appendChild(score);
+      btns.appendChild(mic); btns.appendChild(micCancel); btns.appendChild(talk); btns.appendChild(score);
+      micCancel.addEventListener('click', () => { _probeTalk.cancel(); });
       const result = el('div', 'ppResult'); result.hidden = true;
       const next = el('button', '', PROBE_TEXT.next); next.type = 'button'; next.hidden = true;
       const quit = el('button', 'ghost ppQuit', PROBE_TEXT.quit); quit.type = 'button';
@@ -1101,7 +1118,7 @@
       next.addEventListener('click', probeAsk);
       quit.addEventListener('click', endProbe);
       [headRow, formative, q, qEn, hint, note, input, btns, result, next, quit].forEach(n => root.appendChild(n));
-      p.ui = { counter, clock, q, qEn, note, input, mic, score, result, next };
+      p.ui = { counter, clock, q, qEn, note, input, mic, micCancel, talk, score, result, next };
       root.hidden = false;
       document.body.classList.add('probe-on');
     }
@@ -1110,7 +1127,7 @@
       if (_probe) return;
       const p = _probe = { sid: _lastSessionId, rep, data: null, q: null, phase: 'load',
         seconds: PROBE_DEFAULT_SECONDS, msLeft: 0, elapsedMs: 0, lastTick: 0, timer: null,
-        paused: false, timedOut: false, rec: null, raw: null, usedSpeech: false,
+        paused: false, timedOut: false, raw: null, usedSpeech: false,
         swapped: false, stopVoice: null, ui: null };
       overlay().hidden = true;
       probeShell(p);
@@ -1188,8 +1205,16 @@
       const answering = ph === 'answer' || ph === 'rec' || ph === 'stt' || ph === 'review' || ph === 'scoring';
       u.input.hidden = !answering;
       u.input.readOnly = ph === 'rec' || ph === 'stt' || ph === 'scoring';
+      const tv = talkView(_probeTalk.snapshot(), TT, {});
       u.mic.hidden = !(ph === 'answer' || ph === 'rec');
-      u.mic.textContent = ph === 'rec' ? PROBE_TEXT.stopRec : PROBE_TEXT.mic;
+      u.mic.textContent = tv.icon + ' ' + tv.button;
+      u.mic.disabled = !tv.canTap;
+      u.mic.dataset.view = tv.view;
+      u.mic.setAttribute('aria-pressed', tv.view === 'recording' ? 'true' : 'false');
+      u.micCancel.hidden = !(ph === 'rec' && tv.showCancel);
+      u.talk.hidden = ph !== 'rec';
+      u.talk.textContent = ph === 'rec'
+        ? tv.label + (tv.clock ? ' ' + tv.clock : '') + (tv.bars ? ' ' + tv.bars : '') + (tv.warn ? ' · ' + tv.warn : '') : '';
       u.score.hidden = !answering;
       u.score.disabled = !(ph === 'answer' || ph === 'review');
       u.result.hidden = ph !== 'result';
@@ -1267,60 +1292,54 @@
     function probeTimeUp() {
       const p = _probe; if (!p) return;
       p.timedOut = true; p.msLeft = 0;
-      if (p.phase === 'rec') { probeStopRec(); return; }   // يُفرَّغ ما سُجّل ثم مرحلة المراجعة
+      if (p.phase === 'rec') {                             // يُفرَّغ ما سُجّل ثم مرحلة المراجعة
+        if (_probeTalk.state === 'held') _probeTalk.retry(); else _probeTalk.finish('timeup');
+        return;
+      }
       if (p.phase === 'answer') { p.phase = 'review'; probeNote(PROBE_TEXT.timeUp); probeButtons(); }
     }
 
-    function probeMicClicked() {
-      const p = _probe; if (!p) return;
-      if (p.phase === 'rec') probeStopRec();
-      else if (p.phase === 'answer') probeStartRec();
-    }
+    function probeMicClicked() { if (_probe) _probeTalk.tap(); }
 
-    /** تسجيل خاص بأسئلة الفاحص (بلا دور الكلام مع المريض ولا إرسال للمريض). */
-    async function probeStartRec() {
-      const p = _probe, q = p && p.q;
-      if (!p || p.rec || p.phase !== 'answer') return;
-      p.paused = true;                                   // نافذة إذن المايك لا تأكل وقت الإجابة
-      const stream = await ensureMic();
-      if (_probe !== p || p.q !== q || p.phase !== 'answer') return;
-      p.paused = false; p.lastTick = performance.now();
-      if (!stream) { probeNote(PROBE_TEXT.micDenied, true); return; }
-      const mime = micMime();
-      let rec;
-      try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
-      catch (e) { console.warn('[probe] recorder:', e); probeNote(PROBE_TEXT.micDenied, true); return; }
-      const chunks = [];
-      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
-      rec._chunks = chunks;
-      rec._done = new Promise(res => { rec.onstop = res; });
-      rec.start();
-      p.rec = rec; p.phase = 'rec';
-      probeNote(PROBE_TEXT.recording); probeButtons();
-    }
-
-    async function probeStopRec() {
-      const p = _probe, q = p && p.q, rec = p && p.rec;
-      if (!p || !rec) return;
-      p.rec = null; p.phase = 'stt'; p.paused = true;    // العدّاد يتوقف أثناء التفريغ
-      probeNote(PROBE_TEXT.transcribing); probeButtons();
-      try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {}
-      try { await rec._done; } catch (e) {}
-      const type = (rec.mimeType || 'audio/webm').split(';')[0];
-      const blob = new Blob(rec._chunks, { type });
-      let transcript = null, why = PROBE_TEXT.typeInstead;
-      if (blob.size >= 2000) {
-        const ext = type.includes('mp4') ? 'mp4' : (type.includes('ogg') ? 'ogg' : 'webm');
-        const fd = new FormData(); fd.append('file', blob, 'answer.' + ext);
-        fd.append('question_key', q.key);                // تلميح Whisper بمصطلحات السؤال
-        try {
-          const r = await apiFetch(API_BASE + `/osce/sessions/${p.sid}/probe/transcribe`,
-            { method: 'POST', headers: authHeader(), body: fd });
-          if (r.ok) transcript = String((await r.json()).transcript || '').trim();
-          else if (r.status === 429) why = PROBE_TEXT.rateLimited;
-        } catch (e) { console.warn('[probe] transcribe:', e); }
+    /** حالة زر الكلام تغيّرت (أسئلة الفاحص): مرحلة السؤال والعدّاد يتبعانها.
+     *  العدّاد يتوقف أثناء نافذة إذن المايك، أثناء التفريغ، ومع تسجيل محفوظ ينتظر القرار. */
+    function probeTalkChanged(snap) {
+      const p = _probe; if (!p || !p.ui) return;
+      const st = snap.state;
+      if (st === 'starting') p.paused = true;
+      else if (st === 'recording') {
+        if (p.phase === 'answer') {
+          p.phase = 'rec'; p.paused = false; p.lastTick = performance.now();
+          probeNote(PROBE_TEXT.recording);
+        }
+      } else if (st === 'sending') {
+        if (p.phase === 'rec' || p.phase === 'answer') { p.phase = 'stt'; p.paused = true; probeNote(PROBE_TEXT.transcribing); }
+      } else if (st === 'held') { p.phase = 'rec'; p.paused = true; }
+      else if (st === 'ready') {
+        if (p.phase === 'rec' || p.phase === 'stt' || (p.phase === 'answer' && p.paused)) {
+          p.phase = p.timedOut ? 'review' : 'answer';
+          p.paused = false; p.lastTick = performance.now();
+          if (p.timedOut) probeNote(PROBE_TEXT.timeUp);
+        }
       }
-      if (_probe !== p || p.q !== q || p.phase !== 'stt') return;
+      probeButtons();
+    }
+
+    /** يفرّغ إجابة الفاحص المسجّلة (بلا دور الكلام مع المريض ولا إرسال للمريض). لا يرمي. */
+    async function probeUpload(blob, type) {
+      const p = _probe, q = p && p.q;
+      if (!p || !q) return { ok: false, retry: false };
+      let transcript = null, why = PROBE_TEXT.typeInstead;
+      const ext = talkFileExt(type);
+      const fd = new FormData(); fd.append('file', blob, 'answer.' + ext);
+      fd.append('question_key', q.key);                  // تلميح Whisper بمصطلحات السؤال
+      try {
+        const r = await apiFetch(API_BASE + `/osce/sessions/${p.sid}/probe/transcribe`,
+          { method: 'POST', headers: authHeader(), body: fd });
+        if (r.ok) transcript = String((await r.json()).transcript || '').trim();
+        else if (r.status === 429) why = PROBE_TEXT.rateLimited;
+      } catch (e) { console.warn('[probe] transcribe:', e); }
+      if (_probe !== p || p.q !== q || p.phase !== 'stt') return { ok: false, retry: false };
       p.paused = false; p.lastTick = performance.now();
       if (transcript) {
         p.raw = p.raw ? p.raw + ' ' + transcript : transcript; p.usedSpeech = true;
@@ -1334,6 +1353,7 @@
       }
       probeButtons();
       try { p.ui.input.focus({ preventScroll: true }); } catch (e) {}
+      return { ok: !!transcript, retry: false };
     }
 
     /** يرسل الإجابة (بعد تعديلها إن لزم) للتقييم ويعرض النقاط الأساسية والإجابة النموذجية. */
@@ -1445,7 +1465,7 @@
       _probe = null;
       clearInterval(p.timer);
       try { if (p.stopVoice) p.stopVoice(); } catch (e) {}
-      try { if (p.rec && p.rec.state !== 'inactive') p.rec.stop(); } catch (e) {}
+      try { _probeTalk.cancel('silent'); } catch (e) {}   // لا تسجيل معلّق ولا محفوظ بعد الأسئلة
       const root = probePanel(); root.hidden = true; root.innerHTML = '';
       document.body.classList.remove('probe-on');
       (p.restore || []).forEach(([e, h]) => { e.hidden = h; });
@@ -1546,27 +1566,27 @@
         jc.value = raw.length > 3 ? raw.slice(0, 3) + '-' + raw.slice(3) : raw;
       });
 
-      // اضغط-وتكلّم على سطح المكتب: نفس مسار الزناد داخل XR.
-      const mic = document.getElementById('micBtn');
-      mic.addEventListener('pointerdown', (ev) => {
-        ev.preventDefault();
-        if (micIsAuto()) { if (_rec) stopRec(); else startRec(); } else startRec();
+      // زر الكلام: ضغطة تبدأ التسجيل، ضغطة ثانية تنهيه وترسله. نفس الكائن داخل XR.
+      document.getElementById('micBtn').addEventListener('click', () => { _talk.tap(); });
+      document.getElementById('micCancel').addEventListener('click', () => { _talk.cancel(); });
+      // مفتاح المسافة = ضغطة على الزر الفعّال (المريض أو الفاحص). ليس أثناء الكتابة ولا عند تكرار المفتاح.
+      document.addEventListener('keydown', (e) => {
+        if (!isTalkKey(e)) return;
+        if (talkTap()) e.preventDefault();
       });
-      mic.addEventListener('pointerup', (ev) => {
-        ev.preventDefault(); if (!micIsAuto()) stopRec();
-      });
-      mic.addEventListener('pointerleave', () => { if (_rec && !micIsAuto()) stopRec(); });
-      mic.addEventListener('contextmenu', e => e.preventDefault());
+      renderTalk();
 
       // إذن الميكروفون يجب أن يُطلب **قبل** دخول XR: داخل الجلسة الغامرة لا
-      // يستطيع المتصفّح عرض نافذة الإذن، فالطلب هناك يفشل بصمت.
-      const warm = () => { ensureMic(); document.removeEventListener('pointerdown', warm); };
+      // يستطيع المتصفّح عرض نافذة الإذن، فالطلب هناك يفشل بصمت. بعد أخذ الإذن
+      // يُحرَّر المايك فورًا (إلا إن كانت مكالمة الزملاء تحتاجه).
+      const warm = () => { ensureMic().then(() => releaseMic(false)); document.removeEventListener('pointerdown', warm); };
       document.addEventListener('pointerdown', warm);
       document.getElementById('lipMode').addEventListener('change',
         e => { lipMode = e.target.value; });
       document.addEventListener("visibilitychange", () => {
         // أثناء XR قد تُحجَب نافذة المتصفّح (Link) — إيقاف الحلقة يجمّد المشهد في النضّارة.
         if (_presenting()) return;
+        if (_inside2d && document.visibilityState === "visible") return;   // العارض مفتوح: رسم المحطة يبقى متوقفًا
         document.visibilityState === "visible" ? head.start() : head.stop();
       });
     }
@@ -1930,6 +1950,7 @@
 
     function backToCases() {
       probeTeardown();                    // أسئلة الفاحص (إن كانت مفتوحة) تُغلق مع الحالة
+      insideClear();                      // عرض «داخل جسم المريض» ونموذجه يُغلقان مع الحالة
       endSessionLocally();
       // داخل التطبيق: مكتبة الحالات هي شاشات Flutter، فنرجع إليها بدل مكتبة الصفحة.
       if (_tokenFromApp && notifyApp('close')) return;
@@ -1983,7 +2004,8 @@
       if (!messageId) { setStatus("جاهز."); return Promise.resolve(); }
       if (_playedMsgs.has(messageId)) return Promise.resolve();
       _playedMsgs.add(messageId);
-      _audioChain = _audioChain.then(() => playPatientAudio(messageId, replyText)).catch(() => {});
+      const tep = _talkEpoch;                          // الطالب بدأ يتكلّم بعدها ⇒ لا يُشغَّل (النص ظاهر)
+      _audioChain = _audioChain.then(() => (tep === _talkEpoch ? playPatientAudio(messageId, replyText) : undefined)).catch(() => {});
       return _audioChain;
     }
     /** جلب الصوت مع محاولة ثانية عند انقطاع الشبكة: الخادم يحفظ الصوت بعد أول
@@ -2009,6 +2031,7 @@
       const sid = sessionId;
       if (!sid) return;
       let finish; const done = new Promise(res => { finish = res; });
+      const tep = _talkEpoch;                          // بدء الكلام أثناء التحميل ⇒ لا تشغيل
       const ep = audioEpoch();                         // stopAllAudio أثناء التحميل ⇒ لا تشغيل
       try {
         ensureAudio();
@@ -2031,6 +2054,7 @@
           timeline = await buildArTimeline(replyText || '', durMs, blob);
         }
         if (ep !== audioEpoch()) { URL.revokeObjectURL(url); return; }
+        if (tep !== _talkEpoch) { URL.revokeObjectURL(url); return; }
 
         player.onplay = () => {
           isSpeaking = true; setStatus("يتكلّم المريض.");
@@ -2150,6 +2174,7 @@
 
     /** يملأ المحادثة والمشاركين وحالة المريض من /state (دخول أول أو بعد إعادة اتصال). */
     function applyState(st) {
+      if (_insideOffer && _insideOffer.sid !== st.session_id) insideClear();   // عرض الجلسة السابقة لا يبقى
       sessionId = st.session_id; _lastSessionId = st.session_id;
       if (st.you != null) myId = st.you;
       joinCode = st.join_code || null;
@@ -2292,7 +2317,7 @@
 
     // ------------------------------ إيقاف كل الأصوات ------------------------------
     // نقطة واحدة لكل طرق الخروج (lib/audio-stop.mjs): السماعة، صوت المريض وشفاهه، صوت
-    // الفاحص، تسجيل المايك وكشف السكوت، وتعليق سياق الصوت. آمنة للتكرار. التطبيق
+    // الفاحص، تسجيل المايك، وتعليق سياق الصوت. آمنة للتكرار. التطبيق
     // (station_webview.dart) يستدعي window.mcStopAllAudio قبل إغلاق الـWebView وعند
     // ذهابه للخلفية. الاستماع/الكلام التالي يوقظ السياق (ensureAudio) فتبدأ الجلسة
     // الجديدة بصوت طبيعي.
@@ -2317,23 +2342,14 @@
       { name: 'stethoscope', run: stethSilence },
       { name: 'examiner', run: () => { const p = _probe; if (p && p.stopVoice) p.stopVoice(); } },
       { name: 'patient', run: stopPlayer },
-      { name: 'mic', run: () => {
-          if (_rec) cancelRec();
-          stopVad();
-          const p = _probe;
-          if (p && p.phase === 'rec') probeStopRec();      // ما قيل يُفرَّغ، ثم المراجعة
-        } },
+      // التسجيل الجاري: يُحفَظ (إرسال أو إلغاء لاحقًا) إن اختفت الصفحة أو انتهى VR، ويُلغى إن انتهت المحطة.
+      { name: 'mic', run: (reason, opts) => { talkStop(reason, opts); } },
       { name: 'context', run: () => {
           if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
         } },
       // الصفحة ذاهبة نهائيًا: المكالمة مع الزملاء، المايك نفسه، وسياقات الصوت الأخرى.
       { name: 'call', final: true, run: () => { callCloseAll(); } },
-      { name: 'mic-release', final: true, run: () => {
-          const p = _probe;
-          if (p && p.rec && p.rec.state !== 'inactive') { try { p.rec.stop(); } catch (e) {} }
-          if (_micStream) { _micStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); _micStream = null; }
-          if (_micCtx) { try { _micCtx.close(); } catch (e) {} _micCtx = null; _micAnalyser = null; _micSrc = null; }
-        } },
+      { name: 'mic-release', final: true, run: () => { releaseMic(true); } },
       { name: 'head-context', final: true, run: () => {
           const c = head && head.audioCtx;
           if (c && c.state === 'running') c.suspend().catch(() => {});
@@ -2363,9 +2379,10 @@
     }
     function updateTalkUi() {
       const blocked = talkBlocked();
-      ['chatSend', 'chatInput', 'micBtn'].forEach(id => {
+      ['chatSend', 'chatInput'].forEach(id => {
         const e = document.getElementById(id); if (e) e.disabled = blocked;
       });
+      try { renderTalk(); } catch (e) {}                  // زر الكلام يُقفل ويُفتح مع الدور
       const ts = document.getElementById('talkState');
       if (ts) { ts.textContent = talkText(); ts.hidden = !blocked; }
       try { renderChat3d(); } catch (e) {}
@@ -3193,8 +3210,7 @@
       chatPanel: { textureWidth: 1000, textureHeight: 900, paddingPx: 30,
                    titleFontPx: 32, turnFontPx: 34, roleFontPx: 26, statusFontPx: 28,
                    turnGapPx: 18, scrollStepPx: 240 },
-      mic: { modeWeb: 'auto', modeXR: 'hold', silenceMs: 1400, leadSilenceMs: 4000, minSpeechMs: 350,
-             maxSeconds: 30, threshold: 0.018 },
+      mic: { maxSeconds: 300, warnSeconds: 20 },      // الحدّ الأقصى للتسجيل والتنبيه قبله (lib/talk-control.mjs)
       xr: { monitorWidth: 0.80, moveSpeed: 1.2, snapTurnDeg: 30,
             minPatientDistance: 0.5, maxPatientDistance: 4.0 },
       panel: { textureWidth: 1000, textureHeight: 900, paddingPx: 30, fontScale: 1.0,
@@ -3276,6 +3292,14 @@
   background:var(--surface); border:1px solid var(--rule); color:var(--muted); }
 #chat3d .c3-bar.rec { background:#7f1d1d; color:#fff; border-color:#b91c1c; }
 #chat3d .c3-bar.busy { background:#78350f; color:#fff; border-color:#b45309; }
+#chat3d .c3-bar.held { background:#1e3a5f; color:#fff; border-color:#3b82c4; }
+#chat3d .c3-talkrow { display:flex; align-items:center; gap:16px; }
+#chat3d .c3-talk { font-size:${q.statusFontPx + 4}px; font-weight:700; padding:14px 26px; border-radius:12px;
+  background:var(--accent); color:#fff; border:2px solid #fff; white-space:nowrap; }
+#chat3d .c3-cancel { font-size:${q.statusFontPx}px; padding:14px 18px; border-radius:12px;
+  background:var(--surface); color:var(--text); border:1px solid var(--rule); white-space:nowrap; }
+#chat3d .c3-state { font-size:${q.statusFontPx}px; white-space:nowrap; }
+#chat3d .c3-note { font-size:${q.statusFontPx - 4}px; margin-top:8px; }
 #chat3d .c3-btn { position:absolute; left:${q.paddingPx}px; width:72px; height:64px;
   font-size:34px; border-radius:12px; background:var(--surface); color:var(--text);
   border:1px solid var(--rule); }
@@ -3425,10 +3449,13 @@
       if (_exitDoor) objs.push(_exitDoor);
       if (_exitSign) objs.push(_exitSign);
       if (_sanitizerHit) objs.push(_sanitizerHit);
+      const insidePanel = _insideVr && _insideVr.panel;
+      if (insidePanel) objs.push(insidePanel);
       if (!objs.length) return null;
       const hit = ray.intersectObjects(objs, false)[0];
       if (hit && hit.object === _sanitizerHit) return { which: 'sanitizer' };
       if (!hit || !hit.uv) return null;
+      if (insidePanel && hit.object === insidePanel) return { which: 'inside', uv: hit.uv };
       if (hit.object === _exitConfirm) return { which: 'exitConfirm', uv: hit.uv };
       if (hit.object === _exitDoor || hit.object === _exitSign) return { which: 'exit', uv: hit.uv };
       return { which: (hit.object === _chatScreen) ? 'chat' : 'monitor', uv: hit.uv };
@@ -3448,6 +3475,7 @@
       if (!p) return false;
       if (p.which === 'exit') { exitDoorClicked(); return true; }
       if (p.which === 'sanitizer') { sanitizerUse(); return true; }
+      if (p.which === 'inside') return clickInsideAtUV(p.uv);   // لوحة «داخل جسم المريض»
       // الويب: الضغط على شاشة داخل الغرفة يفتح نسختها 2D الواضحة. داخل النظارة: الشاشة نفسها.
       if (web2d() && (p.which === 'monitor' || p.which === 'chat')) {
         open2d(p.which === 'chat' ? 'chat' : 'panel'); return true;
@@ -3467,7 +3495,7 @@
     let _chatScreen = null, _chatGroup = null, _chatScroll = 0, _chatMaxScroll = 0;
     let _xrPrevChatW = null;
     const _chatTurns = [];                     // {role:'user'|'patient'|'note', text}
-    let _chatStatus = { text: '', err: false }, _micState = 'idle';   // idle|rec|busy
+    let _chatStatus = { text: '', err: false };
 
     function noteChatTurn(role, text, who) {
       _chatTurns.push({ role, text, who });
@@ -3481,7 +3509,6 @@
       _chatStatus = { text: text, err: !!err };
       renderChat3d();
     }
-    function setMicState(st) { if (_micState !== st) { _micState = st; renderChat3d(); } }
 
     /** يبني محتوى #chat3d من الحالة الحالية ثم يحدّث النسيج. */
     function renderChat3d() {
@@ -3503,18 +3530,23 @@
         return '<div class="c3-turn ' + (t.role === 'user' ? 'c3-u' : '') + '"' + tint + '>'
              + '<span class="c3-role">' + who + '</span>' + esc(t.text) + '</div>';
       }).join('');
-      const auto = micIsAuto();
-      const bars = '▁▂▃▄▅▆▇█';
-      const lvl = bars[Math.max(0, _micLevelIdx)];
-      const micTxt = (talkBlocked() && _micState === 'idle') ? '⏸ ' + talkText()
-          : _micState === 'rec'
-            ? (auto ? '● يسجّل ' + lvl + ' — عند التوقف عن الكلام بيرسل لحاله'
-                    : '● يسجّل — يُرسَل عند رفع زرّ القبضة')
-          : _micState === 'busy' ? '… يفرّغ الكلام'
-          : (auto ? 'ضغطة واحدة على 🎤 ثم الكلام'
-                  : 'الكلام مع إبقاء زرّ القبضة (Grip) مضغوطًا');
-      const barCls = _micState === 'rec' ? ' rec' : (_micState === 'busy' ? ' busy' : '');
-      const st = _chatStatus.text ? ' — ' + esc(_chatStatus.text) : '';
+      // زر الكلام داخل العالم: نفس حالات زر الصفحة (نص + أيقونة + عدّاد + مستوى)، ويُضغط بالزناد.
+      const tsnap = _talk.snapshot();
+      const tv = talkView(tsnap, TT, { patientSpeaking: isSpeaking });
+      const tBlocked = talkBlocked() && tsnap.state === 'ready';
+      const talkBtn = tBlocked
+        ? '<span class="c3-state">⏸ ' + esc(talkText()) + '</span>'
+        : '<button class="c3-talk" data-talk="tap">' + esc(tv.icon + ' ' + tv.button) + '</button>'
+          + (tv.showCancel ? '<button class="c3-cancel" data-talk="cancel">' + esc('✕ ' + TT.cancel) + '</button>' : '')
+          + '<span class="c3-state">' + esc(tv.label + (tv.clock ? ' ' + tv.clock : '') + (tv.bars ? ' ' + tv.bars : '')) + '</span>';
+      const barCls = tv.view === 'recording' ? ' rec' : ((tv.view === 'sending' || tv.view === 'starting') ? ' busy'
+        : (tv.view === 'held' ? ' held' : (tv.view === 'patient' ? ' pat' : '')));
+      // بعد التسليم (التقرير ظهر): الخيار نفسه داخل العالم، بالزناد، بدل زر الكلام.
+      const insideBtn = (!sessionId && _insideOffer && !_insideVr)
+        ? '<button class="c3-talk" data-inside="open">' + esc(IT.offerVr) + '</button>' : '';
+      const tNote = insideBtn ? _chatStatus.text
+        : (tv.warn || _chatStatus.text || (tv.view === 'ready' ? TT.vrGrip : ''));
+      const st = tNote ? '<div class="c3-note">' + esc(tNote) + '</div>' : '';
       dom.innerHTML =
         '<div class="c3-title">محادثة المريض'
         + (_modeClockText && sessionId ? ' · ' + esc(_modeClockText) : '')
@@ -3524,7 +3556,7 @@
         + '<div class="c3-view"><div class="c3-inner">'
         + (rows || '<div class="c3-turn"><span class="c3-role">&nbsp;</span>يمكن بدء السؤال…</div>')
         + '</div></div>'
-        + '<div class="c3-bar' + barCls + '">' + esc(micTxt) + st + '</div>'
+        + '<div class="c3-bar' + (insideBtn ? '' : barCls) + '"><div class="c3-talkrow">' + (insideBtn || talkBtn) + '</div>' + st + '</div>'
         + '<button class="c3-btn c3-up" data-cscroll="up">▲</button>'
         + '<button class="c3-btn c3-dn" data-cscroll="down">▼</button>';
       splitTextLines(dom);
@@ -3555,18 +3587,20 @@
         try { if (_chatScreen && _chatScreen.material.map) _chatScreen.material.map.update(); } catch (e) {}
       }, 60);
     }
-    /** نقرة على لوحة المحادثة (أزرار التمرير فقط). */
+    /** نقرة على لوحة المحادثة: أزرار التمرير، وزر الكلام وزر الإلغاء. */
     function clickChatAtUV(uv) {
       const dom = document.getElementById('chat3d');
       if (!dom || !uv) return false;
       const pr = dom.getBoundingClientRect();
       const px = pr.left + uv.x * pr.width, py = pr.top + (1 - uv.y) * pr.height;
       let hit = null;
-      dom.querySelectorAll('button[data-cscroll]').forEach(b => {
+      dom.querySelectorAll('button[data-cscroll], button[data-talk], button[data-inside]').forEach(b => {
         const br = b.getBoundingClientRect();
         if (px >= br.left && px <= br.right && py >= br.top && py <= br.bottom) hit = b;
       });
       if (!hit) return false;
+      if (hit.dataset.inside) { insideOpenVr(); return true; }
+      if (hit.dataset.talk) { if (hit.dataset.talk === 'cancel') talkCancel(); else talkTap(); return true; }
       scrollChat(hit.dataset.cscroll === 'up' ? -1 : 1);
       return true;
     }
@@ -3579,186 +3613,407 @@
       fitFloorStand(_chatGroup, c.width, c.position[1]);
     }
 
-    // ---------------------------- الميكروفون (اضغط-وتكلّم) ----------------------------
-    let _micStream = null, _rec = null, _recChunks = [], _recStop = null;
+    // ---------------------------- الميكروفون: ضغطة تبدأ، ضغطة ثانية تنهي وترسل ----------------------------
+    // المنطق كله في lib/talk-control.mjs (يُختبر بـnode --test). لا شيء هنا يفتح أو يغلق
+    // التسجيل من مستوى الصوت: المستوى للعرض فقط. نفس الكائن يخدم زر الصفحة، مفتاح
+    // المسافة، زر اللوحة داخل VR وزر القبضة؛ وكائن ثانٍ بنفس المصنع لأسئلة الفاحص.
+    let _micStream = null;
     let _micCtx = null, _micAnalyser = null, _micSrc = null, _micBuf = null;
-    let _vadTimer = null, _micLevel = 0, _micLevelIdx = -1;
+    const TALK_LANG = talkLang(location.search, document.documentElement.lang);
+    const TT = TALK_TEXT[TALK_LANG];
     const micCfg = () => LAYOUT.mic || {};
     const inXR = () => !!(head && head.renderer && head.renderer.xr && head.renderer.xr.isPresenting);
-    /** الويب: ضغطة واحدة + كشف السكوت. النضّارة: ضغط مستمرّ على زر القبضة.
-     *  داخل النضّارة الطالب يسكت ليفكّر أثناء أخذ التاريخ، وكشف السكوت يقطع عليه. */
-    const micIsAuto = () => inXR()
-      ? ((micCfg().modeXR || 'hold') !== 'hold')
-      : ((micCfg().modeWeb || 'auto') !== 'hold');
 
+    /** يفتح الميكروفون (أو يعيد المفتوح). يرمي خطأ getUserMedia كما هو. */
+    async function openMic() {
+      if (_micStream && _micStream.getAudioTracks().some(t => t.readyState === 'live')) return _micStream;
+      _micStream = null;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const e = new Error('no mediaDevices'); e.name = 'NoMediaDevices'; throw e;
+      }
+      // نفس المايك للمريض وللمكالمة مع الزملاء: إلغاء الصدى وكتم الضجيج مفعّلان
+      // (بدونهما صوت المريض من السمّاعة يرجع للزميل عبر مايكك).
+      _micStream = await navigator.mediaDevices.getUserMedia({ audio: {
+        echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      try { callAttachMic(); } catch (e) {}
+      return _micStream;
+    }
     /**
-     * يطلب إذن الميكروفون مرّة واحدة. يجب استدعاؤه **قبل** دخول XR: داخل الجلسة
-     * الغامرة لا يستطيع المتصفّح عرض نافذة الإذن.
+     * يطلب إذن الميكروفون. يجب استدعاؤه **قبل** دخول XR: داخل الجلسة الغامرة لا
+     * يستطيع المتصفّح عرض نافذة الإذن. يُرجع null عند الرفض.
      */
     async function ensureMic() {
-      if (_micStream) return _micStream;
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setStatus('الميكروفون يحتاج HTTPS أو localhost.', true); return null;
-      }
-      try {
-        // نفس المايك للمريض وللمكالمة مع الزملاء: إلغاء الصدى وكتم الضجيج مفعّلان
-        // (بدونهما صوت المريض من السمّاعة يرجع للزميل عبر مايكك).
-        _micStream = await navigator.mediaDevices.getUserMedia({ audio: {
-          echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-        try { callAttachMic(); } catch (e) {}
-        return _micStream;
-      } catch (e) {
+      try { return await openMic(); }
+      catch (e) {
         console.warn('[mic] denied:', e);
-        setStatus('تعذّر الوصول للميكروفون (الإذن مرفوض).', true);
+        setStatus(e && e.name === 'NoMediaDevices' ? TT.noMic : TT.denied, true);
         return null;
       }
     }
-    function micMime() {
-      const want = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
-      for (const m of want) {
-        try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; } catch (e) {}
-      }
-      return '';
+    /** المكالمة مع الزملاء (جلسة مشتركة) تحتاج المايك مفتوحًا بين التسجيلات. */
+    const micNeededByCall = () => { try { return isShared() || calls.size > 0; } catch (e) { return false; } };
+    const talkRecording = () => [_talk, _probeTalk].some(c => c.state === 'recording' || c.state === 'starting');
+    /** يحرّر الميكروفون حين لا تسجيل ولا مكالمة (يطفئ مؤشّر المايك في المتصفّح). force = الصفحة ذاهبة. */
+    function releaseMic(force) {
+      if (!force && (talkRecording() || micNeededByCall())) { micLevelClose(false); return; }
+      micLevelClose(true);
+      if (_micStream) { _micStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); _micStream = null; }
     }
-    async function startRec(useVad, stillHeld) {
-      if (useVad === undefined) useVad = micIsAuto();
-      if (_rec || _recStarting || !sessionId) return;
-      _recStarting = true;
+    // مستوى الصوت: للعرض فقط (العمود المتحرّك). لا يبدأ ولا ينهي ولا يرسل شيئًا.
+    function micLevelOpen(stream) {
       try {
-        if (!(await takeFloor())) return;               // زميل يكلّم المريض الآن
-        const stream = await ensureMic();
-        if (!stream) { releaseFloor(); return; }
-        const mime = micMime();
-        try {
-          _rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-        } catch (e) {
-          console.warn('[mic] MediaRecorder failed:', e); setStatus('تعذّر التسجيل.', true);
-          releaseFloor(); return;
-        }
-        beginRec(_rec, stream, useVad, stillHeld);
-      } finally { _recStarting = false; }
-    }
-    let _recStarting = false;
-    function beginRec(rec, stream, useVad, stillHeld) {
-      _recChunks = [];
-      _rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) _recChunks.push(ev.data); };
-      _rec._done = new Promise(res => { _recStop = res; });
-      _rec.onstop = () => { if (_recStop) _recStop(); };
-      _rec.start();
-      setMicState('rec');
-      setStatus(useVad ? 'يسجّل… بعد لحظة سكوت بيرسل لحاله.' : 'يسجّل… يُرسَل عند رفع الزرّ.');
-      if (useVad) startVad(stream);
-      // الإذن/التهيئة غير متزامنة: إن رُفع الزرّ قبل أن يبدأ التسجيل فعليًا فلا
-      // أحد سيوقفه لاحقًا ⇒ ألغِه الآن.
-      if (stillHeld && !stillHeld()) { cancelRec(); setStatus('ضغطة قصيرة — يجب إبقاء زرّ القبضة مضغوطًا أثناء الكلام.'); }
-    }
-
-    /**
-     * كشف السكوت: يوقف التسجيل ويرسله بعد صمت قصير بعد الكلام.
-     * يستخدم setInterval لا requestAnimationFrame — rAF لا يعمل داخل جلسة XR.
-     */
-    function startVad(stream) {
-      const c = micCfg();
-      const thr  = c.threshold || 0.018;
-      const tail = c.silenceMs || 1400;
-      const lead = c.leadSilenceMs || 4000;
-      const minSpeech = c.minSpeechMs || 350;
-      const maxMs = (c.maxSeconds || 30) * 1000;
-      try {
+        micLevelClose(false);
         if (!_micCtx) _micCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (_micCtx.state === 'suspended') _micCtx.resume();
-        if (!_micSrc) {
-          _micSrc = _micCtx.createMediaStreamSource(stream);
-          _micAnalyser = _micCtx.createAnalyser();
-          _micAnalyser.fftSize = 1024;
-          _micSrc.connect(_micAnalyser);          // تحليل فقط — لا يُوصَل بالمخرج
-          _micBuf = new Uint8Array(_micAnalyser.fftSize);
-        }
-      } catch (e) {
-        console.warn('[mic] VAD unavailable, falling back to max duration:', e);
-      }
-      const t0 = performance.now();
-      let lastLoud = 0, spokeMs = 0, prev = t0;
-      stopVad();
-      _vadTimer = setInterval(() => {
-        const now = performance.now();
-        const dt = now - prev; prev = now;
-        if (_micAnalyser) {
-          _micAnalyser.getByteTimeDomainData(_micBuf);
-          let sum = 0;
-          for (let i = 0; i < _micBuf.length; i++) {
-            const v = (_micBuf[i] - 128) / 128; sum += v * v;
-          }
-          _micLevel = Math.sqrt(sum / _micBuf.length);
-          if (_micLevel > thr) { lastLoud = now; spokeMs += dt; }
-          // أعِد الرسم فقط عند تغيّر عمود المؤشّر: كل رسم يعيد تنقيط النسيج كاملًا.
-          const idx = Math.max(0, Math.min(7, Math.round(_micLevel * 7 / 0.25)));
-          if (idx !== _micLevelIdx) { _micLevelIdx = idx; renderChat3d(); }
-        }
-        if (now - t0 > maxMs) { setStatus('وصلنا الحدّ الأقصى للتسجيل.'); stopRec(); return; }
-        if (!lastLoud) {                          // لم يبدأ الكلام بعد
-          if (now - t0 > lead) { setStatus('ما سمعت صوت — يرجى المحاولة كمان مرّة.', true); cancelRec(); }
-          return;
-        }
-        if (spokeMs >= minSpeech && now - lastLoud > tail) stopRec();
-      }, 100);
+        _micSrc = _micCtx.createMediaStreamSource(stream);
+        _micAnalyser = _micCtx.createAnalyser();
+        _micAnalyser.fftSize = 1024;
+        _micSrc.connect(_micAnalyser);            // تحليل فقط — لا يُوصَل بالمخرج
+        _micBuf = new Uint8Array(_micAnalyser.fftSize);
+      } catch (e) { console.warn('[mic] level meter unavailable:', e); _micAnalyser = null; }
     }
-    function stopVad() {
-      if (_vadTimer) { clearInterval(_vadTimer); _vadTimer = null; }
-      _micLevel = 0; _micLevelIdx = -1;
+    function micLevelRead() {
+      if (!_micAnalyser) return 0;
+      _micAnalyser.getByteTimeDomainData(_micBuf);
+      let sum = 0;
+      for (let i = 0; i < _micBuf.length; i++) { const v = (_micBuf[i] - 128) / 128; sum += v * v; }
+      return Math.sqrt(sum / _micBuf.length);
     }
-    /** إلغاء بلا إرسال (صمت تام أو تراجع). */
-    async function cancelRec() {
-      const r = _rec; if (!r) return;
-      _rec = null; stopVad();
-      try { if (r.state !== 'inactive') r.stop(); } catch (e) {}
-      try { await r._done; } catch (e) {}
-      _recChunks = [];
-      setMicState('idle');
-      releaseFloor();
+    function micLevelClose(closeCtx) {
+      try { if (_micSrc) _micSrc.disconnect(); } catch (e) {}
+      _micSrc = null; _micAnalyser = null;
+      if (closeCtx && _micCtx) { try { _micCtx.close(); } catch (e) {} _micCtx = null; }
     }
-    async function stopRec() {
-      const r = _rec;
-      if (!r) return;
-      _rec = null; stopVad();
-      try { if (r.state !== 'inactive') r.stop(); } catch (e) {}
-      try { await r._done; } catch (e) {}
-      const type = (r.mimeType || 'audio/webm').split(';')[0];
-      const blob = new Blob(_recChunks, { type: type });
-      _recChunks = [];
-      if (blob.size < 2000) {                       // ضغطة قصيرة جدًا ⇒ لا ترسل
-        setMicState('idle'); setStatus('التسجيل قصير جدًا — يجب إبقاء الزرّ مضغوطًا مدة أطول.');
-        releaseFloor(); return;
-      }
-      await sendAudio(blob, type);
+    /** MediaRecorder بنوع يدعمه المتصفّح (Safari: audio/mp4). */
+    function makeTalkRecorder(stream) {
+      const mime = pickTalkMime(m => !!window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+      const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      micLevelOpen(stream);
+      return rec;
     }
-    async function sendAudio(blob, type) {
-      try { await sendAudioInner(blob, type); }
-      finally { releaseFloor(); }                       // بعد انتهاء ردّ المريض أو عند أي فشل
-    }
-    async function sendAudioInner(blob, type) {
+    const talkLimits = () => {
+      const s = Number(micCfg().maxSeconds), w = Number(micCfg().warnSeconds), out = {};
+      if (s >= 10) out.maxMs = s * 1000;
+      if (w >= 3) out.warnMs = w * 1000;
+      return out;
+    };
+
+    // الطالب بدأ يتكلّم: صوت المريض الجاري يقف، وما كان ينتظر بعده لا يُشغَّل.
+    let _talkEpoch = 0;
+    function interruptPatient() { _talkEpoch++; try { stopPlayer(); } catch (e) {} }
+
+    /** يرسل التسجيل كاملًا للخادم (نفس المسار السابق). لا يرمي: النتيجة {ok, retry, msg}. */
+    async function talkUploadPatient(blob, type) {
+      const sid = sessionId;
+      if (!sid) return { ok: false, retry: false, msg: 'ended' };
       rtSend({ type: 'floor_request' });                // تجديد مهلة الدور (التسجيل قد يطول)
-      setMicState('busy'); setStatus('يفرّغ الكلام…');
-      const ext = type.includes('mp4') ? 'mp4' : (type.includes('ogg') ? 'ogg' : 'webm');
       const fd = new FormData();
-      fd.append('file', blob, 'speech.' + ext);
+      fd.append('file', blob, 'speech.' + talkFileExt(type));
       let data;
       try {
-        const r = await apiFetch(API_BASE + '/osce/sessions/' + sessionId + '/audio',
+        const r = await apiFetch(API_BASE + '/osce/sessions/' + sid + '/audio',
           { method: 'POST', headers: authHeader(), body: fd });
-        if (r.status === 422) { setMicState('idle'); setStatus('ما سمعتك منيح، يرجى الإعادة كمان مرة.', true); return; }
-        if (r.status === 409) { setMicState('idle'); setStatus('الجلسة انتهت.', true); resync(); return; }
-        if (r.status === 503) { setMicState('idle'); setStatus(SVC_DOWN, true); return; }
-        if (!r.ok)            { setMicState('idle'); setStatus('خطأ من الخادم (' + r.status + ').', true); return; }
+        if (r.status === 422) return { ok: false, retry: false, msg: 'notHeard' };
+        if (r.status === 409) { resync(); return { ok: false, retry: false, msg: 'ended' }; }
+        if (r.status === 413) return { ok: false, retry: false, msg: 'tooLarge' };
+        if (r.status === 415) return { ok: false, retry: false, msg: 'recFailed' };
+        if (!r.ok) { console.warn('[mic] upload failed:', r.status); return { ok: false, retry: true }; }
         data = await r.json();
-      } catch (e) {
-        console.error(e); setMicState('idle'); setStatus('تعذّر الاتصال بالخادم.', true); return;
-      }
-      setMicState('idle');
+      } catch (e) { console.error(e); return { ok: false, retry: true }; }
       addLine('user', data.transcript);
       addLine('patient', data.reply);
-      await enqueuePatientAudio(data.patient_message_id, data.reply);
+      // الدور يبقى لي حتى ينتهي ردّ المريض (كما كان)، والزر يرجع جاهزًا فورًا.
+      _floorUses++;
+      Promise.resolve(enqueuePatientAudio(data.patient_message_id, data.reply))
+        .catch(() => {}).then(() => releaseFloor());
+      return { ok: true };
     }
+
+    const _talk = createTalkControl({
+      getStream: openMic,
+      releaseStream: () => releaseMic(false),
+      makeRecorder: makeTalkRecorder,
+      level: micLevelRead,
+      upload: talkUploadPatient,
+      beforeStart: async (o) => {
+        if (!sessionId) return false;
+        if (talkBlocked()) { updateTalkUi(); setStatus(talkText(), true); return false; }
+        if (!(o && o.resend)) interruptPatient();       // بدء الكلام يوقف صوت المريض أولًا
+        return await takeFloor();                       // زميل يكلّم المريض الآن ⇒ false
+      },
+      afterEnd: () => releaseFloor(),
+      onChange: () => renderTalk(),
+      onMessage: (key, err) => setStatus(TT[key] || key, err),
+      limits: talkLimits,
+    });
+
+    // أسئلة الفاحص: نفس الزر ونفس المنطق، والإرسال لمسار تفريغ إجابة الفاحص.
+    const _probeTalk = createTalkControl({
+      getStream: openMic,
+      releaseStream: () => releaseMic(false),
+      makeRecorder: makeTalkRecorder,
+      level: micLevelRead,
+      upload: probeUpload,
+      beforeStart: async () => { const p = _probe; return !!(p && p.ui && (p.phase === 'answer' || p.phase === 'rec')); },
+      onChange: (snap) => probeTalkChanged(snap),
+      onMessage: (key, err) => probeNote(TT[key] || key, err),
+      limits: talkLimits,
+    });
+
+    /** الزر الفعّال الآن: أسئلة الفاحص إن كانت مفتوحة بوقت إجابة، وإلا المريض، وإلا لا شيء. */
+    function talkTarget() {
+      const p = _probe;
+      if (p) return (p.ui && (p.phase === 'answer' || p.phase === 'rec')) ? _probeTalk : null;
+      if (!sessionId) return null;
+      const m = document.getElementById('endOverlay');
+      if (m && !m.hidden) return null;                    // نموذج التسليم/التقرير مفتوح
+      return _talk;
+    }
+    function talkTap() { const c = talkTarget(); if (c) c.tap(); return !!c; }
+    function talkCancel() { const c = talkTarget(); if (c) c.cancel(); return !!c; }
+
+    /** يرسم حالة الزر: نص + أيقونة + عدّاد + عمود المستوى (لا لون وحده). الصفحة ولوحة VR معًا. */
+    let _talkKey = '';
+    function renderTalk() {
+      const snap = _talk.snapshot();
+      const blocked = talkBlocked();
+      const v = talkView(snap, TT, { patientSpeaking: isSpeaking });
+      const lvl = snap.state === 'recording' ? talkLevelIndex(snap.level) : -1;
+      const key = [v.view, v.clock, lvl, v.warn, blocked, v.button].join('|');
+      if (key === _talkKey) return;
+      _talkKey = key;
+      const b = document.getElementById('micBtn');
+      if (b) {
+        b.textContent = v.icon + ' ' + v.button;
+        b.dataset.view = v.view;
+        b.setAttribute('aria-pressed', v.view === 'recording' ? 'true' : 'false');
+        b.disabled = !v.canTap || (blocked && snap.state === 'ready');
+        b.title = TT.hintReady + ' ' + TT.hintSpace;
+      }
+      const c = document.getElementById('micCancel');
+      if (c) { c.hidden = !v.showCancel; c.textContent = '✕ ' + TT.cancel; }
+      const box = document.getElementById('talkCtl');
+      if (box) {
+        box.dataset.view = v.view;
+        box.hidden = !sessionId;
+        document.getElementById('talkLabel').textContent = v.icon + ' ' + v.label;
+        const ck = document.getElementById('talkClock'); ck.textContent = v.clock; ck.hidden = !v.clock;
+        const mt = document.getElementById('talkMeter'); mt.hidden = snap.state !== 'recording';
+        mt.firstElementChild.style.width = Math.round((Math.max(0, lvl) + 1) * 12.5) + '%';
+        const h = document.getElementById('talkHint');
+        h.textContent = v.warn || v.hint; h.classList.toggle('warn', !!v.warn);
+      }
+      try { renderChat3d(); } catch (e) {}
+    }
+    // صوت المريض يبدأ وينتهي من أماكن كثيرة: فحص خفيف يُبقي حالة «المريض يتكلّم» صحيحة.
+    setInterval(() => { try { renderTalk(); } catch (e) {} }, 400);
+
+    /** إيقاف من خارج الزر (stopAllAudio): ما سُجّل يُحفَظ عند اختفاء الصفحة أو الخروج من VR،
+     *  ويُلغى عند انتهاء المحطة أو ذهاب الصفحة. */
+    function talkStop(reason, opts) {
+      const gone = !!(opts && opts.final) || ['session-end', 'time-up', 'session-expired',
+        'pagehide', 'beforeunload'].includes(reason);
+      for (const c of [_talk, _probeTalk]) {
+        if (gone) { if (c.state !== 'ready') c.cancel(c === _talk ? 'ended' : 'silent'); }
+        else if (c.state === 'recording') c.hold(reason === 'xr-end' ? 'leftVr' : 'hidden');
+        else if (c.state === 'starting') c.cancel('silent');
+      }
+    }
+
+
+    // =====================================================================
+    //  داخل جسم المريض (بعد التسليم، وضع التدريب فقط)
+    //  العرض ونموذجه يكشفان التشخيص: يأتيان من الخادم لهذه الجلسة فقط
+    //  (GET /osce/sessions/{id}/inside-patient و .../model) بعد ظهور التقرير.
+    //  الشاشة العادية: عارض الجسم (/body/?mode=case) في لوحة كاملة مع زر إغلاق.
+    //  داخل VR (لا صفحات ويب هناك): نموذج عائم أمام الطالب ولوحة بجانبه
+    //  (lib/inside-vr.mjs). المنطق النقي في lib/inside-view.mjs.
+    // =====================================================================
+    let _insideOffer = null;                    // {sid, view} — يُضبط عند عرض التقرير فقط
+    let _inside2d = null, _insideVr = null, _insideVrEl = null, _insideCssDone = false, _insideRaf = 0;
+    const IT = INSIDE_TEXT[TALK_LANG];
+
+    /** التقرير ظهر: هل يُعرض الزر؟ (الخادم يقول فقط إن العرض موجود). */
+    function insideSetOffer(rep) {
+      const sid = _lastSessionId;
+      const keep = (_insideOffer && _insideOffer.sid === sid) ? _insideOffer.view : null;
+      _insideOffer = (insideOfferable(rep) && sid) ? { sid, view: keep } : null;
+      try { renderChat3d(); } catch (e) {}
+    }
+    /** حالة جديدة أو رجوع للمكتبة: لا عرض ولا نموذج يبقى من الجلسة السابقة. */
+    function insideClear() {
+      insideClose2d(); insideCloseVr();
+      _insideOffer = null;
+      try { renderChat3d(); } catch (e) {}
+    }
+    async function insideFetchView() {
+      const o = _insideOffer;
+      if (!o) throw new Error('inside view: no offer');
+      if (o.view) return o.view;
+      const r = await apiFetch(API_BASE + `/osce/sessions/${o.sid}/inside-patient`, { headers: authHeader() });
+      if (!r.ok) throw new Error('inside view: ' + r.status);
+      const v = await r.json();
+      if (_insideOffer === o) o.view = v;
+      return v;
+    }
+    /** النموذج بتفويض الجلسة وبـGLTFLoader الصفحة نفسها (لا رابط عام له). */
+    async function insideFetchModel() {
+      const o = _insideOffer;
+      if (!o) throw new Error('inside model: no offer');
+      const r = await apiFetch(API_BASE + `/osce/sessions/${o.sid}/inside-patient/model`, { headers: authHeader() });
+      if (!r.ok) throw new Error('inside model: ' + r.status);
+      const buf = await r.arrayBuffer();
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      return await new GLTFLoader().parseAsync(buf, '');
+    }
+
+    // ------------------------------ الشاشة العادية ------------------------------
+    function insideStepsAsText(stage, view, why) {
+      stage.querySelectorAll('iframe').forEach(f => { try { f.src = 'about:blank'; } catch (e) {} f.remove(); });
+      const box = el('div', 'insideText');
+      box.appendChild(el('div', 'insideMsg err', why));
+      const ol = el('ol', ''); ol.dir = 'ltr';
+      viewSteps(view && view.case).forEach(s => ol.appendChild(el('li', '', s.text)));
+      box.appendChild(ol);
+      const again = el('button', 'alt', '↻ ' + IT.retry); again.type = 'button';
+      again.addEventListener('click', () => { insideClose2d(); insideOpen2d(); });
+      box.appendChild(again);
+      stage.appendChild(box);
+    }
+    async function insideOpen2d() {
+      if (_inside2d || !_insideOffer) return;
+      const box = el('div', ''); box.id = 'insideOverlay';
+      box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', IT.open);
+      box.dir = TALK_LANG === 'en' ? 'ltr' : 'rtl';
+      const bar = el('div', 'insideBar');
+      const title = el('b', 'insideTitle', IT.open);
+      const note = el('span', 'insideNote', IT.note);
+      const close = el('button', 'alt insideClose', '✕ ' + IT.close); close.type = 'button';
+      bar.appendChild(title); bar.appendChild(note); bar.appendChild(close);
+      const stage = el('div', 'insideStage');
+      const msg = el('div', 'insideMsg', IT.loading);
+      stage.appendChild(msg);
+      box.appendChild(bar); box.appendChild(stage);
+      const st = _inside2d = { box, frame: null, onMsg: null, onKey: null, timer: 0, ready: false, closed: false,
+        wasRunning: !!(head && head.isRunning) };
+      // رسم المحطة يتوقف والعارض مفتوح (مشهدان 3D معًا يثقّلان الجهاز)، ويرجع عند الإغلاق.
+      try { if (st.wasRunning && !_presenting()) head.stop(); } catch (e) {}
+      close.addEventListener('click', insideClose2d);
+      st.onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); insideClose2d(); } };
+      document.addEventListener('keydown', st.onKey, true);
+      document.body.appendChild(box);
+      try { close.focus({ preventScroll: true }); } catch (e) {}
+      let view;
+      try { view = await insideFetchView(); }
+      catch (e) {
+        console.warn('[inside]', e);
+        if (!st.closed) { msg.textContent = IT.unavailable; msg.classList.add('err'); }
+        return;
+      }
+      if (st.closed) return;
+      const url = bodyViewerUrl(API_BASE, location.origin, TALK_LANG, _params.get('bodyurl'));
+      const frame = document.createElement('iframe');
+      frame.title = IT.open; frame.setAttribute('referrerpolicy', 'no-referrer');
+      st.frame = frame;
+      st.onMsg = (ev) => {
+        const m = viewerMessage(ev, frame.contentWindow);
+        if (!m || st.closed) return;
+        if (m.type === 'viewer.ready' && !st.ready) {
+          st.ready = true; msg.hidden = true;
+          frame.contentWindow.postMessage(caseLoadMessage(view.case, 0), new URL(url, location.href).origin);
+        } else if (m.type === 'viewer.error') {
+          clearTimeout(st.timer); msg.hidden = true;
+          insideStepsAsText(stage, view, IT.viewerFailed);
+        }
+      };
+      window.addEventListener('message', st.onMsg);
+      st.timer = setTimeout(() => {
+        if (st.closed || st.ready) return;
+        msg.hidden = true; insideStepsAsText(stage, view, IT.viewerFailed);
+      }, 25000);
+      frame.src = url;
+      stage.appendChild(frame);
+    }
+    function insideClose2d() {
+      const st = _inside2d;
+      if (!st) return;
+      _inside2d = null; st.closed = true;
+      clearTimeout(st.timer);
+      if (st.onMsg) window.removeEventListener('message', st.onMsg);
+      if (st.onKey) document.removeEventListener('keydown', st.onKey, true);
+      // الصفحة تُزال فعلًا (لا إخفاء): العارض يحرّر الذاكرة مع إزالة الإطار.
+      if (st.frame) { try { st.frame.src = 'about:blank'; } catch (e) {} st.frame.remove(); st.frame = null; }
+      st.box.remove();
+      try {
+        if (st.wasRunning && head && !head.isRunning && !_presenting() && document.visibilityState === 'visible') head.start();
+      } catch (e) {}
+    }
+
+    // ------------------------------ داخل VR ------------------------------
+    function insideCameraPose() {
+      const T = _THREE, r = head.renderer;
+      const cam = (r.xr && r.xr.isPresenting) ? r.xr.getCamera() : head.camera;
+      cam.updateMatrixWorld(true);
+      const p = new T.Vector3(), f = new T.Vector3();
+      cam.getWorldPosition(p); cam.getWorldDirection(f);
+      return { position: { x: p.x, y: p.y, z: p.z }, forward: { x: f.x, z: f.z } };
+    }
+    async function insideOpenVr() {
+      if (_insideVr || !_insideOffer || !head || !head.scene) return false;
+      const THREE = _THREE || (_THREE = await import('three'));
+      const { HTMLMesh } = await import('three/addons/interactive/HTMLMesh.js');
+      if (_insideVr || !_insideOffer) return false;
+      if (!_insideCssDone) {
+        const s = document.createElement('style'); s.textContent = insidePanelCss('inside3d');
+        document.head.appendChild(s); _insideCssDone = true;
+      }
+      const pel = document.createElement('div'); pel.id = 'inside3d';
+      document.body.appendChild(pel); _insideVrEl = pel;
+      let avatarWas = true;
+      const view = createInsideVrView({
+        THREE, scene: head.scene, lang: TALK_LANG, panelEl: pel,
+        getCamera: insideCameraPose,
+        loadView: async () => (await insideFetchView()).case,
+        loadModel: insideFetchModel,
+        createInsidePatient,
+        makePanel: (e) => new HTMLMesh(e),
+        refreshPanel: (m) => { try { m.material.map.update(); } catch (e) {} },
+        afterRender: splitTextLines,
+        // المريض يُخفى والنموذج مفتوح (ميزانية الإطار على النظّارة)، ويرجع كما كان عند الإغلاق.
+        setAvatarVisible: (on) => {
+          const a = head && head.armature; if (!a) return;
+          if (!on) { avatarWas = a.visible; a.visible = false; } else a.visible = avatarWas;
+        },
+        reducedMotion: () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches),
+        onClose: () => {
+          _insideVr = null;
+          if (_insideVrEl) { _insideVrEl.remove(); _insideVrEl = null; }
+          if (_insideRaf) { cancelAnimationFrame(_insideRaf); _insideRaf = 0; }
+          try { renderChat3d(); } catch (e) {}
+        },
+      });
+      _insideVr = view;
+      view.open();
+      if (!inXR()) {                                     // خارج XR (تجربة على الشاشة): حلقة خفيفة للنبض فقط
+        const loop = (t) => { if (!_insideVr) { _insideRaf = 0; return; } insideVrTick(t); _insideRaf = requestAnimationFrame(loop); };
+        _insideRaf = requestAnimationFrame(loop);
+      }
+      try { renderChat3d(); } catch (e) {}
+      return true;
+    }
+    function insideCloseVr() { if (_insideVr) _insideVr.close(); }
+    function insideVrTick(tMs) { if (_insideVr) _insideVr.update(tMs / 1000); }
+    /** الزناد على لوحة العرض داخل العالم. */
+    function clickInsideAtUV(uv) {
+      const a = panelActionAtUV(_insideVrEl, uv);
+      if (a && _insideVr) _insideVr.act(a);
+      return true;
+    }
+    if (_params.get('dev') === '1') window.__inside = { open2d: insideOpen2d, close2d: insideClose2d, openVr: insideOpenVr,
+      closeVr: insideCloseVr, state: () => (_insideVr ? _insideVr.getState() : null), offer: () => !!_insideOffer,
+      // تطوير فقط: يفتح اللوحة لجلسة برقمها بلا تقرير على الشاشة. الخادم هو من يسمح أو يرفض (403/404).
+      forSession: (sid) => { _lastSessionId = sid; _insideOffer = { sid, view: null }; return true; },
+      frames: () => document.querySelectorAll('#insideOverlay iframe').length };
 
 
     // =====================================================================
@@ -4546,7 +4801,8 @@
     const _xrControllers = [];
     let _stickCooldown = 0, _xrPrevFrameDur = null, _xrDolly = null;
     let _xrPrevMonitorW = null, _xrLastT = 0, _snapCooldown = 0, _recenterCooldown = 0;
-    let _gripHeld = false, _pttOn = false, _exitHoldT = 0, _xrErrLogged = false;
+    let _exitHoldT = 0, _xrErrLogged = false;
+    const _gripEdge = createPressEdge();
     let _xrInitStarted = false;          // زرّ VR ومستمعات XR تُنشأ مرة واحدة فقط
     async function initXR(THREE, group) {
       if (_xrInitStarted) return;
@@ -4640,9 +4896,8 @@
           const g = new THREE.BufferGeometry().setFromPoints(
             [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -5)]);
           c.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x4fd1c5 })));
-          // الزناد = النقر على اللوحات فقط. الكلام على زرّ القبضة (انظر
-          // updateXrInput): ربط الكلام باتجاه الشعاع كان ملتبسًا — الطالب قد
-          // يكون مصوّبًا على لوحة لحظة ما يريد أن يسأل.
+          // الزناد = النقر على اللوحات، ومنها زر الكلام وزر الإلغاء على لوحة المحادثة.
+          // زرّ القبضة ضغطة واحدة = نفس زر الكلام من أي اتجاه (انظر updateXrInput).
           // السماعة أولًا: الزناد قربها يمسكها، ومع الإمساك يرجّعها.
           c.addEventListener('selectstart', () => { c.userData.stethUsed = sanitizerVrSelect(c) || stethVrSelect(c); });
           c.addEventListener('select', () => {
@@ -4727,6 +4982,7 @@
             try { updateXrInput(); }
             catch (e) { if (!_xrErrLogged) { _xrErrLogged = true; console.warn('[xr] input:', e); } }
             try { stethVrTick(); } catch (e) {}       // السماعة باليد ⇒ الصوت حسب القرب
+            try { insideVrTick(t); } catch (e) {}     // نبض نموذج «داخل جسم المريض» (إن كان مفتوحًا)
           });
           console.log('[xr] session start: setAnimationLoop on, frame-throttle off, user offset',
                       (LAYOUT.student.xrDistance || 1.5), 'm in front of patient.');
@@ -4743,10 +4999,11 @@
           }
           if (_xrPrevFrameDur !== null) { head.animFrameDur = _xrPrevFrameDur; _xrPrevFrameDur = null; }
           head.animTimeLast = performance.now();
-          _pttOn = false; _gripHeld = false; _exitHoldT = 0;
+          _gripEdge(false); _exitHoldT = 0;
           stethVrEnd();
-          try { if (_rec) cancelRec(); } catch (e) {}         // لا تسجيل معلّق بعد الخروج
-          stopAllAudio('xr-end');                             // لا صوت يكمل بعد الخروج من VR
+          insideCloseVr();                                    // النموذج واللوحة يُزالان والمريض يرجع
+          // لا صوت يكمل بعد الخروج من VR. تسجيل جارٍ يتوقف ويُحفَظ: إرسال أو إلغاء من الصفحة.
+          stopAllAudio('xr-end');
           try { resetView(); } catch (e) {}                   // كاميرا سطح المكتب لمكانها
           try { if (!head._raf) head.animate(performance.now()); } catch (e) {}
           _pumpWin();                                         // أعد حلقات الشفاه لـrAF العادي
@@ -4802,7 +5059,7 @@
      * إدخال XR كل إطار:
      *   العصا اليسرى  = مشي (أمام/خلف/جانبًا) باتجاه نظر الطالب.
      *   العصا اليمنى  = لفّ ثابت أفقيًّا، وتمرير القائمة رأسيًّا عندما يكون الشعاع على الشاشة.
-     *   زر القبضة     = اضغط-وتكلّم (امسك للتسجيل، ارفع للإرسال).
+     *   زر القبضة     = ضغطة تبدأ التسجيل، ضغطة ثانية تنهيه وترسله (مثل زر الكلام على اللوحة).
      *   A / X         = إعادة التمركز أمام المريض.
      *   B / Y (ثانية) = الخروج من VR.
      * المسافة من المريض محدودة بـ[min,max] كي لا يخرج الطالب من المشهد.
@@ -4852,7 +5109,9 @@
           if (Math.abs(sy) > 0.6 && now > _stickCooldown && onScreen()) {
             scrollPanel(sy > 0 ? 1 : -1); _stickCooldown = now + 220;
           }
-          if (Math.abs(sx) > 0.7 && now > _snapCooldown) {
+          if (_insideVr) {
+            _insideVr.turnStick(sx, dt);            // العرض مفتوح: العصا تدير النموذج لا الطالب (الكاميرا لا تتحرك)
+          } else if (Math.abs(sx) > 0.7 && now > _snapCooldown) {
             xrSnapTurn(sx > 0 ? -snap : snap); _snapCooldown = now + 300;
           }
         } else {                                              // يسار أو غير محدّد = مشي
@@ -4863,11 +5122,9 @@
         }
       }
 
-      // اضغط-وتكلّم: حالة واحدة مشتركة بين الذراعين، فلا تسجيل يتيم إن
-      // انفصلت ذراع أو استُبدل كائن الإدخال أثناء الضغط.
-      _gripHeld = anyGrip;
-      if (anyGrip && !_pttOn) { _pttOn = true; if (!_rec) startRec(false, () => _gripHeld); }
-      else if (!anyGrip && _pttOn) { _pttOn = false; if (_rec) stopRec(); }
+      // زر القبضة = ضغطة على زر الكلام (مثل الزناد على زر اللوحة): ضغطة تبدأ، ضغطة ثانية
+      // تنهي وترسل. الإبقاء مضغوطًا أو الرفع لا يفعل شيئًا. حالة واحدة مشتركة بين الذراعين.
+      if (_gripEdge(anyGrip)) talkTap();
 
       // B / Y مضغوطًا ثانية كاملة = خروج من VR (الطريق الوحيد من داخل النضّارة).
       if (anyExit) {
@@ -5143,10 +5400,17 @@
         </div>
         <div id="transcript"></div>
         <div id="talkState" hidden></div>
+        <div id="talkCtl" hidden>
+          <span id="talkLabel" role="status" aria-live="polite"></span>
+          <span id="talkClock" dir="ltr" role="timer" hidden></span>
+          <span id="talkMeter" aria-hidden="true" hidden><i></i></span>
+          <span id="talkHint"></span>
+        </div>
         <div class="row" style="margin-top:8px;">
           <input id="chatInput" type="text" placeholder="سؤالك للمريض... مثال: وين الوجع بالزبط؟">
           <button id="chatSend">اسأل</button>
-          <button id="micBtn" class="alt" title="ضغط مع الاستمرار ثم الكلام">🎤 تسجيل</button>
+          <button id="micBtn" class="alt" type="button" aria-describedby="talkCtl">🎤 ابدأ الكلام</button>
+          <button id="micCancel" class="ghost" type="button" hidden>✕ إلغاء</button>
           <button id="endBtn" class="alt">إنهاء المحطة</button>
           <button id="backBtn" class="ghost">↩ المكتبة</button>
           <button id="resetViewBtn" class="ghost">↺ Reset view</button>
@@ -5167,7 +5431,7 @@
           <button id="vrBackBtn" class="ghost">↩ المكتبة</button>
         </div>
         <div class="vrKeys">
-          <span><b>القبضة (Grip)</b> مع إمساكها يمكن الكلام مع المريض</span>
+          <span><b>الكلام مع المريض</b> ضغطة على القبضة (Grip) أو الزناد على زر «ابدأ الكلام» تبدأ التسجيل، وضغطة ثانية تنهيه وترسله</span>
           <span><b>الزناد (Trigger)</b> نقر على أزرار الشاشتين</span>
           <span><b>السماعة</b> الزناد قربها يمسكها، وتقريبها من الصدر يُسمِع الصوت، والزناد مرة ثانية يرجّعها</span>
           <span><b>نقاط التسمّع</b> التصويب على نقطة وضغط الزناد يضع السماعة عليها</span>

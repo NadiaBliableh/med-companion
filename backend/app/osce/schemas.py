@@ -512,6 +512,9 @@ class FinalReportResponse(BaseModel):
     # الطالب صاحب الطلب إن وُجدت (GET /report فقط).
     probe_available: bool = False
     probe: ProbeReport | None = None
+    # "Inside the patient" view: only whether one exists for this submitted practice
+    # session. The view itself comes from GET /sessions/{id}/inside-patient.
+    inside_patient_available: bool = False
     # اقتراح الذكاء الاصطناعي (خارج الدرجة): None حين الخاصية مطفأة، أو الجلسة
     # ليست تدريبًا، أو لا يوجد ما يُقترح عليه. جزء الإجابات في GET /report فقط.
     ai_review: AiReview | None = None

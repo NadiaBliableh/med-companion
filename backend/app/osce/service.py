@@ -1633,6 +1633,9 @@ def _present_report(conn, session_id, report):
     # أسئلة الفاحص: تدريبية وخارج الدرجة. الإجابات تُضاف في get_report لصاحب الطلب.
     report["probe_available"] = probe.available(conn, session_id)
     report["probe"] = None
+    # "Inside the patient": the report says only that a view exists (practice, submitted).
+    from app.osce import inside_patient          # late import: that module imports this one
+    report["inside_patient_available"] = inside_patient.available(conn, session_id)
     # اقتراح الذكاء الاصطناعي لبنود الممتحن: قسم مستقل خارج الدرجة (None والخاصية
     # مطفأة). جزء إجابات أسئلة الفاحص يُضاف في get_report لصاحب الطلب.
     report["ai_review"] = ai_grader.report_block(conn, session_id)

@@ -23,6 +23,12 @@ Full 3D body for the Learn section and the station. Static files, no CDN, no ser
 `?lang=ar|en&body=m|f&systems=heart,skin&focus=<id>&isolate`, `?view=<topic id>&step=0`, `?case=<case_key>&step=0`
 `?case=` hides the side panel. Open it only AFTER the student has submitted: it reveals the diagnosis.
 
+`?mode=case` (added 2026-12-29): opens the viewer in the same case layout (no side panel) with nothing loaded,
+and waits for a `case.load` message. Used by the station's "Inside the patient" panel: the case view is not in
+this folder. It comes from the server per session, only after submission in practice mode
+(`GET /osce/sessions/{id}/inside-patient`), and the station passes it in with `case.load`.
+**The public `cases.json` stays empty** (`"cases": []`): a view in it would reveal the diagnosis to anyone.
+
 ## Theme (match the host app)
 URL parameters or the message `theme.set`, hex without `#`: `primary, onPrimary, background, surface, text, muted, border, borderStrong`, and `radius` in px.
 Example: `?lang=ar&primary=6750A4&background=FFFBFE&surface=FFFFFF&text=1D1B20&radius=16`
@@ -30,6 +36,11 @@ Example: `?lang=ar&primary=6750A4&background=FFFBFE&surface=FFFFFF&text=1D1B20&r
 ## Messages in (window.postMessage)
 `{target:"body-explorer", type, payload}`: `structure.highlight {id}`, `structure.isolate {id}`,
 `systems.show {ids}`, `view.open {id,step}`, `case.open {case_key,step}`, `body.set {body}`, `view.reset`
+
+`case.load {case, step?}` (added 2026-12-29): shows a case view passed in the message itself. `case` is one
+view object with the same fields as an entry of `cases.json` (`title`, `body`, `show`, `context`, `focus`,
+`steps`, `zone`, `marker`); it is ignored unless `case.steps` is an array. `step` is optional (default 0).
+Send it after `viewer.ready`. Nothing is fetched and nothing is stored.
 
 ## Messages out
 To `window.parent`, and to a WebView channel named `BodyBridge` (JSON string):

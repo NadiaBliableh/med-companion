@@ -39,6 +39,17 @@ patient_station/
     signs/              صور العلامات الظاهرة (شحوب، زرقة، اصفرار، احمرار) + signs.json
   lib/avatar-signs.mjs  تطبيق العلامات والتعرّق على الأفاتار (انظر docs/AVATAR_SIGNS.md)
   lib/auscultation.mjs  السماعة: مواقع القلب والرئة على الجسم + الصوت حسب القرب (Web Audio)
+  lib/talk-control.mjs  زر الكلام: ضغطة تبدأ التسجيل، ضغطة ثانية تنهيه وترسله (المريض وأسئلة الفاحص،
+                        الصفحة و VR). لا كشف سكوت. الحدود في vr-layout.json ‏(mic.maxSeconds / warnSeconds).
+                        ‏?lang=en للنصوص الإنجليزية. الاختبار: node --test tools/station_tests/talk_control.test.mjs
+  lib/inside-view.mjs   «داخل جسم المريض» بعد التسليم (وضع التدريب فقط): النصوص، الخطوات، مكان المجسّم واللوحة،
+                        ورسائل صفحة الجسم (‎/body/?mode=case ثم case.load). منطق فقط بلا three.js.
+  lib/inside-vr.mjs     العرض داخل VR: مجسّم أمام الطالب ولوحة بجانبه (السابق/التالي/إغلاق)، ويتخلّص من كل شيء عند الإغلاق.
+  lib/inside-patient-3d.mjs  بناء المجسّم وخطواته من ملف العرض (نسخة كما هي من مشروع الجسم).
+                        بيانات العرض والـGLB ليست هنا: يقدّمها الخادم من مجلد خاص بعد التسليم فقط
+                        ‏(GET /osce/sessions/{id}/inside-patient و ‎…/inside-patient/model).
+                        الاختبار: node --test tools/station_tests/inside_view.test.mjs
+  inside_preview.html   صفحة تطوير: عرض VR على شاشة عادية (‎?view=…&model=…) بلا أي بيانات حالة داخلها
   sounds/auscultation/  ملفات أصوات السماعة (mp3) — الأسماء المتوقعة في README داخله
   signs_preview.html    صفحة تطوير: كل علامة بجانب الطبيعي
   LICENSE-TalkingHead   رخصة مكتبة TalkingHead (MIT)

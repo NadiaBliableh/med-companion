@@ -90,13 +90,9 @@
   },
 
   "mic": {
-    "modeWeb": "auto",
-    "modeXR": "hold",
-    "silenceMs": 1400,
-    "leadSilenceMs": 4000,
-    "minSpeechMs": 350,
-    "maxSeconds": 30,
-    "threshold": 0.018
+    "_note": "The student starts and ends recording. maxSeconds: the recording is sent by itself at this length; warnSeconds: warning before it.",
+    "maxSeconds": 300,
+    "warnSeconds": 20
   },
 
   "xr": {
