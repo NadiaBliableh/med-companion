@@ -26,12 +26,14 @@
     import { immersiveVrSupported, createOnceInit } from "./lib/xr-init.mjs";
     import { LEGEND, OUTCOME_AR, OUTCOME_MARK, resultText, fmtPoints, sectionLabel, itemLabel,
              itemOutcome, evidenceParts, safeUrl, lessonIdOk, domainTotals,
-             criticalMissed, examinerItems, autoScoreNote, PROBE_TITLE, probeItems, probeSummary,
+             criticalMissed, examinerItems, autoScoreNote, probeItems, probeSummary,
              probeHitRows, probeInputLabel, probeSources,
-             AI_TEXT, aiRubric, aiProbe, aiPending, HISTORY_TEXT, historyReview } from "./lib/report-view.mjs";
+             AI_TEXT, aiRubric, aiProbe, aiPending, HISTORY_TEXT, historyReview,
+             REPORT_BLOCKS, learnParts, passRuleText } from "./lib/report-view.mjs";
     import { PROBE_TEXT, PROBE_DEFAULT_SECONDS, PROBE_MAX_CHARS, probeOfferable, nextQuestion,
              questionCounter, probeSeconds, secondsLeft, examinerAvatarEntry,
-             examinerPlacement, probeFlagRows, probeFlagRequest } from "./lib/probe-flow.mjs";
+             examinerPlacement, probeFlagRows, probeFlagRequest,
+             probeScoreFailure, itemDontKnow } from "./lib/probe-flow.mjs";
     import { TALK_TEXT, talkLang, talkView, talkFileExt, pickTalkMime, isTalkKey, talkLevelIndex,
              createTalkControl, createPressEdge } from "./lib/talk-control.mjs";
     import { INSIDE_TEXT, insideOfferable, viewSteps, bodyViewerUrl, viewerMessage,
@@ -802,7 +804,7 @@
       const ai = aiRubric(rep);
       if (!ai) return null;
       const sc = el('div', 'repSection repAi');
-      sc.appendChild(el('h3', '', AI_TEXT.title));
+      sc.appendChild(biNode('h3', '', AI_TEXT.titleParts));
       sc.appendChild(el('div', 'repMeta', AI_TEXT.note.ar));
       const en = el('div', 'repMeta aiEn', AI_TEXT.note.en); en.dir = 'ltr'; sc.appendChild(en);
       if (ai.statusText) {
@@ -828,33 +830,42 @@
     /** «ماذا فاتني أن أسأل؟»: عناوين التاريخ المرضي (تدريب وبعد التسليم فقط، خارج الدرجة).
      *  العنوان الذي لم يُسأل عنه زر: الضغط يعرض سؤالًا واحدًا مناسبًا أو يخفيه. */
     function historySectionNode(rep) {
-      const h = historyReview(rep);
+      const h = historyReview(rep, TALK_LANG);
       if (!h) return null;
       const sc = el('div', 'repSection repHistory');
-      sc.appendChild(el('h3', '', HISTORY_TEXT.title));
-      sc.appendChild(el('div', 'repMeta', HISTORY_TEXT.note.ar));
-      const en = el('div', 'repMeta hrEn', HISTORY_TEXT.note.en); en.dir = 'ltr'; sc.appendChild(en);
+      sc.appendChild(biNode('h3', '', HISTORY_TEXT.title));
+      const n1 = el('div', 'repMeta', HISTORY_TEXT.note[TALK_LANG]); n1.dir = TALK_LANG === 'en' ? 'ltr' : 'rtl';
+      sc.appendChild(n1);
       if (h.allAskedText) sc.appendChild(el('div', 'repMeta hrAll', h.allAskedText));
-      h.rows.forEach(r => {
-        const row = el(r.asked ? 'div' : 'button', 'repItem ritem hrItem ' + (r.asked ? 'hr-asked' : 'hr-missed'));
-        const top = el('span', 'rtop');
-        top.appendChild(el('span', 'rlabel', r.label));
-        top.appendChild(el('span', 'st hrChip', r.chip));
-        row.appendChild(top);
-        if (!r.asked) {
-          row.type = 'button';
-          row.setAttribute('aria-expanded', 'false');
-          const q = el('span', 'hrQuestion'); q.hidden = true;
-          q.appendChild(el('span', 'hrQ', HISTORY_TEXT.questionPrefix.ar + r.question.ar));
-          const qe = el('span', 'hrQ hrEn', HISTORY_TEXT.questionPrefix.en + r.question.en); qe.dir = 'ltr';
-          q.appendChild(qe);
-          row.appendChild(q);
-          row.addEventListener('click', () => {
-            q.hidden = !q.hidden;
-            row.setAttribute('aria-expanded', String(!q.hidden));
-          });
-        }
-        sc.appendChild(row);
+      // مجموعتان: «سُئل عنه» ثم «لم يُسأل عنه». كل عنوان سطر واحد، لغة الواجهة أولًا.
+      h.groups.forEach(g => {
+        const box = el('div', 'hrGroup hr-' + (g.id === 'asked' ? 'asked' : 'missed'));
+        box.appendChild(el('div', 'hrGroupTitle', g.title));
+        g.rows.forEach(r => {
+          const row = el(r.asked ? 'div' : 'button', 'hrItem');
+          const line = el('span', 'hrLine');
+          const first = el('span', 'hrFirst', r.first); first.dir = r.firstLang === 'en' ? 'ltr' : 'rtl';
+          const second = el('span', 'hrSecond', r.second); second.dir = r.firstLang === 'en' ? 'rtl' : 'ltr';
+          line.appendChild(first); line.appendChild(second);
+          row.appendChild(line);
+          row.title = r.label;                           // الاسم كاملًا إن قُصّ السطر
+          if (!r.asked) {
+            row.type = 'button';
+            row.setAttribute('aria-expanded', 'false');
+            line.appendChild(el('span', 'hrMore', '▾'));
+            const q = el('span', 'hrQuestion'); q.hidden = true;
+            const q1 = el('span', 'hrQ', r.question.first); q1.dir = r.firstLang === 'en' ? 'ltr' : 'rtl';
+            const q2 = el('span', 'hrQ hrEn', r.question.second); q2.dir = r.firstLang === 'en' ? 'rtl' : 'ltr';
+            q.appendChild(q1); q.appendChild(q2);
+            row.appendChild(q);
+            row.addEventListener('click', () => {
+              q.hidden = !q.hidden;
+              row.setAttribute('aria-expanded', String(!q.hidden));
+            });
+          }
+          box.appendChild(row);
+        });
+        sc.appendChild(box);
       });
       return sc;
     }
@@ -865,7 +876,7 @@
       if (!pItems.length) return null;
       const ai = aiProbe(rep);
       const sc = el('div', 'repSection repProbe');
-      sc.appendChild(el('h3', '', PROBE_TITLE));
+      sc.appendChild(biNode('h3', '', REPORT_BLOCKS.parts.probe));
       sc.appendChild(el('div', 'repMeta', probeSummary(rep.probe)));
       if (ai) {
         sc.appendChild(el('div', 'repMeta aiProbeNote', AI_TEXT.ai + ' — ' + AI_TEXT.note.ar));
@@ -911,18 +922,34 @@
       }, AI_POLL_MS);
     }
 
+    /** قسم قابل للطيّ في التقرير: عنوان بلغتين (لغة الواجهة أولًا) وسطر صغير تحته. */
+    /** عنوان بلغتين، لغة الواجهة أولًا؛ كل لغة لا تنكسر في وسطها (الانكسار عند الفاصل فقط). */
+    function biNode(tag, cls, t) {
+      const n = el(tag, cls);
+      const a = TALK_LANG === 'en' ? 'en' : 'ar', b = a === 'en' ? 'ar' : 'en';
+      const first = el('span', 'biA', t[a]); first.dir = a === 'en' ? 'ltr' : 'rtl';
+      const second = el('span', 'biB', t[b]); second.dir = b === 'en' ? 'ltr' : 'rtl';
+      n.appendChild(first); n.appendChild(document.createTextNode(' · ')); n.appendChild(second);
+      return n;
+    }
+
+    function reportBlock(cls, title, sub, open) {
+      const d = el('details', 'repBlock ' + cls); d.open = !!open;
+      const sm = el('summary', 'repBlockHead');
+      sm.appendChild(biNode('span', 'repBlockTitle', title));
+      if (sub) sm.appendChild(el('span', 'repBlockSub', sub));
+      d.appendChild(sm);
+      const body = el('div', 'repBlockBody'); d.appendChild(body);
+      return { node: d, body };
+    }
+
+    /** التقرير النهائي. تخطيط فقط: كل رقم ونتيجة كما أرسلها الخادم.
+     *  1) «يدخل في الدرجة» (مفتوح): الدرجة، النتيجة، وبنودها.
+     *  2) «للتعلّم، لا يدخل في الدرجة» (مغلق): ماذا فاتني أن أسأل، بنود الممتحن (ومعها
+     *     اقتراح الذكاء الاصطناعي)، التوقيت، أسئلة الفاحص. الجملة تُقال مرة في أعلاه. */
     function showReport(rep) {
       const m = modal(); m.innerHTML = '';
       m.appendChild(el('h2', '', 'التقرير النهائي'));
-      const sb = el('div', 'scoreBig');                // الرقمان لا ينقلبان داخل الصفحة العربية
-      const sbn = el('bdi', '', `${fmtPoints(rep.current_score)} / ${fmtPoints(rep.total)}`);
-      sbn.dir = 'ltr'; sb.appendChild(sbn); m.appendChild(sb);
-      const pm = el('div', 'banner ' + (rep.passed ? 'pass' : 'fail'),
-        resultText(rep.passed)
-        + (rep.pass_mark != null ? ` — حدّ النجاح ${fmtPoints(rep.pass_mark)} من ${fmtPoints(rep.total)}` : ''));
-      m.appendChild(pm);
-      // الدرجة آلية فقط: بنود الممتحن خارجها حتى يوجد من يصحّحها.
-      m.appendChild(el('div', 'repMeta repAutoNote', autoScoreNote(rep)));
       // الكشف بعد التسليم فقط: قبلها كل العناوين = الشكوى (display_title) بلا تشخيص.
       if (rep.case_title || rep.expected_diagnosis) {
         const dx = el('div', 'banner info repReveal');
@@ -941,28 +968,34 @@
         m.appendChild(el('div', 'repMeta', 'الوضع: ' + (MODE_LABELS[rep.mode] || rep.mode)
           + (rep.duration_seconds != null ? ' · المدة: ' + fmtClock(rep.duration_seconds) : '')));
       }
-      // مفتاح الرموز.
-      const lg = el('div', 'repLegend');
-      LEGEND.forEach(x => {
-        const s = el('span', 'lg');
-        s.appendChild(el('b', '', x.mark + ' '));
-        s.appendChild(document.createTextNode(x.text));
-        lg.appendChild(s);
-      });
-      m.appendChild(lg);
+
+      // ===================== 1) يدخل في الدرجة (مفتوح) =====================
+      const counts = reportBlock('repCounts', REPORT_BLOCKS.counts, '', true);
+      const c = counts.body;
+      const sb = el('div', 'scoreBig');                // الرقمان لا ينقلبان داخل الصفحة العربية
+      const sbn = el('bdi', '', `${fmtPoints(rep.current_score)} / ${fmtPoints(rep.total)}`);
+      sbn.dir = 'ltr'; sb.appendChild(sbn); c.appendChild(sb);
+      const pm = el('div', 'banner ' + (rep.passed ? 'pass' : 'fail'),
+        resultText(rep.passed)
+        + (rep.pass_mark != null ? ` — حدّ النجاح ${fmtPoints(rep.pass_mark)} من ${fmtPoints(rep.total)}` : ''));
+      c.appendChild(pm);
+      // ما الذي يُحسب وكيف يتقرّر النجاح (نص فقط). الدرجة آلية: بنود الممتحن خارجها.
+      const note = el('div', 'repMeta repAutoNote', autoScoreNote(rep));
+      note.appendChild(el('div', 'repPassRule', passRuleText(rep)));
+      c.appendChild(note);
       // البنود الحرجة التي لم تتحقق (بأسمائها كاملة).
       const crit = criticalMissed(rep);
       if (crit.length) {
         const cb = el('div', 'banner crit repCrit');
         cb.appendChild(el('div', '', '★ بنود حرجة لم تتحقق (كل واحد منها يمنع تحقيق حد النجاح):'));
         const ul = el('ul', '');
-        crit.forEach(c => {
+        crit.forEach(x => {
           const li = el('li', '');
-          li.appendChild(el('bdi', '', itemLabel(c)));
+          li.appendChild(el('bdi', '', itemLabel(x)));
           ul.appendChild(li);
         });
         cb.appendChild(ul);
-        m.appendChild(cb);
+        c.appendChild(cb);
       }
       // مجموع كل قسم.
       const doms = domainTotals(rep);
@@ -978,8 +1011,17 @@
           row.appendChild(st);
           ds.appendChild(row);
         });
-        m.appendChild(ds);
+        c.appendChild(ds);
       }
+      // مفتاح الرموز لبنود الدرجة.
+      const lg = el('div', 'repLegend');
+      LEGEND.forEach(x => {
+        const sp = el('span', 'lg');
+        sp.appendChild(el('b', '', x.mark + ' '));
+        sp.appendChild(document.createTextNode(x.text));
+        lg.appendChild(sp);
+      });
+      c.appendChild(lg);
       const siteNames = {};
       for (const k in AUSC_SITES) siteNames[k] = AUSC_SITES[k].ar;
       (rep.sections || []).forEach(sec => {
@@ -988,57 +1030,69 @@
         const sc = el('div', 'repSection');
         sc.appendChild(el('h3', '', sectionLabel(sec.section)));
         items.forEach(it => sc.appendChild(reportItemRow(it, siteNames, rep.prep_lesson_id)));
-        m.appendChild(sc);
+        c.appendChild(sc);
       });
-      // «ماذا فاتني أن أسأل؟»: للمراجعة فقط، تدريب وبعد التسليم (يظهر فقط إن أرسله الخادم).
-      const histSec = historySectionNode(rep);
-      if (histSec) m.appendChild(histSec);
-      // يقيّمها الممتحن: علامتها القصوى فقط، خارج الدرجة الآلية (تبقى محفوظة لمصحّح لاحق).
-      const exItems = examinerItems(rep);
-      if (exItems.length) {
-        const sc = el('div', 'repSection repExaminer');
-        sc.appendChild(el('h3', '', 'يقيّمها الممتحن (غير محسوبة في الدرجة الآلية)'));
-        sc.appendChild(el('div', 'repMeta', 'هذه البنود تحتاج ممتحنًا يصحّحها؛ النظام لا يعطيها درجة الآن.'));
-        exItems.forEach(it => {
-          const row = el('div', 'repItem ritem o-examiner');
-          const top = el('div', 'rtop');
-          const name = el('span', 'rlabel');
-          if (it.is_critical) name.appendChild(el('span', 'rcrit', '★ '));
-          name.appendChild(el('bdi', '', itemLabel(it)));
-          top.appendChild(name);
-          top.appendChild(el('span', 'st o-examiner', OUTCOME_MARK.examiner + ' الحد الأقصى: '
-            + fmtPoints(it.max_score)));
-          row.appendChild(top);
-          sc.appendChild(row);
-        });
-        m.appendChild(sc);
-      }
-      // اقتراح الذكاء الاصطناعي لبنود الممتحن: قسم مستقل، ليس من الدرجة (يظهر فقط إن أرسله الخادم).
+      m.appendChild(counts.node);
+
+      // ===================== 2) قسم التعلّم (مغلق) =====================
+      const parts = learnParts(rep);
       const aiSec = aiSectionNode(rep);
-      if (aiSec) m.appendChild(aiSec);
-      // أسئلة الفاحص بعد التسليم: قسم مستقل، تدريبي، خارج الدرجة وحد النجاح.
-      const probeSec = probeSectionNode(rep);
-      if (probeSec) m.appendChild(probeSec);
-      // توقيت الأفعال المهمة: معلومة فقط، لا تدخل في الدرجة.
-      const tl = rep.timeline || [];
-      if (tl.length) {
-        const sc = el('div', 'repSection repTimeline');
-        sc.appendChild(el('h3', '', 'توقيت الإجراءات (للمعلومة فقط — لا يدخل في الدرجة)'));
-        const names = {};
-        for (const k in AUSC_SITES) names[k] = AUSC_SITES[k].ar;
-        tl.forEach(it => {
-          const p = timelineParts(it, names);
-          const row = el('div', 'repItem tline');
-          const txt = el('span', '', p.time + ' — ' + p.prefix);
-          txt.appendChild(el('bdi', '', p.label));       // اسم إنجليزي لا ينقلب داخل العربي
-          row.appendChild(txt);
-          if (it.by != null && isShared() && whoLabel(it.by)) {
-            const who = el('span', 'cname', whoLabel(it.by)); who.style.color = whoColor(it.by);
-            row.appendChild(who);
-          }
-          sc.appendChild(row);
-        });
-        m.appendChild(sc);
+      if (parts.length || aiSec) {
+        const learn = reportBlock('repLearn', REPORT_BLOCKS.learn,
+          parts.map(k => REPORT_BLOCKS.parts[k][TALK_LANG]).join(' · '), false);
+        const L = learn.body;
+        // تُقال مرة واحدة هنا، لا في عنوان كل جزء.
+        const ln = el('div', 'banner info repLearnNote', REPORT_BLOCKS.learnNote[TALK_LANG]);
+        ln.dir = TALK_LANG === 'en' ? 'ltr' : 'rtl';
+        L.appendChild(ln);
+        // «ماذا فاتني أن أسأل؟»: تدريب وبعد التسليم (يظهر فقط إن أرسله الخادم).
+        const histSec = historySectionNode(rep);
+        if (histSec) L.appendChild(histSec);
+        // بنود يقيّمها ممتحن: علامتها القصوى فقط (تبقى محفوظة لمصحّح لاحق).
+        const exItems = examinerItems(rep);
+        if (exItems.length) {
+          const sc = el('div', 'repSection repExaminer');
+          sc.appendChild(biNode('h3', '', REPORT_BLOCKS.parts.examiner));
+          sc.appendChild(el('div', 'repMeta', REPORT_BLOCKS.examinerNote));
+          exItems.forEach(it => {
+            const row = el('div', 'repItem ritem o-examiner');
+            const top = el('div', 'rtop');
+            const name = el('span', 'rlabel');
+            if (it.is_critical) name.appendChild(el('span', 'rcrit', '★ '));
+            name.appendChild(el('bdi', '', itemLabel(it)));
+            top.appendChild(name);
+            top.appendChild(el('span', 'st o-examiner', OUTCOME_MARK.examiner + ' الحد الأقصى: '
+              + fmtPoints(it.max_score)));
+            row.appendChild(top);
+            sc.appendChild(row);
+          });
+          L.appendChild(sc);
+        }
+        // اقتراح الذكاء الاصطناعي لبنود الممتحن (يظهر فقط إن أرسله الخادم).
+        if (aiSec) L.appendChild(aiSec);
+        // توقيت الأفعال المهمة.
+        const tl = rep.timeline || [];
+        if (tl.length) {
+          const sc = el('div', 'repSection repTimeline');
+          sc.appendChild(biNode('h3', '', REPORT_BLOCKS.parts.timing));
+          tl.forEach(it => {
+            const p = timelineParts(it, siteNames);
+            const row = el('div', 'repItem tline');
+            const txt = el('span', '', p.time + ' — ' + p.prefix);
+            txt.appendChild(el('bdi', '', p.label));       // اسم إنجليزي لا ينقلب داخل العربي
+            row.appendChild(txt);
+            if (it.by != null && isShared() && whoLabel(it.by)) {
+              const who = el('span', 'cname', whoLabel(it.by)); who.style.color = whoColor(it.by);
+              row.appendChild(who);
+            }
+            sc.appendChild(row);
+          });
+          L.appendChild(sc);
+        }
+        // أسئلة الفاحص بعد التسليم.
+        const probeSec = probeSectionNode(rep);
+        if (probeSec) L.appendChild(probeSec);
+        m.appendChild(learn.node);
       }
       // التقييم جماعي؛ هذا الجدول يعرض فقط من عمل ماذا.
       const cs = rep.contributions || [];
@@ -1064,14 +1118,15 @@
       close.addEventListener('click', () => overlay().hidden = true);
       btns.appendChild(lib); btns.appendChild(close); m.appendChild(btns);
       // داخل جسم المريض: تدريب فقط، وبعد التسليم فقط (الخادم يقرّر؛ التقرير يحمل «موجود» لا أكثر).
+      // الزر فوق القسمين حتى يبقى ظاهرًا بلا تمرير وبلا فتح أي قسم.
       insideSetOffer(rep);
       if (_insideOffer) {
         const row = el('div', 'repInsideRow');
         const ib = el('button', 'repInsideBtn', IT.open); ib.type = 'button';
         ib.addEventListener('click', () => insideOpen2d());
         row.appendChild(ib);
-        m.insertBefore(row, btns);
-        insideVrOffer(row, m, btns);                   // «شوفه بالـVR»: فقط على جهاز يدعم immersive-vr
+        m.insertBefore(row, counts.node);
+        insideVrOffer(row, m, counts.node);            // «شوفه بالـVR»: فقط على جهاز يدعم immersive-vr
       }
       if (probeOfferable(rep) && _lastSessionId && !_probe) {   // لمن تخطّى الأسئلة أو لم يكملها
         const pb = el('button', 'alt repProbeBtn', PROBE_TEXT.fromReport);
@@ -1149,7 +1204,11 @@
       const micCancel = el('button', 'ghost ppTalkCancel', '✕ ' + TT.cancel); micCancel.type = 'button'; micCancel.hidden = true;
       const talk = el('span', 'ppTalkState', ''); talk.setAttribute('role', 'status'); talk.hidden = true;
       const score = el('button', '', PROBE_TEXT.score); score.type = 'button'; score.hidden = true;
+      // يظهر بعد فشل التقييم فقط: السؤال يبقى بلا إجابة والانتقال للسؤال التالي.
+      const skipQ = el('button', 'alt ppSkipQ', PROBE_TEXT.skipQuestion); skipQ.type = 'button'; skipQ.hidden = true;
       btns.appendChild(mic); btns.appendChild(micCancel); btns.appendChild(talk); btns.appendChild(score);
+      btns.appendChild(skipQ);
+      skipQ.addEventListener('click', probeSkipQuestion);
       micCancel.addEventListener('click', () => { _probeTalk.cancel(); });
       const result = el('div', 'ppResult'); result.hidden = true;
       const next = el('button', '', PROBE_TEXT.next); next.type = 'button'; next.hidden = true;
@@ -1159,7 +1218,7 @@
       next.addEventListener('click', probeAsk);
       quit.addEventListener('click', endProbe);
       [headRow, formative, q, qEn, hint, note, input, btns, result, next, quit].forEach(n => root.appendChild(n));
-      p.ui = { counter, clock, q, qEn, note, input, mic, micCancel, talk, score, result, next };
+      p.ui = { counter, clock, q, qEn, note, input, mic, micCancel, talk, score, skipQ, result, next };
       root.hidden = false;
       document.body.classList.add('probe-on');
     }
@@ -1258,6 +1317,7 @@
         ? tv.label + (tv.clock ? ' ' + tv.clock : '') + (tv.bars ? ' ' + tv.bars : '') + (tv.warn ? ' · ' + tv.warn : '') : '';
       u.score.hidden = !answering;
       u.score.disabled = !(ph === 'answer' || ph === 'review');
+      u.skipQ.hidden = !(p.scoreFailed && (ph === 'answer' || ph === 'review'));
       u.result.hidden = ph !== 'result';
       u.next.hidden = ph !== 'result';
       probeRenderClock();
@@ -1270,7 +1330,7 @@
       if (!q) { await endProbe(); return; }
       clearInterval(p.timer); p.timer = null;
       Object.assign(p, { q, phase: 'ask', msLeft: p.seconds * 1000, elapsedMs: 0, paused: false,
-                         timedOut: false, raw: null, usedSpeech: false });
+                         timedOut: false, raw: null, usedSpeech: false, scoreFailed: false });
       const u = p.ui;
       u.counter.textContent = questionCounter(q, p.data.questions);
       u.q.textContent = q.prompt_ar;
@@ -1401,7 +1461,6 @@
     async function probeScore() {
       const p = _probe, q = p && p.q;
       if (!p || !q || !(p.phase === 'answer' || p.phase === 'review')) return;
-      const back = p.phase;
       p.phase = 'scoring'; probeNote(PROBE_TEXT.scoring); probeButtons();
       const body = {
         question_key: q.key,
@@ -1412,24 +1471,37 @@
       };
       if (p.usedSpeech && p.raw) body.transcript_raw = p.raw.slice(0, 4000);
       try { if (crypto && crypto.randomUUID) body.client_answer_id = crypto.randomUUID(); } catch (e) {}
-      let out = null;
+      let out = null, fail = { network: true };
       try {
         const r = await apiFetch(API_BASE + `/osce/sessions/${p.sid}/probe/answers`, {
           method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
           body: JSON.stringify(body) });
+        fail = { status: r.status, code: r.headers.get('X-Error-Code') };
         if (r.ok) out = await r.json();
-      } catch (e) { console.warn('[probe] score:', e); }
+      } catch (e) { console.warn('[probe] score:', e && e.name); }
       if (_probe !== p || p.q !== q) return;
       if (!out) {
-        p.phase = back; p.lastTick = performance.now();
-        probeNote(PROBE_TEXT.scoreFailed, true); probeButtons(); return;
+        // السبب بالاسم (بلا نص الإجابة). النص يبقى في الخانة، العدّاد يتوقف، والتخطّي متاح.
+        const why = probeScoreFailure(fail);
+        console.warn('[probe] score failed:', why.reason, why.status || '', why.code || '');
+        p.scoreFailed = true; p.phase = 'review';
+        probeNote(why.text, true); probeButtons(); return;
       }
+      p.scoreFailed = false;
       clearInterval(p.timer); p.timer = null;
       q.answered = true; p.phase = 'result';
       p.ui.result.innerHTML = '';
       p.ui.result.appendChild(probeItemBlock(out, false));
       p.ui.next.textContent = nextQuestion(p.data.questions) ? PROBE_TEXT.next : PROBE_TEXT.finish;
       probeNote(''); probeButtons();
+    }
+
+    /** بعد فشل التقييم: يتخطّى السؤال الحالي (يبقى بلا إجابة) وينتقل للتالي أو للتقرير. */
+    function probeSkipQuestion() {
+      const p = _probe, q = p && p.q;
+      if (!p || !q || !p.scoreFailed || !(p.phase === 'answer' || p.phase === 'review')) return;
+      q.skipped = true;
+      probeAsk();
     }
 
     /** نتيجة سؤال واحد: النقاط الأساسية ✓/✗، الإجابة النموذجية، المصدر. في التقرير
@@ -1443,10 +1515,12 @@
         const a = el('div', 'pAns', probeInputLabel(it) + ': ');
         a.appendChild(el('bdi', '', it.answer_text || '—')); b.appendChild(a);
       }
-      b.appendChild(el('div', 'pSum', probeSummary(it)));
+      // «لا أعلم»: لا ✓/✗ ولا عدّاد: النقاط الأساسية كقائمة ثم الإجابة النموذجية.
+      const dk = itemDontKnow(it);
+      b.appendChild(el('div', 'pSum' + (dk ? ' pDontKnow' : ''), dk ? PROBE_TEXT.dontKnow : probeSummary(it)));
       const flags = probeFlagRows(it);
       probeHitRows(it).forEach((h, i) => {
-        const r = el('div', 'pHit ' + (h.hit ? 'hit' : 'miss'), h.mark + ' ');
+        const r = el('div', 'pHit ' + (dk ? 'plain' : h.hit ? 'hit' : 'miss'), (dk ? '•' : h.mark) + ' ');
         r.appendChild(el('bdi', '', h.label));
         if (flags[i] && flags[i].canFlag) r.appendChild(probeFlagControl(it, flags[i]));
         const sug = ai ? ai.get(it.question_key, ((it.hits || [])[i] || {}).key) : null;

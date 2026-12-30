@@ -360,6 +360,8 @@ class ProbeAnswerView(BaseModel):
     sources: list[ProbeSource] = []
     # «قلتها بصياغة ثانية»: نقاط لم تُحتسب أرسلها الطالب للمراجعة (لا تغيّر الدرجة).
     flagged_keys: list[str] = []
+    # الإجابة «لا أعلم» أو فارغة: لا مطابقة ولا ذكاء اصطناعي؛ تُعرض النقاط والإجابة النموذجية.
+    dont_know: bool = False
 
 
 class ProbeAnswerResponse(ProbeAnswerView):

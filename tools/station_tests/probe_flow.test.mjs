@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import {
   PROBE_TEXT, PROBE_QUESTIONS, EXAMINER_DEFAULT, probeOfferable, nextQuestion, questionCounter,
   probeSeconds, secondsLeft, examinerAvatarEntry, examinerPlacement, probeFlagRows, probeFlagRequest,
+  probeScoreFailure, isDontKnow, itemDontKnow,
 } from '../../mobile/web/patient_station/lib/probe-flow.mjs';
 import {
   PROBE_TITLE, probeItems, probeSummary, probeHitRows, probeInputLabel, probeSources,
@@ -122,8 +123,9 @@ test('user-facing text is gender-neutral and says it is not in the score', () =>
     assert.ok(!all.includes(w), 'gendered wording: ' + w);
   }
   assert.ok(PROBE_TEXT.formative.includes('لا تدخل في الدرجة'));
-  assert.ok(PROBE_TEXT.fromReport.includes('لا تدخل في الدرجة'));
-  assert.equal(PROBE_TITLE, 'أسئلة الفاحص (تدريبي — لا يدخل في الدرجة)');
+  // في التقرير: الجملة تُقال مرة واحدة في أعلى قسم «للتعلّم»، لا في عنوان الجزء ولا على الزر.
+  assert.equal(PROBE_TEXT.fromReport, 'أسئلة الفاحص (للتعلّم)');
+  assert.equal(PROBE_TITLE, 'أسئلة الفاحص · Examiner questions');
 });
 
 test('report section helpers: old reports have no section', () => {
@@ -187,7 +189,7 @@ test('index.html: patient is released before the examiner loads; signs off; stat
 
 test('index.html: report renders the probe section and the button for skipped questions', () => {
   assert.ok(HTML.includes("el('div', 'repSection repProbe')"));
-  assert.ok(HTML.includes("sc.appendChild(el('h3', '', PROBE_TITLE))"));
+  assert.ok(HTML.includes("sc.appendChild(biNode('h3', '', REPORT_BLOCKS.parts.probe))"));
   // الوسيط الثالث: اقتراح الذكاء الاصطناعي لكل نقطة إن وُجد (العدّاد يبقى على مطابقة الكلمات).
   assert.ok(HTML.includes('pItems.forEach(it => sc.appendChild(probeItemBlock(it, true, ai)))'));
   assert.ok(HTML.includes('if (probeOfferable(rep) && _lastSessionId && !_probe)'));
@@ -255,4 +257,94 @@ test('index.html: flag button next to every ✗ row, posts the flag, then shows 
 test('no secrets or keys in the probe code', () => {
   const block = HTML.slice(HTML.indexOf('let _probe = null;'), HTML.indexOf('عناصر المحادثة', HTML.indexOf('let _probe = null;')));
   assert.ok(!/api[_-]?key|gsk_|Bearer [A-Za-z0-9]{10,}/i.test(block));
+});
+
+// ---------------------------------------------------------------------------
+// fix4: فشل التقييم يُسمّى، النص يبقى، والتخطّي ممكن؛ «لا أعلم» بلا ذكاء اصطناعي.
+// ---------------------------------------------------------------------------
+
+test('a skipped question is passed over locally; an answered one too', () => {
+  const qs = [{ key: 'a', answered: false, skipped: true }, { key: 'b', answered: false },
+              { key: 'c', answered: false }];
+  assert.equal(nextQuestion(qs).key, 'b');
+  assert.equal(nextQuestion([{ key: 'a', skipped: true }, { key: 'b', answered: true }]), null);
+});
+
+test('score failure: the reason is named, the text never changes with the answer', () => {
+  const cases = [
+    [{ network: true }, 'network'],
+    [{ status: 503, code: 'probe_unavailable' }, 'server'],
+    [{ status: 500 }, 'server'],
+    [{ status: 401 }, 'session'],
+    [{ status: 409, code: 'probe_practice_only' }, 'closed'],
+    [{ status: 404 }, 'closed'],
+    [{ status: 422 }, 'invalid'],
+    [null, 'server'],
+  ];
+  for (const [f, reason] of cases) {
+    const w = probeScoreFailure(f);
+    assert.equal(w.reason, reason, JSON.stringify(f));
+    assert.ok(w.text.startsWith(PROBE_TEXT.scoreFailed));
+    assert.ok(w.text.includes(PROBE_TEXT.failWhy[reason]));
+    assert.ok(w.text.endsWith(PROBE_TEXT.failKept), 'says the text is kept and skipping is possible');
+  }
+  assert.equal(probeScoreFailure({ status: 503, code: 'probe_unavailable' }).code, 'probe_unavailable');
+  assert.match(PROBE_TEXT.failKept, /باقٍ/);
+  assert.match(PROBE_TEXT.failKept, /تخطّي/);
+});
+
+test('"I do not know" is recognised in Arabic and English, only as the whole answer', () => {
+  for (const t of ['لا أعلم', 'لا أعلم.', 'لا اعرف', 'ما بعرف', 'ما بعرف والله', 'مش عارف', 'مش عارفة',
+                   'لا أدري', "I don't know", 'I don’t know', 'i dont know!', 'IDK', 'No idea', '  ', '',
+                   "Sorry, I don't know", 'بصراحة لا أعلم']) {
+    assert.equal(isDontKnow(t), true, t);
+  }
+  for (const t of ['لا أعلم لكن أظن STEMI', "I don't know, maybe aspirin", 'STEMI', 'ECG',
+                   'لا يوجد ST elevation', 'not sure but PCI', 'aspirin 300 mg']) {
+    assert.equal(isDontKnow(t), false, t);
+  }
+});
+
+test('the phrase list is the same as the server list', () => {
+  const py = readFileSync(fileURLToPath(
+    new URL('../../backend/app/osce/probe.py', import.meta.url)), 'utf8');
+  const js = readFileSync(fileURLToPath(
+    new URL('../../mobile/web/patient_station/lib/probe-flow.mjs', import.meta.url)), 'utf8');
+  const list = (src, open, close) => {
+    const body = src.slice(src.indexOf(open) + open.length);
+    return [...body.slice(0, body.indexOf(close)).matchAll(/["']([^"']+)["']/g)].map(m => m[1]);
+  };
+  assert.deepEqual(list(js, 'const DK_PHRASES = [', '];'), list(py, 'DONT_KNOW = (', ')\n'));
+  assert.deepEqual(list(js, 'const DK_FILLERS = [', '];'), list(py, '_DK_FILLERS = (', ')\n'));
+});
+
+test('"I do not know" result: server flag first, no flag buttons on its key points', () => {
+  const dk = { ...ITEM, answer_text: 'لا أعلم', points_hit: 0, dont_know: true,
+               hits: [{ key: 'kp_mi', label: 'Names STEMI', hit: false }] };
+  assert.equal(itemDontKnow(dk), true);
+  assert.equal(itemDontKnow({ ...dk, dont_know: false }), false);
+  assert.equal(itemDontKnow({ ...dk, dont_know: undefined }), true, 'old report: read from the text');
+  assert.equal(itemDontKnow(ITEM), false);
+  assert.deepEqual(probeFlagRows(dk).map(r => r.canFlag), [false]);
+});
+
+test('index.html: failed scoring keeps the text, stops the clock and offers to skip', () => {
+  const fn = HTML.slice(HTML.indexOf('async function probeScore()'), HTML.indexOf('function probeItemBlock'));
+  assert.match(fn, /probeScoreFailure\(fail\)/);
+  assert.match(fn, /X-Error-Code/);
+  assert.match(fn, /p\.scoreFailed = true; p\.phase = 'review'/);
+  assert.doesNotMatch(fn, /input\.value = ''/, 'the typed answer is never cleared on failure');
+  assert.doesNotMatch(fn, /console\.\w+\([^)]*answer_text/, 'the answer is not logged');
+  assert.match(fn, /function probeSkipQuestion\(\)[\s\S]*q\.skipped = true;\s*probeAsk\(\)/);
+  assert.match(HTML, /skipQ\.addEventListener\('click', probeSkipQuestion\)/);
+  assert.match(HTML, /u\.skipQ\.hidden = !\(p\.scoreFailed &&/);
+  assert.match(HTML, /scoreFailed: false \}\);/, 'a new question starts without the skip button');
+});
+
+test('index.html: an "I do not know" result lists key points without marks, then the model answer', () => {
+  const fn = HTML.slice(HTML.indexOf('function probeItemBlock'), HTML.indexOf('function probeFlagControl'));
+  assert.match(fn, /const dk = itemDontKnow\(it\)/);
+  assert.match(fn, /dk \? PROBE_TEXT\.dontKnow : probeSummary\(it\)/);
+  assert.match(fn, /PROBE_TEXT\.modelAnswer/);
+  assert.doesNotMatch(PROBE_TEXT.dontKnow, /أنت|تفضل|عزيزي/);
 });

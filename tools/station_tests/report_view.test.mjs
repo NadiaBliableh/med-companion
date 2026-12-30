@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import {
   SECTION_LABELS, OUTCOME_AR, LEGEND, resultText, fmtPoints, sectionLabel, itemLabel,
   itemOutcome, evidenceParts, safeUrl, lessonIdOk, domainTotals, criticalMissed,
-  examinerItems, autoScoreNote, pointsAr,
+  examinerItems, autoScoreNote, pointsAr, REPORT_BLOCKS, bi, learnParts, passRuleText, PROBE_TITLE,
 } from '../../mobile/web/patient_station/lib/report-view.mjs';
 
 const read = (rel) => readFileSync(fileURLToPath(
@@ -41,11 +41,12 @@ test('outcome: server value wins, else derived from points', () => {
   assert.equal(itemOutcome({ outcome: 'bogus', points: 0, max_score: 1, status: 'lost' }), 'not_done');
 });
 
-test('legend: complete / not done, ★ critical, examiner; no ◐ (no partial credit)', () => {
+test('legend: complete / not done, ★ critical; no ◐ (no partial credit); ◇ lives in the learning block', () => {
   const t = LEGEND.map(x => x.mark + ' ' + x.text).join('\n');
   assert.match(t, /2\/2/); assert.match(t, /0 نقاط/);
   assert.match(t, /★ بند حرج/); assert.match(t, /يمنع تحقيق حد النجاح/);
-  assert.match(t, /◇ يقيّمه الممتحن/);
+  assert.ok(!t.includes('◇'), 'examiner items are not in the score block, so no symbol for them there');
+  assert.match(REPORT_BLOCKS.examinerNote, /◇/);
   assert.ok(!t.includes('◐') && !t.includes('1/2') && !t.includes('جزئي'));
 });
 
@@ -161,10 +162,10 @@ test('page: legend, domains, critical list, timeline kept, lesson via the app ch
   assert.match(REPORT_SRC, /domainTotals\(rep\)/);
   assert.match(REPORT_SRC, /criticalMissed\(rep\)/);
   assert.match(REPORT_SRC, /examinerItems\(rep\)/);
-  assert.match(REPORT_SRC, /يقيّمها الممتحن \(غير محسوبة في الدرجة الآلية\)/);
+  assert.match(REPORT_SRC, /biNode\('h3', '', REPORT_BLOCKS\.parts\.examiner\)/);
   assert.match(REPORT_SRC, /autoScoreNote\(rep\)/);
   assert.ok(!REPORT_SRC.includes("'partial'") && !REPORT_SRC.includes('blocks_pass'));
-  assert.match(REPORT_SRC, /للمعلومة فقط — لا يدخل في الدرجة/);
+  assert.match(REPORT_SRC, /biNode\('h3', '', REPORT_BLOCKS\.parts\.timing\)/);
   assert.match(STATION_HTML, /notifyApp\('open_lesson:' \+ id\)/);
   assert.match(STATION_HTML, /if \(!lessonIdOk\(id\)\) return null;/);
   assert.match(STATION_HTML, /resultText\(rep\.passed\)/);
@@ -253,21 +254,23 @@ test('ai: pending, unavailable and incomplete say so in Arabic and English', () 
   assert.equal(aiRubric(rub('unavailable')).rows[0].chip, '');    // no suggestion is invented
 });
 
-test('ai: wording is gender-neutral, bilingual, and says it is outside the score', () => {
+test('ai: wording is gender-neutral and bilingual; "not in the score" is said by the block, not here', () => {
   const all = JSON.stringify(AI_TEXT);
   for (const bad of ['الطالب ', 'الطالبة', 'ناجح', 'راسب', 'قال ', 'قالت']) assert.ok(!all.includes(bad), bad);
-  assert.match(AI_TEXT.title, /غير محسوب في الدرجة/);
   assert.match(AI_TEXT.title, /AI suggestion/);
-  assert.match(AI_TEXT.note.ar, /ليس جزءًا من الدرجة ولا من حد النجاح/);
-  assert.match(AI_TEXT.note.en, /not part of the score or the pass mark/);
+  assert.match(AI_TEXT.note.ar, /اقتراح فقط/);
+  assert.match(AI_TEXT.note.ar, /القرار للممتحن/);
+  assert.match(AI_TEXT.note.en, /A suggestion only/);
+  assert.doesNotMatch(AI_TEXT.title + AI_TEXT.note.ar + AI_TEXT.note.en, /الدرجة|score/);
   for (const group of [AI_TEXT.suggestion, AI_TEXT.status, AI_TEXT.reason]) {
     for (const k in group) assert.ok(group[k].ar && group[k].en, k);
   }
 });
 
 test('page: AI section is separate, after the examiner items, and only when sent', () => {
-  assert.match(STATION_HTML, /const aiSec = aiSectionNode\(rep\);\s*if \(aiSec\) m\.appendChild\(aiSec\);/);
-  assert.ok(STATION_HTML.indexOf('examinerItems(rep)') < STATION_HTML.indexOf('const aiSec = aiSectionNode(rep)'));
+  assert.match(STATION_HTML, /const aiSec = aiSectionNode\(rep\);/);
+  assert.match(STATION_HTML, /if \(aiSec\) L\.appendChild\(aiSec\);/, 'inside the learning block');
+  assert.ok(STATION_HTML.indexOf('const exItems = examinerItems(rep)') < STATION_HTML.indexOf('if (aiSec) L.appendChild(aiSec)'));
   assert.match(STATION_HTML, /el\('div', 'repSection repAi'\)/);
   assert.match(STATION_HTML, /if \(!ai\) return null;/);
   // الاقتراح لا يدخل الدرجة المعروضة ولا مجموع الأقسام.
@@ -320,8 +323,8 @@ test('history review: asked and not asked rows; a question only for a missed hea
   assert.equal(h.missed, 2);                       // asked must be exactly true
   assert.equal(h.allAskedText, '');
   assert.equal(h.rows[0].question, null);
-  assert.match(h.rows[0].chip, /^✓ /);
-  assert.match(h.rows[1].chip, /^✗ /);
+  assert.equal(h.rows[0].mark, '✓');
+  assert.equal(h.rows[1].mark, '✗');
   assert.equal(h.rows[1].question.en, HISTORY_TEXT.headings.home_life.q.en);
   assert.equal(h.rows[1].label, 'البيت والحياة اليومية · Home and daily life');
   const all = historyReview({ history_review: { headings: [{ id: 'allergies', asked: true }] } });
@@ -338,8 +341,9 @@ test('history review: every server heading has a name and one question, Arabic a
     assert.ok(t.ar && t.en && t.q.ar && t.q.en, id);
     assert.ok(t.q.ar.trim().endsWith('؟') && t.q.en.trim().endsWith('?'), id);   // one question
   }
-  assert.match(HISTORY_TEXT.title, /لا يدخل في الدرجة/);
-  assert.match(HISTORY_TEXT.note.en, /does not change the score or the pass mark/);
+  assert.equal(HISTORY_TEXT.title.en, 'What did I forget to ask?');
+  assert.doesNotMatch(JSON.stringify([HISTORY_TEXT.title, HISTORY_TEXT.note]), /الدرجة|score/,
+    '"not in the score" is said once, at the top of the learning block');
 });
 
 test('history review: texts are gender-neutral and name no disease', () => {
@@ -350,7 +354,7 @@ test('history review: texts are gender-neutral and name no disease', () => {
 });
 
 test('page: the section is built only from the server block and never touches the score', () => {
-  assert.match(STATION_HTML, /const histSec = historySectionNode\(rep\);\s*if \(histSec\) m\.appendChild\(histSec\);/);
+  assert.match(STATION_HTML, /const histSec = historySectionNode\(rep\);\s*if \(histSec\) L\.appendChild\(histSec\);/);
   const fn = STATION_HTML.slice(STATION_HTML.indexOf('function historySectionNode'),
                                 STATION_HTML.indexOf('function probeSectionNode'));
   assert.match(fn, /if \(!h\) return null;/);
@@ -363,7 +367,109 @@ test('page: the section is built only from the server block and never touches th
 });
 
 test('css: history review classes exist', () => {
-  for (const c of ['.repHistory .hrItem', '.hr-missed .hrChip', '.hrQuestion[hidden]']) {
+  for (const c of ['.repHistory .hrItem', '.hr-missed .hrGroupTitle', '.hrQuestion[hidden]', '.repHistory .hrLine']) {
+    assert.ok(STATION_CSS.includes(c), c);
+  }
+});
+
+// ----------------------------------------------------------------------------
+// fix4: التقرير قسمان. تخطيط فقط: لا علامة ولا قاعدة نجاح تتغيّر.
+// ----------------------------------------------------------------------------
+
+test('two blocks: titles in both languages, interface language first', () => {
+  assert.equal(bi(REPORT_BLOCKS.counts), 'يدخل في الدرجة · Counts in the score');
+  assert.equal(bi(REPORT_BLOCKS.counts, 'en'), 'Counts in the score · يدخل في الدرجة');
+  assert.equal(bi(REPORT_BLOCKS.learn), 'للتعلّم، لا يدخل في الدرجة · For learning, not in the score');
+  assert.match(REPORT_BLOCKS.learnNote.ar, /لا يغيّر الدرجة ولا حدّ النجاح/);
+  assert.match(REPORT_BLOCKS.learnNote.en, /neither the score nor the pass mark/);
+});
+
+test('"not in the score" is said once: no part title or part note repeats it', () => {
+  const partTexts = JSON.stringify([REPORT_BLOCKS.parts, REPORT_BLOCKS.examinerNote, HISTORY_TEXT.title,
+    HISTORY_TEXT.note, AI_TEXT.title, AI_TEXT.note, PROBE_TITLE]);
+  assert.doesNotMatch(partTexts, /لا (ي|ت)دخل في الدرجة|غير محسوب|not in the score|outside the score|للمعلومة فقط/);
+  const show = STATION_HTML.slice(STATION_HTML.indexOf('function showReport(rep)'),
+                                  STATION_HTML.indexOf('function offerProbeOrReport'));
+  assert.equal(show.split('REPORT_BLOCKS.learnNote').length - 1, 1);
+  assert.doesNotMatch(show, /لا يدخل في الدرجة|غير محسوبة في الدرجة|للمعلومة فقط/);
+});
+
+test('learning block lists only the parts this report has, in display order', () => {
+  assert.deepEqual(learnParts({}), []);
+  assert.deepEqual(learnParts({ mode: 'exam', timeline: [{ kind: 'x' }] }), ['timing']);
+  const full = { history_review: { headings: [{ id: 'allergies', asked: false }] },
+                 examiner_items: [{ key: 'a', max_score: 1 }], timeline: [{}],
+                 probe: { items: [{ question_key: 'q' }] } };
+  assert.deepEqual(learnParts(full), ['history', 'examiner', 'timing', 'probe']);
+  for (const k of learnParts(full)) assert.ok(REPORT_BLOCKS.parts[k].ar && REPORT_BLOCKS.parts[k].en, k);
+});
+
+test('pass rule sentence states the two conditions and computes nothing', () => {
+  const t = passRuleText({ pass_mark: 28, total: 46 });
+  assert.match(t, /28 من 46/); assert.match(t, /كل بند حرج ★/); assert.match(t, /معًا/);
+  assert.doesNotMatch(passRuleText({ total: 46 }), /من 46/);
+  for (const w of ['راسب', 'ناجح', 'نجحتَ', 'نجحتِ']) assert.ok(!t.includes(w), w);
+});
+
+test('history review: two groups, asked then not asked, each with its count; one line per row', () => {
+  const rep = { history_review: { headings: [
+    { id: 'presenting_complaint', asked: true }, { id: 'home_life', asked: false },
+    { id: 'allergies', asked: false }, { id: 'medications', asked: true }] } };
+  const h = historyReview(rep);
+  assert.deepEqual(h.groups.map(g => g.id), ['asked', 'notAsked']);
+  assert.deepEqual(h.groups.map(g => g.title), ['✓ سُئل عنه · Asked (2)', '✗ لم يُسأل عنه · Not asked (2)']);
+  assert.deepEqual(h.groups[0].rows.map(r => r.id), ['presenting_complaint', 'medications']);
+  assert.deepEqual(h.groups[1].rows.map(r => r.id), ['home_life', 'allergies']);
+  const r = h.groups[1].rows[1];
+  assert.deepEqual([r.first, r.second, r.firstLang], ['الحساسية', 'Allergies', 'ar']);
+  assert.ok(r.question.first.startsWith('سؤال مناسب: ') && r.question.second.startsWith('A good question: '));
+  // English interface: English first, in the names, the group titles and the question
+  const e = historyReview(rep, 'en');
+  assert.deepEqual(e.groups.map(g => g.title), ['✓ Asked · سُئل عنه (2)', '✗ Not asked · لم يُسأل عنه (2)']);
+  const er = e.groups[1].rows[1];
+  assert.deepEqual([er.first, er.second, er.firstLang], ['Allergies', 'الحساسية', 'en']);
+  assert.ok(er.question.first.startsWith('A good question: '));
+  // an empty group is left out
+  const all = historyReview({ history_review: { headings: [{ id: 'allergies', asked: true }] } });
+  assert.deepEqual(all.groups.map(g => g.id), ['asked']);
+});
+
+test('page: block 1 open with the score and its items; block 2 closed with the learning parts', () => {
+  const show = STATION_HTML.slice(STATION_HTML.indexOf('function showReport(rep)'),
+                                  STATION_HTML.indexOf('function offerProbeOrReport'));
+  assert.match(show, /reportBlock\('repCounts', REPORT_BLOCKS\.counts, '', true\)/);
+  assert.match(show, /reportBlock\('repLearn', REPORT_BLOCKS\.learn,[\s\S]*?, false\)/);
+  const i = (x) => { const n = show.indexOf(x); assert.ok(n > 0, x); return n; };
+  const b1 = i("reportBlock('repCounts'"), b2 = i("reportBlock('repLearn'");
+  for (const x of ["el('div', 'scoreBig')", 'resultText(rep.passed)', 'autoScoreNote(rep)', 'passRuleText(rep)',
+                   'criticalMissed(rep)', 'domainTotals(rep)', 'LEGEND.forEach', 'reportItemRow(']) {
+    assert.ok(i(x) > b1 && i(x) < b2, 'in the score block: ' + x);
+  }
+  for (const x of ['historySectionNode(rep)', 'const exItems = examinerItems(rep)', 'L.appendChild(aiSec)',
+                   "'repSection repTimeline'", 'probeSectionNode(rep)']) {
+    assert.ok(i(x) > b2, 'in the learning block: ' + x);
+  }
+  assert.ok(i('historySectionNode(rep)') < i('const exItems') && i('const exItems') < i("'repSection repTimeline'")
+    && i("'repSection repTimeline'") < i('probeSectionNode(rep)'), 'order: forgot to ask, examiner items, timing, examiner questions');
+  // examiner items never reach the score block
+  assert.match(show, /filter\(it => itemOutcome\(it\) !== 'examiner'\)/);
+  // the inside-the-patient button sits above both blocks
+  assert.match(show, /m\.insertBefore\(row, counts\.node\)/);
+});
+
+test('page: the layout change computes no mark and no pass decision', () => {
+  const show = STATION_HTML.slice(STATION_HTML.indexOf('function reportBlock('),
+                                  STATION_HTML.indexOf('function offerProbeOrReport'));
+  assert.doesNotMatch(show, /rep\.passed\s*=[^=]|rep\.current_score\s*=[^=]|rep\.pass_mark\s*=[^=]|rep\.total\s*=[^=]/);
+  assert.doesNotMatch(show, /Math\.(ceil|floor|round)|reduce\(/);
+  const view = read('lib/report-view.mjs');
+  const rule = view.slice(view.indexOf('export function passRuleText'), view.indexOf('/** عدد النقاط بالعربي'));
+  assert.doesNotMatch(rule, /passed|>=|<=|critical_failed/);
+});
+
+test('css: the two blocks and the one-line history rows', () => {
+  for (const c of ['.repBlock', '.repBlockHead', '.repBlockBody', '.repLearnNote', '.repHistory .hrGroupTitle',
+                   '.repHistory .hrLine', 'white-space: nowrap', 'text-overflow: ellipsis']) {
     assert.ok(STATION_CSS.includes(c), c);
   }
 });

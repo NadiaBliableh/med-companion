@@ -28,7 +28,7 @@ from fastapi import HTTPException
 from psycopg.types.json import Json
 
 from app.config import settings
-from app.osce import ai_grader
+from app.osce import ai_grader, probe
 from app.osce import service as svc
 
 log = logging.getLogger("uvicorn.error").getChild("osce.ai_grader")
@@ -215,6 +215,8 @@ def _claim_probe(conn, session_id, student_id):
         text = (a["answer_text"] or "").strip()
         if not text:
             preset = ("not_met", "no_student_text")
+        elif probe.is_dont_know(text):         # "I don't know" is never sent to the model
+            preset = ("not_met", "dont_know")
         elif ai_grader.addresses_grader(text):
             preset, skipped = ("unclear", "flagged_message"), skipped + 1
         else:

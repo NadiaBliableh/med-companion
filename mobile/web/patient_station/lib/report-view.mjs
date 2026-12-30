@@ -25,13 +25,55 @@ export const OUTCOME_AR = {
 
 export const OUTCOME_MARK = { done: '✓', not_done: '✗', examiner: '◇' };
 
-/** مفتاح الرموز في أعلى التقرير. */
+/** مفتاح الرموز داخل قسم «يدخل في الدرجة» (بنود الممتحن ◇ في القسم الثاني، فلا رمز لها هنا). */
 export const LEGEND = [
   { mark: '✓', text: 'مكتمل = كامل النقاط (مثلًا 2/2 أو 1/1)' },
   { mark: '✗', text: 'لم يتم = 0 نقاط' },
   { mark: '★', text: 'بند حرج: أي بند حرج لم يتحقق يمنع تحقيق حد النجاح' },
-  { mark: '◇', text: 'يقيّمه الممتحن — غير محسوب في الدرجة الآلية' },
 ];
+
+/** التقرير قسمان: الأول مفتوح وفيه كل ما يدخل في الدرجة؛ الثاني مغلق وفيه ما هو للتعلّم
+ *  فقط. جملة «لا يدخل في الدرجة» تُقال مرة واحدة في أعلى القسم الثاني (learnNote)،
+ *  لا في عنوان كل جزء. تخطيط فقط: لا علامة ولا قاعدة نجاح تتغيّر هنا. */
+export const REPORT_BLOCKS = {
+  counts: { ar: 'يدخل في الدرجة', en: 'Counts in the score' },
+  learn:  { ar: 'للتعلّم، لا يدخل في الدرجة', en: 'For learning, not in the score' },
+  learnNote: {
+    ar: 'كل ما في هذا القسم للمراجعة والتعلّم فقط: لا يغيّر الدرجة ولا حدّ النجاح.',
+    en: 'Everything in this block is for review and learning only: it changes neither the score nor the pass mark.',
+  },
+  parts: {
+    history:  { ar: 'ماذا فاتني أن أسأل؟', en: 'What did I forget to ask?' },
+    examiner: { ar: 'بنود يقيّمها ممتحن', en: 'Items for a human examiner' },
+    timing:   { ar: 'توقيت الإجراءات', en: 'Timing' },
+    probe:    { ar: 'أسئلة الفاحص', en: 'Examiner questions' },
+  },
+  examinerNote: 'هذه البنود تحتاج ممتحنًا يصحّحها؛ النظام لا يعطيها درجة. ◇ = العلامة القصوى للبند.',
+  items: 'بنود الدرجة',
+};
+
+/** عنوان بلغتين، لغة الواجهة أولًا: «يدخل في الدرجة · Counts in the score». */
+export function bi(t, lang = 'ar') {
+  if (!t) return '';
+  return lang === 'en' ? t.en + ' · ' + t.ar : t.ar + ' · ' + t.en;
+}
+
+/** أجزاء القسم الثاني الموجودة في هذا التقرير، بترتيب عرضها (للسطر تحت عنوان القسم). */
+export function learnParts(rep) {
+  const out = [];
+  if (historyReview(rep)) out.push('history');
+  if (examinerItems(rep).length) out.push('examiner');
+  if (((rep && rep.timeline) || []).length) out.push('timing');
+  if (probeItems(rep).length) out.push('probe');
+  return out;
+}
+
+/** قاعدة النجاح كما يحسبها الخادم، بكلمات بسيطة (نص فقط؛ لا يحسب شيئًا). */
+export function passRuleText(rep) {
+  const mark = rep && rep.pass_mark != null
+    ? ' (' + fmtPoints(rep.pass_mark) + ' من ' + fmtPoints(rep.total) + ')' : '';
+  return 'شرطا النجاح معًا: الوصول إلى حدّ النجاح' + mark + '، وتحقيق كل بند حرج ★.';
+}
 
 /** عدد النقاط بالعربي: نقطة واحدة، نقطتان، 3–10 نقاط، 11+ نقطة. */
 export function pointsAr(n) {
@@ -46,10 +88,10 @@ export function pointsAr(n) {
 export function autoScoreNote(rep) {
   const ex = (rep && rep.examiner) || {};
   let t = 'الدرجة وحدّ النجاح محسوبان على البنود التي تُقيَّم آليًا فقط ('
-    + pointsAr(rep && rep.total) + ').';
+    + pointsAr(rep && rep.total) + ')، وهي كل البنود في هذا القسم.';
   if (Number(ex.count) > 0) {
     t += ' بنود يقيّمها الممتحن: ' + ex.count + ' (' + pointsAr(ex.points)
-      + ') — غير محسوبة في هذه الدرجة، وتظهر في قسم «يقيّمها الممتحن» أدناه.';
+      + ') — غير محسوبة في هذه الدرجة، وتظهر في القسم الثاني.';
   }
   return t;
 }
@@ -165,8 +207,8 @@ export function examinerItems(rep) {
 // أسئلة الفاحص بعد التسليم (rep.probe): قسم مستقل في التقرير، تدريبي وخارج الدرجة.
 // ----------------------------------------------------------------------------
 
-/** عنوان القسم: يقول صراحةً إنه لا يدخل في الدرجة. */
-export const PROBE_TITLE = 'أسئلة الفاحص (تدريبي — لا يدخل في الدرجة)';
+/** عنوان الجزء داخل قسم «للتعلّم، لا يدخل في الدرجة» (الجملة تُقال هناك مرة واحدة). */
+export const PROBE_TITLE = 'أسئلة الفاحص · Examiner questions';
 
 export const PROBE_INPUT_AR = { speech: 'إجابة صوتية', text: 'إجابة مكتوبة' };
 
@@ -211,10 +253,11 @@ export function probeSources(item) {
 // ----------------------------------------------------------------------------
 
 export const AI_TEXT = {
-  title: 'اقتراح الذكاء الاصطناعي (AI suggestion) — غير محسوب في الدرجة',
+  title: 'اقتراح الذكاء الاصطناعي · AI suggestion',
+  titleParts: { ar: 'اقتراح الذكاء الاصطناعي', en: 'AI suggestion' },
   note: {
-    ar: 'اقتراح فقط، مبني على اقتباس مما قيل في الجلسة. ليس جزءًا من الدرجة ولا من حد النجاح، والقرار للممتحن.',
-    en: 'A suggestion only, based on a quote from what was said in the session. It is not part of the score or the pass mark; the examiner decides.',
+    ar: 'اقتراح فقط، مبني على اقتباس مما قيل في الجلسة؛ القرار للممتحن.',
+    en: 'A suggestion only, based on a quote from what was said in the session; the examiner decides.',
   },
   suggestion: {
     met:            { mark: '✓', ar: 'يبدو متحققًا', en: 'Looks met' },
@@ -244,6 +287,7 @@ export const AI_TEXT = {
     contradiction_quote: { ar: 'قيل عكس النقطة', en: 'the opposite was said' },
     other_words:         { ar: 'قيلت بصياغة أخرى', en: 'said in other words' },
     no_student_text:     { ar: 'لا يوجد كلام مسجَّل', en: 'nothing was said' },
+    dont_know:           { ar: 'الإجابة كانت «لا أعلم»', en: 'the answer was "I don\'t know"' },
   },
   quotePrefix: 'ما قيل: ',
   examiner: { label: { ar: 'قرار الممتحن', en: 'Examiner' },
@@ -319,10 +363,10 @@ export function aiPending(rep) {
 // ----------------------------------------------------------------------------
 
 export const HISTORY_TEXT = {
-  title: 'ماذا فاتني أن أسأل؟ (What did I forget to ask?) — للمراجعة فقط، لا يدخل في الدرجة',
+  title: { ar: 'ماذا فاتني أن أسأل؟', en: 'What did I forget to ask?' },
   note: {
-    ar: 'عناوين التاريخ المرضي التي كان لدى المريض جواب عنها. الضغط على عنوان لم يُسأل عنه يعرض سؤالًا واحدًا مناسبًا. هذه الملاحظات لا تغيّر الدرجة ولا حد النجاح.',
-    en: 'The history headings this patient had an answer for. Tap a heading that was not asked to see one good question. This feedback does not change the score or the pass mark.',
+    ar: 'عناوين التاريخ المرضي التي كان لدى المريض جواب عنها. الضغط على عنوان لم يُسأل عنه يعرض سؤالًا واحدًا مناسبًا.',
+    en: 'The history headings this patient had an answer for. Tap a heading that was not asked to see one good question.',
   },
   asked:    { mark: '✓', ar: 'سُئل عنه', en: 'Asked' },
   notAsked: { mark: '✗', ar: 'لم يُسأل عنه', en: 'Not asked' },
@@ -368,23 +412,37 @@ export const HISTORY_TEXT = {
   },
 };
 
-/** قسم «ماذا فاتني أن أسأل؟»: {rows, missed, allAskedText} أو null (لا قسم: اختبار، تقرير
- *  قديم، أو لا عناوين). عنوان لا نعرفه يُهمل. السؤال المقترح للعنوان الذي لم يُسأل عنه فقط. */
-export function historyReview(rep) {
+/** قسم «ماذا فاتني أن أسأل؟»: {groups, rows, missed, allAskedText} أو null (لا قسم:
+ *  اختبار، تقرير قديم، أو لا عناوين). عنوان لا نعرفه يُهمل.
+ *  groups = مجموعتان بهذا الترتيب: «سُئل عنه» ثم «لم يُسأل عنه» (المجموعة الفارغة تُحذف)،
+ *  ولكل مجموعة عنوان فيه عددها. كل صف سطر واحد: first = الاسم بلغة الواجهة، second =
+ *  باللغة الأخرى. السؤال المقترح للعنوان الذي لم يُسأل عنه فقط، بلغة الواجهة أولًا. */
+export function historyReview(rep, lang = 'ar') {
   const h = rep && rep.history_review;
   if (!h || !Array.isArray(h.headings)) return null;
+  const a = lang === 'en' ? 'en' : 'ar', b = a === 'en' ? 'ar' : 'en';
   const rows = [];
   h.headings.forEach(x => {
     const t = x && HISTORY_TEXT.headings[x.id];
     if (!t) return;
     const asked = x.asked === true;
     const s = asked ? HISTORY_TEXT.asked : HISTORY_TEXT.notAsked;
-    rows.push({ id: x.id, asked, label: t.ar + ' · ' + t.en,
-                chip: s.mark + ' ' + s.ar + ' · ' + s.en,
-                question: asked ? null : { ar: t.q.ar, en: t.q.en } });
+    rows.push({ id: x.id, asked, first: t[a], second: t[b], firstLang: a,
+                label: t[a] + ' · ' + t[b], mark: s.mark,
+                question: asked ? null : {
+                  ar: t.q.ar, en: t.q.en,
+                  first: HISTORY_TEXT.questionPrefix[a] + t.q[a],
+                  second: HISTORY_TEXT.questionPrefix[b] + t.q[b] } });
   });
   if (!rows.length) return null;
+  const group = (id, text, list) => ({
+    id, mark: text.mark, rows: list,
+    title: text.mark + ' ' + text[a] + ' · ' + text[b] + ' (' + list.length + ')' });
+  const groups = [
+    group('asked', HISTORY_TEXT.asked, rows.filter(r => r.asked)),
+    group('notAsked', HISTORY_TEXT.notAsked, rows.filter(r => !r.asked)),
+  ].filter(g => g.rows.length);
   const missed = rows.filter(r => !r.asked).length;
-  return { rows, missed,
-           allAskedText: missed ? '' : HISTORY_TEXT.allAsked.ar + ' · ' + HISTORY_TEXT.allAsked.en };
+  return { groups, rows, missed,
+           allAskedText: missed ? '' : HISTORY_TEXT.allAsked[a] + ' · ' + HISTORY_TEXT.allAsked[b] };
 }

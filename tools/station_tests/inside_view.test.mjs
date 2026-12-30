@@ -522,7 +522,8 @@ test('page (report): "See it in VR" beside the screen button, only on a device w
   assert.equal(INSIDE_TEXT.ar.seeInVr, 'شوفه بالـVR');
   assert.equal(INSIDE_TEXT.en.seeInVr, 'See it in VR');
   const show = STATION_HTML.slice(STATION_HTML.indexOf('function showReport(rep)'), STATION_HTML.indexOf('function offerProbeOrReport'));
-  assert.match(show, /insideVrOffer\(row, m, btns\);/);
+  assert.match(show, /insideVrOffer\(row, m, counts\.node\);/);
+  assert.match(show, /m\.insertBefore\(row, counts\.node\);/, 'above both report blocks, so it is visible without opening one');
   const offer = STATION_HTML.slice(STATION_HTML.indexOf('function insideVrOffer('), STATION_HTML.indexOf("if (_params.get('dev') === '1') window.__inside"));
   assert.match(offer, /btn\.hidden = true;/, 'hidden until the browser says VR is supported');
   assert.match(offer, /immersiveVrSupported\(\)\.then\(ok => \{ if \(ok && btn\.isConnected && insideVrCanStart\(\)\) btn\.hidden = false; \}\);/);

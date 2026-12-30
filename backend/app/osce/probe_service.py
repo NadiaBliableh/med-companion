@@ -14,13 +14,18 @@ existing helpers, so tests replace them there. No audio is stored.
 """
 
 import hashlib
+import logging
 
+import psycopg
 from fastapi import HTTPException
 from psycopg.types.json import Json
 
 from app.config import settings
 from app.osce import probe, voices
 from app.osce import service as svc
+
+# Same logger family as the rest of the station (docker compose logs api).
+log = logging.getLogger("uvicorn.error").getChild("osce.probe")
 
 PROBE_ATTEMPT_IP = "osce-probe"       # marker, not an address (see ai_tutor/limits.py)
 WINDOW_SECONDS = 3600
@@ -32,7 +37,33 @@ MESSAGES = {
     "probe_rate_limited": (
         "تم الوصول إلى الحدّ الأقصى للتسجيلات الصوتية في هذه الساعة. يمكن كتابة الإجابة.",
         "The hourly limit for voice recordings has been reached. The answer can be typed."),
+    "probe_unavailable": (
+        "تعذّر حفظ الإجابة وتقييمها الآن. النص باقٍ؛ يمكن المحاولة مرة أخرى أو تخطّي السؤال.",
+        "The answer could not be saved and assessed now. The text is kept; try again or "
+        "skip the question."),
 }
+
+# SQLSTATE class 42 with these codes = an object the code needs is not in this database
+# (a migration was not applied). Everything else from the database is "database_error".
+_SCHEMA_STATES = {"42703": "column", "42P01": "table"}
+
+
+def failure_reason(exc):
+    """A short reason for the log when an answer could not be scored or stored.
+    Never the answer, never a key: a code, plus the database's own name of the missing
+    column or table (a schema identifier) when that is the cause."""
+    if isinstance(exc, psycopg.Error):
+        state = getattr(exc, "sqlstate", None) or ""
+        if state in _SCHEMA_STATES:
+            primary = getattr(getattr(exc, "diag", None), "message_primary", None) or ""
+            return ("schema_missing", f"sqlstate {state}: {primary[:120]} "
+                    "(a migration in backend/sql is not applied to this database)")
+        if isinstance(exc, psycopg.OperationalError):
+            return ("database_unreachable", f"sqlstate {state or '-'}")
+        return ("database_error", f"sqlstate {state or '-'}")
+    if isinstance(exc, TimeoutError):
+        return ("timeout", type(exc).__name__)
+    return ("scorer_error", type(exc).__name__)
 
 
 def _error(status, code, headers=None):
@@ -162,35 +193,48 @@ def transcribe(session_id, student_id, audio_bytes, filename, content_type,
 
 def submit_answer(session_id, student_id, fields):
     """Scores one answer and stores it. One answer per session, student and question:
-    a second call for the same question returns the first result (created=False)."""
-    with svc.get_connection() as conn:
-        _sess, questions = _context(conn, session_id, student_id)
-        q = _question(questions, fields["question_key"])
-        text = (fields.get("answer_text") or "").strip()
-        method = fields.get("input_method") or "text"
-        result = probe.score_answer(text, q["key_points"])
-        inserted = conn.execute(
-            """
-            INSERT INTO public.session_probe_answers
-                (session_id, student_id, question_id, input_method, transcript_raw,
-                 answer_text, answer_seconds, timed_out, hits, points_hit,
-                 points_total, client_answer_id)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-            ON CONFLICT (session_id, student_id, question_id) DO NOTHING
-            RETURNING id;
-            """,
-            (session_id, student_id, q["id"], method,
-             fields.get("transcript_raw") if method == "speech" else None,
-             text, fields.get("answer_seconds"), bool(fields.get("timed_out")),
-             Json(result["hits"]), result["points_hit"], result["points_total"],
-             fields.get("client_answer_id")),
-        ).fetchone()
-        row = conn.execute(
-            probe.ANSWER_SELECT
-            + "WHERE a.session_id = %s AND a.student_id = %s AND a.question_id = %s;",
-            (session_id, student_id, q["id"]),
-        ).fetchone()
-    return {**probe.answer_view(row), "created": inserted is not None}
+    a second call for the same question returns the first result (created=False).
+    Scoring is the keyword matcher (probe.score_answer): no model is called here, and
+    an "I don't know" answer is not even matched. If scoring or storing fails, the
+    reason is logged by name (failure_reason) and the caller gets 503
+    probe_unavailable; nothing is stored and the student keeps the text."""
+    try:
+        with svc.get_connection() as conn:
+            _sess, questions = _context(conn, session_id, student_id)
+            q = _question(questions, fields["question_key"])
+            text = (fields.get("answer_text") or "").strip()
+            method = fields.get("input_method") or "text"
+            result = probe.score_answer(text, q["key_points"])
+            inserted = conn.execute(
+                """
+                INSERT INTO public.session_probe_answers
+                    (session_id, student_id, question_id, input_method, transcript_raw,
+                     answer_text, answer_seconds, timed_out, hits, points_hit,
+                     points_total, client_answer_id)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                ON CONFLICT (session_id, student_id, question_id) DO NOTHING
+                RETURNING id;
+                """,
+                (session_id, student_id, q["id"], method,
+                 fields.get("transcript_raw") if method == "speech" else None,
+                 text, fields.get("answer_seconds"), bool(fields.get("timed_out")),
+                 Json(result["hits"]), result["points_hit"], result["points_total"],
+                 fields.get("client_answer_id")),
+            ).fetchone()
+            row = conn.execute(
+                probe.ANSWER_SELECT
+                + "WHERE a.session_id = %s AND a.student_id = %s AND a.question_id = %s;",
+                (session_id, student_id, q["id"]),
+            ).fetchone()
+            view = probe.answer_view(row)
+    except HTTPException:
+        raise                                   # the guards above (404 / 409)
+    except Exception as exc:  # noqa: BLE001  (named in the log, never with the answer)
+        code, detail = failure_reason(exc)
+        log.error("probe: answer not scored, session %s question %s: %s (%s)",
+                  session_id, fields.get("question_key"), code, detail)
+        raise _error(503, "probe_unavailable", {"X-Probe-Reason": code}) from None
+    return {**view, "created": inserted is not None}
 
 
 def flag_key_point(session_id, student_id, question_key, key_point):

@@ -20,7 +20,7 @@ export const PROBE_TEXT = {
   formative: 'تدريبية فقط: لا تدخل في الدرجة ولا في حد النجاح.',
   start: 'بدء أسئلة الفاحص',
   skip: 'تخطّي إلى التقرير',
-  fromReport: 'أسئلة الفاحص (تدريبية — لا تدخل في الدرجة)',
+  fromReport: 'أسئلة الفاحص (للتعلّم)',
   loading: 'جارٍ تجهيز الفاحص…',
   asking: 'الفاحص يطرح السؤال…',
   answerNow: 'وقت الإجابة: بالصوت أو بالكتابة.',
@@ -33,7 +33,18 @@ export const PROBE_TEXT = {
   rateLimited: 'تم الوصول إلى الحدّ الأقصى للتسجيلات في هذه الساعة. يمكن كتابة الإجابة.',
   voiceDown: 'تعذّر صوت الفاحص — السؤال مكتوب أعلاه.',
   scoring: 'يجري التقييم…',
-  scoreFailed: 'تعذّر تقييم الإجابة. يمكن المحاولة مرة أخرى.',
+  scoreFailed: 'تعذّر تقييم الإجابة.',
+  // بعد فشل التقييم: النص يبقى في مكانه، والسؤال يمكن تخطّيه (يبقى بلا إجابة).
+  failKept: 'النص باقٍ كما هو: يمكن المحاولة مرة أخرى، أو تخطّي هذا السؤال.',
+  failWhy: {
+    network:  'لا يوجد اتصال بالخادم.',
+    server:   'الخادم لم يستطع حفظ الإجابة الآن.',
+    session:  'انتهت صلاحية الدخول.',
+    closed:   'هذه الجلسة لا تقبل إجابات الآن.',
+    invalid:  'الخادم لم يقبل صيغة الإجابة.',
+  },
+  skipQuestion: 'تخطّي هذا السؤال',
+  dontKnow: 'لا بأس. هذه النقاط الأساسية والإجابة النموذجية لهذا السؤال.',
   placeholder: 'الإجابة هنا (بالعربية أو الإنجليزية)…',
   score: 'تقييم الإجابة',
   next: 'السؤال التالي',
@@ -57,9 +68,58 @@ export function probeOfferable(rep) {
   return done < PROBE_QUESTIONS;
 }
 
-/** أول سؤال لم يُجَب (بترتيب الخادم)، أو null إذا انتهت كلها. */
+/** أول سؤال لم يُجَب ولم يُتخطَّ (بترتيب الخادم)، أو null إذا انتهت كلها.
+ *  skipped علامة محلية فقط (بعد فشل التقييم): السؤال يبقى بلا إجابة على الخادم،
+ *  فيُعرض من جديد عند فتح الأسئلة من التقرير. */
 export function nextQuestion(questions) {
-  return (Array.isArray(questions) ? questions : []).find(q => q && !q.answered) || null;
+  return (Array.isArray(questions) ? questions : [])
+    .find(q => q && !q.answered && !q.skipped) || null;
+}
+
+/** سبب فشل التقييم كما يُعرض ويُكتب في console: {reason, text}.
+ *  f = {status, code (X-Error-Code), network (true عند تعذّر الاتصال)}.
+ *  النص لا يحمل الإجابة أبدًا، ويذكّر دائمًا أن النص باقٍ وأن التخطّي ممكن. */
+export function probeScoreFailure(f) {
+  const st = Number(f && f.status) || 0;
+  let reason = 'server';
+  if (f && f.network) reason = 'network';
+  else if (st === 401) reason = 'session';
+  else if (st === 404 || st === 409) reason = 'closed';
+  else if (st === 422 || st === 400 || st === 413) reason = 'invalid';
+  return { reason, status: st, code: (f && f.code) || null,
+           text: PROBE_TEXT.scoreFailed + ' ' + PROBE_TEXT.failWhy[reason] + ' ' + PROBE_TEXT.failKept };
+}
+
+// «لا أعلم»: الإجابة كلها واحدة من هذه العبارات (أو فارغة). نفس قائمة الخادم
+// (backend/app/osce/probe.py DONT_KNOW)؛ الخادم هو المرجع (item.dont_know)، وهذه
+// للتقارير القديمة التي لا تحمل الحقل.
+const DK_PHRASES = [
+  'لا اعلم', 'لا اعرف', 'لا ادري', 'ما بعرف', 'ما اعرف', 'مابعرف', 'ما بعرفش',
+  'بعرفش', 'مش عارف', 'مش عارفه', 'مش متاكد', 'مش متاكده', 'لست متاكدا',
+  'لا اعرف الاجابه', 'لا اعلم الاجابه', 'ما عندي اجابه', 'لا يوجد',
+  'i don t know', 'i dont know', 'i do not know', 'dont know', 'don t know',
+  'do not know', 'idk', 'no idea', 'i have no idea', 'not sure', 'i am not sure',
+  'i m not sure', 'im not sure',
+];
+const DK_FILLERS = ['والله', 'بصراحه', 'للاسف', 'sorry', 'honestly', 'really', 'اسف', 'اسفه'];
+
+function dkPrepare(text) {
+  return String(text == null ? '' : text).toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+/** هل الإجابة كلها «لا أعلم» (أو فارغة)؟ */
+export function isDontKnow(text) {
+  const words = dkPrepare(text).split(' ').filter(w => w && !DK_FILLERS.includes(w));
+  return !words.length || DK_PHRASES.includes(words.join(' '));
+}
+
+/** هل هذه النتيجة إجابة «لا أعلم»؟ من الخادم إن أرسل الحقل، وإلا من النص. */
+export function itemDontKnow(item) {
+  if (item && typeof item.dont_know === 'boolean') return item.dont_know;
+  return !!item && Number(item.points_hit) === 0 && isDontKnow(item.answer_text);
 }
 
 /** صفوف زر «قلتها بصياغة ثانية» لنتيجة سؤال، بترتيب hits نفسه:
@@ -70,7 +130,7 @@ export function probeFlagRows(item) {
   const qk = item && typeof item.question_key === 'string' && item.question_key;
   return ((item && item.hits) || []).map(h => {
     const key = h && typeof h.key === 'string' && h.key ? h.key : null;
-    const can = !!(qk && key && !(h && h.hit));
+    const can = !!(qk && key && !(h && h.hit)) && !itemDontKnow(item);
     return { key, canFlag: can, sent: can && sent.has(key) };
   });
 }

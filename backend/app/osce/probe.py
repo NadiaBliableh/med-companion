@@ -5,6 +5,7 @@ Formative only. Nothing here feeds the automatic score or the pass mark.
 Pure part (no database, tested alone):
     prepare(text)                        -> text ready for matching
     score_answer(answer_text, key_points) -> {"hits", "points_hit", "points_total"}
+    is_dont_know(answer_text)            -> the whole answer is "I don't know" (or empty)
     examiner_avatar(...)                 -> the examiner's avatar (never the patient's)
 
 Matching is the submission matcher of the scoring engine, unchanged: every key point
@@ -55,12 +56,40 @@ def _prepared_rule(kp):
     return rule
 
 
+# "I don't know": the whole answer is one of these (after prepare(), with fillers
+# removed). Such an answer is never matched and never sent to the AI: the student
+# simply gets the key points and the model answer. Same list as isDontKnow() in
+# mobile/web/patient_station/lib/probe-flow.mjs.
+DONT_KNOW = (
+    "لا اعلم", "لا اعرف", "لا ادري", "ما بعرف", "ما اعرف", "مابعرف", "ما بعرفش",
+    "بعرفش", "مش عارف", "مش عارفه", "مش متاكد", "مش متاكده", "لست متاكدا",
+    "لا اعرف الاجابه", "لا اعلم الاجابه", "ما عندي اجابه", "لا يوجد",
+    "i don t know", "i dont know", "i do not know", "dont know", "don t know",
+    "do not know", "idk", "no idea", "i have no idea", "not sure", "i am not sure",
+    "i m not sure", "im not sure",
+)
+_DK_FILLERS = ("والله", "بصراحه", "للاسف", "sorry", "honestly", "really", "اسف", "اسفه")
+_DONT_KNOW = None
+
+
+def is_dont_know(answer_text):
+    """True when the answer says nothing but "I don't know" (or is empty)."""
+    global _DONT_KNOW
+    if _DONT_KNOW is None:
+        _DONT_KNOW = {prepare(p) for p in DONT_KNOW}
+    words = [w for w in prepare(answer_text).split() if w not in _DK_FILLERS]
+    return not words or " ".join(words) in _DONT_KNOW
+
+
 def score_answer(answer_text, key_points):
-    """Which key points the answer mentions. One hit per key point at most."""
-    session_data = {"submission": {"answer": prepare(answer_text)}}
+    """Which key points the answer mentions. One hit per key point at most.
+    "I don't know" (or nothing) is not matched at all: no key point is a hit."""
+    dont_know = is_dont_know(answer_text)
+    session_data = {"submission": {"answer": "" if dont_know else prepare(answer_text)}}
     hits = []
     for kp in key_points or []:
-        status, _ = _eval_submission(_prepared_rule(kp), session_data)
+        status, _ = (("missed", None) if dont_know
+                     else _eval_submission(_prepared_rule(kp), session_data))
         hits.append({"key": kp.get("key"), "label": kp.get("label"),
                      "hit": status == "earned"})
     return {"hits": hits,
@@ -232,6 +261,8 @@ def answer_view(row):
         "model_answer": row["model_answer"],
         "sources": row["sources"] or [],
         "flagged_keys": flagged_keys(row.get("review_flags")),
+        # Not stored: read from the answer itself (no key point is offered for a flag).
+        "dont_know": is_dont_know(row["answer_text"]),
     }
 
 

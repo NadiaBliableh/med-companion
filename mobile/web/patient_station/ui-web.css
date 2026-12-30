@@ -496,16 +496,46 @@ body.xr-on #probePanel { visibility: hidden !important; }
 body.in-app #insideOverlay .insideBar { padding-left: calc(64px + env(safe-area-inset-left)); }
 body.xr-on #insideOverlay { display: none; }
 
-/* "What did I forget to ask?" (report, practice only): feedback rows, no score. */
+/* "What did I forget to ask?" (report, practice only): two groups, one line per heading. */
 .repHistory .repMeta { line-height: 1.5; }
 .repHistory .hrEn { text-align: left; font-size: 12px; }
+.repHistory .hrGroup { margin-top: 8px; }
+.repHistory .hrGroupTitle { font-size: 13px; font-weight: 700; padding: 4px 0; }
+.repHistory .hr-missed .hrGroupTitle { color: #e0b15a; }
+.repHistory .hr-asked .hrGroupTitle { color: #6fcf8a; }
 .repHistory .hrItem { display: block; width: 100%; text-align: start; font: inherit; color: inherit;
-  background: none; border: 0; border-bottom: 1px solid var(--line, rgba(255,255,255,.08)); padding: 6px 0; }
-.repHistory .hrItem .rtop { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  background: none; border: 0; border-bottom: 1px solid var(--line, rgba(255,255,255,.08)); padding: 7px 0;
+  border-radius: 0; min-height: 0; }
+.repHistory .hrLine { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; min-width: 0; }
+.repHistory .hrFirst { flex: 0 1 auto; font-size: 14px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.repHistory .hrSecond { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  font-size: 12px; color: var(--muted); }
+.repHistory .hrMore { flex: 0 0 auto; color: var(--muted); font-size: 12px; }
 .repHistory button.hrItem { cursor: pointer; }
+.repHistory button.hrItem[aria-expanded="true"] .hrMore { transform: rotate(180deg); }
 .repHistory button.hrItem:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.repHistory .hr-missed .hrChip { color: #e0b15a; }
-.repHistory .hr-asked .hrChip { color: #6fcf8a; }
-.repHistory .hrQuestion { display: block; margin-top: 4px; line-height: 1.5; }
+.repHistory .hrQuestion { display: block; margin-top: 4px; line-height: 1.5; white-space: normal; font-size: 13px; }
 .repHistory .hrQuestion[hidden] { display: none; }
 .repHistory .hrQ { display: block; }
+
+/* Report in two blocks: "counts in the score" (open) and "for learning" (closed). */
+.repBlock { border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+.repBlock.repCounts { border-color: var(--accent); }
+.repBlockHead { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; min-height: 44px;
+  justify-content: center; cursor: pointer; list-style: none; position: relative; padding-inline-end: 34px; }
+.repBlockHead::-webkit-details-marker { display: none; }
+.repBlockHead::after { content: '▾'; position: absolute; inset-inline-end: 12px; top: 50%;
+  transform: translateY(-50%); color: var(--muted); }
+.repBlock[open] > .repBlockHead::after { transform: translateY(-50%) rotate(180deg); }
+.repBlockHead:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+.repBlockTitle { font-size: 15px; font-weight: 700; }
+.repCounts .repBlockTitle { color: var(--accent); }
+.repBlockSub { font-size: 12px; color: var(--muted); }
+.repBlockBody { display: flex; flex-direction: column; gap: 10px; padding: 2px 12px 12px; }
+.repBlock .biA, .repBlock .biB { white-space: nowrap; display: inline-block; }
+.repBlock .biB { font-weight: 400; opacity: .85; }
+.repLearnNote { font-weight: 400; line-height: 1.5; }
+.repPassRule { margin-top: 4px; color: var(--text); }
+.probeItem .pHit.plain { color: var(--text); }
+.probeItem .pDontKnow { font-weight: 400; color: var(--muted); }
+#probePanel .ppBtns button.ppSkipQ[hidden] { display: none; }
