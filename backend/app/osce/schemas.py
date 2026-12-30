@@ -481,6 +481,15 @@ class ExaminerOverrideResponse(BaseModel):
     created_at: str
 
 
+class HistoryHeading(BaseModel):
+    id: str
+    asked: bool
+
+
+class HistoryReview(BaseModel):
+    headings: list[HistoryHeading] = []
+
+
 class FinalReportResponse(BaseModel):
     # الدرجة الآلية: البنود الآلية فقط (بنود الممتحن خارجها حتى يوجد مصحّح لها).
     current_score: float
@@ -515,6 +524,9 @@ class FinalReportResponse(BaseModel):
     # "Inside the patient" view: only whether one exists for this submitted practice
     # session. The view itself comes from GET /sessions/{id}/inside-patient.
     inside_patient_available: bool = False
+    # "What did I forget to ask?": history headings, asked or not asked. Feedback only
+    # (no part in the score). None unless the session is submitted and in practice mode.
+    history_review: HistoryReview | None = None
     # اقتراح الذكاء الاصطناعي (خارج الدرجة): None حين الخاصية مطفأة، أو الجلسة
     # ليست تدريبًا، أو لا يوجد ما يُقترح عليه. جزء الإجابات في GET /report فقط.
     ai_review: AiReview | None = None

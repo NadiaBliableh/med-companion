@@ -298,3 +298,72 @@ test('css: AI suggestion classes exist', () => {
     assert.ok(STATION_CSS.includes(c), c);
   }
 });
+
+// ----- «ماذا فاتني أن أسأل؟» (rep.history_review): للمراجعة فقط، خارج الدرجة -----
+import { HISTORY_TEXT, historyReview } from '../../mobile/web/patient_station/lib/report-view.mjs';
+
+const HISTORY_IDS = ['presenting_complaint', 'associated_symptoms', 'past_history', 'medications',
+                     'allergies', 'family_history', 'lifestyle', 'home_life', 'ideas_concerns'];
+
+test('history review: no block (exam, old report, empty) gives no section', () => {
+  assert.equal(historyReview({}), null);
+  assert.equal(historyReview({ history_review: null }), null);
+  assert.equal(historyReview({ history_review: { headings: [] } }), null);
+  assert.equal(historyReview({ history_review: { headings: [{ id: 'unknown_heading', asked: false }] } }), null);
+});
+
+test('history review: asked and not asked rows; a question only for a missed heading', () => {
+  const h = historyReview({ history_review: { headings: [
+    { id: 'presenting_complaint', asked: true }, { id: 'home_life', asked: false },
+    { id: 'made_up', asked: false }, { id: 'allergies', asked: 'yes' }] } });
+  assert.deepEqual(h.rows.map(r => r.id), ['presenting_complaint', 'home_life', 'allergies']);
+  assert.equal(h.missed, 2);                       // asked must be exactly true
+  assert.equal(h.allAskedText, '');
+  assert.equal(h.rows[0].question, null);
+  assert.match(h.rows[0].chip, /^✓ /);
+  assert.match(h.rows[1].chip, /^✗ /);
+  assert.equal(h.rows[1].question.en, HISTORY_TEXT.headings.home_life.q.en);
+  assert.equal(h.rows[1].label, 'البيت والحياة اليومية · Home and daily life');
+  const all = historyReview({ history_review: { headings: [{ id: 'allergies', asked: true }] } });
+  assert.equal(all.missed, 0);
+  assert.ok(all.allAskedText.includes('Every heading'));
+});
+
+test('history review: every server heading has a name and one question, Arabic and English', () => {
+  assert.deepEqual(Object.keys(HISTORY_TEXT.headings), HISTORY_IDS);
+  const server = read('../../../backend/app/osce/history_review.py');
+  for (const id of HISTORY_IDS) {
+    assert.ok(server.includes('("' + id + '"'), id);
+    const t = HISTORY_TEXT.headings[id];
+    assert.ok(t.ar && t.en && t.q.ar && t.q.en, id);
+    assert.ok(t.q.ar.trim().endsWith('؟') && t.q.en.trim().endsWith('?'), id);   // one question
+  }
+  assert.match(HISTORY_TEXT.title, /لا يدخل في الدرجة/);
+  assert.match(HISTORY_TEXT.note.en, /does not change the score or the pass mark/);
+});
+
+test('history review: texts are gender-neutral and name no disease', () => {
+  const all = JSON.stringify(HISTORY_TEXT);
+  for (const w of ['عزيزي', 'عزيزتي', 'الطالب ', 'الطالبة', 'سألتَ', 'سألتِ', 'نسيتَ', 'نسيتِ', 'STEMI', 'infarction']) {
+    assert.ok(!all.includes(w), w);
+  }
+});
+
+test('page: the section is built only from the server block and never touches the score', () => {
+  assert.match(STATION_HTML, /const histSec = historySectionNode\(rep\);\s*if \(histSec\) m\.appendChild\(histSec\);/);
+  const fn = STATION_HTML.slice(STATION_HTML.indexOf('function historySectionNode'),
+                                STATION_HTML.indexOf('function probeSectionNode'));
+  assert.match(fn, /if \(!h\) return null;/);
+  assert.ok(!/current_score|pass_mark|fmtPoints|domainTotals|apiFetch|sessionId/.test(fn));
+  assert.match(fn, /q\.hidden = true/);                    // the question is hidden until a tap
+  assert.match(fn, /aria-expanded/);
+  // only inside the final report: not in the live panel or the end form
+  assert.equal(STATION_HTML.split('historySectionNode(').length - 1, 2);
+  assert.ok(STATION_HTML.indexOf('function showReport') < STATION_HTML.indexOf('const histSec'));
+});
+
+test('css: history review classes exist', () => {
+  for (const c of ['.repHistory .hrItem', '.hr-missed .hrChip', '.hrQuestion[hidden]']) {
+    assert.ok(STATION_CSS.includes(c), c);
+  }
+});

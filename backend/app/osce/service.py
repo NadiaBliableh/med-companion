@@ -30,7 +30,7 @@ from app.config import settings
 from app.database import get_connection
 from psycopg.types.json import Json
 
-from app.osce import ai_grader, auscultation, probe, protocol, voices
+from app.osce import ai_grader, auscultation, history_review, probe, protocol, voices
 from app.osce.scoring import evaluate, final_result
 
 # تحت uvicorn.error حتى يظهر في سجلات الخادم (docker compose logs api) بمستوى
@@ -1636,6 +1636,8 @@ def _present_report(conn, session_id, report):
     # "Inside the patient": the report says only that a view exists (practice, submitted).
     from app.osce import inside_patient          # late import: that module imports this one
     report["inside_patient_available"] = inside_patient.available(conn, session_id)
+    # "What did I forget to ask?": feedback only, practice and submitted (else None).
+    report["history_review"] = history_review.report_block(conn, session_id)
     # اقتراح الذكاء الاصطناعي لبنود الممتحن: قسم مستقل خارج الدرجة (None والخاصية
     # مطفأة). جزء إجابات أسئلة الفاحص يُضاف في get_report لصاحب الطلب.
     report["ai_review"] = ai_grader.report_block(conn, session_id)

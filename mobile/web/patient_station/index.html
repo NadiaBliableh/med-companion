@@ -28,7 +28,7 @@
              itemOutcome, evidenceParts, safeUrl, lessonIdOk, domainTotals,
              criticalMissed, examinerItems, autoScoreNote, PROBE_TITLE, probeItems, probeSummary,
              probeHitRows, probeInputLabel, probeSources,
-             AI_TEXT, aiRubric, aiProbe, aiPending } from "./lib/report-view.mjs";
+             AI_TEXT, aiRubric, aiProbe, aiPending, HISTORY_TEXT, historyReview } from "./lib/report-view.mjs";
     import { PROBE_TEXT, PROBE_DEFAULT_SECONDS, PROBE_MAX_CHARS, probeOfferable, nextQuestion,
              questionCounter, probeSeconds, secondsLeft, examinerAvatarEntry,
              examinerPlacement, probeFlagRows, probeFlagRequest } from "./lib/probe-flow.mjs";
@@ -825,6 +825,40 @@
       return sc;
     }
 
+    /** «ماذا فاتني أن أسأل؟»: عناوين التاريخ المرضي (تدريب وبعد التسليم فقط، خارج الدرجة).
+     *  العنوان الذي لم يُسأل عنه زر: الضغط يعرض سؤالًا واحدًا مناسبًا أو يخفيه. */
+    function historySectionNode(rep) {
+      const h = historyReview(rep);
+      if (!h) return null;
+      const sc = el('div', 'repSection repHistory');
+      sc.appendChild(el('h3', '', HISTORY_TEXT.title));
+      sc.appendChild(el('div', 'repMeta', HISTORY_TEXT.note.ar));
+      const en = el('div', 'repMeta hrEn', HISTORY_TEXT.note.en); en.dir = 'ltr'; sc.appendChild(en);
+      if (h.allAskedText) sc.appendChild(el('div', 'repMeta hrAll', h.allAskedText));
+      h.rows.forEach(r => {
+        const row = el(r.asked ? 'div' : 'button', 'repItem ritem hrItem ' + (r.asked ? 'hr-asked' : 'hr-missed'));
+        const top = el('span', 'rtop');
+        top.appendChild(el('span', 'rlabel', r.label));
+        top.appendChild(el('span', 'st hrChip', r.chip));
+        row.appendChild(top);
+        if (!r.asked) {
+          row.type = 'button';
+          row.setAttribute('aria-expanded', 'false');
+          const q = el('span', 'hrQuestion'); q.hidden = true;
+          q.appendChild(el('span', 'hrQ', HISTORY_TEXT.questionPrefix.ar + r.question.ar));
+          const qe = el('span', 'hrQ hrEn', HISTORY_TEXT.questionPrefix.en + r.question.en); qe.dir = 'ltr';
+          q.appendChild(qe);
+          row.appendChild(q);
+          row.addEventListener('click', () => {
+            q.hidden = !q.hidden;
+            row.setAttribute('aria-expanded', String(!q.hidden));
+          });
+        }
+        sc.appendChild(row);
+      });
+      return sc;
+    }
+
     /** قسم أسئلة الفاحص في التقرير (تدريبي، خارج الدرجة)، ومعه اقتراح كل نقطة إن وُجد. */
     function probeSectionNode(rep) {
       const pItems = probeItems(rep);
@@ -956,6 +990,9 @@
         items.forEach(it => sc.appendChild(reportItemRow(it, siteNames, rep.prep_lesson_id)));
         m.appendChild(sc);
       });
+      // «ماذا فاتني أن أسأل؟»: للمراجعة فقط، تدريب وبعد التسليم (يظهر فقط إن أرسله الخادم).
+      const histSec = historySectionNode(rep);
+      if (histSec) m.appendChild(histSec);
       // يقيّمها الممتحن: علامتها القصوى فقط، خارج الدرجة الآلية (تبقى محفوظة لمصحّح لاحق).
       const exItems = examinerItems(rep);
       if (exItems.length) {

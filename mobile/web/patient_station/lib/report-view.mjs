@@ -310,3 +310,81 @@ export function aiPending(rep) {
   return !!(a && ((a.rubric && a.rubric.status === 'pending')
                || (a.probe && a.probe.status === 'pending')));
 }
+
+// ----------------------------------------------------------------------------
+// «ماذا فاتني أن أسأل؟» (rep.history_review): عناوين التاريخ المرضي، سُئل عنها أم لا.
+// للمراجعة فقط: خارج الدرجة وحد النجاح. الخادم يرسل معرّف العنوان و asked فقط، بعد
+// التسليم وفي وضع التدريب؛ الأسماء والسؤال المقترح نصوص ثابتة هنا (عربي وإنجليزي،
+// محايدة للجنسين). needs_review: صياغة الأسئلة يراجعها طبيب.
+// ----------------------------------------------------------------------------
+
+export const HISTORY_TEXT = {
+  title: 'ماذا فاتني أن أسأل؟ (What did I forget to ask?) — للمراجعة فقط، لا يدخل في الدرجة',
+  note: {
+    ar: 'عناوين التاريخ المرضي التي كان لدى المريض جواب عنها. الضغط على عنوان لم يُسأل عنه يعرض سؤالًا واحدًا مناسبًا. هذه الملاحظات لا تغيّر الدرجة ولا حد النجاح.',
+    en: 'The history headings this patient had an answer for. Tap a heading that was not asked to see one good question. This feedback does not change the score or the pass mark.',
+  },
+  asked:    { mark: '✓', ar: 'سُئل عنه', en: 'Asked' },
+  notAsked: { mark: '✗', ar: 'لم يُسأل عنه', en: 'Not asked' },
+  questionPrefix: { ar: 'سؤال مناسب: ', en: 'A good question: ' },
+  allAsked: { ar: 'كل العناوين سُئل عنها.', en: 'Every heading was asked about.' },
+  headings: {
+    presenting_complaint: {
+      ar: 'الشكوى الحالية', en: 'Presenting complaint',
+      q: { ar: 'متى بدأت المشكلة، وكيف تغيّرت منذ ذلك الوقت؟',
+           en: 'When did this start, and how has it changed since then?' } },
+    associated_symptoms: {
+      ar: 'الأعراض المرافقة ومراجعة الأجهزة', en: 'Associated symptoms and systems review',
+      q: { ar: 'هل ظهرت أعراض أخرى معها، مثل حرارة أو غثيان أو ضيق نفس؟',
+           en: 'Have you noticed anything else with it, such as fever, nausea or breathlessness?' } },
+    past_history: {
+      ar: 'التاريخ المرضي والجراحي السابق', en: 'Past medical and surgical history',
+      q: { ar: 'هل عندك أمراض مزمنة، أو أُجريت لك عمليات من قبل؟',
+           en: 'Do you have any long-term conditions, or have you had any operations?' } },
+    medications: {
+      ar: 'الأدوية', en: 'Medication',
+      q: { ar: 'ما الأدوية التي تؤخذ بانتظام، ومنها ما يُشترى بلا وصفة؟',
+           en: 'Which medicines do you take regularly, including ones bought without a prescription?' } },
+    allergies: {
+      ar: 'الحساسية', en: 'Allergies',
+      q: { ar: 'هل عندك حساسية من أي دواء، وماذا حدث وقتها؟',
+           en: 'Are you allergic to any medicine, and what happened when you took it?' } },
+    family_history: {
+      ar: 'التاريخ العائلي', en: 'Family history',
+      q: { ar: 'هل في العائلة مشكلة مشابهة، أو أمراض مزمنة معروفة؟',
+           en: 'Does anything similar, or any long-term illness, run in the family?' } },
+    lifestyle: {
+      ar: 'التدخين والكحول والعمل', en: 'Smoking, alcohol and work',
+      q: { ar: 'هل هناك تدخين أو كحول؟ وما طبيعة العمل؟',
+           en: 'Do you smoke or drink alcohol? And what work do you do?' } },
+    home_life: {
+      ar: 'البيت والحياة اليومية', en: 'Home and daily life',
+      q: { ar: 'من يسكن معك في البيت، وكيف تسير أمورك اليومية؟',
+           en: 'Who is at home with you, and how are you managing day to day?' } },
+    ideas_concerns: {
+      ar: 'أفكار المريض ومخاوفه وتوقعاته', en: 'Ideas, concerns and expectations',
+      q: { ar: 'ما أكثر ما يقلقك في هذه المشكلة؟',
+           en: 'What worries you most about this?' } },
+  },
+};
+
+/** قسم «ماذا فاتني أن أسأل؟»: {rows, missed, allAskedText} أو null (لا قسم: اختبار، تقرير
+ *  قديم، أو لا عناوين). عنوان لا نعرفه يُهمل. السؤال المقترح للعنوان الذي لم يُسأل عنه فقط. */
+export function historyReview(rep) {
+  const h = rep && rep.history_review;
+  if (!h || !Array.isArray(h.headings)) return null;
+  const rows = [];
+  h.headings.forEach(x => {
+    const t = x && HISTORY_TEXT.headings[x.id];
+    if (!t) return;
+    const asked = x.asked === true;
+    const s = asked ? HISTORY_TEXT.asked : HISTORY_TEXT.notAsked;
+    rows.push({ id: x.id, asked, label: t.ar + ' · ' + t.en,
+                chip: s.mark + ' ' + s.ar + ' · ' + s.en,
+                question: asked ? null : { ar: t.q.ar, en: t.q.en } });
+  });
+  if (!rows.length) return null;
+  const missed = rows.filter(r => !r.asked).length;
+  return { rows, missed,
+           allAskedText: missed ? '' : HISTORY_TEXT.allAsked.ar + ' · ' + HISTORY_TEXT.allAsked.en };
+}
