@@ -133,8 +133,15 @@ def test_after_submission_practice():
         check("view: title in Arabic and English", case["title"]["ar"] and case["title"]["en"])
         check("view says a model exists", out["has_model"] is True)
 
+        check("view: step 3 follows this patient (neck and jaw)",
+              "neck and jaw" in case["steps"][2][1] and "arm" not in case["steps"][2][1], case["steps"][2][1])
+
         glb = inside_patient.get_model(sid, a)
         check("model: a binary glTF file", glb[:4] == b"glTF" and len(glb) > 100000, len(glb))
+        names = {n.get("name") for n in json.loads(glb[20:20 + int.from_bytes(glb[12:16], "little")])["nodes"]}
+        check("model: part names are neutral (nothing about the diagnosis)",
+              {"organ", "part", "bones", "around", "area", "mark"} <= names
+              and not names & {"heart", "lad", "lungs", "zone", "blockage"}, sorted(n for n in names if n))
 
         # through the router: private cache headers
         r = Response()

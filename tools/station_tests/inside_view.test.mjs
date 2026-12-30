@@ -14,6 +14,8 @@ import { INSIDE_TEXT, INSIDE_LAYOUT, insideOfferable, viewSteps, viewTitle, crea
          placePanelBeside, turnByStick, insidePanelHtml, wrapText, bodyViewerUrl, viewerMessage,
          caseLoadMessage } from '../../mobile/web/patient_station/lib/inside-view.mjs';
 import { createInsideVrView, insidePanelCss } from '../../mobile/web/patient_station/lib/inside-vr.mjs';
+import { createInsideVrEntry, vrRefusalKey, INSIDE_VR_SESSION } from '../../mobile/web/patient_station/lib/inside-vr-entry.mjs';
+import { createInsidePatient } from '../../mobile/web/patient_station/lib/inside-patient-3d.mjs';
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url));
 const read = (p) => readFileSync(path(p), 'utf8');
@@ -132,7 +134,7 @@ test('texts: same keys in Arabic and English, and the note is exactly as asked',
 });
 
 test('wrapText: lines never longer than asked, no word lost', () => {
-  const t = 'Pain: heart muscle without oxygen sends pain signals. The brain feels them as heavy central chest pain.';
+  const t = 'A step text of ordinary length for the panel. It has two sentences and is cut into short lines here.';
   const lines = wrapText(t, 34);
   assert.ok(lines.length >= 3);
   assert.ok(lines.every(l => l.length <= 34));
@@ -350,4 +352,203 @@ test('body viewer: the two additions are in the shipped viewer and in its source
   }
   const readme = read('../../mobile/web/body_explorer/README.md');
   assert.ok(readme.includes('?mode=case') && readme.includes('case.load {case, step?}'));
+});
+
+// ------------------------------------------------------------------ neutral part names (public code says nothing about the diagnosis)
+const MODEL_PARTS = ['organ', 'part', 'bones', 'around', 'area', 'mark'];
+
+test('model builder: part names are neutral, and the public file names no organ, vessel or finding', () => {
+  const src = read('../../mobile/web/patient_station/lib/inside-patient-3d.mjs');
+  for (const n of MODEL_PARTS) assert.ok(src.includes("'" + n + "'"), n);
+  assert.doesNotMatch(src, /heart|\blad\b|lung|blockage|blocked|ventric|pulmonary|coronary|artery|infarct|stemi|zone/i);
+  for (const f of ['../../mobile/web/patient_station/lib/inside-view.mjs', '../../mobile/web/patient_station/lib/inside-vr.mjs',
+                   '../../mobile/web/patient_station/lib/inside-vr-entry.mjs', '../../mobile/web/patient_station/inside_preview.html']) {
+    assert.doesNotMatch(read(f), /\blad\b|blockage|ventric|pulmonary trunk|coronary|infarct|stemi/i, f);
+  }
+});
+
+test('model builder: the private model has exactly the parts the builder asks for', () => {
+  const glb = readFileSync(path('../../backend/app/osce/inside_patient/abu_ahmad_stemi.inside.glb'));
+  assert.equal(glb.toString('latin1', 0, 4), 'glTF');
+  const json = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+  const names = json.nodes.map(n => n.name).filter(Boolean);
+  for (const n of MODEL_PARTS) assert.ok(names.includes(n), 'model part ' + n);
+  for (const old of ['heart', 'lad', 'lungs', 'zone', 'blockage']) assert.ok(!names.includes(old), 'old name ' + old);
+});
+
+test('model builder: step 0 shows the marked part alone, later steps add the area; a missing part is an error', () => {
+  const mk = () => { const o = new Obj(); o.material = { clone() { return { color: { set(c) { this.v = c; } }, dispose() {} }; } };
+    o.geometry = { computeBoundingSphere() {}, boundingSphere: { center: { clone: () => ({}) } }, dispose() {} }; return o; };
+  const parts = Object.fromEntries(MODEL_PARTS.map(n => [n, mk()]));
+  const scene = new Obj(); scene.getObjectByName = (n) => parts[n];
+  class Mesh extends Obj { constructor(g, m) { super(); this.geometry = g; this.material = m;
+    this.position.copy = () => ({ multiplyScalar() {} }); } }
+  const T3 = { Mesh, MeshBasicMaterial: class { constructor() {} dispose() {} } };
+  const v = createInsidePatient(T3, { scene });
+  assert.equal(parts.area.visible, false, 'step 0: no area');
+  v.setStep(2);
+  assert.equal(parts.area.visible, true);
+  assert.equal(v.step, 2);
+  v.setStep(0);
+  assert.equal(parts.area.visible, false);
+  const fresh = Object.fromEntries(MODEL_PARTS.map(n => [n, mk()]));
+  const broken = new Obj(); broken.getObjectByName = (n) => (n === 'mark' ? undefined : fresh[n]);
+  assert.throws(() => createInsidePatient(T3, { scene: broken }), /missing part mark/);
+});
+
+// ------------------------------------------------------------------ "See it in VR" from the report
+function vrRig(over = {}) {
+  const r = { log: [], states: [], returns: 0, asked: [], viewOpen: false, canStart: true, openResult: true };
+  r.session = { listeners: [], ended: 0,
+    addEventListener(n, f) { if (n === 'end') this.listeners.push(f); },
+    removeEventListener(n, f) { const i = this.listeners.indexOf(f); if (i >= 0) this.listeners.splice(i, 1); },
+    end() { this.ended++; const l = [...this.listeners]; return Promise.resolve().then(() => l.forEach(f => f())); },
+    _drop() { [...this.listeners].forEach(f => f()); } };              // the headset was taken off
+  r.xr = { requestSession: (mode, init) => { r.log.push('request'); r.asked.push([mode, init]); return r.request ? r.request() : Promise.resolve(r.session); } };
+  r.e = createInsideVrEntry({
+    xr: () => r.xr,
+    canStart: () => r.canStart,
+    bindSession: async () => { r.log.push('bind'); if (r.failBind) throw new Error('bind'); },
+    waitPose: async () => { r.log.push('pose'); },
+    prepare: () => r.log.push('prepare'),
+    restore: () => r.log.push('restore'),
+    openView: async () => { r.log.push('open'); r.viewOpen = r.openResult; return r.openResult; },
+    closeView: () => { if (r.viewOpen) { r.viewOpen = false; r.log.push('close'); r.e.viewClosed(); } },
+    onReturn: () => { r.returns++; },
+    onState: (s, key) => r.states.push(key ? s + ':' + key : s),
+    ...over,
+  });
+  return r;
+}
+
+test('VR from the report: the session is asked for inside the tap itself, then the view opens directly', async () => {
+  const r = vrRig();
+  const p = r.e.enter();
+  assert.deepEqual(r.log, ['request'], 'requestSession before anything is awaited');
+  assert.deepEqual(r.asked[0], ['immersive-vr', INSIDE_VR_SESSION]);
+  assert.equal(r.e.state, 'starting');
+  assert.equal(await p, 'open');
+  assert.deepEqual(r.log, ['request', 'prepare', 'bind', 'pose', 'open']);
+  assert.deepEqual(r.states, ['starting', 'open']);
+  assert.equal(r.returns, 0);
+});
+
+test('VR from the report: a second tap while it starts or is open does nothing', async () => {
+  const r = vrRig();
+  const p = r.e.enter();
+  assert.equal(await r.e.enter(), 'busy');
+  await p;
+  assert.equal(await r.e.enter(), 'busy');
+  assert.equal(r.asked.length, 1, 'one session only');
+});
+
+test('VR from the report: closing the view leaves VR and returns to the report', async () => {
+  const r = vrRig();
+  await r.e.enter();
+  r.viewOpen = false; r.e.viewClosed();                 // the Close button on the in-world panel
+  assert.equal(r.session.ended, 1);
+  await flush();
+  assert.equal(r.e.state, 'idle');
+  assert.equal(r.returns, 1);
+  assert.deepEqual(r.log.slice(-1), ['restore']);
+  assert.equal(r.session.listeners.length, 0, 'no listener left on the session');
+  assert.equal(await r.e.enter(), 'open', 'it can be opened again');
+});
+
+test('VR from the report: leaving VR any other way closes the view and returns to the report', async () => {
+  const r = vrRig();
+  await r.e.enter();
+  r.session._drop();
+  assert.equal(r.viewOpen, false);
+  assert.deepEqual(r.log.slice(-2), ['close', 'restore']);
+  assert.equal(r.session.ended, 0, 'an ended session is not ended again');
+  assert.equal(r.e.state, 'idle'); assert.equal(r.returns, 1);
+  assert.deepEqual(r.states, ['starting', 'open', 'idle']);
+});
+
+test('VR from the report: a refused session keeps the report, says why, and nothing of the station is touched', async () => {
+  for (const [name, key] of [['NotAllowedError', 'vrRefused'], ['SecurityError', 'vrRefused'], ['InvalidStateError', 'vrRefused'], ['NotSupportedError', 'vrNotSupported']]) {
+    const r = vrRig(); r.request = () => Promise.reject(Object.assign(new Error('x'), { name }));
+    assert.equal(await r.e.enter(), 'refused');
+    assert.deepEqual(r.log, ['request'], 'no prepare, no view');
+    assert.deepEqual(r.states, ['starting', 'idle:' + key]);
+    assert.ok(INSIDE_TEXT.ar[key] && INSIDE_TEXT.en[key]);
+    assert.equal(r.e.state, 'idle');
+    r.request = null;
+    assert.equal(await r.e.enter(), 'open', 'a later tap works');
+  }
+  const t = vrRig(); t.request = () => { throw Object.assign(new Error('x'), { name: 'SecurityError' }); };
+  assert.equal(await t.e.enter(), 'refused');
+  assert.deepEqual(t.states, ['idle:vrRefused']);
+  assert.equal(vrRefusalKey(null), 'vrRefused');
+});
+
+test('VR from the report: no WebXR, or the page is not ready -> nothing is asked', async () => {
+  const a = vrRig({ xr: () => undefined });
+  assert.equal(await a.e.enter(), 'unavailable');
+  const b = vrRig(); b.canStart = false;
+  assert.equal(await b.e.enter(), 'unavailable');
+  assert.deepEqual(b.log, []);
+  assert.deepEqual(b.states, ['idle:vrFailed']);
+});
+
+test('VR from the report: the renderer or the view fails -> VR is left and the report is back with a message', async () => {
+  const a = vrRig(); a.failBind = true;
+  assert.equal(await a.e.enter(), 'failed'); await flush();
+  assert.equal(a.session.ended, 1);
+  assert.deepEqual(a.log, ['request', 'prepare', 'bind', 'restore']);
+  assert.deepEqual(a.states, ['starting', 'idle:vrFailed']);
+  assert.equal(a.returns, 1);
+  const b = vrRig(); b.openResult = false;
+  assert.equal(await b.e.enter(), 'failed'); await flush();
+  assert.equal(b.session.ended, 1);
+  assert.deepEqual(b.states, ['starting', 'idle:vrFailed']);
+  assert.deepEqual(b.log.slice(-1), ['restore']);
+});
+
+test('VR from the report: the session ends while it is still starting -> clean, and a late view is closed', async () => {
+  let go;
+  const r = vrRig({ waitPose: () => new Promise(res => { go = res; }) });
+  const p = r.e.enter(); await flush();
+  r.session._drop();
+  assert.equal(r.e.state, 'idle'); assert.equal(r.returns, 1);
+  go();
+  assert.equal(await p, 'ended');
+  assert.ok(!r.log.includes('open'), 'the view is not opened after VR ended');
+  assert.deepEqual(r.states, ['starting', 'idle']);
+});
+
+test('page (report): "See it in VR" beside the screen button, only on a device with immersive VR, entered from the tap', () => {
+  assert.equal(INSIDE_TEXT.ar.seeInVr, 'شوفه بالـVR');
+  assert.equal(INSIDE_TEXT.en.seeInVr, 'See it in VR');
+  const show = STATION_HTML.slice(STATION_HTML.indexOf('function showReport(rep)'), STATION_HTML.indexOf('function offerProbeOrReport'));
+  assert.match(show, /insideVrOffer\(row, m, btns\);/);
+  const offer = STATION_HTML.slice(STATION_HTML.indexOf('function insideVrOffer('), STATION_HTML.indexOf("if (_params.get('dev') === '1') window.__inside"));
+  assert.match(offer, /btn\.hidden = true;/, 'hidden until the browser says VR is supported');
+  assert.match(offer, /immersiveVrSupported\(\)\.then\(ok => \{ if \(ok && btn\.isConnected && insideVrCanStart\(\)\) btn\.hidden = false; \}\);/);
+  assert.match(offer, /btn\.addEventListener\('click', \(\) => \{ _insideVrUi = \{ btn, note \}; _insideEntry\.enter\(\); \}\);/, 'no await before the request');
+  const css = read('../../mobile/web/patient_station/ui-web.css');
+  assert.match(css, /\.repInsideBtn\[hidden\], \.repInsideNote\[hidden\] \{ display: none; \}/);
+});
+
+test('page (VR from the report): no station, timer or microphone; the view closes back to the report', () => {
+  const can = STATION_HTML.slice(STATION_HTML.indexOf('function insideVrCanStart()'), STATION_HTML.indexOf('function insideWaitPose('));
+  assert.match(can, /!_probe && !sessionId/, 'only after the station has ended');
+  assert.match(can, /!r\.xr\.isPresenting/);
+  const entry = STATION_HTML.slice(STATION_HTML.indexOf('const _insideEntry = createInsideVrEntry({'), STATION_HTML.indexOf('function insideVrOffer('));
+  assert.match(entry, /stopAllAudio\('inside-vr'\);/);
+  assert.match(entry, /\[_monitorGroup, _chatGroup, _exitConfirm\]/, 'the station panels are hidden');
+  assert.match(entry, /overlay\(\)\.hidden = false;/);
+  assert.match(STATION_HTML, /if \(_insideOnly\) objs\.length = 0;/, 'only the view panel answers the trigger');
+  // the grip taps the talk button, and there is none without a session (the entry needs the station to be over)
+  const target = STATION_HTML.slice(STATION_HTML.indexOf('function talkTarget()'), STATION_HTML.indexOf('function talkTap()'));
+  assert.match(target, /if \(!sessionId\) return null;/);
+  assert.match(STATION_HTML, /c\.userData\.stethUsed = !_insideOnly && \(sanitizerVrSelect\(c\) \|\| stethVrSelect\(c\)\);/);
+  assert.match(STATION_HTML, /if \(_insideOnly\) _insideEntry\.viewClosed\(\);/);
+  // the submit and examiner flow is as it was
+  const end = STATION_HTML.slice(STATION_HTML.indexOf('function endStationFlow()'), STATION_HTML.indexOf('function studentDir()'));
+  assert.match(end, /try \{ ses\.end\(\); \} catch \(e\) \{ once\(\); \}/);
+  assert.doesNotMatch(end, /inside/i);
+  const submit = STATION_HTML.slice(STATION_HTML.indexOf('async function submitStation()'), STATION_HTML.indexOf('function lessonLink('));
+  assert.doesNotMatch(submit, /inside/i);
 });

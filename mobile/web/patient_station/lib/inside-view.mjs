@@ -21,6 +21,11 @@ export const INSIDE_TEXT = {
     turnRight: 'تدوير لليمين',
     turnHint: 'العصا اليمنى تدير النموذج.',
     offerVr: 'داخل جسم المريض',
+    seeInVr: 'شوفه بالـVR',
+    vrStarting: 'جارٍ الدخول إلى VR…',
+    vrRefused: 'لم يُفتح VR. العرض متاح على الشاشة من زر «داخل جسم المريض».',
+    vrNotSupported: 'هذا الجهاز لا يفتح VR الآن. العرض متاح على الشاشة من زر «داخل جسم المريض».',
+    vrFailed: 'تعذّر فتح العرض داخل VR. العرض متاح على الشاشة من زر «داخل جسم المريض».',
   },
   en: {
     open: 'Inside the patient',
@@ -38,6 +43,11 @@ export const INSIDE_TEXT = {
     turnRight: 'Turn right',
     turnHint: 'The right thumbstick turns the model.',
     offerVr: 'Inside the patient',
+    seeInVr: 'See it in VR',
+    vrStarting: 'Entering VR…',
+    vrRefused: 'VR did not open. The view is available on the screen with the "Inside the patient" button.',
+    vrNotSupported: 'This device cannot open VR now. The view is available on the screen with the "Inside the patient" button.',
+    vrFailed: 'The view could not be opened in VR. It is available on the screen with the "Inside the patient" button.',
   },
 };
 

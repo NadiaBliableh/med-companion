@@ -518,6 +518,25 @@ test('the old automatic mode, its settings and its texts are removed from the pa
   assert.deepEqual(Object.keys(mic).filter(k => k !== '_note').sort(), ['maxSeconds', 'warnSeconds']);
 });
 
+test('the longest recording is 3 minutes in the module, the layout file and the page default; the warning stays', async () => {
+  assert.equal(TALK_LIMITS.maxMs, 180000);
+  assert.equal(TALK_LIMITS.warnMs, 20000);
+  const mic = JSON.parse(LAYOUT_JSON).mic;
+  assert.equal(mic.maxSeconds, 180); assert.equal(mic.warnSeconds, 20);
+  assert.match(STATION_HTML, /mic: \{ maxSeconds: 180, warnSeconds: 20 \}/);
+  // default limits: no warning at 2:39, the warning from 2:40, sent by itself at 3:00
+  const w = world();
+  w.c.tap(); await flush(); w.advance(159000);
+  assert.equal(w.c.snapshot().warning, false);
+  w.advance(1400);
+  assert.equal(w.c.snapshot().warning, true);
+  assert.equal(w.c.state, 'recording');
+  assert.match(talkView(w.c.snapshot(), TALK_TEXT.ar, {}).warn, /ثانية/);
+  w.advance(20000); await flush();
+  assert.equal(w.uploads.length, 1, 'sent by itself at the limit');
+  assert.deepEqual(w.msgs, ['limit']);
+});
+
 test('page: the web button, the cancel button and the state line exist; taps use click, not press-and-hold', () => {
   assert.match(STATION_HTML, /id="micBtn"/);
   assert.match(STATION_HTML, /id="micCancel"/);

@@ -91,7 +91,7 @@
 
   "mic": {
     "_note": "The student starts and ends recording. maxSeconds: the recording is sent by itself at this length; warnSeconds: warning before it.",
-    "maxSeconds": 300,
+    "maxSeconds": 180,
     "warnSeconds": 20
   },
 

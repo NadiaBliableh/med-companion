@@ -472,6 +472,11 @@ body.xr-on #probePanel { visibility: hidden !important; }
 
 /* داخل جسم المريض: زر واضح في التقرير، ولوحة كاملة فيها عارض الجسم وزر إغلاق. */
 .repInsideBtn { display: block; width: 100%; min-height: 48px; margin: 12px 0 4px; font-size: 16px; font-weight: 700; }
+/* «شوفه بالـVR» بجانبه (يظهر فقط على جهاز يدعم VR)، وسطر يشرح إن لم يُفتح VR. */
+.repInsideRow { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.repInsideRow .repInsideBtn { flex: 1 1 220px; width: auto; margin: 0; }
+.repInsideBtn[hidden], .repInsideNote[hidden] { display: none; }
+.repInsideNote { margin: 0 0 6px; font-size: 14px; color: #e0b15a; }
 #insideOverlay { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--bg); }
 #insideOverlay .insideBar { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
   padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));

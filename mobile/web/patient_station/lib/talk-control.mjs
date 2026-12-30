@@ -9,7 +9,7 @@
 /** Limits. The server refuses audio above 25 MB (backend/app/osce/router.py, _MAX_AUDIO_BYTES);
  *  maxBytes stays under it. maxMs is the station's own cap, far below the size limit. */
 export const TALK_LIMITS = {
-  maxMs: 300000,        // 5 minutes: the recording is sent by itself here
+  maxMs: 180000,        // 3 minutes: the recording is sent by itself here
   warnMs: 20000,        // warning this long before maxMs
   maxBytes: 24 * 1024 * 1024,
   warnBytes: 22 * 1024 * 1024,

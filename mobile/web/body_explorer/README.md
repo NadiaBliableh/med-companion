@@ -37,6 +37,10 @@ Example: `?lang=ar&primary=6750A4&background=FFFBFE&surface=FFFFFF&text=1D1B20&r
 `{target:"body-explorer", type, payload}`: `structure.highlight {id}`, `structure.isolate {id}`,
 `systems.show {ids}`, `view.open {id,step}`, `case.open {case_key,step}`, `body.set {body}`, `view.reset`
 
+`structures.done {ids}` (added 2026-12-30): keeps those structures in colour and makes all others pale, for a lesson
+that builds something up. `structures.only {ids}`: shows only those structures. Each returns to normal when sent
+without `ids`. Answers: `structures.painted {count}` and `structures.shown {count}`. Unknown ids are ignored.
+
 `case.load {case, step?}` (added 2026-12-29): shows a case view passed in the message itself. `case` is one
 view object with the same fields as an entry of `cases.json` (`title`, `body`, `show`, `context`, `focus`,
 `steps`, `zone`, `marker`); it is ignored unless `case.steps` is an array. `step` is optional (default 0).

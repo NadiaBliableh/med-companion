@@ -38,6 +38,7 @@
              caseLoadMessage } from "./lib/inside-view.mjs";
     import { createInsideVrView, panelActionAtUV, insidePanelCss } from "./lib/inside-vr.mjs";
     import { createInsidePatient } from "./lib/inside-patient-3d.mjs";
+    import { createInsideVrEntry } from "./lib/inside-vr-entry.mjs";
 
     // سياق WebGL متوافق مع XR من لحظة إنشائه.
     // بدون هذا، three.js ينادي gl.makeXRCompatible() عند دخول VR، فيعيد Chrome
@@ -1028,9 +1029,12 @@
       // داخل جسم المريض: تدريب فقط، وبعد التسليم فقط (الخادم يقرّر؛ التقرير يحمل «موجود» لا أكثر).
       insideSetOffer(rep);
       if (_insideOffer) {
+        const row = el('div', 'repInsideRow');
         const ib = el('button', 'repInsideBtn', IT.open); ib.type = 'button';
         ib.addEventListener('click', () => insideOpen2d());
-        m.insertBefore(ib, btns);
+        row.appendChild(ib);
+        m.insertBefore(row, btns);
+        insideVrOffer(row, m, btns);                   // «شوفه بالـVR»: فقط على جهاز يدعم immersive-vr
       }
       if (probeOfferable(rep) && _lastSessionId && !_probe) {   // لمن تخطّى الأسئلة أو لم يكملها
         const pb = el('button', 'alt repProbeBtn', PROBE_TEXT.fromReport);
@@ -3210,7 +3214,7 @@
       chatPanel: { textureWidth: 1000, textureHeight: 900, paddingPx: 30,
                    titleFontPx: 32, turnFontPx: 34, roleFontPx: 26, statusFontPx: 28,
                    turnGapPx: 18, scrollStepPx: 240 },
-      mic: { maxSeconds: 300, warnSeconds: 20 },      // الحدّ الأقصى للتسجيل والتنبيه قبله (lib/talk-control.mjs)
+      mic: { maxSeconds: 180, warnSeconds: 20 },      // الحدّ الأقصى للتسجيل والتنبيه قبله (lib/talk-control.mjs)
       xr: { monitorWidth: 0.80, moveSpeed: 1.2, snapTurnDeg: 30,
             minPatientDistance: 0.5, maxPatientDistance: 4.0 },
       panel: { textureWidth: 1000, textureHeight: 900, paddingPx: 30, fontScale: 1.0,
@@ -3450,6 +3454,7 @@
       if (_exitSign) objs.push(_exitSign);
       if (_sanitizerHit) objs.push(_sanitizerHit);
       const insidePanel = _insideVr && _insideVr.panel;
+      if (_insideOnly) objs.length = 0;                  // العرض من التقرير: لا شيء من المحطة يستجيب
       if (insidePanel) objs.push(insidePanel);
       if (!objs.length) return null;
       const hit = ray.intersectObjects(objs, false)[0];
@@ -3951,9 +3956,8 @@
 
     // ------------------------------ داخل VR ------------------------------
     function insideCameraPose() {
-      const T = _THREE, r = head.renderer;
-      const cam = (r.xr && r.xr.isPresenting) ? r.xr.getCamera() : head.camera;
-      cam.updateMatrixWorld(true);
+      // كاميرا الصفحة نفسها: three.js ينسخ إليها وضع الرأس داخل XR مع إزاحة الـdolly (كما في xrSnapTurn).
+      const T = _THREE, cam = head.camera;
       const p = new T.Vector3(), f = new T.Vector3();
       cam.getWorldPosition(p); cam.getWorldDirection(f);
       return { position: { x: p.x, y: p.y, z: p.z }, forward: { x: f.x, z: f.z } };
@@ -3990,6 +3994,7 @@
           if (_insideVrEl) { _insideVrEl.remove(); _insideVrEl = null; }
           if (_insideRaf) { cancelAnimationFrame(_insideRaf); _insideRaf = 0; }
           try { renderChat3d(); } catch (e) {}
+          if (_insideOnly) _insideEntry.viewClosed();    // فُتح من التقرير: الإغلاق يخرج من VR ويرجع للتقرير
         },
       });
       _insideVr = view;
@@ -4003,6 +4008,75 @@
     }
     function insideCloseVr() { if (_insideVr) _insideVr.close(); }
     function insideVrTick(tMs) { if (_insideVr) _insideVr.update(tMs / 1000); }
+
+    // ------------------------------ من التقرير إلى VR بضغطة واحدة ------------------------------
+    // التسليم يُخرج من VR، فمن يتدرّب وحده لا يرى العرض هناك. الزر بجانب «داخل جسم المريض» في
+    // التقرير يدخل VR من الضغطة نفسها ويفتح العرض مباشرة. المحطة منتهية هنا: لا جلسة ولا مؤقّت
+    // ولا ميكروفون، ولوحات المحطة داخل العالم مخفيّة ولا تستجيب. إغلاق العرض أو الخروج من VR
+    // بأي طريقة يرجع للتقرير. المنطق في lib/inside-vr-entry.mjs.
+    let _insideOnly = false, _insideOnlyHid = [], _insideVrUi = null;
+    function insideVrCanStart() {
+      try {
+        const r = head && head.renderer;
+        return !!(_insideOffer && !_insideVr && !_probe && !sessionId && head.scene && _xrDolly
+          && r && r.xr && r.xr.enabled && !r.xr.isPresenting);
+      } catch (e) { return false; }
+    }
+    /** ينتظر أول إطار فيه وضع الرأس (المجسّم يوضع أمام الطالب حسبه)، وبحدّ أقصى ثانيتين. */
+    function insideWaitPose(ses) {
+      return new Promise((res) => {
+        let n = 0, done = false;
+        const fin = () => { if (!done) { done = true; res(); } };
+        const step = (t, frame) => {
+          if (done) return;
+          let pose = null;
+          try { pose = frame.getViewerPose(head.renderer.xr.getReferenceSpace()); } catch (e) {}
+          if (pose || ++n > 60) { fin(); return; }
+          try { ses.requestAnimationFrame(step); } catch (e) { fin(); }
+        };
+        try { ses.requestAnimationFrame(step); } catch (e) { fin(); }
+        setTimeout(fin, 2000);
+      });
+    }
+    const _insideEntry = createInsideVrEntry({
+      xr: () => navigator.xr,
+      canStart: insideVrCanStart,
+      bindSession: (ses) => head.renderer.xr.setSession(ses),
+      waitPose: insideWaitPose,
+      prepare: () => {
+        _insideOnly = true;
+        insideClose2d();
+        stopAllAudio('inside-vr');                       // لا صوت ولا تسجيل تحت العرض
+        _insideOnlyHid = [_monitorGroup, _chatGroup, _exitConfirm].filter(Boolean).map(o => [o, o.visible]);
+        _insideOnlyHid.forEach(([o]) => { o.visible = false; });
+      },
+      restore: () => {
+        _insideOnly = false;
+        _insideOnlyHid.forEach(([o, was]) => { try { o.visible = was; } catch (e) {} });
+        _insideOnlyHid = [];
+      },
+      openView: () => insideOpenVr(),
+      closeView: () => insideCloseVr(),
+      onReturn: () => {                                   // التقرير كما كان، والتركيز على الزر
+        try { if (_insideVrUi && _insideVrUi.btn.isConnected) { overlay().hidden = false; _insideVrUi.btn.focus({ preventScroll: true }); } } catch (e) {}
+      },
+      onState: (state, key) => {
+        const ui = _insideVrUi; if (!ui) return;
+        ui.btn.disabled = state !== 'idle';
+        ui.btn.textContent = state === 'starting' ? IT.vrStarting : IT.seeInVr;
+        ui.note.textContent = key ? (IT[key] || IT.vrFailed) : '';
+        ui.note.hidden = !key;
+      },
+    });
+    /** زر «شوفه بالـVR» في التقرير: يُضاف فقط إذا قال المتصفّح إن immersive-vr مدعوم. */
+    function insideVrOffer(row, modalEl, before) {
+      const btn = el('button', 'alt repInsideBtn repInsideVrBtn', IT.seeInVr); btn.type = 'button'; btn.hidden = true;
+      const note = el('div', 'repInsideNote', ''); note.hidden = true; note.setAttribute('role', 'status');
+      btn.addEventListener('click', () => { _insideVrUi = { btn, note }; _insideEntry.enter(); });
+      row.appendChild(btn);
+      modalEl.insertBefore(note, before);
+      immersiveVrSupported().then(ok => { if (ok && btn.isConnected && insideVrCanStart()) btn.hidden = false; });
+    }
     /** الزناد على لوحة العرض داخل العالم. */
     function clickInsideAtUV(uv) {
       const a = panelActionAtUV(_insideVrEl, uv);
@@ -4010,6 +4084,7 @@
       return true;
     }
     if (_params.get('dev') === '1') window.__inside = { open2d: insideOpen2d, close2d: insideClose2d, openVr: insideOpenVr,
+      vrEntry: _insideEntry, vrOnly: () => _insideOnly, report: (rep) => showReport(rep),
       closeVr: insideCloseVr, state: () => (_insideVr ? _insideVr.getState() : null), offer: () => !!_insideOffer,
       // تطوير فقط: يفتح اللوحة لجلسة برقمها بلا تقرير على الشاشة. الخادم هو من يسمح أو يرفض (403/404).
       forSession: (sid) => { _lastSessionId = sid; _insideOffer = { sid, view: null }; return true; },
@@ -4279,7 +4354,7 @@
     }
     /** كل إطار داخل XR: موضع رأس السماعة ⇒ الصوت. */
     function stethVrTick() {
-      if (_stethStand) _stethStand.visible = inXR() || DEV_AUSC === 'vr';
+      if (_stethStand) _stethStand.visible = (inXR() || DEV_AUSC === 'vr') && !_insideOnly;
       if (!ausc) return;
       const T = _auscT;
       if (_stethPinned) {                                 // على الموقع: تتبع حركة الجسم
@@ -4899,7 +4974,7 @@
           // الزناد = النقر على اللوحات، ومنها زر الكلام وزر الإلغاء على لوحة المحادثة.
           // زرّ القبضة ضغطة واحدة = نفس زر الكلام من أي اتجاه (انظر updateXrInput).
           // السماعة أولًا: الزناد قربها يمسكها، ومع الإمساك يرجّعها.
-          c.addEventListener('selectstart', () => { c.userData.stethUsed = sanitizerVrSelect(c) || stethVrSelect(c); });
+          c.addEventListener('selectstart', () => { c.userData.stethUsed = !_insideOnly && (sanitizerVrSelect(c) || stethVrSelect(c)); });
           c.addEventListener('select', () => {
             if (c.userData.stethUsed) { c.userData.stethUsed = false; return; }
             clickPick(pickFromController(c));
@@ -5093,7 +5168,7 @@
         if (gp.buttons && gp.buttons[5] && gp.buttons[5].pressed) anyExit = true;
         // A / X = إعادة التمركز أمام المريض.
         const ax4 = gp.buttons && gp.buttons[4];
-        if (ax4 && ax4.pressed && now > _recenterCooldown) {
+        if (ax4 && ax4.pressed && now > _recenterCooldown && !_insideOnly) {
           xrRecenter(); _recenterCooldown = now + 800;
           setStatus('رجعتك أمام المريض.');
           continue;
