@@ -151,3 +151,21 @@ if _lab_dir.is_dir():
         _HeartStaticFiles(directory=_lab_dir, html=True),
         name="lab",
     )
+
+
+# ---- مختبر أصوات القلب من نفس الأصل (/lab-sounds) ----
+# نفس نمط /lab. المسار من LAB_SOUNDS_DIR (داخل Docker: /app/lab-sounds)، وإن غاب
+# يُستعمل mobile/web/heart_sounds_lab. الصفحة تقرأ نموذج القلب من /heart ونماذج
+# الصدر من /body (لا نسخة ثانية من النماذج).
+_lab_sounds_env = os.environ.get("LAB_SOUNDS_DIR", "").strip()
+_lab_sounds_dir = (
+    Path(_lab_sounds_env)
+    if _lab_sounds_env
+    else BASE_DIR.parent / "mobile" / "web" / "heart_sounds_lab"
+)
+if _lab_sounds_dir.is_dir():
+    app.mount(
+        "/lab-sounds",
+        _HeartStaticFiles(directory=_lab_sounds_dir, html=True),
+        name="lab-sounds",
+    )

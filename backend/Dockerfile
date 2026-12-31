@@ -34,12 +34,16 @@ COPY --chown=app:app mobile/web/body_explorer ./body
 COPY --chown=app:app mobile/web/city_journey ./journey
 # Break-it lab lessons (public static pages), served at /lab for the app WebView.
 COPY --chown=app:app mobile/web/break_it_lab ./lab
+# Heart sounds lab (public static pages), served at /lab-sounds. It reads its 3D
+# models from /heart and /body above.
+COPY --chown=app:app mobile/web/heart_sounds_lab ./lab-sounds
 
 ENV STATION_DIR=/app/station \
     HEART_DIR=/app/heart \
     BODY_DIR=/app/body \
     JOURNEY_DIR=/app/journey \
-    LAB_DIR=/app/lab
+    LAB_DIR=/app/lab \
+    LAB_SOUNDS_DIR=/app/lab-sounds
 
 USER app
 EXPOSE 8001

@@ -100,6 +100,7 @@ const Set<String> _availableSubjects = {
   'y1-intro-anatomy',
   'y2-anatomy-thorax-abdomen-pelvis',
   'y2-physiology-1',
+  'y3-pathology-1',
   'y4-internal-medicine',
   'y4-surgery',
   'y5-anesthesia',
@@ -288,7 +289,7 @@ void main() {
       expect([for (final l in anatomy.links) l.lessonKey ?? l.kind.code],
           ['cv_heart_chambers', 'cv_valves_great_vessels', 'patient_first_lesson', 'patient_first_lesson', 'heart_explorer']);
       expect(linksOf(SpiralLinkKind.interactiveLab).map((l) => l.lessonId),
-          ['bs.cvs.conduction-lab', 'bs.cvs.ecg-basics-lab']);
+          ['bs.cvs.heart-sounds-lab', 'bs.cvs.conduction-lab', 'bs.cvs.ecg-basics-lab', 'bs.cvs.broken-valve-lab']);
       expect(linksOf(SpiralLinkKind.patientFirstLesson).map((l) => l.lessonId),
           [
             'bs.anat.where-is-it',
@@ -303,9 +304,15 @@ void main() {
             'bs.anat.follow-the-air'
           ]);
       expect([for (final l in physio.links) ?l.lessonKey], ['cv_blood_flow', 'cv_cardiac_cycle', 'cv_conduction_system']);
-      // the two interactive labs are physiology: they follow the three physiology lessons
-      expect([for (final l in physio.links) l.lessonId ?? l.kind.code],
-          ['lesson', 'lesson', 'lesson', 'bs.cvs.conduction-lab', 'bs.cvs.ecg-basics-lab']);
+      // the interactive labs are physiology: Lub and dub follows the cardiac cycle lesson, the two
+      // conduction labs follow the three physiology lessons
+      expect([for (final l in physio.links) l.lessonId ?? l.lessonKey],
+          ['cv_blood_flow', 'cv_cardiac_cycle', 'bs.cvs.heart-sounds-lab', 'cv_conduction_system', 'bs.cvs.conduction-lab', 'bs.cvs.ecg-basics-lab']);
+      // The broken valve: Year 3 Pathology (1), which it opens
+      final pathology = subject('y3-pathology-1');
+      expect([for (final l in pathology.links) l.lessonId], ['bs.cvs.broken-valve-lab']);
+      expect(pathology.needsReview, isTrue);
+      expect([for (final x in pathology.systems) x.id], ['general', 'cardiovascular']);
       expect(anatomy.links.where((l) => l.kind == SpiralLinkKind.interactiveLab), isEmpty);
       for (final s in [anatomy, physio]) {
         expect(s.systems.map((x) => x.id), contains('cardiovascular'));
@@ -580,6 +587,7 @@ void main() {
         'y2-anatomy-thorax-abdomen-pelvis',
         'y2-physiology-1',
         'y3-pharmacology-2',
+        'y3-pathology-1',
         'y3-pathology-2',
         'y4-internal-medicine',
         'y6-internal-medicine',
@@ -613,13 +621,18 @@ void main() {
       expect(opened.last.lessonKey, 'cv_heart_chambers');
       await back(tester);
       await tap(tester, 'spiral-subject-y2-physiology-1');
-      expect(find.text('Who sets the beat?'), findsOneWidget); // the two labs, after the lessons, with their label
+      expect(find.text('Who sets the beat?'), findsOneWidget); // the labs, with their label
       expect(find.text('Read the line'), findsOneWidget);
-      expect(find.text('Interactive lab'), findsNWidgets(2));
-      expect(_k('spiral-link-4'), findsOneWidget);
-      expect(_k('spiral-link-5'), findsNothing);
+      expect(find.text('Lub and dub: what do you hear?'), findsOneWidget);
+      expect(find.text('Interactive lab'), findsNWidgets(3));
+      expect(_k('spiral-link-5'), findsOneWidget);
+      expect(_k('spiral-link-6'), findsNothing);
       await tap(tester, 'spiral-link-1');
       expect(opened.last.lessonKey, 'cv_cardiac_cycle');
+      await back(tester);
+      await tap(tester, 'spiral-subject-y2-physiology-1');
+      await tap(tester, 'spiral-link-2'); // Lub and dub comes right after the cardiac cycle lesson
+      expect(opened.last.lessonId, 'bs.cvs.heart-sounds-lab');
       await back(tester);
 
       // one destination: opens it directly

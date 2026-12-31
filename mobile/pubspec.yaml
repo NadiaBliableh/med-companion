@@ -107,6 +107,8 @@ flutter:
   - assets/labs/
   - web/break_it_lab/conduction.json
   - web/break_it_lab/ecg-basics.json
+  - web/heart_sounds_lab/heart-sounds.json
+  - web/heart_sounds_lab/broken-valve.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:

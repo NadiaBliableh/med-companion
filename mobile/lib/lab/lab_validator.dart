@@ -1,13 +1,22 @@
-// فاحص ملفات دروس المختبر (web/break_it_lab/*.json). يُرجع كل المشاكل بمكانها؛ قائمة فارغة =
-// الملف سليم. الحقول موثّقة في web/break_it_lab/README.md.
+// فاحص ملفات دروس المختبر (web/break_it_lab/*.json و web/heart_sounds_lab/*.json). يُرجع كل
+// المشاكل بمكانها؛ قائمة فارغة = الملف سليم. الحقول موثّقة في README.md في مجلد كل صفحة.
+// الحقل "engine" يحدّد الصفحة: غائب = مختبر التوصيل، "heart_sounds" = مختبر أصوات القلب.
 import '../osce_prep/prep_lesson_link.dart' show isPrepLessonId;
 
 const int labMaxSteps = 10;
 const Set<String> labTargets = {'sa', 'av', 'bundle', 'atria', 'ventricles'};
 const Set<String> labMarks = {'p', 'pr', 'qrs', 'st', 't', 'rr'};
 
+/// مختبر أصوات القلب (engine: heart_sounds).
+const String labSoundsEngine = 'heart_sounds';
+const int labSoundsMaxSteps = 12;
+const Set<String> labSoundTargets = {'mitral', 'aortic', 'la', 'lv', 'ao'};
+const Set<String> labSoundSites = {'aortic', 'pulmonary', 'erb', 'tricuspid', 'mitral'};
+const Set<String> labSoundCases = {'normal', 'as', 'mr', 'ar', 'ms'};
+
 const Set<String> _lessonKeys = {
   'id', 'year', 'system', 'version', 'needs_review', 'title', 'subtitle', 'steps', 'cards', 'sources', 'scope_note', //
+  'engine',
 };
 
 /// لكل نوع خطوة: (المطلوب، الاختياري) غير id و type و title.
@@ -17,6 +26,18 @@ const Map<String, (Set<String>, Set<String>)> _stepKeys = {
   'predict': ({'q', 'options', 'answer', 'action', 'beats', 'wait', 'why'}, {'set', 'timer', 'slow', 'mark'}),
   'challenge': ({'do', 'options', 'rounds'}, {}),
   'free': ({'do'}, {'tools', 'mark'}),
+  'summary': ({'points'}, {}),
+};
+
+/// خطوات مختبر الأصوات: "start" حالة البداية، "lock" يثبّت مكان السمّاعة ورأسها.
+const Map<String, (Set<String>, Set<String>)> _soundStepKeys = {
+  'watch': ({'do', 'beats', 'wait', 'why'}, {'set', 'slow', 'start', 'lock'}),
+  'find': ({'do', 'target', 'hint', 'why'}, {'slow', 'start', 'lock'}),
+  'predict': ({'q', 'options', 'answer', 'action', 'beats', 'wait', 'why'}, {'set', 'slow', 'start', 'lock'}),
+  'site': ({'do', 'target', 'hint', 'why'}, {'slow', 'start'}),
+  'compare': ({'do', 'try', 'why'}, {'slow', 'start'}),
+  'challenge': ({'do', 'options', 'rounds'}, {}),
+  'free': ({'do'}, {'start', 'valves', 'marks'}),
   'summary': ({'points'}, {}),
 };
 
@@ -72,7 +93,31 @@ List<String> validateLabJson(Object? json) {
     if (v.toSet().length != v.length) out.add('$where: two options are the same');
   }
 
+  final engine = json['engine'];
+  final sounds = engine == labSoundsEngine;
+  if (json.containsKey('engine') && !sounds) out.add('lesson: unknown engine "$engine"');
+
+  /// حالة مختبر الأصوات: المرض، مكان السمّاعة ورأسها، انقسام S2، S3 و S4.
+  void soundState(Object? v, String where, String key) {
+    if (v is! Map) {
+      out.add('$where: "$key" must be an object');
+      return;
+    }
+    unknown(v, const {'case', 'site', 'split', 's3', 's4', 'head'}, '$where $key');
+    void oneOf(String k, Set<String> known) {
+      if (v.containsKey(k) && !known.contains(v[k])) out.add('$where $key.$k: unknown value "${v[k]}"');
+    }
+
+    oneOf('case', labSoundCases);
+    oneOf('site', labSoundSites);
+    oneOf('split', const {'none', 'breath', 'in'});
+    oneOf('head', const {'dia', 'bell'});
+    flag(v, 's3', '$where $key');
+    flag(v, 's4', '$where $key');
+  }
+
   void change(Object? v, String where) {
+    if (sounds) return soundState(v, where, 'set');
     if (v is! Map) {
       out.add('$where: "set" must be an object');
       return;
@@ -84,7 +129,8 @@ List<String> validateLabJson(Object? json) {
     if (v.containsKey('pr')) number(v['pr'], .08, .5, '$where set.pr');
   }
 
-  unknown(json, _lessonKeys, 'lesson');
+  unknown(json, sounds ? {..._lessonKeys, 'station_link'} : _lessonKeys, 'lesson');
+  flag(json, 'station_link', 'lesson');
   final id = json['id'];
   if (id is! String || !isPrepLessonId(id)) out.add('lesson: bad id "$id"');
   if (json['year'] is! int) {
@@ -95,6 +141,8 @@ List<String> validateLabJson(Object? json) {
   if (json['version'] is! int) out.add('lesson: needs "version"');
   if (json['needs_review'] != true) out.add('lesson: "needs_review" must be true');
   for (final k in ['system', 'title', 'subtitle', 'scope_note']) {
+    // مختبر الأصوات يعرض العنوان وحده؛ العنوان الفرعي فيه اختياري.
+    if (k == 'subtitle' && sounds && !json.containsKey(k)) continue;
     text(json[k], 'lesson $k');
   }
 
@@ -102,7 +150,8 @@ List<String> validateLabJson(Object? json) {
   if (steps is! List || steps.isEmpty) {
     out.add('lesson: needs steps');
   } else {
-    if (steps.length > labMaxSteps) out.add('lesson: more than $labMaxSteps steps');
+    final maxSteps = sounds ? labSoundsMaxSteps : labMaxSteps;
+    if (steps.length > maxSteps) out.add('lesson: more than $maxSteps steps');
     final ids = <Object?>{};
     final types = <Object?>[];
     for (var i = 0; i < steps.length; i++) {
@@ -116,7 +165,7 @@ List<String> validateLabJson(Object? json) {
       if (!ids.add(s['id'])) out.add('$where: duplicate id');
       text(s['title'], '$where title');
       types.add(s['type']);
-      final keys = _stepKeys[s['type']];
+      final keys = (sounds ? _soundStepKeys : _stepKeys)[s['type']];
       if (keys == null) {
         out.add('$where: unknown type "${s['type']}"');
         continue;
@@ -133,9 +182,28 @@ List<String> validateLabJson(Object? json) {
       if (s.containsKey('beats')) number(s['beats'], 1, 20, '$where beats');
       flag(s, 'slow', where);
       flag(s, 'timer', where);
+      for (final k in const ['lock', 'valves', 'marks']) {
+        flag(s, k, where);
+      }
       if (s.containsKey('mark') && !labMarks.contains(s['mark'])) out.add('$where: unknown mark "${s['mark']}"');
-      if (s.containsKey('target') && !labTargets.contains(s['target'])) {
+      if (s['type'] == 'site') {
+        // أماكن الاستماع الصحيحة: قائمة من الأماكن الخمسة.
+        final t = s['target'];
+        if (t is! List || t.isEmpty || t.any((e) => !labSoundSites.contains(e))) {
+          out.add('$where: "target" must list listening places');
+        }
+      } else if (s.containsKey('target') && !(sounds ? labSoundTargets : labTargets).contains(s['target'])) {
         out.add('$where: unknown target "${s['target']}"');
+      }
+      if (s.containsKey('start')) soundState(s['start'], where, 'start');
+      if (s.containsKey('try')) {
+        final t = s['try'];
+        // ما يجب تجربته قبل ظهور الشرح: رأس السمّاعة، أو مكان بعينه ("site:aortic").
+        bool known(Object? e) =>
+            e == 'head' || (e is String && e.startsWith('site:') && labSoundSites.contains(e.substring(5)));
+        if (t is! List || t.isEmpty || !t.every(known)) {
+          out.add('$where: "try" must list "head" or "site:<place>"');
+        }
       }
       if (s.containsKey('set')) change(s['set'], where);
       if (s.containsKey('options')) options(s['options'], where);
@@ -152,9 +220,13 @@ List<String> validateLabJson(Object? json) {
               out.add('$at: not an object');
               continue;
             }
-            unknown(round, const {'set', 'skip', 'answer', 'why'}, at);
+            unknown(round, sounds ? const {'set', 'where', 'answer', 'why'} : const {'set', 'skip', 'answer', 'why'}, at);
             change(round['set'], at);
-            number(round['skip'], 1, 60, '$at skip');
+            if (sounds) {
+              if (round.containsKey('where')) text(round['where'], '$at where');
+            } else {
+              number(round['skip'], 1, 60, '$at skip');
+            }
             answer(round['answer'], s['options'], at);
             text(round['why'], '$at why');
           }

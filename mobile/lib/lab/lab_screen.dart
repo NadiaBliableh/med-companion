@@ -25,11 +25,15 @@ class LabLessonScreen extends StatefulWidget {
     this.repository,
     this.progressStore,
     this.surfaceFactory = createLabSurface,
+    this.stationLibraryBuilder,
   });
   final String lessonId;
   final LabRepository? repository; // null = ملفات التطبيق
   final PrepProgressStore? progressStore; // null = تخزين الجهاز (نفس مخزن OSCE Prep)
   final LabSurfaceFactory surfaceFactory;
+
+  /// مكتبة المحطات لرابط «التدريب في المحطة» في خاتمة درس يطلبه (station_link). null = لا رابط.
+  final WidgetBuilder? stationLibraryBuilder;
 
   static const loadTimeout = Duration(seconds: 30); // الصفحة نحو 30 KB
 
@@ -37,7 +41,7 @@ class LabLessonScreen extends StatefulWidget {
   State<LabLessonScreen> createState() => _LabLessonScreenState();
 }
 
-class _LabLessonScreenState extends State<LabLessonScreen> {
+class _LabLessonScreenState extends State<LabLessonScreen> with WidgetsBindingObserver {
   late final LabRepository _repo = widget.repository ?? LabRepository();
   late final PrepProgressStore _store = widget.progressStore ?? SecurePrepProgressStore();
   LabSurface? _surface;
@@ -59,12 +63,22 @@ class _LabLessonScreenState extends State<LabLessonScreen> {
   void initState() {
     super.initState();
     appLanguage.addListener(_onLanguage);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// قفل الشاشة أو مغادرة التطبيق: الصوت يتوقف، ولا يعود إلا بضغطة داخل الصفحة.
+  /// ليس عند inactive: على الويب يحدث عند كل ضغطة داخل الـiframe (يأخذ التركيز من Flutter).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) _surface?.stopSound();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _onTop = ModalRoute.isCurrentOf(context) ?? true;
+    final onTop = ModalRoute.isCurrentOf(context) ?? true;
+    if (_onTop && !onTop) _surface?.stopSound(); // شاشة أو نافذة فُتحت فوق الدرس
+    _onTop = onTop;
     if (!_opened) {
       _opened = true;
       unawaited(_open());
@@ -75,6 +89,7 @@ class _LabLessonScreenState extends State<LabLessonScreen> {
   @override
   void dispose() {
     appLanguage.removeListener(_onLanguage);
+    WidgetsBinding.instance.removeObserver(this);
     _timeout?.cancel();
     _surface?.dispose();
     super.dispose();
@@ -111,7 +126,16 @@ class _LabLessonScreenState extends State<LabLessonScreen> {
     _failure = null;
     _ready = false;
     _language = appLanguage.value;
-    _surface!.load(labQuery(context, lesson: _ref!.page, language: _language!, step: _step));
+    _surface!.load(
+      _lesson!.engine,
+      labQuery(
+        context,
+        lesson: _ref!.page,
+        language: _language!,
+        step: _step,
+        station: _lesson!.stationLink && widget.stationLibraryBuilder != null,
+      ),
+    );
     _syncTouch();
     _timeout?.cancel();
     _timeout = Timer(LabLessonScreen.loadTimeout, () => _fail(_Failure.timeout));
@@ -154,9 +178,19 @@ class _LabLessonScreenState extends State<LabLessonScreen> {
         _onStep(message.id, message.number('index'), message.number('total'));
       case 'lab.completed':
         if (_ready && message.id == lesson.id) unawaited(_finish());
+      case 'lab.open':
+        _openStation(message.payload['target']);
       case 'lab.error':
         _fail(_Failure.page);
     }
+  }
+
+  /// رابط اختياري في خاتمة الدرس: مكتبة المحطات كما هي، بلا اسم مرض ولا حالة بعينها.
+  void _openStation(Object? target) {
+    final library = widget.stationLibraryBuilder;
+    if (target != 'station' || library == null || !_lesson!.stationLink || !_ready || !_onTop) return;
+    _surface?.stopSound();
+    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: library)));
   }
 
   void _onStep(String? id, int? index, int? total) {

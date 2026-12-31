@@ -57,10 +57,15 @@ def test_files():
 def test_every_catalog_lesson_is_served():
     """درس في فهرس التطبيق بلا ملف هنا يفتح رسالة خطأ في الإنتاج فقط."""
     catalog = json.loads((REPO / "mobile" / "assets" / "labs" / "catalog.json").read_text(encoding="utf-8"))
+    # مجلد الدرس يحدّد صفحته: مختبر التوصيل على /lab، مختبر أصوات القلب على /lab-sounds.
+    routes = {"break_it_lab": "/lab", "heart_sounds_lab": "/lab-sounds"}
     for lesson in catalog["lessons"]:
-        name = lesson["asset"].rsplit("/", 1)[-1]
-        status, _, _ = _request(f"/lab/{name}")
-        check(f"{lesson['id']}: /lab/{name} served", status == 200, status)
+        folder, name = lesson["asset"].rsplit("/", 2)[-2:]
+        route = routes.get(folder)
+        if not check(f"{lesson['id']}: known lab folder", route is not None, folder):
+            continue
+        status, _, _ = _request(f"{route}/{name}")
+        check(f"{lesson['id']}: {route}/{name} served", status == 200, status)
 
 
 def test_no_cdn():
@@ -92,7 +97,7 @@ def test_docker_carries_the_folder():
 
 def test_other_routes_unchanged():
     for path in ("/health", "/station/index.html", "/heart/heart-natural-separated.html",
-                 "/body/index.html", "/journey/index.html"):
+                 "/body/index.html", "/journey/index.html", "/lab-sounds/index.html"):
         status, _, _ = _request(path)
         check(f"{path} still served", status == 200, status)
 

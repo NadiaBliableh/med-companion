@@ -472,6 +472,14 @@
               }
             },
             {
+              "kind": "interactive_lab",
+              "lesson_id": "bs.cvs.heart-sounds-lab",
+              "title": {
+                "ar": "Lub and dub: what do you hear?",
+                "en": "Lub and dub: what do you hear?"
+              }
+            },
+            {
               "kind": "lesson",
               "lesson_key": "cv_conduction_system",
               "title": {
@@ -684,13 +692,20 @@
             "en": "Pathology (1)"
           },
           "systems": [
-            "general"
+            "general",
+            "cardiovascular"
           ],
-          "status": "coming_soon",
-          "plan": {
-            "ar": "علم الأمراض العام: كيف تستجيب الخلايا والأنسجة للإصابة والمرض.",
-            "en": "General pathology: how cells and tissues respond to injury and disease."
-          },
+          "status": "available",
+          "links": [
+            {
+              "kind": "interactive_lab",
+              "lesson_id": "bs.cvs.broken-valve-lab",
+              "title": {
+                "ar": "The broken valve",
+                "en": "The broken valve"
+              }
+            }
+          ],
           "needs_review": true
         },
         {

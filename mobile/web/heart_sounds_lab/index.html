@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Heart sounds lab</title>
+<style>
+/* Layout copied from the app's lesson screens (patient-first lessons, break-it lab): step bar with a pill counter,
+   cards with the app's gradient and border, a black stage for the 3D model, wide buttons at the bottom. */
+:root{--p:#4FD1C5;--op:#050608;--bg:#050608;--s:#0D1520;--t:#fff;--m:#9DB8CB;--b:#1C2A38;--track:#1E2A36;--stage:#050608;--ok:#5fd39a;--no:#ff9d8a}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--b) transparent}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--t);font-family:Roboto,system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;overscroll-behavior:none}
+/* clip, not hidden, on the body: hidden would make it a scroll box and the bottom buttons would stop sticking to the screen */
+html{overflow-x:hidden}body{display:flex;flex-direction:column;height:100dvh;overflow-x:clip}[hidden]{display:none!important}
+button{font:inherit;color:var(--t);cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible,.pt:focus-visible,input:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+/* step bar */
+#top{padding:10px 16px 8px}.steps{display:flex;align-items:center;gap:12px}#kind{font-size:15px;font-weight:700;color:var(--p);white-space:nowrap}
+.prog{flex:1;height:6px;border-radius:3px;background:var(--track);overflow:hidden}#pb{height:100%;background:var(--p);border-radius:3px}
+.pill{font-size:13px;font-weight:700;color:var(--p);background:rgba(79,209,197,.14);border:1px solid rgba(79,209,197,.55);border-radius:999px;padding:4px 11px;white-space:nowrap}
+.sub{display:flex;align-items:center;gap:10px;margin-top:6px;min-height:36px}#ttl{flex:1;font-size:14px;color:var(--m);min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--p);background:transparent;border:1px solid rgba(79,209,197,.55);border-radius:999px;min-height:36px;padding:6px 12px;white-space:nowrap}
+/* cards */
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:16px;padding:0 16px 10px}
+.card{background:linear-gradient(135deg,#121F2E,var(--s));border:1px solid var(--b);border-radius:20px;min-width:0}
+.view{display:flex;flex-direction:column;min-height:0;padding:10px;gap:8px}.side{display:flex;flex-direction:column;min-height:0;padding:18px}
+/* stage: 3D heart, cut-away, chest */
+#hw{flex:1;min-height:230px;position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1.6fr);gap:2px;background:var(--b);border-radius:12px;overflow:hidden}
+.pane{position:relative;min-width:0;min-height:0;background:var(--stage);overflow:hidden}.pane>canvas,.pane>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{position:absolute;inset-inline-start:6px;top:6px;z-index:2;font-size:11px;font-weight:600;color:var(--m);background:rgba(5,8,15,.72);border-radius:6px;padding:2px 6px;pointer-events:none}
+.load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--m);text-align:center;padding:8px;pointer-events:none}
+#h3d{touch-action:pan-y;cursor:pointer}#cutPane svg{padding:18px 4px 4px}
+body.no3d #hw{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}body.no3d #heartPane{display:none}
+#tabs{display:none}
+#sites{position:absolute;inset:0}.site{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.site i{width:30px;height:30px;border-radius:50%;background:rgba(5,8,15,.86);border:1.5px solid #fff;display:flex;align-items:center;justify-content:center;font:700 14px/1 Roboto,system-ui,sans-serif;font-style:normal;color:#fff}
+.site.on i{border-color:var(--p);color:var(--op);background:var(--p);box-shadow:0 0 0 5px rgba(79,209,197,.35)}.site[disabled]{cursor:default}
+#hide{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:var(--stage);color:var(--m);font-size:16px;text-align:center}
+/* cue line, controls */
+#cue{position:relative;min-height:40px;display:flex;align-items:center;padding:4px 6px 7px;font-size:13.5px;line-height:1.35;color:var(--m)}#cue.live{color:var(--t);font-weight:600}
+#cue i{position:absolute;inset-inline:0;bottom:0;height:4px;border-radius:2px;background:var(--track);overflow:hidden;display:none}#cue.live i{display:block}#cue i b{display:block;height:100%;width:0;background:var(--p)}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar .sp{flex:1}
+.sm{min-height:44px;font-size:14px;font-weight:600;padding:6px 14px;border-radius:12px;border:1px solid var(--b);background:rgba(255,255,255,.03);white-space:nowrap}.sm.on{border-color:var(--p);color:var(--p);background:rgba(79,209,197,.12)}
+.seg{display:inline-flex;border:1px solid var(--b);border-radius:12px;padding:3px;background:rgba(255,255,255,.03)}.seg button{min-height:38px;border:0;background:transparent;border-radius:9px;padding:4px 12px;font-size:14px;font-weight:600;color:var(--m);white-space:nowrap}
+.seg button[aria-pressed=true]{background:rgba(79,209,197,.18);color:var(--p);font-weight:700}
+.vol{display:flex;align-items:center;gap:8px;flex:1;min-width:150px;min-height:44px;font-size:13px;color:var(--m)}.vol input{flex:1;min-width:0;height:28px;accent-color:var(--p)}
+.notes{font-size:12.5px;line-height:1.4;color:var(--m);margin:0;padding:0 4px}.notes b{font-weight:600;color:var(--t)}#realNote{display:block;margin-top:2px}
+canvas#tr{width:100%;height:clamp(104px,16vh,180px);flex:none;display:block;border-radius:12px;background:#091020}
+/* text card */
+#body{flex:1;overflow-y:auto;min-height:0;padding-inline-end:4px}.head{display:flex;align-items:center;gap:12px;margin:0 0 12px}.ico{flex:none;width:44px;height:44px;border-radius:12px;background:#0a1826;border:1px solid var(--b);display:flex;align-items:center;justify-content:center;color:var(--p)}
+h1{font-size:20px;font-weight:700;margin:0;line-height:1.25}p,li{font-size:16px;line-height:1.55;margin:0 0 10px}ol,ul{padding-inline-start:22px;margin:0 0 10px}
+.q{font-weight:700}.why{border-top:1px solid var(--b);padding-top:12px;margin-top:12px}.res{font-weight:700}.ok{color:var(--ok)}.no{color:var(--no)}
+.opts{display:grid;gap:8px;margin:10px 0}.opts button{font-size:16px;line-height:1.4;min-height:52px;border-radius:14px;border:1px solid var(--b);background:rgba(255,255,255,.03);padding:12px 14px;text-align:start}
+.opts button.pick{border-color:var(--p);background:rgba(79,209,197,.12)}.opts button.right{border-color:var(--ok);color:var(--ok)}.opts button.wrong{border-color:var(--no);color:var(--no)}.opts button[disabled]{cursor:default}
+.go{display:block;width:100%;min-height:52px;border-radius:14px;border:0;background:var(--p);color:var(--op);font-size:16px;font-weight:700;text-align:center;padding:10px 14px}
+.go[disabled]{background:var(--track);color:var(--m);cursor:default}.ghost{background:transparent;color:var(--t);border:1px solid var(--b);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.src{font-size:13px;color:var(--m)}.src a{color:var(--m)}
+/* bottom buttons */
+#nav{padding:6px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}#hint{font-size:13px;color:var(--m);text-align:center;margin:0 0 6px;min-height:18px}
+#nav div{display:flex;gap:10px;max-width:900px;margin:0 auto}#back{flex:0 0 auto;width:auto;padding-inline:18px}#next{flex:1}
+/* pictures */
+.pt{cursor:pointer;outline:none}#cutPane text{font-size:19px;fill:#e6eef5;font-weight:600;paint-order:stroke;stroke:#050608;stroke-width:4px;pointer-events:none}
+/* ear training */
+#ear{flex:1;min-height:0;overflow-y:auto;padding:0 16px 16px}#ear .card{max-width:640px;margin:0 auto;padding:18px}#earTop{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto;padding:10px 0}#earTop h1{flex:1}
+#earScore{margin:0 0 12px}#earSnd{margin:12px 0 4px;display:grid;gap:8px}
+body.ear #top,body.ear main,body.ear #nav{display:none}
+/* Two columns need a wide screen: under 1100 the chest would be too small for a finger. Phones and upright tablets get
+   one column with a wide stage, and the page scrolls. */
+@media(max-width:1099px){body{height:auto;min-height:100dvh}main{grid-template-columns:minmax(0,1fr);gap:10px;padding:0 10px 10px}#top{padding:8px 12px 6px}
+ #hw{flex:none;height:clamp(340px,34vw,420px)}.side{padding:14px}#body{overflow:visible;padding-inline-end:0}canvas#tr{height:150px}h1{font-size:19px}
+ #nav{position:sticky;bottom:0;z-index:6;padding:4px 10px calc(8px + env(safe-area-inset-bottom))}#hint{display:none}#ear{padding:0 10px 12px}}
+/* wide but short (a tablet on its side inside the app, a laptop window): two columns, and the page scrolls instead of squeezing the pictures */
+@media(min-width:1100px) and (max-height:759px){body{height:auto;min-height:100dvh}#hw{flex:none;height:280px}#body{overflow:visible}canvas#tr{height:150px}
+ #nav{position:sticky;bottom:0;z-index:6}}
+/* narrow: one picture at a time, so the listening places are large enough to tap */
+@media(max-width:719px){#hw{height:clamp(228px,40vw,300px);display:block;background:var(--stage)}.pane{position:absolute;top:0;bottom:0}#heartPane{left:0;width:44%}#cutPane{left:44%;right:0}#chestPane{left:0;right:0}
+ body.no3d #cutPane{left:0}#hw[data-tab=heart] #chestPane,#hw[data-tab=chest] #heartPane,#hw[data-tab=chest] #cutPane{visibility:hidden;pointer-events:none}
+ #tabs{display:inline-flex;position:absolute;z-index:4;top:6px;inset-inline-end:6px;background:rgba(5,8,15,.8)}#tabs button{min-height:32px;padding:2px 10px;font-size:13px}
+ .cap{display:none}#cutPane svg{padding:6px 2px 2px}canvas#tr{height:124px}.sm{padding:6px 8px;font-size:13px}.seg button{padding:4px 7px;font-size:13px}.bar{gap:5px}.view{padding:8px;gap:6px}}
+</style></head><body>
+<header id="top"><div class="steps"><b id="kind"></b><div class="prog"><div id="pb"></div></div><span id="pn" class="pill"></span></div>
+<div class="sub"><span id="ttl"></span><button id="earOpen" class="chip" type="button"></button></div></header>
+<main><section class="card view"><div id="hw" data-tab="heart">
+<div class="seg" id="tabs" role="group"><button type="button" id="tabHeart" aria-pressed="true"></button><button type="button" id="tabChest" aria-pressed="false"></button></div>
+<div class="pane" id="heartPane"><span class="cap" id="capHeart"></span><canvas id="h3d" role="img" aria-label="3D heart: the valves move with the beat"></canvas><div class="load" id="loadHeart"></div></div>
+<div class="pane" id="cutPane"><span class="cap" id="capCut"></span>
+<svg viewBox="40 0 360 340" role="group" aria-label="Left side of the heart, cut open">
+<g class="pt" data-p="la" tabindex="0" role="button" aria-label="Left atrium"><path id="LA" d="M232 138C218 92 246 52 300 50c56-2 84 40 72 88-14 20-60 22-86 22z" fill="#3b1016" stroke="#d9565c" stroke-width="7"/></g>
+<g class="pt" data-p="lv" tabindex="0" role="button" aria-label="Left ventricle"><g id="LVg"><path id="LV" d="M118 152C92 200 118 288 196 322c78-20 138-92 116-166-30 14-60 8-86-6-40-6-74-8-108 2z" fill="#300b0f" stroke="#b3202c" stroke-width="16" stroke-linejoin="round"/></g></g>
+<g class="pt" data-p="ao" tabindex="0" role="button" aria-label="Aorta"><path id="AO" d="M136 156C128 104 122 66 84 26L142 8c42 44 60 92 66 148z" fill="#3a0c12" stroke="#cf2433" stroke-width="7"/></g>
+<path d="M146 150h54" stroke="#300b0f" stroke-width="16"/><path d="M240 146h54" stroke="#3b1016" stroke-width="16"/>
+<g id="dots"></g>
+<g class="pt" data-p="aortic" tabindex="0" role="button" aria-label="Aortic valve"><rect x="128" y="118" width="88" height="58" fill="transparent"/><path id="a1" fill="none" stroke="#ded2ba" stroke-width="6" stroke-linecap="round"/><path id="a2" fill="none" stroke="#ded2ba" stroke-width="6" stroke-linecap="round"/></g>
+<g class="pt" data-p="mitral" tabindex="0" role="button" aria-label="Mitral valve"><rect x="224" y="128" width="92" height="76" fill="transparent"/><path id="m1" fill="none" stroke="#ded2ba" stroke-width="6" stroke-linecap="round"/><path id="m2" fill="none" stroke="#ded2ba" stroke-width="6" stroke-linecap="round"/></g>
+<text x="300" y="100" text-anchor="middle">Left atrium</text><text x="212" y="268" text-anchor="middle">Left ventricle</text><text x="46" y="62">Aorta</text><text x="46" y="140">Aortic</text><text x="46" y="162">valve</text><text x="334" y="204">Mitral</text><text x="334" y="226">valve</text></svg></div>
+<div class="pane" id="chestPane"><span class="cap" id="capChest"></span><canvas id="c2d" role="img" aria-label="Chest with the five listening places"></canvas><div class="load" id="loadChest"></div><div id="sites"></div></div>
+<div id="hide"></div></div>
+<div id="cue" aria-live="polite"><span id="cueText"></span><i><b id="cueBar"></b></i></div>
+<div class="bar"><button class="sm" id="play" type="button"></button><button class="sm" id="slow" type="button" aria-pressed="false"></button><span class="sp"></span><div class="seg" role="group" id="headSeg"><button type="button" id="dia" aria-pressed="true"></button><button type="button" id="bell" aria-pressed="false"></button></div></div>
+<div id="snd"><div class="bar"><div class="seg" role="group" id="tuneSeg"><button type="button" id="clear" aria-pressed="true"></button><button type="button" id="real" aria-pressed="false"></button></div><label class="vol"><span id="volLabel"></span><input id="vol" type="range" min="0" max="100" step="1" value="70"></label></div>
+<p class="notes"><b id="simNote"></b><span id="realNote"></span></p></div>
+<canvas id="tr" role="img" aria-label="Pressures and recorded heart sound"></canvas></section>
+<section class="card side"><div id="body" aria-live="polite"></div></section></main>
+<footer id="nav"><p id="hint"></p><div><button id="back" class="go ghost" type="button"></button><button id="next" class="go" type="button"></button></div></footer>
+<section id="ear" hidden><div id="earTop"><div class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="14" width="5" height="7" rx="2"/><rect x="16.5" y="14" width="5" height="7" rx="2"/></svg></div><h1 id="earTitle"></h1><button id="earClose" class="chip" type="button"></button></div>
+<div class="card"><p id="earIntro" class="src"></p><p id="earScore" class="res"></p><div class="bar"><button class="sm" id="earPlay" type="button"></button><span class="sp"></span><span class="pill" id="earCount"></span></div><div id="earSnd"></div><div id="earBody" aria-live="polite"></div></div></section>
+<script type="module" src="lab.js"></script></body></html>

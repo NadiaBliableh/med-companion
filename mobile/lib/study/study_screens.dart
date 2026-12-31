@@ -279,8 +279,15 @@ class StudyContext {
 
   /// شاشة الدرس بمعرّفه: مختبر تفاعلي أو درس «المريض أولًا» أو درس OSCE Prep.
   Widget lessonScreen(String id) {
-    if (isLab(id)) return LabLessonScreen(lessonId: id, progressStore: services.prepStore);
     final api = services.api;
+    if (isLab(id)) {
+      return LabLessonScreen(
+        lessonId: id,
+        progressStore: services.prepStore,
+        stationLibraryBuilder:
+            api == null ? null : (_) => OsceLibraryScreen(api: api, onSignedOut: services.onSignedOut),
+      );
+    }
     return isPatientFirst(id)
         ? PatientFirstLessonByIdScreen(
             lessonId: id,

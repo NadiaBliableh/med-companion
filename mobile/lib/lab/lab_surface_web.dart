@@ -51,8 +51,14 @@ class _IframeSurface implements LabSurface {
   }
 
   @override
-  void load(Map<String, String> query) =>
-      _frame.src = Uri(path: 'break_it_lab/$labPage', queryParameters: query).toString();
+  void load(LabEngine engine, Map<String, String> query) =>
+      _frame.src = Uri(path: '${engine.webFolder}/$labPage', queryParameters: query).toString();
+
+  @override
+  void stopSound() => _frame.contentWindow?.postMessage(
+        {'target': 'break-it-lab', 'type': 'sound.stop'}.jsify(),
+        web.window.location.origin.toJS,
+      );
 
   @override
   void setInteractive(bool on) => _frame.style.pointerEvents = on ? 'auto' : 'none';

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../osce_prep/prep_lesson_link.dart' show isPrepLessonId;
 import '../osce_prep/prep_models.dart';
+import 'lab_url.dart' show LabEngine;
 import 'lab_validator.dart';
 
 class LabLessonRef {
@@ -56,9 +57,18 @@ class LabCard {
 }
 
 class LabLesson {
-  const LabLesson({required this.id, required this.title, required this.stepIds, required this.cards});
+  const LabLesson({
+    required this.id,
+    required this.title,
+    required this.stepIds,
+    required this.cards,
+    this.engine = LabEngine.conduction,
+    this.stationLink = false,
+  });
   final String id;
   final String title;
+  final LabEngine engine; // أي صفحة تعرض الدرس
+  final bool stationLink; // رابط اختياري في خاتمة الدرس إلى مكتبة المحطات
   final List<String> stepIds;
   final List<LabCard> cards;
 
@@ -73,6 +83,8 @@ class LabLesson {
         for (final c in j['cards'] as List)
           LabCard((c as Map)['id'] as String, c['front'] as String, c['back'] as String),
       ],
+      engine: LabEngine.of(j['engine']),
+      stationLink: j['station_link'] == true,
     );
   }
 

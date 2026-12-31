@@ -13,6 +13,18 @@
       "title": "Read the line",
       "status": "available",
       "asset": "web/break_it_lab/ecg-basics.json"
+    },
+    {
+      "id": "bs.cvs.heart-sounds-lab",
+      "title": "Lub and dub: what do you hear?",
+      "status": "available",
+      "asset": "web/heart_sounds_lab/heart-sounds.json"
+    },
+    {
+      "id": "bs.cvs.broken-valve-lab",
+      "title": "The broken valve",
+      "status": "available",
+      "asset": "web/heart_sounds_lab/broken-valve.json"
     }
   ]
 }

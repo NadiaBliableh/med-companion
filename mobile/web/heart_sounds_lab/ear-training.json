@@ -1,0 +1,19 @@
+{"id":"bs.cvs.ear-training","engine":"heart_sounds","version":1,"needs_review":true,"title":"Train your ear",
+"scope_note":"Practice only, not a lesson. Every line repeats a fact from heart-sounds.json or broken-valve.json; nothing new is taught here.",
+"sounds":[
+{"id":"normal","name":"Normal","set":{"case":"normal","site":"mitral"},"why":"Two clean sounds, a short gap and a long one."},
+{"id":"as","name":"Aortic stenosis","set":{"case":"as","site":"aortic"},"why":"It rises and falls between S1 and S2: ejection through a narrow opening."},
+{"id":"mr","name":"Mitral regurgitation","set":{"case":"mr","site":"mitral"},"why":"It fills all of systole at one level. The mitral valve should be shut then, so it leaks."},
+{"id":"ar","name":"Aortic regurgitation","set":{"case":"ar","site":"erb"},"why":"It starts at S2 and fades: aortic pressure pushing blood back."},
+{"id":"ms","name":"Mitral stenosis","set":{"case":"ms","site":"mitral","head":"bell"},"why":"A low rumble in diastole that swells before S1."}],
+"differences":{
+"ar|as":"Aortic stenosis is heard between S1 and S2 and rises then falls. Aortic regurgitation starts at S2 and fades.",
+"ar|mr":"Mitral regurgitation fills all of systole, from S1 to S2. Aortic regurgitation starts at S2 and fades.",
+"ar|ms":"Both come in diastole. Aortic regurgitation is high and soft and fades after S2. Mitral stenosis is a low rumble that swells just before S1.",
+"ar|normal":"A healthy heart is silent after S2. In aortic regurgitation a soft, high murmur starts at S2 and fades.",
+"as|mr":"Both come in systole. Aortic stenosis rises and falls. Mitral regurgitation stays at one level from S1 to S2.",
+"as|ms":"Aortic stenosis is heard in systole, between S1 and S2. Mitral stenosis is a low rumble in diastole, after S2.",
+"as|normal":"A healthy heart is silent between S1 and S2. In aortic stenosis a murmur rises and falls in that gap.",
+"mr|ms":"Mitral regurgitation fills all of systole, from S1 to S2. Mitral stenosis is a low rumble in diastole, and its S1 is loud.",
+"mr|normal":"A healthy heart is silent between S1 and S2. In mitral regurgitation an even murmur fills that gap.",
+"ms|normal":"A healthy heart is silent after S2. In mitral stenosis a low rumble fills diastole and swells just before S1."}}

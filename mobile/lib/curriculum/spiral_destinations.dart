@@ -49,7 +49,12 @@ Widget spiralDestination(
             api == null ? null : (_) => OsceLibraryScreen(api: api, onSignedOut: onSignedOut),
       );
     case SpiralLinkKind.interactiveLab:
-      return LabLessonScreen(lessonId: link.lessonId!);
+      // رابط مكتبة المحطات في خاتمة الدرس (إن طلبه الدرس) يحتاج جلسة، كدروس «المريض أولًا».
+      return LabLessonScreen(
+        lessonId: link.lessonId!,
+        stationLibraryBuilder:
+            api == null ? null : (_) => OsceLibraryScreen(api: api, onSignedOut: onSignedOut),
+      );
     case SpiralLinkKind.lesson:
       if (api == null) return _SpiralMessageScreen(title: title);
       return SpiralLessonByKeyScreen(

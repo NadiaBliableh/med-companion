@@ -13,11 +13,13 @@ import 'package:mobile/lab/lab_bridge.dart';
 import 'package:mobile/lab/lab_models.dart';
 import 'package:mobile/lab/lab_screen.dart';
 import 'package:mobile/lab/lab_surface.dart';
+import 'package:mobile/lab/lab_url.dart';
 import 'package:mobile/osce_prep/prep_progress.dart';
 import 'package:mobile/services/activity_reporter.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 const _id = 'bs.cvs.ecg-basics-lab';
+const _valve = 'bs.cvs.broken-valve-lab'; // مختبر أصوات القلب، ويطلب رابط المحطة
 
 Finder _k(String key) => find.byKey(ValueKey(key));
 
@@ -38,14 +40,22 @@ class _FakeSurface implements LabSurface {
   final ValueChanged<LabMessage> _onMessage;
   final VoidCallback onLoadError;
   final List<Map<String, String>> loads = [];
+  final List<LabEngine> engines = [];
   bool interactive = false, disposed = false;
+  int stops = 0;
 
   void post(String type, [Map<String, Object?> payload = const {}]) => _onMessage(LabMessage(type, payload));
   void step(int i, String id) => post('lab.step', {'id': id, 'index': i, 'total': 10});
-  void ready() => post('lab.ready', {'id': _id, 'version': 1});
+  void ready([String id = _id]) => post('lab.ready', {'id': id, 'version': 1});
 
   @override
-  void load(Map<String, String> query) => loads.add(query);
+  void load(LabEngine engine, Map<String, String> query) {
+    engines.add(engine);
+    loads.add(query);
+  }
+
+  @override
+  void stopSound() => stops++;
   @override
   void setInteractive(bool on) => interactive = on;
   @override
@@ -69,10 +79,12 @@ void main() {
     ActivityReporter.instance = null;
   });
 
-  Widget screen({String id = _id, AssetBundle? bundle, bool supported = true}) => LabLessonScreen(
+  Widget screen({String id = _id, AssetBundle? bundle, bool supported = true, WidgetBuilder? library}) =>
+      LabLessonScreen(
         lessonId: id,
         repository: LabRepository(bundle: bundle ?? _DiskBundle()),
         progressStore: store,
+        stationLibraryBuilder: library,
         surfaceFactory: ({required onMessage, required onLoadError, required background}) =>
             supported ? page = _FakeSurface(onMessage, onLoadError) : null,
       );
@@ -273,6 +285,94 @@ void main() {
     expect(page!.interactive, isTrue);
   });
 
+  testWidgets('the lesson engine picks the page: the heart sounds lab for the two sound lessons', (tester) async {
+    await open(tester, screen());
+    expect(page!.engines.single, LabEngine.conduction);
+    expect(page!.loads.single.containsKey('station'), isFalse);
+    navigator.pop();
+    await tester.pumpAndSettle();
+    for (final (id, file) in [('bs.cvs.heart-sounds-lab', 'heart-sounds'), (_valve, 'broken-valve')]) {
+      await open(tester, screen(id: id));
+      expect(page!.engines.single, LabEngine.heartSounds, reason: id);
+      expect(page!.loads.single['lesson'], file);
+      expect(page!.loads.single['primary'], '4FD1C5', reason: 'same theme parameters');
+      expect(page!.loads.single.containsKey('station'), isFalse, reason: 'no library to open');
+      navigator.pop();
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('the sound stops on lock, on leaving the app and when a screen opens above', (tester) async {
+    await open(tester, screen(id: _valve));
+    page!.ready(_valve);
+    await settle(tester);
+    expect(page!.stops, 0);
+    // a tap inside the page (web: the iframe takes the focus) is not a reason to stop
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    expect(page!.stops, 0);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    expect(page!.stops, 1);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    expect(page!.stops, 2);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final before = page!.stops;
+    unawaited(showDialog<void>(context: navigator.context, builder: (_) => const Dialog(child: Text('above'))));
+    await settle(tester);
+    expect(page!.stops, before + 1);
+    navigator.pop();
+    await settle(tester);
+    expect(page!.stops, before + 1, reason: 'coming back does not restart or stop anything');
+    // back: the page is closed (the iframe or WebView goes to about:blank)
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(page!.disposed, isTrue);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    expect(page!.stops, before + 1, reason: 'no longer listening after leaving');
+  });
+
+  testWidgets('the station link: only for a lesson that asks, with a library, and it names no case', (tester) async {
+    Widget library(BuildContext _) => const Scaffold(body: Text('station library'));
+    // the conduction lab never asks for it
+    await open(tester, screen(library: library));
+    expect(page!.loads.single.containsKey('station'), isFalse);
+    page!.ready();
+    await settle(tester);
+    page!.post('lab.open', {'target': 'station'});
+    await settle(tester);
+    expect(find.text('station library'), findsNothing);
+    navigator.pop();
+    await tester.pumpAndSettle();
+    // Lub and dub does not ask either
+    await open(tester, screen(id: 'bs.cvs.heart-sounds-lab', library: library));
+    expect(page!.loads.single.containsKey('station'), isFalse);
+    navigator.pop();
+    await tester.pumpAndSettle();
+
+    await open(tester, screen(id: _valve, library: library));
+    expect(page!.loads.single['station'], '1');
+    expect(page!.loads.single.keys.where((k) => k.contains('case') || k.contains('diagnos')), isEmpty);
+    page!.post('lab.open', {'target': 'station'});
+    await settle(tester);
+    expect(find.text('station library'), findsNothing, reason: 'not before the page is ready');
+    page!.ready(_valve);
+    await settle(tester);
+    page!.post('lab.open', {'target': 'elsewhere'});
+    await settle(tester);
+    expect(find.text('station library'), findsNothing);
+    page!.post('lab.open', {'target': 'station'});
+    await tester.pumpAndSettle();
+    expect(find.text('station library'), findsOneWidget);
+    expect(page!.stops, greaterThanOrEqualTo(1), reason: 'the sound stops before the library opens');
+    expect((await store.load()).peek(_valve)?.completed ?? false, isFalse, reason: 'the link does not finish the lesson');
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(page!.disposed, isFalse, reason: 'back from the library returns to the lesson');
+    expect(page!.interactive, isTrue);
+  });
+
   testWidgets('375, 744 and 1133 wide, both languages, large text: no overflow', (tester) async {
     for (final size in const [Size(375, 812), Size(744, 1133), Size(1133, 744)]) {
       for (final lang in ['en', 'ar']) {
@@ -319,6 +419,29 @@ void main() {
       expect(web.loaded.last.toString(), 'about:blank');
     });
 
+    testWidgets('the heart sounds lab loads from /lab-sounds/ and is told to stop its sound', (tester) async {
+      await open(
+          tester,
+          LabLessonScreen(
+              lessonId: _valve, repository: LabRepository(bundle: _DiskBundle()), progressStore: store));
+      final web = platform.controller!;
+      final uri = web.loaded.single;
+      expect(uri.path, '/lab-sounds/index.html');
+      expect(uri.queryParameters['lesson'], 'broken-valve');
+      expect(uri.hasFragment, isFalse, reason: 'no token');
+      web.post('lab.ready', {'id': _valve});
+      await settle(tester);
+      expect(_k('lab-loading'), findsNothing);
+      expect(web.scripts, isEmpty);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      expect(web.scripts.single, labStopSoundScript);
+      expect(labStopSoundScript, contains("type:'sound.stop'"));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      navigator.pop();
+      await tester.pumpAndSettle();
+      expect(web.loaded.last.toString(), 'about:blank');
+    });
+
     testWidgets('a server without /lab (404) shows the message', (tester) async {
       await open(tester, real());
       final uri = platform.controller!.loaded.single;
@@ -351,6 +474,7 @@ class _FakePlatform extends WebViewPlatform {
 class _FakeController extends PlatformWebViewController {
   _FakeController(super.params) : super.implementation();
   final List<Uri> loaded = [];
+  final List<String> scripts = []; // أوامر إيقاف الصوت فقط
   final Map<String, void Function(JavaScriptMessage)> _channels = {};
 
   void post(String type, [Map<String, Object?> payload = const {}]) => _channels['LabBridge']!(
@@ -359,7 +483,9 @@ class _FakeController extends PlatformWebViewController {
   @override
   Future<void> loadRequest(LoadRequestParams params) async => loaded.add(params.uri);
   @override
-  Future<void> runJavaScript(String javaScript) async {}
+  Future<void> runJavaScript(String javaScript) async {
+    if (javaScript.contains('sound.stop')) scripts.add(javaScript);
+  }
   @override
   Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {}
   @override

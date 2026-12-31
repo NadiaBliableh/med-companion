@@ -12,6 +12,7 @@
 !mobile/web/body_explorer/**
 !mobile/web/city_journey/**
 !mobile/web/break_it_lab/**
+!mobile/web/heart_sounds_lab/**
 
 **/__pycache__
 **/*.pyc

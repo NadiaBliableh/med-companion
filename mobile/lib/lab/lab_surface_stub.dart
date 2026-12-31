@@ -34,8 +34,11 @@ class _WebViewSurface implements LabSurface {
   late final HeartWebViewSession _session;
 
   @override
-  void load(Map<String, String> query) =>
-      _session.load(_base.resolve(labPage).replace(queryParameters: query));
+  void load(LabEngine engine, Map<String, String> query) =>
+      _session.load(_base.resolve('../${engine.serverPath}/$labPage').replace(queryParameters: query));
+
+  @override
+  void stopSound() => _session.run(labStopSoundScript);
 
   // ما يُرسم فوق الـWebView يأخذ اللمس وحده.
   @override

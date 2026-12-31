@@ -212,6 +212,11 @@ prep:im.resp.examination:q1
 prep:im.resp.examination:q2
 prep:im.resp.examination:q3
 prep:im.resp.examination:q4
+viva:bs.cvs.broken-valve-lab:bv-1
+viva:bs.cvs.broken-valve-lab:bv-2
+viva:bs.cvs.broken-valve-lab:bv-3
+viva:bs.cvs.broken-valve-lab:bv-4
+viva:bs.cvs.broken-valve-lab:bv-5
 viva:bs.cvs.conduction-lab:c1
 viva:bs.cvs.conduction-lab:c2
 viva:bs.cvs.conduction-lab:c3
@@ -222,6 +227,11 @@ viva:bs.cvs.ecg-basics-lab:c2
 viva:bs.cvs.ecg-basics-lab:c3
 viva:bs.cvs.ecg-basics-lab:c4
 viva:bs.cvs.ecg-basics-lab:c5
+viva:bs.cvs.heart-sounds-lab:hs-1
+viva:bs.cvs.heart-sounds-lab:hs-2
+viva:bs.cvs.heart-sounds-lab:hs-3
+viva:bs.cvs.heart-sounds-lab:hs-4
+viva:bs.cvs.heart-sounds-lab:hs-5
 viva:im.cvs.aortic-stenosis:e1
 viva:im.cvs.aortic-stenosis:e2
 viva:im.cvs.aortic-stenosis:e3
