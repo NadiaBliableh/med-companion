@@ -7,7 +7,7 @@
     <!-- قفل التطبيق بالبصمة / الوجه (local_auth). التحقق يجريه النظام، ولا تصل التطبيق أي بيانات حيوية. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
-        android:label="mobile"
+        android:label="Med Companion"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

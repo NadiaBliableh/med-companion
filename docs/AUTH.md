@@ -406,7 +406,7 @@ and `mc_app_lock_token` (the session token). Both are per device.
 
 | Platform | What |
 |---|---|
-| Android | `USE_BIOMETRIC` permission. `MainActivity` extends `FlutterFragmentActivity`, which the system biometric prompt needs. |
+| Android | `USE_BIOMETRIC` permission. `MainActivity` extends `FlutterFragmentActivity`, which the system biometric prompt needs. `LaunchTheme` and `NormalTheme` (light and night `styles.xml`) descend from `Theme.AppCompat`: below Android 9 the fingerprint dialog is drawn by `androidx.biometric` and crashes under any other theme. Checked by `mobile/test/release_config_test.dart`. |
 | iOS | `NSFaceIDUsageDescription` in `Info.plist`. |
 
 ### What it protects against
