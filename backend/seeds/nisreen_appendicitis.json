@@ -64,6 +64,18 @@
       {
         "key": "patient_age",
         "why": "Age 26 chosen for the female_young avatar (display age 30) and the childbearing-age teaching point; no opened source for the peak age of appendicitis."
+      },
+      {
+        "key": "treatment_class",
+        "why": "Treatment classes (right / acceptable / wrong / harmful) were sorted on 2027-01-01 from this file's own rules, quotes and notes, not by a doctor. wrong costs 2 marks and harmful 3 (team decision). A doctor confirms every class; class_unsure marks the ones the file does not settle. Sheet: treatments_for_doctor.csv."
+      },
+      {
+        "key": "diagnosis_names",
+        "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
+      },
+      {
+        "key": "order_in_item_name",
+        "why": "'Ultrasound abdomen and pelvis as first-line imaging' now needs the ultrasound to be requested before the CT. Before 2027-01-01 it only checked that the ultrasound was requested (same kind as review I-655; not named in that row). 'Nil by mouth and IV fluids before theatre' was left as it is: the station has no theatre event, so it cannot be out of order."
       }
     ]
   },
@@ -652,6 +664,7 @@
       "label": "IV analgesia (titrated opioid) with an antiemetic",
       "response_text": "تم إعطاء مسكّن بالوريد مع دوا للغثيان. نسرين: «خفّ الوجع شوي… بس لسا موجود.»",
       "display_order": 1,
+      "treatment_class": "right",
       "effect": {
         "pain_level": 3
       },
@@ -663,6 +676,7 @@
       "label": "Nil by mouth and IV maintenance fluids",
       "response_text": "تم تعليق محلول وريدي، ونسرين صايمة عن الأكل والشرب تحضيرًا للعملية.",
       "display_order": 2,
+      "treatment_class": "right",
       "authored": true
     },
     {
@@ -671,6 +685,7 @@
       "label": "Single preoperative dose of broad-spectrum IV antibiotic (per local policy)",
       "response_text": "تم إعطاء جرعة واحدة من مضاد حيوي واسع الطيف بالوريد قبل العملية.",
       "display_order": 3,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
@@ -692,6 +707,7 @@
       "label": "Refer to the on-call surgical team for laparoscopic appendicectomy",
       "response_text": "تم إبلاغ الجرّاح المناوب؛ سيراجع نسرين ويحجز لها غرفة العمليات ضمن ٢٤ ساعة.",
       "display_order": 4,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
@@ -713,6 +729,11 @@
       "label": "Discharge home with oral analgesia and clinic review in one week",
       "response_text": "تم ترتيب الخروج مع مسكّنات فموية وموعد عيادة بعد أسبوع.",
       "display_order": 5,
+      "treatment_class": "harmful",
+      "class_reason": "Appendicectomy should not be delayed beyond 24 h and perforation rises with delay.",
+      "opposes": [
+        "sf_surgical_referral"
+      ],
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/",
@@ -1173,13 +1194,18 @@
       "scoring_guidance": null,
       "max_score": 2,
       "is_critical": false,
-      "evidence_type": "action",
+      "evidence_type": "order",
       "evidence_rule": {
-        "type": "action",
-        "findings": [
-          "us_abdomen_pelvis"
-        ],
-        "match": "any"
+        "type": "order",
+        "first": {
+          "finding": "us_abdomen_pelvis"
+        },
+        "then": {
+          "any_finding": [
+            "ct_abdomen"
+          ]
+        },
+        "then_optional": true
       },
       "display_order": 21,
       "source": [
@@ -1208,6 +1234,12 @@
       "evidence_rule": {
         "type": "submission",
         "field": "proposed_diagnosis",
+        "accept": [
+          "acute appendicitis",
+          "التهاب الزائدة",
+          "التهاب الزائدة الدودية"
+        ],
+        "reject": [],
         "any": [
           "appendicitis",
           "زائدة",

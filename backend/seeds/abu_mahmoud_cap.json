@@ -694,6 +694,7 @@
       "label": "Oxygen titrated to SpO2 94–98%",
       "response_text": "تم وضع الأكسجين بالأنف 2 لتر بالدقيقة، والتشبّع صار 95%.",
       "display_order": 1,
+      "treatment_class": "right",
       "source": {
         "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
         "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
@@ -707,6 +708,7 @@
       "label": "Co-amoxiclav 1.2 g IV three times daily",
       "response_text": "تم إعطاء أول جرعة كو-أموكسيكلاف 1.2 غم بالوريد.",
       "display_order": 2,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
@@ -728,6 +730,7 @@
       "label": "Clarithromycin 500 mg IV twice daily",
       "response_text": "تم إعطاء أول جرعة كلاريثرومايسين 500 ملغ بالوريد.",
       "display_order": 3,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
@@ -749,6 +752,8 @@
       "label": "Amoxicillin 500 mg–1 g orally three times daily",
       "response_text": "تم إعطاء أموكسيسيلين بالفم.",
       "display_order": 4,
+      "treatment_class": "acceptable",
+      "class_unsure": true,
       "source": {
         "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/bts-guidelines-for-the-management-of-community-acquired-pneumonia-in-adults-2009/",
         "title": "BTS guidelines for the management of community acquired pneumonia in adults: update 2009 (Thorax 2009;64 Suppl III)",
@@ -762,6 +767,7 @@
       "label": "Paracetamol 1 g orally for fever and pleuritic pain",
       "response_text": "تم إعطاء باراسيتامول 1 غم بالفم.",
       "display_order": 5,
+      "treatment_class": "right",
       "source": {
         "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
         "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
@@ -775,6 +781,8 @@
       "label": "Hydrocortisone 200 mg IV",
       "response_text": "تم إعطاء هيدروكورتيزون بالوريد.",
       "display_order": 6,
+      "treatment_class": "wrong",
+      "class_reason": "Steroids are not recommended in the routine treatment of high severity CAP.",
       "source": {
         "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
         "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
@@ -788,6 +796,11 @@
       "label": "Discharge home with oral antibiotics and GP follow-up",
       "response_text": "تم تجهيز ورقة الخروج مع وصفة مضاد حيوي بالفم.",
       "display_order": 7,
+      "treatment_class": "harmful",
+      "class_reason": "CURB65 3: CURB65 score of 3 or more are at high risk of death.",
+      "opposes": [
+        "ot_senior_review"
+      ],
       "source": [
         {
           "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
@@ -809,6 +822,7 @@
       "label": "Ask for senior physician review (CURB65 3 or more)",
       "response_text": "تم إبلاغ الطبيب الأعلى، وسيحضر لمراجعة أبو محمود.",
       "display_order": 8,
+      "treatment_class": "right",
       "source": {
         "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pneumonia-adults/annotated-bts-cap-guideline-summary-of-recommendations/",
         "title": "BTS CAP guideline 2009, annotated 2015: summary of recommendations",
@@ -1379,6 +1393,14 @@
       "evidence_rule": {
         "type": "submission",
         "field": "proposed_diagnosis",
+        "accept": [
+          "cap"
+        ],
+        "reject": [
+          "hospital acquired",
+          "hap",
+          "aspiration pneumonia"
+        ],
         "any": [
           "pneumonia",
           "التهاب رئوي",
@@ -1858,6 +1880,14 @@
       {
         "key": "guideline_version",
         "why": "BTS 2009 (annotated 2015) is the BTS CAP guideline in force on the BTS page; NICE NG138/CG191 could not be opened (403)."
+      },
+      {
+        "key": "treatment_class",
+        "why": "Treatment classes (right / acceptable / wrong / harmful) were sorted on 2027-01-01 from this file's own rules, quotes and notes, not by a doctor. wrong costs 2 marks and harmful 3 (team decision). A doctor confirms every class; class_unsure marks the ones the file does not settle. Sheet: treatments_for_doctor.csv."
+      },
+      {
+        "key": "diagnosis_names",
+        "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
       }
     ]
   }

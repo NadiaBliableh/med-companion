@@ -3,8 +3,10 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../l10n/app_language.dart';
+import 'account_scope.dart';
 import 'app_lock.dart';
 import 'device_identity.dart';
+import 'tab_session.dart';
 
 /// خطأ من الخادم برسالة جاهزة للعرض + رمز ثابت (X-Error-Code) لتمييز الحالات.
 class AuthException implements Exception {
@@ -42,7 +44,43 @@ class AuthService {
         : _configuredBaseUrl;
   }
 
-  static String? accessToken;
+  static String? _accessToken;
+  static String? get accessToken => _accessToken;
+
+  /// على الويب يُحفَظ التوكن لهذا التبويب فقط (TabSession)، ويُمسَح عند الخروج.
+  static set accessToken(String? value) {
+    _accessToken = value;
+    TabSession.keep(value);
+  }
+
+  /// ويب، بعد إعادة تحميل الصفحة: جلسة هذا التبويب ما زالت صالحة؟ true ⇒ التوكن جاهز.
+  /// جلسة رفضها الخادم (انتهت أو أُلغيت) تُمسَح. بلا اتصال: تبقى، والشاشات تعرض خطأها.
+  static Future<bool> restoreTabSession() async {
+    final saved = TabSession.read();
+    if (saved == null) return false;
+    try {
+      final res = await http.get(
+        Uri.parse('$baseUrl/students/me'),
+        headers: {'Authorization': 'Bearer $saved', 'Accept-Language': appLanguage.value},
+      ).timeout(const Duration(seconds: 4));
+      if (res.statusCode == 401 || res.statusCode == 403) {
+        TabSession.keep(null);
+        return false;
+      }
+      if (res.statusCode == 200) {
+        final body = jsonDecode(res.body);
+        if (body is Map) await AccountScope.instance.remember(saved, body['id']);
+      }
+    } catch (_) {}
+    accessToken = saved;
+    return true;
+  }
+
+  /// التقدّم المحفوظ على الجهاز لكل حساب: رقم الحساب يأتي في ردّ الدخول.
+  static Future<void> _rememberAccount(Map<String, dynamic> data) async {
+    final user = data['user'];
+    await AccountScope.instance.remember(accessToken, user is Map ? user['id'] : null);
+  }
 
   static String _errorMessage(http.Response response) {
     try {
@@ -140,6 +178,7 @@ class AuthService {
     if (response.statusCode == 201) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       accessToken = data['access_token'] as String?;
+      await _rememberAccount(data);
       await AppLock.onSignedIn(accessToken);
       return data;
     }
@@ -215,6 +254,7 @@ class AuthService {
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       accessToken = data['access_token'] as String?;
+      await _rememberAccount(data);
       // القفل بالبصمة مفعّل على هذا الجهاز ⇒ التوكن الجديد يُحفَظ خلف القفل.
       await AppLock.onSignedIn(accessToken);
       return data;

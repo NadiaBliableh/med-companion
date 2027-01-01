@@ -751,6 +751,7 @@
       "label": "Apixaban 10 mg orally twice daily for 7 days, then 5 mg twice daily",
       "response_text": "تم إعطاء أول جرعة أبيكسابان 10 ملغ بالفم.",
       "display_order": 1,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://www.medicines.org.uk/emc/product/2878/smpc",
@@ -772,6 +773,7 @@
       "label": "Oxygen titrated to SpO2 94–98%",
       "response_text": "تم وضع الأكسجين بالأنف 2 لتر بالدقيقة، والتشبّع صار 97%.",
       "display_order": 2,
+      "treatment_class": "acceptable",
       "source": [
         {
           "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
@@ -793,6 +795,9 @@
       "label": "Alteplase IV (systemic thrombolysis)",
       "response_text": "تم بدء الألتيبليز بالوريد.",
       "display_order": 3,
+      "treatment_class": "wrong",
+      "class_reason": "Primary systemic thrombolysis is not recommended in patients with intermediate- or low-risk PE.",
+      "class_unsure": true,
       "source": {
         "url": "https://access.archive-ouverte.unige.ch/access/metadata/cca775c8-e559-4abd-b219-8af74d4c1a02/download",
         "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism (Eur Heart J 2020;41:543-603; University of Geneva open archive copy)",
@@ -1330,7 +1335,10 @@
           "clotting"
         ],
         "match": "any",
-        "min_count": 2
+        "min_count": 2,
+        "before": {
+          "intervention": "apixaban"
+        }
       },
       "display_order": 25
     },
@@ -1394,6 +1402,14 @@
       "evidence_rule": {
         "type": "submission",
         "field": "proposed_diagnosis",
+        "accept": [
+          "pe",
+          "acute pe",
+          "pulmonary embolism",
+          "pulmonary embolus",
+          "pulmonary emboli"
+        ],
+        "reject": [],
         "synonyms": [
           "pulmonary embol",
           "pulmonary thromboembol",
@@ -1863,6 +1879,18 @@
       {
         "key": "guideline_version",
         "why": "ESC 2019 PE guideline is the current ESC version as far as checked; NICE NG158 could not be opened (403)."
+      },
+      {
+        "key": "treatment_class",
+        "why": "Treatment classes (right / acceptable / wrong / harmful) were sorted on 2027-01-01 from this file's own rules, quotes and notes, not by a doctor. wrong costs 2 marks and harmful 3 (team decision). A doctor confirms every class; class_unsure marks the ones the file does not settle. Sheet: treatments_for_doctor.csv."
+      },
+      {
+        "key": "diagnosis_names",
+        "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
+      },
+      {
+        "key": "order_in_item_name",
+        "why": "'Baseline bloods before anticoagulation' now counts only the bloods requested before apixaban was given (still 2 of FBC, U&E, clotting). Before 2027-01-01 the order was not checked (review I-655)."
       }
     ]
   }

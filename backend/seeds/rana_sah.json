@@ -76,6 +76,18 @@
       {
         "key": "medications",
         "why": "Amlodipine named without a dose (narrative). The contraceptive-pill question is a standard thrombosis/stroke history item, authored."
+      },
+      {
+        "key": "treatment_class",
+        "why": "Treatment classes (right / acceptable / wrong / harmful) were sorted on 2027-01-01 from this file's own rules, quotes and notes, not by a doctor. wrong costs 2 marks and harmful 3 (team decision). A doctor confirms every class; class_unsure marks the ones the file does not settle. Sheet: treatments_for_doctor.csv."
+      },
+      {
+        "key": "diagnosis_names",
+        "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
+      },
+      {
+        "key": "order_in_item_name",
+        "why": "'Non-contrast CT head as the first investigation' now needs the CT to be requested before every other test in the list (ECG, bloods, glucose, LP, CT angiography). Before 2027-01-01 it only checked that the CT was requested (review I-655). For a doctor: should an ECG or a bedside glucose before the CT lose this item?"
       }
     ]
   },
@@ -703,6 +715,7 @@
       "label": "Nimodipine 60 mg orally every 4 hours for 21 days",
       "response_text": "تم إعطاء أول جرعة نيموديبين ٦٠ ملغ بالفم، وكُتبت كل ٤ ساعات لمدة ٢١ يوم.",
       "display_order": 1,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://www.medicines.org.uk/emc/product/1565/smpc",
@@ -742,6 +755,7 @@
       "label": "Paracetamol 1 g IV (plus codeine if needed) and an antiemetic",
       "response_text": "تم إعطاء باراسيتامول بالوريد ودوا للغثيان. رنا: «الوجع خفّ شوي… بس لسا موجود.»",
       "display_order": 2,
+      "treatment_class": "right",
       "effect": {
         "pain_level": 5
       },
@@ -766,6 +780,7 @@
       "label": "IV 0.9% saline, maintain euvolaemia",
       "response_text": "تم تعليق محلول ملحي ٠.٩٪ بالوريد مع متابعة توازن السوائل.",
       "display_order": 3,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
@@ -787,6 +802,7 @@
       "label": "Urgent referral and transfer to the neurosurgical (neurosciences) centre for aneurysm treatment",
       "response_text": "تم الاتصال بجرّاح الأعصاب المناوب في المركز المتخصص؛ قبلوا نقل رنا فورًا لتأمين أم الدم (coiling أو clipping).",
       "display_order": 4,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
@@ -826,6 +842,7 @@
       "label": "Continuous monitoring: neuro observations (GCS), blood pressure, ECG, fluid balance, daily sodium",
       "response_text": "تم وضع رنا على مراقبة مستمرة: علامات عصبية، ضغط، تخطيط قلب، سوائل، وصوديوم يومي.",
       "display_order": 5,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1523432",
@@ -853,6 +870,8 @@
       "label": "Cautious IV blood pressure lowering (labetalol) for severe hypertension before the aneurysm is secured, avoiding hypotension",
       "response_text": "تم إعطاء لابيتالول بالوريد بجرعات صغيرة؛ الضغط ١٥٨/٩٠.",
       "display_order": 6,
+      "treatment_class": "acceptable",
+      "class_unsure": true,
       "source": [
         {
           "url": "https://academic.oup.com/esj/article/doi/10.1093/esj/aakag043/8671382",
@@ -880,6 +899,9 @@
       "label": "Aspirin 300 mg (treat as an ischaemic stroke)",
       "response_text": "تم إعطاء أسبرين ٣٠٠ ملغ بالفم.",
       "display_order": 7,
+      "treatment_class": "harmful",
+      "class_reason": "This is a haemorrhage, not an ischaemic stroke.",
+      "class_unsure": true,
       "authored": true
     }
   ],
@@ -1286,13 +1308,24 @@
       "scoring_guidance": null,
       "max_score": 2,
       "is_critical": false,
-      "evidence_type": "action",
+      "evidence_type": "order",
       "evidence_rule": {
-        "type": "action",
-        "findings": [
-          "ct_head"
-        ],
-        "match": "any"
+        "type": "order",
+        "first": {
+          "finding": "ct_head"
+        },
+        "then": {
+          "any_finding": [
+            "ecg",
+            "lumbar_puncture",
+            "cta_head",
+            "fbc",
+            "u_and_e",
+            "coagulation",
+            "glucose"
+          ]
+        },
+        "then_optional": true
       },
       "display_order": 19,
       "source": [
@@ -1418,6 +1451,24 @@
       "evidence_rule": {
         "type": "submission",
         "field": "proposed_diagnosis",
+        "accept": [
+          "sah",
+          "subarachnoid haemorrhage",
+          "subarachnoid hemorrhage",
+          "sub arachnoid haemorrhage",
+          "sub arachnoid hemorrhage"
+        ],
+        "reject": [
+          "subdural",
+          "extradural",
+          "epidural",
+          "aortic",
+          "تحت الجافية",
+          "فوق الجافية",
+          "الأبهر",
+          "الأبهري",
+          "الأبهرية"
+        ],
         "any": [
           "subarachnoid",
           "sah",

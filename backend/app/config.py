@@ -73,6 +73,20 @@ class Settings(BaseSettings):
     ai_grader_model: str = "openai/gpt-oss-120b"
     ai_grader_timeout_seconds: int = Field(default=20, ge=5, le=60)
 
+    # ---------------- قواعد تصحيح محطات OSCE (كلها هنا في مكان واحد) ----------------
+    # البنود الحرجة (OSCE_CRITICAL_ITEMS). مطفأة افتراضيًا: الجامعة أبلغت الفريق أن
+    # تصحيح الـOSCE عندها بلا بنود حرجة، فالنجاح بالعلامة وحدها (60% من المجموع،
+    # مقرّبة للأعلى). البند المعلَّم is_critical يحتفظ بعلامته ونصّه، ولا يمنع النجاح
+    # ولا تظهر له نجمة. true يعيد القاعدة السابقة للمحطات التي تُسلَّم بعد التغيير.
+    # المحطات المنتهية لا تتأثر: نتيجتها محفوظة وقت التسليم.
+    osce_critical_items: bool = False
+    # خصم العلاج الخاطئ (قرار الفريق): wrong = غير مستطبّ هنا، harmful = قد يؤذي هذا
+    # المريض. التصنيف في ملف الحالة (interventions[].treatment_class). الخصم من
+    # المجموع، مرة واحدة لكل علاج، ولا ينزل المجموع تحت الصفر. 0 = بلا خصم.
+    # (OSCE_WRONG_TREATMENT_MARKS / OSCE_HARMFUL_TREATMENT_MARKS)
+    osce_wrong_treatment_marks: int = Field(default=2, ge=0, le=20)
+    osce_harmful_treatment_marks: int = Field(default=3, ge=0, le=20)
+
     # ---------------- الحسابات (التسجيل والدخول) ----------------
     # نطاقات الإيميل المسموحة للتسجيل، مفصولة بفواصل (ALLOWED_EMAIL_DOMAINS).
     # فارغ = أي إيميل مسموح.

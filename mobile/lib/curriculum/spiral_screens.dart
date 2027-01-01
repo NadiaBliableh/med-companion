@@ -333,7 +333,6 @@ class _SpiralSubjectCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final on = subject.available;
     final id = subject.id;
     return Material(
@@ -400,7 +399,7 @@ class _SpiralSubjectCard extends StatelessWidget {
                 const SizedBox(width: 4),
               ],
               Icon(
-                  on ? (rtl ? Icons.chevron_left : Icons.chevron_right) : Icons.info_outline,
+                  on ? Icons.chevron_right : Icons.info_outline,
                   color: pMuted),
             ],
           ),

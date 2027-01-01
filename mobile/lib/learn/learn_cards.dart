@@ -451,7 +451,6 @@ class _LearnCardsScreenState extends State<LearnCardsScreen> {
   @override
   Widget build(BuildContext context) {
     final n = widget.pages.length;
-    final rtl = appTextDirection == TextDirection.rtl;
     final last = _page == n - 1;
     return PrepScaffold(
       title: widget.title,
@@ -474,7 +473,7 @@ class _LearnCardsScreenState extends State<LearnCardsScreen> {
                 IconButton(
                   key: const ValueKey('learn-prev'),
                   onPressed: _page > 0 ? () => _go(_page - 1) : null,
-                  icon: Icon(rtl ? Icons.chevron_right : Icons.chevron_left),
+                  icon: Icon(Icons.chevron_left),
                   color: pTeal,
                   tooltip: tr('السابق', 'Previous'),
                 ),
@@ -491,7 +490,7 @@ class _LearnCardsScreenState extends State<LearnCardsScreen> {
                             key: const ValueKey('learn-next'),
                             onPressed: () => _go(_page + 1),
                             style: TextButton.styleFrom(foregroundColor: pTeal),
-                            icon: Icon(rtl ? Icons.chevron_left : Icons.chevron_right),
+                            icon: Icon(Icons.chevron_right),
                             label: Text(tr('البطاقة التالية', 'Next card')),
                           )
                         : ElevatedButton.icon(

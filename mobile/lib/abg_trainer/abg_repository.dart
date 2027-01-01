@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../l10n/app_language.dart';
 import '../learn/learn_cards.dart';
+import '../services/account_scope.dart';
 import 'abg_generator.dart';
 import 'abg_interpreter.dart';
 import 'abg_models.dart';
@@ -238,7 +239,7 @@ class MemoryAbgProgressStore implements AbgProgressStore {
 }
 
 /// نفس التخزين الآمن الذي يستعمله مدرّب ECG (flutter_secure_storage)، بمفتاح خاص.
-/// النتائج على هذا الجهاز، لا على الحساب.
+/// النتائج على هذا الجهاز، لكل حساب مفتاحه (AccountScope).
 class SecureAbgProgressStore implements AbgProgressStore {
   SecureAbgProgressStore({FlutterSecureStorage? storage}) : _storage = storage ?? const FlutterSecureStorage();
 
@@ -250,7 +251,7 @@ class SecureAbgProgressStore implements AbgProgressStore {
   @override
   Future<AbgProgress> load() async {
     try {
-      final raw = await _storage.read(key: _key).timeout(_timeout);
+      final raw = await _storage.read(key: await AccountScope.instance.keyFor(_key)).timeout(_timeout);
       if (raw != null) return AbgProgress.fromJson(jsonDecode(raw) as Map<String, dynamic>);
     } catch (_) {}
     return AbgProgress();
@@ -259,14 +260,16 @@ class SecureAbgProgressStore implements AbgProgressStore {
   @override
   Future<void> save(AbgProgress progress) async {
     try {
-      await _storage.write(key: _key, value: jsonEncode(progress.toJson())).timeout(_timeout);
+      await _storage
+          .write(key: await AccountScope.instance.keyFor(_key), value: jsonEncode(progress.toJson()))
+          .timeout(_timeout);
     } catch (_) {}
   }
 
   @override
   Future<void> clear() async {
     try {
-      await _storage.delete(key: _key).timeout(_timeout);
+      await _storage.delete(key: await AccountScope.instance.keyFor(_key)).timeout(_timeout);
     } catch (_) {}
   }
 }

@@ -46,6 +46,14 @@ class CreateSessionResponse(BaseModel):
     mode: StationMode = "practice"
     # مدة وضع الاختبار (دقائق) لهذه الحالة؛ تُعرض كعدّاد تنازلي في الاختبار فقط.
     exam_minutes: int
+    # False = بطاقة تعليمات المرشّح أولًا؛ الساعة تبدأ عند POST .../begin.
+    begun: bool = False
+
+
+class BeginSessionResponse(BaseModel):
+    begun: bool
+    started: bool            # True = هذا الطلب هو الذي بدأ الساعة
+    elapsed_seconds: int
 
 
 # ----------------------------- الجلسة المشتركة -----------------------------
@@ -89,6 +97,7 @@ class SessionStateResponse(BaseModel):
     presentation: dict = {}
     mode: StationMode = "practice"
     exam_minutes: int
+    begun: bool = True
     messages: list[SessionMessageItem]
     participants: list[SessionParticipant]
 
@@ -283,7 +292,21 @@ class DomainTotal(BaseModel):
 
 class CriticalMissed(BaseModel):
     key: str
-    label: str | None = None         # كل بند حرج لم يتحقق يمنع النجاح
+    label: str | None = None         # بند معلَّم حرجًا في ملف الحالة ولم يتحقق
+
+
+class TreatmentDeduction(BaseModel):
+    """خصم علاج خاطئ، سطر واحد في التقرير (يظهر بعد التسليم فقط)."""
+    key: str
+    label: str | None = None         # اسم العلاج كما في القائمة
+    treatment_class: Literal["wrong", "harmful"]
+    marks: float                     # الخسارة الكلية لهذا العلاج (2 أو 3)
+    item_marks: float = 0.0          # منها ما خسره في بند «تجنّب هذا العلاج»
+    item_keys: list[str] = []
+    deducted: float                  # ما خُصم من المجموع فوق ذلك البند
+    reason: str | None = None        # جملة قصيرة من ملف الحالة
+    source: str | None = None
+    opposes: list[str] = []          # بنود تحققت ويعاكسها هذا العلاج (تنبيه فقط)
 
 
 class ExaminerSummary(BaseModel):
@@ -499,8 +522,17 @@ class FinalReportResponse(BaseModel):
     total: float                     # مجموع البنود الآلية
     pass_mark: int | None            # حدّ النجاح بنفس نسبة الحالة من المجموع الآلي
     passed: bool
-    critical_failed: list[str]       # كل بند حرج آلي لم يتحقق (lost أو لم يحدث)
+    # فارغة دائمًا ما دامت البنود الحرجة مطفأة (OSCE_CRITICAL_ITEMS=false).
+    critical_failed: list[str]
     sections: list[ScoreSection]     # البنود الآلية فقط
+    # نسخة قواعد التصحيح التي صُحّحت بها هذه المحطة (osce-rules-v1 = القاعدة السابقة).
+    rules_version: str | None = None
+    # True فقط لمحطة سُلّمت والبنود الحرجة مفعّلة: عندها تظهر النجمة وقاعدتها.
+    critical_items: bool = False
+    # خصم العلاج الخاطئ: current_score = items_score - deduction_total (لا تحت الصفر).
+    items_score: float | None = None
+    deduction_total: float = 0.0
+    deductions: list[TreatmentDeduction] = []
     full_total: float | None = None  # مجموع كل البنود (مع بنود الممتحن)
     case_pass_mark: int | None = None  # حدّ نجاح الحالة من ملفها (على full_total)
     examiner_items: list[ScoreItem] = []  # يقيّمها الممتحن: علامتها القصوى، غير محسوبة
@@ -517,6 +549,10 @@ class FinalReportResponse(BaseModel):
     # بنود الممتحن، ودرس OSCE Prep الذي يغطي الحالة.
     domains: list[DomainTotal] = []
     critical_missed: list[CriticalMissed] = []
+    # بلا أثر على النتيجة: بنود سلامة المريض التي فاتت («للتذكّر من أجل سلامة المريض»).
+    safety_reminders: list[CriticalMissed] = []
+    # محطة قديمة رسبت بالقاعدة السابقة: البنود المطلوبة وقتها ولم تتحقق.
+    earlier_rule_missed: list[CriticalMissed] = []
     examiner: ExaminerSummary = ExaminerSummary()
     prep_lesson_id: str | None = None
     # أسئلة الفاحص (تدريبي، خارج الدرجة): هل هي متاحة لهذه الجلسة، وإجابات

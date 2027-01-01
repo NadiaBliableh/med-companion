@@ -11,6 +11,7 @@ import 'package:mobile/ecg_trainer/ecg_repository.dart';
 import 'package:mobile/focus/focus_controller.dart';
 import 'package:mobile/focus/focus_store.dart';
 import 'package:mobile/osce_prep/prep_progress.dart';
+import 'package:mobile/services/account_scope.dart';
 import 'package:mobile/services/app_lock.dart';
 import 'package:mobile/services/device_identity.dart';
 import 'package:mobile/study/study_screens.dart';
@@ -65,8 +66,19 @@ class _NoBiometrics extends LocalAuthPlatform {
   Future<bool> stopAuthentication() async => false;
 }
 
+/// لكل حساب مفتاحه (AccountScope) يقرأ التخزين الآمن ويسأل الخادم؛ لا شيء منهما يعمل هنا،
+/// فالمفتاح يبقى كما هو. اختباره نفسه في account_scope_test.dart.
+class _NoAccountScope extends AccountScope {
+  @override
+  Future<String> keyFor(String base) async => base;
+
+  @override
+  Future<void> remember(String? token, Object? accountId) async {}
+}
+
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   DeviceIdentity.store = _MemoryDeviceIdStore();
+  AccountScope.instance = _NoAccountScope();
   AppLock.store = MemoryAppLockStore();
   // خطة الدراسة (بطاقة «مراجعة اليوم» في Learn): نفس السبب، تخزين في الذاكرة.
   StudyServices.defaultStore = MemoryStudyStore.new;

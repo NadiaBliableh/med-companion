@@ -195,9 +195,35 @@ void main() {
     await tap(tester, 'focus-toggle');
     await tap(tester, 'focus-goal-custom');
     expect(tester.widget<Text>(_k('focus-goal-label')).data, '30 minutes');
+    // I-755: «هدف آخر» يبقى مفتوحًا عند المرور على 25 و50، فكل القيم من 5 إلى 180 ممكنة،
+    // وسطر الصوت تحته لا يتحرّك تحت الإصبع.
+    bool lit(String key) => tester.widget<ChoiceChip>(_k(key)).selected;
+    final soundAt = tester.getTopLeft(_k('focus-alerts')).dy;
     await tap(tester, 'focus-goal-less');
-    expect(c().active!.goalMinutes, 25); // قيمة جاهزة: تُعلَّم شارتها
+    expect(c().active!.goalMinutes, 25);
+    expect(tester.widget<Text>(_k('focus-goal-label')).data, '25 minutes');
+    expect((lit('focus-goal-custom'), lit('focus-goal-25')), (true, false));
+    expect(tester.getTopLeft(_k('focus-alerts')).dy, soundAt);
+    expect(c().alerts, isTrue);
+    for (var m = 20; m >= 5; m -= 5) {
+      await tap(tester, 'focus-goal-less');
+      expect(c().active!.goalMinutes, m);
+    }
+    expect(tester.widget<IconButton>(_k('focus-goal-less')).onPressed, isNull); // الحدّ الأدنى 5
+    expect(tester.getTopLeft(_k('focus-alerts')).dy, soundAt);
+    expect(c().alerts, isTrue); // لا ضغطة وصلت مفتاح الصوت
+    for (var m = 10; m <= 55; m += 5) {
+      await tap(tester, 'focus-goal-more');
+      expect(c().active!.goalMinutes, m);
+    }
+    expect(tester.widget<Text>(_k('focus-goal-label')).data, '55 minutes'); // مرّ على 50 وبقي
+    c().setGoal(180);
+    await tester.pump();
+    expect(tester.widget<IconButton>(_k('focus-goal-more')).onPressed, isNull); // الحدّ الأعلى 180
+    // شارة جاهزة: يُغلق العدّاد وتُعلَّم هي
+    await tap(tester, 'focus-goal-25');
     expect(_k('focus-goal-label'), findsNothing);
+    expect((lit('focus-goal-custom'), lit('focus-goal-25')), (false, true));
     await tap(tester, 'focus-toggle');
     expect(_k('focus-goal-line'), findsOneWidget);
 

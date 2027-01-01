@@ -22,6 +22,7 @@
 
 from fastapi import HTTPException
 
+from app.config import settings
 from app.database import get_connection
 
 
@@ -115,7 +116,8 @@ def get_weak_areas(student_id, days=WEAK_AREAS_DEFAULT_DAYS):
             "section": r["section"],
             "key": r["key"],
             "label": r["label"],
-            "critical": bool(r["critical"]),
+            # False for every row while critical items are off (OSCE_CRITICAL_ITEMS).
+            "critical": bool(r["critical"]) and settings.osce_critical_items,
             "flagged": bool(r["flagged"]),
             "occurred_at": r["occurred_at"],
         }

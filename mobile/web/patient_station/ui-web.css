@@ -207,6 +207,17 @@ body.vrmode #vrBtn {
 .chat2d .u { color:#8fb6ff; } .chat2d .p { color:var(--text); }
 .chat2d .note { color:var(--accent); font-size:14px; border-inline-start:3px solid var(--accent);
                 padding-inline-start:8px; margin:6px 0; }
+/* I-018: الجوال بالطول (المحطة داخل تطبيق الويب). نافذة الفحوصات/المحادثة كانت تأخذ
+   حجمها من ارتفاع المشهد (نحو 100px)، فتخرج التبويبات وأزرار الطلب منها. هنا تأخذ عرض
+   الشاشة كله و60% من ارتفاعها على الأقل، ولا علاقة لحجمها بحجم المشهد. */
+@media (orientation: portrait) and (max-width: 600px) {
+  #screen2d { position:fixed; top:auto; width:auto; z-index:40;
+              left:calc(6px + env(safe-area-inset-left)); right:calc(6px + env(safe-area-inset-right));
+              bottom:calc(6px + env(safe-area-inset-bottom));
+              height:max(60vh, 340px); max-height:calc(100vh - 12px); }
+  #screen2d button, #screen2d .tab { min-height:44px; }
+  #screen2d .item .act { min-height:44px; min-width:64px; }
+}
 body.xr-on #screen2d { visibility:hidden !important; }
 body.vrmode #screen2d { display:none !important; }
 
@@ -286,6 +297,16 @@ body.vrmode #screen2d { display:none !important; }
 .ritem .rtop { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .ritem .rlabel { overflow-wrap: anywhere; }
 .ritem .rcrit { color: #e0b15a; }
+/* تنبيه تحت بند تحقق وأُعطي علاج يعاكسه؛ سطر مجموع البنود ناقص الخصم؛ نص إنجليزي صغير. */
+.ritem .ropp { color: #e0b15a; font-size: 13px; line-height: 1.5; margin-top: 2px; }
+.repSum { text-align: center; }
+.repCrit .repEn, .repSafetyNote { font-weight: 400; font-size: 13px; opacity: .9; }
+.repLessonTop, .repLessonEnd { margin: 8px 0; }
+/* نصوص وأدوات المطوّرين: لا تظهر للطالب (تظهر مع ?dev=1 فقط). */
+/* بطاقة تعليمات المرشّح (I-019) */
+.taskText { white-space: pre-wrap; line-height: 1.9; font-size: 16px; margin: 6px 0 10px; }
+.taskTime { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 0 0 6px; }
+.devOnly:not(.devOn) { display: none !important; }
 .ritem .rev, .ritem .rwhy, .ritem .rlesson { font-size: 12px; color: var(--muted); margin-top: 3px;
                                              line-height: 1.5; overflow-wrap: anywhere; }
 .ritem .rwhy a { color: var(--accent); }

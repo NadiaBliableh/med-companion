@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../l10n/app_language.dart';
 import 'profile_api.dart';
@@ -20,6 +21,11 @@ class EditProfileScreen extends StatefulWidget {
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
 }
+
+/// نفس حدود الخادم (students/schemas.py). I-765: بلا حدّ في الحقل كان نص خطأ الخادم الخام
+/// بالإنجليزية يظهر داخل الصفحة.
+const int profileNameMax = 150;
+const int profileUniversityMax = 200;
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
@@ -150,9 +156,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           style: const TextStyle(color: Colors.white),
                           cursorColor: pNeonCyan,
                           decoration: _decoration(tr('الاسم الكامل', 'Full name')),
-                          validator: (v) => (v == null || v.trim().isEmpty)
-                              ? tr('الاسم مطلوب', 'Name is required')
-                              : null,
+                          inputFormatters: [LengthLimitingTextInputFormatter(profileNameMax)],
+                          validator: (v) {
+                            final name = (v ?? '').trim();
+                            if (name.isEmpty) return tr('الاسم مطلوب', 'Name is required');
+                            if (name.length > profileNameMax) {
+                              return tr('الاسم طويل: $profileNameMax حرفًا على الأكثر',
+                                  'The name is too long: $profileNameMax characters at most');
+                            }
+                            return null;
+                          },
                         ),
                         const SizedBox(height: 14),
                         TextFormField(
@@ -161,6 +174,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           style: const TextStyle(color: Colors.white),
                           cursorColor: pNeonCyan,
                           decoration: _decoration(tr('الجامعة', 'University')),
+                          inputFormatters: [LengthLimitingTextInputFormatter(profileUniversityMax)],
+                          validator: (v) => (v ?? '').trim().length > profileUniversityMax
+                              ? tr('اسم الجامعة طويل: $profileUniversityMax حرفًا على الأكثر',
+                                  'The university name is too long: $profileUniversityMax characters at most')
+                              : null,
                         ),
                         const SizedBox(height: 14),
                         DropdownButtonFormField<String?>(

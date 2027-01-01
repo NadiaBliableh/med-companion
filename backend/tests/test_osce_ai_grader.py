@@ -522,6 +522,31 @@ def test_critical_item_needs_examiner():
     def reply(p):
         return [_res(i["id"], "met", (_ref_of(p, INTRO), "ممكن أتأكد من اسمك"))
                 for i in p["items"]]
+    # بلا بنود حرجة (الافتراضي): البند المعلَّم حرجًا في ملف الحالة يأخذ اقتراحه كأي بند.
+    with ctx(FakeModel(reply)) as conn:
+        a = _mk_user(conn, "gc off")
+        sid = _session(conn, a)["session_id"]
+        conn.execute(
+            "UPDATE public.rubric_items SET is_critical = TRUE WHERE criterion_key = %s "
+            "AND case_version_id = (SELECT case_version_id FROM public.osce_sessions "
+            "WHERE id = %s);", (LLM_KEYS[2], sid))
+        _say(sid, a, INTRO)
+        _submit(sid, a)
+        grader.run_rubric(sid)
+        got = {r["criterion_key"]: (r["final_verdict"], r["reason_code"], r["suggestion"])
+               for r in _items(conn, _reviews(conn, sid)[0]["id"])}
+        check("no critical items: an item marked critical in the case file keeps its suggestion",
+              got[LLM_KEYS[2]] == ("met", "ok", "met"), got[LLM_KEYS[2]])
+    # الإعداد مفعّل (OSCE_CRITICAL_ITEMS=true): كما في القاعدة السابقة.
+    old = settings.osce_critical_items
+    settings.osce_critical_items = True
+    try:
+        _critical_item_needs_examiner_on(reply)
+    finally:
+        settings.osce_critical_items = old
+
+
+def _critical_item_needs_examiner_on(reply):
     with ctx(FakeModel(reply)) as conn:
         a = _mk_user(conn, "gc a")
         sess = _session(conn, a)

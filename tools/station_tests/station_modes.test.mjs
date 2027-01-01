@@ -168,3 +168,73 @@ test('station page: time-up keeps typed answers and opens the end form', () => {
 test('station page: dynamic signs stay off (not enabled by mode)', () => {
   assert.doesNotMatch(STATION_HTML, /dynamic_signs/);
 });
+
+// ---------------------------------------------------------------------------
+// بطاقة تعليمات المرشّح (I-019) ووضع الجوال بالطول (I-018)
+// ---------------------------------------------------------------------------
+import { TASK_CARD, minutesAr, taskCardTimeLine, needsStartCard,
+} from '../../mobile/web/patient_station/lib/station-modes.mjs';
+
+test('task card: shown with Start only when the server says the station has not begun', () => {
+  assert.equal(needsStartCard({ begun: false, student_instructions: 'نص' }), true);
+  assert.equal(needsStartCard({ begun: true, student_instructions: 'نص' }), false);
+  assert.equal(needsStartCard({ student_instructions: 'نص' }), false);       // خادم أقدم: كما كان
+  assert.equal(needsStartCard({ begun: false, student_instructions: '  ' }), false);
+  assert.equal(needsStartCard(null), false);
+});
+
+test('task card: texts are neutral, in Arabic and English, and the time line fits the mode', () => {
+  for (const k of ['title', 'start', 'close', 'button']) assert.ok(TASK_CARD[k].ar && TASK_CARD[k].en, k);
+  assert.equal(TASK_CARD.start.ar, 'بدء المحطة');                           // مصدر، لا فعل أمر
+  assert.equal(minutesAr(8), '8 دقائق'); assert.equal(minutesAr(12), '12 دقيقة');
+  assert.equal(minutesAr(1), 'دقيقة واحدة'); assert.equal(minutesAr(2), 'دقيقتان');
+  const before = taskCardTimeLine('exam', 8, false);
+  assert.match(before, /مدة المحطة 8 دقائق/); assert.match(before, /يبدأ العدّاد عند الضغط على «بدء المحطة»/);
+  assert.equal(taskCardTimeLine('exam', 8, true), 'وضع الاختبار: مدة المحطة 8 دقائق.');
+  assert.match(taskCardTimeLine('practice', null, false), /بلا حدّ زمني\. يبدأ عدّاد الوقت/);
+  assert.equal(taskCardTimeLine('practice', null, true), 'وضع التدريب: بلا حدّ زمني.');
+});
+
+{
+  const read = (rel) => readFileSync(fileURLToPath(
+    new URL('../../mobile/web/patient_station/' + rel, import.meta.url)), 'utf8');
+  const HTML = read('index.html'), CSS = read('ui-web.css');
+
+  test('page: the card comes before the patient can be used, and the clock starts at its button', () => {
+    const apply = HTML.slice(HTML.indexOf('function applyState(st)'), HTML.indexOf('function showTaskCard()'));
+    // لم تبدأ بعد: لا عدّاد. بدأت: الوقت من الخادم.
+    assert.match(apply, /_begun = !needsStartCard\(st\);/);
+    assert.match(apply, /if \(_begun\) \{[\s\S]*?modeClock\.start\(st\.session_id[\s\S]*?\} else \{\s*stopModeTicker\(\);/);
+    const begin = HTML.slice(HTML.indexOf('async function beginStation()'), HTML.indexOf('async function enterSession'));
+    assert.match(begin, /\/osce\/sessions\/\$\{sid\}\/begin/);
+    assert.match(begin, /modeClock\.start\(sid, sessionMode, out\.elapsed_seconds, _examMinutes\)/);
+    assert.ok(begin.indexOf('/begin') < begin.indexOf('modeClock.start('), 'the clock starts after the server answer');
+    const enter = HTML.slice(HTML.indexOf('async function enterSession'), HTML.indexOf('async function joinByCode'));
+    assert.match(enter, /if \(!_begun\) showTaskCard\(\);/);
+    // لا سؤال للمريض قبل زر البدء
+    assert.match(HTML, /if \(!_begun\) \{ showTaskCard\(\); return; \}/);
+    // زر واحد على البطاقة
+    const card = HTML.slice(HTML.indexOf('function showTaskCard()'), HTML.indexOf('async function beginStation()'));
+    assert.equal((card.match(/el\('button'/g) || []).length, 1);
+    // البطاقة تعرض نص التعليمات كما هو من الخادم، ولا تعرض اسم الحالة ولا التشخيص
+    assert.match(card, /el\('p', 'taskText', _taskText\)/);
+    assert.doesNotMatch(card, /display_title|caseTitle|case_key|diagnosis/i);
+  });
+
+  test('page: the Task button reopens the card during the station (browser and headset launch screen)', () => {
+    assert.match(HTML, /<button id="taskBtn" class="ghost taskBtn" type="button" hidden>/);
+    assert.match(HTML, /<button id="vrTaskBtn" class="ghost taskBtn" type="button" hidden>/);
+    assert.match(HTML, /querySelectorAll\('\.taskBtn'\)\.forEach\(b => \{[\s\S]*?addEventListener\('click', showTaskCard\)/);
+    assert.ok(CSS.includes('.taskText') && CSS.includes('.taskTime'));
+  });
+
+  test('css: phone held upright: the tests window takes the screen width and 60% of its height (I-018)', () => {
+    const at = CSS.indexOf('@media (orientation: portrait) and (max-width: 600px)');
+    assert.ok(at > 0);
+    const rule = CSS.slice(at, CSS.indexOf('body.xr-on #screen2d', at));
+    assert.match(rule, /#screen2d \{ position:fixed;/);
+    assert.match(rule, /height:max\(60vh, 340px\)/);
+    assert.match(rule, /left:calc\(6px/); assert.match(rule, /right:calc\(6px/);
+    assert.match(rule, /min-height:44px/);
+  });
+}

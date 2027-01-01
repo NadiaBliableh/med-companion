@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -80,6 +82,23 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
   List<PrepJourneyStep> _steps = const [];
   int _index = 0;
   int? _returnTo; // الشاشة التي جاء منها رابط «مراجعة القسم»
+
+  /// I-734: بعد تغيير الخطوة تُهمل ضغطة ثانية على «التالي» لهذه المدة (ضغطتان سريعتان كانتا
+  /// تتخطّيان خطوة لم تُقرأ).
+  static const nextHold = Duration(milliseconds: 300);
+  Timer? _nextHeld;
+
+  void _forward(int to) {
+    if (_nextHeld?.isActive ?? false) return;
+    _nextHeld = Timer(nextHold, () {});
+    _go(to);
+  }
+
+  @override
+  void dispose() {
+    _nextHeld?.cancel();
+    super.dispose();
+  }
   final Set<String> _openAnswers = {}; // أسئلة الممتحنين المكشوفة إجاباتها
 
   // جلسات الأنشطة: تبقى ما دام الدرس مفتوحًا.
@@ -271,7 +290,7 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
               ? tr('بدء الدرس', 'Start the lesson')
               : (last ? tr('إنهاء', 'Finish') : tr('التالي', 'Next')),
           onPrevious: () => _go(i - 1),
-          onNext: last ? () => Navigator.of(context).maybePop() : () => _go(i + 1),
+          onNext: last ? () => Navigator.of(context).maybePop() : () => _forward(i + 1),
         ),
       ],
     );
@@ -1278,7 +1297,6 @@ class _TrainerLinks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     Widget link(String id) {
       final ecg = id == 'ecg';
       return InkWell(
@@ -1298,7 +1316,7 @@ class _TrainerLinks extends StatelessWidget {
                 child: Text(ecg ? tr('تمارين ECG', 'Practice ECG') : tr('تمارين ABG', 'Practice ABG'),
                     style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w600)),
               ),
-              Icon(rtl ? Icons.chevron_left : Icons.chevron_right, color: pMuted, size: 20),
+              Icon(Icons.chevron_right, color: pMuted, size: 20),
             ],
           ),
         ),

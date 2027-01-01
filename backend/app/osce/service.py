@@ -30,8 +30,9 @@ from app.config import settings
 from app.database import get_connection
 from psycopg.types.json import Json
 
-from app.osce import ai_grader, auscultation, history_review, probe, protocol, voices
-from app.osce.scoring import evaluate, final_result
+from app.osce import (ai_grader, auscultation, history_review, probe, protocol,
+                      treatments, voices)
+from app.osce.scoring import evaluate, final_result, treatment_deductions
 
 # تحت uvicorn.error حتى يظهر في سجلات الخادم (docker compose logs api) بمستوى
 # INFO. لا يُسجَّل هنا أي مفتاح ولا نصّ محادثة — مدد وأحجام وأكواد حالة فقط.
@@ -494,7 +495,53 @@ def create_session(student_id, case_id, mode="practice"):
         "presentation": presentation,
         "mode": mode,
         "exam_minutes": _exam_minutes(version["exam_minutes"]),
+        # بطاقة تعليمات المرشّح تُعرض أولًا؛ الساعة تبدأ عند زر البدء (begin_session).
+        "begun": False,
     }
+
+
+BEGIN_NOTE = "begin"
+
+
+def _session_begun(conn, session_id):
+    """هل بدأت المحطة؟ نعم إن ضُغط زر البدء (ملاحظة begin)، أو إن كان في الجلسة أي
+    نشاط للطالب (جلسة أقدم من بطاقة التعليمات، أو عميل لا يعرف الزر)."""
+    return conn.execute(
+        "SELECT EXISTS (SELECT 1 FROM public.session_actions WHERE session_id = %(s)s) "
+        "OR EXISTS (SELECT 1 FROM public.session_messages "
+        "           WHERE session_id = %(s)s AND speaker = 'student') AS begun;",
+        {"s": session_id},
+    ).fetchone()["begun"]
+
+
+def begin_session(session_id, student_id):
+    """زر «بدء المحطة» على بطاقة تعليمات المرشّح: ساعة المحطة تبدأ الآن.
+
+    مرة واحدة فقط، وقبل أي سؤال أو فعل: يُضبط started_at على الآن وتُسجَّل ملاحظة
+    {"kind": "begin"} (note_added، بلا تغيير في المخطط). بعدها، أو في جلسة فيها نشاط،
+    لا يتغيّر شيء ويُعاد الوقت المنقضي كما هو (فلا يمكن تصفير الساعة أثناء المحطة)."""
+    with get_connection() as conn:
+        sess = _owned_session(conn, session_id, student_id)
+        _lock_session(conn, session_id)
+        started = False
+        if sess["status"] == "in_progress" and not _session_begun(conn, session_id):
+            now = _now()
+            conn.execute("UPDATE public.osce_sessions SET started_at = %s WHERE id = %s;",
+                         (now, session_id))
+            conn.execute(
+                "INSERT INTO public.session_actions (session_id, case_version_id, "
+                "action_type, action_details, created_at, actor_student_id) "
+                "VALUES (%s, %s, 'note_added', %s, %s, %s);",
+                (session_id, sess["case_version_id"], Json({"kind": BEGIN_NOTE}),
+                 now, student_id),
+            )
+            started = True
+        elif _autoclose_if_expired(conn, session_id) != "in_progress":
+            raise HTTPException(status_code=409, detail="Session is not active.")
+        row = conn.execute("SELECT started_at FROM public.osce_sessions WHERE id = %s;",
+                           (session_id,)).fetchone()
+        elapsed = max(0, int((_now() - row["started_at"]).total_seconds()))
+    return {"begun": True, "started": started, "elapsed_seconds": elapsed}
 
 
 def _session_state(conn, session_id, student_id):
@@ -537,6 +584,7 @@ def _session_state(conn, session_id, student_id):
             conn, session_id, row["case_version_id"]),
         "mode": row["mode"],
         "exam_minutes": _exam_minutes(row["exam_minutes"]),
+        "begun": _session_begun(conn, session_id),
         "messages": [
             {"id": m["id"], "speaker": m["speaker"], "text": m["message_text"],
              "actor_student_id": m["actor_student_id"]}
@@ -1243,13 +1291,17 @@ def _summarize(items):
     }
 
 
-def _final_summary(conn, cvid, items):
+def _final_summary(conn, cvid, items, *, critical_items=False, deductions=()):
     """ملخّص التقرير النهائي: الأقسام من _summarize، والدرجة/حدّ النجاح/النجاح من
-    final_result (البنود الآلية فقط؛ أي بند حرج لم يتحقق يمنع النجاح)."""
+    final_result (البنود الآلية فقط، ناقص خصومات العلاج الخاطئ). النجاح بالعلامة
+    وحدها؛ critical_items=True يعيد القاعدة السابقة (بند حرج لم يتحقق يمنع النجاح)."""
     pass_mark = conn.execute(
         "SELECT pass_mark FROM public.case_versions WHERE id = %s;", (cvid,),
     ).fetchone()["pass_mark"]
-    return {**_summarize(items), **final_result(items, pass_mark)}
+    return {**_summarize(items),
+            **final_result(items, pass_mark, critical_items=critical_items,
+                           deductions=deductions),
+            "deductions": list(deductions)}
 
 
 def _load_rubric(conn, cvid):
@@ -1273,20 +1325,77 @@ def get_live_score(session_id, student_id):
         rubric = _load_rubric(conn, cvid)
         sd = _build_session_data(conn, session_id)  # submission=None
     items = evaluate(sd, [dict(r) for r in rubric])
-    return _summarize(items)
+    summary = _summarize(items)
+    if not settings.osce_critical_items:
+        # بلا بنود حرجة: لا نجمة ولا قائمة «حرج مفقود» في التقييم المباشر.
+        summary["critical_failed"] = []
+        for i in items:
+            i["is_critical"] = False
+    return summary
 
 
-EVALUATOR_VERSION = "osce-rules-v1"
+# نسخة قواعد التصحيح، تُحفَظ مع كل تقييم (session_evaluations.evaluator_version).
+#   osce-rules-v1 = القاعدة السابقة: بند حرج لم يتحقق يمنع النجاح، ولا خصم للعلاج.
+#                   المحطات المحفوظة بها تبقى تُحسب بها عند فتح تقريرها.
+#   osce-rules-v2 = النجاح بالعلامة وحدها (إلا إذا OSCE_CRITICAL_ITEMS=true وقت
+#                   التسليم) + خصم العلاج الخاطئ. النتيجة والخصومات تُحفَظان وقت
+#                   التسليم (سطر marking في سجل الجلسة) ولا يُعاد حسابهما.
+LEGACY_EVALUATOR_VERSION = "osce-rules-v1"
+EVALUATOR_VERSION = "osce-rules-v2"
+MARKING_NOTE = "marking"       # action_details.kind لسطر النتيجة المحفوظة
+_MARKING_FIELDS = ("current_score", "items_score", "deduction_total", "total",
+                   "pass_mark", "max_possible", "critical_items", "critical_failed",
+                   "passed", "full_total", "case_pass_mark", "examiner_keys",
+                   "examiner_points", "deductions")
+
+
+def _treatment_deductions(conn, cvid, rubric, sd, items):
+    """خصومات العلاج الخاطئ لهذه الجلسة: الصنف من ملف الحالة، والعلامات من الإعدادات."""
+    case = conn.execute(
+        "SELECT c.case_key FROM public.case_versions AS v "
+        "JOIN public.clinical_cases AS c ON c.id = v.case_id WHERE v.id = %s;",
+        (cvid,)).fetchone()
+    classes = treatments.classes_for(case["case_key"] if case else None)
+    if not classes:
+        return []
+    labels = {r["intervention_key"]: r["label"] for r in conn.execute(
+        "SELECT intervention_key, label FROM public.case_interventions "
+        "WHERE case_version_id = %s;", (cvid,)).fetchall()}
+    for key, info in classes.items():
+        info["label"] = labels.get(key)
+    given = sorted(sd["interventions"], key=lambda k: (sd["interventions"][k]["ts"],
+                                                       sd["interventions"][k]["action_id"]))
+    return treatment_deductions(
+        rubric, items, given, classes,
+        {"wrong": settings.osce_wrong_treatment_marks,
+         "harmful": settings.osce_harmful_treatment_marks})
+
+
+def _saved_marking(conn, session_id):
+    """النتيجة المحفوظة وقت التسليم (osce-rules-v2)، أو None."""
+    row = conn.execute(
+        "SELECT action_details FROM public.session_actions "
+        "WHERE session_id = %s AND action_type = 'note_added' "
+        "AND action_details->>'kind' = %s ORDER BY id DESC LIMIT 1;",
+        (session_id, MARKING_NOTE)).fetchone()
+    d = row["action_details"] if row else None
+    if not isinstance(d, dict) or any(k not in d for k in ("current_score", "passed")):
+        return None
+    return {k: d[k] for k in _MARKING_FIELDS if k in d}
 
 
 def _evaluate_and_store(conn, session_id, cvid, submission):
     """يُقيّم الجلسة نهائيًا (مع بنود submission)، يحفظ session_evaluations +
     evaluation_items، ويُرجع التقرير النهائي. llm يبقى deferred."""
-    rubric = _load_rubric(conn, cvid)
+    rubric = [dict(r) for r in _load_rubric(conn, cvid)]
     id_by_key = {r["criterion_key"]: r["id"] for r in rubric}
     sd = _build_session_data(conn, session_id, submission=submission)
-    items = evaluate(sd, [dict(r) for r in rubric])
-    summary = _final_summary(conn, cvid, items)
+    items = evaluate(sd, rubric)
+    deductions = _treatment_deductions(conn, cvid, rubric, sd, items)
+    summary = _final_summary(conn, cvid, items,
+                             critical_items=settings.osce_critical_items,
+                             deductions=deductions)
+    summary["rules_version"] = EVALUATOR_VERSION
     passed = summary["passed"]
 
     earned_keys = [i["key"] for i in items if i["status"] == "earned"]
@@ -1295,6 +1404,9 @@ def _evaluate_and_store(conn, session_id, cvid, submission):
                f"{summary['current_score']:g}/{summary['total']:g}, pass mark "
                f"{summary['pass_mark']}. "
                + ("PASS" if passed else "FAIL")
+               + (f". Treatment deductions: -{summary['deduction_total']:g} ("
+                  + ", ".join(d["key"] for d in deductions) + ")"
+                  if deductions else "")
                + (f". Critical not achieved: {', '.join(summary['critical_failed'])}"
                   if summary["critical_failed"] else "")
                + (f". Examiner items not graded: {len(summary['examiner_keys'])}"
@@ -1319,6 +1431,17 @@ def _evaluate_and_store(conn, session_id, cvid, submission):
              i["points"], i["status"], i["evidence_message_id"],
              i["evidence_action_id"]),
         )
+
+    # النتيجة كما حُسبت الآن تُحفَظ مع الجلسة، والتقرير يقرؤها كما هي في كل فتح:
+    # تغيير الإعدادات أو صنف علاج لاحقًا لا يغيّر محطة منتهية.
+    conn.execute(
+        "INSERT INTO public.session_actions (session_id, case_version_id, "
+        "action_type, action_details, created_at) "
+        "VALUES (%s, %s, 'note_added', %s, %s);",
+        (session_id, cvid,
+         Json({"kind": MARKING_NOTE, "rules": EVALUATOR_VERSION,
+               **{k: summary[k] for k in _MARKING_FIELDS}}), _now()),
+    )
 
     return _present_report(conn, session_id, {
         **summary,
@@ -1464,7 +1587,8 @@ def get_report(session_id, student_id):
         if _autoclose_if_expired(conn, session_id) == "in_progress":
             raise HTTPException(status_code=409, detail="Session is still active.")
         ev = conn.execute(
-            "SELECT id FROM public.session_evaluations WHERE session_id = %s;",
+            "SELECT id, evaluator_version FROM public.session_evaluations "
+            "WHERE session_id = %s;",
             (session_id,),
         ).fetchone()
         if ev is None:
@@ -1484,7 +1608,18 @@ def get_report(session_id, student_id):
         ).fetchall()
         items = [{**dict(r), "max_score": float(r["max_score"]),
                   "points": float(r["points"])} for r in rows]
-        summary = _final_summary(conn, sess["case_version_id"], items)
+        saved = (_saved_marking(conn, session_id)
+                 if ev["evaluator_version"] != LEGACY_EVALUATOR_VERSION else None)
+        if saved is not None:
+            # osce-rules-v2: النتيجة والخصومات كما حُفظت وقت التسليم (لا إعادة حساب).
+            summary = {**_summarize(items), **saved,
+                       "rules_version": ev["evaluator_version"]}
+        else:
+            # محطة قديمة (osce-rules-v1): تبقى بقاعدتها، بند حرج لم يتحقق يمنع النجاح،
+            # ولا خصم للعلاج. (وأي تقييم بلا نتيجة محفوظة يُحسب بنفس الطريقة.)
+            summary = {**_final_summary(conn, sess["case_version_id"], items,
+                                        critical_items=True),
+                       "rules_version": LEGACY_EVALUATOR_VERSION}
         report = _present_report(conn, session_id, {
             **summary,
             "evaluation_id": ev["id"],
@@ -1601,6 +1736,22 @@ def _present_report(conn, session_id, report):
     report.pop("examiner_keys", None)
     report.pop("examiner_points", None)
 
+    # البنود الحرجة في التقرير:
+    #   show_critical = محطة سُلّمت والإعداد OSCE_CRITICAL_ITEMS مفعّل: نجمة وقائمة
+    #                   «بنود حرجة لم تتحقق» كما في القاعدة السابقة.
+    #   محطة قديمة (osce-rules-v1) = نتيجتها كما كانت، بلا نجمة: سطر واحد يقول إنها
+    #                   صُحّحت بالقاعدة السابقة، مع أسماء البنود (earlier_rule_missed).
+    #   غير ذلك       = البند المعلَّم حرجًا في ملف الحالة ولم يتحقق يظهر تحت
+    #                   «للتذكّر من أجل سلامة المريض» (safety_reminders)، بلا أثر.
+    legacy = report.get("rules_version") == LEGACY_EVALUATOR_VERSION
+    show_critical = bool(report.get("critical_items")) and not legacy
+    report["critical_items"] = show_critical
+    if not show_critical:
+        report["critical_failed"] = []
+    report.setdefault("deductions", [])
+    report.setdefault("deduction_total", 0.0)
+    report.setdefault("items_score", report["current_score"])
+
     sections, domains, critical_missed, examiner_items = [], [], [], []
     for sec in report["sections"]:
         auto = []
@@ -1613,11 +1764,15 @@ def _present_report(conn, session_id, report):
             item["evidence"] = view(item)
             item["why"] = _why(r.get("item_sources")) if outcome == "not_done" else None
             if outcome == "examiner":
+                if not show_critical:
+                    item["is_critical"] = False
                 examiner_items.append(item)
                 continue
             auto.append(item)
             if item["is_critical"] and outcome == "not_done":
                 critical_missed.append({"key": item["key"], "label": item["label"]})
+            if not show_critical:
+                item["is_critical"] = False
         if auto:
             sections.append({"section": sec["section"], "items": auto})
             domains.append({"section": sec["section"],
@@ -1625,7 +1780,10 @@ def _present_report(conn, session_id, report):
                             "max_score": sum(float(i["max_score"]) for i in auto)})
     report["sections"] = sections
     report["domains"] = domains
-    report["critical_missed"] = critical_missed
+    report["critical_missed"] = critical_missed if show_critical else []
+    report["earlier_rule_missed"] = critical_missed if legacy else []
+    report["safety_reminders"] = (critical_missed
+                                  if not show_critical and not legacy else [])
     report["examiner_items"] = examiner_items
     report["examiner"] = {"count": len(examiner_items),
                           "points": sum(float(i["max_score"]) for i in examiner_items)}

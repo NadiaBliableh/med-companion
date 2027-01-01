@@ -25,12 +25,25 @@ export const OUTCOME_AR = {
 
 export const OUTCOME_MARK = { done: '✓', not_done: '✗', examiner: '◇' };
 
-/** مفتاح الرموز داخل قسم «يدخل في الدرجة» (بنود الممتحن ◇ في القسم الثاني، فلا رمز لها هنا). */
+/** مفتاح الرموز داخل قسم «يدخل في الدرجة» (بنود الممتحن ◇ في القسم الثاني، فلا رمز لها هنا).
+ *  لا بنود حرجة: النجاح بالعلامة وحدها، فلا نجمة في المفتاح. */
 export const LEGEND = [
   { mark: '✓', text: 'مكتمل = كامل النقاط (مثلًا 2/2 أو 1/1)' },
   { mark: '✗', text: 'لم يتم = 0 نقاط' },
-  { mark: '★', text: 'بند حرج: أي بند حرج لم يتحقق يمنع تحقيق حد النجاح' },
 ];
+
+/** سطر النجمة: يُضاف للمفتاح فقط حين يقول الخادم إن المحطة صُحّحت والبنود الحرجة
+ *  مفعّلة (rep.critical_items، الإعداد OSCE_CRITICAL_ITEMS). */
+export const LEGEND_CRITICAL = { mark: '★', text: 'بند حرج: أي بند حرج لم يتحقق يمنع تحقيق حد النجاح' };
+
+/** هل صُحّحت هذه المحطة والبنود الحرجة مفعّلة؟ القرار للخادم وحده. */
+export function criticalOn(rep) {
+  return !!(rep && rep.critical_items === true);
+}
+
+export function legend(rep) {
+  return criticalOn(rep) ? [...LEGEND, LEGEND_CRITICAL] : LEGEND;
+}
 
 /** التقرير قسمان: الأول مفتوح وفيه كل ما يدخل في الدرجة؛ الثاني مغلق وفيه ما هو للتعلّم
  *  فقط. جملة «لا يدخل في الدرجة» تُقال مرة واحدة في أعلى القسم الثاني (learnNote)،
@@ -68,11 +81,15 @@ export function learnParts(rep) {
   return out;
 }
 
-/** قاعدة النجاح كما يحسبها الخادم، بكلمات بسيطة (نص فقط؛ لا يحسب شيئًا). */
+/** قاعدة النجاح كما يحسبها الخادم، بكلمات بسيطة (نص فقط؛ لا يحسب شيئًا).
+ *  الأصل: النجاح بالعلامة وحدها. جملة البند الحرج تظهر فقط حين يفعّلها الخادم. */
 export function passRuleText(rep) {
   const mark = rep && rep.pass_mark != null
     ? ' (' + fmtPoints(rep.pass_mark) + ' من ' + fmtPoints(rep.total) + ')' : '';
-  return 'شرطا النجاح معًا: الوصول إلى حدّ النجاح' + mark + '، وتحقيق كل بند حرج ★.';
+  if (criticalOn(rep)) {
+    return 'شرطا النجاح معًا: الوصول إلى حدّ النجاح' + mark + '، وتحقيق كل بند حرج ★.';
+  }
+  return 'النجاح بالعلامة وحدها: الوصول إلى حدّ النجاح' + mark + '.';
 }
 
 /** عدد النقاط بالعربي: نقطة واحدة، نقطتان، 3–10 نقاط، 11+ نقطة. */
@@ -99,6 +116,102 @@ export function autoScoreNote(rep) {
 /** نص النتيجة (محايد للجنسين). */
 export function resultText(passed) {
   return passed ? 'النتيجة: تم تحقيق حد النجاح' : 'النتيجة: لم يتحقق حد النجاح';
+}
+
+/** سطر النتيجة كاملًا. لا يناقض الدرجة: إن كانت الدرجة عند حدّ النجاح أو فوقه والنتيجة
+ *  «لم ينجح» (محطة قديمة بالقاعدة السابقة، أو البنود الحرجة مفعّلة) يقول السطر السبب.
+ *  نص فقط: النتيجة نفسها من الخادم (rep.passed). */
+export function resultLine(rep) {
+  const r = rep || {};
+  const mark = r.pass_mark != null
+    ? 'حدّ النجاح ' + fmtPoints(r.pass_mark) + ' من ' + fmtPoints(r.total) : '';
+  const overMark = r.pass_mark != null && Number(r.current_score) >= Number(r.pass_mark);
+  if (r.passed || !overMark) return resultText(!!r.passed) + (mark ? ' — ' + mark : '');
+  const why = earlierRuleMissed(r).length
+    ? 'صُحّحت هذه المحطة بالقاعدة السابقة: بند مطلوب لم يتحقق'
+    : (criticalOn(r) ? 'بند حرج ★ لم يتحقق' : '');
+  return 'النتيجة: لم يتحقق النجاح' + (why ? ' — ' + why : '') + ' (' + mark + ')';
+}
+
+/** محطة قديمة رسبت بالقاعدة السابقة: أسماء البنود التي كانت مطلوبة ولم تتحقق. */
+export function earlierRuleMissed(rep) {
+  return rep && Array.isArray(rep.earlier_rule_missed) ? rep.earlier_rule_missed : [];
+}
+
+export const EARLIER_RULE_TEXT = {
+  ar: 'صُحّحت هذه المحطة بالقاعدة السابقة: بند مطلوب لم يتحقق.',
+  en: 'This station was marked with the earlier rule: a required item was not done.',
+};
+
+/** «للتذكّر من أجل سلامة المريض»: بنود فاتت، بلا أثر على النتيجة (من الخادم فقط). */
+export const SAFETY_TEXT = {
+  title: { ar: 'للتذكّر من أجل سلامة المريض', en: 'Worth remembering for patient safety' },
+  note: { ar: 'لا أثر لها على النتيجة.', en: 'No effect on the result.' },
+};
+
+export function safetyReminders(rep) {
+  return rep && Array.isArray(rep.safety_reminders) ? rep.safety_reminders : [];
+}
+
+// ----------------------------------------------------------------------------
+// خصم العلاج غير المناسب (rep.deductions): كل خصم في سطر: العلاج، العلامات، وسبب قصير
+// من ملف الحالة. يظهر بعد التسليم فقط؛ الخادم يحسبه ويحفظه، وهنا نصوص العرض.
+// ----------------------------------------------------------------------------
+export const DEDUCTION_TEXT = {
+  title: { ar: 'علامات خُصمت بسبب العلاج', en: 'Marks taken off for treatment' },
+  note: {
+    ar: 'كل علاج يُحسب مرة واحدة، والخصم من المجموع.',
+    en: 'Each treatment counts once. The marks come off the total.',
+  },
+  cls: {
+    wrong:   { ar: 'غير مناسب لهذه الحالة', en: 'not indicated here' },
+    harmful: { ar: 'قد يؤذي المريض في هذه الحالة', en: 'can harm this patient' },
+  },
+  reasonPrefix: 'السبب: ',
+  sourcePrefix: 'المصدر: ',
+};
+
+/** صفوف الخصم الجاهزة للعرض: [{key, label, marks, cls, split, reason, source}].
+ *  marks = الخسارة الكلية لهذا العلاج («−2»). split يشرح حين يكون جزء منها محسوبًا
+ *  في بند من بنود الدرجة (حتى لا يُعَدّ مرتين). */
+export function deductionRows(rep) {
+  const list = rep && Array.isArray(rep.deductions) ? rep.deductions : [];
+  return list.filter(d => d && Number(d.marks) > 0).map(d => {
+    const c = DEDUCTION_TEXT.cls[d.treatment_class] || null;
+    const inItems = Number(d.item_marks) || 0, off = Number(d.deducted) || 0;
+    return {
+      key: d.key,
+      label: (typeof d.label === 'string' && d.label.trim()) || humanize(d.key),
+      marks: '−' + fmtPoints(d.marks),
+      cls: c ? c.ar + ' · ' + c.en : '',
+      split: inItems > 0
+        ? 'منها ' + fmtPoints(inItems) + ' في بنود الدرجة أدناه و' + fmtPoints(off) + ' من المجموع'
+        : '',
+      reason: typeof d.reason === 'string' ? d.reason.trim() : '',
+      source: typeof d.source === 'string' ? d.source.trim() : '',
+    };
+  });
+}
+
+/** بنود تحققت وأُعطي أيضًا علاج يعاكسها (deductions[].opposes من ملف الحالة):
+ *  {مفتاح البند: {prefix, labels}}. تنبيه فقط؛ العلامة في قسم الخصم. */
+export function opposedNotes(rep) {
+  const out = {};
+  const list = rep && Array.isArray(rep.deductions) ? rep.deductions : [];
+  list.forEach(d => (Array.isArray(d && d.opposes) ? d.opposes : []).forEach(k => {
+    const label = (typeof d.label === 'string' && d.label.trim()) || humanize(d.key);
+    if (!out[k]) out[k] = { prefix: 'تنبيه: أُعطي أيضًا ما يعاكس هذا البند: ', labels: label };
+    else out[k].labels += ' · ' + label;
+  }));
+  return out;
+}
+
+/** «مجموع البنود 40 − خصم العلاج 2 = 38»، أو '' حين لا خصم. */
+export function deductionSumText(rep) {
+  const off = Number(rep && rep.deduction_total) || 0;
+  if (off <= 0 || rep.items_score == null) return '';
+  return 'مجموع البنود ' + fmtPoints(rep.items_score) + ' − خصم العلاج ' + fmtPoints(off)
+    + ' = ' + fmtPoints(rep.current_score);
 }
 
 /** 2 بدل 2.0، و1.5 تبقى 1.5. */
@@ -181,9 +294,11 @@ export function domainTotals(rep) {
   }).filter(d => d.max_score > 0);
 }
 
-/** البنود الحرجة التي لم تتحقق، بأسمائها كاملة (كلٌّ منها يمنع النجاح). */
+/** البنود الحرجة التي لم تتحقق، بأسمائها كاملة (كلٌّ منها يمنع النجاح). قائمة فارغة
+ *  دائمًا ما لم يقل الخادم إن البنود الحرجة مفعّلة لهذه المحطة (rep.critical_items). */
 export function criticalMissed(rep) {
-  if (rep && Array.isArray(rep.critical_missed)) return rep.critical_missed;
+  if (!criticalOn(rep)) return [];
+  if (Array.isArray(rep.critical_missed)) return rep.critical_missed;
   const out = [];
   ((rep && rep.sections) || []).forEach(sec => (sec.items || []).forEach(it => {
     if (it.is_critical && itemOutcome(it) === 'not_done') {
@@ -280,7 +395,7 @@ export const AI_TEXT = {
     model_unclear:       { ar: 'غير واضح مما قيل', en: 'not clear from what was said' },
     missing:             { ar: 'لم يصل حكم لهذا البند', en: 'no verdict came back for this item' },
     bad_verdict:         { ar: 'لم يصل حكم لهذا البند', en: 'no verdict came back for this item' },
-    critical_item:       { ar: 'بند حرج: القرار للممتحن دائمًا', en: 'critical item: always decided by the examiner' },
+    critical_item:       { ar: 'هذا البند يقرّره الممتحن دائمًا', en: 'this item is always decided by the examiner' },
     truncated_input:     { ar: 'الجلسة طويلة ولم تُقرأ كاملة', en: 'the session was too long to read in full' },
     keyword_conflict:    { ar: 'الكلمات موجودة لكن المعنى غير مؤكد', en: 'the words are there but the meaning is not certain' },
     flagged_message:     { ar: 'النص يبدو موجّهًا للمصحّح', en: 'the text seems written for the grader' },
@@ -333,7 +448,8 @@ export function aiRubric(rep) {
     status: r.status,
     statusText: aiStatusText(r.status),
     skippedText: skipped > 0 ? AI_TEXT.skipped.ar + skipped + ' · ' + AI_TEXT.skipped.en + skipped : '',
-    rows: r.items.map(it => ({ key: it.key, label: itemLabel(it), isCritical: !!it.is_critical,
+    rows: r.items.map(it => ({ key: it.key, label: itemLabel(it),
+                               isCritical: criticalOn(rep) && !!it.is_critical,
                                maxScore: Number(it.max_score) || 0, ...aiRow(it) })),
   };
 }

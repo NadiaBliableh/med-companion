@@ -293,6 +293,68 @@ def test_score_same_in_both_modes():
         assert items(p) == items(e)
 
 
+def test_begin_starts_the_clock_once():
+    """I-019: بطاقة تعليمات المرشّح أولًا؛ الساعة تبدأ عند زر البدء، مرة واحدة."""
+    from app.osce.schemas import BeginSessionResponse, CreateSessionResponse, SessionStateResponse
+    with ctx() as (conn, clock):
+        a = _mk_student(conn, "Begin Host")
+        b = _mk_student(conn, "Begin Other")
+        cid = _case_id(conn)
+        clock.at(0)
+        res = osce.create_session(a, cid, "exam")
+        CreateSessionResponse(**res)
+        sid = res["session_id"]
+        conn.execute("UPDATE public.osce_sessions SET started_at=%s WHERE id=%s;", (T0, sid))
+        assert res["begun"] is False and res["student_instructions"].strip()
+        # التعليمات لا تسمّي التشخيص
+        low = res["student_instructions"].lower()
+        assert "stemi" not in low and "احتشاء" not in low and "جلطة" not in low
+        st = osce.get_session_state(sid, a)
+        SessionStateResponse(**st)
+        assert st["begun"] is False and st["student_instructions"] == res["student_instructions"]
+        # الطالب قرأ البطاقة 95 ثانية ثم ضغط «بدء المحطة»: الساعة من الآن
+        clock.at(95)
+        assert osce.get_session_state(sid, a)["elapsed_seconds"] == 95
+        out = osce.begin_session(sid, a)
+        BeginSessionResponse(**out)
+        assert out == {"begun": True, "started": True, "elapsed_seconds": 0}, out
+        clock.at(95 + 40)
+        st = osce.get_session_state(sid, a)
+        assert st["begun"] is True and st["elapsed_seconds"] == 40, st["elapsed_seconds"]
+        # ضغطة ثانية لا تصفّر الساعة
+        out = osce.begin_session(sid, a)
+        assert out == {"begun": True, "started": False, "elapsed_seconds": 40}, out
+        # ملاحظة البدء لا تظهر في توقيت الأفعال ولا تُحسب فحصًا أو بروتوكولًا
+        sd = osce._build_session_data(conn, sid)
+        assert sd["protocol"] == {} and sd["first_exam"] is None and sd["interventions"] == {}
+        # ليست جلسته ⇒ 404
+        assert _status(osce.begin_session, sid, b) == 404
+        # زمن الاختبار يُحسب من زر البدء: exam 8 + مهلة 2 = 10 دقائق بعد الضغط
+        clock.at(95 + 9 * 60)
+        assert osce.get_session_state(sid, a)["status"] == "in_progress"
+        clock.at(95 + 10 * 60 + 1)
+        assert osce.get_session_state(sid, a)["status"] == "completed"
+        assert _status(osce.begin_session, sid, a) == 409
+        rep = osce.get_report(sid, a)
+        assert all(t["kind"] != "begin" for t in rep["timeline"]), rep["timeline"]
+
+
+def test_begin_never_resets_a_station_in_progress():
+    """جلسة فيها نشاط (أو جلسة أقدم من بطاقة التعليمات) تُعدّ بادئة: لا تصفير للساعة."""
+    with ctx() as (conn, clock):
+        a = _mk_student(conn, "Begin Late")
+        res = _start(conn, clock, a, "exam")
+        sid = res["session_id"]
+        clock.at(60)
+        osce.post_protocol_action(sid, a, "hand_hygiene")
+        clock.at(200)
+        st = osce.get_session_state(sid, a)
+        assert st["begun"] is True and st["elapsed_seconds"] == 200
+        out = osce.begin_session(sid, a)
+        assert out == {"begun": True, "started": False, "elapsed_seconds": 200}, out
+        assert osce.get_session_state(sid, a)["elapsed_seconds"] == 200
+
+
 if __name__ == "__main__":
     try:
         _connect().close()

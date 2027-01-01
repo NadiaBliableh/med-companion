@@ -199,7 +199,7 @@ class AppLockLogo extends StatelessWidget {
   }
 }
 
-enum _Start { checking, login, locked }
+enum _Start { checking, login, locked, home }
 
 /// أول شاشة في التطبيق. القفل مفعّل وهناك توكن محفوظ ⇒ شاشة القفل، وبعد نجاح
 /// البصمة يُقرأ التوكن ويُفتح التطبيق. غير ذلك ⇒ شاشة الدخول كما كانت.
@@ -308,6 +308,11 @@ class _AppStartScreenState extends State<AppStartScreen> with TickerProviderStat
         _openingShown = false;
       }
     }
+    if (next == _Start.home) {
+      // جلسة هذا التبويب ما زالت صالحة (ويب، إعادة تحميل): إلى التطبيق مباشرة.
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: widget.homeBuilder));
+      return;
+    }
     setState(() => _state = next);
   }
 
@@ -332,6 +337,7 @@ class _AppStartScreenState extends State<AppStartScreen> with TickerProviderStat
         await AppLock.disable(keepToken: true);
       }
     }
+    if (next == _Start.login && await AuthService.restoreTabSession()) next = _Start.home;
     _checked = next;
     _advance();
   }
@@ -385,6 +391,7 @@ class _AppStartScreenState extends State<AppStartScreen> with TickerProviderStat
   Widget _screen(BuildContext context) {
     switch (_state) {
       case _Start.checking:
+      case _Start.home:
         return const Scaffold(backgroundColor: pBackground);
       case _Start.login:
         return widget.loginBuilder(context);

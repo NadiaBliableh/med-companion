@@ -1,0 +1,241 @@
+{
+  "version": "draft-2027-01-01",
+  "draft": true,
+  "needs_review": true,
+  "note": "DRAFT written from the code on 2027-01-01 (I-001). Every point says what the code does now. Not legal advice; the project owner and supervisor review it before release.",
+  "documents": [
+    {
+      "id": "privacy",
+      "title": { "ar": "سياسة الخصوصية", "en": "Privacy Policy" },
+      "sections": [
+        {
+          "id": "privacy.account",
+          "heading": { "ar": "ما يُحفظ عن الحساب", "en": "What is kept about the account" },
+          "points": [
+            {
+              "id": "privacy.account.fields",
+              "ar": "عند إنشاء الحساب يُحفظ على خادم المشروع: الاسم الكامل، البريد الإلكتروني، رقم الجوال، الجامعة، السنة الدراسية، ولغة الدراسة.",
+              "en": "When an account is created the project server keeps: full name, e-mail, phone number, university, study year and study language."
+            },
+            {
+              "id": "privacy.account.password",
+              "ar": "كلمة المرور لا تُحفظ كما هي، بل بصيغة مشفّرة باتجاه واحد (Argon2). عند اختيار كلمة مرور تُرسل أول 5 خانات فقط من بصمتها إلى خدمة Have I Been Pwned للتأكد أنها ليست من كلمات المرور المسرّبة.",
+              "en": "The password is not kept as typed, only as a one-way hash (Argon2). When a password is chosen, only the first 5 characters of its fingerprint are sent to the Have I Been Pwned service to check that it is not a leaked password."
+            },
+            {
+              "id": "privacy.account.consent",
+              "ar": "يُحفظ وقت الموافقة على الشروط ورقم نسختها، وخيار «الموافقة على البحث». هذا الخيار يُحفظ فقط الآن: لا يوجد في التطبيق حاليًا أي استخدام بحثي للبيانات.",
+              "en": "The time the terms were accepted and their version are kept, and the optional research choice. That choice is only saved for now: the app has no research use of the data at present."
+            }
+          ]
+        },
+        {
+          "id": "privacy.signin",
+          "heading": { "ar": "الدخول والأجهزة", "en": "Sign-in and devices" },
+          "points": [
+            {
+              "id": "privacy.signin.devices",
+              "ar": "لكل دخول يُحفظ: رقم عشوائي للجهاز، اسم الجهاز (مثل نوع الجوال أو المتصفح)، ووقت آخر استخدام. تظهر هذه في «الأجهزة المتصلة».",
+              "en": "For each sign-in the server keeps a random device number, a device label (such as the phone model or the browser) and the time of last use. They appear under Connected devices."
+            },
+            {
+              "id": "privacy.signin.ip",
+              "ar": "عنوان الإنترنت (IP) يُحفظ مع محاولات الدخول والتسجيل لمنع التخمين المتكرر، ويُمسح بعد نحو يوم. لا يُحدَّد الموقع الجغرافي.",
+              "en": "The internet address (IP) is kept with sign-in and sign-up attempts to stop repeated guessing, and removed after about a day. No location is looked up."
+            },
+            {
+              "id": "privacy.signin.email",
+              "ar": "رموز التأكيد وتنبيه «دخول من جهاز جديد» تُرسل بالبريد الإلكتروني عبر مزوّد بريد.",
+              "en": "Confirmation codes and the new-device notice are sent by e-mail through a mail provider."
+            }
+          ]
+        },
+        {
+          "id": "privacy.stations",
+          "heading": { "ar": "محطات OSCE والصوت", "en": "OSCE stations and voice" },
+          "points": [
+            {
+              "id": "privacy.stations.saved",
+              "ar": "يُحفظ من كل محطة: الأسئلة المكتوبة أو نص الكلام، الفحوصات والعلاجات المطلوبة، الإجابات المكتوبة، إجابات أسئلة الممتحن، والعلامة والتقرير.",
+              "en": "From each station the server keeps: typed questions or the text of speech, the tests and treatments requested, the written answers, the answers to the examiner's questions, and the mark and report."
+            },
+            {
+              "id": "privacy.stations.voice",
+              "ar": "عند الكلام بالميكروفون يُرسل التسجيل إلى خادم المشروع ثم إلى خدمة Groq لتحويله إلى نص. الخادم لا يحفظ التسجيل الصوتي، ويحفظ النص فقط. مدة احتفاظ Groq بما يصله ليست بيد التطبيق.",
+              "en": "When the microphone is used, the recording goes to the project server and then to the Groq service to be turned into text. The server does not keep the recording, only the text. How long Groq keeps what it receives is not in the app's hands."
+            },
+            {
+              "id": "privacy.stations.mic",
+              "ar": "الميكروفون يُستخدم داخل المحطة فقط: للكلام مع المريض الافتراضي، لإجابات أسئلة الممتحن، وللمكالمة في المحطة المشتركة.",
+              "en": "The microphone is used inside the station only: to talk to the virtual patient, to answer the examiner's questions, and for the call in a shared station."
+            }
+          ]
+        },
+        {
+          "id": "privacy.ai",
+          "heading": { "ar": "خدمات الذكاء الاصطناعي", "en": "AI services" },
+          "points": [
+            {
+              "id": "privacy.ai.station",
+              "ar": "سؤالك للمريض يُرسل مع معلومات الحالة إلى Groq ليختار الجواب المناسب من ملف الحالة. صوت المريض يُولَّد في Groq من نص جوابه.",
+              "en": "Your question to the patient is sent with the case facts to Groq, which picks the matching answer from the case file. The patient's voice is generated at Groq from the answer text."
+            },
+            {
+              "id": "privacy.ai.tutor",
+              "ar": "المساعد التعليمي: يُرسل سؤالك وآخر رسائل المحادثة ونص الدرس إلى مزوّد النموذج (OpenAI أو Groq حسب إعداد الخادم). المحادثات تُحفظ على خادم المشروع.",
+              "en": "AI tutor: your question, the latest messages of the conversation and the lesson text are sent to the model provider (OpenAI or Groq, depending on the server setup). Conversations are kept on the project server."
+            },
+            {
+              "id": "privacy.ai.grader",
+              "ar": "اقتراحات التصحيح بالذكاء الاصطناعي متوقفة افتراضيًا. إن فُعِّلت تُرسل رسائل المحطة وإجاباتها إلى Groq بلا اسم، والعلامة نفسها تبقى بالقواعد الثابتة لا بالنموذج.",
+              "en": "AI marking suggestions are off by default. If switched on, the station messages and answers are sent to Groq without a name, and the mark itself still comes from fixed rules, not from the model."
+            },
+            {
+              "id": "privacy.ai.careful",
+              "ar": "لا يُضاف الاسم ولا البريد إلى ما يُرسل لهذه الخدمات، لكن كل ما يُكتب أو يُقال يُرسل كما هو. يُفضَّل عدم كتابة معلومات شخصية أو معلومات مرضى حقيقيين.",
+              "en": "Name and e-mail are not added to what is sent to these services, but whatever is typed or said is sent as it is. Please do not enter personal details or details of real patients."
+            }
+          ]
+        },
+        {
+          "id": "privacy.shared",
+          "heading": { "ar": "المحطة المشتركة", "en": "Shared station" },
+          "points": [
+            {
+              "id": "privacy.shared.visible",
+              "ar": "من ينضم برمز المحطة يرى الاسم الكامل للمشاركين/ات، والمحادثة كلها، والتقرير المشترك بعد النهاية. إجابات أسئلة الممتحن تبقى لصاحبها.",
+              "en": "Whoever joins with the station code sees the full names of the participants, the whole conversation, and the shared report at the end. Answers to the examiner's questions stay with their owner."
+            },
+            {
+              "id": "privacy.shared.call",
+              "ar": "المكالمة الصوتية تجري مباشرة بين المتصفحات. لإنشاء الاتصال تُستخدم خوادم من Cloudflare وGoogle ترى عنوان الإنترنت (IP)، وقد يمرّ الصوت عبر Cloudflare. الخادم لا يسجّل المكالمة.",
+              "en": "The voice call runs directly between the browsers. To set it up, servers of Cloudflare and Google are used and see the internet address (IP), and the sound may pass through Cloudflare. The server does not record the call."
+            }
+          ]
+        },
+        {
+          "id": "privacy.device",
+          "heading": { "ar": "ما يبقى على الجهاز", "en": "What stays on the device" },
+          "points": [
+            {
+              "id": "privacy.device.progress",
+              "ar": "تقدّم دروس OSCE Prep ومدرّبَي ECG وABG وخطة الدراسة وموعد الامتحان يُحفظ على هذا الجهاز فقط، لكل حساب على حدة. تسجيل الخروج لا يحذفه.",
+              "en": "Progress in OSCE Prep lessons, the ECG and ABG trainers, the study plan and the exam date is kept on this device only, separately for each account. Signing out does not delete it."
+            },
+            {
+              "id": "privacy.device.server",
+              "ar": "يُرسل إلى خادم المشروع: أحداث الدراسة اليومية (مثل إنهاء درس) لحساب أيام المتابعة، جلسات التركيز، وتخطيط «مدينتي».",
+              "en": "Sent to the project server: daily study events (such as finishing a lesson) for the streak, focus sessions, and the layout of My city."
+            },
+            {
+              "id": "privacy.device.lock",
+              "ar": "قفل البصمة: التحقق يجريه الجهاز نفسه، والتطبيق يعرف النتيجة فقط. رمز الجلسة يُحفظ على الجهاز حين يكون القفل مفعّلًا، وعلى الويب يبقى لتبويب المتصفح المفتوح فقط.",
+              "en": "Fingerprint lock: the phone does the check and the app only learns the result. The session token is kept on the device while the lock is on; on the web it stays for the open browser tab only."
+            },
+            {
+              "id": "privacy.device.none",
+              "ar": "لا إعلانات، ولا أدوات تتبّع أو تحليلات من طرف ثالث داخل التطبيق.",
+              "en": "No adverts, and no third-party tracking or analytics tools inside the app."
+            }
+          ]
+        },
+        {
+          "id": "privacy.limits",
+          "heading": { "ar": "ما لم يكتمل بعد", "en": "What is not there yet" },
+          "points": [
+            {
+              "id": "privacy.limits.delete",
+              "ar": "لا يوجد بعد زر لحذف الحساب أو بياناته من داخل التطبيق، ولا مدة محددة يُحذف بعدها ما حُفظ. لطلب الحذف يُرجى التواصل مع فريق المشروع.",
+              "en": "There is no button yet to delete the account or its data from inside the app, and no fixed period after which saved data is removed. To ask for deletion, please contact the project team."
+            },
+            {
+              "id": "privacy.limits.access",
+              "ar": "لا توجد شاشة تعرض محادثات الطلبة للمدرّسين. من يدير قاعدة البيانات من فريق المشروع يستطيع تقنيًا قراءة ما حُفظ فيها.",
+              "en": "No screen shows students' conversations to teachers. Project team members who run the database can technically read what is stored in it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "terms",
+      "title": { "ar": "شروط الاستخدام", "en": "Terms of Service" },
+      "sections": [
+        {
+          "id": "terms.purpose",
+          "heading": { "ar": "ما هو التطبيق", "en": "What the app is" },
+          "points": [
+            {
+              "id": "terms.purpose.education",
+              "ar": "Med Companion مشروع تخرّج تعليمي لطلبة الطب: دروس، مدرّبات، ومحطات OSCE مع مريض افتراضي. هو للتدريب فقط.",
+              "en": "Med Companion is an educational graduation project for medical students: lessons, trainers and OSCE stations with a virtual patient. It is for practice only."
+            },
+            {
+              "id": "terms.purpose.not_care",
+              "ar": "التطبيق ليس نصيحة طبية ولا يُستخدم لتشخيص أو علاج مرضى حقيقيين. المرضى في المحطات شخصيات خيالية.",
+              "en": "The app is not medical advice and must not be used to diagnose or treat real patients. The patients in the stations are fictional."
+            }
+          ]
+        },
+        {
+          "id": "terms.content",
+          "heading": { "ar": "المحتوى والعلامات", "en": "Content and marks" },
+          "points": [
+            {
+              "id": "terms.content.review",
+              "ar": "المحتوى الطبي مأخوذ من مصادر مذكورة ويراجعه طبيب، وبعضه ما زال قيد المراجعة وقد يحتوي أخطاء. المرجع دائمًا هو المصادر المعتمدة والمدرّسون.",
+              "en": "The medical content comes from named sources and is reviewed by a doctor; some of it is still under review and may contain mistakes. The reference is always the approved sources and your teachers."
+            },
+            {
+              "id": "terms.content.marks",
+              "ar": "علامات المحطات والمدرّبات للتدريب الشخصي، وليست علامات رسمية من الجامعة.",
+              "en": "Marks in the stations and trainers are for personal practice and are not official university marks."
+            },
+            {
+              "id": "terms.content.ai",
+              "ar": "إجابات المساعد التعليمي يولّدها نموذج ذكاء اصطناعي وقد تكون خاطئة. يُرجى التحقق منها.",
+              "en": "The AI tutor's answers are generated by an AI model and can be wrong. Please check them."
+            }
+          ]
+        },
+        {
+          "id": "terms.account",
+          "heading": { "ar": "الحساب والاستخدام", "en": "Account and use" },
+          "points": [
+            {
+              "id": "terms.account.own",
+              "ar": "الحساب شخصي: تُحفظ كلمة المرور سرًّا، ولا يُستخدم حساب شخص آخر.",
+              "en": "The account is personal: keep the password private and do not use another person's account."
+            },
+            {
+              "id": "terms.account.no_real_data",
+              "ar": "لا تُكتب ولا تُقال في التطبيق معلومات مرضى حقيقيين أو معلومات شخصية عن الآخرين.",
+              "en": "Do not type or say details of real patients or personal details of other people in the app."
+            },
+            {
+              "id": "terms.account.shared",
+              "ar": "في المحطة المشتركة يرى المشاركون/ات اسمك وما تكتبه أو تقوله. يُرجى التعامل باحترام.",
+              "en": "In a shared station the other participants see your name and what you type or say. Please be respectful."
+            },
+            {
+              "id": "terms.account.service",
+              "ar": "التطبيق مشروع قيد التطوير: قد يتغيّر أو يتوقف مؤقتًا، ويُعرض كما هو.",
+              "en": "The app is a project under development: it may change or be unavailable at times, and is offered as it is."
+            }
+          ]
+        },
+        {
+          "id": "terms.privacy",
+          "heading": { "ar": "البيانات", "en": "Data" },
+          "points": [
+            {
+              "id": "terms.privacy.see",
+              "ar": "ما يحفظه التطبيق وأين يُرسل مشروح في «سياسة الخصوصية».",
+              "en": "What the app keeps and where it is sent is explained in the Privacy Policy."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

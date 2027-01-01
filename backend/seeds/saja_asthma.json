@@ -441,6 +441,7 @@
       "label": "Oxygen by mask, titrated to SpO2 94–98%",
       "response_text": "تم وضع الأكسجين بالقناع، والتشبّع صار 96%.",
       "display_order": 1,
+      "treatment_class": "right",
       "source": {
         "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
         "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
@@ -454,6 +455,7 @@
       "label": "Salbutamol 5 mg nebulised (oxygen-driven)",
       "response_text": "تم إعطاء سالبوتامول 5 ملغ بالتبخيرة (مدفوعة بالأكسجين). سجى: «صار نفَسي… أحسن شوي.»",
       "display_order": 2,
+      "treatment_class": "right",
       "effect": {
         "respiratory_rate": 24
       },
@@ -470,6 +472,7 @@
       "label": "Ipratropium 500 micrograms nebulised",
       "response_text": "تم إعطاء إبراتروبيوم 500 ميكروغرام بالتبخيرة.",
       "display_order": 3,
+      "treatment_class": "right",
       "source": {
         "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
         "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
@@ -483,6 +486,7 @@
       "label": "Prednisolone 40–50 mg oral",
       "response_text": "تم إعطاء بريدنيزولون 40 ملغ بالفم.",
       "display_order": 4,
+      "treatment_class": "right",
       "source": {
         "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
         "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
@@ -496,6 +500,7 @@
       "label": "Hydrocortisone 100 mg IV (if unable to swallow)",
       "response_text": "تم إعطاء هيدروكورتيزون 100 ملغ بالوريد.",
       "display_order": 5,
+      "treatment_class": "right",
       "source": {
         "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
         "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
@@ -509,6 +514,8 @@
       "label": "Magnesium sulfate 1.2–2 g IV over 20 minutes",
       "response_text": "تم إعطاء سلفات المغنيسيوم بالوريد على عشرين دقيقة.",
       "display_order": 6,
+      "treatment_class": "acceptable",
+      "class_unsure": true,
       "source": {
         "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
         "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
@@ -522,6 +529,8 @@
       "label": "Aminophylline IV",
       "response_text": "تم بدء الأمينوفيلين بالوريد.",
       "display_order": 7,
+      "treatment_class": "acceptable",
+      "class_unsure": true,
       "source": {
         "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
         "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
@@ -535,6 +544,8 @@
       "label": "Diazepam 5 mg oral for anxiety",
       "response_text": "تم إعطاء ديازيبام 5 ملغ. بعد ربع ساعة صارت سجى نعسانة، وتنفّسها أبطأ وأضعف.",
       "display_order": 8,
+      "treatment_class": "harmful",
+      "class_reason": "Sedation is contraindicated in acute asthma outside intensive care (BTS/SIGN).",
       "effect": {
         "anxiety": false,
         "respiratory_rate": 16
@@ -552,6 +563,7 @@
       "label": "Call the senior; inform ICU if life-threatening features or poor response",
       "response_text": "تم إبلاغ الطبيب الأعلى، وسيحضر لتقييم سجى. العناية المركّزة على علم.",
       "display_order": 9,
+      "treatment_class": "right",
       "source": {
         "url": "https://www.sign.ac.uk/media/2342/sign-158-2024-british-guideline-on-the-management-of-asthma-may-2025.pdf",
         "title": "SIGN 158 British guideline on the management of asthma (Nov 2024, corrections May 2025)",
@@ -1042,6 +1054,13 @@
       "evidence_rule": {
         "type": "submission",
         "field": "proposed_diagnosis",
+        "accept": [
+          "acute asthma",
+          "asthma attack",
+          "asthma exacerbation",
+          "نوبة ربو"
+        ],
+        "reject": [],
         "any": [
           "asthma",
           "ربو"
@@ -1848,6 +1867,14 @@
       {
         "key": "pep_mx_order",
         "why": "Examiner question (formative). All quotes are SIGN 158 quotes already used in this case (oxygen, salbutamol, ipratropium, steroids, magnesium, no sedatives, senior and ICU). Known limit: matching does not understand negation, except for the no-sedation key point, which needs a negation word."
+      },
+      {
+        "key": "treatment_class",
+        "why": "Treatment classes (right / acceptable / wrong / harmful) were sorted on 2027-01-01 from this file's own rules, quotes and notes, not by a doctor. wrong costs 2 marks and harmful 3 (team decision). A doctor confirms every class; class_unsure marks the ones the file does not settle. Sheet: treatments_for_doctor.csv."
+      },
+      {
+        "key": "diagnosis_names",
+        "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
       }
     ]
   }

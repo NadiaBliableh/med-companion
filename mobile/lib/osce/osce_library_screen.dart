@@ -29,6 +29,8 @@ class _OsceLibraryScreenState extends State<OsceLibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // I-695: مفتوحة فوق درس أو خطة الدراسة (لا كتاب في الشريط السفلي) ⇒ سهم رجوع، مثل شاشة التخصص.
+    final pushed = ModalRoute.of(context)?.canPop ?? false;
     return Directionality(
       textDirection: appTextDirection,
       child: Scaffold(
@@ -41,11 +43,28 @@ class _OsceLibraryScreenState extends State<OsceLibraryScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-                      child: Text(
-                        tr('مكتبة OSCE', 'OSCE Library'),
-                        style: const TextStyle(
-                            color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800),
+                      padding: pushed
+                          ? const EdgeInsetsDirectional.fromSTEB(8, 12, 20, 4)
+                          : const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                      child: Row(
+                        children: [
+                          if (pushed) ...[
+                            IconButton(
+                              key: const ValueKey('osce-library-back'),
+                              onPressed: () => Navigator.of(context).maybePop(),
+                              icon: Icon(Icons.arrow_back, color: Colors.white),
+                              tooltip: tr('رجوع', 'Back'),
+                            ),
+                            const SizedBox(width: 2),
+                          ],
+                          Expanded(
+                            child: Text(
+                              tr('مكتبة OSCE', 'OSCE Library'),
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     Expanded(child: _body()),
@@ -152,7 +171,6 @@ class _FolderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -204,7 +222,7 @@ class _FolderCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(rtl ? Icons.chevron_left : Icons.chevron_right, color: pMuted),
+              Icon(Icons.chevron_right, color: pMuted),
             ],
           ),
         ),

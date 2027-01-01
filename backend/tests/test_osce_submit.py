@@ -22,7 +22,7 @@ except Exception:  # noqa: BLE001
 
 from app.config import settings  # noqa: E402
 from app.osce import service as osce  # noqa: E402
-from app.osce.scoring import evaluate, final_result  # noqa: E402
+from app.osce.scoring import evaluate, final_result, treatment_deductions  # noqa: E402
 from seeds import seed_case as seed_mod  # noqa: E402
 
 TEST_DB = os.environ.get("MED_TEST_DB", "med_companion_test")
@@ -84,6 +84,19 @@ def ctx(now=T0):
         conn.rollback(); conn.close()
 
 
+@contextmanager
+def marking(**values):
+    """Marking settings for one block (OSCE_CRITICAL_ITEMS, deduction marks)."""
+    old = {k: getattr(settings, k) for k in values}
+    for k, v in values.items():
+        setattr(settings, k, v)
+    try:
+        yield
+    finally:
+        for k, v in old.items():
+            setattr(settings, k, v)
+
+
 def _mk_student(conn, name):
     uid = conn.execute("INSERT INTO public.users (full_name,email,password_hash,"
         "role) VALUES (%s,%s,'x','student') RETURNING id;",
@@ -99,7 +112,7 @@ def _case_id(conn):
         "WHERE title='Chest pain – Anterior STEMI';").fetchone()["id"]
 
 
-def _good_run(conn, sid, cvid, aspirin_at=ts(200)):
+def _good_run(conn, sid, cvid, aspirin_at=ts(200), extra=()):
     """يُدخل جلسة شبه مثالية: كل الأسئلة، كل الفحوصات، تدخّلات صحيحة بترتيب سليم."""
     conn.execute("UPDATE public.osce_sessions SET started_at=%s WHERE id=%s;",
                  (T0, sid))
@@ -129,6 +142,8 @@ def _good_run(conn, sid, cvid, aspirin_at=ts(200)):
     iv("second_antiplatelet", ts(60))
     if aspirin_at is not None:                    # None = الأسبرين لم يُعطَ أبدًا
         iv("aspirin_300", aspirin_at)
+    for key in extra:                             # علاجات إضافية في آخر الجلسة
+        iv(key, ts(300))
 
 
 # ------------------------------ الاختبارات ------------------------------
@@ -251,8 +266,12 @@ def test_report_is_readable():
         check("examiner summary = count and max points of the examiner items",
               rep["examiner"]["count"] == len(exm)
               and rep["examiner"]["points"] == sum(i["max_score"] for i in exm))
-        check("critical missed carry labels",
-              all(c["label"] for c in rep["critical_missed"]))
+        check("no critical items by default: no star on any item, empty critical lists",
+              rep["critical_items"] is False and rep["critical_missed"] == []
+              and rep["critical_failed"] == []
+              and not any(i["is_critical"] for i in items + exm))
+        check("rules version is saved with the report", rep["rules_version"] == "osce-rules-v2",
+              rep.get("rules_version"))
         check("report links the OSCE Prep lesson of the case",
               rep["prep_lesson_id"] == "im.cvs.chest-pain", rep["prep_lesson_id"])
         again = osce.get_report(sid, uid)
@@ -264,7 +283,8 @@ def test_report_is_readable():
         check("GET report = submit report (items, examiner list, score, pass)",
               strip(again) == strip(rep))
 
-    # بند حرج فات: اسمه في critical_missed ويمنع النجاح
+    # بند معلَّم حرجًا في ملف الحالة وفات: لا يمنع النجاح، ويظهر تحت «للتذكّر من أجل
+    # سلامة المريض» باسمه، بلا أثر على النتيجة.
     with ctx() as conn:
         uid = _mk_student(conn, "readableB")
         sess = osce.create_session(uid, _case_id(conn))
@@ -273,14 +293,34 @@ def test_report_is_readable():
                             "WHERE id=%s;", (sid,)).fetchone()["case_version_id"]
         _good_run(conn, sid, cvid, aspirin_at=ts(2))   # أسبرين قبل سؤال الحساسية
         rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
-        check("lost critical item listed by its label and blocks the pass",
+        keys = [c["key"] for c in rep["safety_reminders"]]
+        check("missed safety item: listed by its label under 'worth remembering', no effect",
+              "sf_allergy_before_aspirin" in keys
+              and all(c["label"] and c["label"] != c["key"] for c in rep["safety_reminders"])
+              and rep["critical_missed"] == [] and rep["critical_failed"] == []
+              and rep["earlier_rule_missed"] == [] and rep["passed"] is True,
+              (keys, rep["passed"]))
+
+    # الإعداد مفعّل (OSCE_CRITICAL_ITEMS=true): القاعدة السابقة كما كانت.
+    with ctx() as conn, marking(osce_critical_items=True):
+        uid = _mk_student(conn, "readableC")
+        sess = osce.create_session(uid, _case_id(conn))
+        sid = sess["session_id"]
+        cvid = conn.execute("SELECT case_version_id FROM public.osce_sessions "
+                            "WHERE id=%s;", (sid,)).fetchone()["case_version_id"]
+        _good_run(conn, sid, cvid, aspirin_at=ts(2))
+        rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
+        check("setting on: lost critical item listed by its label and blocks the pass",
               "sf_allergy_before_aspirin" in rep["critical_failed"]
               and [c["key"] for c in rep["critical_missed"]] == rep["critical_failed"]
               and all(c["label"] and c["label"] != c["key"] for c in rep["critical_missed"])
-              and rep["passed"] is False, rep["critical_missed"])
+              and rep["passed"] is False and rep["critical_items"] is True
+              and rep["safety_reminders"] == []
+              and any(i["is_critical"] for s in rep["sections"] for i in s["items"]),
+              rep["critical_missed"])
 
 
-def test_pass_needs_score_and_no_critical():
+def test_pass_on_the_mark_alone():
     # (أ) جلسة شبه مثالية بترتيب سليم => pass
     with ctx() as conn:
         uid = _mk_student(conn, "passA")
@@ -297,7 +337,8 @@ def test_pass_needs_score_and_no_critical():
               (rep["current_score"], rep["pass_mark"]))
         check("pass: passed is True", rep["passed"] is True, rep["passed"])
 
-    # (ب) نفس الدرجة العالية لكن أسبرين قبل الحساسية => حرج مفقود => fail
+    # (ب) نفس الدرجة العالية لكن أسبرين قبل الحساسية: البند يخسر علامته فقط، والنجاح
+    # بالعلامة وحدها (لا بنود حرجة).
     with ctx() as conn:
         uid = _mk_student(conn, "failB")
         sess = osce.create_session(uid, _case_id(conn))
@@ -306,17 +347,55 @@ def test_pass_needs_score_and_no_critical():
                             "WHERE id=%s;", (sid,)).fetchone()["case_version_id"]
         _good_run(conn, sid, cvid, aspirin_at=ts(2))  # أسبرين قبل الحساسية
         rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
-        check("fail: allergy-before-aspirin critical lost",
+        lost = {i["key"] for s in rep["sections"] for i in s["items"] if i["status"] == "lost"}
+        check("mark alone: the allergy-before-aspirin item keeps its text and loses its mark",
+              "sf_allergy_before_aspirin" in lost and rep["critical_failed"] == [],
+              rep["critical_failed"])
+        check("mark alone: score over the pass mark passes, whatever item was missed",
+              rep["current_score"] >= rep["pass_mark"] and rep["passed"] is True,
+              (rep["current_score"], rep["passed"]))
+
+    # (ج) الإعداد مفعّل: نفس الجلسة ترسب كما في القاعدة السابقة.
+    with ctx() as conn, marking(osce_critical_items=True):
+        uid = _mk_student(conn, "failC")
+        sess = osce.create_session(uid, _case_id(conn))
+        sid = sess["session_id"]
+        cvid = conn.execute("SELECT case_version_id FROM public.osce_sessions "
+                            "WHERE id=%s;", (sid,)).fetchone()["case_version_id"]
+        _good_run(conn, sid, cvid, aspirin_at=ts(2))
+        rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
+        check("setting on: allergy-before-aspirin critical lost",
               "sf_allergy_before_aspirin" in rep["critical_failed"],
               rep["critical_failed"])
-        check("fail: high score but passed is False",
+        check("setting on: high score but passed is False",
               rep["current_score"] >= rep["pass_mark"] and rep["passed"] is False,
               (rep["current_score"], rep["passed"]))
 
 
-def test_pending_critical_blocks_pass():
-    """إصلاح: بند حرج لم يتحقق حتى التسليم (pending، لا قاعدة مكسورة) يمنع النجاح."""
+def test_item_never_done_with_and_without_critical_items():
+    """بند لم يتحقق حتى التسليم (pending): بلا بنود حرجة ينجح الطالب بعلامته؛ والإعداد
+    مفعّلًا يمنع النجاح كما في القاعدة السابقة."""
     with ctx() as conn:
+        uid = _mk_student(conn, "noAspirinOff")
+        sess = osce.create_session(uid, _case_id(conn))
+        sid = sess["session_id"]
+        cvid = conn.execute("SELECT case_version_id FROM public.osce_sessions "
+                            "WHERE id=%s;", (sid,)).fetchone()["case_version_id"]
+        _good_run(conn, sid, cvid, aspirin_at=None)
+        rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
+        check("no aspirin, no critical items: passes on the mark",
+              rep["current_score"] >= rep["pass_mark"] and rep["passed"] is True
+              and rep["critical_failed"] == [], (rep["current_score"], rep["passed"]))
+        check("no aspirin: listed by label under 'worth remembering for patient safety'",
+              any(c["key"] == "sf_aspirin_300" and c["label"] for c in rep["safety_reminders"]))
+        fb = conn.execute("SELECT overall_feedback, evaluator_version "
+                          "FROM public.session_evaluations WHERE session_id=%s;",
+                          (sid,)).fetchone()
+        check("stored feedback says PASS and names no critical item; rules v2 stored",
+              "PASS" in fb["overall_feedback"] and "Critical" not in fb["overall_feedback"]
+              and fb["evaluator_version"] == "osce-rules-v2", fb)
+
+    with ctx() as conn, marking(osce_critical_items=True):
         uid = _mk_student(conn, "noAspirin")
         sess = osce.create_session(uid, _case_id(conn))
         sid = sess["session_id"]
@@ -355,16 +434,200 @@ def test_final_result_pure():
     check("pure: 8/10, no critical missed -> pass", r["current_score"] == 8 and r["passed"], r)
     check("pure: examiner items listed with max points",
           r["examiner_keys"] == ["x"] and r["examiner_points"] == 5, r)
-    r = final_result(items[:1] + [it("b", "pending", 2, True)] + items[2:], 9)
-    check("pure: pending critical -> fail even with enough points",
-          r["critical_failed"] == ["b"] and not r["passed"], r)
+    pending = items[:1] + [it("b", "pending", 2, True)] + items[2:]
+    r = final_result(pending, 9)
+    check("pure: no critical items -> a missed item only loses its marks (6/10 passes)",
+          r["critical_failed"] == [] and r["passed"] and r["critical_items"] is False, r)
+    r = final_result(pending, 9, critical_items=True)
+    check("pure: critical items on -> pending critical fails even with enough points",
+          r["critical_failed"] == ["b"] and not r["passed"] and r["critical_items"] is True, r)
     r = final_result(items, 10)                          # 10*10/15 = 6.67 -> 7
     check("pure: pass mark rounds up", r["pass_mark"] == 7, r)
     r = final_result(items, None)
     check("pure: no case pass mark -> no pass", r["pass_mark"] is None and not r["passed"], r)
-    r = final_result([it("x", "deferred", 5, True)], 3)
+    r = final_result([it("x", "deferred", 5, True)], 3, critical_items=True)
     check("pure: examiner-only critical does not block (nothing automatic to decide)",
           r["critical_failed"] == [] and r["total"] == 0, r)
+
+
+def test_treatment_deductions_pure():
+    """خصم العلاج الخاطئ: wrong = 2، harmful = 3، مرة لكل علاج، بلا عقاب مرتين، ولا
+    ينزل المجموع تحت الصفر."""
+    marks = {"wrong": 2, "harmful": 3}
+    rubric = [
+        {"criterion_key": "no_x", "evidence_type": "absence", "max_score": 1,
+         "evidence_rule": {"type": "absence", "intervention": "x"}},
+        {"criterion_key": "no_big", "evidence_type": "absence", "max_score": 3,
+         "evidence_rule": {"type": "absence", "intervention": "big"}},
+        {"criterion_key": "do_good", "evidence_type": "action", "max_score": 2,
+         "evidence_rule": {"type": "action", "interventions": ["good"]}},
+    ]
+    classes = {
+        "x": {"class": "wrong", "reason": "not indicated", "label": "X", "opposes": ["do_good"]},
+        "h": {"class": "harmful", "reason": "can hurt", "label": "H"},
+        "big": {"class": "wrong", "reason": "r", "label": "Big"},
+        "good": {"class": "right"}, "meh": {"class": "acceptable"},
+    }
+
+    def it(key, st, mx):
+        return {"key": key, "status": st, "max_score": mx, "is_critical": False,
+                "points": mx if st == "earned" else 0.0}
+    items = [it("no_x", "lost", 1), it("no_big", "lost", 3), it("do_good", "earned", 2)]
+    d = treatment_deductions(rubric, items, ["good", "meh", "x", "h", "x", "big"], classes, marks)
+    by = {x["key"]: x for x in d}
+    check("deductions: only wrong and harmful, once each even if given again",
+          [x["key"] for x in d] == ["x", "h", "big"], [x["key"] for x in d])
+    check("wrong with a 1-mark 'avoid' item already lost: whole loss 2 = item 1 + 1 off the total",
+          by["x"]["marks"] == 2 and by["x"]["item_marks"] == 1 and by["x"]["deducted"] == 1
+          and by["x"]["item_keys"] == ["no_x"], by["x"])
+    check("harmful with no rubric item: 3 off the total",
+          by["h"]["marks"] == 3 and by["h"]["item_marks"] == 0 and by["h"]["deducted"] == 3, by["h"])
+    check("item already worth more than the class: nothing more is taken",
+          by["big"]["deducted"] == 0 and by["big"]["marks"] == 3, by["big"])
+    check("each line carries the treatment name, the class and the reason from the case file",
+          by["x"]["label"] == "X" and by["x"]["treatment_class"] == "wrong"
+          and by["x"]["reason"] == "not indicated", by["x"])
+    check("a note for an earned item the treatment is the opposite of",
+          by["x"]["opposes"] == ["do_good"], by["x"])
+    r = final_result(items, 3, deductions=d)
+    check("final: score = items 2 - deductions 4, never below zero; fails",
+          r["items_score"] == 2 and r["deduction_total"] == 4 and r["current_score"] == 0
+          and not r["passed"], r)
+    earned = [it("no_x", "earned", 1), it("no_big", "earned", 3), it("do_good", "earned", 2)]
+    d0 = treatment_deductions(rubric, earned, ["good", "meh"], classes, marks)
+    check("right and acceptable treatments cost nothing", d0 == [], d0)
+    d1 = treatment_deductions(rubric, items, ["x", "h"], classes, {"wrong": 0, "harmful": 0})
+    check("marks set to 0 switch the deduction off", d1 == [], d1)
+
+
+def _session(conn, name, mode="practice"):
+    uid = _mk_student(conn, name)
+    sess = osce.create_session(uid, _case_id(conn), mode)
+    sid = sess["session_id"]
+    cvid = conn.execute("SELECT case_version_id FROM public.osce_sessions "
+                        "WHERE id=%s;", (sid,)).fetchone()["case_version_id"]
+    return uid, sid, cvid
+
+
+def test_wrong_treatment_costs_marks():
+    """علاج خاطئ يخسر أكثر من علامة، في التدريب والاختبار، وسطره في التقرير بعد
+    التسليم فقط."""
+    for mode in ("practice", "exam"):
+        with ctx() as conn:
+            uid, sid, cvid = _session(conn, "base" + mode, mode)
+            _good_run(conn, sid, cvid)
+            base = osce.submit_session(sid, uid, GOOD_SUBMISSION)
+        with ctx() as conn:
+            uid, sid, cvid = _session(conn, "oxy" + mode, mode)
+            _good_run(conn, sid, cvid, extra=("oxygen",))   # SpO2 96%: oxygen is 'wrong'
+            live = osce.get_live_score(sid, uid)
+            panel = osce.get_panel(sid, uid)
+            check(f"{mode}: before submission nothing says the option is wrong",
+                  "deductions" not in live and "wrong" not in str(panel)
+                  and "treatment_class" not in str(panel) and "class_reason" not in str(panel))
+            rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
+            d = rep["deductions"]
+            check(f"{mode}: one deduction line for oxygen: name, 2 marks, reason from the file",
+                  len(d) == 1 and d[0]["key"] == "oxygen" and d[0]["label"] == "Oxygen"
+                  and d[0]["treatment_class"] == "wrong" and d[0]["marks"] == 2
+                  and "SpO2 is 96%" in (d[0]["reason"] or ""), d)
+            check(f"{mode}: not punished twice: 1 in the 'oxygen only if low' item + 1 off the total",
+                  d[0]["item_marks"] == 1 and d[0]["deducted"] == 1
+                  and d[0]["item_keys"] == ["sf_oxygen_only_if_low"]
+                  and rep["deduction_total"] == 1, d)
+            check(f"{mode}: the whole loss against the same run without oxygen is 2 marks",
+                  base["current_score"] - rep["current_score"] == 2
+                  and rep["current_score"] == rep["items_score"] - 1
+                  and rep["total"] == base["total"] and rep["pass_mark"] == base["pass_mark"],
+                  (base["current_score"], rep["current_score"], rep["items_score"]))
+            again = osce.get_report(sid, uid)
+            check(f"{mode}: the report opened again shows the same deduction and score",
+                  again["deductions"] == d and again["current_score"] == rep["current_score"]
+                  and again["passed"] == rep["passed"])
+    # الإعدادان في مكان واحد: 0 يطفئ الخصم.
+    with ctx() as conn, marking(osce_wrong_treatment_marks=0):
+        uid, sid, cvid = _session(conn, "oxyOff")
+        _good_run(conn, sid, cvid, extra=("oxygen",))
+        rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
+        check("wrong marks = 0: no deduction, the 1-mark item is still lost",
+              rep["deductions"] == [] and rep["deduction_total"] == 0
+              and rep["current_score"] == rep["items_score"])
+
+
+def test_finished_stations_stay_as_saved():
+    """نتيجة محطة منتهية لا يُعاد حسابها عند فتح التقرير: تغيير الإعدادات بعد التسليم لا
+    يغيّرها، والمحطة القديمة (osce-rules-v1) تبقى بقاعدتها السابقة."""
+    # (أ) سُلّمت بلا بنود حرجة ثم فُعّل الإعداد وغُيّرت علامات الخصم: لا شيء يتغيّر.
+    with ctx() as conn:
+        uid, sid, cvid = _session(conn, "keepA")
+        _good_run(conn, sid, cvid, aspirin_at=ts(2), extra=("oxygen",))
+        rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
+        with marking(osce_critical_items=True, osce_wrong_treatment_marks=9):
+            again = osce.get_report(sid, uid)
+        same = lambda r: (r["current_score"], r["total"], r["pass_mark"], r["passed"],
+                          r["critical_failed"], r["deduction_total"], r["critical_items"],
+                          [(d["key"], d["marks"], d["deducted"]) for d in r["deductions"]])
+        check("saved result: settings changed after submission change nothing",
+              same(again) == same(rep) and again["passed"] is True, (same(rep), same(again)))
+
+    # (ب) سُلّمت والإعداد مفعّل (رسوب ببند حرج) ثم أُطفئ: تبقى راسبة وبنجمتها.
+    with ctx() as conn:
+        with marking(osce_critical_items=True):
+            uid, sid, cvid = _session(conn, "keepB")
+            _good_run(conn, sid, cvid, aspirin_at=ts(2))
+            rep = osce.submit_session(sid, uid, GOOD_SUBMISSION)
+        again = osce.get_report(sid, uid)
+        check("saved result: a station failed with critical items on stays failed",
+              rep["passed"] is False and again["passed"] is False
+              and again["critical_items"] is True
+              and "sf_allergy_before_aspirin" in again["critical_failed"]
+              and [c["key"] for c in again["critical_missed"]] == again["critical_failed"])
+
+    # (ج) محطة قديمة: تقييمها محفوظ بـ osce-rules-v1 وبلا سطر نتيجة. تبقى راسبة كما
+    # كانت، بلا نجمة وبلا كلمة «حرج»: سطر واحد «صُحّحت بالقاعدة السابقة» مع أسماء البنود.
+    with ctx() as conn:
+        uid, sid, cvid = _session(conn, "oldV1")
+        _good_run(conn, sid, cvid, aspirin_at=ts(2), extra=("oxygen",))
+        new = osce.submit_session(sid, uid, GOOD_SUBMISSION)
+        conn.execute("UPDATE public.session_evaluations SET evaluator_version=%s "
+                     "WHERE session_id=%s;", (osce.LEGACY_EVALUATOR_VERSION, sid))
+        conn.execute("DELETE FROM public.session_actions WHERE session_id=%s "
+                     "AND action_type='note_added' AND action_details->>'kind'='marking';",
+                     (sid,))
+        old = osce.get_report(sid, uid)
+        items = [i for s in old["sections"] for i in s["items"]]
+        check("old station: still failed by the earlier rule, although the score is over the mark",
+              old["passed"] is False and old["current_score"] >= old["pass_mark"]
+              and old["rules_version"] == "osce-rules-v1", (old["passed"], old["current_score"]))
+        check("old station: no treatment deduction (score = sum of its saved items)",
+              old["deductions"] == [] and old["deduction_total"] == 0
+              and old["current_score"] == sum(i["points"] for i in items)
+              and old["current_score"] == new["items_score"])
+        check("old station: no star and no critical list; one 'earlier rule' list with labels",
+              old["critical_items"] is False and old["critical_missed"] == []
+              and old["critical_failed"] == [] and old["safety_reminders"] == []
+              and not any(i["is_critical"] for i in items)
+              and "sf_allergy_before_aspirin" in [c["key"] for c in old["earlier_rule_missed"]]
+              and all(c["label"] for c in old["earlier_rule_missed"]),
+              old["earlier_rule_missed"])
+        with marking(osce_critical_items=True):
+            check("old station: the same whatever the setting says now",
+                  osce.get_report(sid, uid)["passed"] is False)
+
+
+def test_live_score_has_no_critical_items():
+    with ctx() as conn:
+        uid, sid, cvid = _session(conn, "liveOff")
+        _good_run(conn, sid, cvid, aspirin_at=ts(2))
+        live = osce.get_live_score(sid, uid)
+        check("live score: no star and no critical list while critical items are off",
+              live["critical_failed"] == []
+              and not any(i["is_critical"] for s in live["sections"] for i in s["items"]))
+        with marking(osce_critical_items=True):
+            live = osce.get_live_score(sid, uid)
+        check("live score: critical items back when the setting is on",
+              "sf_allergy_before_aspirin" in live["critical_failed"]
+              and any(i["is_critical"] for s in live["sections"] for i in s["items"]))
 
 
 def test_submission_synonyms_hamza_diacritics():
@@ -386,6 +649,194 @@ def test_submission_synonyms_hamza_diacritics():
     # لم يُسلَّم بعد => deferred
     r = evaluate({"submission": None}, [item])[0]
     check("not submitted -> deferred", r["status"] == "deferred", r["status"])
+
+
+def _written(rule, dx="", ddx="", reasoning="", plan=""):
+    item = {"criterion_key": "k", "section": "s", "is_critical": False,
+            "max_score": 2, "evidence_type": "submission", "evidence_rule": rule}
+    sub = {"proposed_diagnosis": dx, "differential_diagnosis": ddx,
+           "diagnostic_reasoning": reasoning, "management_plan": plan}
+    return evaluate({"submission": sub}, [item])[0]["status"]
+
+
+def test_written_diagnosis_whole_words_accept_reject():
+    """I-650, I-651: الاسم الشائع والاختصار يُحسبان؛ تشخيص آخر يشترك في كلمة لا يُحسب."""
+    stemi = {"type": "submission", "field": "proposed_diagnosis",
+             "accept": ["anterior st elevation mi", "جلطة قلبية أمامية"],
+             "reject": ["nstemi", "inferior", "non st elevation"],
+             "synonyms": ["anterior stemi", "stemi", "st elevation myocardial infarction"]}
+    for text in ("Anterior ST-elevation MI", "anterior STEMI", "Anterior STEMI (LAD)",
+                 "جلطة قلبية أمامية", "الجلطة القلبية الأمامية", "STEMI, not NSTEMI"):
+        check(f"stemi: right name counts: {text}", _written(stemi, text) == "earned")
+    for text in ("NSTEMI", "Inferior STEMI", "Non-ST-elevation MI", "not an anterior STEMI",
+                 "chest pain", "systemic infection"):
+        check(f"stemi: a different diagnosis does not count: {text}", _written(stemi, text) == "lost")
+
+    af = {"type": "submission", "field": "proposed_diagnosis",
+          "accept": ["af", "atrial fibrillation"],
+          "reject": ["ventricular fibrillation", "vf", "رجفان بطيني"],
+          "synonyms": ["atrial fibrillation", "fibrillation", "رجفان"]}
+    for text in ("AF", "AF with rapid ventricular response", "Fast AF.", "الرجفان الأذيني"):
+        check(f"af: right name counts: {text}", _written(af, text) == "earned")
+    for text in ("Ventricular fibrillation", "VF", "الرجفان البطيني", "Atrial flutter", "AFB"):
+        check(f"af: a different diagnosis does not count: {text}", _written(af, text) == "lost")
+
+    pe = {"type": "submission", "field": "proposed_diagnosis", "accept": ["pe"], "reject": [],
+          "synonyms": ["pulmonary embol", "انصمام رئوي"]}
+    for text in ("PE", "Pulmonary embolism", "pulmonary emboli", "الانصمام الرئوي", "وانصمام رئوي",
+                 "Not pneumonia, PE", "not pneumonia but PE"):
+        check(f"pe: right name counts: {text}", _written(pe, text) == "earned")
+    for text in ("Pericarditis", "peptic ulcer", "Pneumonia, not PE", "COPD"):
+        check(f"pe: not found inside another word: {text}", _written(pe, text) == "lost")
+
+    ptx = {"type": "submission", "field": "proposed_diagnosis", "accept": ["psp"],
+           "reject": ["secondary", "tension"],
+           "any": ["pneumothorax"], "and_any": ["spontaneous", "primary", "left"]}
+    check("ptx: 'no tension' does not reject",
+          _written(ptx, "Left primary pneumothorax, no tension") == "earned")
+    check("ptx: 'Secondary pneumothorax (not primary)' is rejected",
+          _written(ptx, "Secondary pneumothorax (not primary)") == "lost")
+    check("ptx: tension pneumothorax is rejected", _written(ptx, "Left tension pneumothorax") == "lost")
+
+    # الجذور تبقى (كلمة من 3 أحرف فأكثر تكمل)، والكلمة القصيرة كاملة فقط.
+    plan = {"type": "submission", "field": "management_plan",
+            "groups": {"fluids": ["fluid"], "ace": ["ace"], "tb": [" tb"], "ct": ["ct"]},
+            "min_groups": 1}
+    check("stem: 'fluid' finds 'fluids'", _written(plan, plan="IV fluids") == "earned")
+    check("word start: 'ace' is not found inside 'replace' or 'pacemaker'",
+          _written(plan, plan="replace the pacemaker") == "lost")
+    check("short word: 'ct' is not found in 'ctpa' or 'ectopic'",
+          _written(plan, plan="CTPA, ectopic") == "lost")
+    check("short word: 'tb' found as a word", _written(plan, plan="rule out TB.") == "earned")
+    ste = {"type": "submission", "field": "diagnostic_reasoning",
+           "any": ["anterior", "v1"], "and_any": ["st"]}
+    check("'st' is a word: not found inside 'chest' or 'stemi'",
+          _written(ste, reasoning="anterior chest pain, STEMI") == "lost")
+    check("'st' as a word is found", _written(ste, reasoning="ST-elevation in V1-V4") == "earned")
+    grade = {"type": "submission", "field": "diagnostic_reasoning", "any": ["grade i", "grade 1"]}
+    check("'grade i' is not found in 'grade iii'", _written(grade, reasoning="TG18 grade III") == "lost")
+    check("'grade i' found", _written(grade, reasoning="TG18 grade I (mild)") == "earned")
+    num = {"type": "submission", "field": "diagnostic_reasoning", "any": ["curb"],
+           "and_any": ["3", "> 4", "45%", "٧٢ ساعة"]}
+    check("numbers are whole: '3' is not found in '32'", _written(num, reasoning="CURB65, RR 32") == "lost")
+    check("numbers and signs still match", _written(num, reasoning="CURB-65 = 3") == "earned"
+          and _written(num, reasoning="curb, PEF 45%") == "earned"
+          and _written(num, reasoning="curb خلال 72 ساعة") == "earned")
+
+
+def test_written_items_read_all_four_boxes():
+    """I-652: كل بند مكتوب يُقرأ من الصناديق الأربعة؛ بند التشخيص من صندوقه."""
+    t2 = {"type": "submission", "field": "diagnostic_reasoning", "synonyms": ["type 2", "hypercapn"]}
+    dx = "Infective exacerbation of COPD with type 2 respiratory failure"
+    check("reasoning item found in the diagnosis box", _written(t2, dx=dx) == "earned")
+    check("reasoning item found in the plan box", _written(t2, plan="NIV for hypercapnia") == "earned")
+    check("reasoning item found in the differential box", _written(t2, ddx="type 2 RF") == "earned")
+    check("nothing written anywhere -> lost", _written(t2) == "lost")
+    ddx = {"type": "submission", "field": "differential_diagnosis",
+           "groups": {"pe": ["pe", "pulmonary embol"], "peri": ["pericarditis"],
+                      "dis": ["dissection"]}, "min_groups": 3}
+    check("two differentials are two: 'pe' is not found inside 'pericarditis'",
+          _written(ddx, dx="Anterior STEMI (LAD)", ddx="pericarditis, aortic dissection") == "lost")
+    check("three differentials, one of them in the reasoning box",
+          _written(ddx, ddx="pericarditis, aortic dissection", reasoning="PE less likely") == "earned")
+    d = {"type": "submission", "field": "proposed_diagnosis", "accept": ["af"], "reject": ["vf"],
+         "synonyms": ["atrial fibrillation"]}
+    check("diagnosis item: never read from the differential box",
+          _written(d, dx="SVT", ddx="atrial fibrillation, flutter") == "lost"
+          and _written(d, ddx="AF") == "lost")
+    check("diagnosis item: the diagnosis box decides when it is filled",
+          _written(d, dx="SVT", reasoning="could be atrial fibrillation") == "lost")
+    check("diagnosis item: empty diagnosis box -> read from reasoning and plan",
+          _written(d, reasoning="irregularly irregular: atrial fibrillation") == "earned"
+          and _written(d, plan="treat as AF") == "earned")
+    check("diagnosis item: a rejected name in the box loses it whatever the other boxes say",
+          _written(d, dx="VF", reasoning="atrial fibrillation") == "lost")
+    check("not submitted yet -> deferred",
+          evaluate({"submission": None}, [{"criterion_key": "k", "section": "s", "is_critical": False,
+                                           "max_score": 1, "evidence_type": "submission",
+                                           "evidence_rule": d}])[0]["status"] == "deferred")
+
+
+def test_written_answers_on_the_case_files():
+    """إجابات المراجعة (I-650، I-651، I-652) على ملفات الحالات كما هي الآن."""
+    import json as _json
+    seeds = os.path.dirname(os.path.abspath(SEED_FILE))
+
+    def status(case, key, **boxes):
+        with open(os.path.join(seeds, case + ".json"), encoding="utf-8") as f:
+            data = _json.load(f)
+        item = next(r for r in data["rubric"] if r["criterion_key"] == key)
+        sub = {"proposed_diagnosis": "", "differential_diagnosis": "",
+               "diagnostic_reasoning": "", "management_plan": ""}
+        sub.update(boxes)
+        return evaluate({"submission": sub}, [item])[0]["status"]
+
+    right = [
+        ("abu_ahmad_stemi", "cr_dx_anterior_stemi", "Anterior ST-elevation MI"),
+        ("abu_ahmad_stemi", "cr_dx_anterior_stemi", "جلطة قلبية أمامية"),
+        ("um_jamil_af", "cr_dx_af", "AF"),
+        ("um_jamil_af", "cr_dx_af", "AF with rapid ventricular response"),
+        ("abu_salim_as", "cr_dx_aortic_stenosis", "Severe AS"),
+        ("abu_salim_as", "cr_dx_aortic_stenosis", "تضيق الصمام الأبهري"),
+        ("um_yazan_pe", "cr_dx_pe", "PE"),
+        ("um_yazan_pe", "cr_dx_pe", "الانصمام الرئوي"),
+        ("um_omar_ugib", "cr_dx_upper_gi_bleed", "نزيف في الجهاز الهضمي العلوي"),
+        ("um_omar_ugib", "cr_dx_upper_gi_bleed", "Upper GIT bleeding from a peptic ulcer"),
+        ("rana_sah", "cr_dx_sah", "Sub-arachnoid haemorrhage"),
+        ("majd_dka", "cr_dx_dka", "Diabetic keto acidosis"),
+        ("abu_jihad_copd", "cr_dx_copd_exacerbation", "AECOPD"),
+        ("abu_mahmoud_cap", "cr_dx_cap", "CAP, CURB65 3"),
+        ("abu_nidal_sbo", "cr_dx_sbo", "Small-bowel obstruction from adhesions"),
+        ("qusai_pneumothorax", "cr_dx_ptx", "Left spontaneous pneumothorax"),
+        ("um_rami_cholecystitis", "cr_dx_cholecystitis", "Acute cholecystitis"),
+        ("nisreen_appendicitis", "cr_dx_appendicitis", "Acute appendicitis"),
+        ("dana_anaphylaxis", "cr_dx_anaphylaxis", "Anaphylactic reaction to nuts"),
+        ("abu_yousef_cirrhosis", "cr_dx_cirrhosis_ascites", "Decompensated liver cirrhosis with SBP"),
+        ("abu_yousef_cirrhosis", "cr_sbp", "Decompensated liver cirrhosis with SBP"),
+        ("saja_asthma", "cr_dx_asthma", "Acute severe asthma"),
+    ]
+    for case, key, text in right:
+        check(f"{case}: '{text}' counts", status(case, key, proposed_diagnosis=text) == "earned")
+    wrong = [
+        ("abu_ahmad_stemi", "cr_dx_anterior_stemi", "NSTEMI"),
+        ("abu_ahmad_stemi", "cr_dx_anterior_stemi", "Inferior STEMI"),
+        ("um_jamil_af", "cr_dx_af", "Ventricular fibrillation"),
+        ("um_jamil_af", "cr_dx_af", "Atrial flutter"),
+        ("abu_nidal_sbo", "cr_dx_sbo", "Large bowel obstruction"),
+        ("abu_nidal_sbo", "cr_dx_sbo", "التهاب أمعاء"),
+        ("rana_sah", "cr_dx_sah", "نزيف تحت الجافية"),
+        ("rana_sah", "cr_dx_sah", "Aortic aneurysm"),
+        ("qusai_pneumothorax", "cr_dx_ptx", "Secondary pneumothorax (not primary)"),
+        ("qusai_pneumothorax", "cr_dx_ptx", "Tension pneumothorax"),
+        ("um_omar_ugib", "cr_dx_upper_gi_bleed", "Lower GI bleed"),
+        ("um_rami_cholecystitis", "cr_dx_cholecystitis", "Cystitis"),
+        ("um_yazan_pe", "cr_dx_pe", "Pneumonia"),
+        ("majd_dka", "cr_dx_dka", "Hyperosmolar hyperglycaemic state"),
+        ("abu_salim_as", "cr_dx_aortic_stenosis", "Aortic regurgitation"),
+        ("abu_yousef_cirrhosis", "cr_sbp", "Secondary bacterial peritonitis"),
+    ]
+    for case, key, text in wrong:
+        check(f"{case}: '{text}' does not count", status(case, key, proposed_diagnosis=text) == "lost")
+    check("stemi: two differentials do not count as three",
+          status("abu_ahmad_stemi", "cr_ddx_life_threatening",
+                 differential_diagnosis="pericarditis, aortic dissection") == "lost")
+    check("cholecystitis: 'grade III' is not grade I",
+          status("um_rami_cholecystitis", "cr_severity_grade",
+                 proposed_diagnosis="Acute cholecystitis grade III") == "lost")
+    # I-652: بنود أخرى كُتبت في صندوق التشخيص.
+    boxes = [
+        ("abu_jihad_copd", "cr_abg_type2_failure",
+         "Infective exacerbation of COPD with type 2 respiratory failure"),
+        ("abu_jihad_copd", "cr_infective_trigger",
+         "Infective exacerbation of COPD with type 2 respiratory failure"),
+        ("abu_mahmoud_cap", "cr_curb65", "Community-acquired pneumonia, CURB65 3"),
+        ("dana_anaphylaxis", "cr_trigger", "Anaphylactic reaction to nuts"),
+        ("abu_nidal_sbo", "cr_cause_adhesions", "Small-bowel obstruction from adhesions"),
+        ("abu_ahmad_stemi", "cr_culprit_lad", "Anterior STEMI (LAD)"),
+    ]
+    for case, key, text in boxes:
+        check(f"{case}: '{key}' is read from the diagnosis box too",
+              status(case, key, proposed_diagnosis=text) == "earned")
 
 
 def test_timeout_autocloses_empty():
@@ -427,10 +878,17 @@ def run():
         print(f"SKIP: cannot reach '{TEST_DB}': {exc}"); return
     test_submit_completed_then_409()
     test_report_is_readable()
-    test_pass_needs_score_and_no_critical()
-    test_pending_critical_blocks_pass()
+    test_pass_on_the_mark_alone()
+    test_item_never_done_with_and_without_critical_items()
     test_final_result_pure()
+    test_treatment_deductions_pure()
+    test_wrong_treatment_costs_marks()
+    test_finished_stations_stay_as_saved()
+    test_live_score_has_no_critical_items()
     test_submission_synonyms_hamza_diacritics()
+    test_written_diagnosis_whole_words_accept_reject()
+    test_written_items_read_all_four_boxes()
+    test_written_answers_on_the_case_files()
     test_timeout_autocloses_empty()
     passed = sum(1 for ok, _ in _results if ok)
     print(f"\nALL_PASS {passed == len(_results)} ({passed}/{len(_results)})")

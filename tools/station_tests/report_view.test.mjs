@@ -12,6 +12,8 @@ import {
   SECTION_LABELS, OUTCOME_AR, LEGEND, resultText, fmtPoints, sectionLabel, itemLabel,
   itemOutcome, evidenceParts, safeUrl, lessonIdOk, domainTotals, criticalMissed,
   examinerItems, autoScoreNote, pointsAr, REPORT_BLOCKS, bi, learnParts, passRuleText, PROBE_TITLE,
+  legend, LEGEND_CRITICAL, criticalOn, resultLine, earlierRuleMissed, EARLIER_RULE_TEXT,
+  SAFETY_TEXT, safetyReminders, DEDUCTION_TEXT, deductionRows, opposedNotes, deductionSumText,
 } from '../../mobile/web/patient_station/lib/report-view.mjs';
 
 const read = (rel) => readFileSync(fileURLToPath(
@@ -41,10 +43,17 @@ test('outcome: server value wins, else derived from points', () => {
   assert.equal(itemOutcome({ outcome: 'bogus', points: 0, max_score: 1, status: 'lost' }), 'not_done');
 });
 
-test('legend: complete / not done, ★ critical; no ◐ (no partial credit); ◇ lives in the learning block', () => {
+test('legend: complete / not done, no ★ (no critical items); no ◐ (no partial credit); ◇ lives in the learning block', () => {
   const t = LEGEND.map(x => x.mark + ' ' + x.text).join('\n');
   assert.match(t, /2\/2/); assert.match(t, /0 نقاط/);
-  assert.match(t, /★ بند حرج/); assert.match(t, /يمنع تحقيق حد النجاح/);
+  // لا بنود حرجة: لا نجمة ولا كلمة «حرج» في المفتاح، إلا حين يقول الخادم إنها مفعّلة.
+  assert.ok(!t.includes('★') && !t.includes('حرج') && !t.includes('يمنع'));
+  assert.equal(legend({}), LEGEND);
+  assert.equal(legend({ critical_items: false }), LEGEND);
+  const on = legend({ critical_items: true }).map(x => x.mark + ' ' + x.text).join('\n');
+  assert.match(on, /★ بند حرج/); assert.match(on, /يمنع تحقيق حد النجاح/);
+  assert.equal(LEGEND_CRITICAL.mark, '★');
+  assert.equal(criticalOn({ critical_items: 'true' }), false);   // الخادم وحده يقرّر، بقيمة true
   assert.ok(!t.includes('◇'), 'examiner items are not in the score block, so no symbol for them there');
   assert.match(REPORT_BLOCKS.examinerNote, /◇/);
   assert.ok(!t.includes('◐') && !t.includes('1/2') && !t.includes('جزئي'));
@@ -128,8 +137,10 @@ test('domains, critical missed and examiner items: from the server, else from th
   };
   // قسم كله للممتحن لا يظهر في مجاميع الأقسام الآلية.
   assert.deepEqual(domainTotals(rep), [{ section: 'safety', points: 1, max_score: 4 }]);
-  // lost وpending (لم يحدث) كلاهما «لم يتحقق».
-  assert.deepEqual(criticalMissed(rep), [
+  // لا بنود حرجة (الأصل): القائمة فارغة مهما كانت علامات البنود.
+  assert.deepEqual(criticalMissed(rep), []);
+  // البنود الحرجة مفعّلة من الخادم: lost وpending (لم يحدث) كلاهما «لم يتحقق».
+  assert.deepEqual(criticalMissed({ ...rep, critical_items: true }), [
     { key: 'sf_aspirin', label: 'Gives aspirin 300 mg' },
     { key: 'sf_ecg', label: 'Requests ECG' },
   ]);
@@ -139,6 +150,80 @@ test('domains, critical missed and examiner items: from the server, else from th
   assert.equal(domainTotals(fromServer), fromServer.domains);
   assert.deepEqual(criticalMissed(fromServer), []);
   assert.deepEqual(examinerItems(fromServer), [{ key: 'e' }]);
+});
+
+test('result line never contradicts the mark (I-657)', () => {
+  // ناجح، أو تحت حدّ النجاح: الجملة العادية مع الحدّ.
+  assert.equal(resultLine({ passed: true, current_score: 45, pass_mark: 31, total: 51 }),
+               'النتيجة: تم تحقيق حد النجاح — حدّ النجاح 31 من 51');
+  assert.equal(resultLine({ passed: false, current_score: 20, pass_mark: 31, total: 51 }),
+               'النتيجة: لم يتحقق حد النجاح — حدّ النجاح 31 من 51');
+  // محطة قديمة: العلامة فوق الحدّ والنتيجة «لم ينجح». السطر لا يقول «لم يتحقق حد النجاح»،
+  // ويقول السبب بلا نجمة وبلا كلمة «حرج».
+  const old = resultLine({ passed: false, current_score: 45, pass_mark: 31, total: 51,
+                           earlier_rule_missed: [{ key: 'sf_x', label: 'X' }] });
+  assert.ok(!old.includes('لم يتحقق حد النجاح'), old);
+  assert.match(old, /صُحّحت هذه المحطة بالقاعدة السابقة: بند مطلوب لم يتحقق/);
+  assert.match(old, /حدّ النجاح 31 من 51/);
+  assert.ok(!old.includes('★') && !old.includes('حرج'), old);
+  // البنود الحرجة مفعّلة: السبب هو البند الحرج.
+  const on = resultLine({ passed: false, current_score: 45, pass_mark: 31, total: 51,
+                          critical_items: true });
+  assert.ok(!on.includes('لم يتحقق حد النجاح')); assert.match(on, /بند حرج ★ لم يتحقق/);
+  for (const t of [old, on]) for (const w of ['راسب', 'ناجح']) assert.ok(!t.includes(w), w);
+  assert.deepEqual(earlierRuleMissed({}), []);
+  assert.ok(EARLIER_RULE_TEXT.ar && EARLIER_RULE_TEXT.en);
+  assert.ok(!EARLIER_RULE_TEXT.ar.includes('حرج') && !/critical/i.test(EARLIER_RULE_TEXT.en));
+});
+
+test('safety reminders: a short heading, names from the server, no effect on the result', () => {
+  assert.equal(SAFETY_TEXT.title.en, 'Worth remembering for patient safety');
+  assert.equal(SAFETY_TEXT.title.ar, 'للتذكّر من أجل سلامة المريض');
+  for (const t of [SAFETY_TEXT.title, SAFETY_TEXT.note]) {
+    assert.ok(!/critical|must pass/i.test(t.en) && !t.ar.includes('حرج') && !t.ar.includes('★'));
+  }
+  const list = [{ key: 'sf_aspirin', label: 'Gives aspirin 300 mg' }];
+  assert.equal(safetyReminders({ safety_reminders: list }), list);
+  assert.deepEqual(safetyReminders({}), []);
+  // لا تُشتقّ من البنود: تقرير قديم أو بنود حرجة مفعّلة => لا قائمة.
+  assert.deepEqual(safetyReminders({ sections: [{ items: [{ key: 'a', is_critical: true, points: 0,
+                                                            max_score: 1 }] }] }), []);
+});
+
+test('deductions: one line per treatment with its marks and the reason from the case file', () => {
+  const rep = {
+    items_score: 45, deduction_total: 4, current_score: 41,
+    deductions: [
+      { key: 'oxygen', label: 'Oxygen', treatment_class: 'wrong', marks: 2, item_marks: 1,
+        deducted: 1, item_keys: ['sf_oxygen_only_if_low'], reason: ' SpO2 is 96% on air. ',
+        source: 'NICE NG185', opposes: [] },
+      { key: 'discharge_analgesia', label: '', treatment_class: 'harmful', marks: 3, item_marks: 0,
+        deducted: 3, item_keys: [], reason: 'Needs surgery.', source: null,
+        opposes: ['sf_surgical_referral'] },
+      { key: 'zero', treatment_class: 'wrong', marks: 0, deducted: 0 },
+    ],
+  };
+  const rows = deductionRows(rep);
+  assert.deepEqual(rows.map(r => [r.key, r.label, r.marks]),
+                   [['oxygen', 'Oxygen', '−2'], ['discharge_analgesia', 'discharge analgesia', '−3']]);
+  assert.equal(rows[0].reason, 'SpO2 is 96% on air.');
+  assert.equal(rows[0].source, 'NICE NG185');
+  assert.match(rows[0].cls, /not indicated here/);
+  assert.match(rows[1].cls, /can harm this patient/);
+  // لا عقاب مرتين: السطر يقول كم من الخسارة محسوب في بنود الدرجة.
+  assert.match(rows[0].split, /منها 1 في بنود الدرجة أدناه و1 من المجموع/);
+  assert.equal(rows[1].split, '');
+  assert.equal(deductionSumText(rep), 'مجموع البنود 45 − خصم العلاج 4 = 41');
+  assert.equal(deductionSumText({ items_score: 45, deduction_total: 0, current_score: 45 }), '');
+  assert.equal(deductionSumText({}), '');
+  assert.deepEqual(deductionRows({}), []);
+  assert.ok(DEDUCTION_TEXT.title.ar && DEDUCTION_TEXT.title.en);
+  // I-659: بند تحقق وأُعطي أيضًا ما يعاكسه: تنبيه على البند، بأسماء العلاجات.
+  const op = opposedNotes(rep);
+  assert.deepEqual(Object.keys(op), ['sf_surgical_referral']);
+  assert.match(op.sf_surgical_referral.prefix, /يعاكس/);
+  assert.equal(op.sf_surgical_referral.labels, 'discharge analgesia');
+  assert.deepEqual(opposedNotes({}), {});
 });
 
 // ---------------------------------------------------------------- التوصيل في الصفحة
@@ -158,7 +243,7 @@ test('page: the report no longer prints ids, msg#/act#, pending wording or را�
 });
 
 test('page: legend, domains, critical list, timeline kept, lesson via the app channel', () => {
-  assert.match(REPORT_SRC, /LEGEND\.forEach/);
+  assert.match(REPORT_SRC, /legend\(rep\)\.forEach/);
   assert.match(REPORT_SRC, /domainTotals\(rep\)/);
   assert.match(REPORT_SRC, /criticalMissed\(rep\)/);
   assert.match(REPORT_SRC, /examinerItems\(rep\)/);
@@ -168,7 +253,48 @@ test('page: legend, domains, critical list, timeline kept, lesson via the app ch
   assert.match(REPORT_SRC, /biNode\('h3', '', REPORT_BLOCKS\.parts\.timing\)/);
   assert.match(STATION_HTML, /notifyApp\('open_lesson:' \+ id\)/);
   assert.match(STATION_HTML, /if \(!lessonIdOk\(id\)\) return null;/);
-  assert.match(STATION_HTML, /resultText\(rep\.passed\)/);
+  assert.match(REPORT_SRC, /resultLine\(rep\)/);
+});
+
+test('page: no star and no "critical" sentence unless the server says critical items are on', () => {
+  const row = STATION_HTML.slice(STATION_HTML.indexOf('function reportItemRow('),
+                                 STATION_HTML.indexOf('function showReport('));
+  // النجمة على البند فقط بسياق critical (= criticalOn(rep))
+  assert.match(row, /ctx && ctx\.critical && it\.is_critical/);
+  assert.match(REPORT_SRC, /critical: criticalOn\(rep\)/);
+  // الكتل الثلاث من الخادم: حرج (مفعّل فقط)، القاعدة السابقة، للتذكّر.
+  assert.match(REPORT_SRC, /earlierRuleMissed\(rep\)/);
+  assert.match(REPORT_SRC, /safetyReminders\(rep\)/);
+  assert.match(REPORT_SRC, /SAFETY_TEXT\.title/);
+  assert.match(REPORT_SRC, /deductionRows\(rep\)/);
+  assert.match(REPORT_SRC, /deductionSumText\(rep\)/);
+  // لا جملة «حرج» ثابتة في التقرير أو في صف البند خارج ما يأتي من report-view.
+  // الاستثناء الوحيد: كتلة criticalMissed(rep)، وهي فارغة ما لم تكن البنود الحرجة مفعّلة.
+  const a = REPORT_SRC.indexOf('const crit = criticalMissed(rep)');
+  const b = REPORT_SRC.indexOf('const earlier = earlierRuleMissed(rep)');
+  assert.ok(a > 0 && b > a);
+  assert.match(REPORT_SRC.slice(a, b), /if \(crit\.length\)/);
+  for (const src of [row, REPORT_SRC.slice(0, a) + REPORT_SRC.slice(b)]) {
+    // أسطر النجمة مشروطة بما يقوله الخادم (ctx.critical، rowCtx.critical، r.isCritical).
+    const fixed = src.split('\n').filter(l => /حرج|★|must pass/i.test(l) && !/^\s*\/\//.test(l)
+      && !/if \((ctx && ctx\.critical && it\.is_critical|rowCtx\.critical && it\.is_critical|r\.isCritical)\)/.test(l));
+    assert.deepEqual(fixed, []);
+  }
+});
+
+test('page: one lesson button at the top and one at the end, not one per item (I-031)', () => {
+  const row = STATION_HTML.slice(STATION_HTML.indexOf('function reportItemRow('),
+                                 STATION_HTML.indexOf('function showReport('));
+  assert.ok(!/lessonNode|repLesson|open_lesson/.test(row), 'no lesson button inside an item row');
+  assert.equal((REPORT_SRC.match(/repLessonTop/g) || []).length, 1);
+  assert.equal((REPORT_SRC.match(/repLessonEnd/g) || []).length, 1);
+});
+
+test('page: programmer text is shown only with ?dev=1 (I-023)', () => {
+  assert.match(STATION_CSS, /\.devOnly:not\(\.devOn\)\s*\{\s*display:\s*none\s*!important/);
+  assert.match(STATION_HTML, /querySelectorAll\('\.devOnly'\)\.forEach\(n => n\.classList\.add\('devOn'\)\)/);
+  assert.match(STATION_HTML, /<div class="row devOnly"/);
+  assert.match(STATION_HTML, /<div class="hint devOnly">/);
 });
 
 test('css: report classes exist', () => {
@@ -224,7 +350,11 @@ test('ai: rubric rows carry a suggestion, the quote and the examiner decision, n
   assert.deepEqual(met.quotes, [{ text: '«أنا طالبة طب، ممكن أتأكد من اسمك؟»', by: 7, time: '0:12' }]);
   assert.equal(crit.label, 'comm ice');                           // id never shown raw
   assert.equal(crit.chip, '◇ يحتاج ممتحنًا · Needs an examiner');
-  assert.match(crit.reason, /بند حرج/);
+  // لا بنود حرجة: السبب يقول فقط إن البند للممتحن، بلا كلمة «حرج» وبلا نجمة.
+  assert.match(crit.reason, /يقرّره الممتحن دائمًا/);
+  assert.ok(!crit.reason.includes('حرج') && !/critical/i.test(crit.reason));
+  assert.equal(crit.isCritical, false);
+  assert.equal(aiRubric({ ...AI_REP, critical_items: true }).rows[1].isCritical, true);
   assert.equal(crit.examiner.text, 'قرار الممتحن · Examiner: غير متحقق · not met');
   assert.equal(crit.examiner.note, 'asked nothing about worries');
   assert.equal(none.chip, '');
@@ -404,11 +534,14 @@ test('learning block lists only the parts this report has, in display order', ()
   for (const k of learnParts(full)) assert.ok(REPORT_BLOCKS.parts[k].ar && REPORT_BLOCKS.parts[k].en, k);
 });
 
-test('pass rule sentence states the two conditions and computes nothing', () => {
+test('pass rule sentence: the mark alone; two conditions only when critical items are on; computes nothing', () => {
   const t = passRuleText({ pass_mark: 28, total: 46 });
-  assert.match(t, /28 من 46/); assert.match(t, /كل بند حرج ★/); assert.match(t, /معًا/);
+  assert.equal(t, 'النجاح بالعلامة وحدها: الوصول إلى حدّ النجاح (28 من 46).');
+  assert.ok(!t.includes('حرج') && !t.includes('★') && !t.includes('معًا'));
   assert.doesNotMatch(passRuleText({ total: 46 }), /من 46/);
-  for (const w of ['راسب', 'ناجح', 'نجحتَ', 'نجحتِ']) assert.ok(!t.includes(w), w);
+  const on = passRuleText({ pass_mark: 28, total: 46, critical_items: true });
+  assert.match(on, /28 من 46/); assert.match(on, /كل بند حرج ★/); assert.match(on, /معًا/);
+  for (const w of ['راسب', 'ناجح', 'نجحتَ', 'نجحتِ']) assert.ok(!(t + on).includes(w), w);
 });
 
 test('history review: two groups, asked then not asked, each with its count; one line per row', () => {
@@ -441,8 +574,9 @@ test('page: block 1 open with the score and its items; block 2 closed with the l
   assert.match(show, /reportBlock\('repLearn', REPORT_BLOCKS\.learn,[\s\S]*?, false\)/);
   const i = (x) => { const n = show.indexOf(x); assert.ok(n > 0, x); return n; };
   const b1 = i("reportBlock('repCounts'"), b2 = i("reportBlock('repLearn'");
-  for (const x of ["el('div', 'scoreBig')", 'resultText(rep.passed)', 'autoScoreNote(rep)', 'passRuleText(rep)',
-                   'criticalMissed(rep)', 'domainTotals(rep)', 'LEGEND.forEach', 'reportItemRow(']) {
+  for (const x of ["el('div', 'scoreBig')", 'resultLine(rep)', 'autoScoreNote(rep)', 'passRuleText(rep)',
+                   'criticalMissed(rep)', 'safetyReminders(rep)', 'deductionRows(rep)', 'domainTotals(rep)',
+                   'legend(rep).forEach', 'reportItemRow(']) {
     assert.ok(i(x) > b1 && i(x) < b2, 'in the score block: ' + x);
   }
   for (const x of ['historySectionNode(rep)', 'const exItems = examinerItems(rep)', 'L.appendChild(aiSec)',

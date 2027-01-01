@@ -72,6 +72,44 @@ export function createModeClock(now) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// بطاقة تعليمات المرشّح (I-019): تُعرض قبل المريض وفيها زر واحد. ساعة المحطة تبدأ
+// عند هذا الزر فقط (POST .../begin). نص التعليمات نفسه من ملف الحالة عبر الخادم
+// (student_instructions) ولا يسمّي التشخيص؛ هنا عناوين البطاقة وأزرارها فقط.
+// ---------------------------------------------------------------------------
+export const TASK_CARD = {
+  title: { ar: 'تعليمات المرشّح', en: 'Candidate instructions' },
+  start: { ar: 'بدء المحطة', en: 'Start' },
+  close: { ar: 'إغلاق', en: 'Close' },
+  button: { ar: 'المهمة', en: 'Task' },
+  failed: 'تعذّر بدء المحطة. يرجى المحاولة مرة ثانية.',
+};
+
+/** «8 دقائق»، «12 دقيقة». */
+export function minutesAr(n) {
+  const v = Math.round(Number(n) || 0);
+  if (v === 1) return 'دقيقة واحدة';
+  if (v === 2) return 'دقيقتان';
+  return v + (v >= 3 && v <= 10 ? ' دقائق' : ' دقيقة');
+}
+
+/** سطر الوقت على البطاقة. begun = المحطة بدأت (البطاقة فُتحت من زر «المهمة»). */
+export function taskCardTimeLine(mode, examMinutes, begun) {
+  if (parseMode(mode) === 'exam') {
+    const n = Number(examMinutes) > 0 ? Number(examMinutes) : DEFAULT_EXAM_MINUTES;
+    return 'وضع الاختبار: مدة المحطة ' + minutesAr(n)
+      + (begun ? '.' : '. يبدأ العدّاد عند الضغط على «' + TASK_CARD.start.ar + '».');
+  }
+  return 'وضع التدريب: بلا حدّ زمني'
+    + (begun ? '.' : '. يبدأ عدّاد الوقت عند الضغط على «' + TASK_CARD.start.ar + '».');
+}
+
+/** هل تُعرض البطاقة بزر البدء؟ فقط حين يقول الخادم صراحةً إن المحطة لم تبدأ بعد. */
+export function needsStartCard(state) {
+  return !!state && state.begun === false
+    && typeof state.student_instructions === 'string' && state.student_instructions.trim() !== '';
+}
+
 const PROTOCOL_AR = { hand_hygiene: 'تعقيم اليدين' };
 
 /** أجزاء سطر من توقيت الأفعال: الوقت، البادئة العربية، والاسم (قد يكون إنجليزيًا،

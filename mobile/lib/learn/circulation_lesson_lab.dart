@@ -118,7 +118,7 @@ class FlowOverview extends StatelessWidget {
         Text(
           CirculationModel.route(
             CirculationCircuit.full,
-          ).map(flowName).join(' → '),
+          ).map(flowName).join(' $flowArrow '),
         ),
       ],
     ),
@@ -297,11 +297,11 @@ List<Widget> _monitor(List<CirculationNode> route, int stage, double fraction) {
     flowHeading('${stage + 1} / ${route.length} · ${flowName(node)}'),
     Text(
       _external(node)
-          ? '${_oxygenText(CirculationModel.arrivingAt(node))} → ${_oxygenText(node.oxygenation)}'
+          ? '${_oxygenText(CirculationModel.arrivingAt(node))} $flowArrow ${_oxygenText(node.oxygenation)}'
           : _oxygenText(oxygen),
       style: TextStyle(color: _oxygen(oxygen)),
     ),
-    Text('${flowName(previous)} → ${flowName(node)} → ${flowName(next)}'),
+    Text('${flowName(previous)} $flowArrow ${flowName(node)} $flowArrow ${flowName(next)}'),
     Text(switch (node.id) {
       'tricuspid' => tr('عبور القلب الأيمن', 'Right-heart transfer'),
       'mitral' => tr('عبور القلب الأيسر', 'Left-heart transfer'),
@@ -838,7 +838,7 @@ Widget _routePanel(
         for (final (i, node) in route.indexed) ...[
           if (i > 0)
             Icon(
-              isEnglish ? Icons.arrow_forward : Icons.arrow_back,
+              Icons.arrow_forward,
               size: 17,
               color: _oxygen(CirculationModel.arrivingAt(node)),
             ),

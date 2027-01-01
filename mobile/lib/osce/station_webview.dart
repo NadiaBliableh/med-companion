@@ -23,6 +23,31 @@ class StationExitResult {
   final bool sessionEnded;
 }
 
+/// سؤال قبل ترك محطة شغّالة. واحد للـWebView (أندرويد/iOS) ولنسخة الويب (iframe).
+Future<bool?> confirmStationExit(BuildContext context) => showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: appTextDirection,
+        child: AlertDialog(
+          key: const ValueKey('station-exit-dialog'),
+          title: Text(tr('إنهاء الجلسة؟', 'End the session?')),
+          content: Text(tr('سيتم إغلاق المحطة والرجوع إلى التطبيق.',
+              'The station will close and the app will open again.')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(tr('متابعة المحطة', 'Stay in the station')),
+            ),
+            TextButton(
+              key: const ValueKey('station-exit-confirm'),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(tr('إنهاء', 'End')),
+            ),
+          ],
+        ),
+      ),
+    );
+
 /// سكربت إيقاف كل أصوات المحطة (window.mcStopAllAudio في index.html): السماعة، صوت
 /// المريض والفاحص، المايك. [closing] = الـWebView سيُغلق (يُحرَّر المايك أيضًا).
 /// محمي: صفحة بلا الدالة (تحميل لم يكتمل، صفحة خطأ) لا ترمي خطأ.
@@ -282,29 +307,7 @@ class _StationWebViewScreenState extends State<StationWebViewScreen> with Widget
     if (mounted) Navigator.of(context).pop(StationExitResult(sessionEnded: _sessionEnded));
   }
 
-  Future<bool?> _confirmExit() => showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => Directionality(
-          textDirection: appTextDirection,
-          child: AlertDialog(
-            key: const ValueKey('station-exit-dialog'),
-            title: Text(tr('إنهاء الجلسة؟', 'End the session?')),
-            content: Text(tr('سيتم إغلاق المحطة والرجوع إلى التطبيق.',
-                'The station will close and the app will open again.')),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: Text(tr('متابعة المحطة', 'Stay in the station')),
-              ),
-              TextButton(
-                key: const ValueKey('station-exit-confirm'),
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: Text(tr('إنهاء', 'End')),
-              ),
-            ],
-          ),
-        ),
-      );
+  Future<bool?> _confirmExit() => confirmStationExit(context);
 
   /// نافذة Flutter بدل alert()/confirm() الخاصة بالصفحة.
   Future<bool?> _jsDialog(String message, {required bool withCancel}) {

@@ -4,6 +4,8 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../services/account_scope.dart';
+
 /// تقدّم درس واحد.
 class PrepLessonProgress {
   PrepLessonProgress({
@@ -154,7 +156,7 @@ class MemoryPrepProgressStore implements PrepProgressStore {
 }
 
 /// نفس التخزين الآمن الذي يستعمله مدرّبا ECG وABG (flutter_secure_storage)، بمفتاح خاص.
-/// التقدّم على هذا الجهاز، لا على الحساب.
+/// التقدّم على هذا الجهاز، لكل حساب مفتاحه (AccountScope).
 class SecurePrepProgressStore implements PrepProgressStore {
   SecurePrepProgressStore({FlutterSecureStorage? storage})
       : _storage = storage ?? const FlutterSecureStorage();
@@ -167,7 +169,7 @@ class SecurePrepProgressStore implements PrepProgressStore {
   @override
   Future<PrepProgress> load() async {
     try {
-      final raw = await _storage.read(key: _key).timeout(_timeout);
+      final raw = await _storage.read(key: await AccountScope.instance.keyFor(_key)).timeout(_timeout);
       if (raw != null) return PrepProgress.fromJson(jsonDecode(raw) as Map<String, dynamic>);
     } catch (_) {}
     return PrepProgress();
@@ -176,7 +178,9 @@ class SecurePrepProgressStore implements PrepProgressStore {
   @override
   Future<void> save(PrepProgress progress) async {
     try {
-      await _storage.write(key: _key, value: jsonEncode(progress.toJson())).timeout(_timeout);
+      await _storage
+          .write(key: await AccountScope.instance.keyFor(_key), value: jsonEncode(progress.toJson()))
+          .timeout(_timeout);
     } catch (_) {}
   }
 }

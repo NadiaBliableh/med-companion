@@ -76,6 +76,14 @@
       {
         "key": "patient_age",
         "why": "Age 67 for the male_old avatar (display age 65); adhesive obstruction after a laparotomy 30 years ago; no opened source for a peak age."
+      },
+      {
+        "key": "treatment_class",
+        "why": "Treatment classes (right / acceptable / wrong / harmful) were sorted on 2027-01-01 from this file's own rules, quotes and notes, not by a doctor. wrong costs 2 marks and harmful 3 (team decision). A doctor confirms every class; class_unsure marks the ones the file does not settle. Sheet: treatments_for_doctor.csv."
+      },
+      {
+        "key": "diagnosis_names",
+        "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
       }
     ]
   },
@@ -749,6 +757,7 @@
       "label": "Nasogastric tube on free drainage (decompression) and nil by mouth",
       "response_text": "تم تركيب أنبوب أنفي معدي وتصريف ٨٠٠ مل سائل أخضر. أبو نضال: «ارتحت… وقف الاستفراغ.»",
       "display_order": 1,
+      "treatment_class": "right",
       "effect": {
         "pain_level": 3,
         "anxiety": false
@@ -774,6 +783,7 @@
       "label": "IV fluid resuscitation (crystalloid bolus then maintenance)",
       "response_text": "تم إعطاء ٥٠٠ مل محلول ملحي بالوريد ثم محلول مستمر.",
       "display_order": 2,
+      "treatment_class": "right",
       "effect": {
         "respiratory_rate": 18
       },
@@ -798,6 +808,7 @@
       "label": "IV potassium replacement in the maintenance fluids",
       "response_text": "تمت إضافة البوتاسيوم للمحاليل الوريدية حسب البروتوكول.",
       "display_order": 3,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
@@ -813,6 +824,7 @@
       "label": "IV analgesia (titrated opioid)",
       "response_text": "تم إعطاء مسكّن بالوريد.",
       "display_order": 4,
+      "treatment_class": "right",
       "authored": true
     },
     {
@@ -821,6 +833,7 @@
       "label": "IV antiemetic",
       "response_text": "تم إعطاء دوا للاستفراغ بالوريد.",
       "display_order": 5,
+      "treatment_class": "right",
       "authored": true
     },
     {
@@ -829,6 +842,7 @@
       "label": "Urinary catheter and strict fluid balance chart",
       "response_text": "تم تركيب قسطرة بولية وبدء جدول السوائل.",
       "display_order": 6,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
@@ -844,6 +858,7 @@
       "label": "Refer to the surgical team: trial of non-operative management with serial review",
       "response_text": "تم إبلاغ الجرّاح المناوب؛ سيراجع أبو نضال ويتابعه كل بضع ساعات ضمن تجربة علاج غير جراحي.",
       "display_order": 7,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
@@ -871,6 +886,9 @@
       "label": "Immediate laparotomy / adhesiolysis now",
       "response_text": "تم حجز غرفة العمليات لفتح البطن فورًا.",
       "display_order": 8,
+      "treatment_class": "wrong",
+      "class_reason": "No peritonism, normal lactate, CT without closed loop, free fluid or ischaemia: non-operative management is tried first.",
+      "class_unsure": true,
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
@@ -892,6 +910,12 @@
       "label": "Allow oral fluids and a light diet",
       "response_text": "تم السماح لأبو نضال بالشرب والأكل الخفيف.",
       "display_order": 9,
+      "treatment_class": "wrong",
+      "class_reason": "Nil per os is part of the cornerstone of non-operative management.",
+      "class_unsure": true,
+      "opposes": [
+        "sf_ngt_decompression"
+      ],
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/",
@@ -1448,13 +1472,24 @@
       "evidence_rule": {
         "type": "submission",
         "field": "proposed_diagnosis",
+        "accept": [
+          "sbo",
+          "small bowel obstruction"
+        ],
+        "reject": [
+          "large bowel",
+          "large intestine",
+          "lbo",
+          "colonic",
+          "pseudo obstruction",
+          "الأمعاء الغليظة",
+          "القولون"
+        ],
         "any": [
           "bowel obstruction",
-          "small bowel",
           "sbo",
           "obstruction",
-          "انسداد",
-          "أمعاء"
+          "انسداد"
         ]
       },
       "display_order": 24,

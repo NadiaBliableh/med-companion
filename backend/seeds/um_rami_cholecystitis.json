@@ -68,6 +68,18 @@
       {
         "key": "antiemetic_iv",
         "why": "Authored supportive care; not sourced; not scored."
+      },
+      {
+        "key": "treatment_class",
+        "why": "Treatment classes (right / acceptable / wrong / harmful) were sorted on 2027-01-01 from this file's own rules, quotes and notes, not by a doctor. wrong costs 2 marks and harmful 3 (team decision). A doctor confirms every class; class_unsure marks the ones the file does not settle. Sheet: treatments_for_doctor.csv."
+      },
+      {
+        "key": "diagnosis_names",
+        "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
+      },
+      {
+        "key": "order_in_item_name",
+        "why": "'Ultrasound abdomen as first imaging' now needs the ultrasound to be requested before the other imaging in the list (chest X-ray). Before 2027-01-01 it only checked that the ultrasound was requested (review I-655). For a doctor: should a chest X-ray before the ultrasound lose this item?"
       }
     ]
   },
@@ -717,6 +729,7 @@
       "label": "IV analgesia (titrated opioid)",
       "response_text": "تم إعطاء مسكّن بالوريد. أم رامي: «الحمد لله… خفّ شوي.»",
       "display_order": 1,
+      "treatment_class": "right",
       "effect": {
         "pain_level": 3
       },
@@ -735,6 +748,8 @@
       "label": "IV antiemetic",
       "response_text": "تم إعطاء دوا للاستفراغ بالوريد.",
       "display_order": 2,
+      "treatment_class": "acceptable",
+      "class_unsure": true,
       "authored": true
     },
     {
@@ -743,6 +758,7 @@
       "label": "Nil by mouth and IV fluids",
       "response_text": "تم تعليق محلول وريدي، وأم رامي صايمة عن الأكل والشرب.",
       "display_order": 3,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
@@ -758,6 +774,7 @@
       "label": "IV antibiotics covering Gram-negative aerobes and anaerobes (per local policy)",
       "response_text": "تم إعطاء الجرعة الأولى من المضاد الحيوي بالوريد بعد سحب زراعة الدم.",
       "display_order": 4,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
@@ -791,6 +808,7 @@
       "label": "Refer to the surgical team for early laparoscopic cholecystectomy (this admission)",
       "response_text": "تم إبلاغ الجرّاح المناوب؛ سيراجع أم رامي لترتيب استئصال المرارة بالمنظار خلال هذا الدخول.",
       "display_order": 5,
+      "treatment_class": "right",
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
@@ -818,6 +836,8 @@
       "label": "Urgent ERCP",
       "response_text": "تم طلب ERCP عاجل من قسم المناظير.",
       "display_order": 6,
+      "treatment_class": "wrong",
+      "class_reason": "Normal bilirubin and LFTs, CBD 4 mm and no duct stone on ultrasound: she is not high-risk for CBD stones, so ERCP is not indicated.",
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
@@ -839,6 +859,8 @@
       "label": "Percutaneous cholecystostomy (gallbladder drain)",
       "response_text": "تم طلب تركيب أنبوب تصريف للمرارة عبر الجلد من قسم الأشعة.",
       "display_order": 7,
+      "treatment_class": "wrong",
+      "class_reason": "Drainage is for patients not suitable for surgery; laparoscopic cholecystectomy is superior in those who can have it.",
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/",
@@ -1329,13 +1351,18 @@
       "scoring_guidance": null,
       "max_score": 2,
       "is_critical": false,
-      "evidence_type": "action",
+      "evidence_type": "order",
       "evidence_rule": {
-        "type": "action",
-        "findings": [
-          "us_abdomen"
-        ],
-        "match": "any"
+        "type": "order",
+        "first": {
+          "finding": "us_abdomen"
+        },
+        "then": {
+          "any_finding": [
+            "chest_xray"
+          ]
+        },
+        "then_optional": true
       },
       "display_order": 21,
       "source": [
@@ -1364,6 +1391,15 @@
       "evidence_rule": {
         "type": "submission",
         "field": "proposed_diagnosis",
+        "accept": [
+          "acute cholecystitis",
+          "acute calculous cholecystitis",
+          "calculous cholecystitis"
+        ],
+        "reject": [
+          "acalculous",
+          "chronic cholecystitis"
+        ],
         "any": [
           "cholecystitis",
           "التهاب المرارة",

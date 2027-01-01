@@ -45,10 +45,15 @@ FINDING_TYPES = {"vital_sign", "physical_exam", "laboratory", "imaging",
                  "procedure", "other"}
 AVAILABILITY = {"initial", "on_request"}
 INTERVENTION_CATEGORIES = {"medication", "oxygen", "escalation", "procedure"}
+# Class of a treatment or escalation option (app/osce/treatments.py). wrong and
+# harmful cost marks after submission; no class means acceptable.
+TREATMENT_CLASSES = ("right", "acceptable", "wrong", "harmful")
+DEDUCTED_CLASSES = ("wrong", "harmful")
 SECTIONS = {"history", "communication", "physical_exam", "investigations",
             "clinical_reasoning", "safety", "other"}
 EVIDENCE_TYPES = {"llm", "question", "action", "timing", "order", "absence",
                   "submission"}
+DIAGNOSIS_FIELD = "proposed_diagnosis"
 SUBMISSION_FIELDS = {"proposed_diagnosis", "differential_diagnosis",
                      "diagnostic_reasoning", "management_plan"}
 SOURCE_TYPES = {"book", "article", "guideline", "website", "other",
@@ -259,6 +264,9 @@ def _check_rule(item, facts, findings, interventions, time_limit_s, errors):
                         where, errors)
         else:
             _check_list(rule, "findings", findings, "finding", where, errors)
+        if "before" in rule:   # «... قبل كذا»: تُحسب الأفعال التي سبقت هذا الحدث فقط
+            _check_ref(rule.get("before"), f"{where} before", facts, findings,
+                       interventions, errors)
 
     elif et == "timing":
         within = rule.get("within_seconds")
@@ -295,6 +303,22 @@ def _check_rule(item, facts, findings, interventions, time_limit_s, errors):
         if rule.get("field") not in SUBMISSION_FIELDS:
             errors.append(f"{where}: unknown submission field "
                           f"'{rule.get('field')}'")
+        # accept / reject: أسماء كاملة الكلمات لبند التشخيص فقط (proposed_diagnosis).
+        lists = {}
+        for name in ("accept", "reject"):
+            if name not in rule:
+                continue
+            words = rule[name]
+            if rule.get("field") != DIAGNOSIS_FIELD:
+                errors.append(f"{where}: '{name}' belongs to a proposed_diagnosis item only")
+            if not isinstance(words, list) or \
+                    not all(isinstance(w, str) and w.strip() for w in words):
+                errors.append(f"{where}: '{name}' needs a list of words (may be empty)")
+            else:
+                lists[name] = {" ".join(w.lower().split()) for w in words}
+        both = lists.get("accept", set()) & lists.get("reject", set())
+        if both:
+            errors.append(f"{where}: in accept and in reject: {', '.join(sorted(both))}")
         shapes = [s for s in ("synonyms", "any", "groups") if s in rule]
         if len(shapes) != 1:
             errors.append(f"{where}: submission rule needs exactly one of "
@@ -662,6 +686,30 @@ def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
             errors.append(f"intervention '{k}': effect must be an object")
         elif "signs" in effect:
             _check_signs(effect["signs"], f"intervention '{k}' effect", errors)
+        cls = it.get("treatment_class")
+        if cls is not None and cls not in TREATMENT_CLASSES:
+            errors.append(f"intervention '{k}': treatment_class '{cls}' is not one of "
+                          f"{', '.join(TREATMENT_CLASSES)}")
+        if cls in DEDUCTED_CLASSES and not str(it.get("class_reason") or "").strip():
+            errors.append(f"intervention '{k}': a {cls} treatment needs class_reason "
+                          f"(one short sentence from this file, shown in the report)")
+        if "class_unsure" in it and not isinstance(it["class_unsure"], bool):
+            errors.append(f"intervention '{k}': class_unsure must be true or false")
+        opposes = it.get("opposes")
+        if opposes is not None:
+            rubric_keys = {r.get("criterion_key") for r in data["rubric"]}
+            if not isinstance(opposes, list) or not opposes:
+                errors.append(f"intervention '{k}': opposes needs a non-empty list")
+            else:
+                for key in opposes:
+                    if key not in rubric_keys:
+                        errors.append(f"intervention '{k}': opposes '{key}' is not "
+                                      f"a rubric item of the file")
+            if cls not in DEDUCTED_CLASSES:
+                errors.append(f"intervention '{k}': opposes is only for a wrong or "
+                              f"harmful treatment")
+    classes = {it.get("intervention_key"): it.get("treatment_class")
+               for it in data["interventions"]}
 
     # ---- rubric ----
     _keys(data["rubric"], "criterion_key", "rubric", errors)
@@ -683,6 +731,19 @@ def validate_case(data, avatars_dir=AVATARS_DIR, strict_sources=False):
         else:
             total += score
         _check_rule(item, facts, findings, interventions, time_limit_s, errors)
+        # A treatment's class must agree with the rubric: an item that gives marks
+        # for a treatment cannot name a wrong/harmful one, and an item that takes a
+        # mark for giving a treatment cannot name the right one.
+        rule = item.get("evidence_rule") if isinstance(item.get("evidence_rule"), dict) else {}
+        if item.get("evidence_type") == "action":
+            for key in rule.get("interventions") or []:
+                if classes.get(key) in DEDUCTED_CLASSES:
+                    errors.append(f"rubric '{k}': gives marks for '{key}', which is "
+                                  f"classed {classes[key]}")
+        elif item.get("evidence_type") == "absence":
+            if classes.get(rule.get("intervention")) == "right":
+                errors.append(f"rubric '{k}': takes a mark for "
+                              f"'{rule.get('intervention')}', which is classed right")
     if not data["rubric"]:
         errors.append("rubric is empty")
     pass_mark = v.get("pass_mark")

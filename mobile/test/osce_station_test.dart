@@ -1,12 +1,15 @@
 // محطة المريض داخل التطبيق (WebView): بناء العنوان (التوكن في الـfragment فقط)،
 // سياسة التنقّل، تصنيف أخطاء التحميل، واتجاه الشاشة وأشرطة النظام عند الدخول والخروج.
 // الـWebView نفسه بديل وهمي (WebViewPlatform مزيّف): لا شبكة ولا جهاز.
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mobile/l10n/app_language.dart';
+import 'package:mobile/osce/osce_library_screen.dart';
 import 'package:mobile/osce/osce_models.dart';
 import 'package:mobile/osce/osce_specialty_screen.dart';
 import 'package:mobile/osce/patient_station_screen.dart';
@@ -57,6 +60,135 @@ void main() {
     expect(find.byKey(const ValueKey('station-browser-fallback')), findsOneWidget);
     expect(find.text('Open in browser'), findsOneWidget);
     expect(chrome.where((c) => c.method == 'SystemChrome.setPreferredOrientations'), isEmpty);
+  });
+
+  group('web build (station inside the screen): leaving asks first (I-669)', () {
+    setUp(() => PatientStationScreen.debugEmbedded = true);
+    tearDown(() => PatientStationScreen.debugEmbedded = null);
+
+    Future<void> open(WidgetTester tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<Object?>(
+                    builder: (_) => const PatientStationScreen(caseId: 12, caseTitle: 'T'))),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PatientStationScreen), findsOneWidget);
+    }
+
+    final dialog = find.byKey(const ValueKey('station-exit-dialog'));
+
+    testWidgets('Back arrow: a question; Stay keeps the station, End leaves', (tester) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(dialog, findsOneWidget);
+      expect(find.byType(PatientStationScreen), findsOneWidget);
+
+      await tester.tap(find.text('Stay in the station'));
+      await tester.pumpAndSettle();
+      expect(dialog, findsNothing);
+      expect(find.byType(PatientStationScreen), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('station-exit-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byType(PatientStationScreen), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('the system Back key asks the same question', (tester) async {
+      await open(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(dialog, findsOneWidget);
+      expect(find.byType(PatientStationScreen), findsOneWidget);
+    });
+
+    testWidgets('after the station says the session ended: Back leaves at once', (tester) async {
+      await open(tester);
+      // ignore: avoid_dynamic_calls
+      (tester.state(find.byType(PatientStationScreen)) as dynamic).onStationMessage('session_ended');
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(dialog, findsNothing);
+      expect(find.byType(PatientStationScreen), findsNothing);
+    });
+
+    testWidgets('Arabic: the question is in Arabic and gender-neutral', (tester) async {
+      appLanguage.value = 'ar';
+      await open(tester);
+      await tester.tap(find.byTooltip('رجوع'));
+      await tester.pumpAndSettle();
+      expect(find.text('إنهاء الجلسة؟'), findsOneWidget);
+      expect(find.text('متابعة المحطة'), findsOneWidget);
+    });
+
+    test('the station page tells the web app when the session ended', () {
+      final page = File('web/patient_station/index.html').readAsStringSync();
+      expect(page, contains("window.parent.postMessage({ source: 'med-companion-station', message: String(msg) }, location.origin)"));
+      final view = File('lib/osce/patient_station_view_web.dart').readAsStringSync();
+      expect(view, contains("e.origin != web.window.location.origin")); // نفس الأصل فقط
+      expect(view, contains("data['source'] == 'med-companion-station'"));
+    });
+  });
+
+  group('OSCE library opened on top of a lesson has a way back (I-695)', () {
+    ProfileApi api() => ProfileApi(
+          baseUrl: 'http://server.test',
+          readToken: () async => 't',
+          clearToken: () async {},
+          client: MockClient((request) async => http.Response('[]', 200)),
+        );
+
+    testWidgets('as a tab (first screen): no Back arrow, as before', (tester) async {
+      await tester.pumpWidget(MaterialApp(home: OsceLibraryScreen(api: api())));
+      await tester.pumpAndSettle();
+      expect(find.text('OSCE Library'), findsOneWidget);
+      expect(find.byKey(const ValueKey('osce-library-back')), findsNothing);
+    });
+
+    for (final lang in ['en', 'ar']) {
+      testWidgets('pushed from a lesson ($lang): Back arrow returns to the lesson', (tester) async {
+        appLanguage.value = lang;
+        final a = api();
+        await tester.pumpWidget(MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => OsceLibraryScreen(api: a))),
+                  child: const Text('LESSON'),
+                ),
+              ),
+            ),
+          ),
+        ));
+        await tester.tap(find.text('LESSON'));
+        await tester.pumpAndSettle();
+        final back = find.byKey(const ValueKey('osce-library-back'));
+        expect(back, findsOneWidget);
+        expect(tester.getSize(back).width, greaterThanOrEqualTo(44));
+        // أيقونة واحدة، والاتجاه يعكسها مرة واحدة: تشير إلى خارج الصفحة في اللغتين (I-736)
+        final icon = tester.widget<Icon>(find.descendant(of: back, matching: find.byType(Icon)));
+        expect(icon.icon, Icons.arrow_back);
+        await tester.tap(back);
+        await tester.pumpAndSettle();
+        expect(find.byType(OsceLibraryScreen), findsNothing);
+        expect(find.text('LESSON'), findsOneWidget);
+      });
+    }
   });
 
   group('station URL', () {

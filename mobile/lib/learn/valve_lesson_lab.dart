@@ -153,7 +153,7 @@ class _ValveAnatomyState extends State<ValveAnatomy> {
       Text(valveText(valveFacts[id]!)),
       if (valve != null) ...[
         Text(
-          '${valveName(valve.upstream)} → ${valveName(id)} → ${valveName(valve.downstream)}',
+          '${valveName(valve.upstream)} $flowArrow ${valveName(id)} $flowArrow ${valveName(valve.downstream)}',
         ),
         Text(
           valve.oxygenRich
@@ -221,7 +221,7 @@ class _ValveAnatomyState extends State<ValveAnatomy> {
               dense: true,
               title: Text(valveName(valve.id)),
               subtitle: Text(
-                '${valveName(valve.upstream)} → ${valveName(valve.downstream)}',
+                '${valveName(valve.upstream)} $flowArrow ${valveName(valve.downstream)}',
               ),
             ),
           ListTile(
@@ -434,7 +434,7 @@ class _ValveLabState extends State<ValveLab> {
                     backward: widget.pressureLab && flow == ValveFlow.backward,
                   )
                   .map(valveName)
-                  .join(' → '),
+                  .join(' $flowArrow '),
             ),
         ],
         if (widget.pressureLab)
@@ -743,7 +743,7 @@ class _ValveRouteDiagram extends StatelessWidget {
           ],
           for (final id in destination) ...[
             Icon(
-              isEnglish ? Icons.arrow_forward : Icons.arrow_back,
+              Icons.arrow_forward,
               color: color,
               size: 16,
             ),

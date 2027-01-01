@@ -87,6 +87,10 @@ class _FocusBarHostState extends State<FocusBarHost> with WidgetsBindingObserver
   bool _open = false;
   bool _confirmEnd = false;
 
+  /// I-755: «هدف آخر» مختار: العدّاد يبقى ظاهرًا حتى لو مرّت قيمته على 25 أو 50، فكل القيم
+  /// من 5 إلى 180 ممكنة ولا يقفز السطر الذي تحته تحت الإصبع.
+  bool _customGoal = false;
+
   @override
   void initState() {
     super.initState();
@@ -123,7 +127,7 @@ class _FocusBarHostState extends State<FocusBarHost> with WidgetsBindingObserver
         if (!mounted) return;
         setState(() {
           if (_c?.active == null) {
-            _open = _confirmEnd = false;
+            _open = _confirmEnd = _customGoal = false;
             _timer?.cancel();
             _timer = null;
           } else {
@@ -379,7 +383,12 @@ class _FocusBarHostState extends State<FocusBarHost> with WidgetsBindingObserver
 
   Widget _goals(FocusController c, FocusSession s) {
     final goal = s.goalMinutes;
-    final custom = goal != null && !FocusGoal.presets.contains(goal);
+    final custom = goal != null && (_customGoal || !FocusGoal.presets.contains(goal));
+    void pick(int? minutes, {required bool other}) {
+      setState(() => _customGoal = other);
+      c.setGoal(minutes);
+    }
+
     // أول هدف مخصّص: بعد الوقت الحالي.
     final next = math.max(30, (s.activeSeconds(c.now()) ~/ (FocusGoal.step * 60) + 1) * FocusGoal.step);
     return Column(
@@ -389,11 +398,11 @@ class _FocusBarHostState extends State<FocusBarHost> with WidgetsBindingObserver
           spacing: 8,
           runSpacing: 4,
           children: [
-            _chip('focus-goal-none', tr('بلا هدف', 'None'), goal == null, () => c.setGoal(null)),
+            _chip('focus-goal-none', tr('بلا هدف', 'None'), goal == null, () => pick(null, other: false)),
             for (final m in FocusGoal.presets)
-              _chip('focus-goal-$m', minutesLabel(m), goal == m, () => c.setGoal(m)),
+              _chip('focus-goal-$m', minutesLabel(m), goal == m && !custom, () => pick(m, other: false)),
             _chip('focus-goal-custom', tr('هدف آخر', 'Custom'), custom,
-                () => c.setGoal(math.min(next, FocusGoal.max))),
+                () => pick(custom ? goal : math.min(next, FocusGoal.max), other: true)),
           ],
         ),
         if (custom)

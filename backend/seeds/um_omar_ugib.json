@@ -502,7 +502,8 @@
       "category": "procedure",
       "label": "Two large-bore IV cannulae and bloods",
       "response_text": "تم تركيب خطّين وريديين واسعين، واحد بكل ذراع، وسحب عيّنات الدم.",
-      "display_order": 1
+      "display_order": 1,
+      "treatment_class": "right"
     },
     {
       "intervention_key": "iv_fluids_crystalloid",
@@ -510,6 +511,7 @@
       "label": "IV crystalloid bolus 500 mL, then reassess",
       "response_text": "تم إعطاء 500 مل محلول وريدي سريعاً. الضغط صار 104/64 والنبض 104.",
       "display_order": 2,
+      "treatment_class": "right",
       "effect": {
         "signs": [
           {
@@ -525,35 +527,41 @@
       "category": "medication",
       "label": "Stop diclofenac (NSAID)",
       "response_text": "تم إيقاف الديكلوفيناك.",
-      "display_order": 3
+      "display_order": 3,
+      "treatment_class": "right"
     },
     {
       "intervention_key": "nil_by_mouth",
       "category": "procedure",
       "label": "Nil by mouth",
       "response_text": "المريضة صائمة تحضيراً للمنظار.",
-      "display_order": 4
+      "display_order": 4,
+      "treatment_class": "right"
     },
     {
       "intervention_key": "terlipressin",
       "category": "medication",
       "label": "Terlipressin IV",
       "response_text": "تم إعطاء تيرليبريسين وريدي.",
-      "display_order": 5
+      "display_order": 5,
+      "treatment_class": "wrong",
+      "class_reason": "Terlipressin only if variceal bleeding is suspected: there are no features of liver disease or varices."
     },
     {
       "intervention_key": "call_gi_endoscopy",
       "category": "escalation",
       "label": "Call gastroenterology / on-call endoscopist for urgent endoscopy",
       "response_text": "طبيب المناظير المناوب تبلّغ، والمنظار رح ينعمل مباشرة بعد الإنعاش.",
-      "display_order": 6
+      "display_order": 6,
+      "treatment_class": "right"
     },
     {
       "intervention_key": "call_senior_blood",
       "category": "escalation",
       "label": "Call senior and blood bank (major haemorrhage protocol if she deteriorates)",
       "response_text": "الطبيب الأعلى بالطريق، وبنك الدم عم يجهّز وحدات الدم.",
-      "display_order": 7
+      "display_order": 7,
+      "treatment_class": "right"
     }
   ],
   "rubric": [
@@ -1093,6 +1101,21 @@
       "evidence_rule": {
         "type": "submission",
         "field": "proposed_diagnosis",
+        "accept": [
+          "upper git bleeding",
+          "upper git bleed",
+          "upper gi bleeding",
+          "upper gastrointestinal bleeding",
+          "نزيف في الجهاز الهضمي العلوي",
+          "نزيف من الجهاز الهضمي العلوي"
+        ],
+        "reject": [
+          "lower gi",
+          "lower git",
+          "lower gastrointestinal",
+          "lgib",
+          "هضمي سفلي"
+        ],
         "synonyms": [
           "upper gi bleed",
           "upper gastrointestinal bleed",
@@ -1917,6 +1940,14 @@
       {
         "key": "pep_mx_resus",
         "why": "Examiner question (formative). New quotes: patient.info (volume replacement in shock, endoscopy immediately after resuscitation when unstable, stop NSAIDs, terlipressin for suspected variceal bleeding) and MDCalc GBS (resuscitation before risk scoring), opened 2026-12-23. Large-bore access, nil by mouth and the 500 mL bolus are this case's own content, not quoted. The page does not say terlipressin is 'only' for varices; the model answer avoids that word. Known limit: matching does not understand negation."
+      },
+      {
+        "key": "treatment_class",
+        "why": "Treatment classes (right / acceptable / wrong / harmful) were sorted on 2027-01-01 from this file's own rules, quotes and notes, not by a doctor. wrong costs 2 marks and harmful 3 (team decision). A doctor confirms every class; class_unsure marks the ones the file does not settle. Sheet: treatments_for_doctor.csv."
+      },
+      {
+        "key": "diagnosis_names",
+        "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
       }
     ]
   }

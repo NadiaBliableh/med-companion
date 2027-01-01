@@ -643,7 +643,6 @@ class _EcgStageViewerScreenState extends State<EcgStageViewerScreen> {
   @override
   Widget build(BuildContext context) {
     final stages = widget.exercise.stages;
-    final rtl = appTextDirection == TextDirection.rtl;
     return _WideScaffold(
       title: tr('كيف قرأها النظام', 'How the system read it'),
       subtitle: tr('من الصورة إلى المعدل والنظم', 'From the image to rate and rhythm'),
@@ -667,7 +666,7 @@ class _EcgStageViewerScreenState extends State<EcgStageViewerScreen> {
               children: [
                 IconButton(
                   onPressed: _page > 0 ? () => _go(_page - 1) : null,
-                  icon: Icon(rtl ? Icons.chevron_right : Icons.chevron_left),
+                  icon: Icon(Icons.chevron_left),
                   color: pTeal,
                   tooltip: tr('السابق', 'Previous'),
                 ),
@@ -680,7 +679,7 @@ class _EcgStageViewerScreenState extends State<EcgStageViewerScreen> {
                 IconButton(
                   key: const ValueKey('ecg-stage-next'),
                   onPressed: _page < stages.length - 1 ? () => _go(_page + 1) : null,
-                  icon: Icon(rtl ? Icons.chevron_left : Icons.chevron_right),
+                  icon: Icon(Icons.chevron_right),
                   color: pTeal,
                   tooltip: tr('التالي', 'Next'),
                 ),

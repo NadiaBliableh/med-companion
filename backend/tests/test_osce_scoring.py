@@ -368,16 +368,27 @@ def run_db():
             (sid, ["drug_allergy"], ts(70)))
 
         score = osce.get_live_score(sid, uid)
+        # الإعداد مفعّل (OSCE_CRITICAL_ITEMS=true): القائمة كما في القاعدة السابقة.
+        old = settings.osce_critical_items
+        settings.osce_critical_items = True
+        try:
+            with_critical = osce.get_live_score(sid, uid)
+        finally:
+            settings.osce_critical_items = old
 
     check("total is 56", score["total"] == 56, score["total"])
-    check("critical_failed has allergy-before-aspirin",
-          "sf_allergy_before_aspirin" in score["critical_failed"],
-          score["critical_failed"])
-    # الأسبرين قبل طلب الـECG يُسقط أيضًا البند الحرج «ECG قبل أي علاج» (نقطتان)
-    check("critical_failed has ECG-before-treatment (aspirin given before the ECG)",
-          "inv_ecg_before_treatment" in score["critical_failed"],
-          score["critical_failed"])
-    check("max_possible dropped by the lost critical points (1 + 2)",
+    lost = {i["key"] for s in score["sections"] for i in s["items"] if i["status"] == "lost"}
+    # الأسبرين قبل سؤال الحساسية وقبل طلب الـECG: البندان يخسران علامتيهما (1 + 2) فقط.
+    check("no critical items by default: the two order items are lost, critical_failed is empty",
+          {"sf_allergy_before_aspirin", "inv_ecg_before_treatment"} <= lost
+          and score["critical_failed"] == [], (sorted(lost), score["critical_failed"]))
+    check("setting on: critical_failed has allergy-before-aspirin",
+          "sf_allergy_before_aspirin" in with_critical["critical_failed"],
+          with_critical["critical_failed"])
+    check("setting on: critical_failed has ECG-before-treatment (aspirin given before the ECG)",
+          "inv_ecg_before_treatment" in with_critical["critical_failed"],
+          with_critical["critical_failed"])
+    check("max_possible dropped by the lost points (1 + 2)",
           score["max_possible"] == score["total"] - 3,
           (score["max_possible"], score["total"]))
     # current = aspirin action (2) + oxygen-absence earned (1) = 3

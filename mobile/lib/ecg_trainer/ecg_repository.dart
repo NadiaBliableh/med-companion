@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../services/account_scope.dart';
 import 'ecg_models.dart';
 import 'ecg_scoring.dart';
 
@@ -48,7 +49,7 @@ class MemoryEcgProgressStore implements EcgProgressStore {
 }
 
 /// نفس التخزين الذي يستعمله التطبيق لمعرّف الجهاز (flutter_secure_storage)، فلا حزمة
-/// جديدة. قيمة JSON واحدة: {id: محاولة}. النتائج على هذا الجهاز، لا على الحساب.
+/// جديدة. قيمة JSON واحدة: {id: محاولة}. النتائج على هذا الجهاز، لكل حساب مفتاحه (AccountScope).
 class SecureEcgProgressStore implements EcgProgressStore {
   SecureEcgProgressStore({FlutterSecureStorage? storage})
       : _storage = storage ?? const FlutterSecureStorage();
@@ -58,14 +59,16 @@ class SecureEcgProgressStore implements EcgProgressStore {
 
   final FlutterSecureStorage _storage;
   Map<String, EcgAttempt>? _cache;
+  String? _cacheKey; // النسخة في الذاكرة لحساب واحد فقط
 
   @override
   Future<Map<String, EcgAttempt>> load() async {
+    final key = await AccountScope.instance.keyFor(_key);
     final cached = _cache;
-    if (cached != null) return Map.of(cached);
+    if (cached != null && _cacheKey == key) return Map.of(cached);
     final out = <String, EcgAttempt>{};
     try {
-      final raw = await _storage.read(key: _key).timeout(_timeout);
+      final raw = await _storage.read(key: key).timeout(_timeout);
       if (raw != null) {
         final m = jsonDecode(raw) as Map<String, dynamic>;
         for (final v in m.values) {
@@ -77,6 +80,7 @@ class SecureEcgProgressStore implements EcgProgressStore {
       }
     } catch (_) {}
     _cache = out;
+    _cacheKey = key;
     return Map.of(out);
   }
 
@@ -86,7 +90,7 @@ class SecureEcgProgressStore implements EcgProgressStore {
     _cache = all;
     try {
       await _storage
-          .write(key: _key, value: jsonEncode({for (final e in all.entries) e.key: e.value.toJson()}))
+          .write(key: await AccountScope.instance.keyFor(_key), value: jsonEncode({for (final e in all.entries) e.key: e.value.toJson()}))
           .timeout(_timeout);
     } catch (_) {}
   }
@@ -95,7 +99,9 @@ class SecureEcgProgressStore implements EcgProgressStore {
   Future<void> clear() async {
     _cache = {};
     try {
-      await _storage.delete(key: _key).timeout(_timeout);
+      final key = await AccountScope.instance.keyFor(_key);
+      _cacheKey = key;
+      await _storage.delete(key: key).timeout(_timeout);
     } catch (_) {}
   }
 }

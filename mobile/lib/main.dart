@@ -4,6 +4,7 @@ import 'services/auth_service.dart';
 //import 'profile/profile_entry.dart';
 import 'focus/focus_bar.dart';
 import 'l10n/app_language.dart';
+import 'legal/legal_screen.dart';
 import 'shell/main_shell.dart';
 import 'auth/verify_code_screen.dart';
 import 'auth/forgot_password_screen.dart';
@@ -68,6 +69,27 @@ class MedCompanionApp extends StatelessWidget {
   }
 }
 
+
+/// «Terms of Service» / «Privacy Policy» في شاشة التسجيل: تفتح صفحة النص.
+Widget _legalLink(BuildContext context, String label, LegalDoc doc) => Semantics(
+      link: true,
+      child: GestureDetector(
+        key: ValueKey('signup-${doc.id}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => LegalScreen(doc: doc)),
+        ),
+        child: _linkTarget(Text(
+          label,
+          style: const TextStyle(
+            color: neonCyan,
+            fontSize: 13,
+            decoration: TextDecoration.underline,
+            decorationColor: neonCyan,
+          ),
+        )),
+      ),
+    );
 
 /// رابط نصي بمساحة لمس 44×44 على الأقل (الشكل نفسه).
 Widget _linkTarget(Widget text) => ConstrainedBox(
@@ -999,37 +1021,27 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                               });
                             },
                           ),
-                          const Expanded(
+                          Expanded(
                             child: Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                Text(
+                                const Text(
                                   'I agree to the ',
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 13,
                                   ),
                                 ),
-                                Text(
-                                  'Terms of Service',
-                                  style: TextStyle(
-                                    color: neonCyan,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                                Text(
+                                // I-001: الكلمتان تفتحان النص (مسودة)، بمساحة لمس 44.
+                                _legalLink(context, 'Terms of Service', LegalDoc.terms),
+                                const Text(
                                   ' and ',
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 13,
                                   ),
                                 ),
-                                Text(
-                                  'Privacy Policy',
-                                  style: TextStyle(
-                                    color: neonCyan,
-                                    fontSize: 13,
-                                  ),
-                                ),
+                                _legalLink(context, 'Privacy Policy', LegalDoc.privacy),
                               ],
                             ),
                           ),

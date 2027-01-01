@@ -7,6 +7,9 @@ bool get isEnglish => appLanguage.value == 'en';
 TextDirection get appTextDirection =>
     isEnglish ? TextDirection.ltr : TextDirection.rtl;
 
+/// سهم «ثم» داخل نص يُقرأ باتجاه اللغة: في العربية ← (النص من اليمين إلى اليسار).
+String get flowArrow => isEnglish ? '→' : '←';
+
 String tr(String arabic, String english) {
   return isEnglish ? english : arabic;
 }

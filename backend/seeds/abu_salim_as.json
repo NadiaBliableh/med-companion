@@ -519,6 +519,7 @@
       "label": "Urgent cardiology referral: Heart Team assessment for aortic valve replacement (surgical or TAVI)",
       "response_text": "تم التواصل مع طبيب القلب المناوب، وسيُعرض أبو سليم على فريق القلب (Heart Team) خلال أيام لتقييم تبديل الصمام.",
       "display_order": 1,
+      "treatment_class": "right",
       "source": {
         "url": "https://academic.oup.com/eurheartj/article/43/7/561/6358470",
         "title": "2021 ESC/EACTS Guidelines for the management of valvular heart disease",
@@ -532,6 +533,7 @@
       "label": "Advice: avoid strenuous exertion and driving until reviewed by cardiology; seek help urgently for chest pain, a blackout or breathlessness at rest",
       "response_text": "تم شرح النصيحة لأبو سليم: يتجنّب المجهود الشديد وسواقة السيارة لحد ما يشوفه طبيب القلب، ويرجع فورًا إذا صار عنده وجع صدر أو إغماء أو ضيق نفس وهو مرتاح.",
       "display_order": 2,
+      "treatment_class": "right",
       "source": {
         "url": "https://www.gov.uk/guidance/cardiovascular-disorders-assessing-fitness-to-drive",
         "title": "DVLA: Cardiovascular disorders, assessing fitness to drive",
@@ -544,21 +546,27 @@
       "category": "procedure",
       "label": "Exercise treadmill (stress) test",
       "response_text": "بدأ أبو سليم المشي على جهاز الجهد، وبعد دقيقة ونصف قال إنه دايخ، ونزل ضغطه إلى 84/60، فأُوقف الفحص فورًا.",
-      "display_order": 3
+      "display_order": 3,
+      "treatment_class": "harmful",
+      "class_reason": "In symptomatic severe AS exercise testing should not be performed because of the risk of severe haemodynamic compromise."
     },
     {
       "intervention_key": "gtn_sublingual",
       "category": "medication",
       "label": "GTN spray sublingual",
       "response_text": "تم إعطاء بخّة GTN تحت اللسان. بعد دقائق قال إنه دايخ، والضغط نزل إلى 92/74.",
-      "display_order": 4
+      "display_order": 4,
+      "treatment_class": "acceptable",
+      "class_unsure": true
     },
     {
       "intervention_key": "aspirin_300",
       "category": "medication",
       "label": "Aspirin 300 mg oral",
       "response_text": "تم إعطاء أسبرين 300 ملغ بالفم.",
-      "display_order": 5
+      "display_order": 5,
+      "treatment_class": "acceptable",
+      "class_unsure": true
     }
   ],
   "rubric": [
@@ -1112,6 +1120,10 @@
       "evidence_rule": {
         "type": "submission",
         "field": "proposed_diagnosis",
+        "accept": [
+          "severe as"
+        ],
+        "reject": [],
         "any": [
           "stenosis",
           "تضيق",
@@ -1889,6 +1901,14 @@
       {
         "key": "pep_mx_plan",
         "why": "Examiner question (formative). Reused quotes: ESC/EACTS 2021 (intervention in symptomatic severe high-gradient AS) and DVLA (UK driving rule; the local Palestinian rule is not sourced). Avoiding exertion and the red flags follow the case's own safety advice; no quote. Known limit: matching does not understand negation (an answer saying something is NOT done still hits a key point that has no negation rule)."
+      },
+      {
+        "key": "treatment_class",
+        "why": "Treatment classes (right / acceptable / wrong / harmful) were sorted on 2027-01-01 from this file's own rules, quotes and notes, not by a doctor. wrong costs 2 marks and harmful 3 (team decision). A doctor confirms every class; class_unsure marks the ones the file does not settle. Sheet: treatments_for_doctor.csv."
+      },
+      {
+        "key": "diagnosis_names",
+        "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
       }
     ]
   }

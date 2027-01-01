@@ -427,7 +427,9 @@ def _rubric_block(conn, session_id, ended_age):
         r, d = found.get(i["id"]), decided.get(i["id"])
         out.append({
             "key": i["criterion_key"], "label": i["criterion_text"],
-            "max_score": float(i["max_score"]), "is_critical": bool(i["is_critical"]),
+            "max_score": float(i["max_score"]),
+            # No star unless critical items are switched on (OSCE_CRITICAL_ITEMS).
+            "is_critical": bool(i["is_critical"]) and settings.osce_critical_items,
             "suggestion": r["suggestion"] if r else None,
             "reason": r["reason_code"] if r else None,
             "quotes": _quote_views(r["quotes"]) if r else [],

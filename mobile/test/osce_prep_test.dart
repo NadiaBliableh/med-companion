@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -103,7 +104,11 @@ class _FigureBundle extends _DiskBundle {
   }
 }
 
-Future<void> _next(WidgetTester tester) => _tap(tester, _k('prep-next'));
+/// القراءة ثم «التالي»: أطول من مدة إهمال الضغطة الثانية (I-734).
+Future<void> _next(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 350));
+  await _tap(tester, _k('prep-next'));
+}
 
 String? _keyOf(Widget w) => w.key is ValueKey<String> ? (w.key! as ValueKey<String>).value : null;
 
@@ -840,6 +845,66 @@ void main() {
             progressStore: store ?? MemoryPrepProgressStore(),
             loadCases: loadCases,
             opener: opener);
+
+    testWidgets('two quick taps on Next move one step only (I-734)', (tester) async {
+      final repo = PrepRepository(bundle: _DiskBundle());
+      final catalog = await tester.runAsync(repo.catalog);
+      await _pump(tester, screen(chestPain(catalog!), repo));
+      await _goTo(tester, 'history-socrates', answers: const {'pre': 0});
+      // الخطوة الجديدة (أثناء الانتقال تُرسم القديمة معها)
+      String shown() => _keyOf(tester
+              .widgetList(find.byWidgetPredicate((w) => _keyOf(w)?.startsWith('prep-step-') ?? false))
+              .last)!
+          .substring('prep-step-'.length);
+      final at = shown();
+      await tester.pump(const Duration(milliseconds: 350));
+
+      await tester.tap(_k('prep-next'));
+      await tester.pump(const Duration(milliseconds: 250)); // ضغطتان بينهما ربع ثانية
+      final second = shown();
+      expect(second, isNot(at));
+      await tester.tap(_k('prep-next'));
+      await tester.pump();
+      expect(shown(), second); // الثانية أُهملت: الخطوة التالية لم تُتخطَّ
+
+      await tester.pump(const Duration(milliseconds: 100)); // مرّت المدة: الضغطة تعمل
+      await tester.tap(_k('prep-next'));
+      await tester.pumpAndSettle();
+      final third = _stepId(tester);
+      expect(third, isNot(second));
+      // «السابق» بلا مهلة
+      await tester.tap(_k('prep-prev'));
+      await tester.pumpAndSettle();
+      expect(_stepId(tester), second);
+    });
+
+    testWidgets('screen reader: every card is read alone, and a closed card does nothing (I-735)',
+        (tester) async {
+      final handle = tester.ensureSemantics();
+      final repo = PrepRepository(bundle: _DiskBundle());
+      await _pump(tester,
+          PrepSpecialtiesScreen(repository: repo, progressStore: MemoryPrepProgressStore()));
+      final im = tester.getSemantics(_k('prep-card-im'));
+      final surgery = tester.getSemantics(_k('prep-card-surgery'));
+      final psychiatry = tester.getSemantics(_k('prep-card-psych'));
+      expect({im.id, surgery.id, psychiatry.id}.length, 3);
+      expect(im.label, contains('Internal Medicine'));
+      expect(im.label, isNot(contains('Surgery')));
+      expect(surgery.label, allOf(contains('Surgery'), contains('Coming soon')));
+      expect(surgery.label, isNot(contains('Psychiatry')));
+      expect(im.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      expect(surgery.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+      expect(psychiatry.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+
+      // صفحة الأنظمة: الصفوف المقفلة كل واحد وحده
+      await _tap(tester, _k('prep-card-im'));
+      final cvs = tester.getSemantics(_k('prep-card-im.cvs'));
+      final neuro = tester.getSemantics(_k('prep-card-im.neuro'));
+      expect(cvs.id, isNot(neuro.id));
+      expect(neuro.label, isNot(contains('Cardiovascular')));
+      expect(neuro.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+      handle.dispose();
+    });
 
     testWidgets('specialties -> systems -> lessons -> lesson', (tester) async {
       final repo = PrepRepository(bundle: _DiskBundle());

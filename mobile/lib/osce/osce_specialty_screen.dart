@@ -84,14 +84,13 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 12, 16, 12),
       child: Row(
         children: [
           IconButton(
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(rtl ? Icons.arrow_forward : Icons.arrow_back, color: Colors.white),
+            icon: Icon(Icons.arrow_back, color: Colors.white),
             tooltip: tr('رجوع', 'Back'),
           ),
           const SizedBox(width: 2),
@@ -125,7 +124,6 @@ class _CaseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final sex = (osceCase.patientSex ?? '').toLowerCase();
     final isFemale = sex.startsWith('f') || sex.contains('أنث');
     return Material(
@@ -173,7 +171,7 @@ class _CaseCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(rtl ? Icons.chevron_left : Icons.chevron_right, color: pMuted),
+              Icon(Icons.chevron_right, color: pMuted),
             ],
           ),
         ),

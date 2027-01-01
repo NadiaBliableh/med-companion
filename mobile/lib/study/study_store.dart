@@ -11,6 +11,7 @@ import '../abg_trainer/abg_models.dart';
 import '../abg_trainer/abg_scoring.dart';
 import '../ecg_trainer/ecg_scoring.dart';
 import '../osce_prep/prep_progress.dart';
+import '../services/account_scope.dart';
 import 'card_bank.dart';
 import 'leitner.dart';
 import 'local_weak_areas.dart';
@@ -163,7 +164,7 @@ class MemoryStudyStore implements StudyStore {
   Future<void> save(StudyState state) async => _json = jsonEncode(state.toJson());
 }
 
-/// نفس التخزين الآمن الذي تستعمله المدرّبات، بمفتاح خاص. الحالة على هذا الجهاز، لا على الحساب.
+/// نفس التخزين الآمن الذي تستعمله المدرّبات، بمفتاح خاص. الحالة على هذا الجهاز، لكل حساب مفتاحه (AccountScope).
 class SecureStudyStore implements StudyStore {
   SecureStudyStore({FlutterSecureStorage? storage}) : _storage = storage ?? const FlutterSecureStorage();
 
@@ -175,7 +176,7 @@ class SecureStudyStore implements StudyStore {
   @override
   Future<StudyState> load() async {
     try {
-      final raw = await _storage.read(key: key).timeout(_timeout);
+      final raw = await _storage.read(key: await AccountScope.instance.keyFor(key)).timeout(_timeout);
       if (raw != null) return StudyState.fromJson(jsonDecode(raw) as Map<String, dynamic>);
     } catch (_) {}
     return StudyState();
@@ -184,7 +185,9 @@ class SecureStudyStore implements StudyStore {
   @override
   Future<void> save(StudyState state) async {
     try {
-      await _storage.write(key: key, value: jsonEncode(state.toJson())).timeout(_timeout);
+      await _storage
+          .write(key: await AccountScope.instance.keyFor(key), value: jsonEncode(state.toJson()))
+          .timeout(_timeout);
     } catch (_) {}
   }
 }

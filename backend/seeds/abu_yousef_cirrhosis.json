@@ -620,6 +620,7 @@
       "label": "IV antibiotic for SBP per local guideline (e.g. a third-generation cephalosporin)",
       "response_text": "تم إعطاء أول جرعة مضاد حيوي بالوريد حسب البروتوكول المحلي.",
       "display_order": 1,
+      "treatment_class": "right",
       "source": {
         "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
         "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
@@ -633,6 +634,7 @@
       "label": "Human albumin solution IV: 1.5 g/kg today and 1 g/kg on day 3",
       "response_text": "تم بدء الألبومين بالوريد حسب الوزن، والجرعة الثانية مكتوبة لليوم الثالث.",
       "display_order": 2,
+      "treatment_class": "right",
       "source": {
         "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
         "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
@@ -646,6 +648,7 @@
       "label": "Stop ibuprofen and the herbal mixture; no NSAIDs",
       "response_text": "تم إيقاف البروفين وخلطة الأعشاب، وتم شرح السبب لأبو يوسف.",
       "display_order": 3,
+      "treatment_class": "right",
       "source": {
         "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
         "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
@@ -658,7 +661,9 @@
       "category": "medication",
       "label": "Diclofenac 75 mg IM for the abdominal pain",
       "response_text": "تم إعطاء ديكلوفيناك 75 ملغ بالعضل.",
-      "display_order": 4
+      "display_order": 4,
+      "treatment_class": "harmful",
+      "class_reason": "NSAIDs worsen ascites and can cause kidney injury in cirrhosis."
     },
     {
       "intervention_key": "paracetamol",
@@ -666,6 +671,7 @@
       "label": "Paracetamol 1 g oral (maximum 3 g in 24 h in decompensated cirrhosis)",
       "response_text": "تم إعطاء باراسيتامول 1 غم بالفم.",
       "display_order": 5,
+      "treatment_class": "acceptable",
       "effect": {
         "pain_level": 1
       },
@@ -690,6 +696,8 @@
       "label": "Spironolactone 100 mg oral daily",
       "response_text": "تم وصف سبيرونولاكتون 100 ملغ باليوم.",
       "display_order": 6,
+      "treatment_class": "acceptable",
+      "class_unsure": true,
       "source": {
         "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
         "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
@@ -703,6 +711,7 @@
       "label": "No-added-salt diet; dietitian review",
       "response_text": "تم شرح نظام الأكل بدون ملح زيادة، وطلب أخصائية التغذية.",
       "display_order": 7,
+      "treatment_class": "right",
       "source": {
         "url": "https://easl.eu/wp-content/uploads/2018/10/decompensated-cirrhosis-English-report.pdf",
         "title": "EASL 2018 Clinical Practice Guidelines: decompensated cirrhosis",
@@ -715,7 +724,8 @@
       "category": "escalation",
       "label": "Inform the gastroenterology / hepatology team",
       "response_text": "تم إبلاغ فريق الجهاز الهضمي والكبد، وسيرون أبو يوسف اليوم.",
-      "display_order": 8
+      "display_order": 8,
+      "treatment_class": "right"
     }
   ],
   "rubric": [
@@ -1266,6 +1276,11 @@
       "evidence_rule": {
         "type": "submission",
         "field": "proposed_diagnosis",
+        "accept": [
+          "decompensated cld",
+          "dcld"
+        ],
+        "reject": [],
         "any": [
           "cirrhosis",
           "chronic liver disease",
@@ -1296,6 +1311,11 @@
       "evidence_rule": {
         "type": "submission",
         "field": "proposed_diagnosis",
+        "accept": [],
+        "reject": [
+          "secondary peritonitis",
+          "secondary bacterial peritonitis"
+        ],
         "synonyms": [
           "sbp",
           "spontaneous bacterial peritonitis",
@@ -2113,6 +2133,14 @@
       {
         "key": "pep_mx_sbp",
         "why": "Examiner question (formative). Reused quotes: EASL 2018 (cephalosporin, albumin doses, stop NSAIDs, spironolactone 100 mg/day) and BHPG 2022 (paracetamol maximum 3 g in decompensated cirrhosis). Doctor: timing of spironolactone during SBP with Na 129 and the start of HBV antiviral treatment are left to the team in the model answer; please confirm. Known limit: naming ibuprofen at all hits the stop-NSAID key point (no negation)."
+      },
+      {
+        "key": "treatment_class",
+        "why": "Treatment classes (right / acceptable / wrong / harmful) were sorted on 2027-01-01 from this file's own rules, quotes and notes, not by a doctor. wrong costs 2 marks and harmful 3 (team decision). A doctor confirms every class; class_unsure marks the ones the file does not settle. Sheet: treatments_for_doctor.csv."
+      },
+      {
+        "key": "diagnosis_names",
+        "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
       }
     ]
   }

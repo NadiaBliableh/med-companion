@@ -16,6 +16,7 @@ from app.osce.schemas import (
     AuscultationResponse,
     ProtocolActionRequest,
     ProtocolActionResponse,
+    BeginSessionResponse,
     CaseListResponse,
     CreateSessionRequest,
     CreateSessionResponse,
@@ -51,6 +52,7 @@ from app.osce.service import (
     post_action,
     post_auscultation,
     post_protocol_action,
+    begin_session,
     post_message,
     submit_session,
     synthesize_patient_audio,
@@ -112,6 +114,25 @@ def join(
     session=Depends(get_student_session),
 ):
     result = join_session(session["id"], body.code)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
+    "/sessions/{session_id}/begin",
+    response_model=BeginSessionResponse,
+    responses={
+        404: {"description": "Session not found"},
+        409: {"description": "Session is not active"},
+    },
+)
+def begin(
+    session_id: int,
+    response: Response,
+    session=Depends(get_student_session),
+):
+    """زر «بدء المحطة» على بطاقة تعليمات المرشّح: ساعة المحطة تبدأ الآن (مرة واحدة)."""
+    result = begin_session(session_id, session["id"])
     response.headers["Cache-Control"] = "no-store"
     return result
 

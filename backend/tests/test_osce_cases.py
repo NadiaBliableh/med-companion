@@ -33,7 +33,8 @@ from seeds import seed_case as seed_mod  # noqa: E402
 from fastapi import HTTPException  # noqa: E402
 
 from app.osce import auscultation  # noqa: E402
-from app.osce.scoring import evaluate, final_result  # noqa: E402
+from app.osce import treatments  # noqa: E402
+from app.osce.scoring import evaluate, final_result, treatment_deductions  # noqa: E402
 from seeds import validate_case as vc  # noqa: E402
 from seeds.validate_case import (EVIDENCE_TYPES, SECTIONS,  # noqa: E402
                                  validate_case)
@@ -202,6 +203,14 @@ def _ideal_session(data):
             for a in expand(r["evidence_rule"]["first"]):
                 for b in expand(r["evidence_rule"]["then"]):
                     edges.add((a, b))
+        elif r["evidence_type"] == "action" and "before" in r["evidence_rule"]:
+            # «... قبل كذا»: الأفعال المطلوبة تسبق الحدث المرجعي
+            er = r["evidence_rule"]
+            mine = ([f"finding:{k}" for k in er.get("findings", [])]
+                    + [f"iv:{k}" for k in er.get("interventions", []) if k in ivs])
+            for a in mine:
+                for b in expand(er["before"]):
+                    edges.add((a, b))
     indeg = {n: 0 for n in nodes}
     for _, b in edges:
         indeg[b] += 1
@@ -248,8 +257,62 @@ def _ideal_session(data):
             words += [er["any"][0]] + er.get("and_any", [])[:1]
         if "groups" in er:
             words += [g[0] for g in er["groups"].values()]
-        sd["submission"][er["field"]] = sd["submission"].get(er["field"], "") + " " + " ".join(words)
+        sd["submission"][er["field"]] = (sd["submission"].get(er["field"], "")
+                                         + " ; " + " ; ".join(words))
     return sd
+
+
+def _order_session(data, events):
+    """جلسة صغيرة: events = [(نوع، مفتاح)] بترتيبها الزمني. للتحقق من بنود «أولًا/بعد/قبل»."""
+    t0 = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
+    sd = {"started_at": t0, "now": t0 + timedelta(minutes=9),
+          "asked_facts": {}, "findings_requested": {}, "findings_viewed": {},
+          "interventions": {}, "auscultated": {}, "protocol": {}, "first_exam": None,
+          "submission": {"proposed_diagnosis": "", "differential_diagnosis": "",
+                         "diagnostic_reasoning": "", "management_plan": ""}}
+    for n, (kind, key) in enumerate(events, 1):
+        bucket = {"finding": "findings_requested", "iv": "interventions"}[kind]
+        assert key in ({f["finding_key"] for f in data["findings"]} if kind == "finding"
+                       else {i["intervention_key"] for i in data["interventions"]}), key
+        sd[bucket].setdefault(key, {"action_id": n, "ts": t0 + timedelta(seconds=20 * n)})
+    return sd
+
+
+# I-655: البند الذي يقول اسمه «أولًا / بعد / قبل» يتحقق من هذا الترتيب.
+# (ملف، بند، ترتيب صحيح، ترتيب خاطئ)
+ORDER_IN_NAME = [
+    ("abu_jihad_copd.json", "inv_abg_repeat",
+     [("finding", "abg"), ("iv", "oxygen_controlled"), ("finding", "abg_repeat")],
+     [("finding", "abg"), ("finding", "abg_repeat"), ("iv", "oxygen_controlled")]),
+    ("rana_sah.json", "inv_ct_head",
+     [("finding", "ct_head"), ("finding", "ecg"), ("finding", "fbc")],
+     [("finding", "ecg"), ("finding", "lumbar_puncture"), ("finding", "fbc"), ("finding", "ct_head")]),
+    ("um_rami_cholecystitis.json", "inv_ultrasound",
+     [("finding", "fbc"), ("finding", "us_abdomen"), ("finding", "chest_xray")],
+     [("finding", "chest_xray"), ("finding", "us_abdomen")]),
+    ("nisreen_appendicitis.json", "inv_ultrasound",
+     [("finding", "urine_hcg"), ("finding", "us_abdomen_pelvis"), ("finding", "ct_abdomen")],
+     [("finding", "ct_abdomen"), ("finding", "us_abdomen_pelvis")]),
+    ("um_yazan_pe.json", "inv_bloods",
+     [("finding", "fbc"), ("finding", "u_and_e"), ("iv", "apixaban"), ("finding", "clotting")],
+     [("finding", "fbc"), ("iv", "apixaban"), ("finding", "u_and_e"), ("finding", "clotting")]),
+]
+
+
+def run_order_in_name():
+    for name, key, good, bad in ORDER_IN_NAME:
+        data = _load(name)
+        rule = [_rule(data, key)]
+        st = evaluate(_order_session(data, good), rule)[0]["status"]
+        check(f"{name}: '{key}' in the order its name says -> earned", st == "earned", st)
+        st = evaluate(_order_session(data, bad), rule)[0]["status"]
+        check(f"{name}: '{key}' in the other order -> lost", st == "lost", st)
+    pe = _load("um_yazan_pe.json")
+    st = evaluate(_order_session(pe, [("finding", "fbc"), ("finding", "clotting")]),
+                  [_rule(pe, "inv_bloods")])[0]["status"]
+    check("pe: bloods requested and no anticoagulant yet -> earned", st == "earned", st)
+    st = evaluate(_order_session(pe, [("finding", "fbc")]), [_rule(pe, "inv_bloods")])[0]["status"]
+    check("pe: one blood test only, no anticoagulant yet -> still pending", st == "pending", st)
 
 
 def _unsafe_session(data):
@@ -321,6 +384,65 @@ def _weak_safe_session(data):
     return sd
 
 
+def _good_session(data):
+    """طالب جيد: المثالي، لكنه ينسى سؤال تاريخ مرضي من كل أربعة (البند الرابع، الثامن...).
+    سؤال تحتاجه قاعدة ترتيب (مثل الحساسية قبل المضاد) لا يُنسى."""
+    sd = copy.deepcopy(_ideal_session(data))
+    needed = set()
+    for r in data["rubric"]:
+        if r["evidence_type"] == "order":
+            for ref in (r["evidence_rule"]["first"], r["evidence_rule"]["then"]):
+                if "fact" in ref:
+                    needed.add(ref["fact"])
+    n = 0
+    for r in data["rubric"]:
+        if r["evidence_type"] != "question":
+            continue
+        n += 1
+        facts = r["evidence_rule"].get("facts", [])
+        if n % 4 == 0 and not any(f in needed for f in facts):
+            for f in facts:
+                sd["asked_facts"].pop(f, None)
+    return sd
+
+
+def _give_all(data, sd):
+    """يعطي في آخر الجلسة كل علاج وتصعيد لم يُعطَ بعد، بترتيب القائمة."""
+    t = max([sd["now"]] + [e["ts"] for e in sd["interventions"].values()])
+    for n, it in enumerate(sorted(data["interventions"],
+                                  key=lambda x: x.get("display_order", 0)), 9000):
+        if it["intervention_key"] not in sd["interventions"]:
+            t += timedelta(seconds=5)
+            sd["interventions"][it["intervention_key"]] = {"action_id": n, "ts": t}
+    sd["now"] = t + timedelta(seconds=5)
+    return sd
+
+
+def _everything_only_session(data):
+    """يضغط «أعطِ» على كل علاج وتصعيد ولا يفعل شيئًا آخر."""
+    t0 = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
+    return _give_all(data, {
+        "started_at": t0, "now": t0 + timedelta(seconds=30),
+        "asked_facts": {}, "findings_requested": {}, "findings_viewed": {},
+        "interventions": {}, "auscultated": {}, "protocol": {}, "first_exam": None,
+        "submission": {"proposed_diagnosis": "", "differential_diagnosis": "",
+                       "diagnostic_reasoning": "", "management_plan": ""}})
+
+
+MARKS = {"wrong": 2, "harmful": 3}
+
+
+def _final(data, sd, critical_items=False):
+    """النتيجة النهائية كما تُحسب عند التسليم: البنود ثم خصم العلاج الخاطئ."""
+    items = evaluate(sd, data["rubric"])
+    classes = treatments.from_case_data(data)
+    given = sorted(sd["interventions"], key=lambda k: (sd["interventions"][k]["ts"],
+                                                       sd["interventions"][k]["action_id"]))
+    ded = treatment_deductions(data["rubric"], items, given, classes, MARKS)
+    return final_result(items, data["version"]["pass_mark"],
+                        critical_items=critical_items, deductions=ded), ded
+
+
 def _score(res, data):
     pts = sum(r["points"] for r in res)
     lost_crit = sorted(r["key"] for r in res if r["is_critical"] and r["status"] == "lost")
@@ -375,13 +497,51 @@ def run_pure():
                 skip = copy.deepcopy(sd)
                 for iv in crit["evidence_rule"]["interventions"]:
                     skip["interventions"].pop(iv, None)
-                fin = final_result(evaluate(skip, data["rubric"]), data["version"]["pass_mark"])
-                check(f"{name}: final result: never doing critical '{crit['criterion_key']}' fails",
+                items = evaluate(skip, data["rubric"])
+                fin = final_result(items, data["version"]["pass_mark"])
+                check(f"{name}: final result: missing only '{crit['criterion_key']}' still passes "
+                      "on the mark (no critical items)",
+                      fin["passed"] and fin["critical_failed"] == []
+                      and fin["current_score"] < fin["total"], fin)
+                fin = final_result(items, data["version"]["pass_mark"], critical_items=True)
+                check(f"{name}: final result: with critical items on, never doing "
+                      f"'{crit['criterion_key']}' fails",
                       not fin["passed"] and crit["criterion_key"] in fin["critical_failed"],
                       fin["critical_failed"])
+            # ثلاثة طلاب على كل حالة، بالقاعدتين معًا (بلا بنود حرجة + خصم العلاج الخاطئ).
+            classes = treatments.from_case_data(data)
+            bad = {k for k, c in classes.items() if c["class"] in ("wrong", "harmful")}
+            good, good_ded = _final(data, _good_session(data))
+            check(f"{name}: a good student passes, with no deduction",
+                  good["passed"] and good_ded == [], (good["current_score"], good["pass_mark"]))
+            only, only_ded = _final(data, _everything_only_session(data))
+            check(f"{name}: giving everything and doing nothing else fails",
+                  not only["passed"] and {d["key"] for d in only_ded} == bad,
+                  (only["current_score"], only["pass_mark"]))
+            both, both_ded = _final(data, _give_all(data, _good_session(data)))
+            whole = sum(d["marks"] for d in both_ded)
+            check(f"{name}: a good student who also gives everything loses 2 or 3 marks "
+                  "for each wrong or harmful treatment, its own rubric item included",
+                  {d["key"] for d in both_ded} == bad and bad
+                  and all(d["marks"] == MARKS[d["treatment_class"]] for d in both_ded)
+                  and all(d["deducted"] + d["item_marks"] == d["marks"] for d in both_ded)
+                  and good["current_score"] - both["current_score"] == whole,
+                  (good["current_score"], both["current_score"], whole))
         sections = {r["section"] for r in data["rubric"]}
         check(f"{name}: all seven sections", sections == SECTIONS,
               SECTIONS - sections)
+        # كل خيار علاج أو تصعيد مصنَّف، والخاطئ والمؤذي لهما سبب قصير من ملف الحالة.
+        ivs = data["interventions"]
+        check(f"{name}: every treatment and escalation option has a class",
+              all(i.get("treatment_class") in treatments.CLASSES for i in ivs),
+              [i["intervention_key"] for i in ivs
+               if i.get("treatment_class") not in treatments.CLASSES])
+        check(f"{name}: every wrong or harmful option has a short reason",
+              all((i.get("class_reason") or "").strip() for i in ivs
+                  if i.get("treatment_class") in ("wrong", "harmful")))
+        check(f"{name}: the classes the station uses are read from this file",
+              treatments.classes_for(data["case"]["case_key"])
+              == treatments.from_case_data(data))
         if name in BATCH_C:
             # مصادر على مستوى البند: كل حقيقة/فحص/تدخّل له source (اقتباس <= 15 كلمة) أو authored.
             strict = validate_case(data, strict_sources=True)
@@ -1192,6 +1352,7 @@ def run_db():
 
 def run():
     run_pure()
+    run_order_in_name()
     run_prompt()
     run_db()
     passed = sum(1 for ok, _ in _results if ok)

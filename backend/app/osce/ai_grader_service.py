@@ -182,7 +182,8 @@ def _claim_rubric(conn, session_id):
         preset = ("not_met", "no_student_text")
     targets, asked = [], []
     for n, i in enumerate(items, 1):
-        critical = bool(i["is_critical"])
+        # "Always for the examiner" applies only while critical items are switched on.
+        critical = bool(i["is_critical"]) and settings.osce_critical_items
         t = {"ref": f"R{n}", "target_type": "rubric_item", "rubric_item_id": i["id"],
              "probe_answer_id": None, "key_point": None, "critical": critical,
              "keyword_hit": None, "truncated": truncated, "sources": sources,

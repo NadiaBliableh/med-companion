@@ -15,7 +15,7 @@ import 'station_webview.dart';
 /// أندرويد/iOS: WebView داخل التطبيق بملء الشاشة ([StationWebViewScreen]).
 /// الويب: iframe كما كان (+ زر فتح في تبويب جديد). غير ذلك (ديسكتوب، أو WebView
 /// غير متوفّر): زر فتح المحطة في المتصفّح.
-class PatientStationScreen extends StatelessWidget {
+class PatientStationScreen extends StatefulWidget {
   const PatientStationScreen({
     super.key,
     required this.caseId,
@@ -34,6 +34,58 @@ class PatientStationScreen extends StatelessWidget {
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS) &&
       WebViewPlatform.instance != null;
+
+  /// المحطة تعمل داخل هذه الشاشة نفسها (iframe نسخة الويب). للاختبارات: تُفرَض بلا متصفّح.
+  @visibleForTesting
+  static bool? debugEmbedded;
+  static bool get _embedded => debugEmbedded ?? kIsWeb;
+
+  @override
+  State<PatientStationScreen> createState() => _PatientStationScreenState();
+}
+
+class _PatientStationScreenState extends State<PatientStationScreen> {
+  int get caseId => widget.caseId;
+  String? get caseTitle => widget.caseTitle;
+  StationMode get mode => widget.mode;
+
+  /// الصفحة أبلغت أن الجلسة انتهت (ظهر التقرير): الرجوع بعدها بلا سؤال.
+  bool _sessionEnded = false;
+  bool _asking = false;
+  StationFrameLink? _link;
+
+  @override
+  void initState() {
+    super.initState();
+    if (PatientStationScreen._embedded && !PatientStationScreen._inAppWebView) {
+      _link = StationFrameLink(onStationMessage);
+    }
+  }
+
+  @override
+  void dispose() {
+    _link?.dispose();
+    super.dispose();
+  }
+
+  @visibleForTesting
+  void onStationMessage(String message) {
+    if (message == stationMsgSessionEnded) _sessionEnded = true;
+  }
+
+  /// I-669: محطة شغّالة لا تُترَك بضغطة واحدة. نفس سؤال الـWebView على الجوال.
+  Future<void> _leave() async {
+    if (_asking) return;
+    if (!_sessionEnded) {
+      _asking = true;
+      _link?.setInteractive(false); // النافذة فوق الـiframe: الضغطات لها لا له
+      final ok = await confirmStationExit(context);
+      _link?.setInteractive(true);
+      _asking = false;
+      if (ok != true || !mounted) return;
+    }
+    if (mounted) Navigator.of(context).pop();
+  }
 
   /// فتح المحطة في المتصفّح. على الويب نفس المتصفّح (تبويب جديد) فيمرّ التوكن في
   /// الـfragment كما في الـiframe؛ خارجه لا يُسلَّم توكن الحساب لتطبيق آخر.
@@ -54,8 +106,18 @@ class PatientStationScreen extends StatelessWidget {
   Widget build(BuildContext context) => FocusBarZone(mode: FocusBarMode.quiet, child: _station(context));
 
   Widget _station(BuildContext context) {
-    if (_inAppWebView) return StationWebViewScreen(caseId: caseId, mode: mode);
-    final rtl = appTextDirection == TextDirection.rtl;
+    if (PatientStationScreen._inAppWebView) return StationWebViewScreen(caseId: caseId, mode: mode);
+    final embedded = PatientStationScreen._embedded;
+    return PopScope(
+      canPop: !embedded,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: _page(context, embedded: embedded),
+    );
+  }
+
+  Widget _page(BuildContext context, {required bool embedded}) {
     return Directionality(
       textDirection: appTextDirection,
       child: Scaffold(
@@ -70,7 +132,7 @@ class PatientStationScreen extends StatelessWidget {
                     children: [
                       IconButton(
                         onPressed: () => Navigator.of(context).maybePop(),
-                        icon: Icon(rtl ? Icons.arrow_forward : Icons.arrow_back,
+                        icon: Icon(Icons.arrow_back,
                             color: Colors.white),
                         tooltip: tr('رجوع', 'Back'),
                       ),
@@ -99,7 +161,7 @@ class PatientStationScreen extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: kIsWeb
+                      child: embedded
                           ? patientStationView(
                               token: AuthService.accessToken,
                               apiBase: AuthService.baseUrl,

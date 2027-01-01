@@ -519,6 +519,7 @@
       "label": "Needle aspiration of the left pneumothorax (aseptic, local anaesthetic)",
       "response_text": "تم سحب الهواء بالإبرة من الجهة الشمال. قصي: «نفَسي صار أحسن بكتير.»",
       "display_order": 1,
+      "treatment_class": "right",
       "effect": {
         "respiratory_rate": 18,
         "anxiety": false
@@ -536,6 +537,7 @@
       "label": "Intercostal chest drain with underwater seal",
       "response_text": "تم تركيب أنبوب صدري على الجهة الشمال، موصول بمانع ارتداد مائي.",
       "display_order": 2,
+      "treatment_class": "right",
       "effect": {
         "respiratory_rate": 18
       },
@@ -560,6 +562,7 @@
       "label": "Oxygen 15 L/min by reservoir mask (if admitted for observation)",
       "response_text": "تم وضع قناع الأكسجين 15 لتر بالدقيقة.",
       "display_order": 3,
+      "treatment_class": "acceptable",
       "source": {
         "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/emergency-oxygen/bts-guideline-for-oxygen-use-in-adults-in-healthcare-and-emergency-settings/",
         "title": "BTS guideline for oxygen use in adults in healthcare and emergency settings (Thorax 2017)",
@@ -573,6 +576,9 @@
       "label": "Needle decompression, 2nd intercostal space (tension pneumothorax)",
       "response_text": "تم إدخال إبرة بالمسافة الضلعية التانية على الجهة الشمال.",
       "display_order": 4,
+      "treatment_class": "wrong",
+      "class_reason": "Needle decompression is for tension physiology (sustained tachycardia, tachypnoea or hypotension).",
+      "class_unsure": true,
       "source": [
         {
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8212556/",
@@ -594,6 +600,7 @@
       "label": "Discuss with the senior / respiratory team",
       "response_text": "تم إبلاغ الطبيب الأعلى، وسيحضر لمراجعة الصورة والخطة.",
       "display_order": 5,
+      "treatment_class": "acceptable",
       "source": {
         "url": "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease-appendix-1-clinical-pathwaysdecision-trees/",
         "title": "BTS Guideline for Pleural Disease 2023, Appendix 1: Pneumothorax pathway",
@@ -1114,6 +1121,18 @@
       "evidence_rule": {
         "type": "submission",
         "field": "proposed_diagnosis",
+        "accept": [
+          "psp",
+          "primary spontaneous pneumothorax"
+        ],
+        "reject": [
+          "secondary",
+          "tension",
+          "traumatic",
+          "ثانوي",
+          "توتري",
+          "ضاغط"
+        ],
         "any": [
           "pneumothorax",
           "استرواح"
@@ -1555,6 +1574,14 @@
       {
         "key": "sf_cxr_before_procedure",
         "why": "Critical order rule merged from two (decision 2026-12-16): one 2-point item covers needle aspiration and chest drain, so the full total is reachable with either procedure. Stays 'pending' (not a critical failure) if the student never does a procedure and never opens the X-ray (engine behaviour)."
+      },
+      {
+        "key": "treatment_class",
+        "why": "Treatment classes (right / acceptable / wrong / harmful) were sorted on 2027-01-01 from this file's own rules, quotes and notes, not by a doctor. wrong costs 2 marks and harmful 3 (team decision). A doctor confirms every class; class_unsure marks the ones the file does not settle. Sheet: treatments_for_doctor.csv."
+      },
+      {
+        "key": "diagnosis_names",
+        "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
       }
     ]
   }

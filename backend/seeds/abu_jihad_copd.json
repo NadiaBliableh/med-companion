@@ -533,6 +533,7 @@
       "label": "Controlled oxygen: Venturi mask 24–28%, target SpO2 88–92%",
       "response_text": "تم وضع قناع فنتوري 28% والهدف تشبّع 88–92%. التشبّع صار 90%.",
       "display_order": 1,
+      "treatment_class": "right",
       "effect": {
         "signs": [],
         "respiratory_rate": 24
@@ -558,6 +559,8 @@
       "label": "High-flow oxygen 15 L/min via non-rebreathe mask",
       "response_text": "تم وضع أكسجين 15 لتر بالدقيقة. التشبّع ارتفع إلى 99%، وبعد قليل صار المريض نعسان وتجاوبه أقل.",
       "display_order": 2,
+      "treatment_class": "harmful",
+      "class_reason": "The patient retains CO2 (PaCO2 7.3 kPa): aim at a saturation of 88–92% pending blood gas results.",
       "effect": {
         "signs": [],
         "anxiety": false,
@@ -575,35 +578,40 @@
       "category": "medication",
       "label": "Salbutamol 5 mg nebulised (driven by air)",
       "response_text": "تم إعطاء سالبوتامول بالتبخيرة (مدفوعة بالهواء). المريض: \"نَفَسي فتح شوي.\"",
-      "display_order": 3
+      "display_order": 3,
+      "treatment_class": "right"
     },
     {
       "intervention_key": "ipratropium_neb",
       "category": "medication",
       "label": "Ipratropium 500 micrograms nebulised",
       "response_text": "تم إعطاء إبراتروبيوم بالتبخيرة.",
-      "display_order": 4
+      "display_order": 4,
+      "treatment_class": "right"
     },
     {
       "intervention_key": "prednisolone_oral",
       "category": "medication",
       "label": "Prednisolone 30 mg oral",
       "response_text": "تم إعطاء بريدنيزولون 30 ملغ بالفم.",
-      "display_order": 5
+      "display_order": 5,
+      "treatment_class": "right"
     },
     {
       "intervention_key": "antibiotic",
       "category": "medication",
       "label": "Antibiotic per local guideline",
       "response_text": "تم إعطاء المضاد الحيوي حسب البروتوكول المحلي.",
-      "display_order": 6
+      "display_order": 6,
+      "treatment_class": "right"
     },
     {
       "intervention_key": "call_senior_niv",
       "category": "escalation",
       "label": "Call senior / respiratory team: consider NIV if acidosis persists",
       "response_text": "الطبيب الأعلى وفريق الصدرية بالطريق، وجهاز التهوية غير الباضعة (NIV) جاهز إذا استمرّ الحُماض.",
-      "display_order": 7
+      "display_order": 7,
+      "treatment_class": "right"
     }
   ],
   "rubric": [
@@ -1168,13 +1176,18 @@
       "scoring_guidance": null,
       "max_score": 1,
       "is_critical": false,
-      "evidence_type": "action",
+      "evidence_type": "order",
       "evidence_rule": {
-        "type": "action",
-        "findings": [
-          "abg_repeat"
-        ],
-        "match": "any"
+        "type": "order",
+        "first": {
+          "any_intervention": [
+            "oxygen_controlled",
+            "oxygen_high_flow"
+          ]
+        },
+        "then": {
+          "finding": "abg_repeat"
+        }
       },
       "display_order": 34,
       "source": {
@@ -1195,6 +1208,10 @@
       "evidence_rule": {
         "type": "submission",
         "field": "proposed_diagnosis",
+        "accept": [
+          "aecopd"
+        ],
+        "reject": [],
         "any": [
           "exacerbation",
           "aecopd",
@@ -2087,6 +2104,18 @@
       {
         "key": "pep_mx_immediate",
         "why": "Examiner question (formative). Reused BTS 2017 quotes (target 88–92%, Venturi mask). New (patient.info, opened 2026-12-23): prednisolone 30 mg for 5 days, antibiotic if the sputum is purulent, NIV for persistent hypercapnic failure. Patient.info is secondary: NICE NG115 and NG114 refused automated access (HTTP 403) and the BTS/ICS NIV guideline page returned 403, so the NIV pH/PaCO2 thresholds are NOT sourced and are not in the model answer. Salbutamol and ipratropium have no opened quote. Known limit: matching does not understand negation."
+      },
+      {
+        "key": "treatment_class",
+        "why": "Treatment classes (right / acceptable / wrong / harmful) were sorted on 2027-01-01 from this file's own rules, quotes and notes, not by a doctor. wrong costs 2 marks and harmful 3 (team decision). A doctor confirms every class; class_unsure marks the ones the file does not settle. Sheet: treatments_for_doctor.csv."
+      },
+      {
+        "key": "diagnosis_names",
+        "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
+      },
+      {
+        "key": "order_in_item_name",
+        "why": "'Repeats the blood gas after starting oxygen' now needs the repeat gas to be requested after oxygen was started (either oxygen option). Before 2027-01-01 it only checked that the repeat gas was requested (review I-655)."
       }
     ]
   }

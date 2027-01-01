@@ -462,6 +462,7 @@
       "label": "Adrenaline 500 micrograms IM (0.5 mL of 1 mg/mL), anterolateral thigh",
       "response_text": "تم حقن أدرينالين 500 ميكروغرام بالعضل بالجهة الأمامية الجانبية للفخذ. بعد دقائق: النَفَس أحسن والضغط 98/60. المريضة: \"صرت أحسن شوي.\"",
       "display_order": 1,
+      "treatment_class": "right",
       "effect": {
         "signs": [
           {
@@ -484,6 +485,9 @@
       "label": "Adrenaline IV bolus",
       "response_text": "تم إعطاء أدرينالين وريدي دفعة واحدة. المريضة عندها خفقان شديد، وعلى الشاشة ظهر اضطراب بالنظم.",
       "display_order": 2,
+      "treatment_class": "harmful",
+      "class_reason": "IV adrenaline should only be given by experienced specialists.",
+      "class_unsure": true,
       "source": {
         "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
         "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
@@ -497,6 +501,7 @@
       "label": "High-flow oxygen 15 L/min via non-rebreathe mask",
       "response_text": "تم وضع الأكسجين. التشبّع صار 97%.",
       "display_order": 3,
+      "treatment_class": "right",
       "source": {
         "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
         "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
@@ -510,6 +515,7 @@
       "label": "Lie flat with legs raised (semi-recumbent if breathing is difficult)",
       "response_text": "تم تمديد المريضة مع رفع الرجلين. الدوخة خفّت.",
       "display_order": 4,
+      "treatment_class": "right",
       "source": {
         "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
         "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
@@ -523,6 +529,7 @@
       "label": "IV access and rapid crystalloid bolus",
       "response_text": "تم تركيب خط وريدي وإعطاء محلول سريع. الضغط صار 104/64.",
       "display_order": 5,
+      "treatment_class": "right",
       "source": {
         "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
         "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
@@ -535,7 +542,9 @@
       "category": "medication",
       "label": "Salbutamol nebulised (persistent wheeze, after adrenaline)",
       "response_text": "تم إعطاء سالبوتامول بالتبخيرة. الصفير خفّ.",
-      "display_order": 6
+      "display_order": 6,
+      "treatment_class": "acceptable",
+      "class_unsure": true
     },
     {
       "intervention_key": "antihistamine",
@@ -543,6 +552,7 @@
       "label": "Non-sedating oral antihistamine (after stabilisation, for skin symptoms)",
       "response_text": "تم إعطاء مضاد هيستامين بالفم.",
       "display_order": 7,
+      "treatment_class": "acceptable",
       "source": {
         "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
         "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
@@ -556,6 +566,7 @@
       "label": "Call for help: resuscitation team / senior and anaesthetist for the airway",
       "response_text": "فريق الإنعاش وطبيب التخدير بالطريق.",
       "display_order": 8,
+      "treatment_class": "right",
       "source": {
         "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
         "title": "Resuscitation Council UK: Emergency treatment of anaphylaxis (May 2021)",
@@ -1082,6 +1093,12 @@
       "evidence_rule": {
         "type": "submission",
         "field": "proposed_diagnosis",
+        "accept": [
+          "anaphylaxis",
+          "anaphylactic shock",
+          "anaphylactic reaction"
+        ],
+        "reject": [],
         "synonyms": [
           "anaphyla",
           "تأق",
@@ -1606,6 +1623,14 @@
       {
         "key": "pregnancy",
         "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
+      },
+      {
+        "key": "treatment_class",
+        "why": "Treatment classes (right / acceptable / wrong / harmful) were sorted on 2027-01-01 from this file's own rules, quotes and notes, not by a doctor. wrong costs 2 marks and harmful 3 (team decision). A doctor confirms every class; class_unsure marks the ones the file does not settle. Sheet: treatments_for_doctor.csv."
+      },
+      {
+        "key": "diagnosis_names",
+        "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
       }
     ]
   }

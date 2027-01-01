@@ -1,9 +1,40 @@
+import 'dart:js_interop';
 import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 
 final Set<String> _registered = {};
+final List<web.HTMLIFrameElement> _frames = [];
+
+/// رسائل صفحة المحطة من داخل الـiframe (نفس الأصل فقط)، وإيقاف لمس الـiframe حين تُعرَض
+/// نافذة Flutter فوقه (وإلا أخذ الـiframe الضغطات).
+class StationFrameLink {
+  StationFrameLink(void Function(String message) onMessage) {
+    _listener = ((web.Event event) {
+      try {
+        final e = event as web.MessageEvent;
+        if (e.origin != web.window.location.origin) return;
+        final data = e.data.dartify();
+        if (data is Map && data['source'] == 'med-companion-station' && data['message'] is String) {
+          onMessage(data['message'] as String);
+        }
+      } catch (_) {}
+    }).toJS;
+    web.window.addEventListener('message', _listener);
+  }
+
+  late final JSFunction _listener;
+
+  void setInteractive(bool on) {
+    _frames.removeWhere((f) => !f.isConnected);
+    for (final f in _frames) {
+      f.style.pointerEvents = on ? 'auto' : 'none';
+    }
+  }
+
+  void dispose() => web.window.removeEventListener('message', _listener);
+}
 
 /// iframe يحمّل محطة المريض من web/patient_station/ على نفس أصل التطبيق.
 /// يمرّر توكن الطالب [token] وعنوان الباك-إند [apiBase] للصفحة، فتتطابق مع
@@ -40,6 +71,7 @@ Widget patientStationView({String? token, String? apiBase, int? caseId, String? 
         ..width = '100%'
         ..height = '100%'
         ..borderRadius = '12px';
+      _frames.add(iframe);
       return iframe;
     });
     _registered.add(vt);

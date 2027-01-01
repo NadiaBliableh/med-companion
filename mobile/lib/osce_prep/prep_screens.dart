@@ -34,7 +34,6 @@ class PrepScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = appTextDirection == TextDirection.rtl;
     return Directionality(
       textDirection: appTextDirection,
       child: Scaffold(
@@ -52,7 +51,7 @@ class PrepScaffold extends StatelessWidget {
                         children: [
                           IconButton(
                             onPressed: () => Navigator.of(context).maybePop(),
-                            icon: Icon(rtl ? Icons.arrow_forward : Icons.arrow_back,
+                            icon: Icon(Icons.arrow_back,
                                 color: Colors.white),
                             tooltip: tr('رجوع', 'Back'),
                           ),
@@ -110,9 +109,20 @@ class PrepCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final locked = onTap == null;
     final lit = highlight && !locked;
+    // I-735: كل بطاقة عقدة واحدة لقارئ الشاشة (كانت البطاقات المقفلة تندمج مع المفتوحة في زر واحد،
+    // فيفتح الضغط على المقفلة البطاقة المفتوحة). المقفلة تُقرأ مع «قريبًا» زرًّا غير مفعّل.
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        enabled: !locked,
+        child: _card(locked: locked, lit: lit),
+      ),
+    );
+  }
+
+  Widget _card({required bool locked, required bool lit}) {
     return Opacity(
       opacity: locked ? 0.55 : 1,
       child: Material(
@@ -195,7 +205,7 @@ class PrepCard extends StatelessWidget {
                 Icon(
                     locked
                         ? Icons.lock_outline
-                        : (rtl ? Icons.chevron_left : Icons.chevron_right),
+                        : Icons.chevron_right,
                     color: pMuted),
               ],
             ),
