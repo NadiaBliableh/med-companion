@@ -1301,18 +1301,20 @@ def run_db():
                   len(it) == 1 and it[0]["section"] == "communication"
                   and it[0]["max_score"] == 1 and it[0]["is_critical"] is False, it)
 
-        # ردّ «مش فاهم» الثابت بصيغة المريض/المريضة (بدون شبكة: المصنّف مستبدَل)
+        # ردّ «ما فهمت السؤال» الثابت محايد: نفس النصّ للمريض والمريضة (بدون شبكة:
+        # المصنّف مستبدَل)
         real_classify = osce.classify_question
-        osce.classify_question = lambda q, facts: ([], "unknown")
+        osce.classify_question = lambda q, facts, **kw: ([], "unknown")
+        neutral = osce.patient_reply.FIXED_REPLIES["unclear"]
         try:
             sess = osce.create_session(uid, dana_case)
             out = osce.post_message(sess["session_id"], uid, "شو رأيك بالطقس؟")
-            check("Dana: fixed 'not understood' reply is feminine",
-                  out["reply"] == osce.UNKNOWN_REPLY_FEMALE, out["reply"])
+            check("Dana: fixed 'not understood' reply is the neutral text",
+                  out["reply"] == neutral, out["reply"])
             sess = osce.create_session(uid, jihad_case)
             out = osce.post_message(sess["session_id"], uid, "شو رأيك بالطقس؟")
-            check("Abu Jihad: fixed 'not understood' reply is masculine",
-                  out["reply"] == osce.UNKNOWN_REPLY, out["reply"])
+            check("Abu Jihad: fixed 'not understood' reply is the same neutral text",
+                  out["reply"] == neutral, out["reply"])
         finally:
             osce.classify_question = real_classify
 

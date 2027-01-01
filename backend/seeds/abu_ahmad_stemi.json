@@ -66,7 +66,7 @@
       "category": "presenting_history",
       "fact_key": "presenting_complaint",
       "fact_value": "Central chest pain, heavy, started about 1 hour ago",
-      "patient_answer": "دكتور، صدري موجعني كتير… في إشي تقيل قاعد عليه."
+      "patient_answer": "صدري موجعني كثير… في إشي ثقيل قاعد عليه."
     },
     {
       "category": "presenting_history",
@@ -78,19 +78,19 @@
       "category": "presenting_history",
       "fact_key": "pain_onset",
       "fact_value": "Sudden onset about 1 hour ago, at rest watching TV",
-      "patient_answer": "بلّش فجأة قبل ساعة تقريبًا، كنت قاعد بتفرّج عالتلفزيون."
+      "patient_answer": "بلّش فجأة، قبل شي ساعة. كنت قاعد بتفرّج عالتلفزيون."
     },
     {
       "category": "presenting_history",
       "fact_key": "pain_character",
       "fact_value": "Heavy, crushing, pressure-like",
-      "patient_answer": "كأنه فيل قاعد على صدري. تقيل وضاغط."
+      "patient_answer": "كأنه فيل قاعد على صدري. ثقيل وبضغط عليّ."
     },
     {
       "category": "presenting_history",
       "fact_key": "pain_radiation",
-      "fact_value": "Radiated to neck and jaw as tingling, now resolved",
-      "patient_answer": "كان في تنميل رايح لرقبتي وفكّي، هلأ راح."
+      "fact_value": "Tingling went to the neck and jaw, now gone. Not to the arm, shoulder, back or abdomen",
+      "patient_answer": "كان في تنميل رايح على رقبتي وعلى فكّي، هسّا راح. على إيدي لأ."
     },
     {
       "category": "presenting_history",
@@ -102,19 +102,19 @@
       "category": "presenting_history",
       "fact_key": "pain_exacerbating_relieving",
       "fact_value": "Not affected by movement or deep breathing",
-      "patient_answer": "ما بتغيّر لما أتحرك أو آخد نفس عميق."
+      "patient_answer": "ما بتغيّر لما أتحرك أو آخذ نفس عميق."
     },
     {
       "category": "presenting_history",
       "fact_key": "pain_severity",
       "fact_value": "8/10 at onset, now about 5/10",
-      "patient_answer": "أول ما بلّش ٨، هلأ تقريبًا ٥."
+      "patient_answer": "أول ما بلّش كان قوي، ثمانية من عشرة. هسّا تقريبًا خمسة."
     },
     {
       "category": "presenting_history",
       "fact_key": "previous_episodes",
       "fact_value": "Mild similar pain every few months for years, self-resolving, never investigated",
-      "patient_answer": "كان يجيني وجع خفيف كل كم شهر من سنين، وكان يروح لحاله. عمري ما فحصت."
+      "patient_answer": "كان يجيني وجع خفيف كل كم شهر من سنين، وكان يروح لحاله. عمري ما رحت لدكتور عشانه."
     },
     {
       "category": "associated_symptoms",
@@ -126,31 +126,31 @@
       "category": "associated_symptoms",
       "fact_key": "sweating",
       "fact_value": "Profuse sweating",
-      "patient_answer": "آه، عرقان كتير."
+      "patient_answer": "آه، عرقان كثير."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "back_pain_tearing",
       "fact_value": "No tearing back pain",
-      "patient_answer": "لا."
+      "patient_answer": "لا، ما في وجع بظهري."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "pleuritic_pain_cough_fever",
-      "fact_value": "No pleuritic pain, cough or fever",
-      "patient_answer": "لا."
+      "fact_value": "No pleuritic pain, cough, sputum or fever",
+      "patient_answer": "لا، لا كحة ولا بلغم ولا حرارة، والنفس ما بيزيد الوجع."
     },
     {
       "category": "associated_symptoms",
       "fact_key": "leg_swelling_travel",
-      "fact_value": "No leg swelling, no long travel or immobility",
-      "patient_answer": "لا."
+      "fact_value": "No leg swelling or calf pain, no long travel or immobility",
+      "patient_answer": "لا، رجليّ لا وارمين ولا بوجعوني، وما سافرت."
     },
     {
       "category": "medical_history",
       "fact_key": "past_medical_history",
       "fact_value": "Hypertension and high cholesterol. No diabetes, no previous MI",
-      "patient_answer": "عندي ضغط وكوليسترول. ما عندي سكري، وعمري ما عملت جلطة."
+      "patient_answer": "عندي ضغط وكوليسترول. ما عندي سكري، وعمري ما صار معي جلطة بالقلب."
     },
     {
       "category": "medications",
@@ -168,13 +168,13 @@
       "category": "family_history",
       "fact_key": "family_history_cvd",
       "fact_value": "Father died of MI at age 52 (premature: male first-degree relative under 55)",
-      "patient_answer": "أبوي توفى بجلطة وهو عمره ٥٢."
+      "patient_answer": "أبوي توفى بجلطة بالقلب وهو عمره اثنين وخمسين."
     },
     {
       "category": "social_history",
       "fact_key": "smoking",
       "fact_value": "20 cigarettes/day for 30 years = 30 pack-years",
-      "patient_answer": "بدخّن ٢٠ سيجارة باليوم من ٣٠ سنة."
+      "patient_answer": "بدخّن عشرين سيجارة باليوم من ثلاثين سنة."
     },
     {
       "category": "social_history",
@@ -198,7 +198,259 @@
       "category": "other",
       "fact_key": "ideas_concerns_expectations",
       "fact_value": "Worried it is a heart attack like his father; worried about supporting family; wants the pain gone",
-      "patient_answer": "خايف تكون جلطة متل أبوي… مين بدو يصرف عالعيلة؟ بدي الوجع يروح."
+      "patient_answer": "خايف تكون جلطة مثل أبوي… مين بدو يصرف عالعيلة؟ بدي الوجع يروح."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "pain_exertion_rest",
+      "fact_value": "Started at rest. Resting did not ease it; he has not exerted himself since",
+      "patient_answer": "أنا قاعد من وقت ما بلّش، وارتحت وما خفّ."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "pain_position",
+      "fact_value": "Same lying flat or leaning forward",
+      "patient_answer": "لا، نايم ولّا قاعد نفس الوجع."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "pain_food_relation",
+      "fact_value": "Not related to food, no difficulty or pain on swallowing",
+      "patient_answer": "لا، ما إله علاقة بالأكل، وببلع عادي."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "chest_wall_pain",
+      "fact_value": "No injury or heavy lifting; pressing on the chest does not hurt more",
+      "patient_answer": "لا، ما انضربت ولا حملت إشي ثقيل. ولما بكبس عليه ما بيزيد."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "previous_episodes_trigger",
+      "fact_value": "Earlier episodes lasted a few minutes and passed on their own. He did not notice any trigger, effort included. Last one about a month ago",
+      "patient_answer": "كان يضل كم دقيقة ويروح لحاله. ما انتبهت شو بيجيبه. آخر مرة قبل شي شهر."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "self_treatment",
+      "fact_value": "Took nothing for the pain before arrival, no aspirin",
+      "patient_answer": "لا، ما أخذت إشي."
+    },
+    {
+      "category": "presenting_history",
+      "fact_key": "other_complaints",
+      "fact_value": "No other complaint besides the pain and what came with it",
+      "patient_answer": "لا، هاد الوجع اللي جابني."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "breathlessness_details",
+      "fact_value": "Breathlessness began with the pain and is present at rest",
+      "patient_answer": "من وقت ما بلّش الوجع، وحتى وأنا قاعد."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "vomiting_details",
+      "fact_value": "Vomited once, after the pain began. No blood",
+      "patient_answer": "مرة وحدة، بعد ما بلّش الوجع. وما كان فيه دم."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "palpitations",
+      "fact_value": "No palpitations",
+      "patient_answer": "لا، ما حسّيت قلبي بيدق بسرعة."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "dizziness_syncope",
+      "fact_value": "No dizziness, no fainting or loss of consciousness",
+      "patient_answer": "لا دخت ولا غبت عن الوعي."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "haemoptysis",
+      "fact_value": "No coughing up blood",
+      "patient_answer": "لا، ما طلع معي دم."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "heartburn_reflux",
+      "fact_value": "No heartburn or acid reflux",
+      "patient_answer": "لا، ما عندي حرقة. وهاد الوجع غير."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "orthopnoea_pnd",
+      "fact_value": "Sleeps on one pillow, does not wake breathless",
+      "patient_answer": "بنام عادي على مخدة وحدة، وما بصحى مخنوق."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "claudication",
+      "fact_value": "No leg pain on walking",
+      "patient_answer": "لا، بمشي عادي."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "neuro_symptoms",
+      "fact_value": "No limb weakness, no speech or vision change",
+      "patient_answer": "لا، إيديّ ورجليّ منيحين، وبشوف وبحكي عادي."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "abdominal_pain",
+      "fact_value": "No abdominal pain",
+      "patient_answer": "لا، بطني ما بيوجعني."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "recent_viral_illness",
+      "fact_value": "No cold or flu recently",
+      "patient_answer": "لا، ما كنت مريض."
+    },
+    {
+      "category": "associated_symptoms",
+      "fact_key": "constitutional_symptoms",
+      "fact_value": "No weight change, no night sweats or shivering",
+      "patient_answer": "لا، وزني زي ما هو، وبالليل بنام عادي."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "hypertension_control",
+      "fact_value": "High blood pressure for about 5 years, rarely measured at home",
+      "patient_answer": "من شي خمس سنين. وما بقيسه كثير."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "known_heart_disease",
+      "fact_value": "Never told he has angina, heart failure, valve or rhythm disease",
+      "patient_answer": "لا، ولا مرة حدا حكالي إنه عندي إشي بالقلب."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "cardiac_procedures",
+      "fact_value": "No catheter, stent or heart surgery",
+      "patient_answer": "لا، لا قسطرة ولا شبكة."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "stroke_history",
+      "fact_value": "No stroke or TIA",
+      "patient_answer": "لا، الحمد لله."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "previous_vte",
+      "fact_value": "No previous clot in the leg or lung",
+      "patient_answer": "لا، عمري ما صار معي هيك."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "peptic_ulcer_bleeding",
+      "fact_value": "No stomach ulcer, no vomited blood, no black stool",
+      "patient_answer": "لا، ما عندي قرحة، ولا صار معي نزيف."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "bleeding_risk",
+      "fact_value": "No bleeding disorder, no recent bleeding",
+      "patient_answer": "لا، ما عندي مشاكل نزيف."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "other_conditions",
+      "fact_value": "No kidney, lung, liver or gallbladder disease, no cancer, no aortic disease",
+      "patient_answer": "لا، ما عندي إشي زي هيك."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "previous_surgery",
+      "fact_value": "No previous operations",
+      "patient_answer": "لا، ولا عملية."
+    },
+    {
+      "category": "medical_history",
+      "fact_key": "recent_surgery",
+      "fact_value": "No surgery or hospital stay in recent months",
+      "patient_answer": "لا، ما عملت عملية ولا نمت بالمستشفى."
+    },
+    {
+      "category": "medications",
+      "fact_key": "medication_adherence",
+      "fact_value": "Takes his tablets most days, sometimes forgets",
+      "patient_answer": "أغلب الأيام، بس مرات بنسى."
+    },
+    {
+      "category": "medications",
+      "fact_key": "anticoagulants_antiplatelets",
+      "fact_value": "Takes no aspirin and no blood thinners",
+      "patient_answer": "لا، لا أسبرين ولا مميّع."
+    },
+    {
+      "category": "medications",
+      "fact_key": "pde5_inhibitors",
+      "fact_value": "No sildenafil, tadalafil or similar tablets",
+      "patient_answer": "لا، ما باخذ هالحبوب."
+    },
+    {
+      "category": "medications",
+      "fact_key": "nsaid_otc",
+      "fact_value": "Takes no painkillers or other non-prescription medicines",
+      "patient_answer": "لا، ما باخذ إشي بدون وصفة."
+    },
+    {
+      "category": "allergies",
+      "fact_key": "other_allergies",
+      "fact_value": "No allergy to food, latex or contrast",
+      "patient_answer": "لا، ولا من الأكل ولا من إشي ثاني."
+    },
+    {
+      "category": "family_history",
+      "fact_key": "family_history_other",
+      "fact_value": "Mother has high blood pressure. Brothers have no heart disease. No other early or sudden death",
+      "patient_answer": "أمي معها ضغط. وإخوتي ما عندهم إشي بالقلب، وما حدا غير أبوي مات بدري."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking_other",
+      "fact_value": "Cigarettes only, no argileh or vape",
+      "patient_answer": "لا، بس دخان."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "smoking_cessation",
+      "fact_value": "Tried to stop once and went back",
+      "patient_answer": "جرّبت مرة، ورجعت."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "functional_status",
+      "fact_value": "Independent; climbs two floors without stopping",
+      "patient_answer": "بعمل كل إشي لحالي، وبطلع طابقين عادي."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "diet",
+      "fact_value": "Eats salty and fatty food",
+      "patient_answer": "باكل من كل إشي، وبحب المالح والدسم."
+    },
+    {
+      "category": "social_history",
+      "fact_key": "stress",
+      "fact_value": "Tiring office work, no recent upsetting event",
+      "patient_answer": "الشغل متعب شوي، بس ما صار إشي جديد مضايقني."
+    },
+    {
+      "category": "other",
+      "fact_key": "last_meal",
+      "fact_value": "Last ate about two to three hours ago",
+      "patient_answer": "أكلت قبل شي ساعتين ثلاثة."
+    },
+    {
+      "category": "other",
+      "fact_key": "patient_questions",
+      "fact_value": "Asks whether it is a heart attack",
+      "patient_answer": "بدي أعرف، هاي جلطة؟"
     }
   ],
   "findings": [
@@ -1798,85 +2050,290 @@
         "why": "doctor: ESC <90% vs BTS 94–98%. Threshold left at the ESC 2023 wording (<90%, sourced §4.2.2.1); BTS 2017 F13 says 94–98% in ACS. Scoring unchanged (SpO2 96%)."
       },
       {
-        "key": "presenting_complaint",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "pain_site",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "pain_onset",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "pain_character",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "pain_radiation",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "pain_time_course",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "pain_exacerbating_relieving",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "pain_severity",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "previous_episodes",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "nausea_vomiting_breathlessness",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "sweating",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "back_pain_tearing",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "pleuritic_pain_cough_fever",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "leg_swelling_travel",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "past_medical_history",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "current_medications",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "drug_allergy",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
-        "key": "smoking",
-        "why": "History answer authored for this case. The source list says it follows a Geeky Medics OSCE case, but that page refused automated access (HTTP 403), so the answer is not verified."
-      },
-      {
         "key": "treatment_class",
         "why": "Treatment classes (right / acceptable / wrong / harmful) were sorted on 2027-01-01 from this file's own rules, quotes and notes, not by a doctor. wrong costs 2 marks and harmful 3 (team decision). A doctor confirms every class; class_unsure marks the ones the file does not settle. Sheet: treatments_for_doctor.csv."
       },
       {
         "key": "diagnosis_names",
         "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
+      },
+      {
+        "key": "facts_provenance",
+        "why": "Fact sources recorded on 2027-01-01 from the team's own list, one note per fact below. The Geeky Medics page was not opened by an automated fetch (HTTP 403), so no fact is verified against it. Every Arabic answer was written by the team with AI help; none is approved by a doctor. The same texts are recorded as the patient's voice (app/osce/recorded_voice), so a changed answer needs a new recording."
+      },
+      {
+        "key": "identity_name",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "identity_age",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "home_family",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "presenting_complaint",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"presenting complaint\"). The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "pain_site",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"site\"). The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "pain_onset",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"onset\"). The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "pain_character",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"character\"). The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "pain_radiation",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"neck and jaw tingling\"). The denial of the arm, shoulder, back and abdomen is authored. The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "pain_time_course",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"constant pain\"). The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "pain_exacerbating_relieving",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"not changed by breathing or position\"). The word \"movement\" in the stored fact is not in the team's list. The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "pain_severity",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"severity\"). The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "previous_episodes",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"earlier episodes\"). The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "nausea_vomiting_breathlessness",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"nausea, vomiting, breathlessness\"). The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "sweating",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "back_pain_tearing",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "pleuritic_pain_cough_fever",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "leg_swelling_travel",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "past_medical_history",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"blood pressure and cholesterol with tablets\"). \"No diabetes\" and \"no previous heart attack\" are authored. The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "current_medications",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"blood pressure and cholesterol with tablets\"). \"Names not remembered\" is authored. The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "drug_allergy",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "family_history_cvd",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "smoking",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"smoking\"). The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "alcohol_drugs",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"no alcohol\"). \"No recreational drugs including cocaine\" is authored. The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "exercise_activity",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"walking to the shops\"). \"No regular exercise\" is authored. The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "occupation_driving",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "ideas_concerns_expectations",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "pain_exertion_rest",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "pain_position",
+        "why": "Source: Geeky Medics clinical case \"A man with chest pain\", as listed by the team on 2027-01-01 (\"not changed by breathing or position\"). The detail \"lying flat or leaning forward\" is authored. The page refuses automated access (HTTP 403), so it was not opened again and no quote is recorded; details beyond the team's list are not verified. Arabic answer written by the team with AI help, not approved by a doctor. needs_review."
+      },
+      {
+        "key": "pain_food_relation",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "chest_wall_pain",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "previous_episodes_trigger",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "self_treatment",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "other_complaints",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "breathlessness_details",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "vomiting_details",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "palpitations",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "dizziness_syncope",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "haemoptysis",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "heartburn_reflux",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "orthopnoea_pnd",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "claudication",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "neuro_symptoms",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "abdominal_pain",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "recent_viral_illness",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "constitutional_symptoms",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "hypertension_control",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "known_heart_disease",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "cardiac_procedures",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "stroke_history",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "previous_vte",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "peptic_ulcer_bleeding",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "bleeding_risk",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "other_conditions",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "previous_surgery",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "recent_surgery",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "medication_adherence",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "anticoagulants_antiplatelets",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "pde5_inhibitors",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "nsaid_otc",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "other_allergies",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "family_history_other",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "smoking_other",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "smoking_cessation",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "functional_status",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "diet",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "stress",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "last_meal",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
+      },
+      {
+        "key": "patient_questions",
+        "why": "authored, needs_review. No source: written for this case by the team with AI help (2027-01-01). Not approved by a doctor."
       }
     ]
   }
+
 }

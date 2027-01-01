@@ -1,0 +1,396 @@
+{
+ "case": "abu_ahmad_stemi",
+ "voice": "abu_ahmad",
+ "lines": [
+  {
+   "file": "01_presenting_complaint.mp3",
+   "key": "presenting_complaint",
+   "text": "صدري موجعني كثير… في إشي ثقيل قاعد عليه."
+  },
+  {
+   "file": "02_pain_site.mp3",
+   "key": "pain_site",
+   "text": "هون، بنص صدري."
+  },
+  {
+   "file": "03_pain_onset.mp3",
+   "key": "pain_onset",
+   "text": "بلّش فجأة، قبل شي ساعة. كنت قاعد بتفرّج عالتلفزيون."
+  },
+  {
+   "file": "04_pain_character.mp3",
+   "key": "pain_character",
+   "text": "كأنه فيل قاعد على صدري. ثقيل وبضغط عليّ."
+  },
+  {
+   "file": "05_pain_radiation.mp3",
+   "key": "pain_radiation",
+   "text": "كان في تنميل رايح على رقبتي وعلى فكّي، هسّا راح. على إيدي لأ."
+  },
+  {
+   "file": "06_pain_time_course.mp3",
+   "key": "pain_time_course",
+   "text": "مستمر، ما بروح."
+  },
+  {
+   "file": "07_pain_exacerbating_relieving.mp3",
+   "key": "pain_exacerbating_relieving",
+   "text": "ما بتغيّر لما أتحرك أو آخذ نفس عميق."
+  },
+  {
+   "file": "08_pain_severity.mp3",
+   "key": "pain_severity",
+   "text": "أول ما بلّش كان قوي، ثمانية من عشرة. هسّا تقريبًا خمسة."
+  },
+  {
+   "file": "09_pain_exertion_rest.mp3",
+   "key": "pain_exertion_rest",
+   "text": "أنا قاعد من وقت ما بلّش، وارتحت وما خفّ."
+  },
+  {
+   "file": "10_pain_position.mp3",
+   "key": "pain_position",
+   "text": "لا، نايم ولّا قاعد نفس الوجع."
+  },
+  {
+   "file": "11_pain_food_relation.mp3",
+   "key": "pain_food_relation",
+   "text": "لا، ما إله علاقة بالأكل، وببلع عادي."
+  },
+  {
+   "file": "12_chest_wall_pain.mp3",
+   "key": "chest_wall_pain",
+   "text": "لا، ما انضربت ولا حملت إشي ثقيل. ولما بكبس عليه ما بيزيد."
+  },
+  {
+   "file": "13_previous_episodes.mp3",
+   "key": "previous_episodes",
+   "text": "كان يجيني وجع خفيف كل كم شهر من سنين، وكان يروح لحاله. عمري ما رحت لدكتور عشانه."
+  },
+  {
+   "file": "14_previous_episodes_trigger.mp3",
+   "key": "previous_episodes_trigger",
+   "text": "كان يضل كم دقيقة ويروح لحاله. ما انتبهت شو بيجيبه. آخر مرة قبل شي شهر."
+  },
+  {
+   "file": "15_self_treatment.mp3",
+   "key": "self_treatment",
+   "text": "لا، ما أخذت إشي."
+  },
+  {
+   "file": "16_other_complaints.mp3",
+   "key": "other_complaints",
+   "text": "لا، هاد الوجع اللي جابني."
+  },
+  {
+   "file": "17_nausea_vomiting_breathlessness.mp3",
+   "key": "nausea_vomiting_breathlessness",
+   "text": "معي غثيان، واستفرغت مرة بالبيت. ونَفَسي ضايق شوي."
+  },
+  {
+   "file": "18_breathlessness_details.mp3",
+   "key": "breathlessness_details",
+   "text": "من وقت ما بلّش الوجع، وحتى وأنا قاعد."
+  },
+  {
+   "file": "19_vomiting_details.mp3",
+   "key": "vomiting_details",
+   "text": "مرة وحدة، بعد ما بلّش الوجع. وما كان فيه دم."
+  },
+  {
+   "file": "20_sweating.mp3",
+   "key": "sweating",
+   "text": "آه، عرقان كثير."
+  },
+  {
+   "file": "21_palpitations.mp3",
+   "key": "palpitations",
+   "text": "لا، ما حسّيت قلبي بيدق بسرعة."
+  },
+  {
+   "file": "22_dizziness_syncope.mp3",
+   "key": "dizziness_syncope",
+   "text": "لا دخت ولا غبت عن الوعي."
+  },
+  {
+   "file": "23_haemoptysis.mp3",
+   "key": "haemoptysis",
+   "text": "لا، ما طلع معي دم."
+  },
+  {
+   "file": "24_back_pain_tearing.mp3",
+   "key": "back_pain_tearing",
+   "text": "لا، ما في وجع بظهري."
+  },
+  {
+   "file": "25_pleuritic_pain_cough_fever.mp3",
+   "key": "pleuritic_pain_cough_fever",
+   "text": "لا، لا كحة ولا بلغم ولا حرارة، والنفس ما بيزيد الوجع."
+  },
+  {
+   "file": "26_leg_swelling_travel.mp3",
+   "key": "leg_swelling_travel",
+   "text": "لا، رجليّ لا وارمين ولا بوجعوني، وما سافرت."
+  },
+  {
+   "file": "27_heartburn_reflux.mp3",
+   "key": "heartburn_reflux",
+   "text": "لا، ما عندي حرقة. وهاد الوجع غير."
+  },
+  {
+   "file": "28_orthopnoea_pnd.mp3",
+   "key": "orthopnoea_pnd",
+   "text": "بنام عادي على مخدة وحدة، وما بصحى مخنوق."
+  },
+  {
+   "file": "29_claudication.mp3",
+   "key": "claudication",
+   "text": "لا، بمشي عادي."
+  },
+  {
+   "file": "30_neuro_symptoms.mp3",
+   "key": "neuro_symptoms",
+   "text": "لا، إيديّ ورجليّ منيحين، وبشوف وبحكي عادي."
+  },
+  {
+   "file": "31_abdominal_pain.mp3",
+   "key": "abdominal_pain",
+   "text": "لا، بطني ما بيوجعني."
+  },
+  {
+   "file": "32_recent_viral_illness.mp3",
+   "key": "recent_viral_illness",
+   "text": "لا، ما كنت مريض."
+  },
+  {
+   "file": "33_constitutional_symptoms.mp3",
+   "key": "constitutional_symptoms",
+   "text": "لا، وزني زي ما هو، وبالليل بنام عادي."
+  },
+  {
+   "file": "34_past_medical_history.mp3",
+   "key": "past_medical_history",
+   "text": "عندي ضغط وكوليسترول. ما عندي سكري، وعمري ما صار معي جلطة بالقلب."
+  },
+  {
+   "file": "35_hypertension_control.mp3",
+   "key": "hypertension_control",
+   "text": "من شي خمس سنين. وما بقيسه كثير."
+  },
+  {
+   "file": "36_known_heart_disease.mp3",
+   "key": "known_heart_disease",
+   "text": "لا، ولا مرة حدا حكالي إنه عندي إشي بالقلب."
+  },
+  {
+   "file": "37_cardiac_procedures.mp3",
+   "key": "cardiac_procedures",
+   "text": "لا، لا قسطرة ولا شبكة."
+  },
+  {
+   "file": "38_stroke_history.mp3",
+   "key": "stroke_history",
+   "text": "لا، الحمد لله."
+  },
+  {
+   "file": "39_previous_vte.mp3",
+   "key": "previous_vte",
+   "text": "لا، عمري ما صار معي هيك."
+  },
+  {
+   "file": "40_peptic_ulcer_bleeding.mp3",
+   "key": "peptic_ulcer_bleeding",
+   "text": "لا، ما عندي قرحة، ولا صار معي نزيف."
+  },
+  {
+   "file": "41_bleeding_risk.mp3",
+   "key": "bleeding_risk",
+   "text": "لا، ما عندي مشاكل نزيف."
+  },
+  {
+   "file": "42_other_conditions.mp3",
+   "key": "other_conditions",
+   "text": "لا، ما عندي إشي زي هيك."
+  },
+  {
+   "file": "43_previous_surgery.mp3",
+   "key": "previous_surgery",
+   "text": "لا، ولا عملية."
+  },
+  {
+   "file": "44_recent_surgery.mp3",
+   "key": "recent_surgery",
+   "text": "لا، ما عملت عملية ولا نمت بالمستشفى."
+  },
+  {
+   "file": "45_current_medications.mp3",
+   "key": "current_medications",
+   "text": "حبة للضغط وحبة للكوليسترول، ما بتذكر أساميهم."
+  },
+  {
+   "file": "46_medication_adherence.mp3",
+   "key": "medication_adherence",
+   "text": "أغلب الأيام، بس مرات بنسى."
+  },
+  {
+   "file": "47_anticoagulants_antiplatelets.mp3",
+   "key": "anticoagulants_antiplatelets",
+   "text": "لا، لا أسبرين ولا مميّع."
+  },
+  {
+   "file": "48_pde5_inhibitors.mp3",
+   "key": "pde5_inhibitors",
+   "text": "لا، ما باخذ هالحبوب."
+  },
+  {
+   "file": "49_nsaid_otc.mp3",
+   "key": "nsaid_otc",
+   "text": "لا، ما باخذ إشي بدون وصفة."
+  },
+  {
+   "file": "50_drug_allergy.mp3",
+   "key": "drug_allergy",
+   "text": "ما عندي حساسية من أي دوا."
+  },
+  {
+   "file": "51_other_allergies.mp3",
+   "key": "other_allergies",
+   "text": "لا، ولا من الأكل ولا من إشي ثاني."
+  },
+  {
+   "file": "52_family_history_cvd.mp3",
+   "key": "family_history_cvd",
+   "text": "أبوي توفى بجلطة بالقلب وهو عمره اثنين وخمسين."
+  },
+  {
+   "file": "53_family_history_other.mp3",
+   "key": "family_history_other",
+   "text": "أمي معها ضغط. وإخوتي ما عندهم إشي بالقلب، وما حدا غير أبوي مات بدري."
+  },
+  {
+   "file": "54_smoking.mp3",
+   "key": "smoking",
+   "text": "بدخّن عشرين سيجارة باليوم من ثلاثين سنة."
+  },
+  {
+   "file": "55_smoking_other.mp3",
+   "key": "smoking_other",
+   "text": "لا، بس دخان."
+  },
+  {
+   "file": "56_smoking_cessation.mp3",
+   "key": "smoking_cessation",
+   "text": "جرّبت مرة، ورجعت."
+  },
+  {
+   "file": "57_alcohol_drugs.mp3",
+   "key": "alcohol_drugs",
+   "text": "لا بشرب كحول ولا بتعاطى إشي."
+  },
+  {
+   "file": "58_exercise_activity.mp3",
+   "key": "exercise_activity",
+   "text": "بمشي للدكان عادي، بس ما بعمل رياضة."
+  },
+  {
+   "file": "59_functional_status.mp3",
+   "key": "functional_status",
+   "text": "بعمل كل إشي لحالي، وبطلع طابقين عادي."
+  },
+  {
+   "file": "60_diet.mp3",
+   "key": "diet",
+   "text": "باكل من كل إشي، وبحب المالح والدسم."
+  },
+  {
+   "file": "61_stress.mp3",
+   "key": "stress",
+   "text": "الشغل متعب شوي، بس ما صار إشي جديد مضايقني."
+  },
+  {
+   "file": "62_occupation_driving.mp3",
+   "key": "occupation_driving",
+   "text": "موظف، وبسوق سيارتي."
+  },
+  {
+   "file": "63_home_family.mp3",
+   "key": "home_family",
+   "text": "ساكن مع مرتي وولادي، وأنا اللي بصرف عالبيت."
+  },
+  {
+   "file": "64_identity_name.mp3",
+   "key": "identity_name",
+   "text": "أنا أبو أحمد."
+  },
+  {
+   "file": "65_identity_age.mp3",
+   "key": "identity_age",
+   "text": "عمري سبعة وخمسين سنة."
+  },
+  {
+   "file": "66_last_meal.mp3",
+   "key": "last_meal",
+   "text": "أكلت قبل شي ساعتين ثلاثة."
+  },
+  {
+   "file": "67_ideas_concerns_expectations.mp3",
+   "key": "ideas_concerns_expectations",
+   "text": "خايف تكون جلطة مثل أبوي… مين بدو يصرف عالعيلة؟ بدي الوجع يروح."
+  },
+  {
+   "file": "68_patient_questions.mp3",
+   "key": "patient_questions",
+   "text": "بدي أعرف، هاي جلطة؟"
+  },
+  {
+   "file": "69_reply_greeting.mp3",
+   "key": "reply_greeting",
+   "text": "أهلين."
+  },
+  {
+   "file": "70_reply_introduction.mp3",
+   "key": "reply_introduction",
+   "text": "أهلا وسهلا، ما في مشكلة."
+  },
+  {
+   "file": "71_reply_medical_no_answer.mp3",
+   "key": "reply_medical_no_answer",
+   "text": "والله ما بعرف."
+  },
+  {
+   "file": "72_reply_reassurance.mp3",
+   "key": "reply_reassurance",
+   "text": "إن شاء الله خير."
+  },
+  {
+   "file": "73_reply_exam_request.mp3",
+   "key": "reply_exam_request",
+   "text": "آه، ما في مشكلة."
+  },
+  {
+   "file": "74_reply_result_request.mp3",
+   "key": "reply_result_request",
+   "text": "أنا ما معي نتايج."
+  },
+  {
+   "file": "75_reply_telling.mp3",
+   "key": "reply_telling",
+   "text": "ماشي."
+  },
+  {
+   "file": "76_reply_thanks.mp3",
+   "key": "reply_thanks",
+   "text": "يعطيكم العافية."
+  },
+  {
+   "file": "77_reply_off_topic.mp3",
+   "key": "reply_off_topic",
+   "text": "خلّينا نحكي باللي جابني."
+  },
+  {
+   "file": "78_reply_unclear.mp3",
+   "key": "reply_unclear",
+   "text": "ما فهمت السؤال."
+  }
+ ]
+}

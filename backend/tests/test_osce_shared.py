@@ -56,7 +56,7 @@ def ctx():
                               osce.classify_question)
     seed_mod.get_connection = _shared
     osce.get_connection = _shared
-    osce.classify_question = lambda q, pairs: (["pain_onset"], "fact") \
+    osce.classify_question = lambda q, pairs, **kw: (["pain_onset"], "fact") \
         if any(k == "pain_onset" for k, _ in pairs) else ([], "unknown")
     try:
         yield conn

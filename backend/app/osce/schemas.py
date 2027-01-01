@@ -119,6 +119,9 @@ class PostMessageResponse(BaseModel):
     reply: str
     matched_fact_keys: list[str]
     patient_message_id: int
+    # تسمية رسالة الطالب (app/osce/patient_reply.py LABELS). المحطة تعرض سطرًا
+    # إرشاديًا عند exam_request و result_request.
+    label: str | None = None
 
 
 class AudioMessageResponse(BaseModel):
@@ -126,6 +129,19 @@ class AudioMessageResponse(BaseModel):
     reply: str
     matched_fact_keys: list[str]
     patient_message_id: int
+    label: str | None = None
+
+
+class PatientVoicePart(BaseModel):
+    text: str                # النصّ المنطوق في هذا الجزء (لحركة الشفاه)
+
+
+class PatientVoiceResponse(BaseModel):
+    # recorded = ملفات مسجَّلة تُشغَّل بالترتيب من .../voice/{part}؛
+    # generated = الصوت المولَّد للردّ كله من .../audio (كما كان).
+    source: Literal["recorded", "generated"]
+    gap_ms: int = 0          # الوقفة بين جزء وآخر
+    parts: list[PatientVoicePart] = []
 
 
 class WordTiming(BaseModel):

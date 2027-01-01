@@ -1,7 +1,7 @@
 from typing import Annotated
 
-from fastapi import (APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query,
-                     Response, UploadFile)
+from fastapi import (APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Path,
+                     Query, Response, UploadFile)
 from fastapi.concurrency import run_in_threadpool
 
 from app.osce.realtime import hub
@@ -27,6 +27,7 @@ from app.osce.schemas import (
     JoinSessionRequest,
     LiveScoreResponse,
     PanelResponse,
+    PatientVoiceResponse,
     PostMessageRequest,
     PostMessageResponse,
     ProbeAnswerRequest,
@@ -44,6 +45,8 @@ from app.osce.service import (
     create_session,
     get_live_score,
     get_panel,
+    get_patient_voice,
+    get_patient_voice_part,
     get_report,
     get_result,
     get_session_state,
@@ -192,6 +195,7 @@ def send_message(
         "type": "message", "from": session["id"], "input_method": "text",
         "student_text": body.text, "reply": result["reply"],
         "patient_message_id": result["patient_message_id"],
+        "label": result.get("label"),
     }, exclude=session["id"])
     response.headers["Cache-Control"] = "no-store"
     return result
@@ -230,6 +234,7 @@ async def post_audio(
         "type": "message", "from": session["id"], "input_method": "speech",
         "student_text": result["transcript"], "reply": result["reply"],
         "patient_message_id": result["patient_message_id"],
+        "label": result.get("label"),
     }, exclude=session["id"])
     response.headers["Cache-Control"] = "no-store"
     return result
@@ -281,6 +286,44 @@ def read_message_audio(
     return Response(
         content=audio,
         media_type="audio/wav",
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.get(
+    "/sessions/{session_id}/messages/{message_id}/voice",
+    response_model=PatientVoiceResponse,
+    responses={404: {"description": "Session or patient message not found"}},
+)
+def read_message_voice(
+    session_id: int,
+    message_id: int,
+    response: Response,
+    session=Depends(get_student_session),
+):
+    """كيف يُنطَق ردّ المريض: ملفات مسجَّلة بالترتيب، أو الصوت المولَّد (.../audio)."""
+    result = get_patient_voice(session_id, session["id"], message_id)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.get(
+    "/sessions/{session_id}/messages/{message_id}/voice/{part}",
+    responses={
+        200: {"content": {"audio/mpeg": {}}, "description": "Recorded patient voice (MP3)"},
+        404: {"description": "Session, patient message or part not found"},
+    },
+)
+def read_message_voice_part(
+    session_id: int,
+    message_id: int,
+    part: Annotated[int, Path(ge=0, le=9)],
+    session=Depends(get_student_session),
+):
+    audio = get_patient_voice_part(session_id, session["id"], message_id, part)
+    return Response(
+        content=audio,
+        media_type="audio/mpeg",
         headers={"Cache-Control": "no-store"},
     )
 

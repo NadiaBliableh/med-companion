@@ -24,6 +24,7 @@
              needsStartCard } from "./lib/station-modes.mjs";
     import { createPending, createLatest } from "./lib/request-guards.mjs";
     import { createAudioStopper } from "./lib/audio-stop.mjs";
+    import { replyHint, loadRecordedVoice, playParts, createVoiceMeter } from "./lib/patient-voice.mjs";
     import { immersiveVrSupported, createOnceInit } from "./lib/xr-init.mjs";
     import { legend, criticalOn, OUTCOME_AR, OUTCOME_MARK, resultText, resultLine, fmtPoints,
              sectionLabel, itemLabel,
@@ -414,7 +415,9 @@
         analyser.getByteTimeDomainData(ampBuf);
         let sum = 0;
         for (let i = 0; i < ampBuf.length; i++) { const x = (ampBuf[i]-128)/128; sum += x*x; }
-        setMouth(Math.min(0.9, Math.sqrt(sum / ampBuf.length) * 5.5));
+        const open = Math.min(0.9, Math.sqrt(sum / ampBuf.length) * 5.5);
+        setMouth(open);
+        _voiceMeter.frame(open > 0.05);
         rafId = xraf(loop);
       };
       rafId = xraf(loop);
@@ -423,6 +426,10 @@
       if (rafId) { xcaf(rafId); rafId = null; }
       releaseMouth();
     }
+    // قياس حركة الشفاه مقابل الصوت لكل ملف شُغِّل لصوت المريض (lib/patient-voice.mjs).
+    // من الكونسول: window.__voiceDebug() ⇒ آخر الملفات: مدة الملف، مدة التشغيل، مدة حركة الشفاه.
+    const _voiceMeter = createVoiceMeter(() => performance.now());
+    window.__voiceDebug = () => _voiceMeter.rows();
 
     // =====================================================================
     // مزامنة الشفاه العربية: يقود الـ15 viseme من جدول حرف→شكل فموي + بوّابة صمت
@@ -509,6 +516,7 @@
           if (nowMs >= s.t && nowMs < s.t + s.d) { active = s; break; }
         }
         AR_VISEMES.forEach(v => setMT('viseme_' + v, 0));
+        _voiceMeter.frame(!(rms < SILENCE || !active));
         if (rms < SILENCE || !active) {                 // بوّابة الصمت: الفم إلى viseme_sil
           setMT('viseme_sil', 0.25); setMT('jawOpen', 0);
         } else {
@@ -1699,6 +1707,11 @@
       t.appendChild(div); t.scrollTop = t.scrollHeight;
       try { noteChatTurn(role, text, who); } catch (e) {}
     }
+    /** طلب فحص أو نتيجة: سطر قصير باللغتين يقول أين يُنفَّذ في المحطة (المريض لا ينفّذه). */
+    function showReplyHint(label) {
+      const hint = replyHint(label, TALK_LANG);
+      if (hint) addNote(hint);
+    }
     // ملاحظة إجراء (علاج/تصعيد) تظهر في منطقة المحادثة. who = من نفّذه (اختياري).
     function addNote(text, who) {
       const t = transcriptEl(); t.style.display = 'block';
@@ -2190,6 +2203,7 @@
           console.error(e); setStatus("تعذّر الاتصال بالخادم.", true); return;
         }
         addLine('patient', data.reply);
+        showReplyHint(data.label);
         _asking = false;                                // يُسمح بكتابة السؤال التالي أثناء الردّ
         await enqueuePatientAudio(data.patient_message_id, data.reply);
       } finally {
@@ -2202,13 +2216,21 @@
     // صوت كل ردّ يُشغَّل مرّة واحدة فقط على هذا الجهاز، وبالترتيب (ردّ لا يقطع ردًّا).
     const _playedMsgs = new Set();
     let _audioChain = Promise.resolve();
-    function enqueuePatientAudio(messageId, replyText) {
+    function enqueuePatientAudio(messageId, replyText, opts) {
       if (!messageId) { setStatus("جاهز."); return Promise.resolve(); }
-      if (_playedMsgs.has(messageId)) return Promise.resolve();
+      if (_playedMsgs.has(messageId) && !(opts && opts.again)) return Promise.resolve();
       _playedMsgs.add(messageId);
       const tep = _talkEpoch;                          // الطالب بدأ يتكلّم بعدها ⇒ لا يُشغَّل (النص ظاهر)
-      _audioChain = _audioChain.then(() => (tep === _talkEpoch ? playPatientAudio(messageId, replyText) : undefined)).catch(() => {});
+      _audioChain = _audioChain.then(() => (tep === _talkEpoch ? playPatientAudio(messageId, replyText, opts) : undefined)).catch(() => {});
       return _audioChain;
+    }
+    /** سطر الافتتاح بصوت المريض المسجَّل، عند زر «بدء المحطة». حالة بلا صوت مسجَّل: يبقى
+     *  السطر نصًّا كما كان (لا يُولَّد له صوت). */
+    let _openingMsg = null;
+    function speakOpening() {
+      const m = _openingMsg;
+      if (!m || m.id == null) return;
+      enqueuePatientAudio(m.id, m.text, { again: true, recordedOnly: true });
     }
     /** جلب الصوت مع محاولة ثانية عند انقطاع الشبكة: الخادم يحفظ الصوت بعد أول
      *  توليد، فالمحاولة الثانية لا تولّد شيئًا جديدًا. */
@@ -2227,56 +2249,99 @@
       }
     }
 
-    /** يشغّل صوت ردّ المريض، ويُرجع وعدًا ينتهي عند انتهاء الصوت (أو فشله). */
-    async function playPatientAudio(messageId, replyText) {
-      if (!messageId) { setStatus("جاهز."); return; }
-      const sid = sessionId;
-      if (!sid) return;
+    /**
+     * يشغّل ملفًا صوتيًا واحدًا لصوت المريض (ردّ مولَّد كامل، أو جزء مسجَّل) مع حركة الشفاه
+     * لنصّه. حركة الشفاه تبدأ مع الصوت (onplay) وتقف عند نهايته (onended)، فمدتها مدة
+     * الملف نفسه. يُرجع true إن وصل الصوت لآخره، false إن أُوقف أو قوطع.
+     * info = { source, part, of, last }: last = آخر ملف في الردّ.
+     */
+    async function playClip(blob, text, tep, ep, info) {
       let finish; const done = new Promise(res => { finish = res; });
-      const tep = _talkEpoch;                          // بدء الكلام أثناء التحميل ⇒ لا تشغيل
-      const ep = audioEpoch();                         // stopAllAudio أثناء التحميل ⇒ لا تشغيل
+      let ended = false;
+      const url = URL.createObjectURL(blob);
       try {
-        ensureAudio();
-        setStatus("يجهّز الصوت...");
-        const got = await fetchPatientAudio(sid, messageId);
-        if (got.status === 503) { setStatus(SVC_DOWN + " (النص ظاهر فوق)", true); return; }
-        if (got.status !== 200) { setStatus("تعذّر الصوت (" + got.status + ") — النص ظاهر فوق."); return; }
-        const blob = got.blob;
-        const url = URL.createObjectURL(blob);
         player.src = url;
-
         // انتظري بيانات الصوت (المدّة) ثم جهّزي خطّ المزامنة العربية إن لزم
         await new Promise(res => {
           player.onloadedmetadata = res; setTimeout(res, 600);
         });
+        const durS = (player.duration && isFinite(player.duration)) ? player.duration : 0;
         let timeline = null;
         if (lipMode === 'arabic') {
-          const durMs = (player.duration && isFinite(player.duration))
-            ? player.duration * 1000 : Math.max(800, (replyText || '').length * 90);
-          timeline = await buildArTimeline(replyText || '', durMs, blob);
+          const durMs = durS ? durS * 1000 : Math.max(800, (text || '').length * 90);
+          timeline = await buildArTimeline(text || '', durMs, blob);
         }
-        if (ep !== audioEpoch()) { URL.revokeObjectURL(url); return; }
-        if (tep !== _talkEpoch) { URL.revokeObjectURL(url); return; }
+        if (ep !== audioEpoch()) return false;
+        if (tep !== _talkEpoch) return false;
 
         player.onplay = () => {
           isSpeaking = true; setStatus("يتكلّم المريض.");
+          _voiceMeter.start({ source: info.source, part: info.part, of: info.of,
+                              text: text || '', audioMs: durS * 1000 });
           if (lipMode === 'arabic' && timeline) startArLipLoop(timeline);
           else startLipLoop();                           // حسب الصوت (loudness)
-          maybeGesture();                                // إيماءة خفيفة كل 2–3 ردود
+          if (!info.part) maybeGesture();                // إيماءة خفيفة كل 2–3 ردود
         };
         player.onended = () => {
           isSpeaking = false; cancelLipLoop(); cancelArLipLoop();
-          setStatus("جاهز. يمكن طرح سؤال آخر."); URL.revokeObjectURL(url);
+          _voiceMeter.end('ended');
+          ended = true;
+          if (info.last) setStatus("جاهز. يمكن طرح سؤال آخر.");
           finish();
         };
-        player.onerror = () => { isSpeaking = false; cancelLipLoop(); cancelArLipLoop(); finish(); };
+        player.onerror = () => {
+          isSpeaking = false; cancelLipLoop(); cancelArLipLoop();
+          _voiceMeter.end('stopped'); finish();
+        };
         await player.play();
         // احتياط: لو لم يصل حدث الانتهاء (تبويب بالخلفية/خطأ) لا نعلّق الدور للأبد.
-        const capMs = ((player.duration && isFinite(player.duration)) ? player.duration : 20) * 1000 + 4000;
+        const capMs = (durS || 20) * 1000 + 4000;
         await Promise.race([done, new Promise(res => setTimeout(res, capMs))]);
+        return ended;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    /**
+     * يشغّل صوت ردّ المريض، ويُرجع وعدًا ينتهي عند انتهاء الصوت (أو فشله).
+     * الخادم يقول كيف يُنطَق الردّ: ملفات مسجَّلة تُشغَّل واحدًا بعد الآخر بوقفة قصيرة، أو
+     * الصوت المولَّد للردّ كله كما كان. لا صوتان في ردّ واحد (lib/patient-voice.mjs).
+     * opts.recordedOnly: لا صوت مولَّد إن لم يوجد تسجيل (سطر الافتتاح).
+     */
+    async function playPatientAudio(messageId, replyText, opts) {
+      if (!messageId) { setStatus("جاهز."); return; }
+      const sid = sessionId;
+      if (!sid) return;
+      const recordedOnly = !!(opts && opts.recordedOnly);
+      const tep = _talkEpoch;                          // بدء الكلام أثناء التحميل ⇒ لا تشغيل
+      const ep = audioEpoch();                         // stopAllAudio أثناء التحميل ⇒ لا تشغيل
+      const alive = () => ep === audioEpoch() && tep === _talkEpoch && sid === sessionId;
+      try {
+        ensureAudio();
+        if (!recordedOnly) setStatus("يجهّز الصوت...");
+        const recorded = await loadRecordedVoice(
+          API_BASE + `/osce/sessions/${sid}/messages/${messageId}`,
+          (u) => apiFetch(u, { headers: authHeader() }));
+        if (!alive()) return;
+        if (recorded) {
+          await playParts(recorded.parts, recorded.gapMs, {
+            playOne: (p, i, last) => playClip(p.blob, p.text, tep, ep,
+              { source: 'recorded', part: i, of: recorded.parts.length, last }),
+            wait: (ms) => new Promise(res => setTimeout(res, ms)),
+            alive,
+          });
+          return;
+        }
+        if (recordedOnly) return;
+        const got = await fetchPatientAudio(sid, messageId);
+        if (got.status === 503) { setStatus(SVC_DOWN + " (النص ظاهر فوق)", true); return; }
+        if (got.status !== 200) { setStatus("تعذّر الصوت (" + got.status + ") — النص ظاهر فوق."); return; }
+        await playClip(got.blob, replyText, tep, ep, { source: 'generated', part: 0, of: 1, last: true });
       } catch (e) {
         console.warn(e); isSpeaking = false; cancelLipLoop(); cancelArLipLoop();
-        setStatus("تعذّر تشغيل الصوت — النص ظاهر فوق.");
+        if (_voiceMeter.active) _voiceMeter.end('error');
+        if (!recordedOnly) setStatus("تعذّر تشغيل الصوت — النص ظاهر فوق.");
       }
     }
 
@@ -2383,6 +2448,8 @@
       setPeople(st.participants);
       document.getElementById('transcript').innerHTML = '';
       try { _chatTurns.length = 0; } catch (e) {}
+      const first = (st.messages || [])[0];
+      _openingMsg = first && first.speaker === 'patient' ? first : null;       // سطر الافتتاح
       (st.messages || []).forEach(m => {
         if (m.speaker === 'patient' && m.id != null) _playedMsgs.add(m.id);   // قديمة: لا تُشغَّل
         addLine(m.speaker === 'student' ? 'user' : 'patient', m.text, m.actor_student_id);
@@ -2442,6 +2509,7 @@
         modeClock.start(sid, sessionMode, out.elapsed_seconds, _examMinutes);   // الساعة من الآن
         startModeTicker();
         overlay().hidden = true;
+        if (out.started) speakOpening();               // هذا الزر بدأ المحطة: المريض يقول سطر الافتتاح
         if (!VR_MODE) { try { document.getElementById('chatInput').focus(); } catch (e) {} }
       } catch (e) {
         console.error(e);
@@ -2597,6 +2665,7 @@
       try { player.pause(); } catch (e) {}
       try { player.currentTime = 0; } catch (e) {}
       if (release) { try { release(); } catch (e) {} }
+      if (_voiceMeter.active) _voiceMeter.end('stopped');
     }
     const _audioStopper = createAudioStopper([
       { name: 'stethoscope', run: stethSilence },
@@ -2777,6 +2846,7 @@
         case 'message':                                   // زميل سأل المريض
           addLine('user', m.student_text, m.from);
           addLine('patient', m.reply);
+          showReplyHint(m.label);
           _remotePatient++; updateTalkUi();
           enqueuePatientAudio(m.patient_message_id, m.reply)
             .finally(() => { _remotePatient = Math.max(0, _remotePatient - 1); updateTalkUi(); });
@@ -3983,6 +4053,7 @@
       } catch (e) { console.error(e); return { ok: false, retry: true }; }
       addLine('user', data.transcript);
       addLine('patient', data.reply);
+      showReplyHint(data.label);
       // الدور يبقى لي حتى ينتهي ردّ المريض (كما كان)، والزر يرجع جاهزًا فورًا.
       _floorUses++;
       Promise.resolve(enqueuePatientAudio(data.patient_message_id, data.reply))

@@ -91,7 +91,7 @@ def ctx(model=None, enabled=True):
              grader._post_json, settings.ai_grader_enabled, settings.groq_api_key)
     seed_mod.get_connection = _shared
     osce.get_connection = _shared
-    osce.classify_question = lambda q, pairs: ([], "unknown")     # no patient brain call
+    osce.classify_question = lambda q, pairs, **kw: ([], "unknown")   # no patient brain call
     grader._post_json = model or FakeModel(lambda p: [])
     settings.ai_grader_enabled = enabled
     settings.groq_api_key = SecretStr("test-key-not-real")
@@ -336,7 +336,7 @@ def test_rubric_suggestions_and_score_untouched():
         check("request: no student name, no ids, no diagnosis, no patient reply",
               "Zed" not in blob and "Uniquename" not in blob and f'"{a}"' not in blob
               and "student_id" not in blob and "STEMI" not in blob
-              and osce.UNKNOWN_REPLY not in blob)
+              and osce.patient_reply.FIXED_REPLIES["unclear"] not in blob)
 
         rows = {r["criterion_key"]: r for r in _items(conn, _reviews(conn, sid)[0]["id"])}
         got = {k: (r["model_verdict"], r["final_verdict"], r["reason_code"], r["suggestion"])

@@ -53,7 +53,7 @@
       "category": "social_history",
       "fact_key": "occupation",
       "fact_value": "Retired carpenter",
-      "patient_answer": "كنت نجّار، وهلأ متقاعد."
+      "patient_answer": "كنت نجّار، وهسّا متقاعد."
     },
     {
       "category": "presenting_history",
@@ -65,7 +65,7 @@
       "category": "presenting_history",
       "fact_key": "sob_onset",
       "fact_value": "Breathlessness on exertion, gradually worse over 6 months; now stops after about 50 m on the flat or one flight of stairs; none at rest",
-      "patient_answer": "بلّش من شي ست شهور شوي شوي. هلأ بمشي شي خمسين متر أو بطلع درج واحد وبوقف آخد نفسي. وأنا قاعد مرتاح."
+      "patient_answer": "بلّش من شي ست شهور شوي شوي. هسّا بمشي شي خمسين متر أو بطلع درج واحد وبوقف آخد نفسي. وأنا قاعد مرتاح."
     },
     {
       "category": "presenting_history",

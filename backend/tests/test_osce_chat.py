@@ -25,11 +25,15 @@ try:  # السماح بطباعة العربية على console بترميز cp1
 except Exception:  # noqa: BLE001
     pass
 
+from pydantic import SecretStr  # noqa: E402
+
 from app.config import settings  # noqa: E402
+from app.osce import patient_reply  # noqa: E402
 from app.osce import service as osce  # noqa: E402
 from seeds import seed_case as seed_mod  # noqa: E402
 
 TEST_DB = os.environ.get("MED_TEST_DB", "med_companion_test")
+REAL_GROQ_CHAT = osce._groq_chat  # الدالة الحقيقية، لاختبار المهلة (الشبكة مستبدَلة تحتها)
 SEED_FILE = seed_mod.DEFAULT_SEED
 
 
@@ -151,8 +155,8 @@ def test_unknown_question_fixed_reply():
         uid = _mk_student(conn, "Unknown Q")
         sess = osce.create_session(uid, _case_id(conn))
         out = osce.post_message(sess["session_id"], uid, "شو رأيك بالطقس؟")
-        check("fixed reply for unknown", out["reply"] == osce.UNKNOWN_REPLY,
-              out["reply"])
+        check("fixed reply for unknown (old label) = the neutral 'unclear' reply",
+              out["reply"] == patient_reply.FIXED_REPLIES["unclear"], out["reply"])
         check("no matched keys", out["matched_fact_keys"] == [],
               out["matched_fact_keys"])
         check("phrasing NOT called", fake.phrasing_calls == [],
@@ -177,25 +181,249 @@ def test_single_fact_is_verbatim_no_phrasing():
               len(fake.phrasing_calls))
 
 
-def test_two_facts_phrasing_no_secrets():
-    # حقيقتان -> مكالمة صياغة؛ البرومبت يحوي الإجابات ولا يحوي أسرارًا.
+def test_two_facts_joined_no_second_call():
+    # حقيقتان -> الإجابتان المخزّنتان حرفيًا بالترتيب، بمكالمة واحدة للموديل فقط.
     fake = FakeGroq(classifier={"fact_keys": ["pain_site", "sweating"],
-                                "kind": "fact"})
+                                "label": "fact"})
     with ctx(fake) as conn:
         uid = _mk_student(conn, "No Secrets")
         sess = osce.create_session(uid, _case_id(conn))
-        osce.post_message(sess["session_id"], uid, "وين الوجع وبتعرق؟")
-        check("phrasing called once", len(fake.phrasing_calls) == 1,
-              len(fake.phrasing_calls))
-        blob = json.dumps(fake.phrasing_calls[0]["messages"], ensure_ascii=False)
+        ans = _answers(conn, sess["session_id"])
+        out = osce.post_message(sess["session_id"], uid, "وين الوجع وبتعرق؟")
+        check("two facts -> stored answers joined word for word, in the order asked",
+              out["reply"] == ans["pain_site"] + " " + ans["sweating"], out["reply"])
+        check("one model call only (no phrasing call)",
+              len(fake.calls) == 1 and fake.phrasing_calls == [], len(fake.calls))
+        blob = json.dumps(fake.calls[0]["messages"], ensure_ascii=False)
         check("prompt has no expected_diagnosis",
               "Anterior STEMI (LAD)" not in blob and "STEMI" not in blob, blob[:80])
         rubric_texts = ["Diagnoses anterior STEMI", "Aspirin 300 mg immediately",
                         "Introduces self", "secondary prevention"]
         check("prompt has no rubric text",
               [t for t in rubric_texts if t in blob] == [], "")
-        check("prompt includes matched patient_answer (بنص صدري)",
-              "بنص صدري" in blob, "missing matched answer")
+        check("prompt has no stored Arabic answer (the model never sees them)",
+              ans["pain_site"] not in blob and ans["sweating"] not in blob, "")
+
+
+def test_join_three_at_most_and_no_duplicates():
+    fake = FakeGroq(classifier={"fact_keys": [
+        "sweating", "pain_site", "sweating", "not_a_real_key", "smoking",
+        "pain_onset", "pain_site"], "label": "fact"})
+    with ctx(fake) as conn:
+        uid = _mk_student(conn, "Join Three")
+        sess = osce.create_session(uid, _case_id(conn))
+        ans = _answers(conn, sess["session_id"])
+        out = osce.post_message(sess["session_id"], uid, "سؤال طويل")
+        check("repeated and unknown keys dropped, three answers at most, order kept",
+              out["reply"] == " ".join(
+                  [ans["sweating"], ans["pain_site"], ans["smoking"]]), out["reply"])
+        check("saved keys = the keys that were answered, and only those",
+              out["matched_fact_keys"] == ["sweating", "pain_site", "smoking"]
+              and _saved_keys(conn, sess["session_id"]) == out["matched_fact_keys"],
+              out["matched_fact_keys"])
+        check("every part of the reply is a stored answer of the case",
+              all(p in ans.values() for p in (ans["sweating"], ans["pain_site"],
+                                              ans["smoking"]))
+              and out["reply"].count(ans["sweating"]) == 1, "")
+
+
+def test_every_label_has_its_fixed_reply():
+    expected = {
+        "greeting": "أهلين.",
+        "introduction": "أهلا وسهلا، ما في مشكلة.",
+        "medical_no_answer": "والله ما بعرف.",
+        "reassurance": "إن شاء الله خير.",
+        "exam_request": "آه، ما في مشكلة.",
+        "result_request": "أنا ما معي نتايج.",
+        "telling": "ماشي.",
+        "thanks": "يعطيكم العافية.",
+        "off_topic": "خلّينا نحكي باللي جابني.",
+        "unclear": "ما فهمت السؤال.",
+    }
+    check("fixed replies are exactly the agreed texts",
+          patient_reply.FIXED_REPLIES == expected, patient_reply.FIXED_REPLIES)
+    check("labels = fact + the ten fixed replies + wrong_name",
+          set(patient_reply.LABELS) == set(expected) | {"fact", "wrong_name"},
+          patient_reply.LABELS)
+    for label, text in expected.items():
+        fake = FakeGroq(classifier={"fact_keys": [], "label": label})
+        with ctx(fake) as conn:
+            uid = _mk_student(conn, "Label " + label)
+            sess = osce.create_session(uid, _case_id(conn))
+            out = osce.post_message(sess["session_id"], uid, "رسالة")
+            note = _reply_notes(conn, sess["session_id"])
+            check(f"{label}: fixed reply, nothing recorded as asked, label returned",
+                  out["reply"] == text and out["matched_fact_keys"] == []
+                  and out["label"] == label, out)
+            check(f"{label}: label saved with the student's message",
+                  len(note) == 1 and note[0]["label"] == label
+                  and note[0]["message_id"] == _student_ids(conn, sess["session_id"])[-1],
+                  note)
+    check("no fixed reply is a denial (a missing fact never becomes 'no')",
+          not any(t.startswith(("لا", "لأ")) for t in expected.values()), "")
+
+
+def test_medical_no_answer_never_no():
+    # سؤال طبي معقول بلا حقيقة مخزّنة: «والله ما بعرف»، ولا يصير «لا».
+    fake = FakeGroq(classifier={"fact_keys": ["not_a_real_key"],
+                                "label": "medical_no_answer"})
+    with ctx(fake) as conn:
+        uid = _mk_student(conn, "No Answer")
+        sess = osce.create_session(uid, _case_id(conn))
+        out = osce.post_message(sess["session_id"], uid, "سؤال طبي بلا إجابة مخزّنة")
+        check("medical_no_answer -> 'I don't know', no key",
+              out["reply"] == "والله ما بعرف." and out["matched_fact_keys"] == [], out)
+    # المصنّف قال fact لكن بلا مفتاح من هذه الحالة -> «ما فهمت السؤال» (لا إجابة مخترعة)
+    fake = FakeGroq(classifier={"fact_keys": ["not_a_real_key"], "label": "fact"})
+    with ctx(fake) as conn:
+        uid = _mk_student(conn, "Fact No Key")
+        sess = osce.create_session(uid, _case_id(conn))
+        out = osce.post_message(sess["session_id"], uid, "سؤال")
+        note = _reply_notes(conn, sess["session_id"])[0]
+        check("'fact' with no key of this case -> 'unclear' reply",
+              out["reply"] == "ما فهمت السؤال." and out["label"] == "unclear"
+              and note.get("model_label") == "fact", (out, note))
+
+
+def test_summary_records_nothing():
+    # ملخّص يذكر حقائق: لا تُسجَّل كأسئلة حتى لو أعاد المصنّف مفاتيحها.
+    fake = FakeGroq(classifier={"fact_keys": ["pain_onset", "pain_radiation"],
+                                "label": "telling"})
+    with ctx(fake) as conn:
+        uid = _mk_student(conn, "Summary")
+        sess = osce.create_session(uid, _case_id(conn))
+        out = osce.post_message(sess["session_id"], uid,
+                                "يعني الوجع بلّش قبل ساعة وبروح على الفك، صح؟")
+        check("summary -> 'ماشي.' and no fact recorded as asked",
+              out["reply"] == "ماشي." and out["matched_fact_keys"] == []
+              and _saved_keys(conn, sess["session_id"]) == [], out)
+        live = osce.get_live_score(sess["session_id"], uid)
+        earned = [i["key"] for i in _live_items(live) if i["status"] == "earned"
+                  and i["key"] in ("hx_onset", "hx_radiation")]
+        check("summary earns no history mark", earned == [], earned)
+
+
+def test_wrong_name_says_the_name_not_counted():
+    fake = FakeGroq(classifier={"fact_keys": ["identity_name"], "label": "wrong_name"})
+    with ctx(fake) as conn:
+        uid = _mk_student(conn, "Wrong Name")
+        sess = osce.create_session(uid, _case_id(conn))
+        ans = _answers(conn, sess["session_id"])
+        out = osce.post_message(sess["session_id"], uid, "كيفك يا أبو محمد؟")
+        check("wrong name -> the stored identity_name answer, not counted as asked",
+              out["reply"] == ans["identity_name"] and out["matched_fact_keys"] == []
+              and out["label"] == "wrong_name", out)
+    fake = FakeGroq(classifier={"fact_keys": ["pain_site"], "label": "wrong_name"})
+    with ctx(fake) as conn:
+        uid = _mk_student(conn, "Wrong Name Q")
+        sess = osce.create_session(uid, _case_id(conn))
+        ans = _answers(conn, sess["session_id"])
+        out = osce.post_message(sess["session_id"], uid, "يا أبو محمد، وين الوجع؟")
+        check("wrong name with a question -> the name, then the answer; only the "
+              "question is counted",
+              out["reply"] == ans["identity_name"] + " " + ans["pain_site"]
+              and out["matched_fact_keys"] == ["pain_site"], out)
+
+
+def test_allergy_safety_net():
+    cases = [
+        # (label, keys from the classifier, message, expected saved keys)
+        ("medical_no_answer", [], "عندك حساسية من أي دوا؟", ["drug_allergy"]),
+        ("unclear", [], "any allergies?", ["drug_allergy"]),
+        ("fact", ["current_medications"], "شو أدويتك وبتتحسّس من إشي؟",
+         ["current_medications", "drug_allergy"]),
+        ("fact", ["pain_site", "sweating", "smoking"], "... وعندك حساسيه؟",
+         ["pain_site", "sweating", "drug_allergy"]),
+        # المصنّف أعاد حقيقة حساسية: لا إضافة
+        ("fact", ["other_allergies"], "عندك حساسية من الأكل؟", ["other_allergies"]),
+        ("fact", ["drug_allergy"], "عندك حساسية من الأسبرين؟", ["drug_allergy"]),
+        # ليست سؤالًا (ملخّص/خطة): لا إضافة
+        ("telling", [], "منيح إنه ما عندك حساسية، رح أعطيك أسبرين", []),
+        # بلا كلمة حساسية: لا إضافة
+        ("medical_no_answer", [], "بتاخذ فيتامينات؟", []),
+    ]
+    for label, keys, message, want in cases:
+        fake = FakeGroq(classifier={"fact_keys": keys, "label": label})
+        with ctx(fake) as conn:
+            uid = _mk_student(conn, "Allergy Net")
+            sess = osce.create_session(uid, _case_id(conn))
+            ans = _answers(conn, sess["session_id"])
+            out = osce.post_message(sess["session_id"], uid, message)
+            note = _reply_notes(conn, sess["session_id"])[0]
+            added = "drug_allergy" in want and "drug_allergy" not in keys
+            check(f"allergy net [{label} {keys}] -> {want}",
+                  out["matched_fact_keys"] == want
+                  and (not want or out["reply"] == " ".join(ans[k] for k in want))
+                  and bool(note.get("allergy_net")) == added, (out, note))
+    # العنصر الحرج: سؤال الحساسية الذي فات المصنّف يُحتسب قبل الأسبرين
+    fake = FakeGroq(classifier={"fact_keys": [], "label": "unclear"})
+    with ctx(fake) as conn:
+        uid = _mk_student(conn, "Allergy Before Aspirin")
+        sess = osce.create_session(uid, _case_id(conn))
+        osce.post_message(sess["session_id"], uid, "في عندك حساسية؟")
+        osce.post_action(sess["session_id"], uid, "intervention", "aspirin_300")
+        live = osce.get_live_score(sess["session_id"], uid)
+        item = [i for i in _live_items(live)
+                if i["key"] == "sf_allergy_before_aspirin"]
+        check("missed allergy question still earns 'allergy before aspirin'",
+              item and item[0]["status"] == "earned", item)
+
+
+def test_previous_exchange_goes_to_the_classifier():
+    fake = FakeGroq(classifier={"fact_keys": ["pain_site"], "label": "fact"})
+    with ctx(fake) as conn:
+        uid = _mk_student(conn, "Follow Up")
+        sess = osce.create_session(uid, _case_id(conn))
+        ans = _answers(conn, sess["session_id"])
+        osce.post_message(sess["session_id"], uid, "وين الوجع بالضبط؟")
+        first = fake.calls[0]["messages"][1]["content"]
+        check("first message: the opening line is the only context",
+              "Previous exchange (context only)" in first
+              and "Patient: " + ans["presenting_complaint"] in first
+              and "Student: " not in first, first[-300:])
+        osce.post_message(sess["session_id"], uid, "من متى؟")
+        user = fake.calls[1]["messages"][1]["content"]
+        check("follow-up: last student message and patient reply are given as context",
+              "Student: وين الوجع بالضبط؟" in user
+              and "Patient: " + ans["pain_site"] in user
+              and user.rstrip().endswith("New student message:\nمن متى؟"), user[-300:])
+        check("the patient's name is given (to spot a wrong name)",
+              "Patient's name: أبو أحمد" in user, user[:60])
+        check("context is the previous exchange only, not the whole conversation",
+              ans["presenting_complaint"] not in user, "")
+
+
+def test_timeout_while_reading_is_503():
+    # مهلة أثناء قراءة ردّ Groq (ليست URLError) كانت تخرج 500؛ الآن 503 بلا حفظ.
+    class _Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            raise TimeoutError("The read operation timed out")
+
+    with ctx(FakeGroq()) as conn:
+        uid = _mk_student(conn, "Read Timeout")
+        sess = osce.create_session(uid, _case_id(conn))
+        real_chat, real_open, real_key = (REAL_GROQ_CHAT, osce.urllib.request.urlopen,
+                                          settings.groq_api_key)
+        osce._groq_chat = real_chat
+        osce.urllib.request.urlopen = lambda *a, **k: _Resp()
+        settings.groq_api_key = SecretStr("test-key-not-real")
+        code = None
+        try:
+            osce.post_message(sess["session_id"], uid, "وين الوجع؟")
+        except HTTPException as e:
+            code = e.status_code
+        finally:
+            osce.urllib.request.urlopen = real_open
+            settings.groq_api_key = real_key
+        check("timeout while reading the model's answer -> 503", code == 503, code)
+        check("nothing saved after the timeout",
+              len(_seqs(conn, sess["session_id"])) == 1, "")
 
 
 def test_greeting_fixed_reply():
@@ -205,7 +433,7 @@ def test_greeting_fixed_reply():
         sess = osce.create_session(uid, _case_id(conn))
         out = osce.post_message(sess["session_id"], uid, "أهلين كيفك؟")
         check("greeting -> fixed greeting reply",
-              out["reply"] == osce.GREETING_REPLY, out["reply"])
+              out["reply"] == patient_reply.FIXED_REPLIES["greeting"], out["reply"])
         check("greeting: no phrasing call", fake.phrasing_calls == [],
               len(fake.phrasing_calls))
 
@@ -257,6 +485,37 @@ def test_sequence_increments_three_turns():
                            "patient", "student", "patient"], speakers)
 
 
+def _live_items(live):
+    return [i for s in live["sections"] for i in s["items"]]
+
+
+def _answers(conn, session_id):
+    return {r["fact_key"]: r["patient_answer"] for r in conn.execute(
+        "SELECT fact_key, patient_answer FROM public.case_facts WHERE "
+        "case_version_id=(SELECT case_version_id FROM public.osce_sessions "
+        "WHERE id=%s);", (session_id,)).fetchall()}
+
+
+def _saved_keys(conn, session_id):
+    return conn.execute(
+        "SELECT matched_fact_keys FROM public.session_messages WHERE session_id=%s "
+        "AND speaker='student' ORDER BY sequence_number DESC LIMIT 1;",
+        (session_id,)).fetchone()["matched_fact_keys"]
+
+
+def _student_ids(conn, session_id):
+    return [r["id"] for r in conn.execute(
+        "SELECT id FROM public.session_messages WHERE session_id=%s "
+        "AND speaker='student' ORDER BY sequence_number;", (session_id,)).fetchall()]
+
+
+def _reply_notes(conn, session_id):
+    return [r["action_details"] for r in conn.execute(
+        "SELECT action_details FROM public.session_actions WHERE session_id=%s "
+        "AND action_type='note_added' AND action_details->>'kind'=%s ORDER BY id;",
+        (session_id, osce.REPLY_NOTE)).fetchall()]
+
+
 def _case_id(conn):
     seed_mod.seed_case(SEED_FILE)
     return conn.execute(
@@ -274,7 +533,15 @@ def run():
     test_unknown_key_dropped()
     test_unknown_question_fixed_reply()
     test_single_fact_is_verbatim_no_phrasing()
-    test_two_facts_phrasing_no_secrets()
+    test_two_facts_joined_no_second_call()
+    test_join_three_at_most_and_no_duplicates()
+    test_every_label_has_its_fixed_reply()
+    test_medical_no_answer_never_no()
+    test_summary_records_nothing()
+    test_wrong_name_says_the_name_not_counted()
+    test_allergy_safety_net()
+    test_previous_exchange_goes_to_the_classifier()
+    test_timeout_while_reading_is_503()
     test_greeting_fixed_reply()
     test_other_students_session_404()
     test_groq_failure_503_no_save()

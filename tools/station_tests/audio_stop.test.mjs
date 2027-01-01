@@ -240,10 +240,22 @@ test('page: every way of leaving calls stopAllAudio', () => {
 });
 
 test('page: audio fetched before a stop is not played after it', () => {
-  for (const name of ['playPatientAudio', 'probeSpeak']) {
-    const body = STATION_HTML.slice(STATION_HTML.indexOf('function ' + name + '('),
-      STATION_HTML.indexOf('function ' + name + '(') + 3500);
-    assert.match(body, /const ep = audioEpoch\(\);/, name);
-    assert.match(body, /if \(ep !== audioEpoch\(\)\)[\s\S]*await player\.play\(\)/, name);
+  const slice = (name) => STATION_HTML.slice(STATION_HTML.indexOf('function ' + name + '('),
+    STATION_HTML.indexOf('function ' + name + '(') + 3500);
+  {
+    const body = slice('probeSpeak');
+    assert.match(body, /const ep = audioEpoch\(\);/, 'probeSpeak');
+    assert.match(body, /if \(ep !== audioEpoch\(\)\)[\s\S]*await player\.play\(\)/, 'probeSpeak');
   }
+  // صوت المريض: playPatientAudio يأخذ الـepoch قبل التحميل ويمرّره إلى playClip (ملف واحد:
+  // الردّ المولَّد كله أو جزء مسجَّل)، وplayClip يفحصه قبل التشغيل. وبين الأجزاء المسجَّلة
+  // يفحصه playParts عبر alive.
+  const patient = slice('playPatientAudio');
+  assert.match(patient, /const ep = audioEpoch\(\);/, 'playPatientAudio');
+  assert.match(patient, /const alive = \(\) => ep === audioEpoch\(\)/, 'playPatientAudio');
+  assert.match(patient, /if \(!alive\(\)\) return;/, 'playPatientAudio');
+  assert.equal((patient.match(/playClip\([^)]*, tep, ep,/g) || []).length, 2,
+    'the recorded and the generated voice both pass the epoch to playClip');
+  assert.match(slice('playClip'),
+    /if \(ep !== audioEpoch\(\)\) return false;[\s\S]*await player\.play\(\)/, 'playClip');
 });

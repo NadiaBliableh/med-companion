@@ -30,8 +30,8 @@ from app.config import settings
 from app.database import get_connection
 from psycopg.types.json import Json
 
-from app.osce import (ai_grader, auscultation, history_review, probe, protocol,
-                      treatments, voices)
+from app.osce import (ai_grader, auscultation, history_review, patient_reply,
+                      probe, protocol, recorded_voice, treatments, voices)
 from app.osce.scoring import evaluate, final_result, treatment_deductions
 
 # تحت uvicorn.error حتى يظهر في سجلات الخادم (docker compose logs api) بمستوى
@@ -116,13 +116,10 @@ GROQ_REASONING_EFFORT = "low"
 # حدّ أمان لطول نص TTS. Groq لا يوثّق حدًّا صريحًا؛ وردود المريض جملة-جملتين
 # فنادرًا ما يُفعَّل. يُقصّ النص عند هذا الحدّ قبل الإرسال.
 TTS_MAX_CHARS = 280
-# ردّ عند عدم الفهم: "مش فاهم" (طلب توضيح) وليس "ما بعرف" (الذي يوحي أن المريض نسي).
-UNKNOWN_REPLY = "مش فاهم عليك يا دكتور، شو قصدك؟"
-# نفس الردّ بصيغة المريضة (patient_sex = female).
-UNKNOWN_REPLY_FEMALE = "مش فاهمة عليك يا دكتور، شو قصدك؟"
-GREETING_REPLY = "أهلين يا دكتور."
-_KINDS = {"fact", "greeting", "small_talk", "unknown"}
+# الردود الثابتة وتسميات رسالة الطالب في app/osce/patient_reply.py.
 _HISTORY_LIMIT = 6
+# نوع ملاحظة session_actions التي تحفظ تسمية كل رسالة طالب (بلا تغيير في المخطط).
+REPLY_NOTE = "patient_reply"
 
 
 class GroqUnavailable(Exception):
@@ -182,7 +179,10 @@ def _groq_chat(messages, *, temperature, json_mode, model):
         with urllib.request.urlopen(req, timeout=30) as resp:
             out = json.loads(resp.read())
         return out["choices"][0]["message"]["content"]
-    except (urllib.error.URLError, KeyError, IndexError, ValueError) as exc:
+    except (OSError, http.client.HTTPException, KeyError, IndexError, TypeError,
+            ValueError) as exc:
+        # OSError يشمل URLError والمهلة وانقطاع الاتصال أثناء قراءة الردّ (كانت
+        # المهلة أثناء القراءة تفلت كخطأ 500 بدل 503).
         raise GroqUnavailable(str(exc)) from exc
 
 
@@ -278,7 +278,8 @@ def _groq_transcribe(audio_bytes, filename, content_type, prompt=None):
         with urllib.request.urlopen(req, timeout=60) as resp:
             out = json.loads(resp.read())
         return out.get("text", "")
-    except (urllib.error.URLError, KeyError, ValueError) as exc:
+    except (OSError, http.client.HTTPException, AttributeError, KeyError,
+            ValueError) as exc:  # OSError: المهلة أثناء القراءة أيضًا ⇒ 503 لا 500
         raise GroqUnavailable(str(exc)) from exc
 
 
@@ -305,91 +306,30 @@ def _groq_transcribe_words(audio_bytes, filename, content_type):
         with urllib.request.urlopen(req, timeout=60) as resp:
             out = json.loads(resp.read())
         return out.get("words", []) or []
-    except (urllib.error.URLError, KeyError, ValueError) as exc:
+    except (OSError, http.client.HTTPException, AttributeError, KeyError,
+            ValueError) as exc:  # OSError: المهلة أثناء القراءة أيضًا ⇒ 503 لا 500
         raise GroqUnavailable(str(exc)) from exc
 
 
 # ---------------------------------------------------------------------------
-# مكالمتا الـLLM (تبنيان الرسائل ثم تناديان _groq_chat)
+# مكالمة الـLLM الوحيدة في المحادثة: المصنّف (يختار ولا يكتب ردّ المريض)
 # ---------------------------------------------------------------------------
-def classify_question(question, fact_pairs):
-    """تُرجع (fact_keys, kind). fact_pairs = [(fact_key, fact_value), ...]."""
-    facts_block = "\n".join(f"- {k}: {v}" for k, v in fact_pairs)
-    # مثال «وين الوجع؟» يُذكر فقط إذا الحالة فيها هذه المعلومة (لا مفاتيح
-    # حالة بعينها في نص التعليمات العام).
-    pain_example = (
-        '- "وين الوجع؟" -> {"fact_keys": ["pain_site"], "kind": "fact"}\n'
-        if any(k == "pain_site" for k, _ in fact_pairs) else "")
-    system = (
-        "You label a medical student's message in an OSCE history-taking "
-        "station. You are given the available clinical facts as "
-        "`fact_key: fact_value`. Decide which facts the student is asking "
-        "about. Respond ONLY with JSON of the exact shape "
-        '{"fact_keys": [..], "kind": "fact|greeting|small_talk|unknown"}. '
-        "Use fact_key values exactly as given; use [] when none apply. "
-        "kind: 'fact' when asking about one or more facts. 'greeting' ONLY for "
-        "a pure hello with no real question (e.g. 'أهلين كيفك'). 'small_talk' "
-        "for chit-chat, 'unknown' otherwise. A question that asks for a fact "
-        "(name, age, symptom...) is 'fact', NOT 'greeting'.\n"
-        "IMPORTANT: an OPEN opening question that does not name a specific "
-        "symptom maps to ['presenting_complaint'] ONLY — never to facts "
-        "about a specific symptom, its site or its onset.\n"
-        "Examples:\n"
-        '- "شو اسمك؟" -> {"fact_keys": ["identity_name"], "kind": "fact"}\n'
-        '- "كم عمرك؟" -> {"fact_keys": ["identity_age"], "kind": "fact"}\n'
-        '- "شو صار معك؟" -> {"fact_keys": ["presenting_complaint"], "kind": "fact"}\n'
-        '- "كيف صارت معك؟" -> {"fact_keys": ["presenting_complaint"], "kind": "fact"}\n'
-        '- "احكيلي شو بتشكي" -> {"fact_keys": ["presenting_complaint"], "kind": "fact"}\n'
-        '- "شو اللي جابك عالطوارئ؟" -> {"fact_keys": ["presenting_complaint"], "kind": "fact"}\n'
-        + pain_example +
-        '- "أهلين كيفك؟" -> {"fact_keys": [], "kind": "greeting"}'
-    )
-    user = f"Available facts:\n{facts_block}\n\nStudent message:\n{question}"
+def classify_question(question, fact_pairs, previous=None, patient_name=None):
+    """تُرجع (fact_keys, label). fact_pairs = [(fact_key, fact_value), ...].
+
+    previous = (آخر رسالة طالب أو None، آخر ردّ مريض): سياق فقط لفهم سؤال متابعة
+    قصير. نص التعليمات والتسميات في app/osce/patient_reply.py. المفاتيح تعود
+    بترتيبها وبلا تكرار."""
     raw = _groq_chat(
-        [{"role": "system", "content": system},
-         {"role": "user", "content": user}],
+        patient_reply.build_messages(question, fact_pairs, previous, patient_name),
         temperature=0,
         json_mode=True,
         model=settings.groq_classifier_model,
     )
     try:
-        data = json.loads(raw)
+        return patient_reply.parse(raw)
     except (ValueError, TypeError) as exc:
         raise GroqUnavailable("classifier did not return JSON") from exc
-
-    keys = data.get("fact_keys", [])
-    if not isinstance(keys, list):
-        keys = []
-    keys = [k for k in keys if isinstance(k, str)]
-    kind = data.get("kind")
-    if kind not in _KINDS:
-        kind = "unknown"
-    return keys, kind
-
-
-def phrase_reply(persona, answers):
-    """يَدمج إجاباتٍ مخزّنة متعدّدة في ردٍّ واحد مع **الحفاظ على صياغتها الحرفية**.
-
-    يُستعمل فقط عند مطابقة حقيقتين أو أكثر. لا يضيف أي معلومة جديدة.
-    """
-    answers_block = "\n".join(f"- {a}" for a in answers)
-    system = (
-        f"You role-play a virtual patient named {persona['patient_name']}. "
-        "You are given two or more of the patient's OWN stored answers in "
-        "spoken Levantine (Palestinian) Arabic. Join them into ONE natural "
-        "reply, FIRST PERSON, keeping each answer's EXACT wording — only add "
-        "a connector like 'و' if needed. Do NOT rephrase, translate, add, "
-        "remove, or invent anything. Keep the same Levantine dialect. No "
-        "medical terms, no questions."
-    )
-    user = "اجمع هذه الإجابات كما هي حرفيًا في ردّ واحد:\n" + answers_block
-    return _groq_chat(
-        [{"role": "system", "content": system},
-         {"role": "user", "content": user}],
-        temperature=0.2,
-        json_mode=False,
-        model=settings.groq_patient_model,
-    ).strip()
 
 
 # ---------------------------------------------------------------------------
@@ -696,6 +636,15 @@ def _load_session_context(conn, session_id, student_id):
     return sess
 
 
+def _previous_exchange(history):
+    """آخر سؤال طالب وردّ المريض عليه (أو سطر الافتتاح وحده): سياق للمصنّف فقط."""
+    if not history or history[-1]["speaker"] != "patient":
+        return None
+    student = (history[-2]["message_text"]
+               if len(history) >= 2 and history[-2]["speaker"] == "student" else None)
+    return (student, history[-1]["message_text"])
+
+
 def post_message(session_id, student_id, text, input_method="text"):
     # 1) قراءة السياق (ملكية + فعّالة + persona + facts + آخر 6 رسائل)
     with get_connection() as conn:
@@ -708,9 +657,10 @@ def post_message(session_id, student_id, text, input_method="text"):
             (cvid,),
         ).fetchone()
 
+        # ORDER BY id: نفس ترتيب ملف الحالة، فنصّ تعليمات المصنّف ثابت بين طلب وآخر.
         facts = conn.execute(
-            "SELECT fact_key, fact_value, patient_answer "
-            "FROM public.case_facts WHERE case_version_id = %s;",
+            "SELECT fact_key, category, fact_value, patient_answer "
+            "FROM public.case_facts WHERE case_version_id = %s ORDER BY id;",
             (cvid,),
         ).fetchall()
 
@@ -721,38 +671,22 @@ def post_message(session_id, student_id, text, input_method="text"):
         ).fetchall()
         history = list(reversed(history))
 
-    valid_keys = {f["fact_key"] for f in facts}
-    answer_by_key = {f["fact_key"]: f["patient_answer"] for f in facts}
-
-    # 2) المصنّف (شبكة) — خارج أي معاملة كتابة
+    # 2) المصنّف (شبكة) — خارج أي معاملة كتابة. المكالمة الوحيدة للموديل: يختار
+    #    الحقائق والتسمية، ولا يكتب ردّ المريض.
     try:
-        raw_keys, kind = classify_question(
-            text, [(f["fact_key"], f["fact_value"]) for f in facts]
+        raw_keys, model_label = classify_question(
+            text, [(f["fact_key"], f["fact_value"]) for f in facts],
+            previous=_previous_exchange(history),
+            patient_name=persona["patient_name"],
         )
     except GroqUnavailable:
         raise HTTPException(status_code=503, detail="Patient brain unavailable.")
 
-    # أسقط أي مفتاح ليس من حقائق هذه الحالة أو بلا إجابة مخزّنة
-    matched = [k for k in raw_keys if k in valid_keys and answer_by_key.get(k)]
-    answers = [answer_by_key[k] for k in matched]
-
-    # 3) استراتيجية الردّ
-    if len(matched) == 1:
-        # حقيقة واحدة: أعِد إجابتها المخزّنة حرفيًا، بلا مكالمة صياغة إطلاقًا.
-        reply = answers[0]
-    elif len(matched) >= 2:
-        # حقيقتان فأكثر: صياغة تَدمج الإجابات مع الحفاظ على صياغتها الحرفية.
-        try:
-            reply = phrase_reply(dict(persona), answers)
-        except GroqUnavailable:
-            raise HTTPException(status_code=503, detail="Patient brain unavailable.")
-        if not reply:
-            reply = " ".join(answers)  # احتياط: ضمّها كما هي
-    elif kind == "greeting":
-        reply = GREETING_REPLY
-    else:  # unknown / small_talk بلا مطابقة
-        reply = (UNKNOWN_REPLY_FEMALE if persona["patient_sex"] == "female"
-                 else UNKNOWN_REPLY)
+    # 3) الردّ: إجابات مخزّنة تُضمّ حرفيًا (أو ردّ ثابت للتسمية). المفاتيح المحفوظة
+    #    هي التي أُجيب عنها فعلًا، لا غير. المنطق كله في patient_reply.decide.
+    decision = patient_reply.decide(text, raw_keys, model_label,
+                                    [dict(f) for f in facts])
+    reply, matched = decision.reply, decision.matched
 
     # 4) حفظ رسالتَي الطالب والمريض في معاملة واحدة بأرقام تسلسل صحيحة
     with get_connection() as conn:
@@ -762,23 +696,44 @@ def post_message(session_id, student_id, text, input_method="text"):
             "FROM public.session_messages WHERE session_id = %s;",
             (session_id,),
         ).fetchone()["m"]
-        conn.execute(
+        student_message_id = conn.execute(
             "INSERT INTO public.session_messages (session_id, speaker, "
             "message_text, input_method, sequence_number, matched_fact_keys, "
-            "actor_student_id) VALUES (%s, 'student', %s, %s, %s, %s, %s);",
+            "actor_student_id) VALUES (%s, 'student', %s, %s, %s, %s, %s) "
+            "RETURNING id;",
             (session_id, text, input_method, base + 1, matched, student_id),
-        )
+        ).fetchone()["id"]
         patient_message_id = conn.execute(
             "INSERT INTO public.session_messages (session_id, speaker, "
             "message_text, input_method, sequence_number) "
             "VALUES (%s, 'patient', %s, 'text', %s) RETURNING id;",
             (session_id, reply, base + 2),
         ).fetchone()["id"]
+        # التسمية تُحفَظ كملاحظة (note_added) بلا تغيير في المخطط، ليُستخرج لاحقًا
+        # كل سؤال طبي معقول بلا إجابة مخزّنة (label = medical_no_answer). التقييم
+        # والتقرير يتجاهلان هذا النوع من الملاحظات.
+        note = {"kind": REPLY_NOTE, "label": decision.label,
+                "message_id": student_message_id}
+        if decision.model_label != decision.label:
+            note["model_label"] = decision.model_label
+        if decision.allergy_net:
+            note["allergy_net"] = True
+        conn.execute(
+            "INSERT INTO public.session_actions (session_id, case_version_id, "
+            "action_type, action_details, created_at, actor_student_id) "
+            "VALUES (%s, %s, 'note_added', %s, %s, %s);",
+            (session_id, cvid, Json(note), _now(), student_id),
+        )
+    # بلا نصّ المحادثة: تسمية وأعداد فقط.
+    log.info("patient reply: session=%s label=%s model_label=%s facts=%d net=%s",
+             session_id, decision.label, decision.model_label, len(matched),
+             decision.allergy_net)
 
     return {
         "reply": reply,
         "matched_fact_keys": matched,
         "patient_message_id": patient_message_id,
+        "label": decision.label,
     }
 
 
@@ -922,6 +877,59 @@ def synthesize_patient_audio(session_id, student_id, message_id):
     except GroqUnavailable:
         raise HTTPException(status_code=503, detail="Patient voice unavailable.")
     return audio
+
+
+# ---------------------------------------------------------------------------
+# الصوت المسجَّل للمريض (app/osce/recorded_voice.py): ملفات جاهزة، لا توليد
+# ---------------------------------------------------------------------------
+def _recorded_plan(session_id, student_id, message_id):
+    """خطّة الصوت المسجَّل لرسالة مريض (قائمة ملفات بالترتيب) أو None.
+    نفس فحوصات الملكية كـ synthesize_patient_audio (404)."""
+    with get_connection() as conn:
+        sess = conn.execute(
+            "SELECT s.student_id, c.case_key "
+            "FROM public.osce_sessions AS s "
+            "JOIN public.case_versions AS v ON v.id = s.case_version_id "
+            "JOIN public.clinical_cases AS c ON c.id = v.case_id "
+            "WHERE s.id = %s;",
+            (session_id,),
+        ).fetchone()
+        if sess is None or not _can_access(
+                conn, session_id, sess["student_id"], student_id):
+            raise HTTPException(status_code=404, detail="Session not found.")
+        msg = conn.execute(
+            "SELECT message_text, sequence_number FROM public.session_messages "
+            "WHERE id = %s AND session_id = %s AND speaker = 'patient';",
+            (message_id, session_id),
+        ).fetchone()
+        if msg is None:
+            raise HTTPException(status_code=404, detail="Message not found.")
+    # سطر الافتتاح (أول رسالة في الجلسة): إن لم يكن نصّه مسجَّلًا يُستعمل تسجيل
+    # presenting_complaint.
+    return recorded_voice.plan(sess["case_key"], msg["message_text"],
+                               opening=msg["sequence_number"] == 1)
+
+
+def get_patient_voice(session_id, student_id, message_id):
+    """كيف يُنطَق ردّ المريض: "recorded" مع أجزائه بالترتيب (كل جزء ملف مسجَّل نصّه
+    هو النصّ المخزَّن حرفيًا)، أو "generated" (الصوت المولَّد للردّ كله كما كان).
+    لا خلط بين الصوتين في ردّ واحد: جزء واحد بلا ملف ⇒ الردّ كله مولَّد."""
+    plan = _recorded_plan(session_id, student_id, message_id)
+    if not plan:
+        return {"source": "generated", "gap_ms": 0, "parts": []}
+    return {"source": "recorded", "gap_ms": recorded_voice.GAP_MS,
+            "parts": [{"text": p["text"]} for p in plan]}
+
+
+def get_patient_voice_part(session_id, student_id, message_id, part):
+    """بايتات الجزء رقم `part` (من صفر) من الصوت المسجَّل لرسالة مريض (MP3)."""
+    plan = _recorded_plan(session_id, student_id, message_id)
+    if not plan or not 0 <= part < len(plan):
+        raise HTTPException(status_code=404, detail="No recorded voice for this part.")
+    try:
+        return recorded_voice.read(plan[part])
+    except OSError:
+        raise HTTPException(status_code=404, detail="No recorded voice for this part.")
 
 
 # ===========================================================================
