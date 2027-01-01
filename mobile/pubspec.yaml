@@ -72,8 +72,14 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # القلب النابض (صفحة الدخول والافتتاحية): الضوء المتحرّك
+  shaders:
+  - shaders/heart_light.frag
+
   assets:
   - assets/heart.png
+  # القلب النابض: الخلفية، القلب، والخرائط (مبنية على heart.png بمقاسه)
+  - assets/login_heart/
   - assets/heart_coronal_nolabels.svg
   # OSCE Prep: الفهرس وملفات الدروس (JSON)
   - assets/osce_prep/

@@ -18,6 +18,8 @@
 
 ## No longer used
 - `heart.png` — decorative app image (still used elsewhere).
+  - `login_heart/base.png`, `login_heart/heart.png`, `login_heart/maps.png` (login page and opening) are made from this
+    same picture by a script (background, heart cut-out, and the maps of the travelling light). No other source.
 - `heart_chambers.jpg` / `heart_chambers_labeled.jpg` — the earlier OpenStax College (CC BY 3.0) Visual Lab image, replaced by the label-free SVG above. These files may remain in the repo but are not bundled or shown.
 
 ## ECG Trainer strips (`ecg_trainer/ptbxl-*/`)

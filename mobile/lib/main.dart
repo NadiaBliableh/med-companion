@@ -9,6 +9,7 @@ import 'auth/verify_code_screen.dart';
 import 'auth/forgot_password_screen.dart';
 import 'auth/app_lock_screen.dart';
 import 'profile/profile_theme.dart' show studyYearLabel, studyYearValues;
+import 'ui/heartbeat/login_heart.dart';
 
 void main() {
   runApp(const MedCompanionApp());
@@ -220,7 +221,7 @@ Future<void> _login() async {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
   // Language switch
-  Align(
+  LoginEntranceItem(step: 0, child: Align(
     alignment: AlignmentDirectional.centerEnd,
     child: TextButton.icon(
       onPressed: () {
@@ -239,7 +240,7 @@ Future<void> _login() async {
         ),
       ),
     ),
-  ),
+  )),
 
   // Glowing heart logo with soft fading edges
 
@@ -256,7 +257,10 @@ Container(
     ),
   ),
   child: Center(
-    child: ShaderMask(
+    // القلب النابض؛ الصورة الثابتة القديمة تبقى بديلًا إن تعذّر تحميله
+    child: LoginHeart(
+      height: 220,
+      fallback: ShaderMask(
       shaderCallback: (Rect bounds) {
         return const RadialGradient(
           center: Alignment.center,
@@ -275,12 +279,13 @@ Container(
         fit: BoxFit.contain,
       ),
     ),
+    ),
   ),
 ),
 
                       const SizedBox(height: 8),
 
-                      const Text(
+                      const LoginEntranceItem(step: 0, child: Text(
                         'Med Companion',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -295,23 +300,23 @@ Container(
                             ),
                           ],
                         ),
-                      ),
+                      )),
 
                       const SizedBox(height: 12),
 
-                      Text(
+                      LoginEntranceItem(step: 1, child: Text(
                         tr('صحتك، أولويتنا', 'Your health, our priority'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 16,
                           color: Color(0xFFB9D4E4),
                         ),
-                      ),
+                      )),
 
                       const SizedBox(height: 42),
 
                       // University email
-                      TextFormField(
+                      LoginEntranceItem(step: 2, child: TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
                         autofillHints: const [
@@ -342,12 +347,12 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
 
                           return null;
                         },
-                      ),
+                      )),
 
                       const SizedBox(height: 18),
 
                       // Password
-                      TextFormField(
+                      LoginEntranceItem(step: 3, child: TextFormField(
                         controller: _passwordController,
                         obscureText: _hidePassword,
                         autofillHints: const [AutofillHints.password],
@@ -383,10 +388,10 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
 
                           return null;
                         },
-                      ),
+                      )),
 
                       // Forgot password (مساحة لمس 44، ضمن المسافة نفسها)
-                      Align(
+                      LoginEntranceItem(step: 4, child: Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: TextButton(
                           style: TextButton.styleFrom(
@@ -411,12 +416,12 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                             ),
                           ),
                         ),
-                      ),
+                      )),
 
                       const SizedBox(height: 5),
 
                       // Login button
-                      SizedBox(
+                      LoginEntranceItem(step: 4, child: SizedBox(
                         height: 58,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
@@ -452,12 +457,12 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                             ),
                           ),
                         ),
-                      ),
+                      )),
 
                       const SizedBox(height: 28),
 
                       // Divider
-                      Row(
+                      LoginEntranceItem(step: 4, child: Row(
                         children: [
                           Expanded(
                             child: Divider(
@@ -477,12 +482,12 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                             ),
                           ),
                         ],
-                      ),
+                      )),
 
                       const SizedBox(height: 26),
 
                       // Google button
-                      OutlinedButton.icon(
+                      LoginEntranceItem(step: 4, child: OutlinedButton.icon(
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -509,11 +514,11 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                             borderRadius: BorderRadius.circular(32),
                           ),
                         ),
-                      ),
+                      )),
                       const SizedBox(height: 16),
 
                       // Navigate to Create Account
-                      Wrap(
+                      LoginEntranceItem(step: 4, child: Wrap(
                         alignment: WrapAlignment.center,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
@@ -545,7 +550,7 @@ return tr('يرجى إدخال البريد الإلكتروني أو رقم ا�
                             )),
                           ),
                         ],
-                      ),
+                      )),
                     ],
                   ),
                 ),

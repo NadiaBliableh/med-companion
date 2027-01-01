@@ -5,6 +5,10 @@ import '../l10n/app_language.dart';
 import '../profile/profile_theme.dart';
 import '../services/app_lock.dart';
 import '../services/auth_service.dart';
+import '../ui/heartbeat/app_opening.dart';
+import '../ui/heartbeat/heartbeat_art.dart';
+import '../ui/heartbeat/heartbeat_style.dart';
+import '../ui/heartbeat/login_heart.dart';
 
 /// شاشة القفل: الشعار وزر الفتح بالبصمة / Face ID، وتحته «الدخول بكلمة المرور».
 /// لا تعرض أي بيانات من الحساب. تطلب البصمة تلقائيًا عند ظهورها.
@@ -199,6 +203,10 @@ enum _Start { checking, login, locked }
 
 /// أول شاشة في التطبيق. القفل مفعّل وهناك توكن محفوظ ⇒ شاشة القفل، وبعد نجاح
 /// البصمة يُقرأ التوكن ويُفتح التطبيق. غير ذلك ⇒ شاشة الدخول كما كانت.
+///
+/// الافتتاحية (القلب النابض) تُعرَض فوقها مرة واحدة عند بدء التطبيق، والجلسة المحفوظة
+/// تُفحَص أثناءها، فلا انتظار زائد على مدتها. لا تُعرَض مع «تقليل الحركة» ولا عند
+/// العودة من تطبيق آخر (هذه الشاشة تُبنى مرة واحدة في عمر التطبيق).
 class AppStartScreen extends StatefulWidget {
   const AppStartScreen({
     super.key,
@@ -211,17 +219,107 @@ class AppStartScreen extends StatefulWidget {
   /// الشاشة الرئيسية بعد الفتح (MainShell).
   final WidgetBuilder homeBuilder;
 
+  /// عُرضت الافتتاحية في هذا التشغيل؟ (مرة واحدة لكل بدء تطبيق.)
+  static bool _openingPlayed = false;
+
+  /// للاختبارات: كأن التطبيق بدأ من جديد.
+  @visibleForTesting
+  static void debugResetOpening() => _openingPlayed = false;
+
   @override
   State<AppStartScreen> createState() => _AppStartScreenState();
 }
 
-class _AppStartScreenState extends State<AppStartScreen> {
+class _AppStartScreenState extends State<AppStartScreen> with TickerProviderStateMixin {
   _Start _state = _Start.checking;
+
+  /// نتيجة فحص الجلسة المحفوظة، أو null ما دام يعمل.
+  _Start? _checked;
+
+  /// تُعرَض الافتتاحية في هذا البدء؟ يُقرَّر مع أول بناء (يحتاج إعداد «تقليل الحركة»).
+  bool? _withOpening;
+
+  /// انتهت الافتتاحية (اكتملت، أو تُخطّيت، أو لا تُعرَض).
+  bool _openingOver = false;
+
+  /// الافتتاحية ما زالت مرسومة فوق الشاشة.
+  bool _openingShown = false;
+
+  final GlobalKey<AppOpeningState> _openingKey = GlobalKey<AppOpeningState>();
+  late final AnimationController _openingFade =
+      AnimationController(vsync: this, duration: kOpeningFadeOut, value: 1);
+  LoginEntrance? _entrance;
 
   @override
   void initState() {
     super.initState();
     _check();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_withOpening != null) return;
+    final play = HeartbeatMotion.enabled &&
+        !AppStartScreen._openingPlayed &&
+        !MediaQuery.disableAnimationsOf(context);
+    _withOpening = play;
+    if (play) {
+      AppStartScreen._openingPlayed = true;
+      _openingShown = true;
+    } else {
+      _openingOver = true;
+      // صور قلب صفحة الدخول تُحمَّل من الآن (الافتتاحية تحمّلها بنفسها).
+      if (HeartbeatMotion.enabled) HeartbeatAssets.load();
+    }
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_onFocusChanged);
+    _entrance?.dispose();
+    _openingFade.dispose();
+    super.dispose();
+  }
+
+  void _onOpeningFinished() {
+    _openingOver = true;
+    _advance();
+  }
+
+  /// ينتقل إلى الشاشة التالية حين تنتهي الافتتاحية ويُعرَف حال الجلسة معًا.
+  void _advance() {
+    final next = _checked;
+    if (!mounted || next == null || !_openingOver || _state != _Start.checking) return;
+    if (_openingShown) {
+      final opening = _openingKey.currentState;
+      final from = opening?.heartRect;
+      if (next == _Start.login && opening != null && from != null) {
+        // صفحة الدخول: القلب يصعد من مكانه في الافتتاحية، والصفحة تظهر بالتتابع.
+        _entrance = LoginEntrance(from: from, startPhase: opening.phase, vsync: this)..start();
+        FocusManager.instance.addListener(_onFocusChanged);
+        _openingShown = false;
+      } else if (opening != null && from != null) {
+        // شاشة القفل: الافتتاحية تختفي فوقها، وطلب البصمة يظهر كما كان.
+        _openingFade.reverse().whenCompleteOrCancel(() {
+          if (mounted) setState(() => _openingShown = false);
+        });
+      } else {
+        _openingShown = false;
+      }
+    }
+    setState(() => _state = next);
+  }
+
+  /// بدء الكتابة في حقل أثناء دخول الصفحة: كل شيء يأخذ مكانه فورًا.
+  void _onFocusChanged() {
+    final entrance = _entrance;
+    if (entrance == null || !entrance.running) return;
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused == null) return;
+    if (focused.widget is EditableText || focused.findAncestorWidgetOfExactType<EditableText>() != null) {
+      entrance.finish();
+    }
   }
 
   Future<void> _check() async {
@@ -234,7 +332,8 @@ class _AppStartScreenState extends State<AppStartScreen> {
         await AppLock.disable(keepToken: true);
       }
     }
-    if (mounted) setState(() => _state = next);
+    _checked = next;
+    _advance();
   }
 
   Future<void> _unlocked() async {
@@ -261,6 +360,29 @@ class _AppStartScreenState extends State<AppStartScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final screen = _screen(context);
+    // بلا افتتاحية: الشجرة كما كانت تمامًا.
+    if (_withOpening != true) return screen;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        KeyedSubtree(
+          key: ValueKey(_state),
+          child: LoginEntranceScope(entrance: _entrance, child: screen),
+        ),
+        if (_openingShown)
+          IgnorePointer(
+            ignoring: _state != _Start.checking,
+            child: FadeTransition(
+              opacity: _openingFade,
+              child: AppOpening(key: _openingKey, onFinished: _onOpeningFinished),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _screen(BuildContext context) {
     switch (_state) {
       case _Start.checking:
         return const Scaffold(backgroundColor: pBackground);

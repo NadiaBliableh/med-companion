@@ -15,6 +15,7 @@ import 'package:mobile/services/app_lock.dart';
 import 'package:mobile/services/device_identity.dart';
 import 'package:mobile/study/study_screens.dart';
 import 'package:mobile/study/study_store.dart';
+import 'package:mobile/ui/heartbeat/heartbeat_art.dart';
 
 /// حالة قفل البصمة في الذاكرة (القفل معطّل ما لم يفعّله الاختبار).
 class MemoryAppLockStore implements AppLockStore {
@@ -75,5 +76,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   FocusController.defaultStore = MemoryFocusStore.new;
   CityController.defaultStore = MemoryCityStore.new;
   LocalAuthPlatform.instance = _NoBiometrics();
+  // القلب النابض حركة بلا نهاية تعلّق pumpAndSettle، والافتتاحية تؤخّر كل اختبار 4 ثوانٍ:
+  // مطفآن هنا. اختبارهما (login_heartbeat_test.dart) يشغّلهما بنفسه.
+  HeartbeatMotion.enabled = false;
   await testMain();
 }
