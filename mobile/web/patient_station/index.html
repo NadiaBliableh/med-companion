@@ -24,7 +24,10 @@
              needsStartCard } from "./lib/station-modes.mjs";
     import { createPending, createLatest } from "./lib/request-guards.mjs";
     import { createAudioStopper } from "./lib/audio-stop.mjs";
-    import { replyHint, loadRecordedVoice, playParts, createVoiceMeter } from "./lib/patient-voice.mjs";
+    import { replyHint, loadRecordedVoice, createVoiceMeter } from "./lib/patient-voice.mjs";
+    import { LipDriver, compileTrack, joinTimings, MORPHS, SHAPES, JAW } from "./lib/lip-driver.mjs";
+    import { analyseSpeech, guessTiming, planReply, joinLoudness } from "./lib/lip-timing.mjs";
+    import { createVoicePlayer, decodeSound } from "./lib/voice-player.mjs";
     import { immersiveVrSupported, createOnceInit } from "./lib/xr-init.mjs";
     import { legend, criticalOn, OUTCOME_AR, OUTCOME_MARK, resultText, resultLine, fmtPoints,
              sectionLabel, itemLabel,
@@ -360,18 +363,17 @@
       if (missing.length) throw new Error("الأفاتار غير متوافق (ينقصه: " + missing.join(', ') + ").");
     }
 
-    // ============ محرّك الصوت + حركة الفم (AnalyserNode) — كما في الخطوة 3 ============
-    let audioCtx=null, analyser=null, player=null, ampBuf=null, rafId=null;
+    // ============ محرّك الصوت ============
+    // صوت المريض والفاحص يُشغَّل من Web Audio نفسه (lib/voice-player.mjs) لا من عنصر <audio>:
+    // هكذا يُعرَف موضع الصوت على ساعة الصوت (AudioContext.currentTime) والفم يتبعه كل إطار.
+    let audioCtx=null, analyser=null, voice=null, ampBuf=null;
     function ensureAudio() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        player = new Audio();
-        player.crossOrigin = "anonymous";
-        const srcNode = audioCtx.createMediaElementSource(player);
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 1024;
-        srcNode.connect(analyser);
         analyser.connect(audioCtx.destination);
+        voice = createVoicePlayer(audioCtx, analyser);
         ampBuf = new Uint8Array(analyser.fftSize);
       }
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -383,6 +385,10 @@
     // فحلقات الشفاه والتعابير كانت تتجمّد هناك. هذا المُجدوِل يُشغَّل من
     // حلقة XR أثناء الجلسة ومن rAF العادي خارجها.
     const _frameCbs = new Map(); let _frameSeq = 0, _winRaf = null;
+    // دالّة واحدة ثابتة تُنادى كل إطار ما دامت مسجَّلة (حركة الفم): لا تُعاد جدولتها ولا يُنشأ
+    // لها أي كائن في الإطار (النضّارة).
+    let _steadyFrame = null;
+    function setSteadyFrame(fn) { _steadyFrame = fn; if (fn) _pumpWin(); }
     const _presenting = () => {
       try { return !!(head && head.renderer && head.renderer.xr && head.renderer.xr.isPresenting); }
       catch (e) { return false; }
@@ -390,17 +396,19 @@
     function xraf(cb) { const id = ++_frameSeq; _frameCbs.set(id, cb); _pumpWin(); return id; }
     function xcaf(id) { _frameCbs.delete(id); }
     function _runFrame(t) {
+      if (_steadyFrame) { try { _steadyFrame(t); } catch (e) { console.warn('[frame]', e); } }
       if (!_frameCbs.size) return;
       const cbs = Array.from(_frameCbs.values()); _frameCbs.clear();
       for (const cb of cbs) { try { cb(t); } catch (e) { console.warn('[frame]', e); } }
     }
+    function _winTick(t) {
+      _winRaf = null;
+      if (!_presenting()) _runFrame(t);
+      if (_frameCbs.size || _steadyFrame) _pumpWin();
+    }
     function _pumpWin() {
       if (_winRaf || _presenting()) return;
-      _winRaf = requestAnimationFrame((t) => {
-        _winRaf = null;
-        if (!_presenting()) _runFrame(t);
-        if (_frameCbs.size) _pumpWin();
-      });
+      _winRaf = requestAnimationFrame(_winTick);
     }
 
     function setMT(name, v) {
@@ -408,73 +416,82 @@
         if (o) { o.realtime = v; o.needsUpdate = true; } } catch (e) {}
     }
     function setMouth(v) { setMT('jawOpen', v); setMT('viseme_aa', Math.min(1, v * 1.1)); }
-    function releaseMouth() { setMT('jawOpen', null); setMT('viseme_aa', null); }
-    function startLipLoop() {
-      cancelLipLoop();
-      const loop = () => {
-        analyser.getByteTimeDomainData(ampBuf);
-        let sum = 0;
-        for (let i = 0; i < ampBuf.length; i++) { const x = (ampBuf[i]-128)/128; sum += x*x; }
-        const open = Math.min(0.9, Math.sqrt(sum / ampBuf.length) * 5.5);
-        setMouth(open);
-        _voiceMeter.frame(open > 0.05);
-        rafId = xraf(loop);
-      };
-      rafId = xraf(loop);
-    }
-    function cancelLipLoop() {
-      if (rafId) { xcaf(rafId); rafId = null; }
-      releaseMouth();
-    }
-    // قياس حركة الشفاه مقابل الصوت لكل ملف شُغِّل لصوت المريض (lib/patient-voice.mjs).
-    // من الكونسول: window.__voiceDebug() ⇒ آخر الملفات: مدة الملف، مدة التشغيل، مدة حركة الشفاه.
+    // قياس حركة الشفاه مقابل الصوت لكل ردّ شُغِّل (lib/patient-voice.mjs).
+    // من الكونسول: window.__voiceDebug() ⇒ آخر الردود: مدة الصوت، مدة التشغيل، مدة حركة الشفاه،
+    // وتفاصيل كل ملف (مدته في ملف التوقيت وبعد فكّ الترميز، وتصحيح حشو MP3 إن طُبِّق).
     const _voiceMeter = createVoiceMeter(() => performance.now());
     window.__voiceDebug = () => _voiceMeter.rows();
 
     // =====================================================================
-    // مزامنة الشفاه العربية: يقود الـ15 viseme من جدول حرف→شكل فموي + بوّابة صمت
+    // حركة الفم على ساعة الصوت
     // =====================================================================
-    const AR_VISEMES = ['aa','E','I','O','U','PP','FF','TH','DD','SS','CH','kk','nn','RR','sil'];
-    // فتحة فك تقريبية لكل viseme (الحركات تفتح أكثر من الصوامت)
-    const JAW_OPEN = { aa:0.5, O:0.45, E:0.32, U:0.2, I:0.15, CH:0.2, DD:0.12,
-                       SS:0.1, PP:0.02, FF:0.05, TH:0.12, kk:0.18, nn:0.12, RR:0.15, sil:0 };
-    let arRaf = null;
+    // لكل ردّ قائمة أشكال فم بأزمنتها بالميلي ثانية:
+    //   الصوت المسجَّل: توقيت مقاس يرسله الخادم مع كل ملف (lipsync.json)؛
+    //   الصوت المولَّد وصوت الفاحص: تخمين من الحروف (lib/lipsync-ar.mjs) يوضَع على الكلام
+    //   الفعلي في الصوت بعد فكّ ترميزه (بدايته ونهايته ووقفاته وعلوّه)، lib/lip-timing.mjs.
+    // كل إطار يُسأل المشغّل «أين الصوت المسموع الآن؟» ويُحسب وزن كل شكل عند تلك اللحظة
+    // (lib/lip-driver.mjs: دمج الأشكال المتجاورة، إغلاق الشفتين في ب/م/ف، الإغلاق الناعم).
+    // القوى والأزمنة للضبط بالعين: الجدولان STRENGTH و TUNE أعلى lib/lip-driver.mjs.
+    const lipDriver = new LipDriver();
+    const _lipT = new Array(MORPHS.length).fill(null);   // كائنات مورفات الفم: تُحلّ مرة لكل ردّ
+    const _AA = SHAPES.indexOf('aa');
+    let _lipReply = null;       // الردّ الجاري: position() = موضع الصوت المسموع بالميلي ثانية
+    let _lipByLoudness = false; // وضع «حسب الصوت»: الفكّ يتبع علوّ الصوت فقط (كما كان)
 
-    // يبني خطّ الأزمنة: visemes موزّعة على مدّة الصوت (حركات أطول، وقفات عند الترقيم).
-    // windows (اختياري) = أزمنة كلمات حقيقية من Whisper؛ وإلا تقدير بوزن عدد الحروف.
-    function computeTimeline(text, durMs, windows) {
-      const words = (text || '').trim().split(/\s+/).filter(Boolean);
-      const segs = [];
-      const letterCount = (w) => Math.max(1, [...w].filter(c => lipAr.g2v[c] !== undefined).length);
-      const punctPause = (w) => [...w].reduce((a, c) => a + (lipAr.specialDurations[c] || 0), 0);
-
-      let starts = [], durs = [];
-      if (windows && windows.length === words.length) {           // أزمنة Whisper الحقيقية
-        starts = windows.map(x => x.startMs);
-        durs = windows.map(x => Math.max(60, x.endMs - x.startMs));
-      } else {                                                    // تقدير بوزن الحروف + وقفات
-        const weights = words.map(w => letterCount(w) + punctPause(w));
-        const total = weights.reduce((a, b) => a + b, 0) || 1;
-        let cursor = 0;
-        for (let i = 0; i < words.length; i++) {
-          const wd = (weights[i] / total) * durMs;
-          starts.push(cursor); durs.push(wd); cursor += wd;
-        }
+    function _lipWrite(out) {
+      for (let i = 0; i < _lipT.length; i++) {
+        const o = _lipT[i];
+        if (o) { o.realtime = out[i]; o.needsUpdate = true; }
       }
-      for (let i = 0; i < words.length; i++) {
-        const val = lipAr.wordsToVisemes(lipAr.preProcessText(words[i]));
-        const n = val.visemes.length;
-        if (!n) continue;
-        const dTotal = val.times[n - 1] + val.durations[n - 1] || 1;
-        for (let j = 0; j < n; j++) {
-          segs.push({
-            t: starts[i] + (val.times[j] / dTotal) * durs[i],
-            d: Math.max(40, (val.durations[j] / dTotal) * durs[i]),
-            v: val.visemes[j],
-          });
+    }
+    function _lipIsOpen(out) {
+      for (let i = 1; i < out.length; i++) if (out[i] > 0.05) return true;   // 0 = viseme_sil
+      return false;
+    }
+    /** إطار واحد من حركة الفم. لا يُنشأ فيه أي كائن. */
+    function _lipFrame() {
+      const r = _lipReply;
+      if (r && !r.over) {
+        let out;
+        if (_lipByLoudness) {
+          analyser.getByteTimeDomainData(ampBuf);
+          let sum = 0;
+          for (let i = 0; i < ampBuf.length; i++) { const x = (ampBuf[i] - 128) / 128; sum += x * x; }
+          const open = Math.min(0.9, Math.sqrt(sum / ampBuf.length) * 5.5);
+          out = lipDriver.out;
+          for (let i = 0; i < out.length; i++) out[i] = 0;
+          out[JAW] = open; out[_AA] = Math.min(1, open * 1.1);
+        } else {
+          out = lipDriver.at(r.position());              // ساعة الصوت، لا مؤقّت
         }
+        _lipWrite(out);
+        _voiceMeter.frame(_lipIsOpen(out));
+        return;
       }
-      return segs;
+      // انتهى الصوت أو أُوقف أو بدأ الطالب يتكلّم: الفم يُغلق بنعومة (TUNE.releaseMs) ثم تُترك المورفات
+      const now = performance.now();
+      if (!lipDriver.releasing) lipDriver.beginRelease(now);
+      const closed = lipDriver.releaseStep(now);
+      _lipWrite(lipDriver.out);
+      if (closed) {
+        for (let i = 0; i < _lipT.length; i++) {
+          const o = _lipT[i];
+          if (o) { o.realtime = null; o.needsUpdate = true; }
+          _lipT[i] = null;
+        }
+        _lipReply = null;
+        setSteadyFrame(null);
+      }
+    }
+    /** يبدأ حركة الفم لردّ بدأ تشغيله. track = null ⇒ حسب علوّ الصوت. */
+    function lipStart(reply, track, loudness, gate) {
+      for (let i = 0; i < MORPHS.length; i++) {
+        _lipT[i] = (head && head.mtAvatar && head.mtAvatar[MORPHS[i]]) || null;
+      }
+      _lipByLoudness = !track;
+      lipDriver.load(track || null, track ? loudness : null, gate);
+      _lipReply = reply;
+      setSteadyFrame(_lipFrame);
     }
 
     async function alignViaWhisper(blob) {
@@ -488,50 +505,77 @@
         return (d.words || []).map(w => ({ word: w.word, startMs: w.start * 1000, endMs: w.end * 1000 }));
       } catch (e) { console.warn('align failed', e); return null; }
     }
+    /** أزمنة الكلمات الحقيقية من Whisper، فقط إن فُعِّل الخيار (مطفأ). */
+    async function wordWindows(blob) {
+      if (!USE_WHISPER_TIMINGS || !blob) return null;
+      const t0 = performance.now();
+      const windows = await alignViaWhisper(blob);
+      const dt = Math.round(performance.now() - t0);
+      console.info('[lipsync-ar] Whisper word-timing extra latency:', dt, 'ms');
+      setStatus('مزامنة عربية (أزمنة Whisper): +' + dt + ' ms');
+      return windows;
+    }
 
-    async function buildArTimeline(text, durMs, blob) {
-      let windows = null;
-      if (USE_WHISPER_TIMINGS && blob) {
-        const t0 = performance.now();
-        windows = await alignViaWhisper(blob);
-        const dt = Math.round(performance.now() - t0);
-        console.info('[lipsync-ar] Whisper word-timing extra latency:', dt, 'ms');
-        setStatus('مزامنة عربية (أزمنة Whisper): +' + dt + ' ms');
+    /**
+     * يشغّل صوتًا مع حركة الفم: ملف واحد (ردّ مولَّد كامل أو سؤال الفاحص)، أو عدة ملفات
+     * مسجَّلة متتالية بوقفة gapMs بينها، كلها مجدولة على ساعة الصوت.
+     * items = [{ blob, text, timing }]: timing = توقيت الفم المقاس للملف، أو null ⇒ يُخمَّن
+     *   من النصّ والصوت. زمن كل ملف يُزاح بمدة ما قبله (بعد فكّ الترميز) زائد الوقفات.
+     * ok() = هل ما زال التشغيل مطلوبًا؛ يُفحص بعد التجهيز وقبل أول صوت (إيقاف أو مقاطعة
+     *   أثناء التحميل ⇒ لا تشغيل).
+     * o = { source, onStart }. يُرجع true إن وصل الصوت لآخره، false إن أُوقف أو لم يبدأ.
+     */
+    async function speakSounds(items, gapMs, ok, o) {
+      const bufs = [];
+      for (const it of items) bufs.push(await decodeSound(audioCtx, await it.blob.arrayBuffer()));
+      const looks = bufs.map(b => analyseSpeech(b.getChannelData(0), b.sampleRate));
+      const plan = planReply(items.map((it, i) => ({
+        decodedMs: bufs[i].duration * 1000, timing: it.timing, speechStart: looks[i].speechStart,
+      })), gapMs);
+      let track = null, loudness = null, guessed = false;
+      if (lipMode === 'arabic') {
+        const parts = [];
+        for (let i = 0; i < items.length; i++) {
+          let timing = items[i].timing;
+          if (!timing) {
+            guessed = true;
+            timing = guessTiming(items[i].text || '', looks[i], lipAr, await wordWindows(items[i].blob));
+          }
+          parts.push({ timing, offsetMs: plan.shapesMs[i] });
+        }
+        const all = joinTimings(parts);
+        track = compileTrack(all.visemes, all.vtimes, all.vdurations, all.levels);
+        loudness = joinLoudness(looks, plan.audioMs, plan.totalMs);
       }
-      return computeTimeline(text, durMs, windows);
-    }
-
-    function startArLipLoop(timeline) {
-      cancelArLipLoop(); cancelLipLoop();
-      const SILENCE = 0.015;
-      const loop = () => {
-        analyser.getByteTimeDomainData(ampBuf);
-        let sum = 0;
-        for (let i = 0; i < ampBuf.length; i++) { const x = (ampBuf[i] - 128) / 128; sum += x * x; }
-        const rms = Math.sqrt(sum / ampBuf.length);
-        const nowMs = player.currentTime * 1000;
-        let active = null;
-        for (let i = 0; i < timeline.length; i++) {
-          const s = timeline[i];
-          if (nowMs >= s.t && nowMs < s.t + s.d) { active = s; break; }
-        }
-        AR_VISEMES.forEach(v => setMT('viseme_' + v, 0));
-        _voiceMeter.frame(!(rms < SILENCE || !active));
-        if (rms < SILENCE || !active) {                 // بوّابة الصمت: الفم إلى viseme_sil
-          setMT('viseme_sil', 0.25); setMT('jawOpen', 0);
-        } else {
-          const lvl = (active.v === 'PP' || active.v === 'FF') ? 0.9 : 0.62;
-          setMT('viseme_' + active.v, lvl);
-          setMT('jawOpen', JAW_OPEN[active.v] ?? 0.12);
-        }
-        arRaf = xraf(loop);
-      };
-      arRaf = xraf(loop);
-    }
-    function cancelArLipLoop() {
-      if (arRaf) { xcaf(arRaf); arRaf = null; }
-      AR_VISEMES.forEach(v => setMT('viseme_' + v, null));
-      setMT('jawOpen', null);
+      const detail = items.map((it, i) => ({
+        text: it.text || '', startMs: Math.round(plan.audioMs[i]),
+        decodedMs: Math.round(bufs[i].duration * 1000),
+        fileMs: it.timing ? it.timing.duration : null,
+        shiftMs: Math.round(plan.shiftMs[i]), timing: it.timing ? 'measured' : 'guessed',
+      }));
+      // المتصفّح فكّ الملف بطول يختلف عن ملف التوقيت بأكثر من 30ms (حشو MP3) ⇒ أُزيحت الأشكال
+      if (plan.shiftMs.some(x => x)) console.info('[lips] MP3 padding correction (ms):', plan.shiftMs, plan.diffMs);
+      if (!ok()) return false;
+      if (audioCtx.state !== 'running') {                // لا صوت قبل تفاعل المستخدم، أو بعد إيقاف
+        try { await Promise.race([audioCtx.resume(), new Promise(res => setTimeout(res, 1500))]); } catch (e) {}
+        if (audioCtx.state !== 'running') throw new Error('audio is not running');
+        if (!ok()) return false;
+      }
+      const reply = voice.play(bufs, { startsMs: plan.audioMs });
+      lipStart(reply, track, loudness, guessed);
+      isSpeaking = true;
+      _voiceMeter.start({ source: o.source, part: 0, of: items.length,
+                          text: items.map(it => it.text || '').join(' '), audioMs: plan.totalMs, detail });
+      if (o.onStart) o.onStart();
+      // احتياط: لو لم يصل حدث الانتهاء (تبويب بالخلفية/خطأ) لا نعلّق الدور للأبد.
+      let cap = null;
+      const ended = await Promise.race([reply.done,
+        new Promise(res => { cap = setTimeout(() => res(false), plan.totalMs + 4000); })]);
+      clearTimeout(cap);
+      if (!reply.over) reply.stop();
+      if (_lipReply === reply || !_lipReply) isSpeaking = false;
+      if (_voiceMeter.active) _voiceMeter.end(ended ? 'ended' : 'stopped');
+      return ended;
     }
 
     // =====================================================================
@@ -1438,9 +1482,8 @@
 
     /** صوت الفاحص للسؤال (نفس مشغّل ومزامنة شفاه المريض). فشل الصوت لا يوقف السؤال. */
     async function probeSpeak(p, q) {
-      let finish; const done = new Promise(res => { finish = res; });
-      const quiet = () => { isSpeaking = false; cancelLipLoop(); cancelArLipLoop(); };
       const ep = audioEpoch();                         // stopAllAudio أثناء التحميل ⇒ لا تشغيل
+      let cancelled = false;
       try {
         ensureAudio();
         const r = await apiFetch(API_BASE + `/osce/sessions/${p.sid}/probe/questions/`
@@ -1449,28 +1492,11 @@
         if (!r.ok) { probeNote(PROBE_TEXT.voiceDown); return; }
         const blob = await r.blob();
         if (_probe !== p || p.q !== q) return;
-        const url = URL.createObjectURL(blob);
-        player.src = url;
-        await new Promise(res => { player.onloadedmetadata = res; setTimeout(res, 600); });
-        let timeline = null;
-        if (lipMode === 'arabic') {
-          const durMs = (player.duration && isFinite(player.duration))
-            ? player.duration * 1000 : Math.max(800, q.prompt_ar.length * 90);
-          timeline = await buildArTimeline(q.prompt_ar, durMs, blob);
-        }
-        if (ep !== audioEpoch()) { try { URL.revokeObjectURL(url); } catch (e) {} return; }
-        const stop = () => { quiet(); try { URL.revokeObjectURL(url); } catch (e) {} finish(); };
-        player.onplay = () => {
-          isSpeaking = true;
-          if (lipMode === 'arabic' && timeline) startArLipLoop(timeline); else startLipLoop();
-        };
-        player.onended = stop; player.onerror = stop;
-        p.stopVoice = () => { try { player.pause(); } catch (e) {} stop(); };
-        await player.play();
-        const capMs = ((player.duration && isFinite(player.duration)) ? player.duration : 20) * 1000 + 4000;
-        await Promise.race([done, new Promise(res => setTimeout(res, capMs))]);
+        p.stopVoice = () => { cancelled = true; stopPlayer(); };
+        await speakSounds([{ blob, text: q.prompt_ar, timing: null }], 0,
+          () => !cancelled && ep === audioEpoch(), { source: 'examiner' });
       } catch (e) {
-        console.warn('[probe] voice:', e); quiet();
+        console.warn('[probe] voice:', e); stopPlayer();
         if (_probe === p && p.q === q) probeNote(PROBE_TEXT.voiceDown);
       } finally { p.stopVoice = null; }
     }
@@ -2250,63 +2276,24 @@
     }
 
     /**
-     * يشغّل ملفًا صوتيًا واحدًا لصوت المريض (ردّ مولَّد كامل، أو جزء مسجَّل) مع حركة الشفاه
-     * لنصّه. حركة الشفاه تبدأ مع الصوت (onplay) وتقف عند نهايته (onended)، فمدتها مدة
-     * الملف نفسه. يُرجع true إن وصل الصوت لآخره، false إن أُوقف أو قوطع.
-     * info = { source, part, of, last }: last = آخر ملف في الردّ.
+     * يشغّل صوت المريض (ردّ مولَّد كامل، أو أجزاء مسجَّلة متتالية) مع حركة الفم ورسائل الحالة.
+     * حركة الفم تتبع موضع الصوت نفسه (speakSounds)، فلا تسبقه ولا تتأخر عنه.
+     * يُرجع true إن وصل الصوت لآخره، false إن أُوقف أو قوطع.
      */
-    async function playClip(blob, text, tep, ep, info) {
-      let finish; const done = new Promise(res => { finish = res; });
-      let ended = false;
-      const url = URL.createObjectURL(blob);
-      try {
-        player.src = url;
-        // انتظري بيانات الصوت (المدّة) ثم جهّزي خطّ المزامنة العربية إن لزم
-        await new Promise(res => {
-          player.onloadedmetadata = res; setTimeout(res, 600);
-        });
-        const durS = (player.duration && isFinite(player.duration)) ? player.duration : 0;
-        let timeline = null;
-        if (lipMode === 'arabic') {
-          const durMs = durS ? durS * 1000 : Math.max(800, (text || '').length * 90);
-          timeline = await buildArTimeline(text || '', durMs, blob);
-        }
-        if (ep !== audioEpoch()) return false;
-        if (tep !== _talkEpoch) return false;
-
-        player.onplay = () => {
-          isSpeaking = true; setStatus("يتكلّم المريض.");
-          _voiceMeter.start({ source: info.source, part: info.part, of: info.of,
-                              text: text || '', audioMs: durS * 1000 });
-          if (lipMode === 'arabic' && timeline) startArLipLoop(timeline);
-          else startLipLoop();                           // حسب الصوت (loudness)
-          if (!info.part) maybeGesture();                // إيماءة خفيفة كل 2–3 ردود
-        };
-        player.onended = () => {
-          isSpeaking = false; cancelLipLoop(); cancelArLipLoop();
-          _voiceMeter.end('ended');
-          ended = true;
-          if (info.last) setStatus("جاهز. يمكن طرح سؤال آخر.");
-          finish();
-        };
-        player.onerror = () => {
-          isSpeaking = false; cancelLipLoop(); cancelArLipLoop();
-          _voiceMeter.end('stopped'); finish();
-        };
-        await player.play();
-        // احتياط: لو لم يصل حدث الانتهاء (تبويب بالخلفية/خطأ) لا نعلّق الدور للأبد.
-        const capMs = (durS || 20) * 1000 + 4000;
-        await Promise.race([done, new Promise(res => setTimeout(res, capMs))]);
-        return ended;
-      } finally {
-        URL.revokeObjectURL(url);
-      }
+    async function playClips(items, gapMs, alive, source) {
+      const ended = await speakSounds(items, gapMs, alive, { source, onStart: () => {
+        setStatus("يتكلّم المريض.");
+        maybeGesture();                                  // إيماءة خفيفة كل 2–3 ردود
+      } });
+      if (ended) setStatus("جاهز. يمكن طرح سؤال آخر.");
+      return ended;
     }
 
     /**
      * يشغّل صوت ردّ المريض، ويُرجع وعدًا ينتهي عند انتهاء الصوت (أو فشله).
-     * الخادم يقول كيف يُنطَق الردّ: ملفات مسجَّلة تُشغَّل واحدًا بعد الآخر بوقفة قصيرة، أو
-     * الصوت المولَّد للردّ كله كما كان. لا صوتان في ردّ واحد (lib/patient-voice.mjs).
+     * الخادم يقول كيف يُنطَق الردّ: ملفات مسجَّلة تُشغَّل واحدًا بعد الآخر بوقفة قصيرة (ومع كل
+     * ملف توقيت فمه المقاس)، أو الصوت المولَّد للردّ كله. لا صوتان في ردّ واحد
+     * (lib/patient-voice.mjs).
      * opts.recordedOnly: لا صوت مولَّد إن لم يوجد تسجيل (سطر الافتتاح).
      */
     async function playPatientAudio(messageId, replyText, opts) {
@@ -2325,22 +2312,19 @@
           (u) => apiFetch(u, { headers: authHeader() }));
         if (!alive()) return;
         if (recorded) {
-          await playParts(recorded.parts, recorded.gapMs, {
-            playOne: (p, i, last) => playClip(p.blob, p.text, tep, ep,
-              { source: 'recorded', part: i, of: recorded.parts.length, last }),
-            wait: (ms) => new Promise(res => setTimeout(res, ms)),
-            alive,
-          });
+          await playClips(recorded.parts, recorded.gapMs, alive, 'recorded');
           return;
         }
         if (recordedOnly) return;
         const got = await fetchPatientAudio(sid, messageId);
         if (got.status === 503) { setStatus(SVC_DOWN + " (النص ظاهر فوق)", true); return; }
         if (got.status !== 200) { setStatus("تعذّر الصوت (" + got.status + ") — النص ظاهر فوق."); return; }
-        await playClip(got.blob, replyText, tep, ep, { source: 'generated', part: 0, of: 1, last: true });
+        if (!alive()) return;
+        await playClips([{ blob: got.blob, text: replyText, timing: null }], 0, alive, 'generated');
       } catch (e) {
-        console.warn(e); isSpeaking = false; cancelLipLoop(); cancelArLipLoop();
+        console.warn(e);
         if (_voiceMeter.active) _voiceMeter.end('error');
+        stopPlayer();
         if (!recordedOnly) setStatus("تعذّر تشغيل الصوت — النص ظاهر فوق.");
       }
     }
@@ -2657,14 +2641,9 @@
     /** يوقف مشغّل صوت المريض/الفاحص ويحرّر من ينتظر نهايته (دور الكلام). */
     function stopPlayer() {
       isSpeaking = false;
-      try { cancelLipLoop(); } catch (e) {}
-      try { cancelArLipLoop(); } catch (e) {}
-      if (!player) return;
-      const release = player.onerror;
-      player.onplay = null; player.onended = null; player.onerror = null;
-      try { player.pause(); } catch (e) {}
-      try { player.currentTime = 0; } catch (e) {}
-      if (release) { try { release(); } catch (e) {} }
+      // يُسكت كل ما جُدول من هذا الردّ (والأجزاء التي لم تبدأ) ويحرّر من ينتظر نهايته؛
+      // الفم يُغلق بنعومة في الإطارات التالية (_lipFrame).
+      if (voice) voice.stop();
       if (_voiceMeter.active) _voiceMeter.end('stopped');
     }
     const _audioStopper = createAudioStopper([
@@ -5392,6 +5371,7 @@
         r.xr.addEventListener('sessionend', () => {
           document.body.classList.remove('xr-on');
           r.setAnimationLoop(null);
+          if (_steadyFrame) setTimeout(_pumpWin, 0);         // حركة الفم تكمل على إطارات النافذة
           if (_xrDolly) { _xrDolly.position.set(0, 0, 0); _xrDolly.rotation.set(0, 0, 0); }
           if (_xrPrevMonitorW !== null) {                    // أعد عرض الشاشة لوضع الويب
             LAYOUT.monitor.width = _xrPrevMonitorW; _xrPrevMonitorW = null; applyMonitorTransform();

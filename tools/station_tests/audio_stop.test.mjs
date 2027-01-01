@@ -222,7 +222,8 @@ test('page: one stopAllAudio covering stethoscope, patient, examiner, mic and th
     assert.match(STATION_HTML, new RegExp(`name: '${step}'`), step);
   }
   assert.match(fnBody('stethSilence'), /setStethMode\(false\)[\s\S]*stethVrRelease\(\)[\s\S]*ausc\.hardStop\(\)/);
-  assert.match(fnBody('stopPlayer'), /player\.pause\(\)/);
+  // صوت المريض والفاحص مصادر Web Audio مجدولة: الإيقاف يُسكتها كلها (ما بدأ وما لم يبدأ)
+  assert.match(fnBody('stopPlayer'), /isSpeaking = false;[\s\S]*voice\.stop\(\)/);
   assert.match(STATION_HTML, /window\.mcStopAllAudio = \(reason, final\) =>/);
 });
 
@@ -245,17 +246,22 @@ test('page: audio fetched before a stop is not played after it', () => {
   {
     const body = slice('probeSpeak');
     assert.match(body, /const ep = audioEpoch\(\);/, 'probeSpeak');
-    assert.match(body, /if \(ep !== audioEpoch\(\)\)[\s\S]*await player\.play\(\)/, 'probeSpeak');
+    assert.match(body, /speakSounds\([\s\S]*?\(\) => !cancelled && ep === audioEpoch\(\)/, 'probeSpeak');
   }
-  // صوت المريض: playPatientAudio يأخذ الـepoch قبل التحميل ويمرّره إلى playClip (ملف واحد:
-  // الردّ المولَّد كله أو جزء مسجَّل)، وplayClip يفحصه قبل التشغيل. وبين الأجزاء المسجَّلة
-  // يفحصه playParts عبر alive.
+  // صوت المريض: playPatientAudio يأخذ الـepoch قبل التحميل ويمرّر alive إلى playClips (الردّ
+  // المولَّد كله، أو كل الأجزاء المسجَّلة معًا)، وspeakSounds يفحصه بعد التجهيز وقبل أول صوت.
+  // الأجزاء المسجَّلة تُجدوَل كلها على ساعة الصوت، والإيقاف يُسكت ما لم يبدأ منها (voice.stop).
   const patient = slice('playPatientAudio');
   assert.match(patient, /const ep = audioEpoch\(\);/, 'playPatientAudio');
   assert.match(patient, /const alive = \(\) => ep === audioEpoch\(\)/, 'playPatientAudio');
   assert.match(patient, /if \(!alive\(\)\) return;/, 'playPatientAudio');
-  assert.equal((patient.match(/playClip\([^)]*, tep, ep,/g) || []).length, 2,
-    'the recorded and the generated voice both pass the epoch to playClip');
-  assert.match(slice('playClip'),
-    /if \(ep !== audioEpoch\(\)\) return false;[\s\S]*await player\.play\(\)/, 'playClip');
+  assert.equal((patient.match(/playClips\([^)]*, alive, '(recorded|generated)'\)/g) || []).length, 2,
+    'the recorded and the generated voice both pass the guard to playClips');
+  assert.match(slice('playClips'), /speakSounds\(items, gapMs, alive,/, 'playClips');
+  const speak = slice('speakSounds');
+  assert.match(speak, /if \(!ok\(\)\) return false;[\s\S]*voice\.play\(/, 'speakSounds');
+  assert.equal(speak.indexOf('voice.play('), speak.lastIndexOf('voice.play('), 'one place starts the sound');
+  assert.ok(speak.lastIndexOf('if (!ok()) return false;') < speak.indexOf('voice.play(')
+    && speak.indexOf('audioCtx.resume()') < speak.lastIndexOf('if (!ok()) return false;'),
+    'the guard is asked again after waiting for the audio context');
 });

@@ -918,7 +918,7 @@ def get_patient_voice(session_id, student_id, message_id):
     if not plan:
         return {"source": "generated", "gap_ms": 0, "parts": []}
     return {"source": "recorded", "gap_ms": recorded_voice.GAP_MS,
-            "parts": [{"text": p["text"]} for p in plan]}
+            "parts": [{"text": p["text"], "timing": p.get("timing")} for p in plan]}
 
 
 def get_patient_voice_part(session_id, student_id, message_id, part):

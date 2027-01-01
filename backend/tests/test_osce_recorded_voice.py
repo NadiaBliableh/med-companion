@@ -29,7 +29,7 @@ except Exception:  # noqa: BLE001
     pass
 
 from app.config import settings  # noqa: E402
-from app.osce import patient_reply, recorded_voice  # noqa: E402
+from app.osce import patient_reply, recorded_voice, schemas  # noqa: E402
 from app.osce import service as osce  # noqa: E402
 from seeds import seed_case as seed_mod  # noqa: E402
 
@@ -118,6 +118,76 @@ def test_manifest_matches_the_case_and_the_fixed_replies():
           len(recorded_voice.lines(VOICE)))
 
 
+def test_every_file_has_its_mouth_timing():
+    """lipsync.json beside the manifest: the measured mouth timing of each file."""
+    lines = _load(os.path.join(VOICE_DIR, "manifest.json"))["lines"]
+    data = _load(os.path.join(VOICE_DIR, "lipsync.json"))
+    files = data.get("files") or {}
+    check("timing file: times in ms, Oculus shape names",
+          data.get("unit") == "ms" and "Oculus" in str(data.get("shapes")), data.get("unit"))
+    names = [l["file"] for l in lines]
+    check("every manifest file has a timing, and no timing is for another file",
+          sorted(files) == sorted(names), set(files) ^ set(names))
+    keys = {l["file"]: l["key"] for l in lines}
+    check("each timing carries the key of its line",
+          all(files[f].get("key") == keys[f] for f in names if f in files))
+
+    uneven, order, late, names_bad, speech = [], [], [], [], []
+    for f in names:
+        t = files.get(f) or {}
+        vis, vt, vd = t.get("visemes") or [], t.get("vtimes") or [], t.get("vdurations") or []
+        dur = t.get("duration") or 0
+        if not (len(vis) == len(vt) == len(vd) and len(vis) > 0):
+            uneven.append((f, len(vis), len(vt), len(vd)))
+            continue
+        if any(b < a for a, b in zip(vt, vt[1:])) or vt[0] < 0:
+            order.append(f)
+        if any(d <= 0 for d in vd) or max(a + d for a, d in zip(vt, vd)) > dur:
+            late.append((f, dur, max(a + d for a, d in zip(vt, vd))))
+        if set(vis) - recorded_voice.VISEMES or "sil" in vis:
+            names_bad.append((f, sorted(set(vis) - recorded_voice.VISEMES)))
+        ss, se = t.get("speech_start"), t.get("speech_end")
+        pauses = t.get("pauses") or []
+        # the last sound may fade up to 60 ms after the measured end of speech
+        # (6 files, 49 ms at most); it never passes the end of the file (above)
+        if not (0 <= ss < se <= dur and vt[0] >= ss - 1 and vt[-1] + vd[-1] <= se + 60
+                and all(ss <= a < b <= se for a, b in pauses)
+                and all(b <= c for (_, b), (c, _) in zip(pauses, pauses[1:]))):
+            speech.append(f)
+    check("the three lists of a file have the same length", uneven == [], uneven)
+    check("times go up", order == [], order)
+    check("nothing ends after the file does", late == [], late)
+    check("only known mouth shapes", names_bad == [], names_bad)
+    check("speech start, speech end and pauses lie inside the file, shapes within the speech",
+          speech == [], speech)
+
+    # the loader gives the same timing, and only for a real file of the voice
+    t = recorded_voice.timing(VOICE, "01_presenting_complaint.mp3")
+    src = files["01_presenting_complaint.mp3"]
+    check("the loader returns the file's timing unchanged",
+          t is not None and t["visemes"] == src["visemes"] and t["vtimes"] == src["vtimes"]
+          and t["vdurations"] == src["vdurations"] and t["duration"] == src["duration"]
+          and "key" not in t, t and sorted(t))
+    check("all 78 files pass the loader's own check",
+          all(recorded_voice.timing(VOICE, f) is not None for f in names))
+    check("no timing for an unknown file, voice or a path",
+          recorded_voice.timing(VOICE, "zz_nothing.mp3") is None
+          and recorded_voice.timing("nobody", "01_presenting_complaint.mp3") is None
+          and recorded_voice.timing("../abu_ahmad", "01_presenting_complaint.mp3") is None
+          and recorded_voice.timing(VOICE, "../abu_ahmad/01_presenting_complaint.mp3") is None)
+
+    good = {"duration": 1000, "speech_start": 100, "speech_end": 900, "pauses": [],
+            "visemes": ["PP", "aa"], "vtimes": [100, 200], "vdurations": [100, 300]}
+    clean = recorded_voice._clean_timing
+    bad = [dict(good, vtimes=[200, 100]), dict(good, vdurations=[100]),
+           dict(good, visemes=["PP", "xx"]), dict(good, vdurations=[100, 900]),
+           dict(good, duration=0), dict(good, vtimes=[100, "200"]), dict(good, visemes=[]),
+           dict(good, vtimes=[]), dict(good, vdurations=[100, 0]), None, []]
+    check("a timing that does not hold together is dropped, not repaired",
+          clean(good) == good and all(clean(b) is None for b in bad),
+          [i for i, b in enumerate(bad) if clean(b) is not None])
+
+
 def test_plan_parts_or_nothing():
     facts = {f["fact_key"]: f["patient_answer"] for f in _load(CASE_FILE)["facts"]}
     join = patient_reply.JOINER.join
@@ -132,6 +202,12 @@ def test_plan_parts_or_nothing():
           [p["text"] for p in three] == [facts[k] for k in keys]
           and [p["file"] for p in three] == ["03_pain_onset.mp3", "20_sweating.mp3",
                                             "50_drug_allergy.mp3"], three)
+    check("each part of a plan carries the timing of its own file",
+          one[0]["timing"] == recorded_voice.timing(VOICE, "02_pain_site.mp3")
+          and [p["timing"] for p in three] == [
+              recorded_voice.timing(VOICE, f) for f in
+              ("03_pain_onset.mp3", "20_sweating.mp3", "50_drug_allergy.mp3")]
+          and all(p["timing"] for p in three))
     name = recorded_voice.plan(
         CASE_KEY, join([facts["identity_name"], facts["pain_site"]]))
     check("wrong-name reply (name, then an answer) is fully recorded",
@@ -274,6 +350,11 @@ def test_voice_of_a_message():
         check("opening line: recorded, one part, its text is the stored text",
               voice["source"] == "recorded" and voice["gap_ms"] == 300
               and [p["text"] for p in voice["parts"]] == [sess["opening_line"]], voice)
+        check("opening line: the measured mouth timing comes with the plan",
+              voice["parts"][0]["timing"]
+              == recorded_voice.timing(VOICE, "01_presenting_complaint.mp3")
+              and schemas.PatientVoiceResponse(**voice).parts[0].timing.visemes
+              == voice["parts"][0]["timing"]["visemes"])
         with open(os.path.join(VOICE_DIR, "01_presenting_complaint.mp3"), "rb") as fh:
             check("opening line: part 0 is the presenting_complaint file",
                   osce.get_patient_voice_part(sid, uid, oid, 0) == fh.read())
@@ -291,6 +372,10 @@ def test_voice_of_a_message():
             with open(os.path.join(VOICE_DIR, files[text]), "rb") as fh:
                 same = same and osce.get_patient_voice_part(sid, uid, mid, i) == fh.read()
         check("joined reply: each part is the file of its own text", same)
+        check("joined reply: each part has the timing of its own file",
+              [p["timing"] for p in voice["parts"]]
+              == [recorded_voice.timing(VOICE, files[t]) for t in texts]
+              and all(p["timing"] for p in voice["parts"]))
         check("part out of range -> 404",
               _code(osce.get_patient_voice_part, sid, uid, mid, 2) == 404)
         check("another student's session -> 404 (plan and part)",
@@ -337,6 +422,7 @@ def test_other_cases_keep_the_generated_voice():
 
 def run():
     test_manifest_matches_the_case_and_the_fixed_replies()
+    test_every_file_has_its_mouth_timing()
     test_plan_parts_or_nothing()
     test_sharing_a_voice_and_bad_names()
     try:

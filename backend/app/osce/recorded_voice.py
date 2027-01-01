@@ -10,6 +10,13 @@ must not be able to fetch the answers to questions they did not ask.
     <voice folder>/manifest.json
         {"voice": ..., "lines": [{"file": "01_x.mp3", "key": ..., "text": ...}]}
     <voice folder>/*.mp3
+    <voice folder>/lipsync.json   (optional) measured mouth timing of each file:
+        {"unit": "ms", "files": {"01_x.mp3": {"duration", "speech_start",
+         "speech_end", "pauses", "visemes", "vtimes", "vdurations"}}}
+
+The timing of a file travels with the plan of the reply (never on its own), so
+the page moves the mouth from what was measured in the recording. A file without
+a usable timing is still played; the page then guesses the mouth from the text.
 
 A line is found by its TEXT, which must be exactly the stored text (a fact's
 patient_answer or a fixed reply). So:
@@ -40,6 +47,7 @@ _FILE_RE = re.compile(r"^[A-Za-z0-9_\-]{1,120}\.mp3$")
 
 _lock = threading.Lock()
 _cache = {}                        # path -> (mtime, parsed)
+_timing_cache = {}                 # (path, file) -> (mtime, checked timing)
 
 
 def _read_json(path):
@@ -88,6 +96,74 @@ def lines(voice):
     return out
 
 
+VISEMES = frozenset(("sil", "PP", "FF", "TH", "DD", "kk", "CH", "SS", "nn", "RR",
+                     "aa", "E", "I", "O", "U"))
+MAX_VISEMES = 2000                 # per file; far above any recorded line
+
+
+def _num(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and x == x
+
+
+def _clean_timing(row):
+    """One file's timing as the page needs it, or None when it is not usable
+    (wrong unit is checked by the caller). Nothing is repaired: a timing that
+    does not hold together is dropped and the mouth is guessed instead."""
+    if not isinstance(row, dict):
+        return None
+    dur = row.get("duration")
+    vis, vt, vd = row.get("visemes"), row.get("vtimes"), row.get("vdurations")
+    if not (_num(dur) and dur > 0 and isinstance(vis, list) and isinstance(vt, list)
+            and isinstance(vd, list) and 0 < len(vis) <= MAX_VISEMES
+            and len(vis) == len(vt) == len(vd)):
+        return None
+    last = 0
+    for name, t, d in zip(vis, vt, vd):
+        if name not in VISEMES or not (_num(t) and _num(d)) or t < last or d <= 0:
+            return None
+        if t + d > dur + 1:
+            return None
+        last = t
+    start, end = row.get("speech_start"), row.get("speech_end")
+    start = start if _num(start) and 0 <= start <= dur else 0
+    end = end if _num(end) and start <= end <= dur else dur
+    pauses = []
+    for p in row.get("pauses") or []:
+        if (isinstance(p, (list, tuple)) and len(p) == 2 and _num(p[0]) and _num(p[1])
+                and 0 <= p[0] < p[1] <= dur):
+            pauses.append([p[0], p[1]])
+    return {"duration": dur, "speech_start": start, "speech_end": end,
+            "pauses": pauses, "visemes": list(vis), "vtimes": list(vt),
+            "vdurations": list(vd)}
+
+
+def timing(voice, file):
+    """Measured mouth timing of one recorded file (times in ms), or None."""
+    if not voice or not _NAME_RE.match(voice) or not _FILE_RE.match(file or ""):
+        return None
+    path = os.path.join(VOICE_DIR, voice, "lipsync.json")
+    data = _read_json(path)
+    if not isinstance(data, dict) or data.get("unit") != "ms":
+        return None
+    files = data.get("files")
+    row = files.get(file) if isinstance(files, dict) else None
+    if row is None:
+        return None
+    key = (path, file)
+    try:
+        mtime = os.stat(path).st_mtime
+    except OSError:
+        return None
+    with _lock:
+        hit = _timing_cache.get(key)
+        if hit and hit[0] == mtime:
+            return hit[1]
+    clean = _clean_timing(row)
+    with _lock:
+        _timing_cache[key] = (mtime, clean)
+    return clean
+
+
 def _split(text, by_text, left):
     """`text` as stored texts joined by the reply joiner, or None."""
     if text in by_text:
@@ -103,8 +179,9 @@ def _split(text, by_text, left):
 
 
 def plan(case_key, text, opening=False, max_parts=patient_reply.MAX_PARTS):
-    """The files that say `text`, in order: [{"file", "text"}, ...], or None when
-    the case has no recorded voice or any part of the text has no file.
+    """The files that say `text`, in order: [{"file", "text", "voice", "timing"},
+    ...], or None when the case has no recorded voice or any part of the text
+    has no file. "timing" is the file's measured mouth timing, or None.
 
     opening=True (the patient's first line): if its text is not recorded, the
     recorded presenting_complaint line is used instead."""
@@ -117,10 +194,12 @@ def plan(case_key, text, opening=False, max_parts=patient_reply.MAX_PARTS):
     if parts is None and opening:
         first = next((r for r in rows if r["key"] == OPENING_KEY), None)
         if first is not None:
-            return [{"file": first["file"], "text": first["text"], "voice": voice}]
+            return [{"file": first["file"], "text": first["text"], "voice": voice,
+                     "timing": timing(voice, first["file"])}]
     if parts is None:
         return None
-    return [{"file": by_text[p], "text": p, "voice": voice} for p in parts]
+    return [{"file": by_text[p], "text": p, "voice": voice,
+             "timing": timing(voice, by_text[p])} for p in parts]
 
 
 def read(part):

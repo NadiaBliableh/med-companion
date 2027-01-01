@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { REPLY_HINTS, replyHint, loadRecordedVoice, playParts, createVoiceMeter,
+import { REPLY_HINTS, replyHint, loadRecordedVoice, usableTiming, createVoiceMeter,
          MAX_VOICE_PARTS } from '../../mobile/web/patient_station/lib/patient-voice.mjs';
 
 const read = (p) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8');
@@ -106,42 +106,28 @@ test('gap is kept within sane limits', async () => {
   assert.equal((await loadRecordedVoice(BASE, net(routes('x')).get)).gapMs, 0);
 });
 
-// ------------------------------ التشغيل بالتتابع ------------------------------
-function runner(results = []) {
-  const events = [];
-  return {
-    events,
-    playOne: async (p, i, last) => { events.push(['play', p, i, last]); return results[i] ?? true; },
-    wait: async (ms) => { events.push(['wait', ms]); },
-  };
-}
+// ------------------------------ توقيت الفم مع كل جزء ------------------------------
+const TIMING = { duration: 1000, speech_start: 100, speech_end: 900, pauses: [],
+  visemes: ['PP', 'aa'], vtimes: [100, 200], vdurations: [100, 300] };
 
-test('parts play one after another with the pause between them only', async () => {
-  const r = runner();
-  const played = await playParts(['a', 'b', 'c'], 300, r);
-  assert.equal(played, 3);
-  assert.deepEqual(r.events, [['play', 'a', 0, false], ['wait', 300], ['play', 'b', 1, false],
-    ['wait', 300], ['play', 'c', 2, true]]);
-  const one = runner();
-  assert.equal(await playParts(['a'], 300, one), 1);
-  assert.deepEqual(one.events, [['play', 'a', 0, true]]);           // ردّ من جزء واحد: بلا وقفة
+test('each recorded part keeps the mouth timing the server sent with it', async () => {
+  const routes = { '/voice': { status: 200, json: { source: 'recorded', gap_ms: 300,
+    parts: [{ text: 'أ.', timing: TIMING }, { text: 'ب.' }, { text: 'ج.', timing: null }] } },
+    '/voice/0': part(), '/voice/1': part(), '/voice/2': part() };
+  const v = await loadRecordedVoice(BASE, net(routes).get);
+  assert.deepEqual(v.parts.map(p => p.text), ['أ.', 'ب.', 'ج.']);
+  assert.equal(v.parts[0].timing, TIMING);
+  assert.equal(v.parts[1].timing, null);            // بلا توقيت ⇒ الصفحة تخمّن فم هذا الجزء
+  assert.equal(v.parts[2].timing, null);
 });
 
-test('a part that is cut stops the rest', async () => {
-  const r = runner([true, false, true]);
-  assert.equal(await playParts(['a', 'b', 'c'], 300, r), 1);
-  assert.deepEqual(r.events.filter(e => e[0] === 'play').map(e => e[1]), ['a', 'b']);
-});
-
-test('stop or interruption during the pause: the next part does not start', async () => {
-  let alive = true;
-  const r = runner();
-  const wait = async (ms) => { r.events.push(['wait', ms]); alive = false; };
-  assert.equal(await playParts(['a', 'b'], 300, { ...r, wait, alive: () => alive }), 1);
-  assert.deepEqual(r.events, [['play', 'a', 0, false], ['wait', 300]]);
-  const dead = runner();
-  assert.equal(await playParts(['a'], 300, { ...dead, alive: () => false }), 0);
-  assert.deepEqual(dead.events, []);
+test('a timing that does not hold together is not used', () => {
+  assert.equal(usableTiming(TIMING), TIMING);
+  for (const bad of [null, undefined, 'x', {}, { ...TIMING, vtimes: [100] }, { ...TIMING, visemes: [] },
+    { ...TIMING, duration: 0 }, { ...TIMING, vdurations: [100, 'x'] }, { ...TIMING, vtimes: 'ab' },
+    { ...TIMING, vtimes: [100, NaN] }]) {
+    assert.equal(usableTiming(bad), null, JSON.stringify(bad));
+  }
 });
 
 // ------------------------------ مقياس الشفاه ------------------------------
@@ -165,7 +151,10 @@ test('meter: lip movement lasts as long as the sound of each file', () => {
   assert.equal(row.openFrames, 66);
   assert.equal(row.end, 'ended');
   assert.equal(m.end('ended'), null);              // لا ملف جارٍ
-  m.start({ source: 'recorded', part: 1, of: 2, text: 'ب.', audioMs: 500 }); t += 500; m.end('stopped');
+  assert.equal('detail' in row, false);
+  m.start({ source: 'recorded', part: 1, of: 2, text: 'ب.', audioMs: 500, detail: [{ shiftMs: 0 }] });
+  t += 500;
+  assert.deepEqual(m.end('stopped').detail, [{ shiftMs: 0 }]);   // تفاصيل الملفات تُنسخ كما هي
   m.start({ source: 'generated', part: 0, of: 1, text: 'ج.', audioMs: 500 }); t += 500; m.end('ended');
   assert.deepEqual(m.rows().map(r => r.text), ['ب.', 'ج.']);          // يحتفظ بآخر اثنين
   assert.equal(m.rows()[0].lipMs, 0);              // ملف بلا أي إطار شفاه
@@ -175,22 +164,25 @@ test('meter: lip movement lasts as long as the sound of each file', () => {
 test('index.html: the recorded voice is asked first; the generated voice only when there is none', () => {
   const fn = STATION_HTML.slice(STATION_HTML.indexOf('async function playPatientAudio('),
     STATION_HTML.indexOf('الجلسة المشتركة: مشاركون + كود الانضمام'));
-  const iRec = fn.indexOf('loadRecordedVoice('), iParts = fn.indexOf('playParts('),
+  const iRec = fn.indexOf('loadRecordedVoice('), iParts = fn.indexOf("playClips(recorded.parts, recorded.gapMs, alive, 'recorded')"),
     iGen = fn.indexOf('fetchPatientAudio(');
   assert.ok(iRec > 0 && iParts > iRec && iGen > iParts, 'order: recorded, parts, then generated');
   // بين تشغيل الأجزاء وطلب الصوت المولَّد: خروج من الدالة (لا خلط)، وسطر الافتتاح لا يولَّد له صوت.
   const between = fn.slice(iParts, iGen);
   assert.match(between, /return;\s*\}\s*if \(recordedOnly\) return;/);
-  assert.match(fn, /source: 'recorded'/);
-  assert.match(fn, /source: 'generated'/);
+  assert.match(fn, /timing: null \}\], 0, alive, 'generated'\)/);
 });
 
-test('index.html: lips start with the sound and stop when it ends, for every file', () => {
-  const fn = STATION_HTML.slice(STATION_HTML.indexOf('async function playClip('),
-    STATION_HTML.indexOf('async function playPatientAudio('));
-  assert.match(fn, /player\.onplay = \(\) => \{[\s\S]*?_voiceMeter\.start\([\s\S]*?startArLipLoop\(timeline\)[\s\S]*?startLipLoop\(\)/);
-  assert.match(fn, /player\.onended = \(\) => \{\s*isSpeaking = false; cancelLipLoop\(\); cancelArLipLoop\(\);/);
-  assert.match(fn, /URL\.revokeObjectURL\(url\)/);
+test('index.html: the files of one reply are scheduled together and the lips follow the sound', () => {
+  const fn = STATION_HTML.slice(STATION_HTML.indexOf('async function speakSounds('),
+    STATION_HTML.indexOf('العلامات السريرية على الأفاتار'));
+  // كل ملف يبدأ بعد مدة ما قبله (بعد فكّ الترميز) زائد الوقفة، وأشكاله تُزاح بنفس المقدار
+  assert.match(fn, /planReply\(items\.map\(\(it, i\) => \(\{\s*decodedMs: bufs\[i\]\.duration \* 1000, timing: it\.timing, speechStart: looks\[i\]\.speechStart/);
+  assert.match(fn, /parts\.push\(\{ timing, offsetMs: plan\.shapesMs\[i\] \}\)/);
+  assert.match(fn, /voice\.play\(bufs, \{ startsMs: plan\.audioMs \}\);\s*lipStart\(reply, track, loudness, guessed\);\s*isSpeaking = true;\s*_voiceMeter\.start\(/);
+  // جزء بلا توقيت مقاس ⇒ تخمين من نصّه وصوته
+  assert.match(fn, /if \(!timing\) \{\s*guessed = true;\s*timing = guessTiming\(items\[i\]\.text \|\| '', looks\[i\], lipAr,/);
+  assert.match(fn, /_voiceMeter\.end\(ended \? 'ended' : 'stopped'\)/);
   assert.match(STATION_HTML, /window\.__voiceDebug = \(\) => _voiceMeter\.rows\(\)/);
 });
 

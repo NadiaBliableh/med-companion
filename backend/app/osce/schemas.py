@@ -132,8 +132,21 @@ class AudioMessageResponse(BaseModel):
     label: str | None = None
 
 
+class PatientVoiceTiming(BaseModel):
+    # توقيت الفم المقاس لملف مسجَّل واحد (من lipsync.json). كل الأزمنة بالميلي ثانية.
+    duration: float
+    speech_start: float
+    speech_end: float
+    pauses: list[list[float]] = []
+    visemes: list[str]       # أسماء Oculus (aa, PP, FF, ...)
+    vtimes: list[float]
+    vdurations: list[float]
+
+
 class PatientVoicePart(BaseModel):
     text: str                # النصّ المنطوق في هذا الجزء (لحركة الشفاه)
+    # None = لا توقيت مقاس لهذا الملف ⇒ الصفحة تخمّن حركة الفم من النصّ والصوت.
+    timing: PatientVoiceTiming | None = None
 
 
 class PatientVoiceResponse(BaseModel):

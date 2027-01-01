@@ -5,7 +5,9 @@
 //   generated = الصوت المولَّد للردّ كله (.../audio) كما كان.
 // القاعدة: لا صوتان في ردّ واحد. لذلك تُحمَّل كل الأجزاء قبل تشغيل أي جزء، وأي فشل
 // في التحميل يعيد الردّ كله للصوت المولَّد (لم يُسمَع شيء بعد).
-// حركة الشفاه تبدأ مع كل ملف وتقف عند نهايته، فمدتها مدة الصوت المسجَّل نفسه.
+// مع كل جزء مسجَّل يرسل الخادم توقيت الفم المقاس لملفه (timing: أسماء الأشكال وأزمنتها
+// بالميلي ثانية). الصفحة تشغّل الأجزاء على ساعة الصوت (lib/voice-player.mjs) وتحرّك الفم
+// من هذا التوقيت (lib/lip-driver.mjs). جزء بلا توقيت: يُخمَّن فمه من نصّه وصوته.
 // بلا DOM: تُختبر في Node (tools/station_tests/patient_voice.test.mjs).
 
 /** نصّان محايدان (طالب أو طالبة): أين يُنفَّذ الطلب في المحطة. */
@@ -34,7 +36,8 @@ export const MAX_GAP_MS = 2000;
  * يحمّل الصوت المسجَّل لرسالة مريض كاملًا. لا يرمي.
  * @param {string} base  .../osce/sessions/{sid}/messages/{mid}
  * @param {function(string): Promise<{ok: boolean, json: function, blob: function}>} get
- * @returns {Promise<null | {gapMs: number, parts: Array<{text: string, blob: any}>}>}
+ * @returns {Promise<null | {gapMs: number, parts: Array<{text: string, blob: any, timing: object|null}>}>}
+ *   timing = توقيت الفم المقاس للملف ({duration, speech_start, visemes, vtimes, vdurations, ...}) أو null.
  *   null = لا صوت مسجَّل لهذا الردّ (أو تعذّر تحميل جزء منه) ⇒ الصوت المولَّد للردّ كله.
  */
 export async function loadRecordedVoice(base, get) {
@@ -54,41 +57,33 @@ export async function loadRecordedVoice(base, get) {
     const gap = Number(plan.gap_ms);
     return {
       gapMs: Number.isFinite(gap) ? Math.max(0, Math.min(MAX_GAP_MS, gap)) : 0,
-      parts: parts.map((p, i) => ({ text: String((p && p.text) || ''), blob: blobs[i] })),
+      parts: parts.map((p, i) => ({
+        text: String((p && p.text) || ''), blob: blobs[i], timing: usableTiming(p && p.timing),
+      })),
     };
   } catch (e) {
     return null;
   }
 }
 
-/**
- * يشغّل الأجزاء بالترتيب مع وقفة بينها. يقف عند أول جزء لم يكتمل (إيقاف، مقاطعة، خطأ)
- * أو حين تقول alive() إن التشغيل لم يعد مطلوبًا.
- * @param {Array} parts
- * @param {number} gapMs
- * @param {{ playOne: function(object, number, boolean): Promise<boolean>,
- *           wait: function(number): Promise<void>, alive?: function(): boolean }} o
- *   playOne(part, index, isLast) ⇒ true إن انتهى الجزء إلى آخره.
- * @returns {Promise<number>} عدد الأجزاء التي اكتملت
- */
-export async function playParts(parts, gapMs, { playOne, wait, alive = () => true }) {
-  let played = 0;
-  for (let i = 0; i < parts.length; i++) {
-    if (!alive()) break;
-    if (i > 0 && gapMs > 0) {
-      await wait(gapMs);
-      if (!alive()) break;
-    }
-    const ended = await playOne(parts[i], i, i === parts.length - 1);
-    if (!ended) break;
-    played++;
+/** توقيت فم صالح للاستعمال (ثلاث قوائم بنفس الطول ومدة موجبة)، وإلا null. */
+export function usableTiming(t) {
+  if (!t || typeof t !== 'object') return null;
+  const { visemes, vtimes, vdurations } = t;
+  if (!Array.isArray(visemes) || !Array.isArray(vtimes) || !Array.isArray(vdurations)) return null;
+  if (!visemes.length || visemes.length !== vtimes.length || visemes.length !== vdurations.length) return null;
+  if (!(Number(t.duration) > 0)) return null;
+  for (let i = 0; i < vtimes.length; i++) {
+    if (!Number.isFinite(vtimes[i]) || !Number.isFinite(vdurations[i])) return null;
   }
-  return played;
+  return t;
 }
 
 /**
- * قياس حركة الشفاه مقابل الصوت لكل ملف شُغِّل (للفحص من الكونسول: window.__voiceDebug()).
+ * قياس حركة الشفاه مقابل الصوت لكل ردّ شُغِّل (للفحص من الكونسول: window.__voiceDebug()).
  * الحلقة التي تحرّك الشفاه تنادي frame() كل إطار؛ start/end عند بدء الصوت ونهايته.
+ * info.detail (اختياري) يُنسخ كما هو إلى السطر: تفاصيل كل ملف في الردّ (مدته في ملف
+ * التوقيت، مدته بعد فكّ الترميز، أين يبدأ، وتصحيح الحشو إن طُبِّق).
  */
 export function createVoiceMeter(now, keep = 12) {
   const log = [];
@@ -118,6 +113,7 @@ export function createVoiceMeter(now, keep = 12) {
         lipTailMs: c.lastFrame == null ? null : Math.round(t1 - c.lastFrame),
         frames: c.frames, openFrames: c.open,
       };
+      if (c.detail !== undefined) row.detail = c.detail;
       log.push(row);
       while (log.length > keep) log.shift();
       return row;
