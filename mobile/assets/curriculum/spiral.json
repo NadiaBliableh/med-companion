@@ -3,8 +3,8 @@
   "needs_review": true,
   "review_note": "Navigation only, no teaching content. Subjects per year follow the An-Najah MD study plan (official student channel), worded generically. Years 4 and 6 are not in that source and must be confirmed. Subject-to-system tags are a working assumption, most of all where needs_review is set (how parts (1) and (2) split the systems).",
   "legend": {
-    "ar": "المنهج الحلزوني: النظام نفسه يتكرر كل سنة بعمق أكبر.",
-    "en": "Spiral curriculum: the same system is revisited each year at greater depth."
+    "ar": "النظام نفسه يتكرر كل سنة بعمق أكبر.",
+    "en": "The same system is revisited each year at greater depth."
   },
   "reference": {
     "ar": "المرجع: الخطة الدراسية لتخصص الطب في جامعة النجاح؛ قد ترتّب جامعات أخرى المواد بشكل مختلف. السنتان الرابعة والسادسة بحاجة إلى تأكيد.",
@@ -95,6 +95,10 @@
       "level": {
         "ar": "العلوم الأساسية",
         "en": "Basic sciences"
+      },
+      "aim": {
+        "ar": "معرفة الجسم",
+        "en": "Know the body"
       },
       "subjects": [
         {
@@ -369,6 +373,10 @@
       "level": {
         "ar": "التشريح ووظائف الأعضاء والأحياء الدقيقة",
         "en": "Anatomy, physiology and microbiology"
+      },
+      "aim": {
+        "ar": "فهم كيف يعمل",
+        "en": "Understand how it works"
       },
       "subjects": [
         {
@@ -662,6 +670,10 @@
         "ar": "علم الأمراض والأدوية وعلم الدم",
         "en": "Pathology, pharmacology and haematology"
       },
+      "aim": {
+        "ar": "معرفة ما يتعطّل",
+        "en": "See what goes wrong"
+      },
       "subjects": [
         {
           "id": "y3-pharmacology-2",
@@ -866,6 +878,10 @@
         "ar": "الدورات السريرية الأولى",
         "en": "Junior clinical rotations"
       },
+      "aim": {
+        "ar": "قراءة الفحوصات والتفكير",
+        "en": "Read the tests and think"
+      },
       "needs_review": true,
       "subjects": [
         {
@@ -992,6 +1008,10 @@
       "level": {
         "ar": "التخصصات الصغرى",
         "en": "Minor specialties"
+      },
+      "aim": {
+        "ar": "قراءة الفحوصات والتفكير",
+        "en": "Read the tests and think"
       },
       "subjects": [
         {
@@ -1173,6 +1193,10 @@
       "level": {
         "ar": "الدورات المتقدمة وامتحان OSCE النهائي",
         "en": "Senior rotations and final OSCE"
+      },
+      "aim": {
+        "ar": "لقاء المريض",
+        "en": "Meet the patient"
       },
       "needs_review": true,
       "subjects": [

@@ -13,6 +13,7 @@ import '../l10n/app_language.dart';
 import '../osce_prep/prep_lesson_link.dart' show isPrepLessonId;
 import '../osce_prep/prep_models.dart' show prepIcon;
 import '../osce_prep/prep_progress.dart';
+import 'learn_kind.dart';
 
 /// نص واجهة بلغتين (عناوين التنقّل تتبع لغة التطبيق).
 class SpiralText {
@@ -134,16 +135,41 @@ class SpiralLink {
         SpiralLinkKind.osceCases => Icons.assignment_outlined,
       };
 
-  /// سطر فرعي يصف نوع الوجهة.
-  String get kindLabel => switch (kind) {
-        SpiralLinkKind.lesson => tr('درس تفاعلي', 'Interactive lesson'),
-        SpiralLinkKind.heartExplorer => tr('نموذج ثلاثي الأبعاد', '3D model'),
-        SpiralLinkKind.ecgTrainer || SpiralLinkKind.abgTrainer => tr('تمارين تفسير', 'Interpretation practice'),
-        SpiralLinkKind.prepLesson => tr('درس تحضير OSCE', 'OSCE Prep lesson'),
-        SpiralLinkKind.patientFirstLesson => tr('درس يبدأ بمريض', 'Patient-first lesson'),
-        SpiralLinkKind.interactiveLab => tr('مختبر تفاعلي', 'Interactive lab'),
-        SpiralLinkKind.osceCases => tr('محطات مريض افتراضي', 'Virtual-patient stations'),
+  /// النوع كما يراه الطالب: كلمة واحدة وأيقونة واحدة في كل البطاقات.
+  LearnKind get learnKind => switch (kind) {
+        SpiralLinkKind.lesson || SpiralLinkKind.patientFirstLesson => LearnKind.lesson,
+        SpiralLinkKind.heartExplorer => LearnKind.model3d,
+        SpiralLinkKind.ecgTrainer || SpiralLinkKind.abgTrainer => LearnKind.practice,
+        SpiralLinkKind.prepLesson => LearnKind.oscePrep,
+        SpiralLinkKind.interactiveLab => LearnKind.lab,
+        SpiralLinkKind.osceCases => LearnKind.patient,
       };
+
+  /// كلمة النوع.
+  String get kindLabel => learnKind.label;
+
+  /// درس له نهاية (يُعلَّم «مكتمل»). المدرّبان والمحطات والنموذج تدريب بلا نهاية.
+  bool get finishable => switch (kind) {
+        SpiralLinkKind.lesson ||
+        SpiralLinkKind.prepLesson ||
+        SpiralLinkKind.patientFirstLesson ||
+        SpiralLinkKind.interactiveLab =>
+          true,
+        _ => false,
+      };
+
+  /// المفتاح الذي يُحفظ تحته فتح هذه الوجهة وإنهاؤها في مخزن التقدّم. null = المدرّبان (لهما مخزنهما).
+  String? get progressId => switch (kind) {
+        SpiralLinkKind.lesson => lessonKey,
+        SpiralLinkKind.prepLesson || SpiralLinkKind.patientFirstLesson || SpiralLinkKind.interactiveLab => lessonId,
+        SpiralLinkKind.heartExplorer => 'open.heart-explorer',
+        SpiralLinkKind.osceCases => 'open.stations.${[...specialties, ...caseKeys].join('+').replaceAll(' ', '-')}',
+        SpiralLinkKind.ecgTrainer || SpiralLinkKind.abgTrainer => null,
+      };
+
+  /// الرابطان يفتحان الوجهة نفسها.
+  bool sameTarget(SpiralLink other) =>
+      kind == other.kind && (progressId == null || progressId == other.progressId);
 }
 
 class SpiralYear {
@@ -152,9 +178,16 @@ class SpiralYear {
     required this.short,
     required this.label,
     required this.level,
+    this.aim,
     this.needsReview = false,
   });
   final String id; // y1..y6
+
+  /// رقم السنة 1..6.
+  int get number => int.parse(id.substring(1));
+
+  /// سطر واحد تحت عنوان صفحة Learn: ماذا يفعل الطالب في هذه السنة.
+  final SpiralText? aim;
   final String short; // Y1..Y6
   final SpiralText label; // «السنة الثانية»
   final SpiralText level; // «التشريح ووظائف الأعضاء والأحياء الدقيقة»
@@ -279,6 +312,7 @@ class SpiralCurriculum {
         short: y['short'] as String,
         label: SpiralText.fromJson(y['label'], 'year $yid label'),
         level: SpiralText.fromJson(y['level'], 'year $yid level'),
+        aim: y['aim'] == null ? null : SpiralText.fromJson(y['aim'], 'year $yid aim'),
         needsReview: y['needs_review'] == true,
       );
       years.add(year);
@@ -359,11 +393,19 @@ class SpiralRepository {
 /// تقدّم الطالب المحفوظ على الجهاز (ECG، ABG، OSCE Prep) لعلامة ✓ على المواد.
 /// دروس الخادم ومحطات OSCE لا تُقرأ هنا (تحتاج شبكة).
 class SpiralLocalProgress {
-  const SpiralLocalProgress({this.ecg = false, this.abg = false, this.prepLessons = const {}});
+  const SpiralLocalProgress({
+    this.ecg = false,
+    this.abg = false,
+    this.prepLessons = const {},
+    this.finished = const {},
+    this.opened = const {},
+  });
 
   final bool ecg; // حُلّ تمرين ECG واحد على الأقل
   final bool abg; // حُلّت حالة ABG واحدة على الأقل
   final Set<String> prepLessons; // دروس OSCE Prep التي بُدئت
+  final Set<String> finished; // [SpiralLink.progressId] لما وصل الطالب نهايته
+  final Map<String, int> opened; // [SpiralLink.progressId] ← آخر فتح (ميلي ثانية؛ 0 = بدأ قبل تسجيل الوقت)
 
   static Future<SpiralLocalProgress> load({
     EcgProgressStore? ecgStore,
@@ -380,12 +422,35 @@ class SpiralLocalProgress {
 
     final ecg = await safe(() async => (await (ecgStore ?? SecureEcgProgressStore()).load()).isNotEmpty, false);
     final abg = await safe(() async => (await (abgStore ?? SecureAbgProgressStore()).load()).totalCases > 0, false);
-    final prep = await safe(() async {
-      final p = await (prepStore ?? SecurePrepProgressStore()).load();
-      return {for (final e in p.lessons.entries) if (e.value.started) e.key};
-    }, <String>{});
-    return SpiralLocalProgress(ecg: ecg, abg: abg, prepLessons: prep);
+    final all = await safe(() => (prepStore ?? SecurePrepProgressStore()).load(), PrepProgress());
+    return SpiralLocalProgress(
+      ecg: ecg,
+      abg: abg,
+      prepLessons: {for (final e in all.lessons.entries) if (e.value.started) e.key},
+      finished: {for (final e in all.lessons.entries) if (e.value.completed) e.key},
+      opened: {
+        for (final e in all.lessons.entries)
+          if (e.value.openedAt != null || e.value.started) e.key: e.value.openedAt ?? 0,
+      },
+    );
   }
+
+  /// وصل الطالب نهاية هذا الدرس. ما لا نهاية له ليس «مكتملًا» أبدًا.
+  bool isFinished(SpiralLink l) => l.finishable && finished.contains(l.progressId);
+
+  /// جديد، تم البدء، أو مكتمل.
+  LearnState stateOf(SpiralLink l) {
+    if (isFinished(l)) return LearnState.finished;
+    final started = switch (l.kind) {
+      SpiralLinkKind.ecgTrainer => ecg,
+      SpiralLinkKind.abgTrainer => abg,
+      _ => opened.containsKey(l.progressId),
+    };
+    return started ? LearnState.started : LearnState.fresh;
+  }
+
+  /// متى فُتحت آخر مرة؛ null = لم تُفتح.
+  int? openedAt(SpiralLink l) => opened[l.progressId];
 
   bool hasLink(SpiralLink l) => switch (l.kind) {
         SpiralLinkKind.ecgTrainer => ecg,

@@ -19,6 +19,7 @@ import 'heart_url.dart';
 import 'heart_webview.dart';
 import 'learn_service.dart';
 import 'learn_widgets.dart';
+import 'lesson_ending.dart';
 import 'lesson_models.dart';
 import 'cardiovascular_learning_panels.dart';
 import 'simulations/simulation_lab_view.dart';
@@ -140,6 +141,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             ? 'overview'
             : firstKey;
       });
+      // Learn page: this lesson was opened (and finished, if the server says so).
+      recordServerLesson(detail.lessonKey ?? widget.lessonKey, finished: detail.status == 'completed');
     } on UnauthorizedException {
       await widget.api.clearToken();
       if (mounted) widget.onSignedOut();
@@ -172,6 +175,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
           sources: detail.sources,
         );
       });
+      recordServerLesson(detail.lessonKey ?? widget.lessonKey, finished: status == 'completed');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -535,6 +539,23 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         ],
         const SizedBox(height: 20),
         ReadingWidth(maxWidth: PageWidth.form, child: _markButton(detail.status)),
+        // The shared lesson ending (same widget as the other lesson kinds), after the lesson is completed.
+        if (detail.status == 'completed' && key != null) ...[
+          const SizedBox(height: 20),
+          ReadingWidth(
+            child: LessonEnding(
+              lessonId: key,
+              title: detail.title,
+              keyPoints: [
+                for (final s in detail.sections)
+                  for (final b in s.blocks)
+                    if ((b.keyPoint ?? '').trim().isNotEmpty) b.keyPoint!.trim(),
+              ],
+            ),
+          ),
+          // Room for the floating AI Tutor button, so it does not cover the next-step button.
+          const SizedBox(height: 80),
+        ],
       ],
     );
   }

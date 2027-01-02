@@ -1,0 +1,503 @@
+{
+ "note": "All subjects before the learn1 task (HEAD 4bb4af0): what each filter shows, in order.",
+ "by_year": {
+  "y1": [
+   "y1-intro-anatomy",
+   "y1-general-biology",
+   "y1-cell-biology",
+   "y1-biophysics",
+   "y1-general-chemistry",
+   "y1-first-aid",
+   "y1-biostatistics",
+   "y1-anatomy-back-limbs",
+   "y1-histology",
+   "y1-organic-chemistry",
+   "y1-biochemistry",
+   "y1-intro-clinical-1",
+   "y1-philosophy"
+  ],
+  "y2": [
+   "y2-anatomy-thorax-abdomen-pelvis",
+   "y2-microbiology",
+   "y2-physiology-1",
+   "y2-molecular-biology",
+   "y2-public-health",
+   "y2-medical-behavior",
+   "y2-intro-clinical-2",
+   "y2-anatomy-head-neck",
+   "y2-medical-microbiology",
+   "y2-genetics",
+   "y2-pharmacology",
+   "y2-physiology-2"
+  ],
+  "y3": [
+   "y3-pharmacology-2",
+   "y3-pathology-1",
+   "y3-hematology",
+   "y3-neuroanatomy",
+   "y3-nutrition",
+   "y3-immunology",
+   "y3-histology-2",
+   "y3-pathology-2",
+   "y3-lab-methods",
+   "y3-psychology",
+   "y3-hospital"
+  ],
+  "y4": [
+   "y4-internal-medicine",
+   "y4-surgery",
+   "y4-paediatrics",
+   "y4-obgyn"
+  ],
+  "y5": [
+   "y5-radiology",
+   "y5-anesthesia",
+   "y5-dermatology",
+   "y5-family-medicine",
+   "y5-orthopedics",
+   "y5-trauma",
+   "y5-neurosurgery",
+   "y5-ent",
+   "y5-ophthalmology",
+   "y5-neurology"
+  ],
+  "y6": [
+   "y6-internal-medicine",
+   "y6-surgery",
+   "y6-paediatrics",
+   "y6-obgyn",
+   "y6-osce-cvs",
+   "y6-osce-respiratory",
+   "y6-osce-gi",
+   "y6-osce-minor"
+  ]
+ },
+ "by_system": {
+  "cardiovascular": [
+   "y1-first-aid",
+   "y2-anatomy-thorax-abdomen-pelvis",
+   "y2-physiology-1",
+   "y3-pharmacology-2",
+   "y3-pathology-1",
+   "y3-pathology-2",
+   "y4-internal-medicine",
+   "y6-internal-medicine",
+   "y6-osce-cvs"
+  ],
+  "respiratory": [
+   "y1-first-aid",
+   "y2-anatomy-thorax-abdomen-pelvis",
+   "y2-anatomy-head-neck",
+   "y2-physiology-2",
+   "y3-pharmacology-2",
+   "y3-pathology-2",
+   "y4-internal-medicine",
+   "y5-anesthesia",
+   "y5-trauma",
+   "y6-internal-medicine",
+   "y6-osce-respiratory",
+   "y6-osce-minor"
+  ],
+  "gastrointestinal": [
+   "y2-anatomy-thorax-abdomen-pelvis",
+   "y2-physiology-2",
+   "y3-pharmacology-2",
+   "y3-nutrition",
+   "y3-pathology-2",
+   "y4-internal-medicine",
+   "y4-surgery",
+   "y6-internal-medicine",
+   "y6-surgery",
+   "y6-osce-gi"
+  ],
+  "renal": [
+   "y2-anatomy-thorax-abdomen-pelvis",
+   "y2-physiology-2",
+   "y3-pharmacology-2",
+   "y3-pathology-2",
+   "y4-internal-medicine",
+   "y5-anesthesia",
+   "y6-internal-medicine"
+  ],
+  "neurology": [
+   "y1-anatomy-back-limbs",
+   "y2-anatomy-head-neck",
+   "y2-physiology-2",
+   "y3-pharmacology-2",
+   "y3-neuroanatomy",
+   "y3-pathology-2",
+   "y4-internal-medicine",
+   "y5-neurosurgery",
+   "y5-neurology",
+   "y6-internal-medicine",
+   "y6-osce-minor"
+  ],
+  "endocrine": [
+   "y2-anatomy-head-neck",
+   "y2-physiology-2",
+   "y3-pharmacology-2",
+   "y3-pathology-2",
+   "y4-internal-medicine",
+   "y6-internal-medicine",
+   "y6-osce-minor"
+  ],
+  "haematology": [
+   "y2-physiology-1",
+   "y3-pharmacology-2",
+   "y3-hematology",
+   "y3-pathology-2",
+   "y4-internal-medicine",
+   "y6-internal-medicine"
+  ],
+  "musculoskeletal": [
+   "y1-anatomy-back-limbs",
+   "y2-physiology-1",
+   "y4-surgery",
+   "y5-orthopedics",
+   "y5-trauma",
+   "y6-surgery",
+   "y6-osce-minor"
+  ],
+  "general": [
+   "y1-intro-anatomy",
+   "y1-general-biology",
+   "y1-cell-biology",
+   "y1-biophysics",
+   "y1-general-chemistry",
+   "y1-first-aid",
+   "y1-biostatistics",
+   "y1-histology",
+   "y1-organic-chemistry",
+   "y1-biochemistry",
+   "y1-intro-clinical-1",
+   "y1-philosophy",
+   "y2-microbiology",
+   "y2-physiology-1",
+   "y2-molecular-biology",
+   "y2-public-health",
+   "y2-medical-behavior",
+   "y2-intro-clinical-2",
+   "y2-medical-microbiology",
+   "y2-genetics",
+   "y2-pharmacology",
+   "y3-pathology-1",
+   "y3-nutrition",
+   "y3-immunology",
+   "y3-histology-2",
+   "y3-lab-methods",
+   "y3-psychology",
+   "y3-hospital",
+   "y4-surgery",
+   "y4-paediatrics",
+   "y4-obgyn",
+   "y5-radiology",
+   "y5-anesthesia",
+   "y5-dermatology",
+   "y5-family-medicine",
+   "y5-trauma",
+   "y5-ent",
+   "y5-ophthalmology",
+   "y6-surgery",
+   "y6-paediatrics",
+   "y6-obgyn"
+  ]
+ },
+ "subjects": {
+  "y1-intro-anatomy": {
+   "status": "available",
+   "links": [
+    "patient_first_lesson:bs.anat.where-is-it",
+    "patient_first_lesson:bs.anat.bones-by-shape",
+    "patient_first_lesson:bs.anat.build-the-skeleton",
+    "patient_first_lesson:bs.anat.fractures-and-healing",
+    "patient_first_lesson:bs.anat.follow-the-blood",
+    "patient_first_lesson:bs.anat.the-lymphatic-system",
+    "patient_first_lesson:bs.anat.muscles-only-pull",
+    "patient_first_lesson:bs.anat.joints"
+   ]
+  },
+  "y1-general-biology": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y1-cell-biology": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y1-biophysics": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y1-general-chemistry": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y1-first-aid": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y1-biostatistics": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y1-anatomy-back-limbs": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y1-histology": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y1-organic-chemistry": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y1-biochemistry": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y1-intro-clinical-1": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y1-philosophy": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y2-anatomy-thorax-abdomen-pelvis": {
+   "status": "available",
+   "links": [
+    "lesson:cv_heart_chambers",
+    "lesson:cv_valves_great_vessels",
+    "patient_first_lesson:bs.cvs.coronary-circulation",
+    "patient_first_lesson:bs.anat.follow-the-air",
+    "heart_explorer:"
+   ]
+  },
+  "y2-microbiology": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y2-physiology-1": {
+   "status": "available",
+   "links": [
+    "lesson:cv_blood_flow",
+    "lesson:cv_cardiac_cycle",
+    "interactive_lab:bs.cvs.heart-sounds-lab",
+    "lesson:cv_conduction_system",
+    "interactive_lab:bs.cvs.conduction-lab",
+    "interactive_lab:bs.cvs.ecg-basics-lab"
+   ]
+  },
+  "y2-molecular-biology": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y2-public-health": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y2-medical-behavior": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y2-intro-clinical-2": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y2-anatomy-head-neck": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y2-medical-microbiology": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y2-genetics": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y2-pharmacology": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y2-physiology-2": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y3-pharmacology-2": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y3-pathology-1": {
+   "status": "available",
+   "links": [
+    "interactive_lab:bs.cvs.broken-valve-lab"
+   ]
+  },
+  "y3-hematology": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y3-neuroanatomy": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y3-nutrition": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y3-immunology": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y3-histology-2": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y3-pathology-2": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y3-lab-methods": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y3-psychology": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y3-hospital": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y4-internal-medicine": {
+   "status": "available",
+   "links": [
+    "ecg_trainer:",
+    "abg_trainer:",
+    "osce_cases:qusai_pneumothorax",
+    "osce_cases:emergency"
+   ]
+  },
+  "y4-surgery": {
+   "status": "available",
+   "links": [
+    "osce_cases:general surgery"
+   ]
+  },
+  "y4-paediatrics": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y4-obgyn": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y5-radiology": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y5-anesthesia": {
+   "status": "available",
+   "links": [
+    "abg_trainer:"
+   ]
+  },
+  "y5-dermatology": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y5-family-medicine": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y5-orthopedics": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y5-trauma": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y5-neurosurgery": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y5-ent": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y5-ophthalmology": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y5-neurology": {
+   "status": "available",
+   "links": [
+    "osce_cases:neurology"
+   ]
+  },
+  "y6-internal-medicine": {
+   "status": "available",
+   "links": [
+    "abg_trainer:",
+    "osce_cases:qusai_pneumothorax",
+    "osce_cases:emergency"
+   ]
+  },
+  "y6-surgery": {
+   "status": "available",
+   "links": [
+    "osce_cases:general surgery"
+   ]
+  },
+  "y6-paediatrics": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y6-obgyn": {
+   "status": "coming_soon",
+   "links": []
+  },
+  "y6-osce-cvs": {
+   "status": "available",
+   "links": [
+    "osce_prep_lesson:im.cvs.examination",
+    "osce_prep_lesson:im.cvs.chest-pain",
+    "osce_prep_lesson:im.cvs.aortic-stenosis",
+    "osce_prep_lesson:im.cvs.atrial-fibrillation",
+    "ecg_trainer:",
+    "osce_cases:cardiology"
+   ]
+  },
+  "y6-osce-respiratory": {
+   "status": "available",
+   "links": [
+    "osce_prep_lesson:im.resp.examination",
+    "osce_prep_lesson:im.resp.copd-exacerbation",
+    "osce_prep_lesson:im.resp.acute-asthma",
+    "osce_cases:respiratory+pulmonology"
+   ]
+  },
+  "y6-osce-gi": {
+   "status": "available",
+   "links": [
+    "osce_prep_lesson:im.gi.examination",
+    "osce_prep_lesson:im.gi.cirrhosis-ascites",
+    "osce_prep_lesson:im.gi.upper-gi-bleed",
+    "osce_cases:gastroenterology"
+   ]
+  },
+  "y6-osce-minor": {
+   "status": "available",
+   "links": [
+    "osce_prep_lesson:im.minor.lower-limb-neuro",
+    "osce_prep_lesson:im.minor.thyroid",
+    "osce_prep_lesson:im.minor.osa",
+    "osce_cases:neurology",
+    "osce_cases:endocrinology"
+   ]
+  }
+ }
+}

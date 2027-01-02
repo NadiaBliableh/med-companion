@@ -8,6 +8,7 @@ import '../ecg_trainer/ecg_screens.dart';
 import '../l10n/app_language.dart';
 import '../learn/learn_cards.dart';
 import '../learn/learn_widgets.dart';
+import '../learn/lesson_ending.dart';
 import '../osce/osce_models.dart';
 import '../osce/patient_station_screen.dart';
 import '../profile/profile_theme.dart';
@@ -112,6 +113,9 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
     final all = await _store.load();
     _all = all;
     _p = all.of(lesson.id);
+    // لبطاقة «المتابعة» في Learn. يُنتظر الحفظ هنا (والدرس ما زال يُحمَّل) فلا يبقى معلّقًا بعده.
+    _p.markOpened();
+    await _store.save(all);
     _steps = prepJourney(lesson);
     _newSessions(lesson);
     // الاستئناف من آخر شاشة. درس انتهى عند النتيجة يُفتح من أوله (والإجابات محفوظة).
@@ -289,6 +293,8 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
           nextLabel: i == 0
               ? tr('بدء الدرس', 'Start the lesson')
               : (last ? tr('إنهاء', 'Finish') : tr('التالي', 'Next')),
+          // شاشة النتيجة: الزر الأساسي هو المحطة أو «الخطوة التالية» في الخاتمة المشتركة. «إنهاء» ثانوي.
+          quiet: last,
           onPrevious: () => _go(i - 1),
           onNext: last ? () => Navigator.of(context).maybePop() : () => _forward(i + 1),
         ),
@@ -891,6 +897,16 @@ class _PrepLessonScreenState extends State<PrepLessonScreen> {
           const SizedBox(height: 4),
           for (final s in lesson.sources) _LatinLine(s, fontSize: 12.5),
         ],
+        const SizedBox(height: 16),
+        // الخاتمة المشتركة: زر المحطة أعلاه يبقى الزر الأساسي حين يوجد.
+        LessonEnding(
+          lessonId: lesson.id,
+          title: widget.lessonRef.title.text,
+          keyPoints: [for (final k in lesson.keyPoints) k.text],
+          stationIsMain: practice != null && practiceCase != null,
+          store: _store,
+          bundle: widget.repository.bundle,
+        ),
       ],
     );
   }
@@ -953,9 +969,11 @@ class _NavBar extends StatelessWidget {
     required this.onNext,
     required this.onReturn,
     this.returnLabel,
+    this.quiet = false,
   });
   final bool first;
   final bool locked;
+  final bool quiet; // الزر الأساسي في مكان آخر من الشاشة
   final String nextLabel;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
@@ -1013,7 +1031,11 @@ class _NavBar extends StatelessWidget {
                     child: ElevatedButton.icon(
                       key: const ValueKey('prep-next'),
                       onPressed: locked ? null : onNext,
-                      style: _primaryButton,
+                      style: quiet
+                          ? _primaryButton.copyWith(
+                              backgroundColor: const WidgetStatePropertyAll(pTrack),
+                              foregroundColor: const WidgetStatePropertyAll(Colors.white))
+                          : _primaryButton,
                       iconAlignment: IconAlignment.end,
                       icon: const Icon(Icons.arrow_forward, size: 18),
                       label: Text(nextLabel,

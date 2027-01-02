@@ -19,6 +19,7 @@ class PrepLessonProgress {
     this.quizCorrect,
     this.quizTotal,
     Map<String, String>? texts,
+    this.openedAt,
   })  : answers = answers ?? {},
         checked = checked ?? {},
         reviewLater = reviewLater ?? {},
@@ -36,6 +37,12 @@ class PrepLessonProgress {
 
   /// نصوص كتبها المتعلّم بكلماته (دروس «المريض أولًا»: خطوة «لماذا؟»). id الخطوة -> النص.
   final Map<String, String> texts;
+
+  /// آخر مرة فُتح فيها الدرس (بالميلي ثانية)، لبطاقة «المتابعة» في Learn. null = قبل هذا الحقل.
+  int? openedAt;
+
+  /// يسجّل فتح الدرس الآن.
+  void markOpened([DateTime? now]) => openedAt = (now ?? DateTime.now()).millisecondsSinceEpoch;
 
   /// نسبة التقدّم 0–1. الدرس المكتمل = 1 حتى لو أعيد من أوله.
   double get fraction {
@@ -66,6 +73,7 @@ class PrepLessonProgress {
         if (quizCorrect != null) 'quiz_correct': quizCorrect,
         if (quizTotal != null) 'quiz_total': quizTotal,
         if (texts.isNotEmpty) 'texts': texts,
+        if (openedAt != null) 'opened_at': openedAt,
       };
 
   factory PrepLessonProgress.fromJson(Map<String, dynamic> j) => PrepLessonProgress(
@@ -85,6 +93,7 @@ class PrepLessonProgress {
           for (final e in ((j['texts'] as Map?) ?? const {}).entries)
             if (e.value is String) e.key as String: e.value as String,
         },
+        openedAt: (j['opened_at'] as num?)?.toInt(),
       );
 }
 

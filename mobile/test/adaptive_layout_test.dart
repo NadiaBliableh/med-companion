@@ -19,7 +19,10 @@ import 'package:mobile/ecg_trainer/ecg_screens.dart';
 import 'package:mobile/l10n/app_language.dart';
 import 'package:mobile/learn/heart_bridge.dart' show HeartPartTapped;
 import 'package:mobile/learn/learn_cards.dart';
+import 'package:mobile/curriculum/learn_nav.dart';
 import 'package:mobile/learn/learn_home_screen.dart';
+import 'package:mobile/learn/learn_year_store.dart';
+import 'package:mobile/learn/lesson_ending.dart';
 import 'package:mobile/learn/subject_outline_screen.dart';
 import 'package:mobile/main.dart' show LoginScreen;
 import 'package:mobile/osce/osce_library_screen.dart';
@@ -62,7 +65,7 @@ const _landscape = Size(1376, 1032);
 Finder _k(String key) => find.byKey(ValueKey(key));
 
 /// خادم وهمي: مواد، فهرس مادة، حالات OSCE، والملف الشخصي.
-ProfileApi _api() => ProfileApi(
+ProfileApi _api({String studyYear = 'year_3'}) => ProfileApi(
       baseUrl: 'http://test.invalid',
       readToken: () async => 't',
       clearToken: () async {},
@@ -156,7 +159,7 @@ ProfileApi _api() => ProfileApi(
             'full_name': 'Test Student',
             'email': 'student@test.local',
             'university': 'U',
-            'study_year': 'year_3',
+            'study_year': studyYear,
             'preferred_language': appLanguage.value,
           };
         }
@@ -245,6 +248,39 @@ PatientFirstLessonScreen _lesson([_Heart? heart]) {
 
 final Map<String, Widget Function()> screens = {
   'Learn home': () => LearnHomeScreen(api: _api(), onSignedOut: () {}),
+  // سنة فيها دروس: بطاقة «المتابعة» وبطاقات المواد بأنواعها وحالتها.
+  'Learn home, Year 2': () => LearnHomeScreen(
+        api: _api(studyYear: 'year_2'),
+        onSignedOut: () {},
+        yearStore: MemoryLearnYearStore('year_2'),
+        nav: LearnNav(
+          bundle: _DiskBundle(),
+          prepStore: MemoryPrepProgressStore(),
+          ecgStore: MemoryEcgProgressStore(),
+          abgStore: MemoryAbgProgressStore(),
+        ),
+      ),
+  // الخاتمة المشتركة بعد الدرس: ثلاث نقاط طويلة، بطاقات المراجعة، الخطوة التالية.
+  'lesson ending': () => Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ReadingWidth(
+              child: LessonEnding(
+                lessonId: 'im.cvs.chest-pain',
+                title: 'Chest pain assessment',
+                keyPoints: const [
+                  'A long first point that has to wrap on a phone without cutting a word or leaving the card.',
+                  'A second point, also long enough to need two lines on the narrowest screen in the list.',
+                  'A third point.',
+                ],
+                store: MemoryPrepProgressStore(),
+                bundle: _DiskBundle(),
+              ),
+            ),
+          ),
+        ),
+      ),
   'subject outline': () =>
       SubjectOutlineScreen(api: _api(), subjectId: 1, subjectTitle: 'Cardiovascular system', onSignedOut: () {}),
   'lesson player': () => _lesson(_Heart()),
@@ -429,15 +465,21 @@ void main() {
   group('the width is used', () {
     testWidgets('Learn home: a column on a phone, a grid on iPad', (tester) async {
       Set<double> lefts() => {
-            for (final key in ['osce-prep-entry', 'interpretation-entry', 'spiral-entry'])
+            for (final key in ['practise-ecg', 'practise-abg', 'osce-prep-entry', 'study-plan-entry', 'spiral-entry'])
               tester.getRect(_k(key)).left,
           };
-      await _pump(tester, screens['Learn home']!(), _phone);
+      // شاشة طويلة: القائمة تبني ما يظهر فقط، والبطاقات المقيسة في آخر الصفحة.
+      await _pump(tester, screens['Learn home']!(), Size(_phone.width, 3000));
       expect(lefts(), hasLength(1));
-      await _pump(tester, screens['Learn home']!(), _portrait);
-      expect(lefts(), hasLength(2));
-      final a = tester.getRect(_k('osce-prep-entry'));
-      final b = tester.getRect(_k('interpretation-entry'));
+      await _pump(tester, screens['Learn home']!(), Size(_portrait.width, 3000));
+      // التدريب ثلاثة أعمدة، والمراجعة عمودان يبدآن من نفس الحافة.
+      expect({for (final key in ['practise-ecg', 'practise-abg', 'osce-prep-entry']) tester.getRect(_k(key)).left},
+          hasLength(3));
+      expect(tester.getRect(_k('study-plan-entry')).left, tester.getRect(_k('practise-ecg')).left);
+      expect(tester.getRect(_k('spiral-entry')).left, greaterThan(tester.getRect(_k('study-plan-entry')).right));
+      final a = tester.getRect(_k('practise-ecg'));
+      final b = tester.getRect(_k('osce-prep-entry'));
+      expect(a.top, b.top);
       final left = a.left < b.left ? a.left : b.left;
       final right = a.right > b.right ? a.right : b.right;
       expect(right - left, greaterThan(_portrait.width * .85));

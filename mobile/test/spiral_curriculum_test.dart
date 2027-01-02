@@ -573,11 +573,13 @@ void main() {
 
     testWidgets('by system: the system across Y1–Y6, in year order; available subjects open', (tester) async {
       await pump(tester);
-      expect(find.text('Spiral curriculum'), findsOneWidget);
+      // عنوان الشاشة «كل المواد»: اسم «المنهج الحلزوني» لا يظهر للطالب.
+      expect(find.text('All subjects'), findsOneWidget);
+      expect(find.textContaining('Spiral'), findsNothing);
       expect(
           find.descendant(
               of: _k('spiral-legend'),
-              matching: find.text('Spiral curriculum: the same system is revisited each year at greater depth.')),
+              matching: find.text('The same system is revisited each year at greater depth.')),
           findsOneWidget);
       expect(tester.widget<Text>(_k('spiral-heading')).data, 'Cardiovascular');
       final c = _curriculum();
@@ -613,8 +615,11 @@ void main() {
       expect(find.text('3D heart explorer'), findsOneWidget);
       expect(find.text('Coronary circulation'), findsOneWidget); // the "patient first" lesson
       expect(find.text('Follow the air'), findsOneWidget); // the Year 2 lesson on the 3D body
-      expect(find.text('Patient-first lesson'), findsNWidgets(2));
-      expect(find.text('Interactive lab'), findsNothing); // the labs are under Physiology (1)
+      // one short word for the kind: the two server lessons and the two "patient first" lessons are lessons
+      expect(find.text('Lesson'), findsNWidgets(4));
+      expect(find.text('3D model'), findsOneWidget);
+      expect(find.text('Lab'), findsNothing); // the labs are under Physiology (1)
+      expect(find.text('New'), findsNWidgets(5));
       expect(_k('spiral-link-4'), findsOneWidget);
       expect(_k('spiral-link-5'), findsNothing);
       await tap(tester, 'spiral-link-0');
@@ -624,7 +629,7 @@ void main() {
       expect(find.text('Who sets the beat?'), findsOneWidget); // the labs, with their label
       expect(find.text('Read the line'), findsOneWidget);
       expect(find.text('Lub and dub: what do you hear?'), findsOneWidget);
-      expect(find.text('Interactive lab'), findsNWidgets(3));
+      expect(find.text('Lab'), findsNWidgets(3));
       expect(_k('spiral-link-5'), findsOneWidget);
       expect(_k('spiral-link-6'), findsNothing);
       await tap(tester, 'spiral-link-1');
@@ -727,7 +732,8 @@ void main() {
       // progress saved while the destination was open
       await prep.save(PrepProgress()..of('im.resp.acute-asthma').completed = true);
       await tap(tester, 'spiral-subject-y6-osce-respiratory');
-      expect(find.textContaining('started'), findsOneWidget);
+      expect(find.text('Finished'), findsOneWidget);
+      expect(find.text('Started'), findsNothing);
       await tap(tester, 'spiral-link-0');
       await back(tester);
       expect(_k('spiral-done-y6-osce-respiratory'), findsOneWidget);
@@ -737,7 +743,8 @@ void main() {
     testWidgets('Arabic: RTL, Arabic labels and reference, lesson titles stay English', (tester) async {
       appLanguage.value = 'ar';
       await pump(tester);
-      expect(find.text('المنهج الحلزوني'), findsOneWidget);
+      expect(find.text('كل المواد'), findsOneWidget);
+      expect(find.textContaining('الحلزوني'), findsNothing);
       expect(find.text('حسب السنة'), findsOneWidget);
       expect(find.text('حسب النظام'), findsOneWidget);
       expect(tester.widget<Text>(_k('spiral-heading')).data, 'القلب والأوعية');
@@ -765,7 +772,7 @@ void main() {
   });
 
   group('Learn home', () {
-    testWidgets('the Spiral curriculum card sits with the other entries', (tester) async {
+    testWidgets('the All subjects card comes last, after Practise and the review', (tester) async {
       tester.view.physicalSize = const Size(600, 3000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -773,13 +780,18 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: LearnHomeScreen(api: api, onSignedOut: () {})));
       await tester.pumpAndSettle();
       expect(_k('osce-prep-entry'), findsOneWidget);
-      expect(_k('interpretation-entry'), findsOneWidget);
+      expect(_k('practise-ecg'), findsOneWidget);
+      expect(_k('practise-abg'), findsOneWidget);
       expect(_k('spiral-entry'), findsOneWidget);
-      expect(find.descendant(of: _k('spiral-entry'), matching: find.text('Spiral curriculum')), findsOneWidget);
-      // بعد «تفسير الفحوص» في ترتيب القراءة: بجانبها على 600، وتحتها على الهاتف.
-      final before = tester.getTopLeft(_k('interpretation-entry'));
+      expect(find.descendant(of: _k('spiral-entry'), matching: find.text('All subjects')), findsOneWidget);
+      expect(find.descendant(of: _k('spiral-entry'), matching: find.text('By year or by system')), findsOneWidget);
+      expect(find.textContaining('Spiral'), findsNothing);
+      // ترتيب القراءة: التدريب، ثم مراجعة اليوم، ثم «كل المواد».
+      final prep = tester.getTopLeft(_k('osce-prep-entry'));
+      final plan = tester.getTopLeft(_k('study-plan-entry'));
       final spiral = tester.getTopLeft(_k('spiral-entry'));
-      expect(spiral.dy > before.dy || (spiral.dy == before.dy && spiral.dx > before.dx), isTrue);
+      expect(plan.dy, greaterThan(prep.dy));
+      expect(spiral.dy > plan.dy || (spiral.dy == plan.dy && spiral.dx > plan.dx), isTrue);
     });
   });
 }

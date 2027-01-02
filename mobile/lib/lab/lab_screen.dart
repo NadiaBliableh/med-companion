@@ -7,10 +7,12 @@ import 'package:flutter/material.dart';
 import '../focus/focus_bar.dart';
 import '../l10n/app_language.dart';
 import '../learn/learn_widgets.dart';
+import '../learn/lesson_ending.dart';
 import '../osce_prep/prep_progress.dart';
 import '../osce_prep/prep_screens.dart' show PrepScaffold;
 import '../profile/profile_theme.dart';
 import '../services/activity_reporter.dart';
+import '../ui/adaptive.dart';
 import 'lab_bridge.dart';
 import 'lab_models.dart';
 import 'lab_surface.dart';
@@ -57,6 +59,7 @@ class _LabLessonScreenState extends State<LabLessonScreen> with WidgetsBindingOb
   bool _opened = false;
   bool _ready = false;
   bool _finished = false;
+  bool _saved = false; // حُفظ الإنهاء: تظهر الخاتمة
   bool _onTop = true; // لا شاشة ولا نافذة فوق الدرس
 
   @override
@@ -105,6 +108,8 @@ class _LabLessonScreenState extends State<LabLessonScreen> with WidgetsBindingOb
       _all = await _store.load();
       _ref = ref;
       _lesson = lesson;
+      _all.of(lesson.id).markOpened(); // لبطاقة «المتابعة» في Learn
+      await _save();
     } catch (_) {
       return _fail(_Failure.content);
     }
@@ -213,8 +218,10 @@ class _LabLessonScreenState extends State<LabLessonScreen> with WidgetsBindingOb
     p.completed = true;
     p.lastStep = null;
     ActivityReporter.record('lesson', _lesson!.id); // للـstreak، لا يُنتظر
-    await _save(); // قبل الخروج: خطة الدراسة تقرأ الإنهاء لتفتح البطاقات
-    if (mounted) unawaited(Navigator.of(context).maybePop());
+    await _save(); // قبل الخاتمة: خطة الدراسة تقرأ الإنهاء لتفتح البطاقات
+    // الصفحة أنهت عملها: تتوقف وتخرج من الشاشة، والخاتمة المشتركة تأخذ مكانها.
+    _surface?.stopSound();
+    if (mounted) setState(() => _saved = true);
   }
 
   // ── الواجهة ───────────────────────────────────────────────────────────────
@@ -248,7 +255,19 @@ class _LabLessonScreenState extends State<LabLessonScreen> with WidgetsBindingOb
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (surface != null) KeyedSubtree(key: const ValueKey('lab-page'), child: surface.build()),
+        if (surface != null && !_saved) KeyedSubtree(key: const ValueKey('lab-page'), child: surface.build()),
+        if (_saved)
+          // نقاط الدرس عرضتها الصفحة في خطوة الخلاصة قبل «إنهاء»، فلا تتكرّر هنا.
+          ColoredBox(
+            key: const ValueKey('lab-ending'),
+            color: background,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              child: ReadingWidth(
+                child: LessonEnding(lessonId: _lesson!.id, title: _lesson!.title, store: _store),
+              ),
+            ),
+          ),
         if (failure == null && !_ready)
           ColoredBox(
             key: const ValueKey('lab-loading'),

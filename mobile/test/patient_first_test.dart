@@ -823,10 +823,13 @@ void main() {
       await _pump(tester, _screen(newRepo(), ref, store: store));
       expect((await store.load()).peek(_id)!.answers[pfOptionSeedKey], given);
 
-      // درس جديد لم يُفتح: لا سجل يُحفظ قبل أول خطوة
+      // درس جديد فُتح الآن: يُحفظ وقت الفتح (لبطاقة «المتابعة» في Learn) مع بذرة الترتيب، بلا أي إجابة
       final fresh = MemoryPrepProgressStore();
       await _pump(tester, _screen(newRepo(), ref, store: fresh));
-      expect((await fresh.load()).peek(_id), isNull);
+      final justOpened = (await fresh.load()).peek(_id)!;
+      expect(justOpened.openedAt, isNotNull);
+      expect((justOpened.started, justOpened.furthest), (false, 0));
+      expect(justOpened.answers.keys, [pfOptionSeedKey]);
       await _walk(tester, lesson);
       final firstSeed = (await fresh.load()).peek(_id)!.answers[pfOptionSeedKey];
       expect(firstSeed, isNotNull);

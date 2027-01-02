@@ -173,7 +173,7 @@ void main() {
     expect((await saved())!.completed, isTrue, reason: 'opening again keeps it finished');
   });
 
-  testWidgets('finish: complete once, an activity, back to the list, and nothing graded', (tester) async {
+  testWidgets('finish: complete once, an activity, the shared ending, and nothing graded', (tester) async {
     final sent = <Map<String, dynamic>>[];
     ActivityReporter.instance = ActivityReporter(
         send: (body) async {
@@ -194,6 +194,15 @@ void main() {
     page!
       ..post('lab.completed', done)
       ..post('lab.completed', done); // double tap
+    await tester.pumpAndSettle();
+    // الدرس لا يُغلق وحده: الخاتمة المشتركة تأخذ مكان الصفحة، مرة واحدة، بلا نقاط مكرّرة.
+    expect(_k('lab-page'), findsNothing);
+    expect(find.descendant(of: _k('lab-ending'), matching: _k('lesson-ending')), findsOneWidget);
+    expect(tester.widget<Text>(_k('ending-title')).data, isNotEmpty);
+    expect(_k('ending-learned'), findsNothing);
+    expect(_k('ending-next'), findsOneWidget);
+    expect(page!.stops, greaterThan(0));
+    navigator.pop();
     await tester.pumpAndSettle();
     expect(find.text('home'), findsOneWidget);
     final p = (await saved())!;
@@ -415,6 +424,9 @@ void main() {
       web.post('lab.completed', {'id': _id, 'predictions': {}, 'challenge': []});
       await tester.pumpAndSettle();
       expect((await saved())!.completed, isTrue);
+      expect(_k('lesson-ending'), findsOneWidget);
+      navigator.pop();
+      await tester.pumpAndSettle();
       expect(find.text('home'), findsOneWidget);
       expect(web.loaded.last.toString(), 'about:blank');
     });

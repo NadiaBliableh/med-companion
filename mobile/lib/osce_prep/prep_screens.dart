@@ -98,10 +98,14 @@ class PrepCard extends StatelessWidget {
     this.highlight = false,
     this.progress,
     this.completed = false,
+    this.info,
   });
   final IconData icon;
   final String title;
   final String subtitle;
+
+  /// بدل السطر الفرعي النصّي (مثل سطر النوع والحالة في بطاقات «تعلّم»).
+  final Widget? info;
   final VoidCallback? onTap; // null = مقفلة
   final bool highlight;
   final double? progress; // 0–1؛ null = بلا شريط
@@ -169,7 +173,7 @@ class PrepCard extends StatelessWidget {
                           style: const TextStyle(
                               color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 3),
-                      Text(subtitle, style: const TextStyle(color: pMuted, fontSize: 13.5)),
+                      info ?? Text(subtitle, style: const TextStyle(color: pMuted, fontSize: 13.5)),
                       if (completed) ...[
                         const SizedBox(height: 6),
                         Row(

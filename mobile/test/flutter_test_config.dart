@@ -3,6 +3,8 @@
 // يُحفَظ في الذاكرة. اختبار معرّف الجهاز نفسه في connected_devices_test.dart.
 import 'dart:async';
 
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_test/flutter_test.dart' show setUp;
 import 'package:local_auth_platform_interface/local_auth_platform_interface.dart';
 import 'package:mobile/abg_trainer/abg_repository.dart';
 import 'package:mobile/city/city_controller.dart';
@@ -10,6 +12,8 @@ import 'package:mobile/city/city_store.dart';
 import 'package:mobile/ecg_trainer/ecg_repository.dart';
 import 'package:mobile/focus/focus_controller.dart';
 import 'package:mobile/focus/focus_store.dart';
+import 'package:mobile/learn/learn_home_screen.dart';
+import 'package:mobile/learn/learn_year_store.dart';
 import 'package:mobile/osce_prep/prep_progress.dart';
 import 'package:mobile/services/account_scope.dart';
 import 'package:mobile/services/app_lock.dart';
@@ -86,10 +90,15 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   StudyServices.defaultEcgStore = MemoryEcgProgressStore.new;
   StudyServices.defaultAbgStore = MemoryAbgProgressStore.new;
   FocusController.defaultStore = MemoryFocusStore.new;
+  // صفحة Learn: آخر سنة دراسية معروفة، لنفس السبب.
+  LearnHomeScreen.defaultYearStore = MemoryLearnYearStore.new;
   CityController.defaultStore = MemoryCityStore.new;
   LocalAuthPlatform.instance = _NoBiometrics();
   // القلب النابض حركة بلا نهاية تعلّق pumpAndSettle، والافتتاحية تؤخّر كل اختبار 4 ثوانٍ:
   // مطفآن هنا. اختبارهما (login_heartbeat_test.dart) يشغّلهما بنفسه.
   HeartbeatMotion.enabled = false;
+  // صفحة Learn تقرأ ملف المنهج من rootBundle، وهو يحتفظ بنتيجة الاختبار السابق فلا تكتمل في
+  // التالي (كل اختبار له ساعته الوهمية). يُفرَّغ قبل كل اختبار، كأن التطبيق فُتح من جديد.
+  setUp(rootBundle.clear);
   await testMain();
 }

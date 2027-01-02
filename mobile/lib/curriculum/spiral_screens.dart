@@ -1,4 +1,4 @@
-// شاشة «المنهج الحلزوني»: حسب السنة (السنة ← موادها) أو حسب النظام (مواد النظام عبر
+// شاشة «كل المواد» (المنهج الحلزوني): حسب السنة (السنة ← موادها) أو حسب النظام (مواد النظام عبر
 // السنين). المادة المتاحة تفتح وجهتها، ومادة «قريبًا» تفتح ورقة قصيرة تشرح المحتوى المخطَّط.
 import 'package:flutter/material.dart';
 
@@ -13,6 +13,7 @@ import '../osce_prep/prep_screens.dart';
 import '../profile/profile_api.dart';
 import '../profile/profile_theme.dart';
 import '../ui/adaptive.dart';
+import 'learn_kind.dart';
 import 'spiral_destinations.dart';
 import 'spiral_models.dart';
 
@@ -46,7 +47,11 @@ class SpiralCurriculumScreen extends StatefulWidget {
     this.abgStore,
     this.prepStore,
     this.openLink,
+    this.initialYear,
   });
+
+  /// id سنة (y1..y6): تُفتح الشاشة على «حسب السنة» عندها. null = كما كانت (حسب النظام).
+  final String? initialYear;
 
   final ProfileApi? api; // لدروس الخادم ومحطات OSCE
   final VoidCallback? onSignedOut;
@@ -66,8 +71,9 @@ class _SpiralCurriculumScreenState extends State<SpiralCurriculumScreen> {
   late final PrepRepository _prepRepo = widget.prepRepository ?? PrepRepository();
   late Future<_Loaded> _future = _load();
   SpiralLocalProgress _progress = const SpiralLocalProgress();
-  SpiralMode _mode = SpiralMode.bySystem; // يبدأ بالنظام: هكذا تظهر فكرة الحلزون
-  int _year = 0;
+  late SpiralMode _mode =
+      widget.initialYear == null ? SpiralMode.bySystem : SpiralMode.byYear; // يبدأ بالنظام: هكذا تظهر فكرة الحلزون
+  late int _year = widget.initialYear == null ? 0 : (int.tryParse(widget.initialYear!.substring(1)) ?? 1) - 1;
   int _system = 0;
 
   @override
@@ -123,7 +129,7 @@ class _SpiralCurriculumScreenState extends State<SpiralCurriculumScreen> {
   Widget build(BuildContext context) {
     return PrepScaffold(
       maxWidth: PageWidth.grid,
-      title: tr('المنهج الحلزوني', 'Spiral curriculum'),
+      title: tr('كل المواد', 'All subjects'),
       subtitle: tr('مواد كل سنة، وكل نظام عبر السنين.', 'The subjects of each year, and each system across the years.'),
       child: FutureBuilder<_Loaded>(
         future: _future,
@@ -523,12 +529,13 @@ class _SpiralSubjectScreenState extends State<SpiralSubjectScreen> {
 
   Widget _linkCard(int i, SpiralLink link) {
     final title = spiralLinkTitle(link, widget.catalog);
-    final started = _progress.hasLink(link);
     return PrepCard(
       key: ValueKey('spiral-link-$i'),
       icon: link.icon,
       title: title,
-      subtitle: started ? '${link.kindLabel} · ✓ ${tr('تم البدء', 'started')}' : link.kindLabel,
+      subtitle: link.kindLabel,
+      // النوع بأيقونته وكلمته، ثم الحالة: جديد، تم البدء، مكتمل.
+      info: LearnKindLine(key: ValueKey('spiral-link-kind-$i'), kind: link.learnKind, state: _progress.stateOf(link)),
       onTap: () => _open(link, title),
     );
   }

@@ -16,6 +16,7 @@ import '../learn/heart_explorer_view.dart';
 import '../learn/heart_webview.dart' show heart3DAvailable;
 import '../learn/learn_cards.dart' show LinkOpener, learnBad, learnGood, openInExternalBrowser;
 import '../learn/learn_widgets.dart';
+import '../learn/lesson_ending.dart';
 import '../osce_prep/prep_activities.dart' show VivaRating;
 import '../osce_prep/prep_activity_widgets.dart' show PrepRateButton;
 import '../osce_prep/prep_content_text.dart';
@@ -166,6 +167,9 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
       _p.answers[pfOptionSeedKey] = _newOptionSeed();
       if (_p.lastStep != null) _save();
     }
+    // لبطاقة «المتابعة» في Learn. يُنتظر الحفظ هنا (والدرس ما زال يُحمَّل) فلا يبقى معلّقًا بعده.
+    _p.markOpened();
+    await _store.save(all);
     // الاستئناف من آخر شاشة، ولا يتجاوز أول خطوة لم تكتمل. درس انتهى يُفتح من أوله.
     final at = _steps.indexWhere((s) => s.id == _p.lastStep);
     final reach = pfReachable(lesson, _steps, _p);
@@ -297,8 +301,9 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
             locked: locked,
             lockedHint: locked && !_short ? _lockedLine(step) : null,
             nextLabel: last ? tr('إنهاء', 'Finish') : tr('التالي', 'Next'),
-            // خاتمة درس سريري: لقاء مريض هو الزر الأساسي، و«إنهاء» ثانوي.
-            quiet: last && _stationFirst(lesson),
+            // في الخاتمة زر أساسي واحد: لقاء المريض (درس سريري) أو «الخطوة التالية» في الخاتمة
+            // المشتركة. «إنهاء» ثانوي.
+            quiet: last,
             onPrevious: () => _go(lesson, i - 1),
             onNext: last ? () => Navigator.of(context).maybePop() : () => _go(lesson, i + 1),
           ),
@@ -1350,6 +1355,15 @@ class _PatientFirstLessonScreenState extends State<PatientFirstLessonScreen> {
             for (final s in lesson.sources) _SourceRow(source: s, onOpen: () => _open(s.url)),
             if (lesson.needsReview) const _ReviewLine(),
           ],
+        ),
+        const SizedBox(height: 12),
+        // الخاتمة المشتركة. النقاط الثلاث ورابط المحطة معروضة أعلاه كما كانت، فلا تتكرّر فيها.
+        LessonEnding(
+          lessonId: lesson.id,
+          title: widget.lessonRef.title,
+          stationIsMain: _stationFirst(lesson),
+          store: _store,
+          bundle: widget.repository.bundle,
         ),
       ],
     );
