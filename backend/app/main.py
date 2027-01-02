@@ -60,24 +60,8 @@ mimetypes.add_type("application/json", ".json")
 mimetypes.add_type("text/css", ".css")
 mimetypes.add_type("text/html", ".html")
 
-_station_dir = (
-    Path(settings.station_dir)
-    if settings.station_dir
-    else BASE_DIR.parent / "mobile" / "web" / "patient_station"
-)
-if _station_dir.is_dir():
-    # يُركَّب بعد الـrouters: مسارات الـAPI لها الأولوية دائمًا.
-    app.mount(
-        "/station",
-        StaticFiles(directory=_station_dir, html=True),
-        name="station",
-    )
-
-
-# ---- مستكشف القلب 3D من نفس الأصل (/heart) ----
-# ملفات ثابتة عامة للقراءة فقط (لا توكن ولا API): يفتحها التطبيق داخل WebView
-# على أندرويد و iOS، بنفس نمط /station. المسار من HEART_DIR (داخل Docker:
-# /app/heart)، وإن غاب يُستعمل mobile/web/heart_explorer من المستودع.
+# الكلاس معرَّف هنا (قبل /station) لأن كل الصفحات الثابتة تستعمله: /station ثم
+# /heart و /body و /journey و /lab و /lab-sounds بالأسفل.
 class _HeartStaticFiles(StaticFiles):
     """StaticFiles مع Cache-Control: النموذج (.glb) ثقيل ونادر التغيّر فيُخزَّن
     يومًا؛ الصفحات والسكربتات تُراجَع عند كل فتح (ETag ⇒ 304) فلا تبقى نسخة
@@ -92,6 +76,24 @@ class _HeartStaticFiles(StaticFiles):
         return response
 
 
+_station_dir = (
+    Path(settings.station_dir)
+    if settings.station_dir
+    else BASE_DIR.parent / "mobile" / "web" / "patient_station"
+)
+if _station_dir.is_dir():
+    # يُركَّب بعد الـrouters: مسارات الـAPI لها الأولوية دائمًا.
+    app.mount(
+        "/station",
+        _HeartStaticFiles(directory=_station_dir, html=True),
+        name="station",
+    )
+
+
+# ---- مستكشف القلب 3D من نفس الأصل (/heart) ----
+# ملفات ثابتة عامة للقراءة فقط (لا توكن ولا API): يفتحها التطبيق داخل WebView
+# على أندرويد و iOS، بنفس نمط /station. المسار من HEART_DIR (داخل Docker:
+# /app/heart)، وإن غاب يُستعمل mobile/web/heart_explorer من المستودع.
 _heart_env = os.environ.get("HEART_DIR", "").strip()
 _heart_dir = (
     Path(_heart_env)

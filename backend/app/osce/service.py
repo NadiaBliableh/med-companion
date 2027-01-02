@@ -56,6 +56,9 @@ MAX_PARTICIPANTS = 4  # صاحب الجلسة + 3 زملاء
 MODES = ("practice", "exam")
 DEFAULT_EXAM_MINUTES = 8   # إن لم تحدّد الحالة exam_minutes
 EXAM_GRACE_MINUTES = 2     # بعد انتهاء العدّاد: وقت لكتابة الإجابة وتسليمها
+# بعد انتهاء الوقت (العدّاد + المهلة) تتوقف الأسئلة والأفعال فقط؛ التسليم يبقى مقبولًا.
+# جلسة تُركت بلا تسليم هذه المدة بعد انتهاء وقتها تُغلق تلقائيًا بإجابات فارغة.
+EXAM_ABANDON_MINUTES = 15
 
 
 def _exam_minutes(value):
@@ -94,6 +97,9 @@ def _lock_session(conn, session_id):
         (session_id,),
     )
 
+
+# علاج حُذف من ملف الحالة لكن جلسة قديمة تشير إليه: seeds/seed_case.py يُبقي صفّه
+# ويضع effect = {"retired": true}. اللوحة لا تعرضه و post_action يرفضه (404).
 
 # خرائط التبويبات: (مفتاح التبويب، التسمية، أنواع المصدر)
 _FINDING_TABS = [
@@ -283,34 +289,6 @@ def _groq_transcribe(audio_bytes, filename, content_type, prompt=None):
         raise GroqUnavailable(str(exc)) from exc
 
 
-def _groq_transcribe_words(audio_bytes, filename, content_type):
-    """تفريغ مع أزمنة الكلمات (verbose_json). يُرجِع [{word,start,end}, ...].
-    يُستعمل فقط عند تفعيل خيار المزامنة الدقيقة (مطفأ افتراضيًا). يُستبدَل بالاختبارات."""
-    key = settings.groq_api_key
-    if key is None:
-        raise GroqUnavailable("GROQ_API_KEY not configured")
-    fields = {"model": settings.groq_stt_model, "language": "ar",
-              "response_format": "verbose_json",
-              "timestamp_granularities[]": "word",
-              "prompt": STT_PROMPT, "temperature": "0"}
-    body, boundary = _multipart_body(
-        fields, "file", filename or "audio.wav", content_type, audio_bytes)
-    req = urllib.request.Request(
-        GROQ_STT_URL, data=body, method="POST",
-        headers={
-            "Authorization": "Bearer " + key.get_secret_value(),
-            "Content-Type": "multipart/form-data; boundary=" + boundary,
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-        })
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            out = json.loads(resp.read())
-        return out.get("words", []) or []
-    except (OSError, http.client.HTTPException, AttributeError, KeyError,
-            ValueError) as exc:  # OSError: المهلة أثناء القراءة أيضًا ⇒ 503 لا 500
-        raise GroqUnavailable(str(exc)) from exc
-
-
 # ---------------------------------------------------------------------------
 # مكالمة الـLLM الوحيدة في المحادثة: المصنّف (يختار ولا يكتب ردّ المريض)
 # ---------------------------------------------------------------------------
@@ -441,6 +419,9 @@ def create_session(student_id, case_id, mode="practice"):
 
 
 BEGIN_NOTE = "begin"
+# تسليم بعد انقضاء وقت الاختبار: ملاحظة {"kind": "late_submit", "seconds": N}
+# (note_added، بلا تغيير في المخطط). معلومة في التقرير فقط؛ التقييم يتجاهلها.
+LATE_NOTE = "late_submit"
 
 
 def _session_begun(conn, session_id):
@@ -601,6 +582,7 @@ def _effective_presentation(conn, session_id, cvid):
     dynamic_signs = base.get("dynamic_signs") is True
     for row in effects:
         effect = dict(row["effect"] or {})
+        effect.pop("retired", None)   # علامة الزرع لعلاج محذوف: ليست من العرض
         if not dynamic_signs:
             effect.pop("signs", None)
         base.update(effect)
@@ -630,8 +612,8 @@ def _load_session_context(conn, session_id, student_id):
     if sess is None or not _can_access(
             conn, session_id, sess["student_id"], student_id):
         raise HTTPException(status_code=404, detail="Session not found.")
-    # قد يكون الحدّ الزمني انقضى ⇒ أغلقها تلقائيًا ثم ارفض الطلب (409).
-    if _autoclose_if_expired(conn, session_id) != "in_progress":
+    # منتهية، أو انقضى وقت الاختبار ⇒ 409. لا إغلاق هنا: التسليم ما زال مقبولًا.
+    if not _accepts_actions(conn, session_id):
         raise HTTPException(status_code=409, detail="Session is not active.")
     return sess
 
@@ -691,6 +673,14 @@ def post_message(session_id, student_id, text, input_method="text"):
     # 4) حفظ رسالتَي الطالب والمريض في معاملة واحدة بأرقام تسلسل صحيحة
     with get_connection() as conn:
         _lock_session(conn, session_id)  # طالبان قد يسألان بنفس اللحظة
+        # المصنّف أخذ وقتًا خارج أي معاملة: زميل قد سلّم في الأثناء. سؤال وجواب بعد
+        # نهاية الجلسة لا يُحفظان (وإلا تغيّر «ماذا فاتني أن أسأل» بعد التسليم).
+        still = conn.execute(
+            "SELECT status FROM public.osce_sessions WHERE id = %s;",
+            (session_id,),
+        ).fetchone()
+        if still is None or still["status"] != "in_progress":
+            raise HTTPException(status_code=409, detail="Session is not active.")
         base = conn.execute(
             "SELECT COALESCE(MAX(sequence_number), 0) AS m "
             "FROM public.session_messages WHERE session_id = %s;",
@@ -763,28 +753,6 @@ def transcribe_and_reply(session_id, student_id, audio_bytes, filename,
     result = post_message(session_id, student_id, transcript,
                           input_method="speech")
     return {"transcript": transcript, **result}
-
-
-def align_audio(session_id, student_id, audio_bytes, filename, content_type):
-    """يُرجِع أزمنة كلمات صوت المريض (لمزامنة الشفاه العربية الدقيقة، خيار اختياري).
-
-    لا يحفظ شيئًا. ملكية الجلسة فقط (404). لا يُخزَّن الصوت."""
-    with get_connection() as conn:
-        sess = conn.execute(
-            "SELECT student_id FROM public.osce_sessions WHERE id = %s;",
-            (session_id,),
-        ).fetchone()
-        if sess is None or not _can_access(
-                conn, session_id, sess["student_id"], student_id):
-            raise HTTPException(status_code=404, detail="Session not found.")
-    try:
-        words = _groq_transcribe_words(audio_bytes, filename, content_type)
-    except GroqUnavailable:
-        raise HTTPException(status_code=503, detail="Alignment unavailable.")
-    return {"words": [
-        {"word": w.get("word", ""), "start": float(w.get("start", 0.0)),
-         "end": float(w.get("end", 0.0))}
-        for w in words]}
 
 
 # ---------------------------------------------------------------------------
@@ -974,10 +942,14 @@ def get_panel(session_id, student_id):
             "WHERE case_version_id = %s ORDER BY display_order, id;",
             (cvid,),
         ).fetchall()
+        # علاج حُذف من ملف الحالة وبقي صفّه لجلسات قديمة (effect.retired، يضعه
+        # seeds/seed_case.py): لا يظهر في اللوحة.
         interventions = conn.execute(
             "SELECT id, intervention_key, category, label "
             "FROM public.case_interventions "
-            "WHERE case_version_id = %s ORDER BY display_order, id;",
+            "WHERE case_version_id = %s "
+            "AND NOT (effect @> '{\"retired\": true}'::jsonb) "
+            "ORDER BY display_order, id;",
             (cvid,),
         ).fetchall()
         actions = conn.execute(
@@ -1035,7 +1007,7 @@ def post_action(session_id, student_id, kind, key):
     with get_connection() as conn:
         sess = _owned_session(conn, session_id, student_id)
         _lock_session(conn, session_id)  # طالبان قد ينفّذان نفس الفعل معًا
-        if _autoclose_if_expired(conn, session_id) != "in_progress":
+        if not _accepts_actions(conn, session_id):
             raise HTTPException(status_code=409, detail="Session is not active.")
         cvid = sess["case_version_id"]
 
@@ -1071,11 +1043,13 @@ def post_action(session_id, student_id, kind, key):
 
         # kind == "intervention"
         iv = conn.execute(
-            "SELECT id, category, response_text FROM public.case_interventions "
+            "SELECT id, category, response_text, effect "
+            "FROM public.case_interventions "
             "WHERE case_version_id = %s AND intervention_key = %s;",
             (cvid, key),
         ).fetchone()
-        if iv is None:
+        # محذوف من ملف الحالة (retired) = غير موجود: لا يُعطى.
+        if iv is None or (iv["effect"] or {}).get("retired") is True:
             raise HTTPException(status_code=404, detail="Intervention not found.")
         existing = conn.execute(
             "SELECT 1 FROM public.session_actions WHERE session_id = %s "
@@ -1111,7 +1085,7 @@ def post_auscultation(session_id, student_id, site, seconds):
     with get_connection() as conn:
         sess = _owned_session(conn, session_id, student_id)
         _lock_session(conn, session_id)
-        if _autoclose_if_expired(conn, session_id) != "in_progress":
+        if not _accepts_actions(conn, session_id):
             raise HTTPException(status_code=409, detail="Session is not active.")
         conn.execute(
             "INSERT INTO public.session_actions (session_id, case_version_id, "
@@ -1134,7 +1108,7 @@ def post_protocol_action(session_id, student_id, action):
     with get_connection() as conn:
         sess = _owned_session(conn, session_id, student_id)
         _lock_session(conn, session_id)
-        if _autoclose_if_expired(conn, session_id) != "in_progress":
+        if not _accepts_actions(conn, session_id):
             raise HTTPException(status_code=409, detail="Session is not active.")
         conn.execute(
             "INSERT INTO public.session_actions (session_id, case_version_id, "
@@ -1545,6 +1519,7 @@ def _report_info(conn, session_id):
     ).fetchall()
 
     timeline, seen = [], set()
+    late_seconds = None
 
     def add(kind, key, label, row):
         if (kind, key) in seen:
@@ -1568,6 +1543,11 @@ def _report_info(conn, session_id):
             elif d.get("kind") == "auscultation" \
                     and d.get("site") in auscultation.SITES:
                 add("auscultation", d["site"], d["site"], r)
+            elif d.get("kind") == LATE_NOTE:
+                try:
+                    late_seconds = max(0, int(d.get("seconds") or 0))
+                except (TypeError, ValueError):
+                    late_seconds = 0
 
     duration = (max(0, int((sess["ended_at"] - started).total_seconds()))
                 if sess["ended_at"] else None)
@@ -1581,7 +1561,7 @@ def _report_info(conn, session_id):
         (session_id,),
     ).fetchone()
     return {"mode": sess["mode"], "duration_seconds": duration,
-            "timeline": timeline,
+            "timeline": timeline, "late_seconds": late_seconds,
             "case_title": reveal["title"] if reveal else None,
             "expected_diagnosis": reveal["expected_diagnosis"] if reveal else None}
 
@@ -1810,9 +1790,11 @@ def _present_report(conn, session_id, report):
     return report
 
 
-def _autoclose_if_expired(conn, session_id):
-    """يُغلق الجلسة تلقائيًا ويُقيّمها بإجابات فارغة إن تجاوزت الحدّ الزمني.
-    يُرجع حالة الجلسة بعد الفحص."""
+def _exam_clock(conn, session_id):
+    """حالة الجلسة ووقت الاختبار: (status, case_version_id, limit). limit = اللحظة التي
+    ينتهي عندها وقت المحطة (العدّاد + مهلة الكتابة)، أو None حين لا وقت يُحسب: جلسة
+    منتهية، وضع التدريب (بلا حدّ)، أو محطة لم تبدأ بعد (لم يُضغط «بدء» ولا نشاط فيها:
+    وقت قراءة بطاقة التعليمات وانتظار الزملاء لا يُحسب)."""
     row = conn.execute(
         "SELECT s.status, s.case_version_id, s.started_at, s.mode, "
         "v.time_limit_minutes, v.exam_minutes "
@@ -1821,21 +1803,52 @@ def _autoclose_if_expired(conn, session_id):
         "WHERE s.id = %s;",
         (session_id,),
     ).fetchone()
-    if row["status"] != "in_progress":
-        return row["status"]
-    # تدريب: بلا حدّ زمني. اختبار: time_limit_minutes كما كان، لكن ليس قبل انتهاء
-    # عدّاد الاختبار + مهلة كتابة الإجابة (حتى لا يُغلَق والطالب يكتب).
-    tl = None
-    if row["mode"] == "exam":
-        tl = max(row["time_limit_minutes"] or 0,
-                 _exam_minutes(row["exam_minutes"]) + EXAM_GRACE_MINUTES)
-    if tl and _now() > row["started_at"] + timedelta(minutes=tl):
-        conn.execute(
-            "UPDATE public.osce_sessions SET status='completed', ended_at=%s "
-            "WHERE id=%s;", (_now(), session_id))
-        _evaluate_and_store(conn, session_id, row["case_version_id"], {})
-        return "completed"
-    return "in_progress"
+    limit = None
+    if row["status"] == "in_progress" and row["mode"] == "exam" \
+            and _session_begun(conn, session_id):
+        # time_limit_minutes كما كان، لكن ليس قبل انتهاء عدّاد الاختبار + مهلة الكتابة.
+        minutes = max(row["time_limit_minutes"] or 0,
+                      _exam_minutes(row["exam_minutes"]) + EXAM_GRACE_MINUTES)
+        limit = row["started_at"] + timedelta(minutes=minutes)
+    return row["status"], row["case_version_id"], limit
+
+
+def _time_is_up(conn, session_id):
+    """هل انقضى وقت محطة اختبار بدأت وما زالت مفتوحة؟ لا يُغلق شيئًا."""
+    _, _, limit = _exam_clock(conn, session_id)
+    return limit is not None and _now() > limit
+
+
+def _accepts_actions(conn, session_id):
+    """هل تقبل الجلسة أسئلة وأفعالًا الآن؟ لا إن انتهت أو انقضى وقت الاختبار.
+    لا يُغلق شيئًا: بعد الوقت يبقى التسليم مقبولًا."""
+    status, _, limit = _exam_clock(conn, session_id)
+    return status == "in_progress" and not (limit is not None and _now() > limit)
+
+
+def _abandoned(limit):
+    return limit is not None \
+        and _now() > limit + timedelta(minutes=EXAM_ABANDON_MINUTES)
+
+
+def _autoclose_if_expired(conn, session_id):
+    """يُغلق جلسة اختبار متروكة ويُقيّمها بإجابات فارغة: بدأت، وانقضى وقتها، ومرّت
+    بعده EXAM_ABANDON_MINUTES بلا تسليم. محطة لم تبدأ لا تُغلق أبدًا.
+    يُرجع حالة الجلسة بعد الفحص."""
+    status, _, limit = _exam_clock(conn, session_id)
+    if status != "in_progress" or not _abandoned(limit):
+        return status
+    # طلبان بنفس اللحظة: القفل ثم إعادة القراءة، فيُغلق ويُقيّم واحد فقط والآخر يرى
+    # النتيجة (بلا القفل يصطدم الثاني بقيد UNIQUE على session_evaluations ⇒ 503).
+    _lock_session(conn, session_id)
+    status, cvid, limit = _exam_clock(conn, session_id)
+    if status != "in_progress" or not _abandoned(limit):
+        return status
+    conn.execute(
+        "UPDATE public.osce_sessions SET status='completed', ended_at=%s "
+        "WHERE id=%s;", (_now(), session_id))
+    _evaluate_and_store(conn, session_id, cvid, {})
+    return "completed"
 
 
 def submit_session(session_id, student_id, fields):
@@ -1850,10 +1863,23 @@ def submit_session(session_id, student_id, fields):
                 conn, session_id, sess["student_id"], student_id):
             raise HTTPException(status_code=404, detail="Session not found.")
         _lock_session(conn, session_id)  # تسليم واحد فقط حتى لو ضغط اثنان معًا
-        # الحدّ الزمني قد يكون انقضى: أغلقها تلقائيًا (ثم 409)
-        if _autoclose_if_expired(conn, session_id) != "in_progress":
+        # بعد القفل: تسليم زميل أو إغلاق الجلسة المتروكة سبقنا ⇒ 409. غير ذلك التسليم
+        # مقبول مهما كان الوقت: انقضاء وقت الاختبار يوقف الأسئلة والأفعال، ولا يرمي
+        # الإجابة المكتوبة. التأخّر يُسجَّل كمعلومة فقط (لا أثر على الدرجة).
+        status, _, limit = _exam_clock(conn, session_id)
+        if status != "in_progress":
             raise HTTPException(status_code=409,
                                 detail="Session is already completed.")
+        if limit is not None and _now() > limit:
+            conn.execute(
+                "INSERT INTO public.session_actions (session_id, case_version_id, "
+                "action_type, action_details, created_at, actor_student_id) "
+                "VALUES (%s, %s, 'note_added', %s, %s, %s);",
+                (session_id, sess["case_version_id"],
+                 Json({"kind": LATE_NOTE,
+                       "seconds": int((_now() - limit).total_seconds())}),
+                 _now(), student_id),
+            )
 
         conn.execute(
             "UPDATE public.osce_sessions SET proposed_diagnosis=%s, "

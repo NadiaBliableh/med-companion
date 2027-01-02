@@ -76,6 +76,10 @@
       {
         "key": "order_in_item_name",
         "why": "'Ultrasound abdomen and pelvis as first-line imaging' now needs the ultrasound to be requested before the CT. Before 2027-01-01 it only checked that the ultrasound was requested (same kind as review I-655; not named in that row). 'Nil by mouth and IV fluids before theatre' was left as it is: the station has no theatre event, so it cannot be out of order."
+      },
+      {
+        "key": "treatment_label.surgical_referral",
+        "why": "needs_review. Label reworded on 2027-01-01 so that the Treatment / Escalate tab does not name the diagnosis before the student submits (code review of 2027-01-01, item 4). Old label: 'Refer to the on-call surgical team for laparoscopic appendicectomy'. New label: 'Refer to the on-call surgical team'. Only the label changed: the source, the class and the patient's reply are the same. Wording approved by the team, not by a doctor. A doctor confirms the new wording is still clinically correct and clear."
       }
     ]
   },
@@ -704,7 +708,7 @@
     {
       "intervention_key": "surgical_referral",
       "category": "escalation",
-      "label": "Refer to the on-call surgical team for laparoscopic appendicectomy",
+      "label": "Refer to the on-call surgical team",
       "response_text": "تم إبلاغ الجرّاح المناوب؛ سيراجع نسرين ويحجز لها غرفة العمليات ضمن ٢٤ ساعة.",
       "display_order": 4,
       "treatment_class": "right",

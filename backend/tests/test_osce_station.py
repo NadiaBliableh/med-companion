@@ -469,6 +469,55 @@ def test_action_type_and_coupling():
               mk == [], mk)
 
 
+def test_live_score_is_not_a_route():
+    """التقييم المباشر يكشف مفاتيح الـrubric (وفيها التشخيص) قبل التسليم: لا مسار له
+    في الـAPI. الدالة نفسها تبقى (الاختبارات تناديها مباشرة)."""
+    from app.main import app  # noqa: PLC0415
+    from app.osce import router as osce_router  # noqa: PLC0415
+    from app.osce import service as osce  # noqa: PLC0415
+
+    # Paths from the OpenAPI document plus the router's own list: app.routes alone does
+    # not show the routes of an included router in this FastAPI version.
+    paths = list(app.openapi()["paths"]) + [
+        getattr(r, "path", "") for r in osce_router.router.routes]
+    leaked = [p for p in paths if p.rstrip("/").endswith("/live-score")]
+    check("no route ends with /live-score", leaked == [], leaked)
+    check("the OSCE routes are still there (submit, report)",
+          any(p.endswith("/sessions/{session_id}/submit") for p in paths)
+          and any(p.endswith("/sessions/{session_id}/report") for p in paths))
+    check("the router no longer imports get_live_score",
+          not hasattr(osce_router, "get_live_score")
+          and not hasattr(osce_router, "read_live_score"))
+
+    with seeded_tx() as conn:
+        _, vid = seed_mod.seed_case(SEED_FILE)
+        uid = conn.execute(
+            "INSERT INTO public.users (full_name, email, password_hash, role) "
+            "VALUES ('Live Score Student','live.score@test.local','x','student') "
+            "RETURNING id;").fetchone()["id"]
+        conn.execute(
+            "INSERT INTO public.student_profiles (user_id, university, "
+            "study_year, preferred_language) VALUES (%s,'Test U','year_4','ar');",
+            (uid,))
+        sid = conn.execute(
+            "INSERT INTO public.osce_sessions (student_id, case_version_id) "
+            "VALUES (%s,%s) RETURNING id;", (uid, vid)).fetchone()["id"]
+
+        @contextmanager
+        def _same_conn():
+            yield conn
+        orig = osce.get_connection
+        osce.get_connection = _same_conn
+        try:
+            live = osce.get_live_score(sid, uid)
+        finally:
+            osce.get_connection = orig
+        keys = {i["key"] for s in live["sections"] for i in s["items"]}
+        check("service.get_live_score still returns sections for a live session",
+              len(live["sections"]) > 0 and "sf_aspirin_300" in keys,
+              len(live["sections"]))
+
+
 def run():
     try:
         _connect().close()
@@ -484,6 +533,7 @@ def run():
     test_evidence_type_nullable()
     test_submission_fields_match_columns()
     test_action_type_and_coupling()
+    test_live_score_is_not_a_route()
 
     passed = sum(1 for ok, _ in _results if ok)
     print(f"\nALL_PASS {passed == len(_results)} ({passed}/{len(_results)})")

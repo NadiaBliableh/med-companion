@@ -374,6 +374,98 @@ with ctx() as (conn, outbox, logs):
     check("the list now has this device only", [i["current"] for i in devices.list_sessions(me)["sessions"]] == [True])
     check("nothing left to sign out: 0", devices.revoke_other_sessions(me) == {"revoked": 0})
 
+# ============================================================ صفّ واحد لكل جهاز
+# التطبيق بلا قفل البصمة يسجّل الدخول مع كل فتحة: كل دخول جلسة جديدة بنفس X-Device-Id.
+with ctx() as (conn, outbox, logs):
+    uid = make_user(conn)
+    phone_tokens = [login(PHONE_A)["access_token"] for _ in range(4)]
+    for n, t in enumerate(phone_tokens):        # الأقدم دخولًا هو الأقدم استخدامًا
+        conn.execute("UPDATE public.auth_sessions SET last_seen_at = CURRENT_TIMESTAMP - (%s * INTERVAL '1 hour') "
+                     "WHERE token_hash = %s;", (4 - n, hash_session_token(t)))
+    me = current(phone_tokens[1])               # الطلب من جلسة ليست الأحدث
+    listing = devices.list_sessions(me)
+    DeviceSessionsResponse(**listing)
+    items = listing["sessions"]
+    check("four sign-ins from the same device id: one row", len(items) == 1, len(items))
+    check("that row is the current session and is marked current",
+          items[0]["current"] is True and items[0]["id"] == me["session_id"], items)
+    # (current() above counted as a use of the current session: it is now the latest.)
+    latest = max(row(conn, t)["last_seen_at"] for t in phone_tokens)
+    check("the row shows the device's latest use (of any of its sessions)",
+          items[0]["last_seen_at"] == latest, (items[0]["last_seen_at"], latest))
+    # the current session is not the most recently used one: the row still shows the latest use
+    conn.execute("UPDATE public.auth_sessions SET last_seen_at = CURRENT_TIMESTAMP - INTERVAL '2 minutes' WHERE token_hash = %s;",
+                 (hash_session_token(phone_tokens[1]),))
+    conn.execute("UPDATE public.auth_sessions SET last_seen_at = CURRENT_TIMESTAMP - INTERVAL '1 minute' WHERE token_hash = %s;",
+                 (hash_session_token(phone_tokens[3]),))
+    one = devices.list_sessions(me)["sessions"]
+    check("a sibling session used later: still one row, still the current session, with the later time",
+          len(one) == 1 and one[0]["id"] == me["session_id"] and one[0]["current"] is True
+          and one[0]["last_seen_at"] == row(conn, phone_tokens[3])["last_seen_at"], one)
+    check("the response shape is unchanged",
+          set(items[0]) == {"id", "device_label", "client", "created_at", "last_seen_at", "current"})
+    check("all four tokens still work (nothing is revoked at sign-in)",
+          all(current(t)["id"] == uid for t in phone_tokens))
+
+    # جهاز ثانٍ: صفّ واحد إضافي
+    pc_tokens = [login(LAB_PC, client="station")["access_token"] for _ in range(2)]
+    conn.execute("UPDATE public.auth_sessions SET last_seen_at = CURRENT_TIMESTAMP - INTERVAL '10 minutes' WHERE token_hash = %s;",
+                 (hash_session_token(pc_tokens[0]),))
+    conn.execute("UPDATE public.auth_sessions SET last_seen_at = CURRENT_TIMESTAMP - INTERVAL '20 minutes' WHERE token_hash = %s;",
+                 (hash_session_token(pc_tokens[1]),))
+    items = devices.list_sessions(me)["sessions"]
+    check("a second device adds one row", [i["device_label"] for i in items] == ["Android app", "Chrome on Windows"],
+          [i["device_label"] for i in items])
+    check("a device that is not the current one is shown by its most recently used session",
+          items[1]["id"] == row(conn, pc_tokens[0])["id"] and items[1]["current"] is False, items[1])
+
+    # نفس معرّف الجهاز مع عميل آخر (التطبيق والمحطة على الجهاز نفسه): صفّان
+    t_same_id_station = login(PHONE_A, client="station")["access_token"]
+    items = devices.list_sessions(me)["sessions"]
+    check("the same device id under another client is its own row",
+          sorted((i["device_label"], i["client"]) for i in items)
+          == [("Android app", "app"), ("Android app", "station"), ("Chrome on Windows", "station")], items)
+
+    # جلسات بلا معرّف جهاز: صفّ لكل جلسة كما كان
+    no_id_tokens = [login(NO_ID)["access_token"] for _ in range(2)]
+    items = devices.list_sessions(me)["sessions"]
+    check("sessions without a device id are still listed one by one",
+          [i["device_label"] for i in items].count("Firefox on Linux") == 2 and len(items) == 5, items)
+    check("still exactly one row is marked current, and it is first",
+          [i["current"] for i in items] == [True, False, False, False, False])
+
+    # تطليع صفّ جلسة بلا معرّف: تلك الجلسة وحدها
+    devices.revoke_session(me, row(conn, no_id_tokens[0])["id"], "ar")
+    check("signing out a session without a device id revokes only that session",
+          fail(current, no_id_tokens[0])[0] == 401 and current(no_id_tokens[1])["id"] == uid)
+
+    # تطليع صفّ الجهاز الأول من جهاز آخر: كل جلساته الأربع، والباقي كما هو
+    from_pc = current(pc_tokens[0])
+    phone_row = [i for i in devices.list_sessions(from_pc)["sessions"]
+                 if i["device_label"] == "Android app" and i["client"] == "app"]
+    check("from the other device the phone is still one row, not current",
+          len(phone_row) == 1 and phone_row[0]["current"] is False, phone_row)
+    devices.revoke_session(from_pc, phone_row[0]["id"], "ar")
+    check("signing out the phone's row revokes all four of its tokens",
+          all(fail(current, t)[0] == 401 for t in phone_tokens))
+    check("the second device stays signed in (both of its sessions)",
+          all(current(t)["id"] == uid for t in pc_tokens))
+    check("the same device id under the other client is not touched",
+          current(t_same_id_station)["id"] == uid)
+    check("the session without a device id is not touched", current(no_id_tokens[1])["id"] == uid)
+    check("the phone is gone from the list",
+          not [i for i in devices.list_sessions(from_pc)["sessions"]
+               if i["device_label"] == "Android app" and i["client"] == "app"])
+    check("signing the same row out again: 404",
+          fail(devices.revoke_session, from_pc, phone_row[0]["id"], "ar") == (404, "session_not_found"))
+
+    # حساب آخر على نفس معرّف الجهاز (جهاز مشترك): لا يُمَسّ
+    other = make_user(conn, "devices.shared@example.com", "+970599700403")
+    t_other_pc = login(LAB_PC, identifier="devices.shared@example.com", client="station")["access_token"]
+    devices.revoke_session(from_pc, row(conn, pc_tokens[1])["id"], "ar")
+    check("signing out a device revokes this account's sessions on it only",
+          all(fail(current, t)[0] == 401 for t in pc_tokens) and current(t_other_pc)["id"] == other)
+
 # ============================================================ المسارات
 paths = app.openapi()["paths"]
 check("routes exist: GET /auth/sessions, DELETE /auth/sessions/{id}, POST /auth/sessions/revoke-others",

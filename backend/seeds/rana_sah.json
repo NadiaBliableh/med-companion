@@ -88,6 +88,14 @@
       {
         "key": "order_in_item_name",
         "why": "'Non-contrast CT head as the first investigation' now needs the CT to be requested before every other test in the list (ECG, bloods, glucose, LP, CT angiography). Before 2027-01-01 it only checked that the CT was requested (review I-655). For a doctor: should an ECG or a bedside glucose before the CT lose this item?"
+      },
+      {
+        "key": "treatment_label.neurosurgery_referral",
+        "why": "needs_review. Label reworded on 2027-01-01 so that the Treatment / Escalate tab does not name the diagnosis before the student submits (code review of 2027-01-01, item 4). Old label: 'Urgent referral and transfer to the neurosurgical (neurosciences) centre for aneurysm treatment'. New label: 'Urgent referral and transfer to the neurosurgical (neurosciences) centre'. Only the label changed: the source, the class and the patient's reply are the same. Wording approved by the team, not by a doctor. A doctor confirms the new wording is still clinically correct and clear."
+      },
+      {
+        "key": "treatment_label.bp_control",
+        "why": "needs_review. Label reworded on 2027-01-01 so that the Treatment / Escalate tab does not name the diagnosis before the student submits (code review of 2027-01-01, item 4). Old label: 'Cautious IV blood pressure lowering (labetalol) for severe hypertension before the aneurysm is secured, avoiding hypotension'. New label: 'Cautious IV blood pressure lowering (labetalol) for severe hypertension, avoiding hypotension'. Only the label changed: the source, the class and the patient's reply are the same. Wording approved by the team, not by a doctor. A doctor confirms the new wording is still clinically correct and clear."
       }
     ]
   },
@@ -799,7 +807,7 @@
     {
       "intervention_key": "neurosurgery_referral",
       "category": "escalation",
-      "label": "Urgent referral and transfer to the neurosurgical (neurosciences) centre for aneurysm treatment",
+      "label": "Urgent referral and transfer to the neurosurgical (neurosciences) centre",
       "response_text": "تم الاتصال بجرّاح الأعصاب المناوب في المركز المتخصص؛ قبلوا نقل رنا فورًا لتأمين أم الدم (coiling أو clipping).",
       "display_order": 4,
       "treatment_class": "right",
@@ -867,7 +875,7 @@
     {
       "intervention_key": "bp_control",
       "category": "medication",
-      "label": "Cautious IV blood pressure lowering (labetalol) for severe hypertension before the aneurysm is secured, avoiding hypotension",
+      "label": "Cautious IV blood pressure lowering (labetalol) for severe hypertension, avoiding hypotension",
       "response_text": "تم إعطاء لابيتالول بالوريد بجرعات صغيرة؛ الضغط ١٥٨/٩٠.",
       "display_order": 6,
       "treatment_class": "acceptable",

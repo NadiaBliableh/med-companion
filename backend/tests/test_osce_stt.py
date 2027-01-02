@@ -70,24 +70,22 @@ class FakeUpload:
 
 
 @contextmanager
-def ctx(stt, chat=None, words=None):
+def ctx(stt, chat=None):
     conn = _connect()
     @contextmanager
     def _shared():
         yield conn
     saved = (seed_mod.get_connection, osce.get_connection,
-             osce._groq_transcribe, osce._groq_chat, osce._groq_transcribe_words)
+             osce._groq_transcribe, osce._groq_chat)
     seed_mod.get_connection = _shared
     osce.get_connection = _shared
     osce._groq_transcribe = stt
     osce._groq_chat = chat or FakeChat()
-    osce._groq_transcribe_words = words or (lambda a, f, c: [])
     try:
         yield conn
     finally:
         (seed_mod.get_connection, osce.get_connection,
-         osce._groq_transcribe, osce._groq_chat,
-         osce._groq_transcribe_words) = saved
+         osce._groq_transcribe, osce._groq_chat) = saved
         conn.rollback(); conn.close()
 
 
@@ -207,27 +205,23 @@ def test_router_415_bad_type():
         check("unsupported type -> 415", code == 415, code)
 
 
-def test_align_returns_word_timings():
-    fake_words = lambda a, f, c: [  # noqa: E731
-        {"word": "وين", "start": 0.0, "end": 0.4},
-        {"word": "الوجع", "start": 0.4, "end": 0.9}]
-    with ctx(FakeSTT(), words=fake_words) as conn:
-        uid = _mk_student(conn, "align1")
-        sid = osce.create_session(uid, _case_id(conn))["session_id"]
-        out = osce.align_audio(sid, uid, b"xxx", "a.wav", "audio/wav")
-        check("align returns word timings",
-              len(out["words"]) == 2 and out["words"][0]["word"] == "وين", out)
-        check("word has start/end floats",
-              out["words"][1]["start"] == 0.4 and out["words"][1]["end"] == 0.9,
-              out["words"][1])
-        # طالب آخر -> 404
-        intruder = _mk_student(conn, "align2")
-        code = None
-        try:
-            osce.align_audio(sid, intruder, b"x", "a.wav", "audio/wav")
-        except HTTPException as e:
-            code = e.status_code
-        check("align other student -> 404", code == 404, code)
+def test_align_path_is_removed():
+    """مسار أزمنة الكلمات (/align) كان مطفأً في الصفحة وينادي Groq بلا حدّ: أُزيل
+    بمساره ودالتيه ومخطّطيه. تفريغ كلام الطالب (/audio) باقٍ كما هو."""
+    from app.main import app  # noqa: PLC0415
+    from app.osce import schemas  # noqa: PLC0415
+    paths = list(app.openapi()["paths"])
+    check("no /align route", not [p for p in paths if p.rstrip("/").endswith("/align")],
+          [p for p in paths if "align" in p])
+    check("the speech route is still there",
+          any(p.endswith("/sessions/{session_id}/audio") for p in paths))
+    check("align_audio and _groq_transcribe_words are gone from the service",
+          not hasattr(osce, "align_audio") and not hasattr(osce, "_groq_transcribe_words"))
+    check("AlignResponse and WordTiming are gone from the schemas",
+          not hasattr(schemas, "AlignResponse") and not hasattr(schemas, "WordTiming"))
+    check("the unused GROQ_PATIENT_MODEL setting is gone",
+          not hasattr(settings, "groq_patient_model")
+          and hasattr(settings, "groq_classifier_model"))
 
 
 def run():
@@ -241,7 +235,7 @@ def run():
     test_other_student_404()
     test_router_413_too_large()
     test_router_415_bad_type()
-    test_align_returns_word_timings()
+    test_align_path_is_removed()
     passed = sum(1 for ok, _ in _results if ok)
     print(f"\nALL_PASS {passed == len(_results)} ({passed}/{len(_results)})")
     assert passed == len(_results), "some checks failed"

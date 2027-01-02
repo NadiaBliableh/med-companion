@@ -485,6 +485,89 @@ def test_sequence_increments_three_turns():
                            "patient", "student", "patient"], speakers)
 
 
+def test_question_that_finishes_after_submit_is_not_saved():
+    """جلسة مشتركة: السؤال عند المصنّف وزميل يسلّم. الردّ يعود بعد نهاية الجلسة ⇒ 409،
+    لا يُحفظ شيء، وقسم «ماذا فاتني أن أسأل» في التقرير لا يتغيّر بعد التسليم."""
+    fake = FakeGroq()
+    with ctx(fake) as conn:
+        asker = _mk_student(conn, "Late Asker")
+        mate = _mk_student(conn, "Early Submitter")
+        sess = osce.create_session(asker, _case_id(conn))      # تدريب: فيه history_review
+        sid = sess["session_id"]
+        osce.join_session(mate, sess["join_code"])
+        before = _seqs(conn, sid)
+        notes_before = len(_reply_notes(conn, sid))
+        submitted = {}
+
+        def slow_classifier(question, fact_pairs, previous=None, patient_name=None):
+            # الزميل يسلّم والسؤال ما زال عند المصنّف
+            submitted["report"] = osce.submit_session(sid, mate, {
+                "proposed_diagnosis": "x", "differential_diagnosis": "x",
+                "diagnostic_reasoning": "x", "management_plan": "x"})
+            return ["drug_allergy", "smoking", "family_history_cvd"], "fact"
+
+        original = osce.classify_question
+        osce.classify_question = slow_classifier
+        code = detail = None
+        try:
+            osce.post_message(sid, asker, "عندك حساسية؟ بتدخن؟ حدا بالعيلة معه قلب؟")
+        except HTTPException as e:
+            code, detail = e.status_code, e.detail
+        finally:
+            osce.classify_question = original
+
+        check("the classifier ran and the teammate's submit went through",
+              isinstance(submitted.get("report", {}).get("evaluation_id"), int))
+        check("a question that finishes after the submit -> 409",
+              code == 409 and detail == "Session is not active.", (code, detail))
+        after = _seqs(conn, sid)
+        check("no session_messages row was saved", after == before, (len(before), len(after)))
+        check("no patient_reply note was saved", len(_reply_notes(conn, sid)) == notes_before)
+        late = conn.execute(
+            "SELECT count(*) AS n FROM public.session_messages AS m "
+            "JOIN public.osce_sessions AS s ON s.id = m.session_id "
+            "WHERE m.session_id=%s AND m.created_at > s.ended_at;", (sid,)).fetchone()["n"]
+        check("nothing is stored after ended_at", late == 0, late)
+
+        first = osce.get_report(sid, asker)
+        second = osce.get_report(sid, mate)
+        check("the report has the 'what did I forget to ask' block",
+              first.get("history_review") is not None)
+        check("history_review is the same on every open after the submit",
+              first["history_review"] == second["history_review"]
+              == submitted["report"]["history_review"])
+        asked = [h for h in _history_headings(first["history_review"]) if h.get("asked")]
+        check("nothing counts as asked (the three questions were never saved)",
+              asked == [], asked)
+        check("the score did not change after the submit",
+              first["current_score"] == submitted["report"]["current_score"])
+
+        # والسؤال العادي في جلسة فعّالة ما زال يُحفظ
+        other = osce.create_session(asker, _case_id(conn))
+        fake.classifier = {"fact_keys": ["drug_allergy"], "kind": "fact"}
+        out = osce.post_message(other["session_id"], asker, "عندك حساسية؟")
+        check("a question in a live session is still saved",
+              out["matched_fact_keys"] == ["drug_allergy"]
+              and len(_seqs(conn, other["session_id"])) == 3, out["matched_fact_keys"])
+
+
+def _history_headings(block):
+    """كل عناصر history_review التي تحمل asked، أيًّا كان شكل تجميعها."""
+    found = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            if "asked" in node:
+                found.append(node)
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+    walk(block)
+    return found
+
+
 def _live_items(live):
     return [i for s in live["sections"] for i in s["items"]]
 
@@ -546,6 +629,7 @@ def run():
     test_other_students_session_404()
     test_groq_failure_503_no_save()
     test_sequence_increments_three_turns()
+    test_question_that_finishes_after_submit_is_not_saved()
 
     passed = sum(1 for ok, _ in _results if ok)
     print(f"\nALL_PASS {passed == len(_results)} ({passed}/{len(_results)})")

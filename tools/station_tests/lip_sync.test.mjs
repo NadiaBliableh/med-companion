@@ -466,8 +466,12 @@ test('timing file: every recorded file has timing that fits inside the file', ()
 });
 
 // ------------------------------ the page ------------------------------
-test('page: the mouth follows the audio clock and the Whisper option stays off', () => {
-  assert.match(STATION, /const USE_WHISPER_TIMINGS = false;/);
+test('page: the mouth follows the audio clock and no word times are asked from the server', () => {
+  // The Whisper word-timing option (off since it was written) and its /align request are removed:
+  // recorded voices carry measured timing, generated ones are guessed in the page.
+  assert.doesNotMatch(STATION, /USE_WHISPER_TIMINGS|alignViaWhisper|wordWindows/);
+  assert.doesNotMatch(STATION, /\/align\b/, 'no /align request in the page');
+  assert.match(STATION, /guessTiming\(items\[i\]\.text \|\| '', looks\[i\], lipAr\);/);
   assert.match(STATION, /from "\.\/lib\/lip-driver\.mjs"/);
   assert.match(STATION, /from "\.\/lib\/voice-player\.mjs"/);
   assert.match(STATION, /from "\.\/lib\/lip-timing\.mjs"/);

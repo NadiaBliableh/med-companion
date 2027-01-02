@@ -516,7 +516,7 @@
     {
       "intervention_key": "needle_aspiration",
       "category": "procedure",
-      "label": "Needle aspiration of the left pneumothorax (aseptic, local anaesthetic)",
+      "label": "Needle aspiration (aseptic, local anaesthetic)",
       "response_text": "تم سحب الهواء بالإبرة من الجهة الشمال. قصي: «نفَسي صار أحسن بكتير.»",
       "display_order": 1,
       "treatment_class": "right",
@@ -573,7 +573,7 @@
     {
       "intervention_key": "needle_decompression",
       "category": "procedure",
-      "label": "Needle decompression, 2nd intercostal space (tension pneumothorax)",
+      "label": "Needle decompression, 2nd intercostal space",
       "response_text": "تم إدخال إبرة بالمسافة الضلعية التانية على الجهة الشمال.",
       "display_order": 4,
       "treatment_class": "wrong",
@@ -1582,6 +1582,14 @@
       {
         "key": "diagnosis_names",
         "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
+      },
+      {
+        "key": "treatment_label.needle_aspiration",
+        "why": "needs_review. Label reworded on 2027-01-01 so that the Treatment / Escalate tab does not name the diagnosis before the student submits (code review of 2027-01-01, item 4). Old label: 'Needle aspiration of the left pneumothorax (aseptic, local anaesthetic)'. New label: 'Needle aspiration (aseptic, local anaesthetic)'. Only the label changed: the source, the class and the patient's reply are the same. Wording approved by the team, not by a doctor. A doctor confirms the new wording is still clinically correct and clear."
+      },
+      {
+        "key": "treatment_label.needle_decompression",
+        "why": "needs_review. Label reworded on 2027-01-01 so that the Treatment / Escalate tab does not name the diagnosis before the student submits (code review of 2027-01-01, item 4). Old label: 'Needle decompression, 2nd intercostal space (tension pneumothorax)'. New label: 'Needle decompression, 2nd intercostal space'. Only the label changed: the source, the class and the patient's reply are the same. Wording approved by the team, not by a doctor. A doctor confirms the new wording is still clinically correct and clear."
       }
     ]
   }

@@ -840,35 +840,53 @@ def test_written_answers_on_the_case_files():
 
 
 def test_timeout_autocloses_empty():
-    # الآن = البداية + 11 دقيقة (الحدّ 10) => إغلاق تلقائي عند أول طلب.
-    # الإغلاق التلقائي لوضع الاختبار فقط (التدريب بلا حدّ زمني: test_osce_modes).
+    # وضع الاختبار فقط (التدريب بلا حدّ زمني: test_osce_modes). الحدّ 10 دقائق:
+    #   بعده: الأسئلة والأفعال 409، والجلسة تبقى مفتوحة (التسليم مقبول، لا تقييم بعد).
+    #   بعده بـ15 دقيقة بلا تسليم (جلسة متروكة): أول قراءة للحالة تُغلقها بإجابات فارغة.
     with ctx(now=T0 + timedelta(minutes=11)) as conn:
         uid = _mk_student(conn, "timeout")
-        # أنشئ الجلسة بزمن بداية قديم
         osce._now = lambda: T0
         sess = osce.create_session(uid, _case_id(conn), "exam")
         sid = sess["session_id"]
-        conn.execute("UPDATE public.osce_sessions SET started_at=%s WHERE id=%s;",
-                     (T0, sid))
+        osce.begin_session(sid, uid)              # «بدء المحطة»: الساعة من T0
         osce._now = lambda: T0 + timedelta(minutes=11)
         code = None
         try:
             osce.post_action(sid, uid, "finding", "heart_rate")
         except HTTPException as e:
             code = e.status_code
-        check("expired session -> 409 on next request", code == 409, code)
+        check("time is up -> 409 on the next action", code == 409, code)
+        st = conn.execute("SELECT status FROM public.osce_sessions WHERE id=%s;",
+                          (sid,)).fetchone()["status"]
+        check("time is up: the session stays open for the submission",
+              st == "in_progress", st)
+        ev = conn.execute("SELECT count(*) n FROM public.session_evaluations "
+                          "WHERE session_id=%s;", (sid,)).fetchone()["n"]
+        check("time is up: nothing is evaluated yet", ev == 0, ev)
+
+        osce._now = lambda: T0 + timedelta(minutes=10 + osce.EXAM_ABANDON_MINUTES,
+                                           seconds=1)
+        state = osce.get_session_state(sid, uid)["status"]
+        check("abandoned session (limit + 15 min) is closed by a state read",
+              state == "completed", state)
         st = conn.execute("SELECT status FROM public.osce_sessions WHERE id=%s;",
                           (sid,)).fetchone()["status"]
         check("auto-closed to completed", st == "completed", st)
         ev = conn.execute("SELECT count(*) n FROM public.session_evaluations "
                           "WHERE session_id=%s;", (sid,)).fetchone()["n"]
         check("auto-evaluation stored (empty submission)", ev == 1, ev)
-        # إجابات فارغة => بنود submission الحرجة مفقودة
+        # إجابات فارغة => بنود submission مفقودة
         lost = conn.execute("SELECT ei.rationale FROM public.evaluation_items ei "
             "JOIN public.rubric_items ri ON ri.id=ei.rubric_item_id "
             "WHERE ei.session_id=%s AND ri.criterion_key='cr_dx_anterior_stemi';",
             (sid,)).fetchone()["rationale"]
         check("empty submission -> dx criterion lost", lost == "lost", lost)
+        code = None
+        try:
+            osce.submit_session(sid, uid, GOOD_SUBMISSION)
+        except HTTPException as e:
+            code = e.status_code
+        check("submit after the abandoned close -> 409", code == 409, code)
 
 
 def run():

@@ -142,6 +142,19 @@ def _upsert_facts(conn, vid, facts):
         )
 
 
+def _retire_facts(conn, vid, facts):
+    """معلومات موجودة بالقاعدة لهذه النسخة وليست بالملف: تُحذف، فلا يجيب عنها المريض
+    بعد الآن. لا شيء يشير إلى الصفّ نفسه: session_messages.matched_fact_keys يحفظ
+    المفاتيح لا الأرقام، فسجلّ الجلسات القديمة يبقى كما هو."""
+    keep = [f["fact_key"] for f in facts]
+    rows = conn.execute(
+        "DELETE FROM public.case_facts "
+        "WHERE case_version_id=%s AND NOT (fact_key = ANY(%s)) "
+        "RETURNING fact_key;", (vid, keep)).fetchall()
+    for row in sorted(rows, key=lambda r: r["fact_key"]):
+        print(f"  removed fact '{row['fact_key']}'")
+
+
 def _upsert_findings(conn, vid, findings):
     for f in findings:
         conn.execute(
@@ -213,6 +226,37 @@ def _upsert_interventions(conn, vid, interventions):
              it["response_text"], it.get("display_order", 0),
              Json(it.get("effect", {}))),
         )
+
+
+RETIRED_EFFECT = {"retired": True}
+
+
+def _retire_interventions(conn, vid, interventions):
+    """علاجات/تصعيدات موجودة بالقاعدة لهذه النسخة وليست بالملف: تُحذف إن لم يُشر
+    إليها أي سجلّ جلسة، وإلا تبقى مع effect = {"retired": true} (لا تظهر في اللوحة ولا
+    تُعطى، وتقرير الجلسات القديمة يبقى يقرأ اسمها). علاج عاد إلى الملف يرجع عاديًا في
+    الزرع التالي: _upsert_interventions يكتب effect من الملف."""
+    keep = [it["intervention_key"] for it in interventions]
+    rows = conn.execute(
+        "SELECT id, intervention_key, effect FROM public.case_interventions "
+        "WHERE case_version_id=%s AND NOT (intervention_key = ANY(%s)) "
+        "ORDER BY intervention_key;",
+        (vid, keep)).fetchall()
+    for row in rows:
+        used = conn.execute(
+            "SELECT 1 FROM public.session_actions WHERE case_intervention_id=%s "
+            "LIMIT 1;", (row["id"],)).fetchone()
+        if used:
+            if row["effect"] != RETIRED_EFFECT:
+                conn.execute(
+                    "UPDATE public.case_interventions SET effect=%s WHERE id=%s;",
+                    (Json(RETIRED_EFFECT), row["id"]))
+            print(f"  retired intervention '{row['intervention_key']}' (kept for "
+                  f"old sessions, hidden from the panel)")
+        else:
+            conn.execute(
+                "DELETE FROM public.case_interventions WHERE id=%s;", (row["id"],))
+            print(f"  removed intervention '{row['intervention_key']}'")
 
 
 def _item_sources(r):
@@ -419,9 +463,11 @@ def seed_case(path=DEFAULT_SEED):
         case_id = _upsert_case(conn, data["case"])
         version_id = _upsert_version(conn, case_id, data["version"])
         _upsert_facts(conn, version_id, data.get("facts", []))
+        _retire_facts(conn, version_id, data.get("facts", []))
         _upsert_findings(conn, version_id, data.get("findings", []))
         _retire_findings(conn, version_id, data.get("findings", []))
         _upsert_interventions(conn, version_id, data.get("interventions", []))
+        _retire_interventions(conn, version_id, data.get("interventions", []))
         _upsert_rubric(conn, version_id, data.get("rubric", []))
         _retire_rubric(conn, version_id, data.get("rubric", []))
         _upsert_sources(conn, version_id, data.get("sources", []))

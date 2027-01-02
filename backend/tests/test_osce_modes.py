@@ -3,7 +3,9 @@
 - الوضع يُحفظ على الجلسة ويرجع من الـAPI (الافتراضي تدريب).
 - الجلسة المشتركة: وضع صاحب الجلسة يسري على المنضمّين.
 - exam_minutes لكل حالة (الافتراضي 8).
-- التدريب بلا إغلاق تلقائي؛ الاختبار يُغلق عند max(time_limit, exam + 2).
+- التدريب بلا حدّ زمني. الاختبار: بعد max(time_limit, exam + 2) تتوقف الأسئلة والأفعال
+  (409) والتسليم يبقى مقبولًا؛ الجلسة المتروكة تُغلق بإجابات فارغة بعد 15 دقيقة أخرى.
+  محطة لم يُضغط فيها «بدء» لا تُغلق أبدًا.
 - التقرير: الوضع + مدة الجلسة + توقيت الأفعال المهمة، والدرجة نفسها لا تتغيّر بالوضع.
 
 قاعدة الاختبار المنفصلة فقط (MED_TEST_DB، افتراضيًا med_companion_test). كل اختبار
@@ -15,6 +17,7 @@
 
 import os
 import sys
+import threading
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
@@ -118,6 +121,32 @@ def _start(conn, clock, uid, mode=None):
     return res
 
 
+def _begin(clock, sid, uid, at=0):
+    """زر «بدء المحطة» عند الثانية at: الساعة تبدأ من هنا."""
+    clock.at(at)
+    out = osce.begin_session(sid, uid)
+    assert out["started"] is True, out
+    return out
+
+
+def _db_status(conn, sid):
+    return conn.execute("SELECT status FROM public.osce_sessions WHERE id=%s;",
+                        (sid,)).fetchone()["status"]
+
+
+def _evaluations(conn, sid):
+    return conn.execute("SELECT count(*) AS n FROM public.session_evaluations "
+                        "WHERE session_id=%s;", (sid,)).fetchone()["n"]
+
+
+def _item(rep, key):
+    for sec in rep["sections"]:
+        for i in sec["items"]:
+            if i["key"] == key:
+                return i
+    return None
+
+
 def _status(fn, *a):
     try:
         fn(*a)
@@ -202,34 +231,218 @@ def test_practice_has_no_time_limit():
 
 
 def test_exam_closes_after_limit_and_grace():
+    """بعد الحدّ: الأسئلة والأفعال 409 والجلسة تبقى مفتوحة (التسليم مقبول).
+    بعد الحدّ + 15 دقيقة بلا تسليم: قراءة الحالة تُغلقها بتقييم فارغ."""
     with ctx() as (conn, clock):
         a = _mk_student(conn, "Mode Exam Close")
         cid = _case_id(conn)
-        # exam 12 + مهلة 2 = 14 > time_limit 10 ⇒ الإغلاق عند 14
+        # exam 12 + مهلة 2 = 14 > time_limit 10 ⇒ الحدّ عند 14
         conn.execute("UPDATE public.case_versions SET exam_minutes=12 "
                      "WHERE case_id=%s;", (cid,))
         clock.at(0)
         sid = osce.create_session(a, cid, "exam")["session_id"]
-        conn.execute("UPDATE public.osce_sessions SET started_at=%s WHERE id=%s;",
-                     (T0, sid))
+        _begin(clock, sid, a)
         clock.at(13 * 60)
         assert osce.get_session_state(sid, a)["status"] == "in_progress"
-        clock.at(14 * 60 + 1)
+        assert _status(osce.post_action, sid, a, "finding", "heart_rate") == 200
+        clock.at(14 * 60 + 1)                 # انقضى الوقت: لا أفعال، ولا إغلاق
+        assert osce._time_is_up(conn, sid) is True
+        assert _status(osce.post_action, sid, a, "finding", "ecg_12_lead") == 409
+        assert _status(osce.post_auscultation, sid, a, "mitral", 3.0) == 409
+        assert _status(osce.post_protocol_action, sid, a, "hand_hygiene") == 409
+        assert _status(osce.post_message, sid, a, "مرحبا") == 409
+        assert osce.get_session_state(sid, a)["status"] == "in_progress"
+        assert _status(osce.get_report, sid, a) == 409      # لم تنتهِ بعد
+        assert _db_status(conn, sid) == "in_progress" and _evaluations(conn, sid) == 0
+        clock.at((14 + osce.EXAM_ABANDON_MINUTES) * 60)      # لم تُترك بعد
+        assert osce.get_session_state(sid, a)["status"] == "in_progress"
+        clock.at((14 + osce.EXAM_ABANDON_MINUTES) * 60 + 1)  # متروكة ⇒ إغلاق
         assert osce.get_session_state(sid, a)["status"] == "completed"
+        assert _evaluations(conn, sid) == 1
         rep = osce.get_report(sid, a)
         FinalReportResponse(**rep)
-        assert rep["mode"] == "exam"
+        assert rep["mode"] == "exam" and rep["late_seconds"] is None
+        assert _item(rep, "cr_dx_anterior_stemi")["status"] == "lost"   # إجابات فارغة
+        # بعد الإغلاق التلقائي: التسليم 409
+        assert _status(osce.submit_session, sid, a, SUBMISSION) == 409
 
 
 def test_exam_default_keeps_time_limit():
     # بالقيم الافتراضية: exam 8 + 2 = 10 = time_limit ⇒ نفس الحدّ القديم (10 دقائق)
+    # للأسئلة والأفعال؛ الإغلاق التلقائي للجلسة المتروكة عند 10 + 15.
     with ctx() as (conn, clock):
         a = _mk_student(conn, "Mode Exam Default")
         sid = _start(conn, clock, a, "exam")["session_id"]
+        _begin(clock, sid, a)
         clock.at(9 * 60 + 59)
-        assert osce.get_session_state(sid, a)["status"] == "in_progress"
+        assert _status(osce.post_action, sid, a, "finding", "heart_rate") == 200
         clock.at(10 * 60 + 1)
+        assert _status(osce.post_action, sid, a, "finding", "ecg_12_lead") == 409
+        assert osce.get_session_state(sid, a)["status"] == "in_progress"
+        clock.at(25 * 60)
+        assert osce.get_session_state(sid, a)["status"] == "in_progress"
+        clock.at(25 * 60 + 1)
         assert osce.get_session_state(sid, a)["status"] == "completed"
+
+
+def test_exam_not_begun_is_never_closed():
+    """محطة لم يُضغط فيها «بدء»: وقت بطاقة التعليمات وانتظار الزملاء لا يُحسب."""
+    with ctx() as (conn, clock):
+        host = _mk_student(conn, "NotBegun Host")
+        mate = _mk_student(conn, "NotBegun Mate")
+        res = _start(conn, clock, host, "exam")
+        sid = res["session_id"]
+        clock.at(11 * 60)
+        st = osce.get_session_state(sid, host)
+        assert st["status"] == "in_progress" and st["begun"] is False, st["status"]
+        assert osce._time_is_up(conn, sid) is False
+        # زميل ينضمّ بالكود قبل «بدء»
+        joined = osce.join_session(mate, res["join_code"])
+        assert joined["status"] == "in_progress" and joined["begun"] is False
+        clock.at(3 * 60 * 60)                 # ساعات: ما زالت مفتوحة
+        assert osce.get_session_state(sid, host)["status"] == "in_progress"
+        assert _status(osce.get_report, sid, host) == 409
+        assert _evaluations(conn, sid) == 0
+        out = osce.begin_session(sid, host)
+        assert out == {"begun": True, "started": True, "elapsed_seconds": 0}, out
+        # الوقت يُحسب من زر البدء
+        clock.at(3 * 60 * 60 + 9 * 60)
+        assert _status(osce.post_action, sid, mate, "finding", "heart_rate") == 200
+        clock.at(3 * 60 * 60 + 10 * 60 + 1)
+        assert _status(osce.post_action, sid, mate, "finding", "ecg_12_lead") == 409
+
+
+def test_late_submission_is_stored_and_scored():
+    """تسليم بعد انقضاء الوقت: الإجابة تُحفظ وتُصحَّح، والتأخّر معلومة في التقرير فقط."""
+    with ctx() as (conn, clock):
+        a = _mk_student(conn, "Late Submit")
+        sid = _start(conn, clock, a, "exam")["session_id"]
+        _begin(clock, sid, a)
+        clock.at(10 * 60 + 30)
+        assert _status(osce.post_action, sid, a, "finding", "heart_rate") == 409
+        rep = osce.submit_session(sid, a, SUBMISSION)
+        FinalReportResponse(**rep)
+        assert _item(rep, "cr_dx_anterior_stemi")["status"] == "earned"
+        row = conn.execute("SELECT status, proposed_diagnosis, management_plan "
+                           "FROM public.osce_sessions WHERE id=%s;", (sid,)).fetchone()
+        assert row["status"] == "completed"
+        assert row["proposed_diagnosis"] == SUBMISSION["proposed_diagnosis"]
+        assert row["management_plan"] == SUBMISSION["management_plan"]
+        assert rep["late_seconds"] == 30, rep["late_seconds"]
+        again = osce.get_report(sid, a)
+        assert again["late_seconds"] == 30
+        assert again["current_score"] == rep["current_score"]
+        assert _evaluations(conn, sid) == 1
+        assert _status(osce.submit_session, sid, a, SUBMISSION) == 409
+
+        # نفس الإجابة في الوقت: نفس بنود الإجابة المكتوبة، وبلا معلومة تأخّر
+        b = _mk_student(conn, "On Time Submit")
+        sid2 = _start(conn, clock, b, "exam")["session_id"]
+        _begin(clock, sid2, b)
+        clock.at(9 * 60)
+        rep2 = osce.submit_session(sid2, b, SUBMISSION)
+        assert rep2["late_seconds"] is None
+        written = lambda r: [(i["key"], i["status"]) for s in r["sections"]  # noqa: E731
+                             for i in s["items"] if i["evidence_type"] == "submission"]
+        assert written(rep) == written(rep2) and written(rep)
+        # بعد الحدّ + 15 دقيقة ولم يقرأ أحد الحالة: التسليم ما زال مقبولًا ويُصحَّح
+        c = _mk_student(conn, "Very Late Submit")
+        sid3 = _start(conn, clock, c, "exam")["session_id"]
+        _begin(clock, sid3, c)
+        clock.at(40 * 60)
+        rep3 = osce.submit_session(sid3, c, SUBMISSION)
+        assert _item(rep3, "cr_dx_anterior_stemi")["status"] == "earned"
+        assert rep3["late_seconds"] == 30 * 60
+        # التدريب: بلا وقت ⇒ بلا معلومة تأخّر
+        d = _mk_student(conn, "Practice Submit")
+        sid4 = _start(conn, clock, d)["session_id"]
+        clock.at(50 * 60)
+        assert osce.submit_session(sid4, d, SUBMISSION)["late_seconds"] is None
+
+
+def test_submit_after_abandoned_close_is_409():
+    with ctx() as (conn, clock):
+        a = _mk_student(conn, "Abandoned Submit")
+        sid = _start(conn, clock, a, "exam")["session_id"]
+        _begin(clock, sid, a)
+        clock.at(25 * 60 + 1)
+        assert osce.get_session_state(sid, a)["status"] == "completed"
+        assert _status(osce.submit_session, sid, a, SUBMISSION) == 409
+        row = conn.execute("SELECT proposed_diagnosis FROM public.osce_sessions "
+                           "WHERE id=%s;", (sid,)).fetchone()
+        assert row["proposed_diagnosis"] is None
+        assert _evaluations(conn, sid) == 1
+
+
+def test_two_requests_at_the_time_limit_close_once():
+    """طلبان بنفس اللحظة على جلسة متروكة: واحد يُغلق ويُقيّم والآخر يرى النتيجة.
+    يحتاج اتصالات حقيقية منفصلة (كل نداء يفتح اتصاله ويثبّت)، فيكتب في قاعدة
+    الاختبار وينظّف صفوفه في finally."""
+    def _own_connection():
+        return _connect()          # psycopg: commit عند الخروج السليم، rollback عند الخطأ
+
+    setup = _connect()
+    sid, users = None, []
+    o_conn = osce.get_connection
+    osce.get_connection = _own_connection
+    try:
+        cid = setup.execute(
+            "SELECT id FROM public.clinical_cases WHERE case_key='abu_ahmad_stemi';"
+        ).fetchone()
+        assert cid is not None, ("the test database has no seeded abu_ahmad_stemi case: "
+                                 "seed it on the TEST database first")
+        for name in ("Race Host", "Race Mate"):
+            users.append(_mk_student(setup, name))
+        setup.commit()
+        res = osce.create_session(users[0], cid["id"], "exam")
+        sid = res["session_id"]
+        osce.join_session(users[1], res["join_code"])
+        assert osce.begin_session(sid, users[0])["started"] is True
+        # بدأت قبل 40 دقيقة: بعد الحدّ (10) + مهلة الترك (15)
+        setup.execute("UPDATE public.osce_sessions SET started_at = now() - interval "
+                      "'40 minutes' WHERE id=%s;", (sid,))
+        setup.commit()
+
+        gate, errors, out = threading.Barrier(4), [], []
+
+        def call(fn, uid):
+            try:
+                gate.wait(timeout=10)
+                out.append(fn(sid, uid))
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"{fn.__name__}: {type(e).__name__}: "
+                              f"{getattr(e, 'status_code', '')} {getattr(e, 'detail', e)}")
+
+        threads = [threading.Thread(target=call, args=(fn, uid))
+                   for uid in users
+                   for fn in (osce.get_session_state, osce.get_report)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=60)
+        assert errors == [], errors
+        assert len(out) == 4
+        assert _evaluations(setup, sid) == 1
+        assert _db_status(setup, sid) == "completed"
+        setup.commit()
+    finally:
+        osce.get_connection = o_conn
+        setup.rollback()
+        if sid is not None:
+            for sql in (
+                "DELETE FROM public.evaluation_items WHERE session_id=%s;",
+                "DELETE FROM public.session_evaluations WHERE session_id=%s;",
+                "DELETE FROM public.session_actions WHERE session_id=%s;",
+                "DELETE FROM public.session_messages WHERE session_id=%s;",
+                "DELETE FROM public.osce_session_participants WHERE session_id=%s;",
+                "DELETE FROM public.osce_sessions WHERE id=%s;",
+            ):
+                setup.execute(sql, (sid,))
+        for uid in users:
+            setup.execute("DELETE FROM public.student_profiles WHERE user_id=%s;", (uid,))
+            setup.execute("DELETE FROM public.users WHERE id=%s;", (uid,))
+        setup.commit()
+        setup.close()
 
 
 # ------------------------------ التقرير ------------------------------
@@ -329,10 +542,14 @@ def test_begin_starts_the_clock_once():
         assert sd["protocol"] == {} and sd["first_exam"] is None and sd["interventions"] == {}
         # ليست جلسته ⇒ 404
         assert _status(osce.begin_session, sid, b) == 404
-        # زمن الاختبار يُحسب من زر البدء: exam 8 + مهلة 2 = 10 دقائق بعد الضغط
+        # زمن الاختبار يُحسب من زر البدء: exam 8 + مهلة 2 = 10 دقائق بعد الضغط.
+        # بعدها لا أفعال (409) والجلسة مفتوحة للتسليم؛ تُغلق متروكةً بعد 15 دقيقة أخرى.
         clock.at(95 + 9 * 60)
         assert osce.get_session_state(sid, a)["status"] == "in_progress"
         clock.at(95 + 10 * 60 + 1)
+        assert _status(osce.post_action, sid, a, "finding", "heart_rate") == 409
+        assert osce.get_session_state(sid, a)["status"] == "in_progress"
+        clock.at(95 + 25 * 60 + 1)
         assert osce.get_session_state(sid, a)["status"] == "completed"
         assert _status(osce.begin_session, sid, a) == 409
         rep = osce.get_report(sid, a)

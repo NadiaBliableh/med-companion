@@ -157,16 +157,6 @@ class PatientVoiceResponse(BaseModel):
     parts: list[PatientVoicePart] = []
 
 
-class WordTiming(BaseModel):
-    word: str
-    start: float
-    end: float
-
-
-class AlignResponse(BaseModel):
-    words: list[WordTiming]
-
-
 # ----------------------------- لوحة الفحوصات/الإجراءات -----------------------------
 class PanelItem(BaseModel):
     key: str
@@ -571,6 +561,9 @@ class FinalReportResponse(BaseModel):
     mode: StationMode = "practice"
     duration_seconds: int | None = None
     timeline: list[TimelineItem] = []
+    # معلومة فقط: الإجابة سُلّمت بعد انقضاء وقت الاختبار بهذه الثواني (None = في الوقت،
+    # أو وضع التدريب). الإجابة محفوظة ومصحَّحة كأي تسليم آخر.
+    late_seconds: int | None = None
     # الكشف بعد التسليم فقط: العنوان الكامل للحالة والتشخيص المتوقّع.
     case_title: str | None = None
     expected_diagnosis: str | None = None

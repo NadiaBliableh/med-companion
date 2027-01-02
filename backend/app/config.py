@@ -19,10 +19,9 @@ class Settings(BaseSettings):
     # نقاط OSCE التي تحتاجه تُرجع 503 إن كان غائبًا. يُقرأ من .env فقط (GROQ_API_KEY).
     groq_api_key: SecretStr | None = None
 
-    # موديلات Groq (قابلة للضبط من .env). نفس الافتراضي للاثنين.
-    # GROQ_CLASSIFIER_MODEL = المصنّف (JSON mode)، GROQ_PATIENT_MODEL = صياغة ردّ المريض.
+    # موديل Groq للمصنّف (JSON mode)، قابل للضبط من .env (GROQ_CLASSIFIER_MODEL).
+    # ردّ المريض لا يكتبه موديل: إجابات ملف الحالة حرفيًا.
     groq_classifier_model: str = "openai/gpt-oss-20b"
-    groq_patient_model: str = "openai/gpt-oss-20b"
 
     # صوت المريض عبر Groq TTS (Orpheus عربي سعودي). يُقرأ من .env (GROQ_PATIENT_VOICE).
     groq_patient_voice: str = "fahad"

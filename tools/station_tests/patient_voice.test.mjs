@@ -181,7 +181,7 @@ test('index.html: the files of one reply are scheduled together and the lips fol
   assert.match(fn, /parts\.push\(\{ timing, offsetMs: plan\.shapesMs\[i\] \}\)/);
   assert.match(fn, /voice\.play\(bufs, \{ startsMs: plan\.audioMs \}\);\s*lipStart\(reply, track, loudness, guessed\);\s*isSpeaking = true;\s*_voiceMeter\.start\(/);
   // جزء بلا توقيت مقاس ⇒ تخمين من نصّه وصوته
-  assert.match(fn, /if \(!timing\) \{\s*guessed = true;\s*timing = guessTiming\(items\[i\]\.text \|\| '', looks\[i\], lipAr,/);
+  assert.match(fn, /if \(!timing\) \{\s*guessed = true;\s*timing = guessTiming\(items\[i\]\.text \|\| '', looks\[i\], lipAr\);/);
   assert.match(fn, /_voiceMeter\.end\(ended \? 'ended' : 'stopped'\)/);
   assert.match(STATION_HTML, /window\.__voiceDebug = \(\) => _voiceMeter\.rows\(\)/);
 });

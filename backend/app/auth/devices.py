@@ -161,11 +161,18 @@ _ACTIVE = "revoked_at IS NULL AND expires_at > CURRENT_TIMESTAMP"
 
 
 def list_sessions(session):
-    """الجلسات الفعّالة للحساب: الحالية أولًا ثم الأحدث استخدامًا."""
+    """الأجهزة الفعّالة للحساب: الجهاز الحالي أولًا ثم الأحدث استخدامًا.
+
+    صفّ واحد لكل جهاز: كل دخول ينشئ جلسة جديدة والقديمة تبقى حتى تنتهي، فالجوال
+    الذي يسجّل الدخول مع كل فتحة له جلسات كثيرة بالمعرّف نفسه. الجلسات التي لها
+    device_id تُجمع على (device_id, client) ويمثّلها صفّ واحد: الجلسة الحالية إن كانت
+    من هذا الجهاز، وإلا الأحدث استخدامًا؛ وlast_seen_at = أحدث استخدام لأي جلسة منها.
+    الجلسات بلا device_id (قديمة أو عميل لا يرسله) تبقى صفًّا لكل جلسة.
+    شكل الردّ لم يتغيّر."""
     with get_connection() as connection:
         rows = connection.execute(
             f"""
-            SELECT id, client, device_label, created_at,
+            SELECT id, client, device_id, device_label, created_at,
                    COALESCE(last_seen_at, created_at) AS last_seen_at
             FROM public.auth_sessions
             WHERE user_id = %s AND {_ACTIVE}
@@ -173,32 +180,58 @@ def list_sessions(session):
             """,
             (session["id"], session["session_id"]),
         ).fetchall()
-    return {"sessions": [
-        {
-            "id": row["id"],
-            "device_label": row["device_label"] or UNKNOWN_DEVICE,
-            "client": row["client"],
-            "created_at": row["created_at"],
-            "last_seen_at": row["last_seen_at"],
-            "current": row["id"] == session["session_id"],
-        }
-        for row in rows
-    ]}
+    # الترتيب أعلاه يضع الحالية أولًا ثم الأحدث: أول صفّ يُرى لكل جهاز هو ممثّله.
+    groups = {}
+    for row in rows:
+        key = ((row["device_id"], row["client"]) if row["device_id"]
+               else ("", row["id"]))
+        item = groups.get(key)
+        if item is None:
+            groups[key] = {
+                "id": row["id"],
+                "device_label": row["device_label"] or UNKNOWN_DEVICE,
+                "client": row["client"],
+                "created_at": row["created_at"],
+                "last_seen_at": row["last_seen_at"],
+                "current": row["id"] == session["session_id"],
+            }
+        elif row["last_seen_at"] > item["last_seen_at"]:
+            item["last_seen_at"] = row["last_seen_at"]
+    items = sorted(groups.values(), key=lambda i: (i["last_seen_at"], i["id"]),
+                   reverse=True)
+    items.sort(key=lambda i: not i["current"])          # ثابت: الحالي أولًا
+    return {"sessions": items}
 
 
 def revoke_session(session, session_id, lang="en"):
-    """يطلّع جهازًا واحدًا. جلسات الحساب نفسه فقط: جلسة حساب آخر = غير موجودة."""
+    """يطلّع جهازًا واحدًا. جلسات الحساب نفسه فقط: جلسة حساب آخر = غير موجودة.
+
+    القائمة تعرض صفًّا واحدًا لكل جهاز، فتطليعه يلغي كل جلسات الحساب الفعّالة على هذا
+    الجهاز (نفس device_id ونفس client). جلسة بلا device_id تُلغى وحدها."""
     with get_connection() as connection:
-        row = connection.execute(
+        target = connection.execute(
             f"""
-            UPDATE public.auth_sessions
-            SET revoked_at = CURRENT_TIMESTAMP
+            SELECT id, device_id, client FROM public.auth_sessions
             WHERE id = %s AND user_id = %s AND {_ACTIVE}
-            RETURNING id;
+            FOR UPDATE;
             """,
             (session_id, session["id"]),
         ).fetchone()
-    if row is None:
+        if target is not None and target["device_id"]:
+            connection.execute(
+                f"""
+                UPDATE public.auth_sessions
+                SET revoked_at = CURRENT_TIMESTAMP
+                WHERE user_id = %s AND device_id = %s
+                  AND client IS NOT DISTINCT FROM %s AND {_ACTIVE};
+                """,
+                (session["id"], target["device_id"], target["client"]),
+            )
+        elif target is not None:
+            connection.execute(
+                "UPDATE public.auth_sessions SET revoked_at = CURRENT_TIMESTAMP "
+                "WHERE id = %s;", (target["id"],))
+    if target is None:
         ar, en = MESSAGES["session_not_found"]
         raise HTTPException(
             status_code=404, detail=ar if lang == "ar" else en,

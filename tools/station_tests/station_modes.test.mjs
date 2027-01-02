@@ -238,3 +238,23 @@ test('task card: texts are neutral, in Arabic and English, and the time line fit
     assert.match(rule, /min-height:44px/);
   });
 }
+
+// ---------------------------------------------------------------------------
+// تسليم بعد انقضاء وقت الاختبار: الإجابة محفوظة ومصحَّحة، والتقرير يذكر التأخّر كمعلومة فقط
+// ---------------------------------------------------------------------------
+import { lateSubmitText } from '../../mobile/web/patient_station/lib/station-modes.mjs';
+
+test('report: a late submission is one information line; on time or practice shows nothing', () => {
+  assert.equal(lateSubmitText({ late_seconds: null }), '');
+  assert.equal(lateSubmitText({}), '');
+  assert.equal(lateSubmitText(null), '');
+  assert.equal(lateSubmitText({ late_seconds: 'x' }), '');
+  const line = lateSubmitText({ late_seconds: 30 });
+  assert.ok(line.includes('0:30'), line);
+  assert.ok(line.includes('معلومة فقط'), line);
+  assert.ok(lateSubmitText({ late_seconds: 1800 }).includes('30:00'));
+  assert.ok(lateSubmitText({ late_seconds: 0 }).includes('0:00'));
+  // الصفحة تعرضه في رأس التقرير، خارج قسم الدرجة
+  assert.match(STATION_HTML, /const lateLine = lateSubmitText\(rep\);/);
+  assert.ok(STATION_HTML.indexOf('lateSubmitText(rep)') < STATION_HTML.indexOf("reportBlock('repCounts'"));
+});

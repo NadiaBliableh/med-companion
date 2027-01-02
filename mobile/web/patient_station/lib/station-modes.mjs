@@ -11,6 +11,15 @@ export const DEFAULT_EXAM_MINUTES = 8;
 export const MODE_LABELS = { practice: 'تدريب', exam: 'اختبار' };
 export const TIME_UP_MSG = 'انتهى وقت المحطة. يرجى إكمال الإجابة وتسليمها.';
 
+/** سطر معلومة في التقرير: الإجابة سُلّمت بعد انقضاء وقت الاختبار (late_seconds من الخادم).
+ *  الإجابة محفوظة ومصحَّحة كأي تسليم؛ السطر للعلم فقط. '' = في الوقت أو وضع التدريب. */
+export function lateSubmitText(report) {
+  const s = report ? report.late_seconds : null;
+  if (s == null || !Number.isFinite(Number(s)) || Number(s) < 0) return '';
+  return 'التسليم جاء بعد انتهاء وقت المحطة بـ ' + fmtClock(s)
+    + '. معلومة فقط: الإجابة محفوظة ومصحَّحة، والعلامة لا تتغيّر بذلك.';
+}
+
 /** 'practice' | 'exam' | null (قيمة غير معروفة أو فارغة). */
 export function parseMode(v) {
   const m = String(v == null ? '' : v).trim().toLowerCase();

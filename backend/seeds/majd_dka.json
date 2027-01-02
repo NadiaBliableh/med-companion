@@ -1010,7 +1010,7 @@
     {
       "intervention_key": "senior_review",
       "category": "escalation",
-      "label": "Senior (consultant) review and consider Level 2 / HDU (severe DKA)",
+      "label": "Senior (consultant) review and consider Level 2 / HDU",
       "response_text": "تم إبلاغ الطبيب الأعلى، ويتم التنسيق مع وحدة العناية المتوسطة.",
       "display_order": 10,
       "treatment_class": "right",
@@ -2254,6 +2254,10 @@
       {
         "key": "diagnosis_names",
         "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
+      },
+      {
+        "key": "treatment_label.senior_review",
+        "why": "needs_review. Label reworded on 2027-01-01 so that the Treatment / Escalate tab does not name the diagnosis before the student submits (code review of 2027-01-01, item 4). Old label: 'Senior (consultant) review and consider Level 2 / HDU (severe DKA)'. New label: 'Senior (consultant) review and consider Level 2 / HDU'. Only the label changed: the source, the class and the patient's reply are the same. Wording approved by the team, not by a doctor. A doctor confirms the new wording is still clinically correct and clear."
       }
     ]
   }

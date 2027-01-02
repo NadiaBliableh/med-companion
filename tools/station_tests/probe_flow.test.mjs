@@ -19,8 +19,11 @@ import {
   PROBE_TITLE, probeItems, probeSummary, probeHitRows, probeInputLabel, probeSources,
 } from '../../mobile/web/patient_station/lib/report-view.mjs';
 
-const read = (rel) => readFileSync(fileURLToPath(
-  new URL('../../mobile/web/patient_station/' + rel, import.meta.url)), 'utf8');
+// Line endings are normalised: a Windows checkout may have CRLF, and several checks below
+// search for source text that spans a line break ('...\n...').
+const lf = (text) => text.replace(/\r\n/g, '\n');
+const read = (rel) => lf(readFileSync(fileURLToPath(
+  new URL('../../mobile/web/patient_station/' + rel, import.meta.url)), 'utf8'));
 const HTML = read('index.html');
 const CSS = read('ui-web.css');
 const LAYOUT = JSON.parse(read('vr-layout.json'));
@@ -306,10 +309,10 @@ test('"I do not know" is recognised in Arabic and English, only as the whole ans
 });
 
 test('the phrase list is the same as the server list', () => {
-  const py = readFileSync(fileURLToPath(
-    new URL('../../backend/app/osce/probe.py', import.meta.url)), 'utf8');
-  const js = readFileSync(fileURLToPath(
-    new URL('../../mobile/web/patient_station/lib/probe-flow.mjs', import.meta.url)), 'utf8');
+  const py = lf(readFileSync(fileURLToPath(
+    new URL('../../backend/app/osce/probe.py', import.meta.url)), 'utf8'));
+  const js = lf(readFileSync(fileURLToPath(
+    new URL('../../mobile/web/patient_station/lib/probe-flow.mjs', import.meta.url)), 'utf8'));
   const list = (src, open, close) => {
     const body = src.slice(src.indexOf(open) + open.length);
     return [...body.slice(0, body.indexOf(close)).matchAll(/["']([^"']+)["']/g)].map(m => m[1]);

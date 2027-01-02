@@ -10,7 +10,6 @@ from app.osce.turn import get_ice_servers
 from app.osce.schemas import (
     ActionRequest,
     ActionResponse,
-    AlignResponse,
     AudioMessageResponse,
     AuscultationRequest,
     AuscultationResponse,
@@ -25,7 +24,6 @@ from app.osce.schemas import (
     FinalReportResponse,
     IceServersResponse,
     JoinSessionRequest,
-    LiveScoreResponse,
     PanelResponse,
     PatientVoiceResponse,
     PostMessageRequest,
@@ -41,9 +39,7 @@ from app.osce.schemas import (
     SubmitRequest,
 )
 from app.osce.service import (
-    align_audio,
     create_session,
-    get_live_score,
     get_panel,
     get_patient_voice,
     get_patient_voice_part,
@@ -240,35 +236,6 @@ async def post_audio(
     return result
 
 
-@router.post(
-    "/sessions/{session_id}/align",
-    response_model=AlignResponse,
-    responses={
-        404: {"description": "Session not found"},
-        413: {"description": "Audio too large (max 25 MB)"},
-        415: {"description": "Unsupported audio type"},
-        503: {"description": "Alignment unavailable"},
-    },
-)
-async def post_align(
-    session_id: int,
-    response: Response,
-    file: UploadFile = File(...),
-    session=Depends(get_student_session),
-):
-    ctype = (file.content_type or "").split(";")[0].strip().lower()
-    if ctype and ctype not in _ALLOWED_AUDIO:
-        raise HTTPException(status_code=415, detail="Unsupported audio type.")
-    data = await file.read()
-    if len(data) > _MAX_AUDIO_BYTES:
-        raise HTTPException(status_code=413, detail="Audio too large (max 25 MB).")
-    result = await run_in_threadpool(
-        align_audio,
-        session_id, session["id"], data, file.filename or "audio", ctype)
-    response.headers["Cache-Control"] = "no-store"
-    return result
-
-
 @router.get(
     "/sessions/{session_id}/messages/{message_id}/audio",
     responses={
@@ -428,21 +395,6 @@ def read_result(
             "type": "result_viewed", "from": session["id"], "key": finding_key,
             "result": result,
         }, exclude=session["id"])
-    response.headers["Cache-Control"] = "no-store"
-    return result
-
-
-@router.get(
-    "/sessions/{session_id}/live-score",
-    response_model=LiveScoreResponse,
-    responses={404: {"description": "Session not found"}},
-)
-def read_live_score(
-    session_id: int,
-    response: Response,
-    session=Depends(get_student_session),
-):
-    result = get_live_score(session_id, session["id"])
     response.headers["Cache-Control"] = "no-store"
     return result
 

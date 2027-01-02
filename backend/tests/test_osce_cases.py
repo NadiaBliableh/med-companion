@@ -1352,11 +1352,190 @@ def run_db():
             (bad["case"]["title"],)).fetchone()["n"] == 0)
 
 
+def _temp_case(data):
+    fd, path = tempfile.mkstemp(suffix=".json")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
+    return path
+
+
+def run_retire_removed_rows():
+    """إعادة الزرع تشيل المعلومات والعلاجات التي خرجت من ملف الحالة.
+    الملف «الأصلي» هنا = ملف الحالة الحقيقي + معلومة وعلاجان للاختبار؛ والنسخة بعد
+    الحذف = الملف الحقيقي نفسه."""
+    try:
+        _connect().close()
+    except Exception as exc:  # noqa: BLE001
+        print(f"SKIP: cannot reach '{TEST_DB}': {exc}"); return
+    import copy
+    real = _load("saja_asthma.json")
+    full = copy.deepcopy(real)
+    fact = copy.deepcopy(full["facts"][0])
+    fact.update(fact_key="zz_old_fact", fact_value="Test fact that later leaves the file",
+                patient_answer="جواب للاختبار")
+    full["facts"].append(fact)
+    base_iv = next(i for i in full["interventions"] if i["category"] != "escalation")
+    for key, effect in (("zz_old_unused", {}), ("zz_old_used", {"pain_level": 1})):
+        iv = copy.deepcopy(base_iv)
+        iv.update(intervention_key=key, label=f"Test treatment {key}",
+                  response_text="Given (test).", effect=effect)
+        iv.pop("treatment_class", None); iv.pop("class_reason", None)
+        full["interventions"].append(iv)
+    check("test file with the extra fact and treatments is a valid case",
+          seed_mod.validate_case(full) == [], seed_mod.validate_case(full)[:3])
+    full_path, real_path = _temp_case(full), _temp_case(real)
+    try:
+        with ctx() as conn:
+            _, vid = seed_mod.seed_case(full_path)
+
+            def iv_row(key):
+                return conn.execute(
+                    "SELECT id, effect FROM public.case_interventions "
+                    "WHERE case_version_id=%s AND intervention_key=%s;",
+                    (vid, key)).fetchone()
+
+            def fact_row(key):
+                return conn.execute(
+                    "SELECT id FROM public.case_facts WHERE case_version_id=%s "
+                    "AND fact_key=%s;", (vid, key)).fetchone()
+
+            def panel_keys(sid, uid):
+                return [i["key"] for t in osce.get_panel(sid, uid)["tabs"]
+                        if t["kind"] == "intervention" for i in t["items"]]
+
+            def status(fn, *a):
+                try:
+                    fn(*a)
+                except HTTPException as e:
+                    return e.status_code
+                return 200
+
+            check("the test rows are seeded", iv_row("zz_old_unused") and iv_row("zz_old_used")
+                  and fact_row("zz_old_fact"))
+            uid = _mk_student(conn, "retire-student")
+            cid = conn.execute("SELECT case_id FROM public.case_versions WHERE id=%s;",
+                               (vid,)).fetchone()["case_id"]
+            # جلسة قديمة أُعطي فيها العلاج ثم سُلّمت، وجلسة ما زالت مفتوحة أُعطي فيها أيضًا
+            done = osce.create_session(uid, cid)["session_id"]
+            check("before: the treatment is in the panel and can be given",
+                  "zz_old_used" in panel_keys(done, uid)
+                  and status(osce.post_action, done, uid, "intervention", "zz_old_used") == 200)
+            osce.submit_session(done, uid, {"proposed_diagnosis": "x",
+                "differential_diagnosis": "x", "diagnostic_reasoning": "x",
+                "management_plan": "x"})
+            live = osce.create_session(uid, cid)["session_id"]
+            osce.post_action(live, uid, "intervention", "zz_old_used")
+            n_facts = _counts(conn, vid)["case_facts"]
+            n_ivs = _counts(conn, vid)["case_interventions"]
+
+            seed_mod.seed_case(real_path)           # المعلومة والعلاجان خرجوا من الملف
+            check("a fact that left the file is deleted", fact_row("zz_old_fact") is None)
+            check("an unreferenced treatment that left the file is deleted",
+                  iv_row("zz_old_unused") is None)
+            used = iv_row("zz_old_used")
+            check("a treatment given in a session is kept and marked retired",
+                  used is not None and used["effect"] == {"retired": True}, used)
+            check("only those rows went: facts -1, treatments -1",
+                  _counts(conn, vid)["case_facts"] == n_facts - 1
+                  and _counts(conn, vid)["case_interventions"] == n_ivs - 1)
+            check("rows still in the file are untouched",
+                  len(real["facts"]) == _counts(conn, vid)["case_facts"]
+                  and len(real["interventions"]) + 1 == _counts(conn, vid)["case_interventions"])
+            fresh = osce.create_session(uid, cid)["session_id"]
+            check("the retired treatment is not in the panel of a new session",
+                  "zz_old_used" not in panel_keys(fresh, uid)
+                  and "zz_old_unused" not in panel_keys(fresh, uid), panel_keys(fresh, uid))
+            check("...nor in the panel of the session that gave it",
+                  "zz_old_used" not in panel_keys(live, uid))
+            check("the other treatments are all still in the panel",
+                  sorted(panel_keys(fresh, uid))
+                  == sorted(i["intervention_key"] for i in real["interventions"]))
+            check("post_action on the retired treatment -> 404",
+                  status(osce.post_action, fresh, uid, "intervention", "zz_old_used") == 404)
+            check("post_action on the deleted treatment -> 404",
+                  status(osce.post_action, fresh, uid, "intervention", "zz_old_unused") == 404)
+            check("a treatment that is in the file can still be given",
+                  status(osce.post_action, fresh, uid, "intervention",
+                         base_iv["intervention_key"]) == 200)
+            state = osce.get_session_state(live, uid)
+            check("the retired mark never reaches the page's presentation",
+                  "retired" not in state["presentation"], list(state["presentation"]))
+            rep = osce.get_report(done, uid)
+            names = [t["label"] for t in rep["timeline"] if t["key"] == "zz_old_used"]
+            check("the old session's report still opens and names the treatment",
+                  isinstance(rep.get("evaluation_id"), int)
+                  and names == ["Test treatment zz_old_used"], names)
+            check("the removed fact is no longer offered to the classifier", conn.execute(
+                "SELECT count(*) AS n FROM public.case_facts WHERE case_version_id=%s "
+                "AND fact_key='zz_old_fact';", (vid,)).fetchone()["n"] == 0)
+
+            seed_mod.seed_case(real_path)           # زرع ثانٍ بنفس الملف: لا شيء يتغيّر
+            check("seeding the same file again keeps the retired row as it is",
+                  iv_row("zz_old_used")["id"] == used["id"]
+                  and iv_row("zz_old_used")["effect"] == {"retired": True})
+
+            seed_mod.seed_case(full_path)           # العلاج عاد إلى الملف
+            back = iv_row("zz_old_used")
+            check("seeding the original file again brings the treatment back (same row)",
+                  back["id"] == used["id"] and back["effect"] == {"pain_level": 1}, back)
+            check("...and it is in the panel again",
+                  "zz_old_used" in panel_keys(fresh, uid)
+                  and "zz_old_unused" in panel_keys(fresh, uid))
+            check("...and can be given again",
+                  status(osce.post_action, fresh, uid, "intervention", "zz_old_used") == 200)
+            check("...and the fact is back", fact_row("zz_old_fact") is not None)
+    finally:
+        os.remove(full_path); os.remove(real_path)
+
+
+# كلمات تسمّي التشخيص ولا يجوز أن تظهر في اسم علاج أو تصعيد: الطالب يرى هذه الأسماء
+# في تبويبَي Treatment و Escalate قبل التسليم (مراجعة 2027-01-01، البند 4).
+LABEL_GIVEAWAYS = {
+    "abu_yousef_cirrhosis.json": ("cirrhosis", "sbp"),
+    "majd_dka.json": ("dka",),
+    "qusai_pneumothorax.json": ("pneumothorax",),
+    "abu_mahmoud_cap.json": ("curb65", "curb-65", "curb 65"),
+    "rana_sah.json": ("aneurysm",),
+    "abu_salim_as.json": ("aortic",),
+    "nisreen_appendicitis.json": ("appendicectomy",),
+    "um_rami_cholecystitis.json": ("cholecystectomy",),
+}
+RELABELLED = {
+    "abu_yousef_cirrhosis.json": ("paracetamol", "iv_antibiotic_sbp"),
+    "majd_dka.json": ("senior_review",),
+    "qusai_pneumothorax.json": ("needle_aspiration", "needle_decompression"),
+    "abu_mahmoud_cap.json": ("senior_review",),
+    "rana_sah.json": ("neurosurgery_referral", "bp_control"),
+    "abu_salim_as.json": ("refer_heart_team",),
+    "nisreen_appendicitis.json": ("surgical_referral",),
+    "um_rami_cholecystitis.json": ("surgical_referral_elc",),
+}
+
+
+def run_treatment_labels():
+    """أسماء العلاجات لا تكتب التشخيص (ملف فقط، بلا قاعدة بيانات)."""
+    for name, words in LABEL_GIVEAWAYS.items():
+        data = _load(name)
+        hits = [(it["intervention_key"], w) for it in data["interventions"]
+                for w in words if w in it["label"].lower()]
+        check(f"{name}: no treatment label names the diagnosis {words}", hits == [], hits)
+        check(f"{name}: every treatment still has a label",
+              all(str(it.get("label") or "").strip() for it in data["interventions"]))
+        review = {i["key"] for i in data["review"]["items"]}
+        missing = [k for k in RELABELLED[name] if f"treatment_label.{k}" not in review]
+        check(f"{name}: each reworded label is listed for the doctor (needs_review)",
+              missing == [] and data["review"]["needs_review"] is True, missing)
+        check(f"{name}: still a valid case file", vc.validate_case(data) == [],
+              vc.validate_case(data)[:3])
+
+
 def run():
     run_pure()
+    run_treatment_labels()
     run_order_in_name()
     run_prompt()
     run_db()
+    run_retire_removed_rows()
     passed = sum(1 for ok, _ in _results if ok)
     print(f"\nALL_PASS {passed == len(_results)} ({passed}/{len(_results)})")
     assert passed == len(_results), "some checks failed"

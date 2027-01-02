@@ -516,7 +516,7 @@
     {
       "intervention_key": "refer_heart_team",
       "category": "escalation",
-      "label": "Urgent cardiology referral: Heart Team assessment for aortic valve replacement (surgical or TAVI)",
+      "label": "Urgent cardiology referral: Heart Team assessment",
       "response_text": "تم التواصل مع طبيب القلب المناوب، وسيُعرض أبو سليم على فريق القلب (Heart Team) خلال أيام لتقييم تبديل الصمام.",
       "display_order": 1,
       "treatment_class": "right",
@@ -1909,6 +1909,10 @@
       {
         "key": "diagnosis_names",
         "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
+      },
+      {
+        "key": "treatment_label.refer_heart_team",
+        "why": "needs_review. Label reworded on 2027-01-01 so that the Treatment / Escalate tab does not name the diagnosis before the student submits (code review of 2027-01-01, item 4). Old label: 'Urgent cardiology referral: Heart Team assessment for aortic valve replacement (surgical or TAVI)'. New label: 'Urgent cardiology referral: Heart Team assessment'. Only the label changed: the source, the class and the patient's reply are the same. Wording approved by the team, not by a doctor. A doctor confirms the new wording is still clinically correct and clear."
       }
     ]
   }

@@ -21,7 +21,7 @@
     import { Auscultation, createStethoscope, SITES as AUSC_SITES } from "./lib/auscultation.mjs";
     import { parseMode, guidesAllowed, createModeClock, MODE_LABELS, TIME_UP_MSG,
              timelineParts, fmtClock, TASK_CARD, taskCardTimeLine,
-             needsStartCard } from "./lib/station-modes.mjs";
+             needsStartCard, lateSubmitText } from "./lib/station-modes.mjs";
     import { createPending, createLatest } from "./lib/request-guards.mjs";
     import { createAudioStopper } from "./lib/audio-stop.mjs";
     import { replyHint, loadRecordedVoice, createVoiceMeter } from "./lib/patient-voice.mjs";
@@ -49,6 +49,7 @@
     import { createInsideVrView, panelActionAtUV, insidePanelCss } from "./lib/inside-vr.mjs";
     import { createInsidePatient } from "./lib/inside-patient-3d.mjs";
     import { createInsideVrEntry } from "./lib/inside-vr-entry.mjs";
+    import { resolveApiBase, trustedViewerUrl } from "./lib/api-base.mjs";
 
     // سياق WebGL متوافق مع XR من لحظة إنشائه.
     // بدون هذا، three.js ينادي gl.makeXRCompatible() عند دخول VR، فيعيد Chrome
@@ -85,11 +86,10 @@
     // أصل الـAPI. الافتراضي "" = نفس الأصل الذي قُدِّمت منه الصفحة (/station على
     // الباك-إند)، فكل الطلبات مسارات نسبية. ?api=<origin> يبقى لحالة واحدة: الصفحة
     // مضمَّنة داخل تطبيق Flutter على أصل آخر.
-    const API_BASE = (_params.get('api') || "").replace(/\/+$/, "");
+    // الرابط غير موثوق: ?api= يُقبل فقط لنفس أصل الصفحة أو لعنوان تطوير محلي
+    // (localhost / 127.0.0.1 / 10.0.2.2)، وأي عنوان آخر يُهمل (lib/api-base.mjs).
+    const API_BASE = resolveApiBase(_params.get('api'), location.origin);
     const SVC_DOWN   = "المريض مش قادر يرد هلأ، يرجى المحاولة كمان مرة.";
-    // خيار اختياري مطفأ افتراضيًا: جلب أزمنة الكلمات الحقيقية من Whisper
-    // (verbose_json) لمزامنة أدقّ. يضيف زمن انتظار إضافي (يُطبع بالميلي ثانية).
-    const USE_WHISPER_TIMINGS = false;
     // لا يوجد أي مفتاح API في هذه الصفحة — المفاتيح تبقى في الخادم (.env).
     // ============================================================================
 
@@ -494,28 +494,6 @@
       setSteadyFrame(_lipFrame);
     }
 
-    async function alignViaWhisper(blob) {
-      try {
-        const fd = new FormData();
-        fd.append('file', blob, 'patient.wav');
-        const r = await apiFetch(API_BASE + `/osce/sessions/${sessionId}/align`,
-          { method: 'POST', headers: authHeader(), body: fd });
-        if (!r.ok) return null;
-        const d = await r.json();
-        return (d.words || []).map(w => ({ word: w.word, startMs: w.start * 1000, endMs: w.end * 1000 }));
-      } catch (e) { console.warn('align failed', e); return null; }
-    }
-    /** أزمنة الكلمات الحقيقية من Whisper، فقط إن فُعِّل الخيار (مطفأ). */
-    async function wordWindows(blob) {
-      if (!USE_WHISPER_TIMINGS || !blob) return null;
-      const t0 = performance.now();
-      const windows = await alignViaWhisper(blob);
-      const dt = Math.round(performance.now() - t0);
-      console.info('[lipsync-ar] Whisper word-timing extra latency:', dt, 'ms');
-      setStatus('مزامنة عربية (أزمنة Whisper): +' + dt + ' ms');
-      return windows;
-    }
-
     /**
      * يشغّل صوتًا مع حركة الفم: ملف واحد (ردّ مولَّد كامل أو سؤال الفاحص)، أو عدة ملفات
      * مسجَّلة متتالية بوقفة gapMs بينها، كلها مجدولة على ساعة الصوت.
@@ -539,7 +517,7 @@
           let timing = items[i].timing;
           if (!timing) {
             guessed = true;
-            timing = guessTiming(items[i].text || '', looks[i], lipAr, await wordWindows(items[i].blob));
+            timing = guessTiming(items[i].text || '', looks[i], lipAr);
           }
           parts.push({ timing, offsetMs: plan.shapesMs[i] });
         }
@@ -1037,6 +1015,9 @@
         m.appendChild(el('div', 'repMeta', 'الوضع: ' + (MODE_LABELS[rep.mode] || rep.mode)
           + (rep.duration_seconds != null ? ' · المدة: ' + fmtClock(rep.duration_seconds) : '')));
       }
+      // معلومة فقط: تسليم بعد انقضاء وقت الاختبار (الإجابة محفوظة ومصحَّحة).
+      const lateLine = lateSubmitText(rep);
+      if (lateLine) m.appendChild(el('div', 'repMeta repLate', lateLine));
 
       // ===================== 1) يدخل في الدرجة (مفتوح) =====================
       const counts = reportBlock('repCounts', REPORT_BLOCKS.counts, '', true);
@@ -4222,7 +4203,8 @@
         return;
       }
       if (st.closed) return;
-      const url = bodyViewerUrl(API_BASE, location.origin, TALK_LANG, _params.get('bodyurl'));
+      const url = bodyViewerUrl(API_BASE, location.origin, TALK_LANG,
+                                trustedViewerUrl(_params.get('bodyurl'), location.origin));
       const frame = document.createElement('iframe');
       frame.title = IT.open; frame.setAttribute('referrerpolicy', 'no-referrer');
       st.frame = frame;

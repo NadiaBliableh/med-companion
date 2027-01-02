@@ -13,7 +13,7 @@
    uvicorn app.main:app --host 127.0.0.1 --port 8000
    ```
    تأكّد أن `.env` فيه: `GROQ_API_KEY`, `GROQ_PATIENT_VOICE`, `GROQ_STT_MODEL`,
-   `GROQ_CLASSIFIER_MODEL`, `GROQ_PATIENT_MODEL`, و`CORS_ORIGINS` يغطّي أصل الصفحة.
+   `GROQ_CLASSIFIER_MODEL`, و`CORS_ORIGINS` يغطّي أصل الصفحة.
 2. **الصفحة**: تُقدَّم من خادم Flutter web على المنفذ 3000:
    `http://localhost:3000/patient_station/`
    (أو أي خادم ملفات ثابت؛ three.js يُحمَّل من CDN).
@@ -21,7 +21,6 @@
 
 ## الإعداد (ثابت واحد أعلى الملف)
 - `API_BASE` في `index.html` = `http://127.0.0.1:8000` (المنفذ الافتراضي للباك-إند).
-- `USE_WHISPER_TIMINGS` = `false` (خيار مزامنة شفاه دقيقة اختياري عبر Whisper).
 
 ## خريطة الملفات
 ```
@@ -112,8 +111,7 @@ three.js لا يُنسخ — يُحمَّل من CDN (`cdn.jsdelivr.net/npm/thre
 | `GET  .../panel` · `POST .../actions` · `GET .../results/{key}` | لوحة الفحوصات/العلاجات |
 | `POST .../auscultation` | تسجيل استخدام السماعة (`site` + `seconds`) |
 | `POST .../protocol` | تسجيل فعل بروتوكول (`hand_hygiene`: عبوة المعقّم قرب السرير) |
-| `GET  .../live-score` · `POST .../submit` | التقييم المباشر والتقرير النهائي |
-| `POST .../align` | (اختياري) أزمنة كلمات لمزامنة الشفاه الدقيقة |
+| `POST .../submit` | التسليم والتقرير النهائي |
 
 ## قاعدة البيانات (migrations المطلوبة في `backend/sql/`)
 `005_osce_station.sql` · `006_osce_case_fit.sql` · `007_intervention_effect.sql`

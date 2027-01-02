@@ -617,7 +617,7 @@
     {
       "intervention_key": "iv_antibiotic_sbp",
       "category": "medication",
-      "label": "IV antibiotic for SBP per local guideline (e.g. a third-generation cephalosporin)",
+      "label": "IV antibiotic per local guideline (e.g. a third-generation cephalosporin)",
       "response_text": "تم إعطاء أول جرعة مضاد حيوي بالوريد حسب البروتوكول المحلي.",
       "display_order": 1,
       "treatment_class": "right",
@@ -668,7 +668,7 @@
     {
       "intervention_key": "paracetamol",
       "category": "medication",
-      "label": "Paracetamol 1 g oral (maximum 3 g in 24 h in decompensated cirrhosis)",
+      "label": "Paracetamol 1 g oral (reduced maximum 3 g in 24 h)",
       "response_text": "تم إعطاء باراسيتامول 1 غم بالفم.",
       "display_order": 5,
       "treatment_class": "acceptable",
@@ -2141,6 +2141,14 @@
       {
         "key": "diagnosis_names",
         "why": "Accepted and rejected names for the written diagnosis (rubric accept / reject lists) were added on 2027-01-01 from the wordings in review rows I-650 and I-651, the case title and its differential groups, not by a doctor. A doctor confirms every entry. Sheet: diagnosis_names.csv."
+      },
+      {
+        "key": "treatment_label.paracetamol",
+        "why": "needs_review. Label reworded on 2027-01-01 so that the Treatment / Escalate tab does not name the diagnosis before the student submits (code review of 2027-01-01, item 4). Old label: 'Paracetamol 1 g oral (maximum 3 g in 24 h in decompensated cirrhosis)'. New label: 'Paracetamol 1 g oral (reduced maximum 3 g in 24 h)'. Only the label changed: the source, the class and the patient's reply are the same. Wording approved by the team, not by a doctor. A doctor confirms the new wording is still clinically correct and clear."
+      },
+      {
+        "key": "treatment_label.iv_antibiotic_sbp",
+        "why": "needs_review. Label reworded on 2027-01-01 so that the Treatment / Escalate tab does not name the diagnosis before the student submits (code review of 2027-01-01, item 4). Old label: 'IV antibiotic for SBP per local guideline (e.g. a third-generation cephalosporin)'. New label: 'IV antibiotic per local guideline (e.g. a third-generation cephalosporin)'. Only the label changed: the source, the class and the patient's reply are the same. Wording approved by the team, not by a doctor. A doctor confirms the new wording is still clinically correct and clear."
       }
     ]
   }

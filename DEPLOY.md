@@ -90,6 +90,14 @@ Optional, with safe defaults (see `.env.example` and `docs/AUTH.md`):
 `FORGOT_MAX_PER_HOUR_PER_IP` (each `30`; `0` turns the limit off),
 `PASSWORD_PWNED_CHECK` (`true`), `TERMS_VERSION`.
 
+> **`LOGIN_MAX_FAILED_PER_IP` on the production server.** A campus network reaches
+> the server from one address. With the default `30`, 30 wrong sign-ins by any
+> students within 15 minutes block **every** sign-in from campus for the rest of
+> those 15 minutes (429), also for a student whose password is right. Set a higher
+> value in the production `.env`; suggested: `LOGIN_MAX_FAILED_PER_IP=300`. The
+> per-account limit (5 wrong sign-ins in 15 minutes for one account from one
+> address) is fixed and still protects each account.
+
 `.env` is git-ignored. Never commit it and never paste it into a chat.
 
 > `DB_PASSWORD` is read by PostgreSQL only the **first** time the database
@@ -144,10 +152,19 @@ On a Meta Quest: open the same URL in the Quest Browser, allow the microphone
 ```bash
 cd med-companion
 git pull
-docker compose up -d --build
+# backup first (the command from section 8)
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
+  > "backup_$(date +%F_%H%M).dump"
 bash scripts/migrate.sh
+docker compose up -d --build
 bash scripts/seed.sh
 ```
+
+Keep this order: backup, migrations, new code, seed. Migrations run first because
+the new API code fails with 503 on tables and columns that are not there yet, and
+migrations 012 to 022 only add things, so the old code keeps working for the minute
+in between. `migrate.sh` runs inside the `db` container, which is already running
+during an update; it does not need the new `api` image.
 
 The station page, avatars and case JSON files are baked into the `api` image,
 so **every** change to them needs the `--build`. The database volume is kept.
@@ -223,6 +240,10 @@ cp .env.example .env        # SITE_ADDRESS=localhost, any DB_NAME/DB_USER/DB_PAS
 docker compose up -d --build
 bash scripts/migrate.sh && bash scripts/seed.sh
 ```
+
+This is a first install: `up` comes before `migrate` because the `db` container must
+be running. To update this local copy later (a database that already exists), use the
+order of section 7: `migrate.sh`, then `up -d --build`, then `seed.sh`.
 
 Open `https://localhost/station/`. The browser will warn about the certificate
 once: with `localhost`, Caddy signs it with its own local authority.
